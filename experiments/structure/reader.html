@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מממצא לכלל · מעבדת משפט</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#172c33;font:17px/1.6 Arial,sans-serif}
+main{width:min(1210px,94%);margin:auto;padding:24px 0 72px}
+header,nav,.line,.choices{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+header{border-bottom:1px solid #ccd6d2;padding-bottom:14px}
+a,.result{color:#006551}
+a{text-underline-offset:4px}
+nav{gap:6px}
+button,select{font:inherit;background:white;border:1px solid #bcc9c5;color:inherit;border-radius:6px;padding:5px 13px;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{color:white;background:#124c46;border-color:#124c46}
+h1{font:700 clamp(28px,4vw,42px)/1.16 Georgia,serif;margin:25px 0 8px}
+p{margin:0 0 15px}
+small,.label,.note{color:#54686e}
+h2,summary{font-size:18px;margin:0;font-weight:bold}
+summary{cursor:pointer}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
+article,aside{min-width:0;background:white;border:1px solid #d7dfda;border-radius:12px;padding:18px}
+aside{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+#original{padding:6px 15px;border-right:3px solid #b2c4c1;margin:8px 0 18px}
+#original div,.block,.source,.trace{overflow-wrap:anywhere;white-space:pre-wrap}
+#original div+div{margin-top:8px}
+.block{border-top:1px solid #dae2df;margin-top:12px;padding-top:12px}
+.block div{padding-inline-start:calc(var(--depth)*1em)}
+.block div.live{border-right:3px solid #258a73;background:#eef8f3}
+.choices{font-size:15px;gap:8px}
+.kw{color:#804476;font-weight:bold}
+.role{color:#95450b}
+.fact{color:#1a5899}
+.result{font-weight:bold}
+.import{color:#5a3daf}
+bdi[data-tip]{cursor:help;border-radius:3px}
+bdi[data-tip]:hover,bdi[data-tip]:focus{background:#ffedb6;outline:1px solid #cea545}
+#tip{position:fixed;z-index:2;padding:12px 16px;background:#162f36;color:white;max-width:min(390px,92vw);font-size:16px;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 6px 18px #19303230;border-radius:8px;pointer-events:none}
+.trace{border-right:3px solid #238670;padding:5px 12px;background:#f2f8f4;margin:8px 0}
+.source{font-size:16px;margin:8px 0 15px}
+details{margin-top:15px}
+#flag{color:#982520;font-weight:bold}
+footer{margin-top:18px}
+@media(max-width:830px){.grid{grid-template-columns:1fr}aside{grid-row:1;position:static;max-height:none}article,aside{padding:12px}body{font-size:16px}button{padding:6px 9px}.block div{padding-inline-start:calc(var(--depth)*.6em)}}
+</style>
+<main>
+<header>
+<strong>מעבדת משפט &nbsp; / &nbsp; חוק העונשין</strong>
+<nav aria-label="בחירת ניסוי">
+<button value="limits">2 · תקרות</button>
+<button value="status">15 · אזרחות</button>
+<button value="send">37 · משלוח</button>
+</nav>
+<a id="link">לספר המלא ↗</a>
+</header>
+<h1 id="title"></h1>
+<p id="note"></p>
+<div class="grid">
+<article>
+<h2>בספר המלא · קטע נבחר</h2>
+<div id="original"></div>
+<div class="line">
+<h2>בניסוי · כללים עם תפקידים</h2>
+<label><input type="checkbox" id="full"> הצגת כל הארגומנטים</label>
+</div>
+<div class="choices">
+<span class="fact">ממצא</span><span class="role">תפקיד</span><span class="result">תוצאה</span>
+<span class="import">ייבוא</span><span class="kw">תחביר</span><span>רקע ירוק · כלל שהופעל</span>
+</div>
+<small>לחיצה או מעבר על מונח מציגים את ההגדרה ואת הערכים שנקשרו לכלל.</small>
+<div id="rules"></div>
+<details><summary>הצהרות וקלט משותף</summary><div class="source" id="shared"></div></details>
+</article>
+<aside>
+<div class="line"><label for="row"><b>מקרה לבדיקה</b></label><select id="row"></select></div>
+<div class="source" id="inputs"></div>
+<div aria-live="polite">
+<div id="flag"></div>
+<h2>מסקנות ונימוקים</h2>
+<div id="results"></div>
+</div>
+<details id="library"><summary>תוצאות מהספרייה</summary><div id="aux"></div></details>
+<details open><summary>הנחות הניסוי</summary><p id="assumptions" class="note"></p></details>
+</aside>
+</div>
+<footer class="note">מודלים חלקיים ונתונים מדומים לבדיקת השפה בלבד. אין כאן הכרעה משפטית.
+<a href="https://he.wikisource.org/w/index.php?oldid=3088518">נוסח החוק שנבחר</a></footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+const data=/*DATA*/;
+const pages={
+ send:[37,"מתי משלוח מקיים חובה?","השוו בין אותו הליך, נמען אחר ומסמך אחר. בדקו בנפרד אם קמה חובה ואם קוימה.",
+ "האחראי נמסר כנתון. בניסוי בוחרים את הנציב בעת גזירת הדין ודורשים משלוח מאוחר יותר. האיסור הנוסף הומצא לבדיקת סתירות.",0],
+ limits:[2,"מתי הסכום חורג מהתקרה?","בחרו בחריגה כפולה ובדקו כמה נימוקים תומכים באותה מסקנה. השוו בין שני מועדי התחולה.",
+ "התקרות הכספיות ומועדי התחולה מדומים. מגבלת המאסר קבועה. אין כאן חישוב הצמדה או בדיקת הסמכה.",1],
+ status:[15,"באיזה מועד נבדקת האזרחות?","השוו בין אזרחות קיימת למאוחרת. עקבו אחרי המסלול הכללי ואחרי החריג לעבירות שברשימה.",
+ "הרישום מיוחס לאדם מסוים ומאושר עד מועד הבדיקה. סיום גובר על התחלה באותו רגע. הזיקה לבדה אינה קובעת תחולת דין.",1]
+};
+const $=id=>document.getElementById(id), tip=$("tip"), row=$("row");
+const keywords=new Map(data.keywords.map(([en,he])=>[he,en]));
+const order=[...keywords.keys()].sort((a,b)=>b.length-a.length);
+const lines=text=>text.trimEnd().split("\n");
+function splitCases(text){
+ return text.split(/^גרסה "/m).slice(1).map(block=>{
+  const sep=block.indexOf('"\n');
+  return [block.slice(0,sep),block.slice(sep+2).trimEnd()];
+ });
+}
+function add(parent,text,cls="",hint=""){
+ const e=document.createElement(hint?"bdi":"div");
+ e.className=cls;e.textContent=text;
+ if(hint){e.tabIndex=0;e.dataset.tip=hint}
+ parent.append(e);return e;
+}
+let book,key,rows,traces,roles,facts,imports;
+function choose(id,i){
+ key=id;book=data[id];
+ const [n,title,note,assumptions,start]=pages[key];
+ for(const b of document.querySelectorAll("nav button")) b.setAttribute("aria-pressed",b.value===key);
+ $("title").textContent=title;$("note").textContent=note;$("assumptions").textContent=assumptions;
+ $("link").href="../law-penal/#s"+n;
+ $("original").replaceChildren();
+ for(const text of data.baseline)if(text.includes('לפי "'+n+'('))add($("original"),text);
+ roles=new Map(book.roles);facts=new Map(book.facts);imports=new Map(book.imports);
+ rows=splitCases(book.short);traces=splitCases(book.trace);
+ if(rows.length!==book.reports.length||rows.some(([name],i)=>name!==traces[i][0]))throw Error("reading alignment");
+ row.replaceChildren(...rows.map(([name],j)=>new Option(name,j)));
+ row.selectedIndex=rows[i]?i:start;
+ render();
+}
+function render(){
+ tip.hidden=true;
+ const i=row.selectedIndex,hits=book.reports[i];
+ history.replaceState(null,"","#"+key+"/"+(i+1));
+ $("inputs").textContent=rows[i][1];
+ $("flag").textContent=book.conflicts[i]?"סתירות בין פעולות · "+book.conflicts[i]:"";
+ $("results").replaceChildren();$("aux").replaceChildren();
+ for(const line of lines(traces[i][1])){
+  const label=line.match(/ לפי "([^"]+)"/)?.[1],rule=book.rules.find(r=>r.label===label);
+  add($(rule&&imports.has(rule.name)?"aux":"results"),line.trim(),"trace");
+ }
+ if(!$("results").childElementCount)add($("results"),"אין מסקנות מקומיות","trace");
+ $("library").hidden=!$("aux").childElementCount;
+ const [prefix,rest]=book[$("full").checked?"full":"short"].split("\nבכל גרסה בנפרד\n");
+ const [body,evidence]=rest.split("\nנתונים\n");
+ $("shared").textContent=prefix+"\nנתונים\n"+evidence.split("\nגרסה ")[0];
+ $("rules").replaceChildren();
+ let group,rule;
+ for(const raw of lines(body)){
+  const line=raw.trim(),depth=(raw.length-line.length)/2-1;
+  if(!depth){group=add($("rules"),"","block");rule=null}
+  if(line.startsWith("קיום החובה")) rule=null;
+  const label=line.match(/^לפי "([^"]+)"/)?.[1];
+  if(label)rule=book.rules.find(r=>r.label===label);
+  const matches=rule?hits.filter(h=>h.label===rule.label):[];
+  const div=add(group,"",matches.length?"live":"");
+  div.style.setProperty("--depth",depth);
+  for(let part of line.split(/("[^"]+")/)){
+   if(part.startsWith('"')){
+    const term=part.slice(1,-1);
+    const values=[...new Set(matches.flatMap(h=>h.values.filter(([x])=>x===term).map(([,v])=>v)))];
+    const action=book.actions.find(a=>a.verb===term&&line.includes(' '+a.op+' '+part));
+    const defs=book.rules.filter(r=>r.name===(action?.key??term));
+    let cls,info;
+    if(term===label){
+     cls="label";info=["כלל · "+label,rule.uses.join(" · "),"התאמות · "+matches.length,
+      ...matches.map(h=>h.values.map(([x,y])=>x+" = "+y).join(", "))].join("\n");
+    }else if(roles.has(term)){
+     cls="role";info=term+" ∈ "+roles.get(term)+(values.length?"\n"+values.join(" · "):"");
+    }else if(facts.has(action?.key??term)){cls="fact";info=facts.get(action?.key??term)}
+    else if(rolesHasDomain(term)){cls="role";info="תחום · "+term}
+    else if(defs.length){
+     cls=imports.has(term)?"import":"result";
+     info=[imports.get(term),...defs.map(r=>(action?.signature??r.name+" ("+r.args.join(", ")+")")+"\n"+r.label)].filter(Boolean).join("\n");
+    }else {cls="import";info=book.imports.map(([,k])=>k)[0]||term}
+    add(div,part,cls,info);
+   }else while(part){
+    const word=order.find(k=>part===k||part.startsWith(k+" "));
+    if(word){add(div,word,"kw",keywords.get(word));part=part.slice(word.length);continue}
+    const n=part.match(/^\d+/)?.[0];
+    if(n){add(div,n,"role","ערך קבוע · "+n);part=part.slice(n.length);continue}
+    div.append(part[0]);part=part.slice(1);
+   }
+  }
+ }
+}
+function rolesHasDomain(name){return [...roles.values()].includes(name)}
+function show(e){
+ const el=e.target.closest("[data-tip]");
+ if(!el){tip.hidden=true;return}
+ tip.textContent=el.dataset.tip;tip.hidden=false;
+ const r=el.getBoundingClientRect();
+ tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.right-tip.offsetWidth))+"px";
+ tip.style.top=(r.bottom+tip.offsetHeight+10<innerHeight?r.bottom+6:Math.max(8,r.top-tip.offsetHeight-6))+"px";
+}
+for(const event of ["pointerover","focusin","click"])document.addEventListener(event,show);
+for(const event of ["scroll","focusout"])document.addEventListener(event,()=>tip.hidden=true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")tip.hidden=true});
+for(const b of document.querySelectorAll("nav button"))b.onclick=()=>choose(b.value);
+row.onchange=$("full").onchange=render;
+function init(){
+ const [id,n]=location.hash.slice(1).split("/");
+ choose(Object.hasOwn(pages,id)?id:"send",Number(n)-1);
+}
+addEventListener("hashchange",init);init();
+</script>
+</html>

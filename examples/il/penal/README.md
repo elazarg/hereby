@@ -24,6 +24,8 @@ The first command runs the second, checks the result and writes a standalone HTM
 
 The checks require a Lean trace for every case, at least one activated clause per section and 11 specific contrasts. The 45 synthetic cases activate 201 of 473 clauses. An activated clause can be an intermediate definition. Neither the coverage test nor the checked text round trip establishes legal equivalence. The examples and expected contrasts were written with the model.
 
+Eight clauses now use [quantity bounds](../../../Law/README.md#quantity-bounds). The rule supplies the threshold and its domain. A case supplies the value being compared. The [structured comparison](../../../experiments/structure/README.md) goes further for selected questions in §§2, 15 and 37. Its assumptions and input schemas are separate from this book.
+
 ## Boundaries of the translation
 
 * A reading fixes one case key, one person or entity, one relevant offense and one assessment context. A new party, offense, circumstance or proposed sanction needs another assessment. Some examples isolate just one provision. Input tables are explicitly complete, so omissions count as negative. This would be unsafe for incomplete real records.

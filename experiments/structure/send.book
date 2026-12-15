@@ -1,0 +1,78 @@
+Roles
+  "שולח" from "אנשים"
+  "נמען" from "אנשים"
+  "תסקיר" from "מסמכים"
+  "הליך" from "הליכים"
+  "קבלה" from "זמנים"
+  "גזירה" from "זמנים"
+  "מסירה" from "זמנים"
+
+Findings
+  fixed "אחראי למשלוח" for "שולח", "הליך"
+  fixed "נציב" for "נמען", "גזירה"
+  fixed "התקבל" for "תסקיר", "הליך", "קבלה"
+  varying "נגזר מאסר" for "הליך", "גזירה"
+  varying "שולח" did "לשלוח העתק" towards "נמען" concerning "תסקיר" at "מסירה"
+  varying "איסור בדיקה חיצוני" for "שולח", "נמען", "תסקיר"
+
+In each reading
+  "מאסר אחרי קבלת התסקיר" for "תסקיר", "הליך", "גזירה"
+    under "37ג — הליך משותף" for some "קבלה"
+      if "התקבל" and "נגזר מאסר" and "קבלה" precedes "גזירה"
+  "שולח" must "לשלוח העתק" towards "נמען" concerning "תסקיר"
+    under "37ג — מטלה" for some "הליך", "גזירה"
+      if "מאסר אחרי קבלת התסקיר" and "אחראי למשלוח" and "נציב"
+    fulfilled as "המשלוח קיים את המטלה"
+    under "בדיקת ביצוע לאחר גזירה" for some "הליך", "גזירה", "מסירה"
+      if "מאסר אחרי קבלת התסקיר" and "אחראי למשלוח" and "נציב"
+      and "שולח" did "לשלוח העתק" towards "נמען" concerning "תסקיר" at "מסירה"
+      and "גזירה" precedes "מסירה"
+  "שולח" must not "לשלוח העתק" towards "נמען" concerning "תסקיר"
+    under "בדיקת סתירה סינתטית" if "איסור בדיקה חיצוני"
+
+Evidence
+Domain "אנשים" contains "טל", "גל", "אור"
+Domain "מסמכים" contains "תסקיר א", "תסקיר ב"
+Domain "הליכים" contains "ראשון", "שני"
+Domain "זמנים" contains "א", "ב", "ג"
+At 1 in "זמנים" place "א"
+At 2 in "זמנים" place "ב"
+At 3 in "זמנים" place "ג"
+Complete "אחראי למשלוח"
+Complete "נציב"
+Complete "התקבל"
+Complete "נגזר מאסר"
+Complete "שולח" did "לשלוח העתק" towards "נמען" concerning "תסקיר" at "מסירה"
+Complete "איסור בדיקה חיצוני"
+Yes "אחראי למשלוח" for "טל", "ראשון"
+Yes "אחראי למשלוח" for "טל", "שני"
+Yes "נציב" for "גל", "ב"
+Yes "התקבל" for "תסקיר א", "ראשון", "א"
+
+Reading "אותו הליך"
+Yes "נגזר מאסר" for "ראשון", "ב"
+Yes "טל" did "לשלוח העתק" towards "גל" concerning "תסקיר א" at "ג"
+
+Reading "הליך אחר"
+Yes "נגזר מאסר" for "שני", "ב"
+Yes "טל" did "לשלוח העתק" towards "גל" concerning "תסקיר א" at "ג"
+
+Reading "נמען אחר"
+Yes "נגזר מאסר" for "ראשון", "ב"
+Yes "טל" did "לשלוח העתק" towards "אור" concerning "תסקיר א" at "ג"
+
+Reading "מסמך אחר"
+Yes "נגזר מאסר" for "ראשון", "ב"
+Yes "טל" did "לשלוח העתק" towards "גל" concerning "תסקיר ב" at "ג"
+
+Reading "משלוח מוקדם"
+Yes "נגזר מאסר" for "ראשון", "ב"
+Yes "טל" did "לשלוח העתק" towards "גל" concerning "תסקיר א" at "א"
+
+Reading "איסור על אותו משלוח"
+Yes "נגזר מאסר" for "ראשון", "ב"
+Yes "איסור בדיקה חיצוני" for "טל", "גל", "תסקיר א"
+
+Reading "איסור על משלוח אחר"
+Yes "נגזר מאסר" for "ראשון", "ב"
+Yes "איסור בדיקה חיצוני" for "טל", "גל", "תסקיר ב"

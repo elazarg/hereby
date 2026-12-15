@@ -24,7 +24,7 @@ section{scroll-margin-top:90px;background:#fff;border:1px solid var(--line);bord
 section>.flex{background:#eff3ed;padding:16px 23px;border-bottom:1px solid var(--line)}
 h2{font-size:25px;line-height:1.4}h2 b{font:600 17px Arial;color:var(--green);margin-left:12px}
 section a{font-size:15px}article{padding:19px 23px;scroll-margin-top:100px}article+article{border-top:1px solid #e5ebe6}
-h3{font-size:20px;line-height:1.6;font-weight:500}.result{font-weight:bold;color:var(--green)}.fact{color:var(--blue)}.kw{color:var(--plum);font-weight:600}.role{color:var(--rust)}.label{color:#53676a;font-size:.91em;font-variant-numeric:tabular-nums}.num{color:#784602}
+h3{font-size:20px;line-height:1.6;font-weight:500}.result{font-weight:bold;color:var(--green)}.fact{color:var(--blue)}.kw{color:var(--plum);font-weight:600}.role{color:var(--rust)}.label{color:#53676a;font-size:.91em;font-variant-numeric:tabular-nums}.unit,.num{color:#784602}
 .rule{padding:7px 13px;line-height:1.9;border-inline-start:3px solid #dee5df;margin:7px 0 0}.rule.hit{background:#f1f9f3;border-color:var(--green)}.badge{font:600 13px Arial;display:inline-block;border-radius:4px;color:var(--green);background:var(--soft);padding:4px 8px;margin-inline-start:8px;vertical-align:middle}
 .token{cursor:help;border-radius:3px;overflow-wrap:anywhere}.token:hover,.token:focus,.pinned{background:#fff0c7;box-shadow:0 0 0 1px #d9ae45}
 #tip{position:fixed;z-index:8;max-width:min(370px,94vw);background:#12343b;color:white;padding:15px 18px;border-radius:9px;box-shadow:0 8px 28px #14292e35;font-size:16px;line-height:1.6;overflow:auto;max-height:55dvh;white-space:pre-line}
@@ -84,6 +84,12 @@ function syntax(node,raw,label){
  while(gap){
   const separator=gap.match(/^[ ,]+/);
   if(separator){node.append(separator[0]);gap=gap.slice(separator[0].length);continue}
+  const literal=gap.match(/^(\d+) (?="|$)/);
+  if(literal){
+   const el=text("span",literal[1],"token num");
+   el.tabIndex=0;el.dataset.type="num";el.dataset.key=literal[1];node.append(el);
+   gap=gap.slice(literal[1].length);continue;
+  }
   const key=keywords.find(k=>gap===k||gap.startsWith(k+" "));
   if(!key)throw new Error("Unrecognized syntax "+gap);
   const el=text("span",key,"token kw");
@@ -102,7 +108,7 @@ function highlight(node,line,label){
  const pieces=line.trim().split(/("[^"]*")/);
  pieces.forEach((s,i)=>{
   if(i%2===0){syntax(node,s,label);return}
-  const key=s.slice(1,-1), type=key===label?"label":kind(key);
+  const key=s.slice(1,-1), type=key===label?"label":/ \d+ $/.test(pieces[i-1])?"unit":kind(key);
   const el=text("span",s,"token "+type);
   el.tabIndex=0;el.dataset.type=type;el.dataset.key=key;
   if(label)el.dataset.label=label;
@@ -237,6 +243,7 @@ function details(el,sticky){
   }
   links.push([r,"סעיף "+r.key]);
  }else if(type==="role")info.push("תפקיד · "+data.declarations[key].trim(),active.hits[label]||"");
+ else if(type==="unit")info.push("תחום הכמות שנבדק מול תפקיד הערך");
  else if(type==="num")info.push("ערך קבוע בהשוואה");
  else if(type==="fact"||type==="result"){
   info.push(data.declarations[key].trim(),select.value+" · "+state(active));

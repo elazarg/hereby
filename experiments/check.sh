@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 lake build Law.AuditReport Law.BookSupport Law.Modal.Strategy Law.Modal.Procedure Law.Protocol
-for example in uniformity/Boundaries uniformity/Compare filing/Check induction/Proof applicability/Check; do
+for example in uniformity/Boundaries uniformity/Compare filing/Check induction/Proof applicability/Check \
+    composition/Register composition/Boundaries structure/Check; do
   lake env lean --run "experiments/$example.lean"
 done
 lake env lean --run experiments/handoff/Check.lean --matrix | python3 -B experiments/handoff/compare.py

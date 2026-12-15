@@ -8,6 +8,7 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Question | Start here |
 |---|---|
+| Which distinctions survive when legal terms become rules? | [Quantities, status and delivery](structure/README.md) and the [register and coverage regressions](composition/README.md) |
 | When is a missing result outside the rule’s scope? | [Applicability, counts and queries](applicability/README.md) |
 | How do recursive rules find a path without a fixed depth? | [Induction](induction/README.md), including commands for the separate trial 23 corpus and larger sweeps |
 | Which grounds survive withdrawal of a source? | [Positive support](../Law/README.md#positive-books-and-provenance), [comparison](uniformity/Compare.lean) and [boundary cases](uniformity/Boundaries.lean) |
@@ -18,7 +19,7 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Study | How to run it |
 |---|---|
-| [Clause composition and dependency checks](composition/README.md) | `bash experiments/composition/check.sh` reproduces the survey and known failures |
+| [Clause composition and dependency checks](composition/README.md) | `bash experiments/composition/check.sh` runs the 89-book survey, dependency regressions and awareness example |
 | [Interpretations and amendments](../docs/semantics/README.md) | `bash experiments/semantics/check.sh` compares the recorded partitions and generates an explorer |
 | [Finite support and testimony](support/README.md) | `bash experiments/support/check.sh` |
 | [Waiver and notice](trial/README.md#replay) | Follow the replay instructions for the two representations |

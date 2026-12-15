@@ -72,10 +72,13 @@ The short form uses declared role names. The expanded form prints the arguments 
 ```sh
 d=examples/il/gift
 ./lawbook run "$d/gift.ruleset" "$d/promise.evidence"
+./lawbook run "$d/gift.ruleset" "$d/intervals.evidence"
 python3 -B trials/13/explorer.py > gift.html
 ```
 
 Open `gift.html` for two interactive cases in Hebrew. The model covers all eight sections of Israel’s Gift Law as enacted. The [Hebrew guide](examples/il/gift/README.md) maps every section to its rules and identifies the judgments supplied by the reader.
+
+Section 3 illustrates where a judgment belongs. The [rule](examples/il/gift/gift.ruleset#L91-L97) joins the day the recipient learned of the gift to the day they notified the giver of rejection. It checks their order and asks whether **that interval** was reasonable for **that gift**. The [six readings](examples/il/gift/intervals.evidence) use complete lists, so an omitted judgment counts as false. The dates are labels mapped to day numbers. Same-day events tie. The interval is represented by its two endpoints and no fixed deadline is assumed.
 
 The Hebrew and English displays use the same evaluator. To change the output language, put `--he` or `--en` before the command. Quoted names keep their original spelling. [Trial 13](trials/13/RESULTS.md) checks both displays and explains where the model stops.
 

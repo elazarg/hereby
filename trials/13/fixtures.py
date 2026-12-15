@@ -1,6 +1,7 @@
 """Encode stipulated facts. All conclusions, including the date test, live in the ruleset."""
 from pathlib import Path
 import re
+from datetime import date
 
 here = Path(__file__).resolve().parent
 example = here.parents[1] / "examples/il/gift"
@@ -10,8 +11,9 @@ facts = {
     "free": "ההענקה ללא תמורה",
     "intent": "הנותן התכוון לתת מתנה",
     "accept": "הסכמת המקבל בעת ההקניה הוכחה בנפרד",
+    "learn": "נודע למקבל על המתנה",
     "decline": "המקבל הודיע לנותן על דחייה",
-    "timely": "ההודעה נמסרה בתוך זמן סביר מאז שנודע למקבל",
+    "timely": "משך הזמן בין הידיעה להודעה סביר בנסיבות הפעולה",
     "condition": "נקבע תנאי",
     "suspended": "התנאי מעכב כעת את ההקניה",
     "do": "הוטל חיוב לעשות מעשה בדבר המתנה",
@@ -46,13 +48,19 @@ def fact(label, *args, yes=True):
     return ('מתקיים' if yes else 'אינו מתקיים') + f' "{label}" לגבי ' + names(args)
 
 def record(readings, *, item="הכינור", giver="נועה", receiver="עידו", day="20260501",
-           kind=1, promise=False, duties=(), parties=(), officials=(), explicit=()):
+           kind=1, promise=False, duties=(), parties=(), officials=(), explicit=(), dates=()):
     """One act per record. Each reading lists all positives for the varying findings.
     A tuple specifies a relation with extra roles. An explicit finding also records negatives."""
     people = list(dict.fromkeys([giver,receiver,*parties,*officials]))
+    # Representative days for the original camera case and consent truth table.
+    start, end = day[:4]+"0601", day[:4]+"0602"
+    defaults = {"decline": (end,), "timely": (start,end)}
+    legacy = any(k in entries for _,entries in readings for k in defaults)
+    days = sorted({"19681001",day,*dates,*(defaults["timely"] if legacy else ())})
     domains = [("פעולות",[item]), ("אנשים",people), ("חיובים",duties or ["אין חיוב בתיק"]),
-               ("סוגי הענקה",kinds), ("תאריכים", sorted({"19681001",day}))]
+               ("סוגי הענקה",kinds), ("תאריכים", days)]
     lines=["נתונים"]+[f'תחום "{k}" כולל {names(vs)}' for k,vs in domains]
+    lines += [f'בזמן {date.fromisoformat(d).toordinal()} בתחום "תאריכים" מציבים את "{d}"' for d in days]
     for name in re.findall('^  ממצא (?:קבוע|משתנה) "([^"]+)"', rules, re.M):
         if name not in [facts[k] for k in explicit]:
             lines.append(f'רשימה מלאה עבור "{name}"')
@@ -63,8 +71,10 @@ def record(readings, *, item="הכינור", giver="נועה", receiver="עיד�
         lines.append(fact(key,person))
     for title, entries in readings:
         lines.extend(["",f'גרסה "{title}"'])
+        if legacy:
+            lines.append(fact(facts["learn"],item,start))
         for entry in entries:
-            k,*extra = (entry,) if isinstance(entry,str) else entry
+            k,*extra = (entry,*defaults.get(entry,())) if isinstance(entry,str) else entry
             lines.append(fact(facts[k],item,*extra))
         for k in explicit:
             if k not in entries:

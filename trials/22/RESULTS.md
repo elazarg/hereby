@@ -30,3 +30,5 @@ Yes "client requires property" for "exporter", "DURATION"
 ```
 
 The first report chose witnesses that met the remainder of the minimal group but omitted mandatory properties outside it. That is sufficient to certify minimality. It also illustrates why a useful explanation should prefer witnesses that satisfy more of the surrounding rules.
+
+After this observation, the report now prefers witnesses with the fewest total failed requirements. It lists any remaining failures outside the group. In this experiment every displayed witness keeps the timestamp, identifier and any required start. The test checks both the selections and the explanations. The solver and its certificate are unchanged.

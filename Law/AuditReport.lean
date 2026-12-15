@@ -59,13 +59,19 @@ def Surface.planReport (lang : Language) (result : Planning.Search) : String × 
   | .blocked core _ =>
     out := out.push (if he then "קבוצה מינימלית של דרישות סותרות בתחום שנבדק"
       else "Inclusion-minimal conflict within the declared choices")
+    -- A core witness may fail unrelated requirements. Prefer one that
+    -- preserves as much of the surrounding framework as possible.
+    let ranked := result.candidates.mergeSort (fun x y => x.failed.length <= y.failed.length)
     for n in core do
       let hs := result.candidates.flatMap fun c => c.grounds.filter (·.conclusion == n.atom)
       out := out.push ("  " ++ w.action n ++ " " ++ w.under ++ " " ++ labels hs)
       let others := core.erase n
-      if let some c := result.candidates.find? (fun c => Compatibility.meets others c.failed) then
+      if let some c := ranked.find? (fun c => Compatibility.meets others c.failed) then
         out := out.push ("    " ++ (if he then "לשאר הדרישות בקבוצה" else "Meets the rest of this group") ++
           " — " ++ choicesText w c.choices)
+        for extra in c.failed.filter (· != n) do
+          out := out.push ("      " ++ (if he then "דרישה נוספת שלא קוימה" else "Also fails") ++
+            " — " ++ w.action extra)
     return (String.intercalate "\n" out.toList,1)
 
 end Law.Book

@@ -44,6 +44,13 @@ def main : IO Unit := do
       unless expected == 0 && core.length == 3 &&
           core.all (fun a => ["DTEND","DURATION"].contains a.matter) do
         throw (IO.userError "failed to isolate the end properties")
+    if expected == 0 then
+      let (report,_) := Surface.planReport .en search
+      if report.contains "Also fails" then throw (IO.userError "unnecessary collateral failure")
+      let examples := (report.splitOn "\n").filter (·.contains "Meets the rest")
+      unless examples.length == 3 && examples.all (fun line =>
+          line.contains "DTSTAMP" && line.contains "UID" && (method || line.contains "DTSTART")) do
+        throw (IO.userError "witness lost unrelated required properties")
     let p ← get (Surface.print d .he true)
     let back ← get (Surface.read p.text)
     unless (← get (Surface.articles back .en)).text ++ "\n" == profile book method ending duration do

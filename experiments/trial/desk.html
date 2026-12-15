@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One more notice · Law</title>
+<style>
+body{margin:4vw auto;padding:0 5%;max-width:840px;font:17px/1.5 system-ui;color:#172f38;background:#faf9f3}
+h1{font:normal clamp(38px,7vw,65px) Georgia;margin:12px 0}b,small{color:#14675c}
+fieldset{border:1px solid #ccd3ce;border-radius:8px;margin:10px 0;padding:12px}
+legend{font-weight:600}label{display:inline-block;margin:3px 15px 3px 0}input{accent-color:#14675c}
+table{border-collapse:collapse;width:100%;margin:1em 0}th,td{text-align:left;border-bottom:1px solid #ccd3ce;padding:9px 3px}
+article{border-left:5px solid #14675c;padding:15px;background:#e6f2ed}
+article.fail{background:#f6e6dc;border-color:#964424}footer{font-size:14px;margin:24px 0}
+</style>
+<small>LAW &nbsp; / &nbsp; INFORMATION AND ACTION</small>
+<h1>One more notice</h1>
+A buyer waived strict performance of terms A and B, then sent a separate notice for each. Initially we know at least one arrived. Can the buyer restore strict performance of both with one more reliably delivered notice?
+<fieldset id="cases"><legend>Which prior receipts are possible?</legend>
+<label><input type=checkbox value=0>Neither</label>
+<label><input type=checkbox value=1 checked>A only</label>
+<label><input type=checkbox value=2 checked>B only</label>
+<label><input type=checkbox value=3 checked>Both</label></fieldset>
+<fieldset><legend>What can the buyer learn?</legend>
+<label><input type=radio name=signal value=none>No check</label>
+<label><input type=radio name=signal value=a checked>Did A arrive?</label>
+<label><input type=radio name=signal value=maybe>Ask about A, silence possible</label>
+<label><input type=radio name=signal value=all>Full record</label></fieldset>
+<fieldset><legend>Which choices are available?</legend>
+<label><input type=checkbox id=combined>Allow a single notice covering both terms</label></fieldset>
+<article aria-live=polite id=result></article>
+<table><thead><tr><th>Reply</th><th>Possible prior receipts</th><th>Safe choices</th></tr></thead><tbody></tbody></table>
+<p>Each row needs at least one choice that works in every case in that row. Try turning off the check, allowing silence, or adding the possibility that neither arrived.</p>
+<footer>This experiment assumes independent terms, reasonable demands, no reliance objection, and no further change except the selected action. The action limit is a hypothetical resource constraint. Change the first panel to explore other starting evidence.</footer>
+<script>
+const names=['Neither','A only','B only','Both'], actions=['Do nothing','Send A','Send B','Send both'];
+function render(){
+ const worlds=Array.from(document.querySelectorAll('#cases input:checked'),e=>+e.value);
+ const mode=document.querySelector('input[name=signal]:checked').value;
+ const rows=new Map(), body=document.querySelector('tbody'), result=document.querySelector('#result');
+ body.replaceChildren();
+ for(const w of worlds){
+  let answer=w&1?'Yes':'No';
+  let replies={none:['No check'],a:[answer],maybe:[answer,'Silence'],all:[names[w]]}[mode];
+  for(const r of replies){if(!rows.has(r))rows.set(r,[]);rows.get(r).push(w)}
+ }
+ let win=worlds.length>0,known=true;
+ for(const [r,ws] of rows){
+  let safe=[0,1,2,3].filter(m=>(m<3||document.querySelector('#combined').checked)&&ws.every(w=>(w|m)===3));
+  if(!safe.length)win=false;
+  if(ws.length>1)known=false;
+  const tr=body.insertRow();
+  for(const text of [r,ws.map(w=>names[w]).join(' / '),safe.map(m=>actions[m]).join(' or ')||'None'])tr.insertCell().textContent=text;
+ }
+ result.className=win?'':'fail';
+ result.textContent=!worlds.length?'Select at least one possible record.':win?(known?'Guaranteed. Each reply identifies the record.':'Guaranteed, even though some replies leave the record uncertain.'):'No guarantee. At least one reply leaves no safe choice.';
+}
+document.addEventListener('change',render);render()
+</script></html>

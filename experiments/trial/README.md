@@ -60,3 +60,5 @@ python3 experiments/trial/scope.py
 ```
 
 The second Python script verifies the digest, generates a temporary Law book, executes the current interpreter on 392 readings and checks both frozen implementations with the extension. The tests check this encoding by execution. They provide no theorem about all legal systems.
+
+[Follow-up experiment](information.md) — how much evidence does a buyer need to choose a successful intervention?

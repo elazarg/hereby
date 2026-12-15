@@ -75,25 +75,30 @@ def book(cases):
         yield from evidence(*case)
 
 
+def replay(cases):
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp) / 'scope.book'
+        path.write_text('\n'.join(book(cases)) + '\n')
+        lines = check_output(['lake', 'env', 'lean', '--run', str(here / 'Replay.lean'),
+                              str(path)], text=True).splitlines()
+    assert len(lines) == len(cases)
+    assert all(line.startswith('=') for line in lines)
+    return [frozenset(line[1:]) for line in lines]
+
+
 if __name__ == '__main__':
     digest = sha256((here / 'reserved.txt').read_bytes()).hexdigest()
     assert digest in (here / 'brief.md').read_text()
     cases = list(scenarios())
     future = [(history + (good,), barred) for history, barred in cases]
-    with TemporaryDirectory() as tmp:
-        path = Path(tmp) / 'scope.book'
-        path.write_text('\n'.join(book(cases + future)) + '\n')
-        lines = check_output(['lake', 'env', 'lean', '--run', str(here / 'Replay.lean'),
-                              str(path)], text=True).splitlines()
-    assert len(lines) == 2 * len(cases)
+    lines = replay(cases + future)
     for i, (history, barred) in enumerate(cases):
         now, later = lines[i], lines[i + len(cases)]
-        assert now.startswith('=') and later.startswith('=')
         for model in (events, rules):
             result = extend(model, history, barred)
-            assert result == frozenset(now[1:]), (history, barred, result, now)
-            assert remaining(model, history, barred) == frozenset(later[1:]) - result
-            assert frozenset(later[1:]) == terms - barred
+            assert result == now, (history, barred, result, now)
+            assert remaining(model, history, barred) == later - result
+            assert later == terms - barred
     print(len(cases), 'histories and their continuations agree with Law')
     for model in (events, rules):
         def current(c):

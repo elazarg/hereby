@@ -4,6 +4,8 @@
 
 **Can we state how a rule works while leaving the judgments it depends on open to challenge?**
 
+[Trial 13](trials/13/RESULTS.md) uses [all eight sections of Israel’s Gift Law](examples/il/gift/README.md) to test the Hebrew presentation. Changing a public-interest finding changes who may demand performance of a duty under a gift. The transfer itself stays fixed. [Inspect the Hebrew rules](examples/il/gift/gift.ruleset).
+
 [Trial 12](trials/12/RESULTS.md) asks what has to stay the same when the evidence admits several accounts. Ada and Ben each heard one clip in the first account. In the second, they swap clips. Can the station name a listener who can vouch for the same clip in every account?
 
 ```text
@@ -115,7 +117,7 @@ CISG 17. For each offer, it ends at the first event meeting all the conditions b
 
 The input fixes the classifications of the communications. The program matches the offer and recipient and identifies the first qualifying event. Evidence can be contested by changing its classification and running both readings. Order stays visible in the computation. The language cannot settle whether a particular ambiguous message counts as a rejection. See [the source and scope](trials/01/CHECKLIST.md).
 
-This repository is a language lab. It contains competing small designs and twelve recorded trials. There is no settled grammar, legal database, case-specific advice or audited translation of a body of law.
+This repository is a language lab. It contains competing small designs and thirteen recorded trials. There is no settled grammar, legal database, case-specific advice or audited translation of a body of law.
 
 ## Run it
 
@@ -184,12 +186,13 @@ The [named draft reader](Law/Draft.lean) feeds the earlier conditional evaluator
 
 The original CLI is still available with `lake build`, `lake exe law`, `lake exe law print` and `lake exe law read trials/01/development.law`. Its [demonstration rules](trials/01/development.law) use the expanded format. [Development.lean](Law/Development.lean) shows the adapters. `lake test` exercises the original development set.
 
-**`bash check.sh` replays all twelve trials.** Use `--history` for the archived runs or `--live` for the working library. The [guide](trials/12/GUIDE.md) describes preservation before edits. It verifies the manifests, reproduces the draws, compares saved scores and runs the separate revisions and explorer export checks. Git and a network connection are unnecessary for replay with the pinned toolchain installed.
+**`bash check.sh` replays all thirteen trials.** Use `--history` for the archived runs or `--live` for the working library. The [guide](trials/13/RESULTS.md#שחזור) describes preservation before edits. It verifies the manifests, reproduces the draws, compares saved scores and runs the separate revisions and explorer export checks. Git and a network connection are unnecessary for replay with the pinned toolchain installed.
 
 ## Findings
 
 | Question | Evidence |
 |---|---|
+| Can the same interpreter read Hebrew and English? | [Trial 13](trials/13/RESULTS.md) recovered the same source and trace from 28 printed pages. The Gift Law cases exposed a separate error in the transition rule. |
 | What changes when a clause keeps one fewer role? | [Trial 12](trials/12/RESULTS.md) changes two decisions in five cases without changing a single local ground. |
 | Does counting witnesses tell us how many readings support a claim? | [Trial 11](trials/11/RESULTS.md) finds that repeating a witness changes no votes. Repeating an account under a new name can reverse a majority. |
 | Must one witness work in every reconstruction? | [Trial 10](trials/10/RESULTS.md) keeps the tested tuple fixed while permitting different witnesses in each alternative. Missing coverage blocks the decision. |

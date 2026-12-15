@@ -45,13 +45,16 @@ def restore(edition, dest):
         for src, name in sources("11"):
             if name.name in ("lakefile.toml","lake-manifest.json","lean-toolchain"):
                 shutil.copy2(src,dest/name)
-    if edition == "12":
-        trial = root/"trials/12"
-        for m in ("blind.sha256","reading.sha256","first.sha256","score.sha256"):
+    if edition in ("12", "13"):
+        trial = root/"trials"/edition
+        manifests = ["blind.sha256","first.sha256","score.sha256"]
+        if edition == "12":
+            manifests.append("reading.sha256")
+        for m in manifests:
             subprocess.run(["sha256sum","--quiet","-c",m],cwd=trial,check=True)
             for line in (trial/m).read_text().splitlines():
                 name = line.split(maxsplit=1)[1]
-                shutil.copy2(trial/name,dest/"trials/12"/name)
+                shutil.copy2(trial/name,dest/"trials"/edition/name)
     if edition in ("11","11b"):
         trial = root/"trials/11"
         manifests = ["blind.sha256","first.sha256","reading.sha256","comparison.sha256"]
@@ -92,17 +95,23 @@ def replay(edition, dest):
             raise SystemExit("trial 11 transfer score differs")
         print("Trial 11 follow-up before counting reproduced.")
         return
-    if edition == "12":
-        run("lake","build","Law.Projection")
-        run("python3","-B","trials/12/radio.py",".")
-        raw = run("lake","env","lean","--run","trials/12/First.lean",".",stdout=subprocess.PIPE)
-        trial = dest/"trials/12"
+    if edition in ("12", "13"):
+        trial = dest/"trials"/edition
+        if edition == "12":
+            run("lake","build","Law.Projection")
+            run("python3","-B","trials/12/radio.py",".")
+            inputs = ["."]
+        else:
+            run("lake","build","Law.Hebrew")
+            run("python3","-B","trials/13/cases.py",".")
+            inputs = [f"case{i}.evidence" for i in range(10)]
+        raw = run("lake","env","lean","--run",trial/"First.lean",*inputs,stdout=subprocess.PIPE)
         if sha256(raw.stdout).hexdigest() != (trial/"outputs.sha256").read_text().split()[0]:
-            raise SystemExit("trial 12 first traces differ")
-        score = run("python3","-B","trials/12/score.py",input=raw.stdout,stdout=subprocess.PIPE)
+            raise SystemExit(f"trial {edition} first traces differ")
+        score = run("python3","-B",trial/"score.py",input=raw.stdout,stdout=subprocess.PIPE)
         if score.stdout != (trial/"first.txt").read_bytes():
-            raise SystemExit("trial 12 first score differs")
-        print("Trial 12 frozen traces and score reproduced.")
+            raise SystemExit(f"trial {edition} first score differs")
+        print(f"Trial {edition} frozen traces and score reproduced.")
         return
     run("lake","build","Law.Framework")
     if edition == "11":
@@ -125,7 +134,7 @@ def replay(edition, dest):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("edition",choices=["09","10","11","11b","12"])
+    parser.add_argument("edition",choices=["09","10","11","11b","12","13"])
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--verify",action="store_true")
     group.add_argument("--restore",type=Path, metavar="NEW_DIRECTORY")

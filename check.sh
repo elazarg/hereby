@@ -3,17 +3,17 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 run_history() {
-  for v in 09 10 11 11b 12; do python3 -B history/replay.py "$v"; done
+  for v in 09 10 11 11b 12 13; do python3 -B history/replay.py "$v"; done
 }
 case "$*" in
   --history) run_history; exit 0 ;;
-  --live) for v in 09 10 11 11b 12; do python3 -B history/replay.py "$v" --verify; done ;;
+  --live) for v in 09 10 11 11b 12 13; do python3 -B history/replay.py "$v" --verify; done ;;
   "") run_history ;;
   *) echo 'usage: bash check.sh [--history|--live]' >&2; exit 2 ;;
 esac
 printf 'Testing the current library against the earlier examples.\n'
 bash trials/01/check.sh
-lake build Law.Projection Law.Replication Law.Framework Law.Units Law.Transcript Law.Handoff Law.Archive Law.Endpoints Law.Probes Law.Register Law.Protocol Law.Memory Law.Inquiry Law.Delegation Law.Reasons Law.Earliest Law.Edits Law.Review
+lake build Law.Hebrew Law.Replication Law.Framework Law.Units Law.Transcript Law.Handoff Law.Archive Law.Endpoints Law.Probes Law.Register Law.Protocol Law.Memory Law.Inquiry Law.Delegation Law.Reasons Law.Earliest Law.Edits Law.Review
 tmpdir="$(mktemp -d)"
 trap 'rm -f "$tmpdir"/*; rmdir "$tmpdir"' EXIT
 root="$PWD"
@@ -233,4 +233,20 @@ python3 -B "$d/size.py" "$tmpdir" | tee "$tmpdir/sizes"
 diff -u "$d/size.txt" "$tmpdir/sizes"
 "$leanbin" --run "$d/Boundary.lean" "$tmpdir"
 python3 -B "$d/explorer.py" "$tmpdir/12.jsonl" > "$tmpdir/radio.html"
-printf 'All twelve trials replayed successfully.\n'
+printf 'Replaying trial 13.\n'
+d=trials/13
+example=examples/il/gift
+(cd "$d"; for m in blind first score; do sha256sum --quiet -c "$m.sha256"; done)
+python3 -B "$d/current.py" "$tmpdir"
+"$leanbin" --run "$d/First.lean" "$tmpdir"/case{0..9}.evidence > "$tmpdir/13.jsonl"
+python3 -B "$d/score.py" < "$tmpdir/13.jsonl" | tee "$tmpdir/score13"
+diff -u "$d/first.txt" "$tmpdir/score13"
+"$leanbin" --run "$d/First.lean" "$tmpdir"/control{0..9}.evidence | python3 -B "$d/controls.py"
+"$leanbin" --run "$d/Surface.lean" "$tmpdir"
+"$leanbin" --run Book.lean --en expand "$example/gift.ruleset" "$example/promise.evidence" > "$tmpdir/gift.en"
+"$leanbin" --run Book.lean --he shorten "$tmpdir/gift.en" > "$tmpdir/gift.he"
+{ cat "$example/gift.ruleset"; echo; cat "$example/promise.evidence"; } | diff -u - "$tmpdir/gift.he"
+"$leanbin" --run Book.lean run "$tmpdir/gift.he" | grep -F '"רשות החזרה תלויה בגרסה"'
+"$leanbin" --run "$d/First.lean" "$example"/{promise,violin}.evidence > "$tmpdir/gifts.jsonl"
+python3 -B "$d/explorer.py" "$tmpdir/gifts.jsonl" > "$tmpdir/gift.html"
+printf 'All thirteen trials replayed successfully.\n'

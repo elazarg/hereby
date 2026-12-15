@@ -1,0 +1,66 @@
+import Law.Hebrew
+open Law.Book
+
+private def get (x : Except String α) : IO α := match x with
+  | .ok a => pure a
+  | .error e => throw (IO.userError e)
+
+private def expect (b : Bool) (message : String) : IO Unit :=
+  unless b do throw (IO.userError message)
+
+private def both (src : String) (cut : Option Cutoff := none) : IO Unit := do
+  let d ← get (Surface.read src)
+  let expected ← get (d.run cut)
+  for lang in [Surface.Language.en,.he] do
+    for verbose in [false,true] do
+      let p ← get (Surface.print d lang verbose)
+      let back ← get (Surface.read (p.text ++ "\n"))
+      expect (back.source == d.source) "source changed"
+      expect ((← get (back.run cut)) == expected) "calculation changed"
+      if lang == .en then expect (p.text == (← get (page d verbose)).text) "English text changed"
+
+private def combine (a b : String) : IO String := do
+  return (← IO.FS.readFile a) ++ "\n" ++ (← IO.FS.readFile b)
+
+private def reject (x : Except String α) (msg : String) : IO Unit := do
+  if let .ok _ := x then throw (IO.userError msg)
+
+#print axioms Law.Book.Surface.injective
+
+def main (args : List String) : IO Unit := do
+  let [dir] := args | throw (IO.userError "supply control directory")
+  for (en,he) in Hebrew.phrases do
+    expect ((← get (Hebrew.convert true en)) == he && (← get (Hebrew.convert false he)) == en) en
+  let acct ← IO.FS.readFile "trials/12/accounts.book"
+  let withKeywords := acct.replace "Desk 1" "if and using for אם לגבי בכל גרסה בנפרד" |>.replace
+    "has an account" "תפקידים אם וגם not under for"
+  both withKeywords
+  let market ← combine "trials/12/market.ruleset" "trials/12/market.evidence"
+  both market
+  both (market.replace "every reading supports \"named and incurred\"" "more than half of the listed readings support \"named and incurred\"")
+  both (← combine "trials/12/desk.ruleset" (dir ++ "/desk.evidence")) (some ⟨2,2⟩)
+  let quay ← combine "trials/12/quay.ruleset" (dir ++ "/extra.evidence")
+  both quay (some ⟨9,9⟩)
+  let q ← get (Surface.read quay)
+  let pending ← get (q.run (some ⟨8,8⟩))
+  let note := Surface.explain .he pending q
+  expect (note.contains "התקופה טרם הסתיימה" && note.endsWith "אין הכרעה") "pending status"
+  let path := "examples/il/gift/"
+  let promise ← combine (path ++ "gift.ruleset") (path ++ "promise.evidence")
+  both promise
+  both (← combine (path ++ "gift.ruleset") (path ++ "violin.evidence"))
+  let d ← get (Surface.read promise)
+  let t ← get d.run
+  let s := Surface.explain .he t d
+  expect (s.contains "רשות החזרה תלויה בגרסה" && !s.toList.any (·.isAlpha)) "unexpected report"
+  let reviewed := (← get (Surface.print d .he true)).text
+  let altered := reviewed.replace "\"זהות הנותן\" בהצבת \"דורש\" בתפקיד \"נותן\" לגבי \"פעולה\", \"דורש\""
+    "\"זהות הנותן\" בהצבת \"דורש\" בתפקיד \"נותן\" לגבי \"פעולה\", \"מקבל\""
+  expect (reviewed != altered) "missing edit"
+  reject (Surface.read altered) "stale annotation accepted"
+  reject (Surface.read (promise.replace "תפקידים" "Roles")) "mixed keywords"
+  reject (Surface.read (promise.replace "הפסנתר" ("הפס" ++ String.singleton (Char.ofNat 0x202e) ++ "נתר"))) "direction override"
+  let miss := promise.replace "אינו מתקיים \"ההרעה מצדיקה את החזרה\" לגבי \"הפסנתר\"\n" ""
+  let partialDoc ← get (Surface.read miss)
+  reject partialDoc.run "missing finding counted as false"
+  IO.println "שבעה מסמכים בשתי שפות ובשתי צורות דפוס שוחזרו במדויק. התוצאות זהות."

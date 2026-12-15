@@ -46,42 +46,66 @@ def Checked.run (d : Checked) (cut : Option Cutoff := none) : Except String Trac
   let statement ← d.source.fund.mapM (Balance.settle · (Layers.tuples hits))
   return ⟨rows,summary,some hits,statement⟩
 
-private def hitLines (hits : List Hit) (sigs : List Atom) : List String := Id.run do
+/-- Only the vocabulary of an explanation varies. Keep the same iteration,
+    witness selection and result ordering in all presentations. -/
+structure ReportWords where
+  reading : String := "Reading"
+  across : String := "Across readings"
+  under : String := "under"
+  regarding : String := "for"
+  withWitness : String := "with"
+  empty : String := "No results"
+  waiting : String := "Awaiting a settled register"
+  pending : String := "Unresolved"
+  status : Law.Window.Status → String := Law.Window.Status.text
+  fund : String := "Under"
+  fromAmount : String := "from"
+  refund : String := "Return"
+  noSelection : String := "none"
+
+private def describe (w : ReportWords) (a : Atom) :=
+  quote a.name ++ " " ++ w.regarding ++ " " ++ namesText a.args
+
+private def hitLines (w : ReportWords) (hits : List Hit) (sigs : List Atom) : List String := Id.run do
   let mut lines := []
   for h in hits do
     let slots := (sigs.find? (·.name == h.conclusion.name)).map Atom.args |>.getD []
     let hidden := h.binding.filter fun (k,_) => !slots.contains k
-    let reason := if hidden.isEmpty then "" else " with " ++ String.intercalate ", "
+    let reason := if hidden.isEmpty then "" else " " ++ w.withWitness ++ " " ++ String.intercalate ", "
       (hidden.map fun (k,v) => k ++ " = " ++ quote v)
-    lines := lines ++ ["  " ++ h.conclusion.text ++ " under " ++ quote h.label ++ reason]
+    lines := lines ++ ["  " ++ describe w h.conclusion ++ " " ++ w.under ++ " " ++ quote h.label ++ reason]
   return lines
 
-def Trace.text (t : Trace) (d : Checked) : String := Id.run do
+def Trace.render (t : Trace) (d : Checked) (w : ReportWords) : String := Id.run do
   let p := d.plan
   let sigs := p.program.outputs ++ p.middle.toList.flatMap (·.program.outputs)
   let mut lines := []
   for (r,i) in t.reports.zipIdx do
     let title := match d.source.readings[i]? with
       | some row => quote row.name
-      | none => if r.evidence.selected.isEmpty then toString (i+1) else Fields.selectedText r.evidence
-    lines := lines ++ ["Reading " ++ title]
+      | none => if r.evidence.selected.isEmpty then toString (i+1) else
+          String.intercalate " / " (r.evidence.selected.map fun (key,xs) =>
+            quote key ++ " = " ++ if xs.isEmpty then w.noSelection else namesText xs)
+    lines := lines ++ [w.reading ++ " " ++ title]
     for x in r.checks do
-      let effect := if x.status == .applies then " → " ++ x.subject.text else ""
-      lines := lines ++ ["  " ++ x.trigger.text ++ " — " ++ x.status.text ++ effect]
+      let effect := if x.status == .applies then " → " ++ describe w x.subject else ""
+      lines := lines ++ ["  " ++ describe w x.trigger ++ " — " ++ w.status x.status ++ effect]
     match r.results with
-    | none => lines := lines ++ ["  Awaiting a settled register"]
-    | some [] => lines := lines ++ ["  No results"]
-    | some hs => lines := lines ++ hitLines hs sigs
+    | none => lines := lines ++ ["  " ++ w.waiting]
+    | some [] => lines := lines ++ ["  " ++ w.empty]
+    | some hs => lines := lines ++ hitLines w hs sigs
   if let some step := p.last then
-    lines := lines ++ ["Across readings"]
+    lines := lines ++ [w.across]
     match t.outcomes with
-    | none => lines := lines ++ ["  Unresolved"]
-    | some [] => lines := lines ++ ["  No results"]
-    | some hs => lines := lines ++ hitLines hs step.program.outputs
+    | none => lines := lines ++ ["  " ++ w.pending]
+    | some [] => lines := lines ++ ["  " ++ w.empty]
+    | some hs => lines := lines ++ hitLines w hs step.program.outputs
   if let (some fund,some stmt) := (d.source.fund,t.statement) then
-    lines := lines ++ ["Under " ++ quote fund.label ++ s!" from {fund.amount} {fund.unit}"] ++
-      stmt.entries.map (fun e => s!"  {e.onResult.text} — {e.amount}") ++
-      [s!"  Return {stmt.returned}"]
+    lines := lines ++ [w.fund ++ " " ++ quote fund.label ++ s!" {w.fromAmount} {fund.amount} {fund.unit}"] ++
+      stmt.entries.map (fun e => s!"  {describe w e.onResult} — {e.amount}") ++
+      [s!"  {w.refund} {stmt.returned}"]
   return String.intercalate "\n" lines
+
+def Trace.text (t : Trace) (d : Checked) : String := t.render d {}
 
 end Law.Book

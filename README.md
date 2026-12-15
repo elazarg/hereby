@@ -4,7 +4,7 @@
 
 Write a rule, supply the findings it depends on, and see which conclusions follow. If the evidence admits several accounts, the same rule can run on each one. A decision can then depend on what holds in some, all, or a majority of the accounts. The output names the clauses and witnesses behind each result.
 
-[Writing guide](trials/12/GUIDE.md) · [Design notes](DESIGN.md) · [Trial notebook](TRIALS.md) · [Prior research](FRAMEWORKS.md)
+[חוק המתנה בעברית](examples/il/gift/README.md) · [Writing guide](trials/12/GUIDE.md) · [Design notes](DESIGN.md) · [Trial notebook](TRIALS.md) · [Prior research](FRAMEWORKS.md)
 
 ## Try it
 
@@ -63,12 +63,28 @@ book="$(mktemp)"
 
 The short form uses declared role names. The expanded form prints the arguments at every use, which makes changes to a declaration easier to review. Both forms are executable. [Lean proves](Law/Projection.lean) that identical text from two successfully printed documents determines the same structured source, even across display modes.
 
+## חוק המתנה · A complete Israeli statute in Hebrew
+
+[חוק המתנה, התשכ״ח–1968](examples/il/gift/README.md) · [כללי החוק](examples/il/gift/gift.ruleset) · [הנוסח הרשמי בכנסת](https://fs.knesset.gov.il/6/law/6_lsr_210199.pdf)
+
+נועה הבטיחה לעידו פסנתר. היא ויתרה בכתב על רשות החזרה, והוא כבר שינה את מצבו בהסתמך על הבטחתה. האם הרעה ניכרת במצבה הכלכלי יכולה בכל זאת להצדיק חזרה?
+
+```sh
+d=examples/il/gift
+./lawbook run "$d/gift.ruleset" "$d/promise.evidence"
+python3 -B trials/13/explorer.py > gift.html
+```
+
+Open `gift.html` for two interactive cases in Hebrew. The model covers all eight sections of Israel’s Gift Law as enacted. The [Hebrew guide](examples/il/gift/README.md) maps every section to its rules and identifies the judgments supplied by the reader.
+
+The Hebrew and English displays use the same evaluator. To change the output language, put `--he` or `--en` before the command. Quoted names keep their original spelling. [Trial 13](trials/13/RESULTS.md) checks both displays and explains where the model stops.
+
 ## Scope and experiments
 
 The current language handles finite domains, named findings, ordered rule definitions, dated register checks and deductions from a single fund. An open register question can leave a decision unresolved. The author supplies the judgments and possible readings. Lean can check consequences of that model, but cannot establish that the author interpreted a statute correctly or included every relevant reading. The examples are research exercises and provide no legal advice.
 
 - [Try the radio amendment](trials/12/GUIDE.md) for an interactive example of how a one-line change affects five cases.
-- [Review the twelve trials](TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
+- [Review the thirteen trials](TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
 - [Explore the implementation](Law/Book.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
 - Read the [survey of Lean law projects](SURVEY.md) and [research on formal frameworks for law](FRAMEWORKS.md).
 
@@ -77,8 +93,8 @@ The current language handles finite domains, named findings, ordered rule defini
 Run from the project root with Python 3 and standard GNU command-line tools available.
 
 ```sh
-bash check.sh --live       # Test the current library against all twelve trials
+bash check.sh --live       # Test the current library against all thirteen trials
 bash check.sh --history    # Rebuild and replay the archived editions
 ```
 
-Run `bash check.sh` for both. The [trial guide](trials/12/GUIDE.md#reproducing-and-changing-the-experiment) explains how to preserve a frozen experiment before changing shared code.
+Run `bash check.sh` for both. The [trial guide](trials/13/RESULTS.md#שחזור) explains how to preserve a frozen experiment before changing shared code.

@@ -1,0 +1,19 @@
+# Jewish and Catholic source questions
+
+One author selected these passages and devised the rules and answer keys. The source links and precise locators are in the paired JSON files. I checked the Mishnah and Shulchan Arukh against Sefaria, the Mishneh Torah against the bilingual texts at Chabad, and the canons against the Vatican’s English Code. Some Sefaria pages exposed the passage only through indexed text, including the relevant chapter surrounding the [bailee provision](https://www.sefaria.org/Mishnah_Bava_Metzia.3?lang=bi). The questions concern these particular texts. Later interpretations, contemporary practice, other codes and amendments are outside this exercise.
+
+I supplied the rules, facts and expected tuples separately to a temporary formatter. It wrote the keys before execution and never read the evaluator’s results. Each reading is a constructed situation with closed findings. For a declared relation, an empty answer records the absence of that conclusion. The fire cases also test an express exemption. The two prohibitions in the hearing book deliberately differ after a party has left, because only the warning addressed to litigants is confined here to the pre-arrival wording.
+
+## Scoring record
+
+The initial seven Jewish books passed all 46 readings. Adding the five Catholic books exposed a missing clock in `alienation`. The original draft named three ordered events without assigning dates. After I assigned positions 1 through 3, all 85 readings passed. Adding the remaining three Jewish books exposed the same omission in `wages`. I assigned positions 1 through 4 to the boundaries. Both failures were at execution. Neither repair changed an answer key. The full author run then settled 109 cases in 15 books, with no answer differences, unused clauses or recovery errors. No post-run cases were added by this author.
+
+## Coverage limits
+
+* The ten Jewish questions have 70 readings. They span priority, custody, compensation, agricultural gifts, debt, courtroom procedure, wages, maintenance and inheritance. In the fire book, the record supplies whether a third party or wind caused the spread. In the debt book, the record supplies conversions of claims, legal status of judgments and the calendar boundary.
+* The five Latin canon law questions have 39 readings. The college in the election book has exactly three electors. Two omissions exceed one third. The book computes this with distinct electors. Causation and proof remain inputs. The testimony examples assign a different judge to each cause, so the directed hearing action identifies the cause through the judge. The marriage book assumes two Latin Catholics, distinguishing the form’s sufficiency from the call to an available cleric. For sponsorship, assessment of fitness, just cause and effective penalties comes from the record.
+* No selected question was blocked. The finite [inheritance](https://www.chabad.org/library/article_cdo/aid/1170530/jewish/Nachalot-Chapter-1.htm) question is deliberately bounded. The text continues to arbitrary generations. A fixed sequence of nonrecursive definitions over parent links only reaches a bounded depth. An unrestricted version would need further machinery or supplied ancestry.
+
+## Independent proposals
+
+I read the existing Pacific books before writing the six proposals in `challenge.txt`. I checked [17 USC §109(c)–(d)](https://www.law.cornell.edu/uscode/text/17/109), [Canada Elections Act §300(1)](https://laws-lois.justice.gc.ca/eng/acts/E-2.01/section-300.html) and [Philippine Civil Code art. 739(2)–(3)](https://www.lawphil.net/statutes/repacts/ra1949/ra_386_1949.html). The cases test separate copies and presenters, a tie and district-specific deadlines, and mismatched or overlapping grounds for void donations. They assume a tie between distinct candidates supplies a zero gap. I left these proposals unexecuted for the lead reviewer. This was a targeted review of those three models.

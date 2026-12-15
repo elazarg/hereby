@@ -62,11 +62,27 @@ footer{margin:24px 0}
 #answer h1 bdi{cursor:help}
 #answer [dir=rtl]{font-family:Arial,sans-serif}
 #cases bdi{flex:1;text-align:start}
+#intro{margin-top:16px}
+#intro h2{font:600 clamp(1.35rem,3vw,1.9rem)/1.2 Georgia,serif}
+#intro details{padding:8px 0;border:0;background:none;margin:0}
+#intro summary,#intro a{color:var(--teal)}
+#definition{padding:12px 16px}
+#definition pre{margin:10px 0 0;tab-size:2}
+#definition .label{color:#3c4657;font-style:italic}
+#definition .legend{margin:12px 0 0}
+#edition{font-size:.85rem;color:var(--muted);font-weight:500}
 @media(max-width:790px){.grid,.controls{grid-template-columns:1fr}.grid{gap:12px}aside{position:static}#cases{display:flex;max-height:none;padding-bottom:8px}#cases button{min-width:145px;max-width:200px;flex:none}header{flex-wrap:wrap}.test{flex-wrap:wrap;gap:8px}.test button{margin-left:32px}.test .body{flex-basis:calc(100% - 36px)}.controls{gap:7px;margin:12px 0}article,.result,details{padding:11px}header strong{font-size:1rem}}
 </style>
 <main>
-<header><strong><span>Law</span> &nbsp;/&nbsp; Rule inspector</strong>
+<header><strong><span>Law</span> &nbsp;/&nbsp; <b id="collection">Rule inspector</b></strong>
 <div class="bar"><button id="lang">עברית</button><button id="source">Book source</button></div></header>
+<section id="intro" hidden>
+<div class="bar"><span id="edition"></span><button id="next">Next book →</button></div>
+<h2 id="title"></h2><p id="question"></p>
+<details><summary>Source and modeling assumptions</summary>
+<p><a id="citation" target="_blank" rel="noopener noreferrer"></a></p>
+<p id="scope"></p><p id="limits"></p></details>
+</section>
 <div class="controls">
 <label>Book<select id="book"></select></label>
 <label>Conclusion<select id="result" dir="auto"></select></label>
@@ -76,11 +92,14 @@ footer{margin:24px 0}
 <aside><h2>Readings</h2><p>Choose a case to inspect the same question.</p><div id="cases"></div></aside>
 <section aria-live="polite">
 <div id="answer" class="result"></div>
+<details id="definition"><summary>Rule text</summary>
+<pre class="code" id="clause"></pre>
+<div class="legend"><span class="rule">Derived</span> · <span class="input">Evidence</span> · <span class="role">Role</span> · <span class="code">Operator</span> · Hover or focus a token for its declaration.</div>
+</details>
 <details id="evidence"><summary>Compare evidence across readings</summary>
 <div id="contrast"></div></details>
 <div class="bar"><h2>Rule applications</h2><button id="all">Expand all</button></div>
 <p class="muted">Each card tests one assignment. Follow a premise to inspect its grounds. Use browser Back to return.</p>
-<div class="legend"><span class="rule">Derived</span> · <span class="input">Evidence</span> · <span class="role">Role</span> · <span class="code">Operator</span> · Hover or focus a token for its declaration.</div>
 <div id="why"></div>
 </section>
 </div>
@@ -115,20 +134,40 @@ function format(sig,env){
 function token(parent,text,cls,note){
  const el=item(parent,"bdi",text,cls);el.tabIndex=0;el.dataset.info=note;
 }
-function syntax(parent,test,env,ground){
- const s=sigs.get(test.key);
- const e=item(parent,"div","","code");e.dir=dir();
+function syntax(e,test,env,ground){
+ e.dir=dir();
  let index=0;
  for(const part of test.text[h].split(/("[^"]*")/)){
   if(!part.startsWith('"')){e.append(part);continue}
   const name=part.slice(1,-1),slot=test.slots[index++];
-  if(slot==="symbol"){
+  if(slot==="label"){
+   item(e,"span",part,"label");
+  }else if(slot==="symbol"||slot.startsWith("symbol ")){
+   const s=sigs.get(slot==="symbol"?test.key:slot.slice(7));
    const binding=ground?format(s,new Map(s.roles.map((r,q)=>[r,ground[1][q]]))):"";
    token(e,part,s.kind,[s.text[h].trim(),s.origin[h],binding].filter(Boolean).join("\n"));
   }else if(slot==="role"||slot==="column"){
    token(e,part,"role",name+" ∈ "+roles.get(name)+(env.has(name)?"\n"+name+" = "+env.get(name):""));
   }else token(e,part,"role",(slot==="unit"?"Numeric domain · ":"Literal · ")+part);
  }
+}
+function openBook(n){
+ const m=books[n];
+ go(n,m.guide?.row??0,m.guide?.target??-1,h);
+ window.scrollTo(0,0);
+}
+function guide(){
+ const g=book.guide;
+ $("intro").hidden=!g;
+ if(!g)return;
+ $("collection").textContent="Games & fiction";
+ $("edition").textContent=(b+1)+" / "+books.length+"   ·   "+g.jurisdiction;
+ $("title").textContent=g.title;
+ document.title=g.title+" · Law";
+ for(const k of ["question","scope","limits","citation"])$(k).textContent=g[k];
+ if(/^https?:\/\//.test(g.url))$("citation").href=g.url;
+ else $("citation").removeAttribute("href");
+ $("next").onclick=()=>openBook((b+1)%books.length);
 }
 function slots(p,pairs){
  const g=item(p,"div","","ground");
@@ -166,7 +205,8 @@ function draw(){
  tip.hidden=true;
  const parts=location.hash.slice(1).split("/").map(Number);
  b=books[parts[0]-1]?parts[0]-1:0;book=books[b];
- i=book.rows[parts[1]-1]?parts[1]-1:0;
+ i=book.rows[parts[1]-1]?parts[1]-1:book.guide?.row??0;
+ guide();
  h=[0,1].includes(parts[3])?parts[3]:Number(book.hebrew);
  roles=new Map(book.roles);
  sigs=new Map(book.signatures.map(s=>[s.key,s]));
@@ -174,10 +214,10 @@ function draw(){
  lookup=new Map(book.targets.map((t,n)=>[key(t),n]));
  choices=[...new Set(book.targets.map(t=>t[0]))].reverse();
  const interesting=book.targets.findIndex(([name],n)=>name===choices[0]&&book.rows.some(r=>r.answers[n][0]==="supported")&&book.rows.some(r=>r.answers[n][0]==="absent"));
- j=book.targets[parts[2]-1]?parts[2]-1:interesting>=0?interesting:book.targets.findIndex(t=>t[0]===choices[0]);
+ j=book.targets[parts[2]-1]?parts[2]-1:book.guide?.target??(interesting>=0?interesting:book.targets.findIndex(t=>t[0]===choices[0]));
  const row=book.rows[i],target=book.targets[j],sig=sigs.get(target[0]);
  $("lang").textContent=h?"English syntax":"תחביר עברי";
- fill($("book"),books.map((m,n)=>[n,m.title]),b);
+ fill($("book"),books.map((m,n)=>[n,m.guide?.jurisdiction??m.title]),b);
  fill($("result"),choices.map(name=>[name,sigs.get(name).text[h]]),target[0]);
  fill($("args"),book.targets.flatMap(([name,args],q)=>name===target[0]?[[q,args.join(" · ")]]:[]),j);
  $("text").textContent=book.source[h];$("text").dir=dir();
@@ -191,6 +231,10 @@ function draw(){
  cases.scrollLeft=current.offsetLeft-cases.offsetLeft;
  cases.scrollTop=current.offsetTop-cases.offsetTop;
  const status=row.answers[j], answer=$("answer");
+ const def=book.definitions.find(d=>d.key===target[0]);
+ $("definition").hidden=!def;
+ $("clause").replaceChildren();
+ if(def)syntax($("clause"),def,new Map(sig.roles.map((r,n)=>[r,target[1][n]])));
  answer.replaceChildren();
  answer.className="result "+(status[0]==="supported"?"yes":status[0]==="absent"?"":"unsure");
  const title=item(answer,"h1","");title.dir=dir();
@@ -219,7 +263,7 @@ function draw(){
    const state=source?.[0]==="uncovered"?"Missing coverage":pass?"Condition passed":"Condition failed";
    line.firstChild.title=state;line.firstChild.setAttribute("aria-label",state);
    const group=item(line,"div","","body");
-   syntax(group,test,env,a);
+   syntax(item(group,"div","","code"),test,env,a);
    const actual=[...new Set(test.roles)].map(r=>r+" = "+env.get(r));
    if(amount!==null)actual.push("count = "+amount);
    if(source)actual.push(reason(source));
@@ -235,7 +279,11 @@ function draw(){
  if(!attempts.length)item(why,"p","No assignments for this question.");
  $("all").textContent="Expand all";
 }
-$("book").onchange=e=>go(+e.target.value,0,-1,Number(books[+e.target.value].hebrew));
+$("book").onchange=e=>{
+ const n=+e.target.value;
+ if(books[n].guide)openBook(n);
+ else go(n,0,-1,Number(books[n].hebrew));
+};
 $("result").onchange=e=>{
  const name=e.target.value, [old,args]=book.targets[j];
  const sameRoles=key(sigs.get(old).roles)===key(sigs.get(name).roles);
@@ -261,6 +309,7 @@ function show(event){
 for(const event of ["focusin","pointerover","click"])document.addEventListener(event,show);
 for(const event of ["focusout","scroll"])document.addEventListener(event,()=>tip.hidden=true,true);
 document.addEventListener("keydown",event=>{if(event.key==="Escape")tip.hidden=true});
+$("definition").open=!!books[0].guide;
 addEventListener("hashchange",draw);draw();
 </script>
 </html>

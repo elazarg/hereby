@@ -32,6 +32,38 @@ private def check (t : Explanation.Test) : Json :=
 private def bilingual (text : String) : IO Json := do
   return toJson [text,← get (Hebrew.convert true text)]
 
+private def comparisonSlots : Guard → Names
+  | .bound .. => ["role","unit"]
+  | .literal .. => ["role","literal"]
+  | .same .. | .less .. | .within .. | .before .. => ["role","role"]
+  | _ => []
+
+private def signatureSlots (a : Atom) : Names :=
+  if (Action.ofAtom? a).isSome then ["role","symbol"] ++ List.replicate (a.args.length - 1) "role"
+  else "symbol" :: List.replicate a.args.length "role"
+
+/-- Keep the compact call syntax, including substitutions. A symbol's key
+    identifies its declaration even when the displayed token is a verb. -/
+private def callSlots (c : Call) : Names :=
+  let head := match c.action with
+    | some a => signatureSlots a.atom ++ c.alreadyBy.toList.map (fun _ => "role")
+    | none => ["symbol"]
+  (head.map fun s => if s == "symbol" then "symbol " ++ c.relation else s) ++
+    c.changes.flatMap (fun _ => ["role","role"])
+
+private def definitionData (d : Law.Book.Definition) : IO Json := do
+  let head := (signatureSlots d.head).map fun s =>
+    if s == "symbol" then "symbol " ++ d.head.name else s
+  let slots := head ++ d.gate.toList.flatMap callSlots ++ d.clauses.flatMap fun cl =>
+    ["label"] ++ List.replicate cl.witnesses.length "role" ++ cl.tests.flatMap fun
+      | .test _ c => callSlots c
+      | .exactly _ _ c => "role" :: callSlots c
+      | .compare g => comparisonSlots g
+  let text := flow d.text
+  unless (text.splitOn "\"").length == 2 * slots.length + 1 do
+    throw (IO.userError ("unexpected definition layout for " ++ d.head.name))
+  return Json.mkObj [("key",toJson d.head.name),("slots",toJson slots),("text",← bilingual text)]
+
 private def ruleData (r : Rule) : IO Json := do
   let tests ← r.tests.mapM fun g => do
     let text := match g with
@@ -40,13 +72,9 @@ private def ruleData (r : Rule) : IO Json := do
     -- Classify quoted tokens by their slots, even if a role, value and
     -- predicate share exactly the same spelling.
     let slots : List String := match g with
-      | .ask _ a =>
-        if (Action.ofAtom? a).isSome then ["role","symbol"] ++ List.replicate (a.args.length - 1) "role"
-        else "symbol" :: List.replicate a.args.length "role"
+      | .ask _ a => signatureSlots a
       | .exactly _ _ a => ["column","symbol"] ++ List.replicate a.args.length "role"
-      | .bound .. => ["role","unit"]
-      | .literal .. => ["role","literal"]
-      | .same .. | .less .. | .within .. | .before .. => ["role","role"]
+      | _ => comparisonSlots g
     unless (text.splitOn "\"").length == 2 * slots.length + 1 do
       throw (IO.userError ("unexpected guard layout under " ++ r.label))
     return Json.mkObj [("slots",toJson slots),("text",← bilingual text),("key",toJson (g.read?.map (·.2.name))),
@@ -84,6 +112,7 @@ private def encode (title raw : String) : IO Json := do
   return Json.mkObj [
     ("title",toJson title),("hebrew",toJson (Surface.detect raw == .he)),
     ("source",← bilingual (flow d.source.text)),("signatures",toJson signatures),
+    ("definitions",toJson (← d.source.definitions.mapM definitionData)),
     ("roles",toJson d.source.roles),("rules",toJson (← p.rules.mapM ruleData)),
     ("questions",toJson questions),("targets",toJson (targets.map atom)),("rows",toJson readings)]
 

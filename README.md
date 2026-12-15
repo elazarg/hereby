@@ -8,6 +8,8 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 ## What rules can it express?
 
+[Explore games and fiction](experiments/play/README.md) through 61 readings of seven rule systems. Compare touching a chess piece with intending to move it, or follow a promise of jam as tomorrow becomes today.
+
 What does “not yet performed” mean when the record ends yesterday? The [dated evidence experiment](experiments/evidence/README.md) starts with a written undertaking in Hebrew and reuses the same test for dispatch of an acceptance in international sales. Its inspector lets you change one fact and follow the consequences through a rule.
 
 [Trial 23](trials/23/RESULTS.md) froze the language and tested [73 source questions](trials/23/CATALOG.md) across domestic law, treaties, four religious traditions, chess, Go, HTTP and fiction. In cross-review, a wage model incorrectly treated a referral back to the employer as a transfer of responsibility. Jewish inheritance and Go exposed a shared limit on following relationships through an unknown number of links.

@@ -11,18 +11,29 @@ open Law.Rel Law.Support
     its label, full binding (including hidden roles) and output tuple. -/
 abbrev Entry := Ground Atom (Option Hit)
 
+/-- Keep the single forward pass for ordered instances. A recursive layer
+    can need a premise produced later in the list, even by the same clause. -/
+def supportedEntries (rules : List Entry) :=
+  if ordered rules then forward [] rules else (derive rules).reverse
+
+theorem supportedEntries_iff (rules : List Entry) (r : Entry) :
+    r ∈ supportedEntries rules ↔ r ∈ derive rules := by
+  unfold supportedEntries
+  split
+  next h => exact forward_iff _ h _
+  next => exact List.mem_reverse
+
 structure Certificate where
   reading : Law.Fields.Reading
   rules : List Entry
   hits : List Hit
-  acyclic : ordered rules = true
-  replay : (forward [] rules).filterMap Ground.source = hits
+  replay : (supportedEntries rules).filterMap Ground.source = hits
 
 theorem Certificate.hit_iff (c : Certificate) (h : Hit) :
     h ∈ c.hits ↔ ∃ r ∈ c.rules, r.source = some h ∧
       ∀ x ∈ r.needs, Supported c.rules x := by
   rw [← c.replay,List.mem_filterMap]
-  simp only [forward_iff _ c.acyclic,exact_ground]
+  simp only [supportedEntries_iff,exact_ground]
   grind
 
 private def groundRules {catalog} (d : Certified catalog) : Except String (List Entry) := do
@@ -48,10 +59,8 @@ def certify {catalog} (d : Certified catalog) : Except String (List Certificate)
     let seeds : List Entry := (d.plan.base.fixed ++ r.evidence.facts).filterMap fun (a,b) =>
       if b then some ⟨none,[],a⟩ else none
     let rules := seeds ++ instances
-    if ok : ordered rules = true then
-      if eq : (forward [] rules).filterMap Ground.source = hits then
-        return ⟨r.evidence,rules,hits,ok,eq⟩
-      else throw "positive derivations differ from book hits"
-    else throw "ground dependencies out of order"
+    if eq : (supportedEntries rules).filterMap Ground.source = hits then
+      return ⟨r.evidence,rules,hits,eq⟩
+    else throw "positive derivations differ from book hits"
 
 end Law.Book.Positive

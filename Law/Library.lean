@@ -1,3 +1,4 @@
+import Law.Library.Paths
 import Law.Library.Priority
 import Law.Library.Occurrences
 import Law.Library.Orders
@@ -17,6 +18,6 @@ def calculations : List (Interface × Evaluator) := [(Shares.contract, Shares.ru
 /-- The catalog is fixed for a reader edition, like its grammar. -/
 def catalog : List Interface :=
   Orders.interfaces {} ++ calculations.map Prod.fst ++
-  [Occurrences.classification, Priority.highest, History.persistence, Social.family, Property.ownership, Property.proposal]
+  [Paths.lineage, Paths.control, Occurrences.classification, Priority.highest, History.persistence, Social.family, Property.ownership, Property.proposal]
 
 end Law.Book.Library

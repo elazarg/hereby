@@ -2,7 +2,7 @@ import Law.Interfaces
 
 /-! Some providers certify a relation only on a stated set of keys.
     Track the positive evidence required for negative use through the
-    checked acyclic program. Missing key coordinates cannot be guessed. -/
+    checked program. Missing key coordinates cannot be guessed. -/
 namespace Law.Book.Coverage
 open Law.Rel
 
@@ -59,6 +59,11 @@ def check (p : Program) (initial : Policy) (links : List Law.Across.Link := []) 
               throw s!"Under {r.label}, negating {describe links a} requires positive coverage by {describe links g}"
           let visible := gate.filter fun g => g.args.all out.args.contains
           inherited := Requirement.mk out visible :: inherited
+    -- A step may move a guard to a different key on every iteration.
+    -- No fixed set of guards on the final tuple would justify its complement.
+    if p.rules.any (fun r => r.result.name == out.name && !(Induction.calls out.name r).isEmpty) &&
+        (!inherited.isEmpty || known.any (·.subject.name == out.name)) then
+      throw ("induction requires unconditional coverage of " ++ out.name)
     known := (known ++ inherited).eraseDups
   for req in initial do
     if let some gate := req.guard then

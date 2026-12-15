@@ -97,7 +97,7 @@ private def instantiate (i : Interface) (f : String → String) : Except String 
   let ds ← parseBlock ((← unflow i.rules).splitOn "\n")
   -- Validate in isolation so an accidental reference cannot capture a client finding.
   let p ← lower i.roles (i.exports.map Fact.sig) (ds.flatMap Definition.expand)
-  discard <| Layers.check .sorts p
+  discard <| Layers.check .sorts p (allowSteps := true)
   let rename := fun (c : Clause) =>
     {c with witnesses := c.witnesses.map f, tests := c.tests.map (rebind f)}
   return ds.map fun d =>

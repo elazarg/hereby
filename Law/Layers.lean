@@ -1,19 +1,23 @@
 import Law.Framework
+import Law.Induction
 
-/-! Finite, acyclic composition. Each declared result is a complete relation
-    before later clauses can observe it. Within a layer use the same checked
-    interpreter as the standalone rule language. -/
+/-! Each declared result is a complete relation before later clauses can
+    observe it. Induction is local to one explicitly enabled layer. -/
 namespace Law.Layers
 open Law.Rel
 
+inductive Stage (policy : Policy) where
+  | plain (doc : Document policy)
+  | inductiveRule (step : Induction.Step policy)
+
 structure Checked (policy : Policy) where
-  stages : List (Document policy)
+  stages : List (Stage policy)
 
 abbrev Plan := Checked .roles
 
-/-- Forward references, including negative ones, fail the ordinary input check.
-    The order is the order of Result declarations, not of rule labels. -/
-def check (policy : Policy) (p : Program) : Except String (Checked policy) := do
+/-- The order is the order of declarations. Later results are unavailable.
+    Only the per-reading book compiler opts into positive induction. -/
+def check (policy : Policy) (p : Program) (allowSteps := false) : Except String (Checked policy) := do
   unless p.policy == some policy && !p.outputs.isEmpty do
     throw "expected the declared checking policy and at least one result"
   unless unique (p.rules.map Rule.label) &&
@@ -26,12 +30,15 @@ def check (policy : Policy) (p : Program) : Except String (Checked policy) := do
   for out in p.outputs do
     let rs := p.rules.filter (·.result.name == out.name)
     if rs.isEmpty then throw ("no producer for " ++ out.name)
-    let doc ← publish policy { p with inputs, outputs := [out], rules := rs }
-    stages := stages ++ [doc]
+    let stage := { p with inputs, outputs := [out], rules := rs }
+    if allowSteps && rs.any (fun r => !(Induction.calls out.name r).isEmpty) then
+      stages := stages ++ [.inductiveRule (← Induction.check policy stage out)]
+    else
+      stages := stages ++ [.plain (← publish policy stage)]
     inputs := inputs ++ [out]
   return ⟨stages⟩
 
-def compile := check .roles
+def compile (p : Program) := check .roles p
 
 def Checked.run (plan : Checked policy) (frame : Frame) (base : Lookup) : Except String (List Hit) := do
   let mut hits : List Hit := []
@@ -39,9 +46,11 @@ def Checked.run (plan : Checked policy) (frame : Frame) (base : Lookup) : Except
   for stage in plan.stages do
     let lookup : Lookup := fun a =>
       if known.contains a.name then pure (hits.any (·.conclusion == a)) else base a
-    let hs ← Law.Rel.run stage frame lookup
+    let (doc,hs) ← match stage with
+      | .plain doc => pure (doc,← Law.Rel.run doc frame lookup)
+      | .inductiveRule s => pure (s.doc,Induction.close (← s.instances frame lookup))
     hits := hits ++ hs
-    known := known ++ stage.body.outputs.map Atom.name
+    known := known ++ doc.body.outputs.map Atom.name
   return hits
 
 /-- The public interface for the next stage is a relation. Keep all the

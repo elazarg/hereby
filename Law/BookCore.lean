@@ -279,7 +279,7 @@ def compile (s : Source) : Except String Plan := do
   if s.views.any (fun v => s.computed.any (·.name == v.relation)) then
     throw "cannot filter computed tuples"
   let p ← lower s.roles (s.inputs ++ s.computed) s.definitions s.views
-  let first ← Layers.check .sorts p
+  let first ← Layers.check .sorts p (allowSteps := true)
   let coverage ← Coverage.check p (← Coverage.declarations s.dependencies)
   for dep in s.dependencies.filter (!·.computed.isEmpty) do
     for sig in dep.provided do Coverage.requireTotal coverage sig.name "calculation input"

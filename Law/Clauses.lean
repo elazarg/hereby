@@ -240,7 +240,7 @@ def lower (roles : Env) (inputs : List Atom) (defs : Block)
           let some l := aliases.find? (fun l => l.relation == c.relation && l.scope == m)
             | throw ("invalid reading scope on " ++ quote c.relation)
           pure l.name
-      let some sig := known.find? (·.name == ref) | throw ("unknown or unavailable " ++ quote c.relation)
+      let some sig := (known ++ [d.head]).find? (·.name == ref) | throw ("unknown or unavailable " ++ quote c.relation)
       c.bind sig
     for clause in d.clauses do
       match clause.lower d.head resolve with

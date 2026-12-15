@@ -1,4 +1,4 @@
-import Law.BookRun
+import Law.Book
 
 /-! The review copy repeats the actual arguments at every reference.
     The inverse recomputes those annotations, so a stale or edited list

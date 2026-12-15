@@ -11,6 +11,11 @@ def attorneyGeneral : Interface where
     ⟨⟨"היועץ המשפטי לממשלה",["אדם"]⟩,false,none⟩,
     ⟨⟨"בא כוח היועץ המשפטי לממשלה",["אדם"]⟩,false,none⟩]
 
-def interfaces := [attorneyGeneral]
+/-- Each body can be imported independently. Statutes define their own classes. -/
+def institution (body : String) :=
+  Interface.identity ("ישראל — " ++ body) "הגוף" "גופים" ("הגוף הוא " ++ body) body
+
+def interfaces := attorneyGeneral ::
+  ["משטרת ישראל", "מגן דוד אדום", "שירות הכבאות"].map institution
 
 end Law.Book.Library.IL

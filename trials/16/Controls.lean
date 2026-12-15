@@ -98,11 +98,13 @@ def main : IO Unit := do
   expect ((← has swap may) == [false,false,true,false]) "wrong actor"
   let other := src.replace "כלפי \"יעל\"" "כלפי \"גל\""
   expect ((← has other may) == [false,false,true,false]) "wrong target"
+  let different := src.replace "מצדיק חזרה\" לגבי \"הראשון\"" "מצדיק חזרה\" לגבי \"השני\""
+  expect ((← has different may) == [false,false,true,false]) "wrong occurrence"
   for day in ["היום","מחר"] do
     let changed := src.replace "במועד \"אתמול\"" ("במועד \"" ++ day ++ "\"")
     expect ((← has changed may) == [false,true,true,true]) "already must be strict"
   let exercised := src.replace "\nגרסה \"רשות בלי כוונה\""
-    "מתקיים \"אמיר\" ביצע \"חזרה מההתחייבות\" בעניין \"הנול\"\n\nגרסה \"רשות בלי כוונה\""
+    "מתקיים \"אמיר\" ביצע \"לחזור בו\" בעניין \"הנול\"\n\nגרסה \"רשות בלי כוונה\""
   expect ((← has exercised plan) == [false,false,false,false]) "exercise"
   let english ← get (Surface.print d .en)
   let bad := english.text.replace "had already performed" "may"

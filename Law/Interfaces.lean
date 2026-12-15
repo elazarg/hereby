@@ -22,6 +22,26 @@ def fact (s : String) : Except String Fact := do
     | _ => throw "expected one role for a single-valued finding"
   return ⟨← needSome ("invalid finding " ++ s) (signature? key),varies,one⟩
 
+/-- An article form for an undated action on the shared topic.
+    The lexical key stays the same when the surface verb changes tense. -/
+structure ActionForm where
+  status : Status
+  verb : String
+  actor : String
+  target : Option String
+  phrase : String
+  preposition : String
+  language : String := "en"
+  elide : String := ""
+  deriving Repr, DecidableEq
+
+def ActionForm.action (f : ActionForm) (topic : String) : Action :=
+  ⟨f.status,f.actor,f.verb,f.target,topic,none⟩
+
+def ActionForm.sentence (f : ActionForm) :=
+  f.actor ++ " " ++ f.phrase ++ (f.target.map fun t =>
+    " " ++ f.preposition ++ (t.dropPrefix f.elide).toString).getD ""
+
 /-- A shared vocabulary. It declares the evidence a provider must supply. -/
 structure Interface where
   key : String
@@ -30,6 +50,16 @@ structure Interface where
   /-- Optional per-reading definitions in ordinary clause syntax. -/
   rules : String := ""
   computed : List Atom := []
+  forms : List ActionForm := []
+
+/-- A named individual is a derived unary relation over a typed domain.
+    The literal remains data under role renaming. No evidence can redefine it. -/
+def Interface.identity (key role domain predicate value : String) : Interface where
+  key := key
+  roles := [(role,domain)]
+  exports := []
+  rules := "  " ++ quote predicate ++ " for " ++ quote role ++ "\n    under " ++
+    quote key ++ " if " ++ quote role ++ " has value " ++ quote value
 
 structure Dependency where
   request : Call
@@ -37,6 +67,7 @@ structure Dependency where
   definitions : Block
   provided : List Atom
   computed : List Atom
+  forms : List ActionForm := []
   deriving Repr, DecidableEq
 
 def Dependency.text (d : Dependency) :=
@@ -97,7 +128,11 @@ def dependency (catalog : List Interface) (roles : Env) (line : String) :
     unless (!i.rules.isEmpty || !i.computed.isEmpty) && input.varies && input.single.isNone do
       throw ("expected an unconstrained varying rule input " ++ n)
     return input.sig
+  let forms ← i.forms.mapM fun form => do
+    unless (form.actor :: form.target.toList).all (fun x => (i.roles.lookup x).isSome) do
+      throw ("undeclared participant in " ++ i.key)
+    return {form with actor := bindRole form.actor, target := form.target.map bindRole}
   return ⟨c,findings.filter (fun a => !provided.contains a.sig.name),← instantiate i bindRole,supplied,
-    i.computed.map (fun a => {a with args := a.args.map bindRole})⟩
+    i.computed.map (fun a => {a with args := a.args.map bindRole}), forms⟩
 
 end Law.Book

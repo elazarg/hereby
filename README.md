@@ -6,7 +6,28 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 [חוק המתנה בעברית](examples/il/gift/README.md) · [Writing guide](trials/12/GUIDE.md) · [Design notes](docs/DESIGN.md) · [Trial notebook](docs/TRIALS.md) · [Prior research](docs/FRAMEWORKS.md)
 
-## Read a law as an executable text
+## Read a rule as an executable text
+
+In this [fictional association](examples/panel.book), the panel can impose a reimbursement obligation once it has jurisdiction and the claimant has served notice.
+
+```text
+  creditor must notify debtor
+    under notice rule
+      if claim filed
+    fulfilled as "notice given"
+    under personal service
+      if creditor notified debtor
+  power to impose obligation  [debtor, creditor, item]
+    under association rules
+      if panel has jurisdiction
+      and notice given
+```
+
+Run `./lawbook run examples/panel.book`. Only the third reading establishes a reimbursement duty. Two [shared rules](Law/Library/Orders.lean) check the matching order and its effect. [Trial 19](trials/19/RESULTS.md) reuses both with different conditions for the power.
+
+The [checker](Law/BookCore.lean) takes a catalog of libraries. The [standard library](Law/Library.lean) works independently of the [language adapters](Law/Locale/) and [regional declarations](Law/Library/IL.lean). See [how to supply a catalog](Law/README.md#portable-books).
+
+## Hebrew examples
 
 Start with [§5 of Israel’s Gift Law in controlled Hebrew](examples/il/gift/withdrawal.ruleset#L24-L61). This excerpt is executable as part of that file.
 
@@ -145,8 +166,8 @@ The [history library](Law/Library/History.lean) supplies executable rules. A cli
 The current language handles finite domains, named findings, ordered rule definitions, dated register checks and deductions from a single fund. An open register question can leave a decision unresolved. The author supplies the judgments and possible readings. Lean can check consequences of that model, but cannot establish that the author interpreted a statute correctly or included every relevant reading. The examples are research exercises and provide no legal advice.
 
 - [Try the radio amendment](trials/12/GUIDE.md) for an interactive example of how a one-line change affects five cases.
-- [Review the eighteen trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
-- [Explore the implementation](Law/Book.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
+- [Review the nineteen trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
+- [Explore the implementation](Law/BookCore.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
 - Read the [survey of Lean law projects](docs/SURVEY.md) and [research on formal frameworks for law](docs/FRAMEWORKS.md).
 
 ## Repository guide
@@ -165,7 +186,7 @@ The current language handles finite domains, named findings, ordered rule defini
 Run from the project root with Python 3 and standard GNU command-line tools available.
 
 ```sh
-bash check.sh --live       # Test the current library against all eighteen trials
+bash check.sh --live       # Test the current library against all nineteen trials
 bash check.sh --history    # Rebuild and replay the archived editions
 ```
 

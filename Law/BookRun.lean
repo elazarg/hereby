@@ -1,4 +1,4 @@
-import Law.Book
+import Law.BookCore
 
 namespace Law.Book
 open Law.Rel Law.Draft
@@ -43,7 +43,7 @@ def Plan.read (p : Plan) (cut : Option Cutoff) (row : Fields.Reading) :
 
 /-- Fixed inputs are queried from the shared record. No account's varying
     facts are read by the final rules, even in a single-account file. -/
-def Checked.run (d : Checked) (cut : Option Cutoff := none) : Except String Trace := do
+def Certified.run {catalog} (d : Certified catalog) (cut : Option Cutoff := none) : Except String Trace := do
   let p := d.plan
   if p.middle.isNone && cut.isSome then throw "this document has no register"
   let rows ← p.rows.zipIdx.mapM fun (row,i) => do
@@ -92,7 +92,7 @@ private def hitLines (w : ReportWords) (hits : List Hit) (sigs : List Atom) : Li
     lines := lines ++ ["  " ++ describe w h.conclusion ++ " " ++ w.under ++ " " ++ quote h.label ++ reason]
   return lines
 
-def Trace.render (t : Trace) (d : Checked) (w : ReportWords) : String := Id.run do
+def Trace.render {catalog} (t : Trace) (d : Certified catalog) (w : ReportWords) : String := Id.run do
   let p := d.plan
   let sigs := d.source.computed ++ p.program.outputs ++ p.middle.toList.flatMap (·.program.outputs)
   let mut lines := []
@@ -122,6 +122,6 @@ def Trace.render (t : Trace) (d : Checked) (w : ReportWords) : String := Id.run 
       [s!"  {w.refund} {stmt.returned}"]
   return String.intercalate "\n" lines
 
-def Trace.text (t : Trace) (d : Checked) : String := t.render d {}
+def Trace.text {catalog} (t : Trace) (d : Certified catalog) : String := t.render d {}
 
 end Law.Book

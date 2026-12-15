@@ -1,0 +1,55 @@
+Roles
+  "debtor" from "people"
+  "creditor" from "people"
+  "item" from "items"
+  "order" from "orders"
+
+Findings
+  import "Orders — reimbursement" providing "obligation imposed by operative order"
+  import "Orders — exercise of power" providing "power to impose obligation"
+  import "Actions — notice" using "creditor" as "sender" using "debtor" as "recipient"
+  varying "claim filed" for "creditor", "debtor", "item"
+  varying "creditor" did "notify" towards "debtor" concerning "item"
+  varying "panel has jurisdiction" for "debtor", "creditor", "item"
+
+Articles
+  concerning "item"
+  creditor must notify debtor
+    under notice rule
+      if claim filed
+    fulfilled as "notice given"
+    under personal service
+      if creditor notified debtor
+  power to impose obligation  [debtor, creditor, item]
+    under association rules
+      if panel has jurisdiction
+      and notice given
+
+Evidence
+Domain "people" contains "Kim", "Jo"
+Domain "items" contains "fare", "rent"
+Domain "orders" contains "A", "B"
+Complete "claim filed"
+Complete "creditor" did "notify" towards "debtor" concerning "item"
+Complete "panel has jurisdiction"
+Complete "order issued"
+Complete "order in force"
+
+Reading "authority alone"
+Yes "claim filed" for "Jo", "Kim", "fare"
+Yes "Jo" did "notify" towards "Kim" concerning "fare"
+Yes "panel has jurisdiction" for "Kim", "Jo", "fare"
+
+Reading "issued but suspended"
+Yes "claim filed" for "Jo", "Kim", "fare"
+Yes "Jo" did "notify" towards "Kim" concerning "fare"
+Yes "panel has jurisdiction" for "Kim", "Jo", "fare"
+Yes "order issued" for "A", "Kim", "Jo", "fare"
+Yes "order in force" for "B"
+
+Reading "binding decision"
+Yes "claim filed" for "Jo", "Kim", "fare"
+Yes "Jo" did "notify" towards "Kim" concerning "fare"
+Yes "panel has jurisdiction" for "Kim", "Jo", "fare"
+Yes "order issued" for "A", "Kim", "Jo", "fare"
+Yes "order in force" for "A"

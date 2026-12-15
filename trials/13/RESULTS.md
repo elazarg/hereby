@@ -44,8 +44,5 @@ bash check.sh --live
 הפקודה הראשונה משחזרת את הקבצים המקוריים בספרייה זמנית ובודקת את הפלט המלא מול החתימה שנשמרה. השנייה בודקת את הקוד הנוכחי. לפני שינוי של קובץ משותף שמרו את הגרסאות שעליהן נשענים הניסויים.
 
 ```sh
-for v in 09 10 11 11b 12 13
-do
-  python3 -B history/replay.py "$v" --preserve Law/Hebrew.lean
-done
+python3 -B history/replay.py all --preserve Law/Hebrew.lean
 ```

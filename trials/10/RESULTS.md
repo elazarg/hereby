@@ -13,7 +13,7 @@ The fictional rule pays keeper K if K earns in every complete reading of the wat
 
 ## How the review changed the experiment
 
-[Claude Fable's independent review](../../reviews/09/FABLE.md) argued that the growing number of separate readers made it hard to compose the language. [Our response](../../reviews/09/RESPONSE.md) reproduces several concrete failures and describes the repairs. We chose a smaller test than replacing the evaluator. Could existing selection, time, identity and evidence mechanisms work together on one fresh case?
+Separate readers made it hard to compose the language. We chose a smaller test than replacing the evaluator. Could existing selection, time, identity and evidence mechanisms work together on one fresh case?
 
 Before the reveal we moved earliest selection into [the common program](../../Law/Relations.lean). One [checked document](desk.framework) now carries that selection, role policy, evidence alternatives, and an absence rule. In the development example, A is an incomplete reply at minute 1, B a later complete reply at minute 2, and C a complete reply tied with A. Only the exact subset A+B exposes the effect of deleting earliest selection. C rescues the tie, B cannot rescue the first batch. [The controls](Control.lean) cover all eight subsets at three cutoffs. They also compare five ways to execute an earlier example.
 

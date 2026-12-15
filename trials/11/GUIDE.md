@@ -4,8 +4,8 @@ From the project root, with the pinned Lean toolchain, Python 3 and Bash, run th
 
 ```sh
 python3 -B trials/11/explorer.py > market.html
-./register trials/11/market.framework
-./register trials/11/majority.framework
+./cli/run register trials/11/market.framework
+./cli/run register trials/11/majority.framework
 ```
 
 Open `market.html` locally. There are no remote scripts, build services or network calls in the page.
@@ -33,8 +33,8 @@ d=trials/11
 tmpdir="$(mktemp -d)"
 sed 's/Keep "named and incurred" in every reading/Keep "named and incurred" in at least one reading/' \
   "$d/market.framework" > "$tmpdir/possible.framework"
-./register check "$tmpdir/possible.framework"
-./register "$tmpdir/possible.framework"
+./cli/run register check "$tmpdir/possible.framework"
+./cli/run register "$tmpdir/possible.framework"
 ```
 
 Both versions pass checking. On the original, the charge for each allegation is zero. On the altered file both deductions apply, although neither allegation is established on both accounts. This changes the refund from three to zero. For these explicit files `check` runs the closed computation and prints back its exact canonical source. Edited input must use the same order and spacing. The checked inverse recovers the syntax, including its author’s choices. It offers no guarantee of fidelity to the informal rule.
@@ -44,9 +44,9 @@ Both versions pass checking. On the original, the charge for each allegation is 
 ```sh
 sed '/Across readings under/,$d' trials/10/quay.framework > "$tmpdir/watch.framework"
 cat trials/11/roll.rules >> "$tmpdir/watch.framework"
-./register check "$tmpdir/watch.framework"
-./register "$tmpdir/watch.framework" 9 9
-./register "$tmpdir/watch.framework" 9 8
+./cli/run register check "$tmpdir/watch.framework"
+./cli/run register "$tmpdir/watch.framework" 9 9
+./cli/run register "$tmpdir/watch.framework" 9 8
 ```
 
 The complete watch pays K. The last command deliberately fails because coverage ends too early. Checking a dated register verifies the document without selecting a cutoff. The register still uses the [trial 10 evaluator](../../Law/Framework.lean). Its post-register results can be imported by the same declaration used for the market. The [watch file](roll.rules) expresses all three branches while restricting the negative branch to the claimant.
@@ -58,14 +58,12 @@ bash check.sh --history
 bash check.sh --live
 ```
 
-The default `bash check.sh` performs both. The [replay helper](../../history/replay.py) restores four ordinary temporary projects. Edition 09 runs the reviewed suite. Edition 10 runs the frozen watch translation. Edition 11 repeats the first market outputs and score. Edition 11b reconstructs the implementation before the majority operator and reproduces the extra-card failure. Configuration for 11b is inherited from the edition 11 manifest. Historical replays do not use Git worktrees.
+The default `bash check.sh` performs both. The [replay helper](../../history/replay.py) restores each edition in its own temporary directory. Edition 09 runs the reviewed suite. Edition 10 runs the frozen watch translation. Edition 11 repeats the first market outputs and score. Edition 11b reconstructs the implementation before the majority operator and reproduces the extra-card failure. Configuration for 11b is inherited from the edition 11 manifest. Historical replays do not use Git worktrees.
 
 To save old bytes before editing a shared source, pass the relative paths to every edition that still uses them. For example, before editing the evaluator run the following from the project root.
 
 ```sh
-for version in 09 10 11 11b; do
-  python3 -B history/replay.py "$version" --preserve Law/Relations.lean Law/Across.lean
-done
+python3 -B history/replay.py all --preserve Law/Relations.lean Law/Across.lean
 ```
 
 The [main comparison](compare.py) independently calculates fees, grounds and dispositions in Python, checks the author’s key, and compares all published tuples including multiplicities. The [majority comparison](majority.py) checks the changed rule separately. See [the results](RESULTS.md) for what was known at each stage.

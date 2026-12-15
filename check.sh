@@ -3,11 +3,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 run_history() {
-  for v in 09 10 11 11b 12 13; do python3 -B history/replay.py "$v"; done
+  python3 -B history/replay.py all
 }
 case "$*" in
   --history) run_history; exit 0 ;;
-  --live) for v in 09 10 11 11b 12 13; do python3 -B history/replay.py "$v" --verify; done ;;
+  --live) python3 -B history/replay.py all --verify ;;
   "") run_history ;;
   *) echo 'usage: bash check.sh [--history|--live]' >&2; exit 2 ;;
 esac
@@ -42,14 +42,14 @@ diff -u trials/03/first.txt "$tmpdir/first3.txt"
 printf 'import Law.Reasons\n#print axioms Law.Reasons.irreducible\n' > "$tmpdir/Axioms.lean"
 "$leanbin" "$tmpdir/Axioms.lean"
 sample=trials/03/recollection
-"$leanbin" --run Lab.lean check "$sample.law" | diff -u "$sample.law" -
-"$leanbin" --run Lab.lean check examples/grounds.law | diff -u examples/grounds.law -
-"$leanbin" --run Lab.lean review trials/03/agency.{law,case} > "$tmpdir/agency.txt"
+"$leanbin" --run cli/Lab.lean check "$sample.law" | diff -u "$sample.law" -
+"$leanbin" --run cli/Lab.lean check examples/grounds.law | diff -u examples/grounds.law -
+"$leanbin" --run cli/Lab.lean review trials/03/agency.{law,case} > "$tmpdir/agency.txt"
 test "$(grep -c 'Supported in 1/2' "$tmpdir/agency.txt")" = 2
-"$leanbin" --run Lab.lean compare "$sample.law" trials/03/amended.law "$sample.case" > "$tmpdir/diff.txt"
+"$leanbin" --run cli/Lab.lean compare "$sample.law" trials/03/amended.law "$sample.case" > "$tmpdir/diff.txt"
 grep -F 'Support changed in 4/8' "$tmpdir/diff.txt"
-"$leanbin" --run Lab.lean trace examples/delegation.log > "$tmpdir/trace.txt"
-"$leanbin" --run Why.lean "$sample.law" trials/03/all.case > "$tmpdir/reasons.txt"
+"$leanbin" --run cli/Lab.lean trace examples/delegation.log > "$tmpdir/trace.txt"
+"$leanbin" --run cli/Why.lean "$sample.law" trials/03/all.case > "$tmpdir/reasons.txt"
 test "$(grep -c '  • ' "$tmpdir/reasons.txt")" = 4
 printf 'Replaying trial 04.\n'
 "$leanbin" --run trials/04/Control.lean | tee "$tmpdir/controls4.txt"
@@ -61,14 +61,14 @@ diff -u trials/04/first.txt "$tmpdir/first4.txt"
 "$leanbin" trials/04/Revision.lean | tee "$tmpdir/revision4.txt"
 diff -u trials/04/revision.txt "$tmpdir/revision4.txt"
 for sample in desk bgb il; do
-  "$leanbin" --run Relate.lean check "trials/04/$sample.rules" | diff -u "trials/04/$sample.rules" -
-  "$leanbin" --run Audit.lean edits "trials/04/$sample.rules" "trials/04/$sample.record" >> "$tmpdir/edits.txt"
+  "$leanbin" --run cli/Relate.lean check "trials/04/$sample.rules" | diff -u "trials/04/$sample.rules" -
+  "$leanbin" --run cli/Audit.lean edits "trials/04/$sample.rules" "trials/04/$sample.record" >> "$tmpdir/edits.txt"
 done
 diff -u trials/10/live-edits.txt "$tmpdir/edits.txt"
-"$leanbin" --run Relate.lean review trials/04/desk.{rules,record} > "$tmpdir/desk.txt"
+"$leanbin" --run cli/Relate.lean review trials/04/desk.{rules,record} > "$tmpdir/desk.txt"
 grep -F 'No single tuple in all records.' "$tmpdir/desk.txt"
-"$leanbin" --run Audit.lean check trials/04/revised.rules | diff -u trials/04/revised.rules -
-"$leanbin" --run Audit.lean review trials/04/revised.rules trials/04/il.record > "$tmpdir/review.txt"
+"$leanbin" --run cli/Audit.lean check trials/04/revised.rules | diff -u trials/04/revised.rules -
+"$leanbin" --run cli/Audit.lean review trials/04/revised.rules trials/04/il.record > "$tmpdir/review.txt"
 grep -F 'No supported result.' "$tmpdir/review.txt"
 "$leanbin" --run trials/04/Export.lean | python3 -B trials/04/explorer.py --stdin > "$tmpdir/exercise.html"
 printf 'Replaying trial 05.\n'
@@ -80,12 +80,12 @@ cp trials/05/First.lean "$tmpdir/TrialFive.lean"
 diff -u trials/05/first.txt "$tmpdir/first5.txt"
 "$leanbin" trials/05/Revision.lean | tee "$tmpdir/revision5.txt"
 diff -u trials/05/revision.txt "$tmpdir/revision5.txt"
-"$leanbin" --run Fields.lean check trials/05/gdpr.{rules,fields} | diff -u trials/05/gdpr.fields -
-"$leanbin" --run Fields.lean plan trials/05/gdpr.{rules,fields} member tuples > "$tmpdir/plan.txt"
+"$leanbin" --run cli/Fields.lean check trials/05/gdpr.{rules,fields} | diff -u trials/05/gdpr.fields -
+"$leanbin" --run cli/Fields.lean plan trials/05/gdpr.{rules,fields} member tuples > "$tmpdir/plan.txt"
 test "$(grep -c 'worst case 2' "$tmpdir/plan.txt")" = 2
-"$leanbin" --run Decide.lean --sorts check trials/05/revised.rules trials/05/will.fields > "$tmpdir/pair.txt"
+"$leanbin" --run cli/Decide.lean --sorts check trials/05/revised.rules trials/05/will.fields > "$tmpdir/pair.txt"
 cat trials/05/revised.rules trials/05/will.fields | diff -u "$tmpdir/pair.txt" -
-printf '1\n' | "$leanbin" --run Decide.lean --sorts ask trials/05/revised.rules trials/05/will.fields member grounds > "$tmpdir/path.txt"
+printf '1\n' | "$leanbin" --run cli/Decide.lean --sorts ask trials/05/revised.rules trials/05/will.fields member grounds > "$tmpdir/path.txt"
 grep -F '2 compatible records. 6110(c)(1) signing' "$tmpdir/path.txt"
 "$leanbin" --run trials/05/Export.lean | python3 -B trials/05/explorer.py --stdin > "$tmpdir/questions.html"
 printf 'Replaying trial 06.\n'
@@ -96,20 +96,20 @@ for test in Control First Revision Memory; do
   "$leanbin" --run "$d/$test.lean" | tee "$tmpdir/$out-06.txt"
   diff -u "$d/$out.txt" "$tmpdir/$out-06.txt"
 done
-"$leanbin" --run Process.lean check trials/04/desk.rules trials/05/desk.fields "$d/referral.steps" | diff -u "$d/referral.steps" -
-"$leanbin" --run Process.lean review trials/04/desk.rules trials/05/desk.fields "$d/referral.steps" holder "no reply" > "$tmpdir/referral.txt"
+"$leanbin" --run cli/Process.lean check trials/04/desk.rules trials/05/desk.fields "$d/referral.steps" | diff -u "$d/referral.steps" -
+"$leanbin" --run cli/Process.lean review trials/04/desk.rules trials/05/desk.fields "$d/referral.steps" holder "no reply" > "$tmpdir/referral.txt"
 grep -F "Closure available — refer to the panel" "$tmpdir/referral.txt"
-"$leanbin" --run Process.lean --sorts review trials/05/revised.rules trials/05/will.fields "$d/indirect.steps" A no > "$tmpdir/gate.txt"
+"$leanbin" --run cli/Process.lean --sorts review trials/05/revised.rules trials/05/will.fields "$d/indirect.steps" A no > "$tmpdir/gate.txt"
 grep -F 'Open — Ask "intent record"' "$tmpdir/gate.txt"
-"$leanbin" --run Register.lean "$d/default.rules" "$d/empty.fields" "$d/default.window" 31 29 > "$tmpdir/gap.txt"
+"$leanbin" --run cli/Register.lean "$d/default.rules" "$d/empty.fields" "$d/default.window" 31 29 > "$tmpdir/gap.txt"
 test "$(grep -c 'Downstream effects unresolved' "$tmpdir/gap.txt")" = 2
-"$leanbin" --run Register.lean "$d"/qualification.{rules,fields,window} 111 111 > "$tmpdir/fees.txt"
+"$leanbin" --run cli/Register.lean "$d"/qualification.{rules,fields,window} 111 111 > "$tmpdir/fees.txt"
 test "$(grep -c '9.2 effect' "$tmpdir/fees.txt")" = 2
 "$leanbin" --run "$d/Export.lean" | python3 -B "$d/explorer.py" --stdin > "$tmpdir/silence.html"
 printf 'Checking the public handoff after review.\n'
 "$leanbin" --run trials/06b/Test.lean | tee "$tmpdir/ports.txt"
 diff -u trials/06b/check.txt "$tmpdir/ports.txt"
-"$leanbin" --run Register.lean trials/06b/{default.rules,competing.fields,default.window} 30 30 > "$tmpdir/full.txt"
+"$leanbin" --run cli/Register.lean trials/06b/{default.rules,competing.fields,default.window} 30 30 > "$tmpdir/full.txt"
 test "$(grep -c 'conclusive as admitted' "$tmpdir/full.txt")" = 2
 if grep -q 'may permit change' "$tmpdir/full.txt"; then exit 1; fi
 printf 'Replaying trial 07.\n'
@@ -120,9 +120,9 @@ for test in Control First Revision; do
   "$leanbin" --run "$d/$test.lean" | tee "$tmpdir/$out-07.txt"
   diff -u "$d/$out.txt" "$tmpdir/$out-07.txt"
 done
-"$leanbin" --run Evidence.lean "$d"/grant.{rules,record,statements} 2 2 > "$tmpdir/grant.txt"
+"$leanbin" --run cli/Evidence.lean "$d"/grant.{rules,record,statements} 2 2 > "$tmpdir/grant.txt"
 grep -F '2/4 retained records' "$tmpdir/grant.txt"
-"$leanbin" --run Archive.lean "$d"/estate.{rules,record} "$d/new-order.archive" 4 6 > "$tmpdir/dated.txt"
+"$leanbin" --run cli/Archive.lean "$d"/estate.{rules,record} "$d/new-order.archive" 4 6 > "$tmpdir/dated.txt"
 test "$(grep -c 'Keeps "listed only"' "$tmpdir/dated.txt")" = 2
 printf 'Replaying trial 08.\n'
 d=trials/08
@@ -139,7 +139,7 @@ diff -u "$d/revision.txt" "$tmpdir/revision8.txt"
 diff -u "$d/boundary.txt" "$tmpdir/edges.txt"
 "$leanbin" --run trials/07/Export.lean | python3 -B "$d/explorer.py" --stdin > "$tmpdir/reader.html"
 for answers in YNY YNN 'YN?'; do
-  "$leanbin" --run Probe.lean "$d/notice.rules" "$answers" >> "$tmpdir/check-draft.txt"
+  "$leanbin" --run cli/Probe.lean "$d/notice.rules" "$answers" >> "$tmpdir/check-draft.txt"
 done
 grep -F 'Disagreement — Both, letter receipts [3, 4]' "$tmpdir/check-draft.txt"
 grep -F 'Agreement on all 24' "$tmpdir/check-draft.txt"
@@ -153,10 +153,10 @@ for test in Control First Revision; do
   diff -u "$d/$out.txt" "$tmpdir/$out-09.txt"
   tail -6 "$d/$out.txt"
 done
-"$leanbin" --run Office.lean export trials/07/grant.{rules,record} "$d/file.office" | diff -u "$d/public.table" -
-"$leanbin" --run Groups.lean check "$d"/units.{rules,record,office} "$d/four.view" | diff -u "$d/four.view" -
-"$leanbin" --run Groups.lean route "$d"/units.{rules,record,office} "$d"/{both,four}.view | diff -u "$d/both-to-four.txt" -
-"$leanbin" --run Groups.lean use "$d/four.table" 10 "pay HA" > "$tmpdir/replay.txt"
+"$leanbin" --run cli/Office.lean export trials/07/grant.{rules,record} "$d/file.office" | diff -u "$d/public.table" -
+"$leanbin" --run cli/Groups.lean check "$d"/units.{rules,record,office} "$d/four.view" | diff -u "$d/four.view" -
+"$leanbin" --run cli/Groups.lean route "$d"/units.{rules,record,office} "$d"/{both,four}.view | diff -u "$d/both-to-four.txt" -
+"$leanbin" --run cli/Groups.lean use "$d/four.table" 10 "pay HA" > "$tmpdir/replay.txt"
 grep -F 'set to "Hana" — no' "$tmpdir/replay.txt"
 "$leanbin" --run "$d/Export.lean" | python3 -B "$d/explorer.py" --stdin > "$tmpdir/handoff.html"
 printf 'Replaying trial 10.\n'
@@ -166,9 +166,9 @@ sha256sum --quiet -c "$d/checklist.sha256"
 "$leanbin" --run "$d/Control.lean" trials/0*/*.rules trials/0*/*.record trials/0*/*.case > "$tmpdir/controls.txt"
 diff -u "$d/development.txt" "$tmpdir/controls.txt"
 tail -7 "$tmpdir/controls.txt"
-"$leanbin" --run Register.lean check "$d/quay.framework" | diff -u "$d/quay.framework" -
-"$leanbin" --run Register.lean "$d/quay.framework" 9 9 | grep -F '"Roll" — "Pay"'
-"$leanbin" --run Register.lean "$d/quay.framework" 9 8 | grep -F '"Roll" — unresolved'
+"$leanbin" --run cli/Register.lean check "$d/quay.framework" | diff -u "$d/quay.framework" -
+"$leanbin" --run cli/Register.lean "$d/quay.framework" 9 9 | grep -F '"Roll" — "Pay"'
+"$leanbin" --run cli/Register.lean "$d/quay.framework" 9 8 | grep -F '"Roll" — unresolved'
 python3 -B "$d/cards.py" "$tmpdir"
 "$leanbin" --run "$d/First.lean" "$tmpdir" | python3 -B "$d/score.py" | tee "$tmpdir/first10.txt"
 diff -u "$d/first.txt" "$tmpdir/first10.txt"
@@ -189,12 +189,12 @@ python3 -B "$d/score.py" | diff -u "$d/first-score.txt" -
 python3 -B "$d/generate.py" "$tmpdir" > "$tmpdir/jobs"
 mapfile -t cards < "$tmpdir/jobs"
 cmp "$tmpdir/m3.framework" "$d/market.framework"
-"$leanbin" --run Register.lean check "$d/market.framework" | diff -u "$d/market.framework" -
-"$leanbin" --run Register.lean "$d/market.framework" | grep -F 'Return — 3 (crowns)'
+"$leanbin" --run cli/Register.lean check "$d/market.framework" | diff -u "$d/market.framework" -
+"$leanbin" --run cli/Register.lean "$d/market.framework" | grep -F 'Return — 3 (crowns)'
 sed '/Across readings under/,$d' trials/10/quay.framework > "$tmpdir/attached.framework"
 cat "$d/roll.rules" >> "$tmpdir/attached.framework"
-"$leanbin" --run Register.lean check "$tmpdir/attached.framework" | diff -u "$tmpdir/attached.framework" -
-"$leanbin" --run Register.lean "$tmpdir/attached.framework" 9 9 | grep -F 'Roll all — "Pay" for "K"'
+"$leanbin" --run cli/Register.lean check "$tmpdir/attached.framework" | diff -u "$tmpdir/attached.framework" -
+"$leanbin" --run cli/Register.lean "$tmpdir/attached.framework" 9 9 | grep -F 'Roll all — "Pay" for "K"'
 "$leanbin" --run "$d/Revision.lean" "$tmpdir" "${cards[@]}" > "$tmpdir/results.jsonl"
 python3 -B "$d/compare.py" < "$tmpdir/results.jsonl" | tee "$tmpdir/judgments"
 diff -u "$d/revision.txt" "$tmpdir/judgments"

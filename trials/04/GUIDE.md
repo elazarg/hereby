@@ -4,13 +4,13 @@ Run from the project root with the pinned Lean toolchain on PATH. No Mathlib dep
 
 ```sh
 d=trials/04
-./relate check "$d/desk.rules"
-./relate review "$d/desk.rules" "$d/desk.record"
-./relate independent "$d/desk.rules" "$d/desk.record"
-./relate trace "$d/bgb.rules" "$d/bgb.record"
-./relate trace "$d/il.rules" "$d/il.record"
-./audit review "$d/revised.rules" "$d/il.record"
-./audit edits "$d/bgb.rules" "$d/bgb.record"
+./cli/run relate check "$d/desk.rules"
+./cli/run relate review "$d/desk.rules" "$d/desk.record"
+./cli/run relate independent "$d/desk.rules" "$d/desk.record"
+./cli/run relate trace "$d/bgb.rules" "$d/bgb.record"
+./cli/run relate trace "$d/il.rules" "$d/il.record"
+./cli/run audit review "$d/revised.rules" "$d/il.record"
+./cli/run audit edits "$d/bgb.rules" "$d/bgb.record"
 python3 "$d/explorer.py" > law-04.html
 ```
 
@@ -23,7 +23,7 @@ Copy [the office rules](desk.rules) and [their record](desk.record) to scratch f
 ```sh
 work=$(mktemp -d)
 cp trials/04/desk.rules trials/04/desk.record "$work/"
-./relate review "$work/desk.rules" "$work/desk.record"
+./cli/run relate review "$work/desk.rules" "$work/desk.record"
 ```
 
 Ada sent the letter. One of Ada and Ben received it. The rule gives credit to the recipient. Each record has a successful claim and each person gets it in only one record. Change this one line under `Under "Desk 1"` in your copy.
@@ -35,8 +35,8 @@ Ada sent the letter. One of Ada and Ben received it. The rule gives credit to th
 Leave the declaration alone. Try both policies.
 
 ```sh
-./relate check "$work/desk.rules"
-./relate --sorts review "$work/desk.rules" "$work/desk.record"
+./cli/run relate check "$work/desk.rules"
+./cli/run relate --sorts review "$work/desk.rules" "$work/desk.record"
 ```
 
 The default policy rejects the use of sender in the recipient slot. Under sorts alone the modified rule asks whether the sender received the letter. When she did, the result can now mention every account holder, because no test connects the credited person to actual delivery. When she did not, nobody gets credit. This is a useful mistake to recognize.
@@ -79,6 +79,6 @@ The review reports existence of a tuple and support for each tuple that appears 
 In "acceptance notice delivered to" keep earliest "endpoint" per "acceptance", "offeror"
 ```
 
-Use `./audit check` and `./audit review` for this extended grammar. The clock role must occur once in the finding signature. All remaining roles must be listed in order as grouping keys. Selection uses each possible record's own positive observations and keeps all tied minima. It changes the input visible to every rule using that relation. Preserve a separate relation if another rule needs all observations. The audit prints removed supporting bindings and remaining conclusions.
+Use `./cli/run audit check` and `./cli/run audit review` for this extended grammar. The clock role must occur once in the finding signature. All remaining roles must be listed in order as grouping keys. Selection uses each possible record's own positive observations and keeps all tied minima. It changes the input visible to every rule using that relation. Preserve a separate relation if another rule needs all observations. The audit prints removed supporting bindings and remaining conclusions.
 
-Use `./audit edits` on the original unextended grammar to count single role substitutions and run those that pass the sort check on one record file. The comparison uses supported tuples, ignoring the order and multiplicity of proofs. It cannot establish equivalence for all records. [The results](RESULTS.md) give the measured limitations.
+Use `./cli/run audit edits` on the original unextended grammar to count single role substitutions and run those that pass the sort check on one record file. The comparison uses supported tuples, ignoring the order and multiplicity of proofs. It cannot establish equivalence for all records. [The results](RESULTS.md) give the measured limitations.

@@ -4,7 +4,7 @@
 
 Write a rule, supply the findings it depends on, and see which conclusions follow. If the evidence admits several accounts, the same rule can run on each one. A decision can then depend on what holds in some, all, or a majority of the accounts. The output names the clauses and witnesses behind each result.
 
-[חוק המתנה בעברית](examples/il/gift/README.md) · [Writing guide](trials/12/GUIDE.md) · [Design notes](DESIGN.md) · [Trial notebook](TRIALS.md) · [Prior research](FRAMEWORKS.md)
+[חוק המתנה בעברית](examples/il/gift/README.md) · [Writing guide](trials/12/GUIDE.md) · [Design notes](docs/DESIGN.md) · [Trial notebook](docs/TRIALS.md) · [Prior research](docs/FRAMEWORKS.md)
 
 ## Try it
 
@@ -84,9 +84,20 @@ The Hebrew and English displays use the same evaluator. To change the output lan
 The current language handles finite domains, named findings, ordered rule definitions, dated register checks and deductions from a single fund. An open register question can leave a decision unresolved. The author supplies the judgments and possible readings. Lean can check consequences of that model, but cannot establish that the author interpreted a statute correctly or included every relevant reading. The examples are research exercises and provide no legal advice.
 
 - [Try the radio amendment](trials/12/GUIDE.md) for an interactive example of how a one-line change affects five cases.
-- [Review the thirteen trials](TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
+- [Review the thirteen trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
 - [Explore the implementation](Law/Book.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
-- Read the [survey of Lean law projects](SURVEY.md) and [research on formal frameworks for law](FRAMEWORKS.md).
+- Read the [survey of Lean law projects](docs/SURVEY.md) and [research on formal frameworks for law](docs/FRAMEWORKS.md).
+
+## Repository guide
+
+| Where | Start here |
+|---|---|
+| [Law](Law/README.md) | Follow a rule from the bilingual parser to a decision and its explanation. |
+| [examples](examples/) | Run the [Hebrew Gift Law example](examples/il/gift/README.md) or inspect the early sample files. |
+| [trials](trials/) | Find each experiment’s protocol, cases, code and results in the [trial notebook](docs/TRIALS.md). |
+| [docs](docs/) | Read the [design rationale](docs/DESIGN.md), [project survey](docs/SURVEY.md) and [research background](docs/FRAMEWORKS.md). |
+| [cli](cli/README.md) | Run older formats with `./cli/run register`, `./cli/run lab` and related commands. |
+| [history](history/README.md) | Rebuild an earlier edition or preserve its inputs before editing. |
 
 ## Reproduce the results
 
@@ -97,4 +108,4 @@ bash check.sh --live       # Test the current library against all thirteen trial
 bash check.sh --history    # Rebuild and replay the archived editions
 ```
 
-Run `bash check.sh` for both. The [trial guide](trials/13/RESULTS.md#שחזור) explains how to preserve a frozen experiment before changing shared code.
+Run `bash check.sh` for both. The [replay guide](history/README.md) explains how to preserve a frozen experiment before changing shared code.

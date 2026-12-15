@@ -99,11 +99,8 @@ python3 -B history/replay.py 12
 bash check.sh --live
 ```
 
-The first command restores the original language in a temporary directory, runs all radio cases, checks the complete output digest and scores against the author key. The second tests the working library. Before changing a file used by an old edition, preserve its original bytes. For example, before changing a shared file run the loop below with its actual path. It skips editions that never used that path.
+The first command restores the original language in a temporary directory, runs all radio cases, checks the complete output digest and scores against the author key. The second tests the working library. Before changing a file used by an old edition, preserve its original bytes. For example, before changing a shared file run the command below with its actual path. It skips editions that never used that path.
 
 ```sh
-for v in 09 10 11 11b 12
-do
-  python3 -B history/replay.py "$v" --preserve Law/Book.lean
-done
+python3 -B history/replay.py all --preserve Law/Book.lean
 ```

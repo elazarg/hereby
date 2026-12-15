@@ -52,7 +52,7 @@ For a given goal, stop when all remaining records agree on that goal. Otherwise,
 
 The first row has a simple lower bound. An adversary can answer no until one candidate remains. Allowing non-delivery removes the last inference. The developer controls check this calculation for one to five candidates. A separate selector example needs two adaptive questions. Any fixed choice of two misses a possible disagreement, so a fixed list needs three.
 
-This is where the [connection to V](../../CONNECTIONS.md) mattered. Carry the answer forward with the cost. An earlier answer can remove the need for a later inquiry. Charging for every possible inquiry in sequence can overstate the cost. Also, changing the in-memory encoding of a file gives no reason to assume an office can obtain a new kind of answer.
+This is where the [connection to V](../../docs/CONNECTIONS.md) mattered. Carry the answer forward with the cost. An earlier answer can remove the need for a later inquiry. Charging for every possible inquiry in sequence can overstate the cost. Also, changing the in-memory encoding of a file gives no reason to assume an office can obtain a new kind of answer.
 
 ## The two source exercises
 

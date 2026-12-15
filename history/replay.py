@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
+EDITIONS = ("09", "10", "11", "11b", "12", "13")
 
 
 def manifest(edition):
@@ -24,11 +25,20 @@ def sources(edition, preserve=()):
         path = Path(name)
         if path.is_absolute() or ".." in path.parts or ".lake" in path.parts:
             raise ValueError(name)
+        # The retired external report was never a build or scoring input.
+        # Keep its digest in the original manifest without distributing the report.
+        if edition == "10" and name == "reviews/09/FABLE.md":
+            print("Edition 10 omits the retired review report.")
+            continue
         old = root/"history"/edition/"sources"/(name+".orig")
         src = old if old.is_file() else root/path
+        if not src.exists() and len(path.parts) == 1:
+            folder = {".lean": "cli", ".md": "docs", "": "history/launchers"}.get(path.suffix)
+            if folder:
+                src = root/folder/path
         if not src.is_file() or sha256(src.read_bytes()).hexdigest() != digest:
             raise SystemExit(f"Missing original for {name}. Restore the previous bytes at {old}.")
-        if name in preserve and src != old:
+        if src != old and (name in preserve or str(src.relative_to(root)) in preserve):
             old.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, old)
         yield src, path
@@ -134,18 +144,21 @@ def replay(edition, dest):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("edition",choices=["09","10","11","11b","12","13"])
+    parser.add_argument("edition", choices=(*EDITIONS, "all"))
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--verify",action="store_true")
     group.add_argument("--restore",type=Path, metavar="NEW_DIRECTORY")
     group.add_argument("--preserve",nargs="+",metavar="PATH")
     args = parser.parse_args()
-    if args.verify or args.preserve:
-        n=len(list(sources(args.edition,args.preserve or [])))
-        print("Edition",args.edition,"verified,",n,"files.")
-    elif args.restore:
-        args.restore.mkdir()
-        restore(args.edition,args.restore)
-    else:
-        with tempfile.TemporaryDirectory(prefix="law-"+args.edition+"-") as tmp:
-            replay(args.edition,Path(tmp))
+    if args.restore and args.edition == "all":
+        parser.error("--restore needs a single edition")
+    for edition in EDITIONS if args.edition == "all" else (args.edition,):
+        if args.verify or args.preserve:
+            n = sum(1 for _ in sources(edition, args.preserve or ()))
+            print(f"Edition {edition} verified, {n} files.")
+        elif args.restore:
+            args.restore.mkdir()
+            restore(edition, args.restore)
+        else:
+            with tempfile.TemporaryDirectory(prefix=f"law-{edition}-") as tmp:
+                replay(edition, Path(tmp))

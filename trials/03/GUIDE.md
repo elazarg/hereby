@@ -4,12 +4,12 @@ From the project root with the pinned Lean, Lake, Bash and Python 3, run the fol
 
 ```sh
 d=trials/03
-./lab check "$d/recollection.law"
-./lab review "$d/recollection.law" "$d/recollection.case"
-./lab compare "$d/recollection.law" "$d/split.law" "$d/recollection.case"
-./lab compare "$d/recollection.law" "$d/amended.law" "$d/recollection.case"
-./why "$d/recollection.law" "$d/all.case"
-./lab review "$d/agency.law" "$d/agency.case"
+./cli/run lab check "$d/recollection.law"
+./cli/run lab review "$d/recollection.law" "$d/recollection.case"
+./cli/run lab compare "$d/recollection.law" "$d/split.law" "$d/recollection.case"
+./cli/run lab compare "$d/recollection.law" "$d/amended.law" "$d/recollection.case"
+./cli/run why "$d/recollection.law" "$d/all.case"
+./cli/run lab review "$d/agency.law" "$d/agency.case"
 python3 "$d/explorer.py" > explore.html
 ```
 
@@ -40,13 +40,13 @@ day "closing" 11
 balance "vouchers" 1
 no "the claim was withdrawn"
 END
-./lab check "$demo/office.law"
-./lab expand "$demo/office.law"
-./lab review "$demo/office.law" "$demo/file.case"
-./why "$demo/office.law" "$demo/file.case"
+./cli/run lab check "$demo/office.law"
+./cli/run lab expand "$demo/office.law"
+./cli/run lab review "$demo/office.law" "$demo/file.case"
+./cli/run why "$demo/office.law" "$demo/file.case"
 ```
 
-The instruction has support in one of two alternatives. Change the closing day to 10. Now neither alternative supports it. Restore day 11 and change direct filing to yes. Both alternatives support the instruction and the fixed facts suffice. The balance test spends nothing. To see a consumable opportunity instead, run `./lab trace examples/delegation.log` on the separate [fictional log](../../examples/delegation.log).
+The instruction has support in one of two alternatives. Change the closing day to 10. Now neither alternative supports it. Restore day 11 and change direct filing to yes. Both alternatives support the instruction and the fixed facts suffice. The balance test spends nothing. To see a consumable opportunity instead, run `./cli/run lab trace examples/delegation.log` on the separate [fictional log](../../examples/delegation.log).
 
 ## Authoring rules
 

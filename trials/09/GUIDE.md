@@ -20,13 +20,13 @@ The [threshold table](four.table) is self-contained. Only the table and its own 
 
 ```sh
 d=trials/09
-./groups use "$d/four.table" 10 "pay HA"
-./groups use "$d/four.table" 6 "pay HA"
+./cli/run groups use "$d/four.table" 10 "pay HA"
+./cli/run groups use "$d/four.table" 6 "pay HA"
 ```
 
 Both start with yes. The first finishes at state 14 with no. The second reaches state 2 with yes. The [balance table](leave.table) instead uses 24 and 14 for these starting files. State numbers are local. Keep a trusted, exact edition of each table with its codes. The parser checks structure and recovery. It cannot authenticate the source.
 
-Use `./groups use` for any of the trial's tables. It explicitly labels report data. The original `./office use` is retained to reproduce the [display ambiguity](RESULTS.md) with [table A](a.table) and [table B](b.table).
+Use `./cli/run groups use` for any of the trial's tables. It explicitly labels report data. The original `./cli/run office use` is retained to reproduce the [display ambiguity](RESULTS.md) with [table A](a.table) and [table B](b.table).
 
 ## Write a reader
 
@@ -55,11 +55,11 @@ The question belongs to the reader, so changing it requires no edit to the rules
 
 ```sh
 d=trials/09
-./groups check "$d"/units.{rules,record,office} "$d/four.view"
-./groups audit "$d"/units.{rules,record,office} "$d/four.view"
-./groups export "$d"/units.{rules,record,office} "$d/four.view" > my.table
+./cli/run groups check "$d"/units.{rules,record,office} "$d/four.view"
+./cli/run groups audit "$d"/units.{rules,record,office} "$d/four.view"
+./cli/run groups export "$d"/units.{rules,record,office} "$d/four.view" > my.table
 cmp my.table "$d/four.table"
-./groups route "$d"/units.{rules,record,office} "$d"/{both,four}.view
+./cli/run groups route "$d"/units.{rules,record,office} "$d"/{both,four}.view
 ```
 
 Audit shows all private assignments and their codes. Do not distribute the audit as a public result. The last command computes [this conversion](both-to-four.txt) using only one context for both views. Reverse the last two arguments to see a refusal to convert. One four-day code can stand for files with different balances.
@@ -68,11 +68,11 @@ Audit shows all private assignments and their codes. Do not distribute the audit
 
 ```sh
 d=trials/09
-./groups export "$d"/units.{rules,record} "$d/ack.office" "$d/four.view" > receipt.table
+./cli/run groups export "$d"/units.{rules,record} "$d/ack.office" "$d/four.view" > receipt.table
 grep -c '^State ' receipt.table
-./office audit trials/07/grant.{rules,record} "$d/file.office"
-./office audit trials/07/grant.{rules,record} "$d/file.office" resident
-./office audit trials/07/grant.{rules,record} "$d/amend.office" resident
+./cli/run office audit trials/07/grant.{rules,record} "$d/file.office"
+./cli/run office audit trials/07/grant.{rules,record} "$d/file.office" resident
+./cli/run office audit trials/07/grant.{rules,record} "$d/amend.office" resident
 ```
 
 Expect five states with [uniform acknowledgements](ack.office). The three grant audits ask whether the report alone, then the report and residence bit, suffice. With only filing, the bit repairs the loss. Add an action to recognize residence and the same key becomes inadequate. A positive audit means that the selected facts can identify the certified state. It need not be possible to update those facts alone.

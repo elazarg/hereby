@@ -5,7 +5,7 @@ From the project root, with the pinned Lean toolchain, Lake, Bash and Python 3 i
 ```sh
 d=trials/05
 python3 "$d/explorer.py" > law-05.html
-./decide --sorts ask "$d/revised.rules" "$d/will.fields" member grounds
+./cli/run decide --sorts ask "$d/revised.rules" "$d/will.fields" member grounds
 ```
 
 Open the HTML file locally. The browser includes all seven example studies and uses [tables exported by Lean](Export.lean). It makes no network requests for calculations. The answers are hypothetical. No personal information is needed.
@@ -16,19 +16,19 @@ On the command line the first question in the example is whether C was one of th
 
 ```sh
 d=trials/05
-./fields check "$d/gdpr.rules" "$d/gdpr.fields"
-./fields trace "$d/gdpr.rules" "$d/gdpr.fields"
-./fields review "$d/gdpr.rules" "$d/gdpr.fields"
-./fields plan "$d/gdpr.rules" "$d/gdpr.fields" member tuples
-./decide --sorts trace "$d/revised.rules" "$d/will.fields"
-./decide --sorts review "$d/revised.rules" "$d/settled.fields"
-./decide review trials/04/desk.rules "$d/shared.fields"
-./decide ask trials/04/bgb.rules "$d/german.fields" field grounds
+./cli/run fields check "$d/gdpr.rules" "$d/gdpr.fields"
+./cli/run fields trace "$d/gdpr.rules" "$d/gdpr.fields"
+./cli/run fields review "$d/gdpr.rules" "$d/gdpr.fields"
+./cli/run fields plan "$d/gdpr.rules" "$d/gdpr.fields" member tuples
+./cli/run decide --sorts trace "$d/revised.rules" "$d/will.fields"
+./cli/run decide --sorts review "$d/revised.rules" "$d/settled.fields"
+./cli/run decide review trials/04/desk.rules "$d/shared.fields"
+./cli/run decide ask trials/04/bgb.rules "$d/german.fields" field grounds
 ```
 
-[The frozen commands](../../Fields.lean) read the original field grammar. `check` prints the admitted evidence file. `trace` lists matches for each possible record. `review` summarizes worst-case costs and optimal first questions. `plan` prints one adaptive strategy per result relation, breaking ties by declaration order.
+[The frozen commands](../../cli/Fields.lean) read the original field grammar. `check` prints the admitted evidence file. `trace` lists matches for each possible record. `review` summarizes worst-case costs and optimal first questions. `plan` prints one adaptive strategy per result relation, breaking ties by declaration order.
 
-[The extended commands](../../Decide.lean) support sharing and a fallback. `check` prints the rule text followed by the evidence text. Keep them as separate files. `trace` distinguishes raw matches from operative grounds. `ask` follows one optimal strategy interactively. If the language declares several result relations, select one first. This selection defines the goal and costs no evidence question.
+[The extended commands](../../cli/Decide.lean) support sharing and a fallback. `check` prints the rule text followed by the evidence text. Keep them as separate files. `trace` distinguishes raw matches from operative grounds. `ask` follows one optimal strategy interactively. If the language declares several result relations, select one first. This selection defines the goal and costs no evidence question.
 
 The access mode is `member` for yes-or-no membership questions or `field` for reading an entire field. The goal is `some` for existence, `tuples` for all supported tuples, or `grounds` for the exact set of tuples with their supporting rule labels. The last goal ignores duplicate hits from different bindings of the same rule. The `--sorts` flag permits applying a relation to another role in the same domain. The witness example needs it because both witnesses use the same predicate. See [trial 04](../04/GUIDE.md) for rule declarations and binding.
 
@@ -39,7 +39,7 @@ Start from [the desk file](desk.fields). Copy it outside the frozen directory.
 ```sh
 work=$(mktemp -d)
 cp trials/05/desk.fields "$work/desk.fields"
-./fields trace trials/04/desk.rules "$work/desk.fields"
+./cli/run fields trace trials/04/desk.rules "$work/desk.fields"
 ```
 
 The base contains domains, times, closures and fixed positive or negative findings in trial 04 syntax. Use no `Open` statements or constraints in this file. Add one or more pairs of lines after the base.
@@ -64,7 +64,7 @@ Keep two leading spaces, one line per statement and LF endings. The reader rejec
 Repeat "first" as "recipient" in "delivered to" fixing "copy"
 ```
 
-The field named `first` determines the selection on both messages. The two uses must have the same argument sort. If the intended dependence is more complex, keep the [Boolean constraint version](linked.record) and use `./relate` with the desk rules.
+The field named `first` determines the selection on both messages. The two uses must have the same argument sort. If the intended dependence is more complex, keep the [Boolean constraint version](linked.record) and use `./cli/run relate` with the desk rules.
 
 ## When a fallback applies
 

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Earlier trials use different input formats. Run from any working directory.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+case "${1:-}" in
+  audit) main=Audit.lean; modules=(Law.Edits Law.Earliest) ;;
+  decide) main=Decide.lean; modules=(Law.Review) ;;
+  evidence) main=Evidence.lean; modules=(Law.Statements) ;;
+  fields) main=Fields.lean; modules=(Law.Questions) ;;
+  groups) main=Groups.lean; modules=(Law.Routes Law.Transcript) ;;
+  history-law) main=Archive.lean; modules=(Law.Archive) ;;
+  lab) main=Lab.lean; modules=(Law.Inquiry Law.Delegation) ;;
+  office) main=Office.lean; modules=(Law.Transfer) ;;
+  probe) main=Probe.lean; modules=(Law.Probes Law.Endpoints) ;;
+  process) main=Process.lean; modules=(Law.Protocol) ;;
+  register) main=Register.lean; modules=(Law.Across) ;;
+  relate) main=Relate.lean; modules=(Law.Alternatives) ;;
+  why) main=Why.lean; modules=(Law.Reasons) ;;
+  *) echo "usage: cli/run {audit|decide|evidence|fields|groups|history-law|lab|office|probe|process|register|relate|why} [args...]" >&2; exit 2 ;;
+esac
+shift
+from="$PWD"
+cd "$root"
+lake build "${modules[@]}" >/dev/null
+export LEAN_PATH="$(lake env printenv LEAN_PATH)"
+leanbin="$(lake env which lean)"
+cd "$from"
+exec "$leanbin" --run "$root/cli/$main" "$@"

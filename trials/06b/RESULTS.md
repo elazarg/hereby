@@ -24,8 +24,8 @@ The [earlier window](../06/default.window) projected the default onto action, ma
 The [new US window](default.window) asks for separation. The [fee window](qualification.window) deliberately groups by authority and request. In the [synthetic multiple-notice test](Test.lean), any unpaid trigger suffices. That grouping is an experimental policy. The [two fixtures](qualification.rules) are outside the original first score.
 
 ```sh
-./register trials/06b/{default.rules,competing.fields,default.window} 30 30
-./register trials/06b/qualification.rules trials/06/qualification.fields trials/06b/qualification.window 111 111
+./cli/run register trials/06b/{default.rules,competing.fields,default.window} 30 30
+./cli/run register trials/06b/qualification.rules trials/06/qualification.fields trials/06b/qualification.window 111 111
 ```
 
 The command still reads old files. It refuses collisions and unguarded reintroduction of omitted trigger roles on that compatibility path. The original evaluator remains available to reproduce both failures. [Test output](check.txt).

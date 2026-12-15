@@ -11,28 +11,28 @@ Open the file locally. It uses the [Lean export](../07/Export.lean), [checked ta
 ## Challenge a proposed translation
 
 ```sh
-./probe trials/08/notice.rules
-./probe trials/08/notice.rules YNY
-./probe trials/08/notice.rules YNN
-./probe trials/08/notice.rules 'YN?'
+./cli/run probe trials/08/notice.rules
+./cli/run probe trials/08/notice.rules YNY
+./cli/run probe trials/08/notice.rules YNN
+./cli/run probe trials/08/notice.rules 'YN?'
 ```
 
-The [command](../../Probe.lean) runs an editable [notice draft](notice.rules) on the 24 representative cases. Answer in the order shown. Y means the withdrawal succeeds. N means it fails. A question mark leaves the case open. With the initial file, YNY reveals a disagreement, YNN confirms agreement subject to the stated assumptions, and YN? leaves the third case unresolved. A draft that fails monotonicity on the samples produces a pair witnessing the failure. The input vocabulary is the notice exercise's. An arbitrary new source must independently justify the [coverage assumptions](RESULTS.md).
+The [command](../../cli/Probe.lean) runs an editable [notice draft](notice.rules) on the 24 representative cases. Answer in the order shown. Y means the withdrawal succeeds. N means it fails. A question mark leaves the case open. With the initial file, YNY reveals a disagreement, YNN confirms agreement subject to the stated assumptions, and YN? leaves the third case unresolved. A draft that fails monotonicity on the samples produces a pair witnessing the failure. The input vocabulary is the notice exercise's. An arbitrary new source must independently justify the [coverage assumptions](RESULTS.md).
 
 ## Review testimony
 
 ```sh
 d=trials/07
-./evidence "$d"/grant.{rules,record,statements} 2 2
-./evidence "$d"/estate.{rules,record,statements} 2 2
-./history-law "$d"/estate.{rules,record} "$d/new-order.archive" 4 4
-./history-law "$d"/estate.{rules,record} "$d/new-order.archive" 4 6
-./history-law "$d"/estate.{rules,record} "$d/new-order.archive" 6 6
-./history-law "$d"/estate.{rules,record} "$d/verified.archive" 4 6
-./history-law "$d"/estate.{rules,record} "$d/correction-ontario.archive" 7 6
+./cli/run evidence "$d"/grant.{rules,record,statements} 2 2
+./cli/run evidence "$d"/estate.{rules,record,statements} 2 2
+./cli/run history-law "$d"/estate.{rules,record} "$d/new-order.archive" 4 4
+./cli/run history-law "$d"/estate.{rules,record} "$d/new-order.archive" 4 6
+./cli/run history-law "$d"/estate.{rules,record} "$d/new-order.archive" 6 6
+./cli/run history-law "$d"/estate.{rules,record} "$d/verified.archive" 4 6
+./cli/run history-law "$d"/estate.{rules,record} "$d/correction-ontario.archive" 7 6
 ```
 
-The last arguments are the effective day and the cutoff for filings. If the former is later, you are asking about a future day on the specified record. Statements without an explicit end continue until a retraction takes effect. `Limit` lines come after the retractions, refer to statement IDs and include the last day. The [first command](../../Evidence.lean) accepts up to eight statements in total. The [archive command](../../Archive.lean) accepts longer histories, with at most eight active statements in each query. Both share the earlier limit of eight disputed facts per record.
+The last arguments are the effective day and the cutoff for filings. If the former is later, you are asking about a future day on the specified record. Statements without an explicit end continue until a retraction takes effect. `Limit` lines come after the retractions, refer to statement IDs and include the last day. The [first command](../../cli/Evidence.lean) accepts up to eight statements in total. The [archive command](../../cli/Archive.lean) accepts longer histories, with at most eight active statements in each query. Both share the earlier limit of eight disputed facts per record.
 
 The [statement reader](../../Law/Statements.lean) admits four policies. Try replacing the first line of a copy of [the grant file](../07/grant.statements) with any one of these lines.
 

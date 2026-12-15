@@ -1,0 +1,3 @@
+# Addition after the initial sample
+
+The request expanded to fictional rule systems after work began on the original corpus. Retain the same frozen implementation, unit definition, authored case requirements, scoring and limitations. Report these results as a separate stratum. Aim for at least six distinct fictional systems including Asimov’s Three Laws, with rules concerning authority, procedure, priority, rights or changes in state. Prefer passages that can be checked in the work or an authorized source. Paraphrase in the model. Distinguish a stated rule from an inference about a plot or a convention invented to make it executable.

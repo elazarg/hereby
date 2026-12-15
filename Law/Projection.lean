@@ -11,13 +11,17 @@ def Source.signatures (s : Source) :=
     s.final.toList.flatten).map Definition.head
 
 private def annotate (s : Source) (test : String) : Except String String := do
-  let .test _ c ← condition test | return test
+  let c ← match ← condition test with
+    | .test _ c | .exactly _ _ c => pure c
+    | .compare _ => return test
   let some a := s.signatures.find? (·.name == c.relation) | throw "missing signature"
   return test ++ " for " ++ namesText (← c.bind a).args
 
 private def rewriteCalls (f : String → Except String String) (input : String) :
     Except String String := do
   let lines ← (input.splitOn "\n").mapM fun line => do
+    if line.startsWith "    only when " then
+      return "    only when " ++ (← f (line.dropPrefix "    only when ").toString)
     unless line.startsWith "    under " do return line
     let [title,body] := split line " if " | throw "expected a clause"
     let terms ← (split body " and ").mapM f

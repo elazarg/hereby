@@ -1,5 +1,6 @@
 import Law.Audit
 import Law.Hebrew
+import Law.Query
 
 namespace Law.Book
 open Law.Rel Law.Draft
@@ -9,6 +10,40 @@ private def choicesText (w : ReportWords) (choices : List (String × Names)) :=
     quote k ++ " = " ++ if vs.isEmpty then w.noSelection else namesText vs)
 
 private def labels (hs : List Hit) := namesText (hs.map Hit.label).eraseDups
+
+private def readingTitle (w : ReportWords) (d : Checked) (n : Nat) : String :=
+  let xs := (d.plan.rows[n-1]?.map Fields.Reading.selected).getD []
+  let which := match d.source.readings[n-1]? with
+    | some r => quote r.name
+    | none => if xs.isEmpty then toString n else choicesText w xs
+  w.reading ++ " " ++ which
+
+def Surface.queryReport (lang : Language) (d : Checked) (rows : List (Option Nat × Answer)) :
+    String × UInt32 := Id.run do
+  let he := lang == .he
+  let w := if he then Hebrew.words else ({} : ReportWords)
+  let mut lines := #[]
+  let mut incomplete := false
+  for (index,answer) in rows do
+    let title := (index.map (readingTitle w d)).getD w.across
+    let line ← match answer with
+      | .supported grounds => pure ((if he then "נתמך לפי " else "Supported under ") ++ labels grounds)
+      | .absent => pure (if he then "לא נגזר בתחום התחולה" else "Absent within scope")
+      | .pending => do
+        incomplete := true
+        pure w.waiting
+      | .uncovered missing => do
+        incomplete := true
+        let links := if index.isNone then d.plan.last.toList.flatMap Final.links else []
+        let reasons := missing.map fun
+          | none => if he then "חסר מפתח כיסוי" else "missing coverage key"
+          | some a =>
+            let s := Coverage.describe links a
+            if he then (Hebrew.convert true s).toOption.getD s else s
+        pure ((if he then "מחוץ לתחום התחולה — נדרש " else "Outside scope — needs ") ++
+          String.intercalate ", " reasons)
+    lines := lines.push (title ++ " — " ++ line)
+  return (String.intercalate "\n" lines.toList, if incomplete then 2 else 0)
 
 def Surface.conflictReport (lang : Language) (d : Checked) (rows : List AuditRow) :
     String × UInt32 := Id.run do
@@ -20,11 +55,7 @@ def Surface.conflictReport (lang : Language) (d : Checked) (rows : List AuditRow
   for row in rows do
     let mut title := w.across
     if let some n := row.reading then
-      let xs := (d.plan.rows[n-1]?.map Fields.Reading.selected).getD []
-      let which := match d.source.readings[n-1]? with
-        | some r => quote r.name
-        | none => if xs.isEmpty then toString n else choicesText w xs
-      title := w.reading ++ " " ++ which
+      title := readingTitle w d n
       if d.plan.middle.isSome then
         title := title ++ (if row.beforeRegister then (if he then " · לפני המרשם" else " · before register")
           else (if he then " · אחרי המרשם" else " · after register"))

@@ -37,7 +37,7 @@ def check (policy : Policy) (p : Program) (out : Atom) : Except String (Step pol
     if cs.any (!·.1) then throw ("negative self-reference under " ++ r.label)
     if cs.length > 1 then throw ("multiple recursive calls under " ++ r.label)
   let used := (p.inputs ++ p.outputs).map Atom.name ++ p.rules.flatMap fun r =>
-    r.tests.filterMap fun | .ask _ a => some a.name | _ => none
+    r.tests.filterMap fun | .ask _ a | .exactly _ _ a => some a.name | _ => none
   let some key := (List.range (used.length+1)).map (fun i => s!"induction {i}") |>.find? (!used.contains ·)
     | throw "cannot allocate an induction premise"
   let rename := fun (r : Rel.Rule) => {r with tests := r.tests.map fun

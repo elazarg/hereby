@@ -176,6 +176,7 @@ structure Window where
   key : Atom
   program : Program
   plan : Layers.Checked .sorts
+  coverage : Coverage.Policy
 
 /-- An event table exports exactly the trigger roles and its time.
     Bindings from a different rule are never used to reconstruct the key. -/
@@ -193,16 +194,18 @@ def window (s : Source) (p : Program) (base : Record) (reg : Register) : Except 
   for rule in p.rules.filter (·.result.name == w.event) do
     unless rule.tests.contains (.ask true key) do throw "an event must match its trigger"
   let q ← lower s.roles (p.inputs ++ [w.effect]) reg.after p.views
-  return ⟨w,key,q,← Layers.check .sorts q⟩
+  return ⟨w,key,q,← Layers.check .sorts q,← Coverage.check q [] (defs := reg.after)⟩
 
 structure Final where
   links : List Across.Link
   program : Program
   plan : Layers.Checked .sorts
+  coverage : Coverage.Policy
 
 /-- Construct one import per distinct scope and relation. The names are
     internal and chosen fresh, even if the source deliberately imitates them. -/
-def summaries (s : Source) (ds : Block) (outputs : List Atom) (reserved : Names) :
+def summaries (s : Source) (ds : Block) (outputs : List Atom) (reserved : Names)
+    (policy : Coverage.Policy := []) :
     Except String Final := do
   let mut links : List Across.Link := []
   let mut imported : List Atom := []
@@ -224,7 +227,8 @@ def summaries (s : Source) (ds : Block) (outputs : List Atom) (reserved : Names)
   let fixed := s.fixed
   let views := s.views.filter fun v => fixed.any (·.name == v.relation)
   let q ← lower s.roles (fixed ++ imported) ds views links
-  return ⟨links,q,← Layers.check .sorts q⟩
+  let scopedCoverage := Coverage.summaries policy links
+  return ⟨links,q,← Layers.check .sorts q,← Coverage.check q scopedCoverage links ds⟩
 
 /-- Run only after local providers, before any clause consuming computed tuples. -/
 structure Calculation where
@@ -280,7 +284,7 @@ def compile (s : Source) : Except String Plan := do
     throw "cannot filter computed tuples"
   let p ← lower s.roles (s.inputs ++ s.computed) s.definitions s.views
   let first ← Layers.check .sorts p (allowSteps := true)
-  let coverage ← Coverage.check p (← Coverage.declarations s.dependencies)
+  let coverage ← Coverage.check p (← Coverage.declarations s.dependencies) (defs := linked)
   for dep in s.dependencies.filter (!·.computed.isEmpty) do
     for sig in dep.provided do Coverage.requireTotal coverage sig.name "calculation input"
   let (step,first) ← calculation s first
@@ -292,20 +296,18 @@ def compile (s : Source) : Except String Plan := do
   let firstOrigins ← Layers.anchors base.frame p (Layers.inputs p.inputs)
   -- Event candidates can include future entries. Only the assessed effect
   -- crosses the register, with its roles taken from a real trigger.
-  let (results,origins) ← match middle with
-    | none => pure (p.outputs ++ s.computed,firstOrigins)
+  let (results,origins,resultCoverage) ← match middle with
+    | none => pure (p.outputs ++ s.computed,firstOrigins,coverage)
     | some w => do
       let clocks := (firstOrigins.lookup w.spec.event).getD []
       unless clocks.contains w.spec.clock || p.singleton base.frame w.spec.clock do
         throw ("register witness " ++ quote w.spec.clock ++ " needs a singleton domain or positive evidence")
       let q := w.program
-      pure (q.outputs,← Layers.anchors base.frame q (Layers.inputs q.inputs))
-  let last ← s.final.mapM (fun ds => summaries s ds results (sigs.map Atom.name))
+      pure (q.outputs,← Layers.anchors base.frame q (Layers.inputs q.inputs),w.coverage)
+  let last ← s.final.mapM (fun ds => summaries s ds results (sigs.map Atom.name) resultCoverage)
   if let some step := last then
-    let scopedCoverage := if middle.isSome then [] else Coverage.summaries coverage step.links
-    let finalCoverage ← Coverage.check step.program scopedCoverage step.links
     for fund in s.fund.toList do
-      for item in fund.items do Coverage.requireTotal finalCoverage item.onResult.name "deduction"
+      for item in fund.items do Coverage.requireTotal step.coverage item.onResult.name "deduction"
     let imported := step.links.map fun l => (l.name,(origins.lookup l.relation).getD [])
     discard <| Layers.anchors base.frame step.program (Layers.inputs s.fixed ++ imported)
   if let some fund := s.fund then

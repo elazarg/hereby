@@ -78,19 +78,22 @@ def Dependency.text (d : Dependency) :=
   "  import " ++ d.request.text ++
   (if d.provided.isEmpty then "" else " providing " ++ namesText (d.provided.map Atom.name))
 
+private def rebindCall (f : String → String) (c : Call) : Call :=
+  let action := c.action.map fun a =>
+    {a with actor := f a.actor, target := a.target.map f, matter := f a.matter, time := a.time.map f}
+  {c with action, alreadyBy := c.alreadyBy.map f, changes := c.changes.map fun (x,y) => (f x,f y)}
+
 /-- Rename only role positions. Labels, literals and relation names are data. -/
 private def rebind (f : String → String) : Condition → Condition
-  | .test b c =>
-    let action := c.action.map fun a =>
-      {a with actor := f a.actor, target := a.target.map f, matter := f a.matter, time := a.time.map f}
-    .test b {c with action, alreadyBy := c.alreadyBy.map f,
-                    changes := c.changes.map fun (x,y) => (f x,f y)}
+  | .test b c => .test b (rebindCall f c)
+  | .exactly n k c => .exactly n (f k) (rebindCall f c)
   | .compare (.literal x v) => .compare (.literal (f x) v)
   | .compare (.same b x y) => .compare (.same b (f x) (f y))
   | .compare (.less x y) => .compare (.less (f x) (f y))
   | .compare (.before b x y) => .compare (.before b (f x) (f y))
   | .compare (.within n x y) => .compare (.within n (f x) (f y))
   | .compare (.ask b a) => .compare (.ask b {a with args := a.args.map f})
+  | .compare (.exactly n k a) => .compare (.exactly n (f k) {a with args := a.args.map f})
 
 private def instantiate (i : Interface) (f : String → String) : Except String Block := do
   if i.rules.isEmpty then return []
@@ -103,6 +106,7 @@ private def instantiate (i : Interface) (f : String → String) : Except String 
   return ds.map fun d =>
     { head := {d.head with args := d.head.args.map f}
       clauses := d.clauses.map rename
+      gate := d.gate.map (rebindCall f)
       performance := d.performance.map fun p => {p with routes := p.routes.map rename} }
 
 def dependency (catalog : List Interface) (roles : Env) (line : String)

@@ -37,9 +37,7 @@ def Single.check (q : Single) (p : Program) (record : Record) : Except String Un
     if size > 65536 then throw "too many assignments for a column"
     ds := ds ++ [(role,xs)]
   for env in product ds.dropLast do
-    let mut n := 0
-    for x in (ds.lookup q.role).getD [] do
-      if ← record.lookup [] (← ground ((q.role,x) :: env) a) then n := n + 1
+    let n ← countColumn (record.lookup []) ((ds.lookup q.role).getD []) env q.role a
     if n != 1 then
       throw s!"{q.text}. Found {n} for {namesText (env.map Prod.snd)}"
 

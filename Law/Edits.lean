@@ -10,6 +10,7 @@ private def substitutions (roles args : Names) : List Names :=
 private def changeGuard (roles : Names) (g : Guard) : List Guard :=
   (substitutions roles g.args).filterMap fun xs => match g, xs with
     | .ask sign a, _ => some (.ask sign {a with args := xs})
+    | .exactly n k a, _ => some (.exactly n k {a with args := xs.insertIdx (a.args.idxOf k) k})
     | .same s _ _, [x,y] => some (.same s x y)
     | .literal _ v, [x] => some (.literal x v)
     | .less _ _, [x,y] => some (.less x y)
@@ -23,7 +24,7 @@ def changes (p : Program) : List (Bool × Program) :=
     let swap := fun r' => {p with rules := p.rules.set i r'}
     let guards := r.tests.zipIdx.flatMap fun (g,j) =>
       (changeGuard roles g).map fun g' =>
-        (match g with | .ask .. => true | _ => false,
+        (match g with | .ask .. | .exactly .. => true | _ => false,
          swap {r with tests := r.tests.set j g'})
     let results := (substitutions roles r.result.args).map fun xs =>
       (true, swap {r with result := {r.result with args := xs}})

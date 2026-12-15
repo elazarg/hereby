@@ -13,6 +13,7 @@ structure Atom where
 
 inductive Guard where
   | ask (positive : Bool) (atom : Atom)
+  | exactly (size : Nat) (role : String) (atom : Atom)
   | same (positive : Bool) (x y : String)
   | literal (role item : String)
   | less (x y : String)
@@ -55,6 +56,7 @@ def Atom.text (a : Atom) := quote a.name ++ " for " ++ namesText a.args
 
 def Guard.text : Guard → String
   | .ask sign a => (if sign then "require " else "exclude ") ++ a.text
+  | .exactly n k a => s!"exactly {n} distinct " ++ quote k ++ " in " ++ a.text
   | .same sign x y => quote x ++ (if sign then " equals " else " differs from ") ++ quote y
   | .literal x v => quote x ++ " has value " ++ quote v
   | .less x y => quote x ++ " is less than " ++ quote y
@@ -93,7 +95,16 @@ def atom? (s : String) : Option Atom := do
   guard (validName n && a.text == s)
   return a
 
+def countParts? (s : String) : Option (Nat × String × String) := do
+  let head :: k :: " in " :: _ := s.splitOn "\"" | none
+  let ["exactly",n,"distinct",""] := head.splitOn " " | none
+  guard (validName k)
+  return (← n.toNat?,k,(s.dropPrefix (head ++ quote k ++ " in ")).toString)
+
 def guard? (s : String) : Option Guard := do
+  if s.startsWith "  exactly " then
+    let (n,k,t) ← countParts? (s.drop 2).toString
+    return .exactly n k (← atom? t)
   for (pre,sign) in [("  require ", true),("  exclude ",false)] do
     if s.startsWith pre then return .ask sign (← atom? (s.dropPrefix pre).toString)
   let ["  ",x,op,y,""] := s.splitOn "\"" | none
@@ -153,6 +164,7 @@ def parse (s : String) : Except String Program := do
 
 def Guard.args : Guard → Names
   | .ask _ a => a.args
+  | .exactly _ k a => a.args.erase k
   | .literal x _ => [x]
   | .same _ x y | .before _ x y | .less x y | .within _ x y => [x,y]
 
@@ -207,6 +219,12 @@ def Program.validate (p : Program) (policy := Policy.roles) : Except String Unit
     for g in r.tests do
       match g with
       | .ask _ a => p.accept policy p.inputs a
+      | .exactly _ k a =>
+        p.accept policy p.inputs a
+        let some sig := p.inputs.find? (·.name == a.name) | throw "missing count relation"
+        unless sig.args.count k == 1 && a.args.count k == 1 &&
+            sig.args.idxOf k == a.args.idxOf k do
+          throw s!"count one declared column of {a.name} without rebinding {k}"
       | .same _ x y =>
         unless (← p.domain x) == (← p.domain y) do throw "equality across sorts"
       | .literal x _ => discard <| p.domain x
@@ -282,6 +300,15 @@ def moment (p : Program) (f : Frame) (env : Env) (k : String) : Except String Na
 
 abbrev Lookup := Atom → Except String Bool
 
+/-- Fix every other argument. Query the whole column, even after exceeding
+    a bound, so an undecided tuple can never be treated as absent. -/
+def countColumn (ask : Lookup) (values : Names) (env : Env) (role : String) (a : Atom) :
+    Except String Nat := do
+  let mut n := 0
+  for x in values.eraseDups do
+    if ← ask (← ground ((role,x) :: env) a) then n := n+1
+  return n
+
 def keep (t : Nat) (times : List Nat) := times.all (fun u => decide (t ≤ u))
 
 def viewed (p : Program) (frame : Frame) (raw : Lookup) (a : Atom) : Except String Bool := do
@@ -307,6 +334,10 @@ def quantity (s : String) : Except String Nat := do
 def checkGuard (p : Program) (f : Frame) (ask : Lookup) (env : Env) :
     Guard → Except String Bool
   | .ask sign a => do return (← ask (← ground env a)) == sign
+  | .exactly n k a => do
+    let domain ← p.domain k
+    let xs ← needSome ("missing column domain " ++ domain) (f.domains.lookup domain)
+    return (← countColumn ask xs env k a) == n
   | .same sign x y => do return ((← value env x) == (← value env y)) == sign
   | .literal x v => do
     let d ← p.domain x

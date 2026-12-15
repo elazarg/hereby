@@ -28,12 +28,28 @@ def declarations (deps : List Dependency) : Except String Policy := do
       policy := Requirement.mk subject (some gate) :: policy
   return policy
 
-private def substitute (req : Requirement) (call : Atom) : Option Atom := do
+/-- The very call inserted by the clause compiler also licenses absence.
+    Its entire key must survive projection to the protected result. -/
+def applicability (defs : Block) : Except String Policy := do
+  let mut earlier := []
+  let mut policy := []
+  for d in defs do
+    if let some call := d.gate then
+      let some sig := earlier.find? (fun (a : Atom) => a.name == call.relation)
+        | throw ("applicability requires an earlier result for " ++ d.head.name)
+      let gate ← call.bind sig
+      unless gate.args.all d.head.args.contains do
+        throw ("applicability key must be visible in " ++ d.head.name)
+      policy := Requirement.mk d.head (some gate) :: policy
+    earlier := d.head :: earlier
+  return policy
+
+def Requirement.instantiate (req : Requirement) (call : Atom) : Option Atom := do
   let gate ← req.guard
   let mapping := req.subject.args.zip call.args
   return {gate with args := ← gate.args.mapM (mapping.lookup ·)}
 
-private def describe (links : List Law.Across.Link) (a : Atom) :=
+def describe (links : List Law.Across.Link) (a : Atom) :=
   match links.find? (·.name == a.name) with
   | none => signatureText a
   | some l => modality (some l.scope) ++ signatureText {a with name := l.relation}
@@ -41,17 +57,21 @@ private def describe (links : List Law.Across.Link) (a : Atom) :=
 /-- All alternative producers have to be settled to license absence.
     Retain the requirement even when a clause has its own positive guard.
     Its failure to fire on an uncovered key still proves no negative fact. -/
-def check (p : Program) (initial : Policy) (links : List Law.Across.Link := []) :
+def check (p : Program) (initial : Policy) (links : List Law.Across.Link := []) (defs : Block := []) :
     Except String Policy := do
+  let initial := initial ++ (← applicability defs)
   if initial.isEmpty then return []
   let mut known := initial
   for out in p.outputs do
     let mut inherited := []
     for r in p.rules.filter (·.result.name == out.name) do
       for test in r.tests do
+        if let .exactly _ _ a := test then
+          if known.any (·.subject.name == a.name) then
+            throw s!"Under {r.label}, counting requires unconditional coverage of {a.name}"
         let .ask positive a := test | continue
         for req in known.filter (·.subject.name == a.name) do
-          let gate := substitute req a
+          let gate := req.instantiate a
           unless positive do
             let some g := gate
               | throw s!"Under {r.label}, negating {describe links a} needs the full coverage key and its guard in every reading"

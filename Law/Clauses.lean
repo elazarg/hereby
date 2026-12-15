@@ -77,6 +77,7 @@ def Call.text (c : Call) :=
 
 inductive Condition where
   | test (positive : Bool) (call : Call)
+  | exactly (size : Nat) (role : String) (call : Call)
   | compare (guard : Guard)
   deriving Repr, DecidableEq
 
@@ -84,9 +85,20 @@ def Condition.text : Condition → String
   | .test b c =>
     if !b && c.scope == some .some then "no reading supports " ++ {c with scope := none}.text
     else (if b then "" else "not ") ++ c.text
+  | .exactly n k c => s!"exactly {n} distinct " ++ quote k ++ " in " ++ c.text
   | .compare g => g.text
 
+private def namedCall (term : String) : Except String Call := do
+  let head :: tail := split term " using " | throw "missing call"
+  let changes ← tail.mapM fun entry => do
+    let [actual,formal] := split entry " as " | throw "expected a role substitution"
+    return (← name formal,← name actual)
+  return {relation := ← name head, changes}
+
 def condition (s : String) : Except String Condition := do
+  if s.startsWith "exactly " then
+    let some (n,k,t) := countParts? s | throw "expected a column and a named relation"
+    return .exactly n k (← namedCall t)
   if let some g := guard? ("  " ++ s) then
     if let .ask .. := g then throw "use the declared finding name"
     return .compare g
@@ -112,11 +124,7 @@ def condition (s : String) : Except String Condition := do
         pure (some (← name t))
       | _ => throw "expected a single reference time"
     return .test b ⟨a.atom.name,[],scope,some a,limit⟩
-  let head :: tail := split term " using " | throw "missing call"
-  let changes ← tail.mapM fun entry => do
-    let [actual,formal] := split entry " as " | throw "expected a role substitution"
-    return (← name formal,← name actual)
-  return .test b ⟨← name head,changes,scope,none,none⟩
+  return .test b { (← namedCall term) with scope }
 
 structure Clause where
   label : String
@@ -149,10 +157,12 @@ structure Definition where
   head : Atom
   clauses : List Clause
   performance : Option Performance := none
+  gate : Option Call := none
   deriving Repr, DecidableEq
 
 def Definition.text (d : Definition) :=
-  String.intercalate "\n" (("  " ++ signatureText d.head) :: d.clauses.map Clause.text ++
+  String.intercalate "\n" (("  " ++ signatureText d.head) ::
+    d.gate.toList.map (fun g => "    only when " ++ g.text) ++ d.clauses.map Clause.text ++
     d.performance.toList.flatMap fun p =>
       ("    fulfilled as " ++ quote p.result) :: p.routes.map Clause.text)
 
@@ -172,7 +182,12 @@ def parseBlock (lines : List String) : Except String Block := do
   for line in lines do
     if line.startsWith "    " then
       let d :: tail := defs | throw "clause before its result"
-      if line.startsWith "    fulfilled as " then
+      if line.startsWith "    only when " then
+        unless d.gate.isNone && d.clauses.isEmpty do
+          throw "place one applicability condition before the first clause"
+        let g ← namedCall (line.dropPrefix "    only when ").toString
+        defs := {d with gate := some g} :: tail
+      else if line.startsWith "    fulfilled as " then
         unless (Action.ofAtom? d.head).map (·.status) == some .must &&
             !d.clauses.isEmpty && d.performance.isNone do
           throw "expected one fulfillment block after the conditions of a duty"
@@ -186,7 +201,7 @@ def parseBlock (lines : List String) : Except String Block := do
         | some p => defs := {d with performance := some {p with routes := p.routes ++ [c]}} :: tail
     else
       let a ← needSome ("expected a result in " ++ line) (signature? (line.dropPrefix "  ").toString)
-      defs := ⟨a,[],none⟩ :: defs
+      defs := {head := a, clauses := []} :: defs
   unless !defs.isEmpty && defs.all (!·.clauses.isEmpty) do throw "each result needs a clause"
   if defs.any (fun d => d.performance.any (·.routes.isEmpty)) then throw "missing fulfillment route"
   return defs.reverse
@@ -217,6 +232,10 @@ def Clause.lower (c : Clause) (head : Atom) (resolve : Resolve) : Except String 
         let some time := call.action.bind (·.time) | throw "missing event time"
         return [ask,Guard.before true time limit]
       return [ask]
+    | .exactly n k call =>
+      let a ← resolve call
+      if a.name == head.name then throw "cannot count a relation while defining it"
+      return [.exactly n k a]
     | .compare g => return [g]
   let r := Rel.Rule.mk c.label tests.flatten head
   unless unique (head.args ++ c.witnesses) do throw "repeated or shadowed role"
@@ -242,8 +261,10 @@ def lower (roles : Env) (inputs : List Atom) (defs : Block)
           pure l.name
       let some sig := (known ++ [d.head]).find? (·.name == ref) | throw ("unknown or unavailable " ++ quote c.relation)
       c.bind sig
+    let gate := d.gate.toList.map (Condition.test true)
     for clause in d.clauses do
-      match clause.lower d.head resolve with
+      let guarded := {clause with tests := gate ++ clause.tests}
+      match guarded.lower d.head resolve with
       | .ok r => rules := rules ++ [r]
       | .error msg => throw ("Under " ++ quote clause.label ++ " — " ++ msg)
     known := known ++ [d.head]

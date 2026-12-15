@@ -8,6 +8,7 @@ namespace Hebrew
 /-- Choose the longest complete phrase in the input language. -/
 def phrases : List (String × String) := [
   ("fulfilled as","קיום החובה"),
+  ("only when","רק כאשר"), ("distinct","ערכים שונים של"),
   ("intends to","מתכוון"), ("may","רשאי"), ("must","חייב"), ("must not","אסור לו"),
   ("did","ביצע"), ("towards","כלפי"), ("concerning","בעניין"),
   ("at","במועד"), ("had already performed","כבר ביצע"), ("before","לפני"),
@@ -214,6 +215,8 @@ def render (he : Bool) (s : Source) : Except String String := do
       else
         shortHeading ctx he false d.head.name d.head.args original
       lines := lines.push ("  " ++ title)
+      if let some gate := d.gate then
+        lines := lines.push ("    " ++ (← convert ("only when " ++ gate.text)))
       for (marker,clauses) in [(none,d.clauses)] ++ d.performance.toList.map (fun p => (some p.result,p.routes)) do
         if let some x := marker then lines := lines.push ("    " ++ word he "fulfilled as" ++ " " ++ quote x)
         for c in clauses do
@@ -244,7 +247,7 @@ def restore (he : Bool) (src : String) : Except String String := do
         unless out.size == 1 && ctx.topic.isNone && roles.contains x do throw "expected one declared article topic"
         ctx ← Context.make roles (some x) he deps
         continue
-      if line.startsWith ("    " ++ word he "fulfilled as" ++ " ") then
+      if ["fulfilled as","only when"].any (fun marker => line.startsWith ("    " ++ word he marker ++ " ")) then
         out := out.push line
         continue
       if line.startsWith "      " then

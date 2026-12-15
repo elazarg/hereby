@@ -109,7 +109,7 @@ Field "delivery" fills "recipient" in "delivered to" fixing "letter"
 
 [Trial 04](../trials/04/RESULTS.md) tests roles, uncertain identity and repeated events on German and Israeli contract provisions. Consider a declaration received by exactly one of two people. Do we know that someone receives a benefit? Can we say who? Does the answer change if the recipient is also the sender?
 
-The [relational language](../Law/Relations.lean) keeps the people in the rule visible. This fragment comes from [a fictional desk](../trials/04/desk.rules).
+The [relational language](../Law/Relations/Syntax.lean) keeps the people in the rule visible. This fragment comes from [a fictional desk](../trials/04/desk.rules).
 
 ```text
 Under "Desk 1"

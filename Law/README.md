@@ -1,6 +1,15 @@
 # Inside the rule language
 
-For the current bilingual interface, import `Law.Hebrew`. It includes the English reader, evaluator and both printers. [Book.lean](../Book.lean) is the command-line client. To build just its dependencies, run `lake build Law.Hebrew` from the repository root.
+[Book.lean](../Book.lean) is the command-line client. Run `lake build Law.AuditReport` to build its dependencies. For a Lean client, choose the entry point that covers the work you need.
+
+| Import | What it provides |
+|---|---|
+| [`Law.AuditReport`](AuditReport.lean) | The bilingual interface plus query, conflict and plan reports |
+| [`Law.Hebrew`](Hebrew.lean) | English and Hebrew readers, printers and explanations |
+| [`Law.BookRun`](BookRun.lean) | Book certification and execution with a caller-supplied catalog |
+| [`Law.Relations`](Relations.lean) | The underlying rule evaluator, including [syntax](Relations/Syntax.lean) and [validation](Relations/Validation.lean) |
+
+The original [`Law`](../Law.lean) import covers the first prototype. The [live checks](../checks/README.md) list the tests for each generation of the language.
 
 ## Portable books
 
@@ -16,9 +25,9 @@ Start with [the market rules](../trials/12/market.ruleset) and [two readings](..
 
 | Step | Implementation | What to look for |
 |---|---|---|
-| Read | [Hebrew](Hebrew.lean), [Projection](Projection.lean) | `Surface.read` detects the language. The English reader validates short or expanded calls. Quoted identifiers survive translation. |
-| Bind | [Clauses](Clauses.lean), [Relations](Relations.lean) | `Call.bind` applies explicit substitutions. `Clause.lower` checks that the author names exactly the witnesses omitted from the result. |
-| Check | [BookCore](BookCore.lean), [Layers](Layers.lean), [Anchors](Anchors.lean) | `Source.check` constructs a checked plan. Definitions can refer to earlier results and extend their own positive cases. A helper only supplies a witness if every route supplies that role. |
+| Read | [Surface](Hebrew.lean), [Projection](Projection.lean), [Source](Book/Source.lean) | `Surface.read` detects the language. The English reader validates short or expanded calls. Quoted identifiers survive translation. |
+| Bind | [Clause syntax](Book/Syntax.lean), [Lowering](Clauses.lean) | `Call.bind` applies explicit substitutions. `Clause.lower` checks that the author names exactly the witnesses omitted from the result. |
+| Check | [Certification](BookCore.lean), [Compilation](Book/Compile.lean), [Layers](Layers.lean), [Anchors](Anchors.lean) | `Source.check` constructs a checked plan. Definitions can refer to earlier results and extend their own positive cases. A helper only supplies a witness if every route supplies that role. |
 | Assemble evidence | [Alternatives](Alternatives.lean), [Fields](Fields.lean), [Columns](Columns.lean) | Fixed facts are shared. Named readings or field choices provide alternatives. Missing findings can be treated as false only under an explicit completeness declaration. |
 | Evaluate | [BookRun](BookRun.lean), [Relations](Relations.lean) | `Certified.run` keeps each matching clause and its bindings. A single result can have several supporting matches. |
 | Check a register | [Handoff](Handoff.lean), [Window](Window.lean), [Register](Register.lean) | The optional register separates observed events, certified absence and unsettled questions. See the [watch example](../trials/12/quay.ruleset). |
@@ -41,7 +50,7 @@ Import [Law.Modal](Modal.lean) for tests, composition and knowledge relative to 
 
 [Actions](Actions.lean) encode status and the presence of a target and time in a relational key. Arguments are actor, optional target, matter and optional time in that order. Names like `[may] appeal` are internal to the interpreter. The reader reserves all five status headers with all four target and time shapes, including in fulfillment names and register effects. Use the structured action spelling in findings, clauses and evidence. [Clauses](Clauses.lean) resolves the action arguments and lowers prior performance to an event test plus a time comparison.
 
-The `articles` command prints the per-reading block with one condition per line. [Articles](Hebrew.lean) removes quotation marks only when the same boundaries can be recovered. The printer checks the inverse on the entire document. `expand` shows the bindings and `shorten` restores compact clauses. See the [worked example and limitations](../trials/16/RESULTS.md).
+The `articles` command prints the per-reading block with one condition per line. [Articles](Book/Articles.lean) removes quotation marks only when the same boundaries can be recovered. The printer checks the inverse on the entire document. `expand` shows the bindings and `shorten` restores compact clauses. See the [worked example and limitations](../trials/16/RESULTS.md).
 
 ## Shared findings
 
@@ -54,7 +63,7 @@ Findings
 
 The [Israeli interface](Library/IL.lean) declares two fixed findings about a person. The import binds that person to the local claimant. A different law can bind the same person role to a reviewer. Each local role must belong to the domain declared by the interface. Omit the substitution when the names already agree.
 
-[Resolution](Interfaces.lean) rejects unknown interfaces, incompatible roles and repeated bindings. [BookCore](BookCore.lean) rejects collisions between imported and local finding names. The document retains the import in both print forms. Expanded calls show the local arguments. The checked inverse assumes the same [edition](Edition.lean) on reading and printing.
+[Resolution](Interfaces.lean) rejects unknown interfaces, incompatible roles and repeated bindings. [The source reader](Book/Source.lean) rejects collisions between imported and local finding names. The document retains the import in both print forms. Expanded calls show the local arguments. The checked inverse assumes the same [edition](Edition.lean) on reading and printing.
 
 To add an interface, declare its roles and exported findings in a library module, register it in the catalog and rebuild `Law.Hebrew`. Only explicitly imported findings enter scope. An interface can also supply per-reading rules. Evidence stays with the case. The office example assumes a single relevant time and capacity per case. Questions about changing officeholders or authority for a particular matter would require extra arguments.
 
@@ -160,9 +169,9 @@ The evaluator is trusted Lean code. The checker compares any imported calculatio
 
 ## Extending the language
 
-For a change in wording, start with the phrase table and report vocabulary in [Hebrew.lean](Hebrew.lean). For a new condition, check parsing, role binding, witness origins and evaluation together. Add a case that distinguishes the change from an existing rule, and test the printed forms with [Surface.lean](../trials/13/Surface.lean).
+For a change in wording, start with the phrase table and report vocabulary in [Translation.lean](Book/Translation.lean). For a new condition, check [parsing](Book/Syntax.lean), [role binding](Clauses.lean), [witness origins](Anchors.lean) and [evaluation](Relations.lean) together. Add a case that distinguishes the change from an existing rule, and test the printed forms with [Surface.lean](../trials/13/Surface.lean).
 
-The original [Law.lean](../Law.lean) entry point, `lake exe law` and `lake test` cover the first prototype. Later modules also support [earlier experiments](../cli/README.md). See [how to preserve a replay](../history/README.md) before editing shared files.
+Before editing shared files, see [how to preserve a replay](../history/README.md).
 
 ## Experimental support semantics
 

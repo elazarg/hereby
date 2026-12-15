@@ -1,0 +1,26 @@
+# Language experiments
+
+The [trial notebook](../docs/TRIALS.md) indexes the numbered studies. This directory contains follow-up questions and smaller comparisons. Run commands from the project root.
+
+## Included in the live checks
+
+Run `bash experiments/check.sh` for this group alone.
+
+| Question | Start here |
+|---|---|
+| When is a missing result outside the rule’s scope? | [Applicability, counts and queries](applicability/README.md) |
+| How do recursive rules find a path without a fixed depth? | [Induction](induction/README.md), including commands for the separate trial 23 corpus and larger sweeps |
+| Which grounds survive withdrawal of a source? | [Positive support](../Law/README.md#positive-books-and-provenance), [comparison](uniformity/Compare.lean) and [boundary cases](uniformity/Boundaries.lean) |
+| Can a filer choose a plan using only what they know? | [Filing](filing/README.md) |
+| What can two actors guarantee together? | [Handoff](handoff/README.md) |
+
+## Separate studies
+
+| Study | How to run it |
+|---|---|
+| [Clause composition and dependency checks](composition/README.md) | `bash experiments/composition/check.sh` reproduces the survey and known failures |
+| [Interpretations and amendments](../docs/semantics/README.md) | `bash experiments/semantics/check.sh` compares the recorded partitions and generates an explorer |
+| [Finite support and testimony](support/README.md) | `bash experiments/support/check.sh` |
+| [Waiver and notice](trial/README.md#replay) | Follow the replay instructions for the two representations |
+
+[Schemas.lean](Schemas.lean) supplies shared definitions for trials 01–03. [Review.lean](Review.lean) depends on the external pension example described in [the research background](../docs/FRAMEWORKS.md).

@@ -207,7 +207,7 @@ The current language handles finite domains, named findings, ordered rule defini
 - [Review the trial notebook](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
 - [Compare alternative semantics](docs/semantics/README.md) and [see where concepts change meaning](docs/semantics/gaps.md) between the book language, libraries and experimental evaluators.
 - [Review language compositionality](experiments/composition/README.md) across 89 books, including the effects of extracting helpers, counting groups and carrying coverage into a final decision.
-- [Explore the implementation](Law/BookCore.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
+- [Explore the implementation](Law/BookCore.lean) from [clause syntax](Law/Book/Syntax.lean) and [compilation](Law/Book/Compile.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
 - Read the [survey of Lean law projects](docs/SURVEY.md) and [research on formal frameworks for law](docs/FRAMEWORKS.md).
 
 ## Repository guide
@@ -217,6 +217,8 @@ The current language handles finite domains, named findings, ordered rule defini
 | [Law](Law/README.md) | Follow a rule from the bilingual parser to a decision and its explanation. |
 | [examples](examples/) | Run the [Hebrew Gift Law example](examples/il/gift/README.md) or inspect the early sample files. |
 | [trials](trials/) | Find each experiment’s protocol, cases, code and results in the [trial notebook](docs/TRIALS.md). |
+| [experiments](experiments/README.md) | Find focused tests and research on how to extend the language. |
+| [checks](checks/README.md) | Run live regressions by topic and trial number. |
 | [docs](docs/) | Read the [design rationale](docs/DESIGN.md), [project survey](docs/SURVEY.md) and [research background](docs/FRAMEWORKS.md). |
 | [cli](cli/README.md) | Run older formats with `./cli/run register`, `./cli/run lab` and related commands. |
 | [history](history/README.md) | Rebuild an earlier edition or preserve its inputs before editing. |

@@ -5,6 +5,13 @@ cd "$(dirname "$0")/../.."
 dir=trials/23
 out="${1:-$(mktemp -d)}"
 mkdir -p "$out"
+if [[ -f history/replay.py ]]; then
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+  python3 -B history/replay.py 23 --restore "$tmp/edition"
+  bash "$tmp/edition/$dir/check.sh" "$(realpath "$out")"
+  exit
+fi
 sha256sum --check --quiet "$dir/language.sha256"
 sha256sum --check --quiet "$dir/corpus.sha256"
 python3 -B "$dir/check.py" --output "$out/data.json"

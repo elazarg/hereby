@@ -19,6 +19,9 @@ The first command verifies the source hashes. The second reconstructs a single e
 | 11b | Follow-up before majority voting |
 | 12 | Radio rules and amendment |
 | 13 | First Hebrew Gift Law model |
+| 23 | Frozen 73-book corpus, challenges, finite sweeps and the two rejected recursive attempts |
+
+For an offline explorer that survives cleanup of the temporary tree, run `bash trials/23/check.sh /tmp/law-23`. The launcher restores the recorded reader and verifies both manifests before scoring. The separate [live regression](../experiments/induction/README.md) uses the current reader and the same case data.
 
 ## Preserve a source before editing
 

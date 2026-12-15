@@ -8,10 +8,12 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-EDITIONS = ("09", "10", "11", "11b", "12", "13")
+EDITIONS = ("09", "10", "11", "11b", "12", "13", "23")
 
 
 def manifest(edition):
+    if edition == "23":
+        return root/"trials/23/language.sha256"
     if edition == "11b":
         return root/"trials/11/revised.sha256"
     if edition == "09":
@@ -49,6 +51,9 @@ def restore(edition, dest):
         target = dest / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, target)
+    if edition == "23":
+        shutil.copytree(root/"trials/23", dest/"trials/23",
+                        ignore=shutil.ignore_patterns("__pycache__"))
     if edition == "11b":
         # The revision digest pins changed library code. The Lake configuration
         # and Lean version are inherited from the same trial's first freeze.
@@ -92,6 +97,9 @@ def replay(edition, dest):
         raise SystemExit("Missing pinned Lake project for replay")
     def run(*cmd, **kw):
         return subprocess.run(cmd, cwd=dest, check=True, **kw)
+    if edition == "23":
+        run("bash", "trials/23/check.sh", "results")
+        return
     if edition == "09":
         run("bash","check.sh")
         return

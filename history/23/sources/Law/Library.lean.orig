@@ -1,0 +1,22 @@
+import Law.Library.Priority
+import Law.Library.Occurrences
+import Law.Library.Orders
+import Law.Library.Shares
+import Law.Library.History
+import Law.Library.Property
+import Law.Library.Social
+
+namespace Law.Book.Library
+open Law.Rel
+
+abbrev Evaluator := Record → Lookup → Except String (List Hit)
+
+/-- Register each calculation alongside its public contract. -/
+def calculations : List (Interface × Evaluator) := [(Shares.contract, Shares.run)]
+
+/-- The catalog is fixed for a reader edition, like its grammar. -/
+def catalog : List Interface :=
+  Orders.interfaces {} ++ calculations.map Prod.fst ++
+  [Occurrences.classification, Priority.highest, History.persistence, Social.family, Property.ownership, Property.proposal]
+
+end Law.Book.Library

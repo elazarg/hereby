@@ -4,7 +4,7 @@ Assessment of `main` at `c6dfb48`, 15 December 2026. The subject is the [book la
 
 **The strongest common abstraction is a relation with named roles, evaluated in a stated context. The weakest point is what another component may infer from the presence or absence of a tuple.** A missing tuple can mean that an output was renamed, a history ran out, or a complete search found no applicable clause. Those have different consequences for a negative premise.
 
-Two defects deserve attention first. A fulfillment name can introduce a prohibition. A custom calculation declaration can disagree with the evaluator that runs it. Both survive source recovery. Neither requires settling a theory of rights, evidence or time to fix.
+**Follow-up.** The two substitution failures below are now regression tests. The current language also checks [coverage for negative premises](../../Law/README.md#contracts-for-negative-premises). [Positive books](../../Law/BookSupport.lean) have an optional derivation certificate. The [filing experiment](../../experiments/filing/README.md) adds an observation-dependent strategy query in Lean. The original cases and assumptions remain here for comparison.
 
 ## What counts as uniform handling?
 
@@ -20,7 +20,7 @@ The first test detects accidental differences. The second identifies distinction
 
 ## Two failures of substitution
 
-Both examples run in [Boundaries.lean](../../experiments/uniformity/Boundaries.lean). They characterize the reviewed version. The proposed fixes below have not been applied.
+These examples describe the original behavior at `c6dfb48`. [Boundaries.lean](../../experiments/uniformity/Boundaries.lean) now tests the repairs.
 
 ### 1. An ordinary name becomes a norm
 
@@ -34,7 +34,7 @@ A clerk must send a file when requested. The only two choices are to send it or 
 
 [Definition.expand](../../Law/Clauses.lean) copies the duty arguments into an ordinary result with the supplied name. [Action.ofAtom?](../../Law/Actions.lean) recognizes the resulting name and arguments as an encoded prohibition. [Audit and planning](../../Law/Audit.lean) both consume it. The author never wrote a prohibition. This is reachable through the ordinary book reader.
 
-**Repair criterion.** Reserve action encodings wherever plain result names can enter, or distinguish actions structurally from named predicates. A fresh ordinary name must preserve the plan table or give a declaration error. Test both local and imported fulfillment, register effects and all five statuses. Keep the existing tests for target and time slots. Until then, avoid names that imitate the internal action syntax.
+**Repair criterion.** Reserve action encodings wherever plain result names can enter, or distinguish actions structurally from named predicates. A fresh ordinary name must preserve the plan table or give a declaration error. Test both local and imported fulfillment, register effects and all five statuses. Keep the existing tests for target and time slots. **Current result.** The reader reserves all twenty action headers. The last row is rejected at declaration time.
 
 ### 2. A calculation can answer a different contract
 
@@ -42,7 +42,7 @@ In a custom Lean catalog, retain the shares calculation key and change its decla
 
 [BookCore.calculation](../../Law/BookCore.lean) selects an evaluator from the global [calculation list](../../Law/Library.lean) by key. [Plan.initial](../../Law/BookRun.lean) exposes results under the declared names. The unchanged evaluator emits an undeclared hit. A negative test of the renamed output then succeeds. This affects custom catalog authors. The stock CLI uses the matching contract.
 
-**Repair criterion.** Bind the evaluator to its contract in the supplied catalog or verify the complete contract against the registered one before role substitution. Reject undeclared, ill-typed or out-of-domain hits before making any negative inference. Include changes of slot order and omitted outputs in tests. Checking emitted hits alone cannot detect an evaluator that silently omits a valid row. That needs a specification of the calculation.
+**Repair criterion.** Bind the evaluator to its contract in the supplied catalog or verify the complete contract against the registered one before role substitution. Reject undeclared, ill-typed or out-of-domain hits before making any negative inference. Include changes of slot order and omitted outputs in tests. Checking emitted hits alone cannot detect an evaluator that silently omits a valid row. That needs a specification of the calculation. **Current result.** The checker compares the complete registered interface before rebinding. Execution checks emitted tuples before exposing any output.
 
 ## Which concepts already compose?
 
@@ -56,7 +56,7 @@ The test grounds the compiled positive clauses, keeps the clause label, assignme
 
 This supports sharing the meaning of positive application. The comparison shares parsing, binding and grounding. It tests neither those operations independently nor a general equivalence theorem. The adapter rejects negative tests, comparisons, views, calculations, registers, final rules and inputs lacking closure. The support engine also accepts positive cycles. Books require acyclic definitions.
 
-A useful next theorem would equate the two sets of applicable grounded clauses for finite positive acyclic programs with the same input extension. The induction step is over completed definitions. Adding negative tests requires specifying which completed relation each negative premise observes.
+[Law.Support.forward_iff](../../Law/Support/Ordered.lean) now gives set equality of applicable grounds for positive programs meeting the order condition. [Certificate.hit_iff](../../Law/BookSupport.lean) connects a successful per-reading replay of the book hits to finite support. Neither proves the translation into ground rules. Adding negative tests requires specifying which completed relation each negative premise observes.
 
 ### Who holds a claim, and what happens after breach?
 
@@ -128,11 +128,11 @@ The last column gives a check an implementation should pass or a decision an aut
 
 [Boundaries.lean](../../experiments/uniformity/Boundaries.lean) also checks three differences that have defensible interpretations. Each needs a clear contract at the point of use.
 
-- **History coverage.** On Tuesday and Thursday in the [mandate](../../examples/mandate.book), both readings satisfy `not "effective"`. Only Tuesday satisfies `"inactive"`. The difference survives aggregation. No reading supports effectiveness on Thursday, but coverage ends Wednesday. Use the positive inactive status when an established lapse is required.
+- **History coverage.** In the original [mandate](../../examples/mandate.book) experiment, Tuesday and Thursday both passed an unguarded negative test even though coverage ends Wednesday. The current checker requires the matching `"covered"` guard. Only Tuesday passes. Use the positive inactive status when an established lapse is required.
 - **Cutoff scope.** At day one, a day-two delivery in the raw file coexists with certified absence so far. A downstream rule reading raw facts can see that delivery. [Handoff.scan](../../Law/Handoff.lean) bounds the register question only. With insufficient coverage both downstream rules wait. An as-of decision over the whole file needs a visibility policy like the two clocks in [testimony](../../Law/Testimony.lean).
 - **Performance evidence.** Direct `did send` data and an explicit fulfillment route through `did dispatch` give the same two plan outcomes. A derived `did send` alone appears in ordinary execution but planning rejects the query. The explicit route tells the planner what counts as complete performance. Accepting arbitrary derivations without such a commitment would be unsafe for absence tests.
 
-## Recommended order of work
+## Original recommendations
 
 1. **Protect names and calculation contracts.** Turn the two failing substitution examples into rejection or invariance tests. Preserve the positive controls. This is the smallest change with a direct effect on wrong answers.
 2. **State what licenses negative use.** For each exported relation, identify the key, scope, producer, closure condition and whether a missing tuple means false, unsupported or pending. Start with history and register consumers. A small interface check may suffice before changing the language.
@@ -141,11 +141,9 @@ The last column gives a check an implementation should pass or a decision an aut
 
 ## Replay
 
-Run from the repository root. The second program records current limitations, including the two defects. A change in its observations calls for review of the corresponding example. These checks are separate from the 22 historical trial numbers.
+Run from the repository root. The additional checks run after the numbered trials in `bash check.sh --live`. To run them separately, use the commands below.
 
 ```sh
-lake build Law.AuditReport Law.Questions Law.Support
-lake env lean --run experiments/uniformity/Compare.lean
-lake env lean --run experiments/uniformity/Boundaries.lean
+bash experiments/check.sh
 ./lawbook run experiments/uniformity/transfer.book
 ```

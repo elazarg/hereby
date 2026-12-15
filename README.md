@@ -19,6 +19,12 @@ The [finite checker](trials/21/RESULTS.md) returns a compliant plan or an inclus
 
 [Trial 22](trials/22/RESULTS.md) tests the same checker on iCalendar. An exporter can obey the standard or satisfy a client demanding both end properties. It cannot do both.
 
+## Can someone choose a compliant plan?
+
+Jo must file for Cy and Di. One of them has released the claim, and filing for that person is forbidden. There is a compliant plan in each possible situation. Jo needs to know which release arrived to choose the right plan.
+
+The [filing experiment](experiments/filing/README.md) uses the ordinary book planner and a [Lean strategy library](Law/Strategy.lean). One credit pays for a filing or a report. Two credits suffice if the report arrives by the deadline. The library checks whether a single policy works across backgrounds that look the same to Jo.
+
 ## Read a rule as an executable text
 
 In this [fictional association](examples/panel.book), the panel can impose a reimbursement obligation once it has jurisdiction and the claimant has served notice.
@@ -202,7 +208,8 @@ The current language handles finite domains, named findings, ordered rule defini
 Run from the project root with Python 3 and standard GNU command-line tools available.
 
 ```sh
-bash check.sh --live       # Test the current library against all twenty-two trials
+bash check.sh --live       # Run all twenty-two trials and the additional checks below
+bash experiments/check.sh  # Just the coverage, provenance and strategy checks
 bash check.sh --history    # Rebuild and replay the archived editions
 ```
 

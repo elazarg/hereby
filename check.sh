@@ -272,3 +272,4 @@ printf "Testing trial 21.\n"
 python3 -B trials/21/check.py "$leanbin" "$tmpdir/6.evidence"
 "$leanbin" --run trials/22/Check.lean
 printf "All twenty-two trials passed.\n"
+bash experiments/check.sh

@@ -31,9 +31,11 @@ Start with [the market rules](../trials/12/market.ruleset) and [two readings](..
 
 The [occurrence](Library/Occurrences.lean) and [priority](Library/Priority.lean) interfaces use ordinary rules. They preserve identity and select maximal candidates respectively. Neither assumes what counts as a legal conflict.
 
+[Planning.strategy](Strategy.lean) adds an optional Lean query over a family of planning books. It compares feasible bundles with strategies that can depend only on the information available before acting. The [filing experiment](../experiments/filing/README.md) tests report timing, deadlines, releases and the cost of asking.
+
 ## Actions and articles
 
-[Actions](Actions.lean) encode status and the presence of a target and time in a relational key. Arguments are actor, optional target, matter and optional time in that order. Names like `[may] appeal` are internal to the interpreter. Use the structured action spelling in findings, clauses and evidence. [Clauses](Clauses.lean) resolves the action arguments and lowers prior performance to an event test plus a time comparison.
+[Actions](Actions.lean) encode status and the presence of a target and time in a relational key. Arguments are actor, optional target, matter and optional time in that order. Names like `[may] appeal` are internal to the interpreter. The reader reserves all five status headers with all four target and time shapes, including in fulfillment names and register effects. Use the structured action spelling in findings, clauses and evidence. [Clauses](Clauses.lean) resolves the action arguments and lowers prior performance to an event test plus a time comparison.
 
 The `articles` command prints the per-reading block with one condition per line. [Articles](Hebrew.lean) removes quotation marks only when the same boundaries can be recovered. The printer checks the inverse on the entire document. `expand` shows the bindings and `shorten` restores compact clauses. See the [worked example and limitations](../trials/16/RESULTS.md).
 
@@ -66,6 +68,32 @@ Here `ends` must be a result with the ordered roles `statement` and `filing`. Th
 
 For a negative history status, use the library's `inactive` result. See [trial 14](../trials/14/RESULTS.md) for the difference between incomplete evidence and an established ending.
 
+## Contracts for negative premises
+
+The checked signature gives each predicate its ordered roles and their domains. Its producer determines when a missing tuple can be used negatively.
+
+| Producer | Scope | When absence can be used |
+|---|---|---|
+| Raw finding | Shared record or individual reading | An explicit No or a Complete declaration covers the tuple. Field choices also supply explicit answers. Missing queries otherwise raise an error. |
+| Ordinary definition | Completed layer in one reading or the final block | The rule asks about derivability. All clauses producing that tuple have been evaluated. |
+| Conditionally covered definition | Particular key in that layer | The clause must also require the positive guard at that key. |
+| Register effect | Trigger or explicitly projected group | The register must settle every question. The cutoff bounds the register scan alone. Raw facts in downstream rules can include later events. |
+| Across-reading summary | Whole nonempty family | All readings must settle. Negating a conditionally covered result additionally requires its guard in every reading. |
+| Calculation | One completed invocation per reading | The registered evaluator promises complete output. The interpreter validates emitted keys, arities and domain membership. |
+
+[History](Library/History.lean) declares `("effective","covered")` in `Interface.coverage`. In the mandate example, either use the positive result `"inactive"` or write a guarded condition.
+
+```text
+    under "guarded lapse" if "covered" and not "effective"
+    under "guarded summary" if every reading supports "covered" and no reading supports "effective"
+```
+
+These lines belong in separate local and final clauses. The compiler rejects an unguarded negative reference to a protected predicate. This also applies to existing books. The underlying event log may be marked Complete even though its certification stops before the requested date.
+
+[Coverage](Coverage.lean) follows formal arguments through imports, role substitutions, helpers and summaries. A provider declares pairs of its own derived predicates. The guard must be unconditional and its roles must be a subset of the result roles. Each negative use needs the corresponding positive guard in the same conjunction. A guard referring to a different day fails. The checker conservatively combines dependencies from every route, even where only one route fires. Projecting away a required key still permits positive use but prevents later negation.
+
+Some consumers implicitly reason from absence without a place to supply the guard. Register event sources, calculation providers, deduction triggers, planned duties and prohibitions, their fulfillment results and strategy observations must have unconditional coverage. This can reject a query on a fully covered particular file. No coverage check proves that a provider's external assertions are true. The implementation checks contracts on compiled books, and low-level relation programs remain available separately.
+
 ## Calculations between clauses
 
 The [share example](../examples/shares.ruleset) uses the same import and provider syntax. The [library catalog](Library.lean) pairs a contract with a Lean evaluator for calculations that need to carry quantities forward. A document can use one such calculation alongside ordinary imports.
@@ -74,7 +102,7 @@ The [share example](../examples/shares.ruleset) uses the same import and provide
 2. At runtime each reading supplies a record and a lookup for prior results. The [share evaluator](Library/Shares.lean) reads the complete opening roster, issued quantities and instruction table. It queries eligibility by instruction ID. It returns hits for executed and overdrawn instructions and closing holdings.
 3. [BookRun](BookRun.lean) makes those tuples available to the remaining clauses. The compiler excludes computed signatures when checking incoming evidence. The local rules can use settlement results without allowing a caller to write them directly.
 
-The evaluator is trusted Lean code. Adding a new calculation requires matching its output names and argument order to the declared signatures. The [trial report](../trials/15/RESULTS.md) separates the conservation proof from the integration tests.
+The evaluator is trusted Lean code. The checker compares any imported calculation to its complete registered interface before binding local role names. An evaluator that omits a valid result cannot be detected by checking the tuples it actually emits. Adding a new calculation requires registering its contract and testing its completeness. The [trial report](../trials/15/RESULTS.md) separates the conservation proof from the integration tests.
 
 ## Extending the language
 
@@ -85,3 +113,11 @@ The original [Law.lean](../Law.lean) entry point, `lake exe law` and `lake test`
 ## Experimental support semantics
 
 [Support](Support.lean) checks finite derivations with explicit grounds. Its [testimony bridge](Support/Testimony.lean) compares competing procedures on the same reports. See the [worked comparison](../experiments/support/README.md) for replay and scope.
+
+### Positive books and provenance
+
+Import [Law.BookSupport](BookSupport.lean) and call `Law.Book.Positive.certify d` on a checked book. The adapter accepts complete inputs and local positive calls, including ordinary imported clauses. It rejects comparisons, negative guards, views, calculations, registers and final rules. This is an optional check that enumerates ground instances, best suited to small inputs.
+
+Each successful certificate keeps the reading, raw positive tuples, grounded rules with ordered prerequisites and the exact hit list from normal execution. [`forward_iff`](Support/Ordered.lean) proves that the single pass and the general derivation procedure retain the same applicable grounds when no premise can be supplied by the current or a later ground. [`Certificate.hit_iff`](BookSupport.lean) connects each certified hit to a ground with finitely supported premises. Ordering and exact agreement with the ordinary trace are checked on each run. The translation from source text to ground rules remains outside that theorem.
+
+[Compare.lean](../experiments/uniformity/Compare.lean) tests both scan orders on 128 panel readings and removes an independent source and a shared prerequisite in turn. Raw leaves identify input tuples. Two distinct witnesses to the same fact need separate identifiers if the client wants to withdraw one report.

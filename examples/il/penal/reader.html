@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>חוק העונשין · ספר כללים ניסויי</title>
+<style>
+:root{--paper:#faf9f4;--ink:#1a3036;--green:#006854;--rust:#983c19;--line:#d7ddd7;--gray:#526469;--blue:#285a90;--plum:#804280;--soft:#e1f1e8}
+*{box-sizing:border-box}[hidden]{display:none!important}body{background:var(--paper);color:var(--ink);margin:0;font:17px/1.55 Arial,"Noto Sans Hebrew",sans-serif}a{color:var(--green);text-underline-offset:4px}button,select,input{font:inherit;color:inherit;border:1px solid #b9ccc5;border-radius:6px;background:white;padding:6px 11px;max-width:100%}button,select,summary{cursor:pointer}button:hover,button:focus-visible{background:var(--soft)}:focus-visible{outline:3px solid #dd952e;outline-offset:2px}
+header{background:#102f35;color:#fff;padding:28px max(4vw,calc((100vw - 1220px)/2)) 22px}
+header a{color:#9ce2c9}h1,h2,h3,p{margin:0}h1,h2{font-family:"Noto Serif Hebrew",Georgia,serif}h1{font-size:clamp(32px,4vw,52px);font-weight:600;line-height:1.35;margin:6px 0}header p{color:#dae6e2;max-width:800px}header small{color:#a2dbc7;font-weight:bold}header details{margin-top:14px;font-size:16px}header details p{margin-top:9px}
+.flex,.tools,.links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.flex{justify-content:space-between}.links{font-size:15px}
+.tools{background:#fff;position:sticky;top:0;z-index:3;padding:12px max(4vw,calc((100vw - 1220px)/2));border-bottom:1px solid var(--line);font-size:16px;box-shadow:0 2px 5px #172e3008}
+.tools select{max-width:210px}.tools label{display:flex;align-items:center;gap:7px}#status{margin-inline-start:auto;color:var(--gray);font-size:15px}
+main{display:grid;grid-template-columns:255px minmax(0,1fr);gap:4vw;max-width:1220px;width:92%;margin:25px auto}
+aside{position:sticky;top:82px;align-self:start;max-height:calc(100dvh - 100px);overflow:auto;padding:0 0 16px 12px;scrollbar-width:thin}
+#search{width:100%}nav strong{display:block;font-size:15px;margin:18px 0 5px}
+nav a{display:flex;gap:9px;padding:5px 6px;line-height:1.45;text-decoration:none;color:var(--gray);font-size:15px;border-radius:5px}
+nav a b{min-width:40px;color:var(--green);font-variant-numeric:tabular-nums}nav a:hover,nav a.current{background:#dceee5;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:15px;color:var(--gray)}
+.legend span:before{content:'●';margin-left:5px;font-size:12px}
+.hint{font-size:15px;color:var(--gray);margin:6px 0 16px}
+section{scroll-margin-top:90px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:22px;overflow:hidden}
+section>.flex{background:#eff3ed;padding:16px 23px;border-bottom:1px solid var(--line)}
+h2{font-size:25px;line-height:1.4}h2 b{font:600 17px Arial;color:var(--green);margin-left:12px}
+section a{font-size:15px}article{padding:19px 23px;scroll-margin-top:100px}article+article{border-top:1px solid #e5ebe6}
+h3{font-size:20px;line-height:1.6;font-weight:500}.result{font-weight:bold;color:var(--green)}.fact{color:var(--blue)}.kw{color:var(--plum);font-weight:600}.role{color:var(--rust)}.label{color:#53676a;font-size:.91em;font-variant-numeric:tabular-nums}.num{color:#784602}
+.rule{padding:7px 13px;line-height:1.9;border-inline-start:3px solid #dee5df;margin:7px 0 0}.rule.hit{background:#f1f9f3;border-color:var(--green)}.badge{font:600 13px Arial;display:inline-block;border-radius:4px;color:var(--green);background:var(--soft);padding:4px 8px;margin-inline-start:8px;vertical-align:middle}
+.token{cursor:help;border-radius:3px;overflow-wrap:anywhere}.token:hover,.token:focus,.pinned{background:#fff0c7;box-shadow:0 0 0 1px #d9ae45}
+#tip{position:fixed;z-index:8;max-width:min(370px,94vw);background:#12343b;color:white;padding:15px 18px;border-radius:9px;box-shadow:0 8px 28px #14292e35;font-size:16px;line-height:1.6;overflow:auto;max-height:55dvh;white-space:pre-line}
+#tip button{font-size:14px;color:#12343b;margin:8px 0 0 8px}#tip strong{color:#a8e6d1;font-size:18px}
+dialog{max-width:min(730px,94vw);width:100%;border:0;padding:20px;border-radius:12px;color:inherit}dialog::backdrop{background:#102f3570}dialog .flex{position:sticky;top:-20px;padding:10px 0;background:#fff}dialog ul{padding-right:20px}#mobile{display:none}#empty{margin-top:24px}
+@media(max-width:850px){main{display:block;width:94%;margin-top:15px}aside{display:none;position:relative;top:0;max-height:47dvh;background:white;margin:0 0 16px;padding:12px}aside.show,#mobile{display:block}.tools{gap:7px;padding:9px 3%;font-size:14px}.tools select{max-width:44vw}.tools button,.tools select{padding:6px}#status{display:none}article,section>.flex{padding:13px}h2{font-size:21px}h3{font-size:18px}section,article{scroll-margin-top:155px}.rule{padding-inline:8px}.legend{gap:4px 10px}header{padding:20px 4%}}
+#printed{display:none}
+@media print{#printed{display:block;margin:14px 0;color:#16363a;font-size:11pt}body{background:white;font-size:11pt}header{background:white;color:#102f35;padding:0}header p,header small{color:#333}header summary,aside,.tools,.links,#tip,section a,.hint{display:none}main{display:block;width:100%}section{border:none;overflow:visible}.rule,.badge{print-color-adjust:exact}header details{display:block;font-size:10pt}header details p{font-size:10pt}article,.rule,section>.flex{break-inside:avoid}article{padding:8px}.rule{line-height:1.4}h2,h3{font-size:14pt}section>.flex{break-after:avoid}}
+</style>
+<header>
+<div class="flex"><small>ספר כללים ניסויי &nbsp; / &nbsp; ישראל &nbsp; / &nbsp; תשל״ז–1977</small>
+<div class="links"><a href="#" onclick="window.print();return false">הדפסה</a><a id="download" download="penal.book">הורדת הספר והנתונים</a><a href="https://main.knesset.gov.il/Activity/Legislation/Laws/pages/lawprimary.aspx?lawitemid=2000479&amp;st=lawlaws&amp;t=lawlaws" target="_blank" rel="noopener">מאגר הכנסת ↗</a></div></div>
+<h1>חוק העונשין</h1>
+<p>סעיפים 1 עד 40טו · מהגדרת העבירה ועד לגזירת הדין</p>
+<p id="counts"></p>
+<p id="printed"></p>
+<details><summary>מה נבדק, מה הונח ואיפה עובר גבול המודל?</summary>
+<p>זהו תרגום ניסויי לשפת כללים, ולא נוסח מוסמך או חוות דעת. הכותרות תיאוריות. הקישורים מפנים לנוסח ויקיטקסט במהדורה קבועה. הסדר כאן הוא סדר הסעיפים. בקובץ להרצה ההגדרות הנדרשות מופיעות לפני השימוש בהן.</p>
+<p>כל גרסה היא תיק מדומה אחד, ביחס לעושה, לעבירה ולשלב הנבדק. רשימות הקלט מלאות בהנחה. ממצא שלא נרשם נחשב שלילי. היעדר תמיכה בתוצאה אינו הכרעה משפטית הפוכה. בגרסאות נקודתיות נבדקת הוראה אחת בלי להניח שהתקיימו כל שלבי ההליך.</p>
+<p>סבירות, קשר סיבתי, דיות ראיות, סיווגים חיצוניים ושיקול דעת הם בחלקם קלט. המודל מזהה תקרות ויחסי עונשים בלי לחשב סכומים, לא מדרג חלופות דין ולא שוקל ראיות. רשות או חובה מוצגות כקביעה בשם מפורש. כללים המסומנים ״חיבור שערי המודל״ הם צירופים ניסיוניים. ההרשעה היא ממצא עצמאי.</p>
+<p id="coverage"></p>
+</details>
+</header>
+<div class="tools">
+<button id="mobile">סעיפים</button>
+<label>תיק <select id="case"></select></label>
+<label>מול <select id="compare"><option value="">ללא השוואה</option></select></label>
+<select id="mode" aria-label="סינון"><option value="all">כל הכללים</option><option value="hit">רק כללים שהופעלו</option><option value="changed" disabled>הבדלים בלבד</option></select>
+<button id="inputs">ממצאים</button><output id="status"></output>
+</div>
+<main>
+<aside><input type="search" id="search" placeholder="סעיף או ביטוי…" aria-label="חיפוש בספר"><nav></nav></aside>
+<div>
+<div class="legend"><span class="result">תוצאה</span><span class="fact">ממצא קלט</span><span class="kw">תחביר</span><span class="role">תפקיד</span><span class="label">סעיף · כלל</span></div>
+<p class="hint">הצביעו על מונח להסבר, או לחצו כדי לקבע אותו ולעבור להגדרה. פס ירוק מסמן כלל שהופעל בתיק הנבחר.</p>
+<div id="book"></div>
+<p id="empty" hidden>אין התאמות. <button id="reset">הצגת כל הספר</button></p>
+</div>
+</main>
+<div id="tip" hidden role="tooltip"></div>
+<dialog><div class="flex"><h2></h2><button onclick="this.closest('dialog').close()">סגירה ×</button></div><p></p><ul></ul></dialog>
+<script>
+"use strict";
+const data=/*BOOK*/;
+const $=s=>document.querySelector(s), names=Object.keys(data.rows);
+const book=$("#book"), tip=$("#tip"), select=$("#case"), compare=$("#compare"), mode=$("#mode"), search=$("#search");
+const defs=new Map(), uses=new Map(), rules=[], sections=new Map();
+const quote=/"([^"]*)"/g;
+const words=s=>Array.from(s.matchAll(quote),m=>m[1]);
+const text=(tag,s,cls="")=>{const el=document.createElement(tag);el.textContent=s;el.className=cls;return el};
+
+const url="https://he.wikisource.org/w/index.php?oldid=3088518#סעיף_";
+const keywords=Object.keys(data.lexicon).sort((a,b)=>b.length-a.length);
+const frequency=new Map();
+function syntax(node,raw,label){
+ let gap=raw;
+ while(gap){
+  const separator=gap.match(/^[ ,]+/);
+  if(separator){node.append(separator[0]);gap=gap.slice(separator[0].length);continue}
+  const key=keywords.find(k=>gap===k||gap.startsWith(k+" "));
+  if(!key)throw new Error("Unrecognized syntax "+gap);
+  const el=text("span",key,"token kw");
+  el.tabIndex=0;el.dataset.type="kw";el.dataset.key=key;
+  if(label)el.dataset.label=label;
+  frequency.set(key,1+(frequency.get(key)||0));
+  node.append(el);gap=gap.slice(key.length);
+ }
+}
+function kind(key){
+ if(defs.has(key))return "result";
+ const line=data.declarations[key]||"";
+ return line.includes("ממצא משתנה")?"fact":line?"role":"num";
+}
+function highlight(node,line,label){
+ const pieces=line.trim().split(/("[^"]*")/);
+ pieces.forEach((s,i)=>{
+  if(i%2===0){syntax(node,s,label);return}
+  const key=s.slice(1,-1), type=key===label?"label":kind(key);
+  const el=text("span",s,"token "+type);
+  el.tabIndex=0;el.dataset.type=type;el.dataset.key=key;
+  if(label)el.dataset.label=label;
+  if(pieces[i-1].endsWith("לא מתקיים "))el.dataset.negative="1";
+  node.append(el);
+ });
+}
+for(const key of data.order){
+ const obj=data.sections[key];
+ for(const [head,line] of obj.rules){
+  const [id,...args]=words(line);
+  const r={id,key,head,line,args};
+  rules.push(r);
+  if(!defs.has(head))defs.set(head,[]);
+  defs.get(head).push(r);
+  for(const a of new Set(args)){
+   if(!uses.has(a))uses.set(a,[]);
+   uses.get(a).push(r);
+  }
+ }
+}
+let group,active,other,pin;
+for(const key of data.order){
+ const obj=data.sections[key];
+ if(group!==obj.group){group=obj.group;$("nav").append(text("strong",group))}
+ const nav=text("a","");nav.href="#s"+key;nav.append(text("b",key),obj.title);$("nav").append(nav);
+ const box=text("section","");box.id="s"+key;
+ const bar=text("div","","flex"), title=text("h2",obj.title);
+ title.prepend(text("b","סעיף "+key));
+ const link=text("a","לנוסח הסעיף ↗");link.href=url+encodeURIComponent(key);link.target="_blank";link.rel="noopener";
+ bar.append(title,link);box.append(bar);book.append(box);
+ const articles=new Map();
+ for(const [head] of obj.rules){
+  if(articles.has(head))continue;
+  const art=text("article",""), header=text("h3","");
+  highlight(header,data.declarations[head]);
+  art.append(header);box.append(art);
+  const list=defs.get(head).filter(r=>r.key===key);
+  for(const r of list){
+   r.art=art;r.node=text("div","","rule");
+   highlight(r.node,r.line,r.id);
+   r.badge=text("span","","badge");r.node.append(r.badge);art.append(r.node);
+  }
+  articles.set(head,{art,list});
+ }
+ sections.set(key,{box,nav,articles,title:obj.title});
+}
+for(const name of names){select.add(new Option(name,name));compare.add(new Option(name,name))}
+$("#counts").textContent=sections.size+" סעיפים  ·  "+defs.size+" תוצאות  ·  "+rules.length+" כללים  ·  "+names.length+" תיקים מדומים";
+$("#coverage").textContent="ההרצה ב־Lean הפעילה "+data.exercised+" מתוך "+rules.length+" כללים. בכל סעיף הופעל לפחות כלל אחד. הבדיקה מאמתת ביצוע ושחזור של הספר, לא את נכונות הפרשנות המשפטית.";
+$("#download").href=URL.createObjectURL(new Blob([data.source],{type:"text/plain;charset=utf-8"}));
+function closeTip(){
+ if(pin)pin.classList.remove("pinned");
+ pin=null;tip.hidden=true;
+}
+function update(){
+ closeTip();
+ active=data.rows[select.value];other=data.rows[compare.value];
+ mode.options[2].disabled=!other;
+ if(!other && mode.value==="changed")mode.value="all";
+ const query=search.value.trim(),exact=sections.has(query);
+ let count=0;
+ for(const [key,s] of sections){
+  let shown=false;
+  for(const [head,{art,list}] of s.articles){
+   let matched=false;
+   for(const r of list){
+    const hit=r.id in active.hits, alt=other && r.id in other.hits;
+    const found=exact?key===query:[head,r.line,s.title].some(t=>t.includes(query));
+    const show=found && (mode.value==="all" || (mode.value==="hit"?hit:hit!==alt));
+    r.node.hidden=!show;r.node.classList.toggle("hit",hit);
+    r.badge.hidden=!other||hit===alt;
+    if(!r.badge.hidden)r.badge.textContent="רק בתיק "+(hit?select.value:compare.value);
+    if(show){matched=true;count++}
+   }
+   art.hidden=!matched;shown ||= matched;
+  }
+  s.box.hidden=s.nav.hidden=!shown;
+ }
+ for(const h of $("nav").querySelectorAll("strong")){
+  let a=h.nextElementSibling;
+  while(a?.tagName==="A" && a.hidden)a=a.nextElementSibling;
+  h.hidden=a?.tagName!=="A";
+ }
+ $("#printed").textContent="כללים שהופעלו מסומנים בירוק בתיק ״"+select.value+"״. "+(other?"השוואה מול ״"+compare.value+"״. ":"")+count+" כללים מוצגים מתוך "+rules.length+". המודל הוא ניסוי בשפה, אינו נוסח רשמי ואינו ייעוץ משפטי.";
+ $("#empty").hidden=!!count;
+ $("#status").textContent=count+" מוצגים · "+Object.keys(active.hits).length+" הופעלו";
+ const params=new URLSearchParams();
+ if(select.selectedIndex)params.set("case",select.selectedIndex);
+ if(other)params.set("vs",compare.selectedIndex-1);
+ if(mode.value!=="all")params.set("view",mode.value);
+ if(location.protocol!=="file:")history.replaceState(null,"",location.pathname+(params.size?"?"+params:"")+location.hash);
+}
+function reset(){search.value="";mode.value="all";update()}
+function jump(r){
+ reset();$("aside").classList.remove("show");
+ location.hash="s"+r.key;
+ r.art.scrollIntoView({block:"start"});
+ r.art.animate([{background:"#fff1b8"},{background:"white"}],1200);
+}
+function details(el,sticky){
+ if(pin&&!sticky)return;
+ const {key,type,label}=el.dataset;
+ const targets=defs.get(key)||[],refs=uses.get(key)||[];
+ const info=[],links=[];
+ function state(row){
+  if(type==="fact")return key in row.facts?("כן "+row.facts[key].join(", ")):"לא · רשימה מלאה";
+  const fired=targets.filter(r=>r.id in row.hits);
+  return fired.length?"נתמך לפי "+fired.map(r=>r.id).join(", "):"ללא תמיכה";
+ }
+ if(type==="kw"){
+  info.push("תחביר · "+data.lexicon[key],"מופעים בספר · "+frequency.get(key));
+  if(label)info.push("כלל · "+label, label in active.hits?"הכלל הופעל":"הכלל לא הופעל");
+ }
+ if(type==="label"){
+  const r=rules.find(x=>x.id===label);
+  const matched=names.filter(n=>label in data.rows[n].hits);
+  info.push("תיקים שבהם הופעל · "+matched.length+" / "+names.length);
+  info.push("תוצאה · "+r.head, label in active.hits?"הכלל הופעל":"הכלל לא הופעל",active.hits[label]||"");
+  if(other)info.push(compare.value+" · "+(label in other.hits?"הופעל":"לא הופעל"));
+  // Explain absent unary inputs directly from the checked case and trace.
+  // Numeric guards have local witnesses, so leave those to the Lean trace.
+  if(!(label in active.hits)){
+   const failed=[];
+   for(const token of r.node.querySelectorAll(".fact,.result")){
+    const term=token.dataset.key;
+    if(words(data.declarations[term]).length!==2)continue;
+    const yes=term in active.facts || (defs.get(term)||[]).some(d=>d.id in active.hits);
+    if(yes===Boolean(token.dataset.negative))failed.push((yes?"נדרש היעדר · ":"חסר · ")+term);
+   }
+   info.push(...failed);
+  }
+  links.push([r,"סעיף "+r.key]);
+ }else if(type==="role")info.push("תפקיד · "+data.declarations[key].trim(),active.hits[label]||"");
+ else if(type==="num")info.push("ערך קבוע בהשוואה");
+ else if(type==="fact"||type==="result"){
+  info.push(data.declarations[key].trim(),select.value+" · "+state(active));
+  if(other)info.push(compare.value+" · "+state(other));
+  if(el.dataset.negative){
+   const present=key in active.facts || targets.some(r=>r.id in active.hits);
+   info.push("תנאי שלילי · "+(present?"לא התקיים":"התקיים"));
+  }
+  if(targets.length){
+   info.push("מסלולי תמיכה · "+targets.length);
+   for(const id of new Set(targets.map(r=>r.key)))links.push([targets.find(r=>r.key===id),"להגדרה בסעיף "+id]);
+  }
+  if(refs.length){
+   info.push("כללים המשתמשים במונח · "+refs.length);
+   for(const id of new Set(refs.map(r=>r.key)))links.push([refs.find(r=>r.key===id),"שימוש בסעיף "+id]);
+  }
+ }
+ tip.replaceChildren(text("strong",key),text("div",info.filter(Boolean).join("\n")));
+ if(sticky){
+  closeTip();pin=el;pin.classList.add("pinned");
+  for(const [r,t] of links){
+   const b=text("button",t);b.onclick=()=>jump(r);tip.append(b);
+  }
+  const b=text("button","סגירה");b.onclick=closeTip;tip.append(b);
+ }
+ tip.hidden=false;
+ const rect=el.getBoundingClientRect();
+ tip.style.left=Math.max(7,Math.min(innerWidth-tip.offsetWidth-7,rect.right-tip.offsetWidth))+"px";
+ tip.style.top=Math.max(7,rect.bottom+tip.offsetHeight+14<innerHeight?rect.bottom+7:rect.top-tip.offsetHeight-7)+"px";
+}
+book.addEventListener("pointerover",e=>{if(e.pointerType==="mouse"&&e.target.dataset.key)details(e.target,false)});
+book.addEventListener("focusin",e=>{if(e.target.dataset.key)details(e.target,false)});
+for(const event of ["focusout","pointerout"])book.addEventListener(event,()=>{if(!pin)tip.hidden=true});
+document.addEventListener("click",e=>{
+ if(tip.contains(e.target))return;
+ if(e.target.dataset.key&&pin!==e.target)details(e.target,true);else closeTip();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeTip();
+ if(["Enter"," "].includes(e.key)&&e.target.dataset.key){e.preventDefault();e.target.click();tip.querySelector("button")?.focus()}
+});
+window.addEventListener("resize",closeTip);
+window.addEventListener("scroll",()=>{if(!pin)tip.hidden=true},{passive:true});
+$("#inputs").onclick=()=>{
+ const dlg=$("dialog"),ul=dlg.querySelector("ul");ul.replaceChildren();
+ dlg.querySelector("h2").textContent=select.value;
+ dlg.querySelector("p").textContent="ממצאים חיוביים בלבד. כל שאר הממצאים הוגדרו כשליליים בדוגמה זו.";
+ for(const [key,args] of Object.entries(active.facts))ul.append(text("li",[key,...args].join(" · "),"fact"));
+ dlg.showModal();
+};
+$("#mobile").onclick=()=>{$("aside").classList.toggle("show");if($("aside").classList.contains("show"))$("aside").scrollIntoView({block:"center"})};
+$("nav").onclick=e=>{if(e.target.closest("a"))$("aside").classList.remove("show")};
+$("#reset").onclick=reset;
+search.oninput=()=>{update();window.scrollTo(0,0)};
+for(const el of [select,compare,mode])el.onchange=()=>{update();if(mode.value!=="all")window.scrollTo(0,0)};
+const qs=new URLSearchParams(location.search);
+select.value=names[qs.get("case")]||names[0];
+compare.value=names[qs.get("vs")]||"";
+mode.value=["hit","changed"].includes(qs.get("view"))?qs.get("view"):"all";
+update();
+let wasOpen;
+window.addEventListener("beforeprint",()=>{wasOpen=$("header details").open;$("header details").open=true});
+window.addEventListener("afterprint",()=>{$("header details").open=wasOpen});
+const mark=()=>{
+ const id=decodeURIComponent(location.hash.slice(1));
+ for(const s of sections.values())s.nav.classList.toggle("current",s.box.id===id);
+};
+window.onhashchange=mark;mark();
+document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+</script>
+</html>

@@ -67,6 +67,8 @@ The [checker](Law/BookCore.lean) takes a catalog of libraries. The [standard lib
 
 ## Hebrew examples
 
+[Read §§1–40טו of the Israeli Penal Law](examples/il/penal/README.md) as executable Hebrew. Build the interactive reader with `python3 -B examples/il/penal/build.py /tmp/penal.html`. Compare the cases **צורך** and **חובה לעמוד בסכנה** to see one changed finding propagate through three sections.
+
 Start with [§5 of Israel’s Gift Law in controlled Hebrew](examples/il/gift/withdrawal.ruleset#L24-L61). This excerpt is executable as part of that file.
 
 ```text

@@ -1,0 +1,104 @@
+[
+  {
+    "unit": "fiction-tales/council",
+    "reading": "Reading \"two speakers in a killing matter\"\nYes \"disputed\" for \"Mowgli\"\nYes \"killing\" for \"Mowgli\"\nYes \"speaks\" for \"Grey\", \"Mowgli\"\nYes \"speaks\" for \"Red\", \"Mowgli\"\nYes \"proposes\" for \"Bagheera\", \"Mowgli\"",
+    "expected": [
+      [
+        "two speakers",
+        "Mowgli"
+      ]
+    ],
+    "reason": "In Mowgli’s Brothers the dispute provision counts two qualified voices. The killing exception qualifies the separate price provision. It should not erase those voices.",
+    "url": "https://www.gutenberg.org/files/35997/35997-h/35997-h.htm"
+  },
+  {
+    "unit": "fiction-tales/council",
+    "reading": "Reading \"same speaker is parent only in one dispute\"\nYes \"disputed\" for \"Pip\"\nYes \"disputed\" for \"Mowgli\"\nYes \"speaks\" for \"Grey\", \"Pip\"\nYes \"speaks\" for \"Red\", \"Pip\"\nYes \"speaks\" for \"Grey\", \"Mowgli\"\nYes \"speaks\" for \"Red\", \"Mowgli\"\nYes \"proposes\" for \"Red\", \"Pip\"",
+    "expected": [
+      [
+        "two speakers",
+        "Mowgli"
+      ],
+      [
+        "[may] offer price",
+        "Red",
+        "Pip"
+      ]
+    ],
+    "reason": "The parent restriction in Mowgli’s Brothers concerns the particular cub’s speakers. Bagheera explains that the price provision does not restrict the identity of the payer. Red can propose payment for Pip even though only the other voice counts there.",
+    "url": "https://www.gutenberg.org/files/35997/35997-h/35997-h.htm"
+  },
+  {
+    "unit": "fiction-tales/name-bargain",
+    "reading": "Reading \"start moved one day later\"\nYes \"trial\" for \"Spinner\", \"Queen\", \"two\"\nYes \"guessed\" for \"Queen\", \"Spinner\", \"Henry\", \"three\"\nYes \"guessed\" for \"Queen\", \"Spinner\", \"Rumpelstiltskin\", \"four\"\nYes \"asof\" for \"four\"",
+    "expected": [
+      [
+        "promise covers",
+        "Queen",
+        "Spinner",
+        "First"
+      ],
+      [
+        "[may] keep",
+        "Queen",
+        "First"
+      ]
+    ],
+    "reason": "Fassett’s retelling in part II gives the queen three days, including a last attempt on the third. The last available day moves with the start of the trial.",
+    "url": "https://www.gutenberg.org/files/15659/15659-h/15659-h.htm"
+  },
+  {
+    "unit": "fiction-tales/name-bargain",
+    "reading": "Reading \"correct speaker and timely guess belong to different acts\"\nYes \"trial\" for \"Spinner\", \"Queen\", \"one\"\nYes \"guessed\" for \"Queen\", \"Spinner\", \"Henry\", \"two\"\nYes \"guessed\" for \"Servant\", \"Spinner\", \"Rumpelstiltskin\", \"three\"\nYes \"guessed\" for \"Queen\", \"Spinner\", \"Rumpelstiltskin\", \"four\"\nYes \"asof\" for \"four\"",
+    "expected": [
+      [
+        "promise covers",
+        "Queen",
+        "Spinner",
+        "First"
+      ]
+    ],
+    "reason": "The grant in part II requires the queen’s own correct answer in time. The servant may discover the name, but the servant’s timely answer cannot supply the date of the queen’s late answer.",
+    "url": "https://www.gutenberg.org/files/15659/15659-h/15659-h.htm"
+  },
+  {
+    "unit": "fiction-tales/pack-property",
+    "reading": "Reading \"one grant reaches the pack but only for one lot\"\nYes \"permits\" for \"Red\", \"boar\", \"dawn\"\nYes \"eat\" for \"Grey\", \"boar\", \"noon\"\nYes \"eat\" for \"White\", \"boar\", \"dusk\"\nYes \"eat\" for \"Red\", \"hare\", \"noon\"",
+    "expected": [
+      [
+        "[must not @] eat",
+        "Red",
+        "hare",
+        "noon"
+      ]
+    ],
+    "reason": "In The Law of the Jungle the individual owner gives the Pack permission concerning a particular kill. Two other wolves benefit, while the grantor still needs permission for a different owner’s meat.",
+    "url": "https://www.gutenberg.org/files/1937/1937-h/1937-h.htm"
+  },
+  {
+    "unit": "fiction-tales/pack-property",
+    "reading": "Reading \"disposal and consumption happen separately\"\nYes \"carry\" for \"Red\", \"boar\", \"dawn\"\nYes \"carry\" for \"Red\", \"deer\", \"noon\"\nYes \"eat\" for \"Grey\", \"boar\", \"dusk\"",
+    "expected": [
+      [
+        "[may @] take home",
+        "Red",
+        "boar",
+        "dawn"
+      ],
+      [
+        "[must not @] take home",
+        "Red",
+        "deer",
+        "noon"
+      ],
+      [
+        "[must not @] eat",
+        "Grey",
+        "boar",
+        "dusk"
+      ]
+    ],
+    "reason": "The two stanzas distinguish carrying the collective kill from disposing of one’s own. The owner’s choice to carry personal meat does not by itself authorize another wolf to eat it.",
+    "url": "https://www.gutenberg.org/files/1937/1937-h/1937-h.htm"
+  }
+]

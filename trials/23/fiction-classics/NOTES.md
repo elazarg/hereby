@@ -1,0 +1,14 @@
+# Fictional rules in four literary settings
+
+I checked each passage in the linked edition. I authored the rules and expected tuples, including the invented counterfactuals, before inspecting each execution. A formatting helper serialized the facts and expectations without solving any cases. All 37 readings of the four books matched on the first group runs, including recovery in both languages. No blocked units, substantive repairs or further cases by this author.
+
+## Text and interpretation
+
+* [Swift, part III, chapter X](https://www.gutenberg.org/cache/epub/829/pg829-images.html) distinguishes individual civil death from the end of a marriage between two Struldbrugs. The book finds the exact eightieth anniversary by comparing elapsed years, takes the later anniversary and supplies that end to the history library. This requires all relevant birthdays on the finite clock. The imported history checks an actual start before recognizing a dissolved marriage. Equal birthdays would yield a common date by convention. The names, dates and marriages are invented.
+* [Shakespeare, act 4, scene 1](https://www.folger.edu/explore/shakespeares-works/the-merchant-of-venice/read/4/1/) gives the intended victim and public treasury separate halves. The shares library executes only the instructions admitted by the rule, including when proof has two grounds. The Duke alone can pardon. We stop after the immediate effect of a pardon, before subsequent bargaining over property. The two-unit estate, settlement process and people in the examples are synthetic.
+* [Carroll, Through the Looking-Glass, chapter V](https://www.gutenberg.org/files/12/12-h/12-h.htm) presents proposed terms, which the applicant in the story declines. The model asks about the words of the offer. It compares answers for a fixed target date as the day of asking changes. The final predicate identifies the change in answer. It says nothing about remedies or enforcement.
+* [Carroll, Alice’s Adventures in Wonderland, chapter XII](https://www.gutenberg.org/cache/epub/28885/pg28885-images.html) states the strict height threshold. Alice disputes the date and numbering. The book reports the literal scope separately from a hypothetical reading on which each objection can defeat the command. The story does not declare that legal test. The yard measurements, including a mile represented by 1760 yards, are invented examples.
+
+## Independent check of another group
+
+I read the visible robot book and separately checked [Powell’s statement on the first page of the authorized excerpt](https://assets.cambridge.org/97811084/98470/excerpt/9781108498470_excerpt.pdf#page=1). The pair in [challenge.txt](challenge.txt) moves a single injury prediction from one robot to another while leaving contradictory orders and survival risks unchanged. I followed the book’s express convention of preserving equal-rank conflicts. I did not execute these readings or audit the rest of the fiction groups.

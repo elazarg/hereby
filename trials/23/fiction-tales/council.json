@@ -1,0 +1,67 @@
+{
+  "title": "Contested admission at Council Rock",
+  "jurisdiction": "Rudyard Kipling, The Jungle Book",
+  "citation": "The Jungle Book, “Mowgli’s Brothers”, the rule on two speakers and Bagheera’s statement of the price rule at Council Rock",
+  "url": "https://www.gutenberg.org/files/35997/35997-h/35997-h.htm",
+  "question": "For a disputed cub, has the two-speaker requirement been met, and who may offer a price under the separate provision?",
+  "scope": "Count two distinct Pack speakers other than the cub’s own parents. Count Baloo individually because Akela expressly counts him in the scene. A proposal from outside the Pack can use the price provision in a dispute that is not a killing matter.",
+  "limits": "The model tests the two provisions separately. It leaves actual acceptance, the price amount and whether payment always substitutes for one speaker unresolved. The killing-matter distinction is supplied as a finding.",
+  "fit": "conditional",
+  "features": [
+    "count",
+    "identity",
+    "exception",
+    "action"
+  ],
+  "queries": [
+    "two speakers",
+    "[may] offer price"
+  ],
+  "cases": {
+    "council scene": [
+      [
+        "[may] offer price",
+        "Bagheera",
+        "Mowgli"
+      ]
+    ],
+    "teacher with a pack speaker": [
+      [
+        "two speakers",
+        "Mowgli"
+      ]
+    ],
+    "parents and one supporter": [],
+    "ordinary speakers and separate offer": [
+      [
+        "two speakers",
+        "Mowgli"
+      ],
+      [
+        "[may] offer price",
+        "Father",
+        "Mowgli"
+      ]
+    ],
+    "outsider cannot be second speaker": [
+      [
+        "[may] offer price",
+        "Bagheera",
+        "Mowgli"
+      ]
+    ],
+    "killing matter": [],
+    "different parents for another cub": [
+      [
+        "two speakers",
+        "Pip"
+      ],
+      [
+        "[may] offer price",
+        "Bagheera",
+        "Pip"
+      ]
+    ],
+    "no controversy": []
+  }
+}

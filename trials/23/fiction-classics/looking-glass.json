@@ -1,0 +1,49 @@
+{
+  "title": "The White Queen’s disappearing jam",
+  "jurisdiction": "Looking-Glass country",
+  "citation": "Lewis Carroll, Through the Looking-Glass, ch. V, Wool and Water, the White Queen’s employment offer and her answer about the present day",
+  "url": "https://www.gutenberg.org/files/12/12-h/12-h.htm",
+  "question": "For the same date, how can a promise made the day before coexist with exclusion when that date arrives?",
+  "scope": "The fictional offer names yesterday and tomorrow as jam days but rules out the present. The book answers each query relative to the day of asking, then detects a promise of tomorrow contradicted by the answer on that date.",
+  "limits": "Ada stands in for a hypothetical applicant. The work does not establish an accepted contract. The model covers the three expressly named days and leaves more distant days open. It assumes successive questions receive the same rule, with the reference day advancing.",
+  "fit": "direct",
+  "features": ["time", "role substitution", "conflict", "identity", "explicit contrary"],
+  "queries": ["jam promised", "jam excluded", "promise unavailable when due"],
+  "cases": {
+    "tomorrow from Monday": [
+      ["jam promised", "Ada", "Mon", "Tue"]
+    ],
+    "yesterday from Wednesday": [
+      ["jam promised", "Ada", "Wed", "Tue"]
+    ],
+    "today on Tuesday": [
+      ["jam excluded", "Ada", "Tue", "Tue"]
+    ],
+    "same date three perspectives": [
+      ["jam promised", "Ada", "Mon", "Tue"],
+      ["jam excluded", "Ada", "Tue", "Tue"],
+      ["jam promised", "Ada", "Wed", "Tue"],
+      ["promise unavailable when due", "Ada", "Tue"]
+    ],
+    "retrospective mention alone": [
+      ["jam excluded", "Ada", "Tue", "Tue"],
+      ["jam promised", "Ada", "Wed", "Tue"]
+    ],
+    "different reference and target": [
+      ["jam promised", "Ada", "Mon", "Tue"],
+      ["jam excluded", "Ada", "Wed", "Wed"]
+    ],
+    "different applicants": [
+      ["jam promised", "Ada", "Mon", "Tue"]
+    ],
+    "distant date outside the dialogue": [],
+    "moving the promise forward": [
+      ["jam promised", "Ada", "Mon", "Tue"],
+      ["jam excluded", "Ada", "Tue", "Tue"],
+      ["jam promised", "Ada", "Tue", "Wed"],
+      ["jam excluded", "Ada", "Wed", "Wed"],
+      ["promise unavailable when due", "Ada", "Tue"],
+      ["promise unavailable when due", "Ada", "Wed"]
+    ]
+  }
+}

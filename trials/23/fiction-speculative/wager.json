@@ -1,0 +1,66 @@
+{
+  "title": "The Reform Club wager",
+  "jurisdiction": "Jules Verne, Around the World in Eighty Days",
+  "citation": "Around the World in Eighty Days, chapters III–IV and XXXVI–XXXVII, Project Gutenberg 103",
+  "url": "https://www.gutenberg.org/cache/epub/103/pg103-images.html",
+  "question": "At the time of observation, has the traveler won the wager or has his stake passed to the other bettors?",
+  "scope": "The traveler must complete a circuit and appear in the agreed room by the London deadline. The departure at 20:45 on October 2, 1872 is second zero. December 21 at 20:45 is second 6,912,000. Arrival at that exact instant qualifies under the inclusive duration term.",
+  "limits": "Completion of the circuit and London timestamps are supplied. No conversion between local calendars, proof from passports or payment mechanics. I treat earlier arrival after a circuit as sufficient and silence as a loss only on complete evidence through the deadline.",
+  "fit": "conditional",
+  "features": [
+    "time",
+    "identity",
+    "witness",
+    "negation",
+    "deadline"
+  ],
+  "queries": [
+    "wins wager",
+    "stake passes to opposing bettors"
+  ],
+  "cases": {
+    "waiting in the room": [],
+    "just before the deadline": [
+      [
+        "wins wager",
+        "Fogg"
+      ]
+    ],
+    "on the deadline": [
+      [
+        "wins wager",
+        "Fogg"
+      ]
+    ],
+    "a second too late": [
+      [
+        "stake passes to opposing bettors",
+        "Fogg"
+      ]
+    ],
+    "arrival only in London": [
+      [
+        "stake passes to opposing bettors",
+        "Fogg"
+      ]
+    ],
+    "wrong room": [
+      [
+        "stake passes to opposing bettors",
+        "Fogg"
+      ]
+    ],
+    "appearance by another traveler": [
+      [
+        "stake passes to opposing bettors",
+        "Fogg"
+      ]
+    ],
+    "not yet round the world": [
+      [
+        "stake passes to opposing bettors",
+        "Fogg"
+      ]
+    ]
+  }
+}

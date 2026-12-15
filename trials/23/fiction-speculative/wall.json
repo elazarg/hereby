@@ -1,0 +1,56 @@
+{
+  "title": "The changing Fourth Commandment",
+  "jurisdiction": "George Orwell, Animal Farm",
+  "citation": "Animal Farm, chapters II, VI and X, first inscription, Muriel’s reading and Benjamin’s final reading of the barn wall",
+  "url": "https://www.fadedpage.com/books/201410E7/html.php",
+  "question": "Which proposed uses of a bed does the commandment visible on the wall prohibit at each reading?",
+  "scope": "Three observed inscriptions govern in sequence for this test. Initially the restriction covers beds generally, then only beds with sheets. The final single maxim no longer states a bed restriction. The test concerns each identified bed at each observation.",
+  "limits": "Using the visible text as operative is a convention. The book does not sanction valid amendments to an immutable law. No inference of permission from omission. Beds are ordinary pieces of furniture. No attempt to decide whether straw is a bed or to date unseen changes.",
+  "fit": "direct",
+  "features": [
+    "time",
+    "prohibition",
+    "history",
+    "identity",
+    "exception"
+  ],
+  "queries": [
+    "[must not @] sleep in"
+  ],
+  "cases": {
+    "bare bed originally": [
+      [
+        "[must not @] sleep in",
+        "pig",
+        "north",
+        "II"
+      ]
+    ],
+    "bare bed after change": [],
+    "sheets still prohibited": [
+      [
+        "[must not @] sleep in",
+        "pig",
+        "north",
+        "VI"
+      ]
+    ],
+    "sheets on a different bed": [],
+    "sheets at a different time": [],
+    "last maxim alone": [],
+    "separate observations": [
+      [
+        "[must not @] sleep in",
+        "mare",
+        "south",
+        "II"
+      ],
+      [
+        "[must not @] sleep in",
+        "pig",
+        "north",
+        "VI"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+Roles
+  "applicant" from "people"
+  "reference" from "days"
+  "target" from "days"
+  "earlier" from "days"
+
+Findings
+  fixed "offered these terms" for "applicant"
+  varying "ask about" for "applicant", "reference", "target"
+
+In each reading
+  "jam promised" for "applicant", "reference", "target"
+    under "Tomorrow"
+      if "offered these terms" and "ask about" and "reference" precedes "target"
+      and "target" is within 1 periods from "reference"
+    under "Yesterday"
+      if "offered these terms" and "ask about" and "target" precedes "reference"
+      and "reference" is within 1 periods from "target"
+  "jam excluded" for "applicant", "reference", "target"
+    under "Today" if "offered these terms" and "ask about" and "reference" equals "target"
+  "promise unavailable when due" for "applicant", "target"
+    under "Change of reference day" for some "earlier", "reference"
+      if "jam promised" using "earlier" as "reference"
+      and "jam excluded" and "earlier" precedes "reference"
+
+Evidence
+Domain "people" contains "Ada", "Ben"
+Domain "days" contains "Mon", "Tue", "Wed"
+At 1 in "days" place "Mon"
+At 2 in "days" place "Tue"
+At 3 in "days" place "Wed"
+Complete "offered these terms"
+Complete "ask about"
+Yes "offered these terms" for "Ada"
+
+Reading "tomorrow from Monday"
+Yes "ask about" for "Ada", "Mon", "Tue"
+
+Reading "yesterday from Wednesday"
+Yes "ask about" for "Ada", "Wed", "Tue"
+
+Reading "today on Tuesday"
+Yes "ask about" for "Ada", "Tue", "Tue"
+
+Reading "same date three perspectives"
+Yes "ask about" for "Ada", "Mon", "Tue"
+Yes "ask about" for "Ada", "Tue", "Tue"
+Yes "ask about" for "Ada", "Wed", "Tue"
+
+Reading "retrospective mention alone"
+Yes "ask about" for "Ada", "Tue", "Tue"
+Yes "ask about" for "Ada", "Wed", "Tue"
+
+Reading "different reference and target"
+Yes "ask about" for "Ada", "Mon", "Tue"
+Yes "ask about" for "Ada", "Wed", "Wed"
+
+Reading "different applicants"
+Yes "ask about" for "Ada", "Mon", "Tue"
+Yes "ask about" for "Ben", "Tue", "Tue"
+
+Reading "distant date outside the dialogue"
+Yes "ask about" for "Ada", "Mon", "Wed"
+
+Reading "moving the promise forward"
+Yes "ask about" for "Ada", "Mon", "Tue"
+Yes "ask about" for "Ada", "Tue", "Tue"
+Yes "ask about" for "Ada", "Tue", "Wed"
+Yes "ask about" for "Ada", "Wed", "Wed"

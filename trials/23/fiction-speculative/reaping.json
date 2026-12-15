@@ -1,0 +1,253 @@
+{
+  "title": "Cumulative entries in the reaping",
+  "jurisdiction": "Suzanne Collins, The Hunger Games",
+  "citation": "The Hunger Games, chapter 1, discussion of Madge and tesserae with Gale, Scholastic excerpt PDF p 18",
+  "url": "https://kids.scholastic.com/content/dam/scholastic/kids/pdf/Book%20Excerpts/HungerGames_excerpt.pdf#page=18",
+  "question": "Which separate entries bear each citizen’s name in this year’s drawing?",
+  "scope": "One ordinary annual drawing. Each base entry is keyed by the birthday that added it. Each extra entry is keyed by the entrant, the age at enrollment and the food recipient. Earlier additions remain while the entrant is of eligible age.",
+  "limits": "This representation counts by distinct entry identities, without calculating probabilities. One optional enrollment per recipient per year models the example in the chapter. Families are stable and enrollment records describe actual choices. No special drawings, substitutions or random selection.",
+  "fit": "direct",
+  "features": [
+    "quantity",
+    "identity",
+    "time",
+    "accumulation",
+    "witness"
+  ],
+  "queries": [
+    "base entry",
+    "extra entry"
+  ],
+  "cases": {
+    "not yet twelve": [],
+    "first birthday": [
+      [
+        "base entry",
+        "P",
+        "12"
+      ]
+    ],
+    "family and self": [
+      [
+        "base entry",
+        "K",
+        "12"
+      ],
+      [
+        "extra entry",
+        "K",
+        "12",
+        "K"
+      ],
+      [
+        "extra entry",
+        "K",
+        "12",
+        "P"
+      ],
+      [
+        "extra entry",
+        "K",
+        "12",
+        "M"
+      ]
+    ],
+    "prior entries carry forward": [
+      [
+        "base entry",
+        "K",
+        "12"
+      ],
+      [
+        "base entry",
+        "K",
+        "13"
+      ],
+      [
+        "extra entry",
+        "K",
+        "12",
+        "K"
+      ],
+      [
+        "extra entry",
+        "K",
+        "12",
+        "P"
+      ],
+      [
+        "extra entry",
+        "K",
+        "13",
+        "P"
+      ],
+      [
+        "base entry",
+        "P",
+        "12"
+      ]
+    ],
+    "unrelated beneficiary excluded": [
+      [
+        "base entry",
+        "K",
+        "12"
+      ]
+    ],
+    "twenty at sixteen": [
+      [
+        "base entry",
+        "K",
+        "12"
+      ],
+      [
+        "base entry",
+        "K",
+        "13"
+      ],
+      [
+        "base entry",
+        "K",
+        "14"
+      ],
+      [
+        "base entry",
+        "K",
+        "15"
+      ],
+      [
+        "base entry",
+        "K",
+        "16"
+      ],
+      [
+        "extra entry",
+        "K",
+        "12",
+        "K"
+      ],
+      [
+        "extra entry",
+        "K",
+        "12",
+        "P"
+      ],
+      [
+        "extra entry",
+        "K",
+        "12",
+        "M"
+      ],
+      [
+        "extra entry",
+        "K",
+        "13",
+        "K"
+      ],
+      [
+        "extra entry",
+        "K",
+        "13",
+        "P"
+      ],
+      [
+        "extra entry",
+        "K",
+        "13",
+        "M"
+      ],
+      [
+        "extra entry",
+        "K",
+        "14",
+        "K"
+      ],
+      [
+        "extra entry",
+        "K",
+        "14",
+        "P"
+      ],
+      [
+        "extra entry",
+        "K",
+        "14",
+        "M"
+      ],
+      [
+        "extra entry",
+        "K",
+        "15",
+        "K"
+      ],
+      [
+        "extra entry",
+        "K",
+        "15",
+        "P"
+      ],
+      [
+        "extra entry",
+        "K",
+        "15",
+        "M"
+      ],
+      [
+        "extra entry",
+        "K",
+        "16",
+        "K"
+      ],
+      [
+        "extra entry",
+        "K",
+        "16",
+        "P"
+      ],
+      [
+        "extra entry",
+        "K",
+        "16",
+        "M"
+      ]
+    ],
+    "last drawing": [
+      [
+        "base entry",
+        "P",
+        "12"
+      ],
+      [
+        "base entry",
+        "P",
+        "13"
+      ],
+      [
+        "base entry",
+        "P",
+        "14"
+      ],
+      [
+        "base entry",
+        "P",
+        "15"
+      ],
+      [
+        "base entry",
+        "P",
+        "16"
+      ],
+      [
+        "base entry",
+        "P",
+        "17"
+      ],
+      [
+        "base entry",
+        "P",
+        "18"
+      ]
+    ],
+    "prior enrollment aged out": []
+  }
+}

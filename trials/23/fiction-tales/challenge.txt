@@ -1,0 +1,156 @@
+[
+  {
+    "unit": "fiction-speculative/reaping",
+    "reading": "Reading \"gap in food enrollment and a second entrant\"\nYes \"age now\" for \"K\", \"14\"\nYes \"age now\" for \"P\", \"12\"\nYes \"food enrollment\" for \"K\", \"12\", \"P\"\nYes \"food enrollment\" for \"K\", \"14\", \"K\"\nYes \"food enrollment\" for \"P\", \"12\", \"M\"",
+    "expected": [
+      [
+        "base entry",
+        "K",
+        "12"
+      ],
+      [
+        "base entry",
+        "K",
+        "13"
+      ],
+      [
+        "base entry",
+        "K",
+        "14"
+      ],
+      [
+        "base entry",
+        "P",
+        "12"
+      ],
+      [
+        "extra entry",
+        "K",
+        "12",
+        "P"
+      ],
+      [
+        "extra entry",
+        "K",
+        "14",
+        "K"
+      ],
+      [
+        "extra entry",
+        "P",
+        "12",
+        "M"
+      ]
+    ],
+    "reason": "Chapter 1 makes entries cumulative and ties the extra chance to the person signing up. A missed food year still adds a base entry. The earlier enrollment for P remains under K when P starts entering separately.",
+    "url": "https://kids.scholastic.com/content/dam/scholastic/kids/pdf/Book%20Excerpts/HungerGames_excerpt.pdf#page=18"
+  },
+  {
+    "unit": "fiction-speculative/reaping",
+    "reading": "Reading \"one sibling ages out while the other reaches eighteen\"\nYes \"age now\" for \"K\", \"19\"\nYes \"age now\" for \"P\", \"18\"\nYes \"food enrollment\" for \"K\", \"18\", \"P\"\nYes \"food enrollment\" for \"P\", \"12\", \"K\"\nYes \"food enrollment\" for \"P\", \"18\", \"K\"",
+    "expected": [
+      [
+        "base entry",
+        "P",
+        "12"
+      ],
+      [
+        "base entry",
+        "P",
+        "13"
+      ],
+      [
+        "base entry",
+        "P",
+        "14"
+      ],
+      [
+        "base entry",
+        "P",
+        "15"
+      ],
+      [
+        "base entry",
+        "P",
+        "16"
+      ],
+      [
+        "base entry",
+        "P",
+        "17"
+      ],
+      [
+        "base entry",
+        "P",
+        "18"
+      ],
+      [
+        "extra entry",
+        "P",
+        "12",
+        "K"
+      ],
+      [
+        "extra entry",
+        "P",
+        "18",
+        "K"
+      ]
+    ],
+    "reason": "Chapter 1 ends eligibility at eighteen and allows family support. The recipient can be older. P retains both enrollments for K while K’s own entries disappear.",
+    "url": "https://kids.scholastic.com/content/dam/scholastic/kids/pdf/Book%20Excerpts/HungerGames_excerpt.pdf#page=18"
+  },
+  {
+    "unit": "fiction-speculative/wager",
+    "reading": "Reading \"record reviewed before the known return\"\nYes \"complete record through\" for \"waiting\"\nYes \"completed circuit\" for \"Fogg\", \"London\"\nYes \"appeared\" for \"Fogg\", \"saloon\", \"early\"",
+    "expected": [],
+    "reason": "In chapters XXXVI–XXXVII the wager turns on Fogg’s actual appearance. Under the stated observation convention the record is reviewed one second before the successful appearance. Neither result has occurred yet.",
+    "url": "https://www.gutenberg.org/cache/epub/103/pg103-images.html"
+  },
+  {
+    "unit": "fiction-speculative/wager",
+    "reading": "Reading \"timely room and timely traveler in separate appearances\"\nYes \"complete record through\" for \"later\"\nYes \"completed circuit\" for \"Fogg\", \"London\"\nYes \"appeared\" for \"Valet\", \"saloon\", \"early\"\nYes \"appeared\" for \"Fogg\", \"lobby\", \"exact\"\nYes \"appeared\" for \"Fogg\", \"saloon\", \"late\"",
+    "expected": [
+      [
+        "stake passes to opposing bettors",
+        "Fogg"
+      ]
+    ],
+    "reason": "Chapter III fixes both the bettor and the room. His timely arrival in the lobby cannot combine with the valet’s appearance in the saloon. The bettor’s own saloon appearance misses the deadline.",
+    "url": "https://www.gutenberg.org/cache/epub/103/pg103-images.html"
+  },
+  {
+    "unit": "fiction-speculative/wall",
+    "reading": "Reading \"both animals intend to sleep in the sheeted bed\"\nYes \"plans to use\" for \"mare\", \"north\", \"VI\"\nYes \"plans to use\" for \"pig\", \"north\", \"VI\"\nYes \"plans to use\" for \"pig\", \"south\", \"VI\"\nYes \"fitted with sheets\" for \"north\", \"VI\"",
+    "expected": [
+      [
+        "[must not @] sleep in",
+        "mare",
+        "north",
+        "VI"
+      ],
+      [
+        "[must not @] sleep in",
+        "pig",
+        "north",
+        "VI"
+      ]
+    ],
+    "reason": "In chapter VI Muriel reads a restriction covering every animal. It applies to both prospective occupants of the north bed, with no special privilege for the pig and no restriction here on the bare south bed.",
+    "url": "https://www.fadedpage.com/books/201410E7/html.php"
+  },
+  {
+    "unit": "fiction-speculative/wall",
+    "reading": "Reading \"sheets removed and later restored\"\nYes \"plans to use\" for \"mare\", \"south\", \"II\"\nYes \"plans to use\" for \"mare\", \"south\", \"VI\"\nYes \"plans to use\" for \"mare\", \"south\", \"X\"\nYes \"fitted with sheets\" for \"south\", \"II\"\nYes \"fitted with sheets\" for \"south\", \"X\"",
+    "expected": [
+      [
+        "[must not @] sleep in",
+        "mare",
+        "south",
+        "II"
+      ]
+    ],
+    "reason": "The original wall in chapter II covers this use. The bed has no sheets during the chapter VI reading. Restoring sheets in chapter X cannot revive the earlier text under the visible-inscription convention.",
+    "url": "https://www.fadedpage.com/books/201410E7/html.php"
+  }
+]

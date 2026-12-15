@@ -1,0 +1,96 @@
+{
+  "title": "The queen’s three-day bargain",
+  "jurisdiction": "Jacob and Wilhelm Grimm, Rumpelstiltskin",
+  "citation": "The Beacon Second Reader, James H. Fassett, “Rumpelstiltskin” I–II, third bargain, naming condition and final sunset",
+  "url": "https://www.gutenberg.org/files/15659/15659-h/15659-h.htm",
+  "question": "Which child falls under the promise, and has the queen won the right to keep that child at the time of review?",
+  "scope": "The bargain covers the first child after the spinner performs and the miller’s daughter becomes queen. The queen may try several names, including a name learned from her servant. Test her own answers to the spinner during the three-day window.",
+  "limits": "Uses this retelling. Birth order is explicit, and days one through three include the last sunset. The right to keep the child is the exception won by naming. A missing exception alone does not decide enforcement, death or a remedy.",
+  "fit": "direct",
+  "features": [
+    "time",
+    "identity",
+    "exception",
+    "action"
+  ],
+  "queries": [
+    "promise covers",
+    "[may] keep"
+  ],
+  "cases": {
+    "last sunset after wrong guesses": [
+      [
+        "promise covers",
+        "Queen",
+        "Spinner",
+        "First"
+      ],
+      [
+        "[may] keep",
+        "Queen",
+        "First"
+      ]
+    ],
+    "first day": [
+      [
+        "promise covers",
+        "Queen",
+        "Spinner",
+        "First"
+      ],
+      [
+        "[may] keep",
+        "Queen",
+        "First"
+      ]
+    ],
+    "servant alone": [
+      [
+        "promise covers",
+        "Queen",
+        "Spinner",
+        "First"
+      ]
+    ],
+    "right name addressed to the servant": [
+      [
+        "promise covers",
+        "Queen",
+        "Spinner",
+        "First"
+      ]
+    ],
+    "one day late": [
+      [
+        "promise covers",
+        "Queen",
+        "Spinner",
+        "First"
+      ]
+    ],
+    "answer still in future": [
+      [
+        "promise covers",
+        "Queen",
+        "Spinner",
+        "First"
+      ]
+    ],
+    "before the trial": [
+      [
+        "promise covers",
+        "Queen",
+        "Spinner",
+        "First"
+      ]
+    ],
+    "no name matches": [
+      [
+        "promise covers",
+        "Queen",
+        "Spinner",
+        "First"
+      ]
+    ]
+  }
+}

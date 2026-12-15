@@ -1,0 +1,53 @@
+{
+  "title": "Immortals, civil death and the younger spouse",
+  "jurisdiction": "Luggnagg",
+  "citation": "Jonathan Swift, Gulliver’s Travels, Part III, ch. X, consecutive paragraphs on marriage and legal death in the account of the Struldbrugs",
+  "url": "https://www.gutenberg.org/cache/epub/829/pg829-images.html",
+  "question": "At the inquiry date, who has reached civil death and what is the effect on a marriage of two immortals?",
+  "scope": "The rule gives a Struldbrug civil death at eighty. For a marriage between Struldbrugs the statutory end is the later eightieth birthday. The book computes these events from births and then uses the history library to check the marriage.",
+  "limits": "Invented residents, all births on the same calendar day, whole-year observations and an explicit list of annual dates containing all relevant anniversaries. Earlier weddings only, no other grounds for termination. Continuing means this special rule has left the marriage in effect. The novel does not resolve equal birthdays explicitly.",
+  "fit": "direct",
+  "features": ["time", "state transition", "maximum", "identity", "library"],
+  "queries": ["civilly dead", "marriage continues", "marriage dissolved"],
+  "cases": {
+    "before the wedding": [],
+    "both below eighty": [
+      ["marriage continues", "Union"]
+    ],
+    "older turns eighty": [
+      ["civilly dead", "Alba"],
+      ["marriage continues", "Union"]
+    ],
+    "eve of the younger anniversary": [
+      ["civilly dead", "Alba"],
+      ["marriage continues", "Union"]
+    ],
+    "younger turns eighty": [
+      ["civilly dead", "Alba"],
+      ["civilly dead", "Bram"],
+      ["marriage dissolved", "Union"]
+    ],
+    "later inspection": [
+      ["civilly dead", "Alba"],
+      ["civilly dead", "Bram"],
+      ["marriage dissolved", "Union"]
+    ],
+    "birth order reversed": [
+      ["civilly dead", "Bram"],
+      ["marriage continues", "Union"]
+    ],
+    "mortal partner": [
+      ["civilly dead", "Alba"],
+      ["marriage continues", "Union"]
+    ],
+    "no wedding": [
+      ["civilly dead", "Alba"],
+      ["civilly dead", "Bram"]
+    ],
+    "immortal outside the couple": [
+      ["civilly dead", "Alba"],
+      ["civilly dead", "Cai"],
+      ["marriage continues", "Union"]
+    ]
+  }
+}

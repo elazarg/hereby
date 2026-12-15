@@ -1,0 +1,77 @@
+Roles
+  "animal" from "animals"
+  "bed" from "beds"
+  "version" from "records"
+  "start" from "times"
+  "stop" from "times"
+  "query" from "times"
+  "limit" from "times"
+
+Findings
+  import "History — effect until ended" using "version" as "record"
+  varying "plans to use" for "animal", "bed", "query"
+  varying "fitted with sheets" for "bed", "query"
+
+In each reading
+  "animal" must not "sleep in" concerning "bed" at "query"
+    under "Original wording" for some "version"
+      if "plans to use" and "version" has value "general" and "effective"
+    under "Later wording" for some "version"
+      if "plans to use" and "version" has value "narrower" and "effective" and "fitted with sheets"
+
+Evidence
+Domain "animals" contains "pig", "mare"
+Domain "beds" contains "north", "south"
+Domain "records" contains "general", "narrower"
+Domain "times" contains "II", "VI", "X"
+At 2 in "times" place "II"
+At 6 in "times" place "VI"
+At 10 in "times" place "X"
+Complete "begins"
+Complete "ends"
+Complete "inspect"
+Complete "history certified through"
+Complete "plans to use"
+Complete "fitted with sheets"
+Yes "begins" for "general", "II"
+Yes "ends" for "general", "VI"
+Yes "begins" for "narrower", "VI"
+Yes "ends" for "narrower", "X"
+Yes "inspect" for "general", "II"
+Yes "inspect" for "general", "VI"
+Yes "inspect" for "general", "X"
+Yes "inspect" for "narrower", "II"
+Yes "inspect" for "narrower", "VI"
+Yes "inspect" for "narrower", "X"
+Yes "history certified through" for "general", "X"
+Yes "history certified through" for "narrower", "X"
+
+Reading "bare bed originally"
+Yes "plans to use" for "pig", "north", "II"
+
+Reading "bare bed after change"
+Yes "plans to use" for "pig", "north", "VI"
+
+Reading "sheets still prohibited"
+Yes "plans to use" for "pig", "north", "VI"
+Yes "fitted with sheets" for "north", "VI"
+
+Reading "sheets on a different bed"
+Yes "plans to use" for "pig", "north", "VI"
+Yes "fitted with sheets" for "south", "VI"
+
+Reading "sheets at a different time"
+Yes "plans to use" for "pig", "north", "VI"
+Yes "fitted with sheets" for "north", "II"
+
+Reading "last maxim alone"
+Yes "plans to use" for "mare", "north", "X"
+Yes "fitted with sheets" for "north", "X"
+
+Reading "separate observations"
+Yes "plans to use" for "mare", "south", "II"
+Yes "plans to use" for "mare", "south", "VI"
+Yes "plans to use" for "pig", "north", "VI"
+Yes "fitted with sheets" for "north", "VI"
+Yes "plans to use" for "pig", "north", "X"
+Yes "fitted with sheets" for "north", "X"

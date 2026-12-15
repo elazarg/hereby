@@ -1,0 +1,9 @@
+# Rules in tales
+
+The author of the Jewish and Catholic set also prepared these three fictional questions. I checked the passages in the linked Project Gutenberg editions, then wrote rules, cases and answer keys with the same formatter before running the books. The initial 23 readings settled with exact agreement and recovery in both languages. Every clause fired. No question was blocked and no post-run cases were added.
+
+* In [“Mowgli’s Brothers”](https://www.gutenberg.org/files/35997/35997-h/35997-h.htm), two speakers and permission to offer a price are separate tests. Counting Baloo derives from Akela’s response in the scene. It does not create a general privilege for teachers. The story leaves the precise relationship between sponsorship, payment and ultimate admission uncertain.
+* In [“The Law of the Jungle”](https://www.gutenberg.org/files/1937/1937-h/1937-h.htm), the location rule concerns common food. I read an individual’s discretion over its own lot as covering removal. For another member’s proposed meal, I assume an earlier grant to the Pack continues through review. An absent prohibition supplies no separate permission.
+* In [“Rumpelstiltskin”](https://www.gutenberg.org/files/15659/15659-h/15659-h.htm), the deal and the first child are fixed in every reading. A prebirth case would require changing the shared record. The third sunset in this retelling supports counting the first through third days inclusively. Two elapsed day steps therefore separate the first day from the last. A servant’s discovery may supply information, but the queen must give the name to the spinner herself. This last distinction follows the way the parties perform their bargain.
+
+The two Kipling books share one fictional legal system. The Grimm bargain is a separate system. Their characters and events supply context for the rules. The alternative records are invented tests.

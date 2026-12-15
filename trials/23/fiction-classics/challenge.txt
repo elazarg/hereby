@@ -1,0 +1,58 @@
+[
+  {
+    "unit": "fiction-robots/three-laws",
+    "url": "https://assets.cambridge.org/97811084/98470/excerpt/9781108498470_excerpt.pdf#page=1",
+    "reading": "Reading \"Classics dangerous action by R\"\nYes \"orders action\" for \"R\", \"X\", \"A\"\nYes \"orders inaction\" for \"R\", \"X\", \"B\"\nYes \"inaction destroys robot\" for \"R\", \"X\"\nYes \"orders action\" for \"S\", \"X\", \"B\"\nYes \"act destroys robot\" for \"S\", \"X\"\nYes \"inaction destroys robot\" for \"R\", \"Y\"\nYes \"human harmed by act\" for \"R\", \"X\", \"A\"",
+    "expected": [
+      [
+        "[must not] intervene",
+        "R",
+        "X"
+      ],
+      [
+        "[must] intervene",
+        "S",
+        "X"
+      ],
+      [
+        "[must] intervene",
+        "R",
+        "Y"
+      ]
+    ],
+    "reason": "Powell’s first rule prevents R from acting on X even with opposing orders and a survival incentive. The positive order controls S despite its cost. R’s separate task Y is governed solely by survival."
+  },
+  {
+    "unit": "fiction-robots/three-laws",
+    "url": "https://assets.cambridge.org/97811084/98470/excerpt/9781108498470_excerpt.pdf#page=1",
+    "reading": "Reading \"Classics same danger moves to S\"\nYes \"orders action\" for \"R\", \"X\", \"A\"\nYes \"orders inaction\" for \"R\", \"X\", \"B\"\nYes \"inaction destroys robot\" for \"R\", \"X\"\nYes \"orders action\" for \"S\", \"X\", \"B\"\nYes \"act destroys robot\" for \"S\", \"X\"\nYes \"inaction destroys robot\" for \"R\", \"Y\"\nYes \"human harmed by act\" for \"S\", \"X\", \"A\"",
+    "expected": [
+      [
+        "[must] intervene",
+        "R",
+        "X"
+      ],
+      [
+        "[must not] intervene",
+        "R",
+        "X"
+      ],
+      [
+        "incompatible directives",
+        "R",
+        "X"
+      ],
+      [
+        "[must not] intervene",
+        "S",
+        "X"
+      ],
+      [
+        "[must] intervene",
+        "R",
+        "Y"
+      ]
+    ],
+    "reason": "Changing only the machine causing injury makes the first rule control S on X. R’s opposing orders now have equal rank under the second rule. Under the stated binary interpretation, self-preservation cannot break that tie. Task Y is unchanged."
+  }
+]

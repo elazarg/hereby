@@ -1,0 +1,52 @@
+{
+  "title": "Forfeiture and the Duke’s power of pardon",
+  "jurisdiction": "Venice in The Merchant of Venice",
+  "citation": "William Shakespeare, The Merchant of Venice, act 4, scene 1, Folger lines 363–378 and 384–389 (FTLN 2272–2287 and 2293–2298)",
+  "url": "https://www.folger.edu/explore/shakespeares-works/the-merchant-of-venice/read/4/1/",
+  "question": "After proof against a noncitizen, who takes each half of the goods, and whose pardon spares the defendant’s life?",
+  "scope": "Portia’s statement of the play’s statute plus the Duke’s immediate treatment of pardon and forfeiture as separate. One defendant, one victim per case and one estate represented by two equal units. Positive holdings after settlement and power to pardon are reported separately from exercise.",
+  "limits": "The book takes proof and civic status as findings. Hypothetical names and transfer instructions test the stated division using the shares library. No valuation, mitigation of the state share, subsequent settlement, conditions on pardon or claim about historical Venetian law.",
+  "fit": "conditional",
+  "features": ["library", "allocation", "typed action", "identity", "authority"],
+  "queries": ["holds units", "[may →] pardon", "life spared"],
+  "cases": {
+    "no proof": [
+      ["holds units", "Goods", "Nero", "2"]
+    ],
+    "direct proof": [
+      ["holds units", "Goods", "Lex", "1"],
+      ["holds units", "Goods", "Treasury", "1"],
+      ["[may →] pardon", "Duke", "Nero", "Goods"]
+    ],
+    "indirect proof": [
+      ["holds units", "Goods", "Lex", "1"],
+      ["holds units", "Goods", "Treasury", "1"],
+      ["[may →] pardon", "Duke", "Nero", "Goods"]
+    ],
+    "both grounds and ducal pardon": [
+      ["holds units", "Goods", "Lex", "1"],
+      ["holds units", "Goods", "Treasury", "1"],
+      ["[may →] pardon", "Duke", "Nero", "Goods"],
+      ["life spared", "Nero", "Goods"]
+    ],
+    "another voice": [
+      ["holds units", "Goods", "Lex", "1"],
+      ["holds units", "Goods", "Treasury", "1"],
+      ["[may →] pardon", "Duke", "Nero", "Goods"]
+    ],
+    "citizenship of different person": [
+      ["holds units", "Goods", "Nero", "2"]
+    ],
+    "different victim receives half": [
+      ["holds units", "Goods", "Liv", "1"],
+      ["holds units", "Goods", "Treasury", "1"],
+      ["[may →] pardon", "Duke", "Nero", "Goods"]
+    ],
+    "defendant a citizen": [
+      ["holds units", "Goods", "Nero", "2"]
+    ],
+    "proof against a different defendant": [
+      ["holds units", "Goods", "Nero", "2"]
+    ]
+  }
+}

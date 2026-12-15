@@ -1,0 +1,45 @@
+{
+  "title": "Rule Forty-two and the King’s notebook",
+  "jurisdiction": "Wonderland",
+  "citation": "Lewis Carroll, Alice’s Adventures in Wonderland, ch. XII, Alice’s Evidence, Rackham edition pp. 152–153, Rule Forty-two and the exchange before the verdict",
+  "url": "https://www.gutenberg.org/cache/epub/28885/pg28885-images.html",
+  "question": "Who falls under the King’s stated height rule, and whose duty to leave survives if Alice’s procedural objections are accepted?",
+  "scope": "One rule and one sitting per court. Measure height in yards. Alice contests invention during the sitting and the claim that a rule numbered other than one is the oldest. Both objections are evaluated separately from the literal height test.",
+  "limits": "Alice’s arguments have no declared legal effect in the novel. Giving each objection veto power is a stated counterfactual convention. The cases vary the date, rule number, height and claim of seniority to test both arguments. The book does not decide whose evidence to credit.",
+  "fit": "conditional",
+  "features": ["numeric comparison", "authority", "time", "exception", "typed action"],
+  "queries": ["literal addressee", "new rule objection", "numbering objection", "[must] leave"],
+  "cases": {
+    "a mile exactly": [],
+    "a yard over": [
+      ["literal addressee", "Witness", "Court"],
+      ["[must] leave", "Witness", "Court"]
+    ],
+    "invented on the spot": [
+      ["literal addressee", "Witness", "Court"],
+      ["new rule objection", "Court"]
+    ],
+    "oldest claim alone": [
+      ["literal addressee", "Witness", "Court"],
+      ["numbering objection", "Court"]
+    ],
+    "both objections": [
+      ["literal addressee", "Witness", "Court"],
+      ["new rule objection", "Court"],
+      ["numbering objection", "Court"]
+    ],
+    "oldest and numbered first": [
+      ["literal addressee", "Witness", "Court"],
+      ["[must] leave", "Witness", "Court"]
+    ],
+    "renumbering cannot fix invention": [
+      ["literal addressee", "Witness", "Court"],
+      ["new rule objection", "Court"]
+    ],
+    "different people": [],
+    "two persons only one exceeds": [
+      ["literal addressee", "Clerk", "Court"],
+      ["[must] leave", "Clerk", "Court"]
+    ]
+  }
+}

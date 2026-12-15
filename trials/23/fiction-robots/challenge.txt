@@ -1,0 +1,185 @@
+[
+  {
+    "unit": "fiction-classics/luggnagg",
+    "reading": "Reading \"Only the younger remains below eighty\"\nYes \"struldbrug\" for \"Alba\"\nYes \"struldbrug\" for \"Bram\"\nYes \"struldbrug\" for \"Cai\"\nYes \"born\" for \"Alba\", \"y105\"\nYes \"born\" for \"Bram\", \"y100\"\nYes \"born\" for \"Cai\", \"y100\"\nYes \"begins\" for \"Union\", \"y140\"\nYes \"as of\" for \"y184\"",
+    "expected": [
+      [
+        "civilly dead",
+        "Bram"
+      ],
+      [
+        "civilly dead",
+        "Cai"
+      ],
+      [
+        "marriage continues",
+        "Union"
+      ]
+    ],
+    "reason": "Swift keys the end of the marriage to the younger spouse. Two immortals reaching eighty elsewhere in the record cannot substitute for the two spouses.",
+    "url": "https://www.gutenberg.org/cache/epub/829/pg829-images.html"
+  },
+  {
+    "unit": "fiction-classics/luggnagg",
+    "reading": "Reading \"All three have turned eighty\"\nYes \"struldbrug\" for \"Alba\"\nYes \"struldbrug\" for \"Bram\"\nYes \"struldbrug\" for \"Cai\"\nYes \"born\" for \"Alba\", \"y105\"\nYes \"born\" for \"Bram\", \"y100\"\nYes \"born\" for \"Cai\", \"y100\"\nYes \"begins\" for \"Union\", \"y140\"\nYes \"as of\" for \"y185\"",
+    "expected": [
+      [
+        "civilly dead",
+        "Bram"
+      ],
+      [
+        "civilly dead",
+        "Cai"
+      ],
+      [
+        "civilly dead",
+        "Alba"
+      ],
+      [
+        "marriage dissolved",
+        "Union"
+      ]
+    ],
+    "reason": "Advance one year. The later birthday of the two spouses ends their union even if someone else has the older birthday.",
+    "url": "https://www.gutenberg.org/cache/epub/829/pg829-images.html"
+  },
+  {
+    "unit": "fiction-classics/venice",
+    "reading": "Reading \"Right authority but different defendant\"\nYes \"noncitizen\" for \"Nero\"\nYes \"citizen\" for \"Liv\"\nYes \"indirect attempt proved\" for \"Nero\", \"Liv\", \"Goods\"\nYes \"Duke\" did \"pardon\" towards \"Lex\" concerning \"Goods\"",
+    "expected": [
+      [
+        "holds units",
+        "Goods",
+        "Liv",
+        "1"
+      ],
+      [
+        "holds units",
+        "Goods",
+        "Treasury",
+        "1"
+      ],
+      [
+        "[may →] pardon",
+        "Duke",
+        "Nero",
+        "Goods"
+      ]
+    ],
+    "reason": "The Duke’s decision concerns an individual offender. Portia’s account gives no general amnesty and allocates one half to the actual victim.",
+    "url": "https://www.folger.edu/explore/shakespeares-works/the-merchant-of-venice/read/4/1/"
+  },
+  {
+    "unit": "fiction-classics/venice",
+    "reading": "Reading \"Pardon leaves shares in place\"\nYes \"noncitizen\" for \"Nero\"\nYes \"citizen\" for \"Liv\"\nYes \"indirect attempt proved\" for \"Nero\", \"Liv\", \"Goods\"\nYes \"Duke\" did \"pardon\" towards \"Nero\" concerning \"Goods\"",
+    "expected": [
+      [
+        "holds units",
+        "Goods",
+        "Liv",
+        "1"
+      ],
+      [
+        "holds units",
+        "Goods",
+        "Treasury",
+        "1"
+      ],
+      [
+        "[may →] pardon",
+        "Duke",
+        "Nero",
+        "Goods"
+      ],
+      [
+        "life spared",
+        "Nero",
+        "Goods"
+      ]
+    ],
+    "reason": "The Duke announces forfeiture despite sparing the offender. This tests the fictional default before special mitigation.",
+    "url": "https://www.folger.edu/explore/shakespeares-works/the-merchant-of-venice/read/4/1/"
+  },
+  {
+    "unit": "fiction-classics/looking-glass",
+    "reading": "Reading \"Tomorrow for two consecutive reference days\"\nYes \"ask about\" for \"Ada\", \"Mon\", \"Tue\"\nYes \"ask about\" for \"Ada\", \"Tue\", \"Wed\"\nYes \"ask about\" for \"Ada\", \"Wed\", \"Wed\"",
+    "expected": [
+      [
+        "jam promised",
+        "Ada",
+        "Mon",
+        "Tue"
+      ],
+      [
+        "jam promised",
+        "Ada",
+        "Tue",
+        "Wed"
+      ],
+      [
+        "jam excluded",
+        "Ada",
+        "Wed",
+        "Wed"
+      ],
+      [
+        "promise unavailable when due",
+        "Ada",
+        "Wed"
+      ]
+    ],
+    "reason": "The repeated offer can address both Tuesday and Wednesday. Only the latter date has also been assessed as today.",
+    "url": "https://www.gutenberg.org/files/12/12-h/12-h.htm"
+  },
+  {
+    "unit": "fiction-classics/looking-glass",
+    "reading": "Reading \"Same terms but another applicant asks on the day\"\nYes \"ask about\" for \"Ada\", \"Mon\", \"Tue\"\nYes \"ask about\" for \"Ben\", \"Tue\", \"Tue\"",
+    "expected": [
+      [
+        "jam promised",
+        "Ada",
+        "Mon",
+        "Tue"
+      ]
+    ],
+    "reason": "The offer is to a particular applicant. A different person’s request cannot supply the later answer.",
+    "url": "https://www.gutenberg.org/files/12/12-h/12-h.htm"
+  },
+  {
+    "unit": "fiction-classics/wonderland",
+    "reading": "Reading \"A tall absentee\"\nYes \"rule number\" for \"Court\", \"42\"\nYes \"claimed oldest\" for \"Court\"\nYes \"entry written\" for \"Court\", \"sitting\"\nYes \"height in yards\" for \"Witness\", \"1760\"\nYes \"height in yards\" for \"Clerk\", \"3500\"\nYes \"present\" for \"Witness\", \"Court\"",
+    "expected": [
+      [
+        "new rule objection",
+        "Court"
+      ],
+      [
+        "numbering objection",
+        "Court"
+      ]
+    ],
+    "reason": "A person exactly one mile tall is outside the text. Alice’s two challenges target the rule even without a qualifying person present.",
+    "url": "https://www.gutenberg.org/cache/epub/28885/pg28885-images.html"
+  },
+  {
+    "unit": "fiction-classics/wonderland",
+    "reading": "Reading \"The taller person enters\"\nYes \"rule number\" for \"Court\", \"42\"\nYes \"claimed oldest\" for \"Court\"\nYes \"entry written\" for \"Court\", \"sitting\"\nYes \"height in yards\" for \"Witness\", \"1760\"\nYes \"height in yards\" for \"Clerk\", \"3500\"\nYes \"present\" for \"Witness\", \"Court\"\nYes \"present\" for \"Clerk\", \"Court\"",
+    "expected": [
+      [
+        "new rule objection",
+        "Court"
+      ],
+      [
+        "numbering objection",
+        "Court"
+      ],
+      [
+        "literal addressee",
+        "Clerk",
+        "Court"
+      ]
+    ],
+    "reason": "The new entrant fits the stated rule. Under the proposed reading of the objections, the resulting duty still fails.",
+    "url": "https://www.gutenberg.org/cache/epub/28885/pg28885-images.html"
+  }
+]

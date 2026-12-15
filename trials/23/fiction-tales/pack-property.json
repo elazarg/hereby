@@ -1,0 +1,64 @@
+{
+  "title": "What belongs to the Pack and what belongs to one wolf",
+  "jurisdiction": "Rudyard Kipling, The Second Jungle Book",
+  "citation": "The Second Jungle Book, “The Law of the Jungle”, the two stanzas on collective and individual kills immediately before Cub-Right",
+  "url": "https://www.gutenberg.org/files/1937/1937-h/1937-h.htm",
+  "question": "May a wolf take this meat home, and when must another member refrain from eating it?",
+  "scope": "A collective kill must stay where it lies. An individual owner can dispose of its own kill. Other members cannot eat it until that owner gives the Pack permission. Each proposed act is assessed at its own time.",
+  "limits": "Each lot is either communal or owned by one wolf. Permission applies to all Pack members and remains effective. Times represent distinct ordered events. No claims for yearlings or mothers, dispositions to outsiders, or sanctions.",
+  "fit": "direct",
+  "features": [
+    "time",
+    "identity",
+    "negation",
+    "action"
+  ],
+  "queries": [
+    "[must not @] take home",
+    "[may @] take home",
+    "[must not @] eat"
+  ],
+  "cases": {
+    "pack and individual property": [
+      [
+        "[must not @] take home",
+        "Grey",
+        "deer",
+        "noon"
+      ],
+      [
+        "[may @] take home",
+        "Grey",
+        "hare",
+        "noon"
+      ]
+    ],
+    "owner does not need leave": [],
+    "another pack member": [
+      [
+        "[must not @] eat",
+        "Red",
+        "hare",
+        "noon"
+      ]
+    ],
+    "authorization before eating": [],
+    "grant in between": [
+      [
+        "[must not @] eat",
+        "White",
+        "hare",
+        "dawn"
+      ]
+    ],
+    "other owner and other lot": [
+      [
+        "[must not @] eat",
+        "White",
+        "hare",
+        "noon"
+      ]
+    ],
+    "collective food eaten in place": []
+  }
+}

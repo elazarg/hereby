@@ -1,0 +1,75 @@
+Roles
+  "wolf" from "wolves"
+  "owner" from "wolves"
+  "lot" from "lots"
+  "proposal" from "events"
+  "grant" from "events"
+
+Findings
+  fixed "pack" for "wolf"
+  fixed "communal" for "lot"
+  fixed "individual" for "owner", "lot"
+  varying "carry" for "wolf", "lot", "proposal"
+  varying "eat" for "wolf", "lot", "proposal"
+  varying "permits" for "owner", "lot", "grant"
+
+In each reading
+  "leave given" for "wolf", "lot", "proposal"
+    under "Owner already gave permission" for some "owner", "grant"
+      if "eat" and "individual" and "permits" and "grant" precedes "proposal"
+  "wolf" must not "take home" concerning "lot" at "proposal"
+    under "Pack meat remains in place" if "pack" and "communal" and "carry"
+  "wolf" may "take home" concerning "lot" at "proposal"
+    under "Individual may dispose of its own"
+      if "pack" and "carry" and "individual" using "wolf" as "owner"
+  "wolf" must not "eat" concerning "lot" at "proposal"
+    under "Another wolf needs the owner's permission" for some "owner"
+      if "pack" and "eat" and "individual" and "wolf" differs from "owner" and not "leave given"
+
+Evidence
+Domain "wolves" contains "Grey", "Red", "White"
+Domain "lots" contains "deer", "hare", "boar"
+Domain "events" contains "dawn", "noon", "dusk"
+At 1 in "events" place "dawn"
+At 2 in "events" place "noon"
+At 3 in "events" place "dusk"
+Complete "pack"
+Complete "communal"
+Complete "individual"
+Complete "carry"
+Complete "eat"
+Complete "permits"
+Yes "pack" for "Grey"
+Yes "pack" for "Red"
+Yes "pack" for "White"
+Yes "communal" for "deer"
+Yes "individual" for "Grey", "hare"
+Yes "individual" for "Red", "boar"
+
+Reading "pack and individual property"
+Yes "carry" for "Grey", "deer", "noon"
+Yes "carry" for "Grey", "hare", "noon"
+
+Reading "owner does not need leave"
+Yes "eat" for "Grey", "hare", "noon"
+
+Reading "another pack member"
+Yes "eat" for "Red", "hare", "noon"
+
+Reading "authorization before eating"
+Yes "permits" for "Grey", "hare", "dawn"
+Yes "eat" for "Red", "hare", "noon"
+
+Reading "grant in between"
+Yes "eat" for "White", "hare", "dawn"
+Yes "permits" for "Grey", "hare", "noon"
+Yes "eat" for "White", "hare", "dusk"
+
+Reading "other owner and other lot"
+Yes "permits" for "Red", "hare", "dawn"
+Yes "permits" for "Red", "boar", "dawn"
+Yes "eat" for "White", "hare", "noon"
+Yes "eat" for "White", "boar", "noon"
+
+Reading "collective food eaten in place"
+Yes "eat" for "White", "deer", "dusk"

@@ -80,7 +80,7 @@ private def performed (s : Source) (p : Program) (r : Record) (hits : List Hit)
   unless (← sorts p sig) == (← sorts p norm) do throw ("performance domain mismatch for " ++ a.text)
   r.lookup [] act
 
-def search {catalog} (d : Certified catalog) : Except String Search := do
+def searchWithTrace {catalog} (d : Certified catalog) : Except String (Trace × Search) := do
   let s := d.source
   unless s.register.isNone && s.final.isNone && s.readings.isEmpty && !s.evidence.fields.isEmpty do
     throw "plans need action fields over one background, without named readings, a register or a final decision"
@@ -93,8 +93,15 @@ def search {catalog} (d : Certified catalog) : Except String Search := do
     if [.must,.may,.forbidden].contains a.status then throw "derive norms from the rules for planning"
     if a.status == .did && s.views.any (·.relation == sig.name) then
       throw "planning requires unfiltered performance evidence"
+  for defn in s.per ++ s.dependencies.flatMap Dependency.definitions do
+    let some a := Action.ofAtom? defn.head | continue
+    if a.status == .must || a.status == .forbidden then
+      Coverage.requireTotal d.plan.coverage defn.head.name "planning"
+      if let some perf := defn.performance then
+        Coverage.requireTotal d.plan.coverage perf.result "fulfillment"
   let mut candidates := #[]
-  for row in (← d.run).reports do
+  let trace ← d.run
+  for row in trace.reports do
     let some hits := row.results | throw "unresolved plan"
     let r := {d.plan.base with fixed := d.plan.base.fixed ++ row.evidence.facts}
     let mut failed := #[]
@@ -105,7 +112,10 @@ def search {catalog} (d : Certified catalog) : Except String Search := do
         failed := failed.push a
     let reasons := hits.filter fun h => failed.any (·.atom == h.conclusion)
     candidates := candidates.push ⟨row.evidence.selected,failed.toList,reasons⟩
-  return ⟨candidates.toList,← Compatibility.solve (candidates.toList.map Candidate.failed)⟩
+  return (trace,⟨candidates.toList,← Compatibility.solve (candidates.toList.map Candidate.failed)⟩)
+
+def search {catalog} (d : Certified catalog) : Except String Search :=
+  (searchWithTrace d).map Prod.snd
 
 end Planning
 end Law.Book

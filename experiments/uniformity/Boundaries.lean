@@ -1,7 +1,7 @@
 import Law.AuditReport
 
-/-! Characterization of the reviewed edition. Some observations are defects.
-    When one is fixed, update that case and its discussion in docs/semantics/gaps.md. -/
+/-! Regression tests for the semantic boundaries in docs/semantics/gaps.md. -/
+
 open Law.Book Law.Rel
 
 private def get (x : Except String α) : IO α := do
@@ -33,15 +33,34 @@ Yes "request" for "Jo", "X"
 Field "delivery" fills "file" in "clerk" did "send" concerning "file" fixing "Jo"
   choose any subset of "X""#
 
+private def rejects (result : Except String α) (reason : String) : IO Unit := do
+  let .error msg := result | throw (IO.userError ("expected rejection for " ++ reason))
+  expect (msg.contains reason) msg
+
 private def names : IO Unit := do
-  for (label,collision) in [("sent",false),("receipt recorded",false),("[must not] send",true)] do
-    let d ← get (Surface.read (send.replace "as \"sent\"" ("as \"" ++ label ++ "\"")))
+  let renamed := fun label => send.replace "as \"sent\"" ("as \"" ++ label ++ "\"")
+  for label in ["sent","receipt recorded","[internal] send"] do
+    let d ← get (Surface.read (renamed label))
     let clashes := (← get d.conflicts).flatMap fun r => r.clashes.getD []
     let plans := (← get (Planning.search d)).candidates
-    expect (clashes.length == (if collision then 1 else 0)) "unexpected action recognition"
-    expect (plans.map (·.failed.map Action.status) ==
-      [[.must], if collision then [.forbidden] else []]) "unexpected fulfillment behavior"
-  IO.println "Name collision · changing only a fulfillment name turns 1/2 compliant into 0/2."
+    expect clashes.isEmpty "unexpected action recognition"
+    expect (plans.map (·.failed.map Action.status) == [[.must],[]]) "unexpected fulfillment behavior"
+  for status in Action.statuses do
+    for target in [none,some "buyer"] do
+      for time in [none,some "day"] do
+        let a : Action := ⟨status,"clerk","send",target,"file",time⟩
+        rejects (Surface.read (renamed a.atom.name)) "reserved action"
+        expect (signature? a.text == some a.atom && (signature? a.atom.text).isNone) "header"
+  let service : Interface := {
+    key := "service"
+    roles := [("clerk","people"),("file","files")]
+    exports := []
+    rules := r#"  "clerk" must "send" concerning "file"
+    under "desk" if "file" equals "file" and "clerk" equals "clerk"
+    fulfilled as "[must not] send"
+    under "route" if "file" equals "file""# }
+  rejects (dependency [service] service.roles "  import \"service\"") "reserved action"
+  IO.println "Names · ordinary renaming preserves compliance. All twenty action headers are reserved."
 
 private def performance : IO Unit := do
   let simple := send.replace
@@ -67,26 +86,86 @@ private def performance : IO Unit := do
 private def coverage : IO Unit := do
   let src ← IO.FS.readFile "examples/mandate.book"
   let probe := src.replace "\n\nEvidence" (r#"
-  "unsupported" for "mandate", "decision"
-    under "negative guard" if "inspect" and not "effective"
+  "guarded negative" for "mandate", "decision"
+    under "negative guard" if "covered" and not "may sign"
 
 Across readings
-  "no evidence of force" for "mandate", "decision"
-    under "none" if "inspect" and no reading supports "effective"
+  "none effective" for "mandate", "decision"
+    under "none" if every reading supports "covered" and no reading supports "effective"
   "established lapse" for "mandate", "decision"
     under "all" if "inspect" and every reading supports "inactive"
 
 Evidence"#)
-  let t ← get (← get (Surface.read probe)).run
+  let d ← get (Surface.read probe)
+  let t ← get d.run
   let has := fun (hs : List Hit) name day => hs.any (·.conclusion == ⟨name,["order 31",day]⟩)
   let some final := t.outcomes | throw (IO.userError "missing summary")
   for (day,covered) in [("Tue",true),("Thu",false)] do
     for r in t.reports do
       let some hits := r.results | throw (IO.userError "missing history")
-      expect (has hits "unsupported" day && has hits "inactive" day == covered) "local history"
-    expect (has final "no evidence of force" day && has final "established lapse" day == covered)
+      expect (has hits "guarded negative" day == covered && has hits "inactive" day == covered)
+        "local history"
+    expect (has final "none effective" day == covered && has final "established lapse" day == covered)
       "history summary"
-  IO.println "History · Tuesday and Thursday lack support for force. Only Tuesday establishes inactivity."
+  for bad in [
+      probe.replace "\"covered\" and not" "\"inspect\" and not",
+      probe.replace "every reading supports \"covered\"" "some reading supports \"covered\"",
+      probe.replace "and not \"may sign\"" "and not \"effective\" using \"limit\" as \"decision\""
+        |>.replace "\"negative guard\" if" "\"negative guard\" for some \"limit\" if"] do
+    rejects (Surface.read bad) "coverage"
+  rejects (Surface.read (probe.replace "every reading supports \"covered\" and " ""))
+    "some reading supports \"effective\""
+  let projected := src.replace "\n\nEvidence" (r#"
+  "ever" for "mandate"
+    under "project date" for some "decision" if "effective"
+  "never" for "mandate"
+    under "no dates" if not "ever"
+
+Evidence"#)
+  rejects (Surface.read projected) "coverage"
+  let charge := probe.replace "\n\nEvidence" (r#"
+
+Under "deposit" from 1 "credit"
+  deduct 1 once if "established lapse" for "order 31", "Thu"
+  return the balance
+
+Evidence"#)
+  rejects (Surface.read charge) "deduction requires unconditional coverage"
+  -- A negative consumer reached through an alias in the final stage.
+  let finalAlias := probe.replace "\n\nEvidence" (r#"
+  "guess" for "mandate", "decision"
+    under "complement" if not "established lapse"
+
+Evidence"#)
+  rejects (Surface.read finalAlias) "coverage"
+  -- The guard for a renamed key must also use the new coordinate.
+  let rename := probe.replace "\"covered\" and not \"may sign\""
+    "\"covered\" using \"limit\" as \"decision\" and not \"may sign\" using \"limit\" as \"decision\""
+    |>.replace "\"guarded negative\" for \"mandate\", \"decision\"" "\"guarded negative\" for \"mandate\", \"limit\""
+  expect ((← get (← get (Surface.read rename)).run).outcomes == some final) "renamed key"
+  let again ← get (Surface.read (← get (Surface.print d .he true)).text)
+  expect ((← get again.run) == t) "coverage lost on translation"
+  IO.println "History · negation needs the corresponding covered key, including through helpers and summaries."
+
+private def provider : IO Unit := do
+  -- The checker relies on the provider's declaration, never its English name.
+  let service : Interface := {
+    key := "office"
+    roles := [("clerk","people"),("file","files")]
+    exports := [⟨⟨"request",["clerk","file"]⟩,false,none⟩]
+    rules := r#"  "known" for "file"
+    under "check office file" for some "clerk" if "request"
+  "eligible" for "clerk", "file"
+    under "admit" if "request" and "known""#
+    coverage := [("eligible","known")] }
+  let client := send.replace "  fixed \"request\" for \"clerk\", \"file\"" "  import \"office\""
+  let d ← get (loadWith [service] (client.replace "if \"request\"" "if \"eligible\""))
+  rejects (Planning.search d) "planning requires unconditional coverage"
+  let route := client.replace "under \"receipt\" if " "under \"receipt\" if \"eligible\" and "
+  rejects (Planning.search (← get (loadWith [service] route))) "fulfillment requires unconditional coverage"
+  rejects (loadWith [{service with coverage := [("eligible","other")]}] client) "unknown coverage"
+  rejects (loadWith [{service with coverage := [("known","eligible")]}] client) "invalid coverage key"
+  rejects (loadWith [{service with coverage := [("known","known")]}] client) "itself be unconditional"
 
 private def observed := r#"Roles
   "start" from "times"
@@ -124,6 +203,7 @@ Yes "period" for "one", "two"
 Yes "delivery" for "two""#
 
 private def cutoff : IO Unit := do
+  rejects (Surface.read (observed.replace "derive \"absent\"" "derive \"[may] reply\"")) "reserved action"
   let d ← get (Surface.read observed)
   for (now,through,status) in [(1,0,Law.Window.Status.gap),(1,1,.applies),(2,2,.observed)] do
     let [r] := (← get (d.run (some ⟨now,through⟩))).reports | throw (IO.userError "expected one reading")
@@ -140,23 +220,26 @@ private def catalog : IO Unit := do
   let evidence ← IO.FS.readFile "examples/shares.evidence"
   let src := rules ++ "\n" ++ evidence
   let contract := Library.Shares.contract
-  for changed in [false,true] do
-    let name := if changed then "completed" else "executed"
-    let custom := {contract with computed := contract.computed.map fun a =>
-      if a.name == "executed" then {a with name} else a}
-    let client := src.replace "\n\nAcross readings"
-      ("\n  \"missing\" for \"instruction\"\n    under \"check\" if not \"" ++ name ++ "\"\n\nAcross readings")
-    let d ← get (loadWith [custom] client)
-    let [_,r] := (← get d.run).reports | throw (IO.userError "expected two readings")
-    let some hits := r.results | throw (IO.userError "missing settlement")
-    let has := fun key => hits.any (·.conclusion == ⟨key,["gift"]⟩)
-    expect (has "executed" && has "missing" == changed) "calculation lookup changed"
-    expect (d.source.signatures.any (·.name == "executed") == !changed) "unexpected schema"
-  IO.println "Catalog · a custom renamed output leaves a raw execution hit and derives a missing result."
+  let d ← get (loadWith [contract] src)
+  let [_,r] := (← get d.run).reports | throw (IO.userError "expected two readings")
+  let some hits := r.results | throw (IO.userError "missing settlement")
+  expect (hits.any (·.conclusion == ⟨"executed",["gift"]⟩)) "missing execution"
+  let renamed := contract.computed.map fun a =>
+    if a.name == "executed" then {a with name := "completed"} else a
+  for custom in [{contract with computed := renamed}, {contract with computed := contract.computed.tail},
+      {contract with computed := []}, {contract with exports := contract.exports.reverse},
+      {contract with computed := contract.computed.map fun a => {a with args := a.args.reverse}}] do
+    rejects (loadWith [custom] src) "calculation contract mismatch"
+  for (a,reason) in [(Atom.mk "unknown" ["gift"],"undeclared"),
+                     (⟨"executed",[]⟩,"arity"),(⟨"executed",["Ada"]⟩,"outside")] do
+    rejects (Calculation.validateHits contract.computed d.plan.program d.plan.base.frame
+      [⟨"test",[],a⟩]) reason
+  IO.println "Catalog · contract changes and malformed calculated hits rejected."
 
 def main : IO Unit := do
   names
   performance
   coverage
+  provider
   cutoff
   catalog

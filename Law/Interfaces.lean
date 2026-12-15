@@ -51,6 +51,9 @@ structure Interface where
   rules : String := ""
   computed : List Atom := []
   forms : List ActionForm := []
+  /-- Pairs of derived relations and the positive guards licensing negation. -/
+  coverage : List (String × String) := []
+  deriving DecidableEq
 
 /-- A named individual is a derived unary relation over a typed domain.
     The literal remains data under role renaming. No evidence can redefine it. -/
@@ -68,6 +71,7 @@ structure Dependency where
   provided : List Atom
   computed : List Atom
   forms : List ActionForm := []
+  coverage : List (String × String) := []
   deriving Repr, DecidableEq
 
 def Dependency.text (d : Dependency) :=
@@ -101,8 +105,8 @@ private def instantiate (i : Interface) (f : String → String) : Except String 
       clauses := d.clauses.map rename
       performance := d.performance.map fun p => {p with routes := p.routes.map rename} }
 
-def dependency (catalog : List Interface) (roles : Env) (line : String) :
-    Except String Dependency := do
+def dependency (catalog : List Interface) (roles : Env) (line : String)
+    (validate : Interface → Except String Unit := fun _ => pure ()) : Except String Dependency := do
   let (request,provided) ← match split (line.dropPrefix "  import ").toString " providing " with
     | [x] => pure (x,[])
     | [x,ns] => pure (x,← needSome "expected provided names" (names? ns))
@@ -112,6 +116,7 @@ def dependency (catalog : List Interface) (roles : Env) (line : String) :
   unless c.scope.isNone && c.action.isNone do throw "an import cannot select readings"
   let [i] := catalog.filter (·.key == c.relation)
     | throw ("unknown or ambiguous interface " ++ c.relation)
+  validate i
   let mapped ← c.bind ⟨i.key,i.roles.map Prod.fst⟩
   unless unique mapped.args do throw "import aliases distinct roles"
   for (actual,(_,domain)) in mapped.args.zip i.roles do
@@ -134,6 +139,6 @@ def dependency (catalog : List Interface) (roles : Env) (line : String) :
       throw ("undeclared participant in " ++ i.key)
     return {form with actor := bindRole form.actor, target := form.target.map bindRole}
   return ⟨c,findings.filter (fun a => !provided.contains a.sig.name),← instantiate i bindRole,supplied,
-    i.computed.map (fun a => {a with args := a.args.map bindRole}), forms⟩
+    i.computed.map (fun a => {a with args := a.args.map bindRole}), forms, i.coverage⟩
 
 end Law.Book

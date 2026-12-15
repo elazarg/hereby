@@ -13,6 +13,7 @@ def persistence : Interface where
     ⟨⟨"ends",["record","stop"]⟩,true,none⟩,
     ⟨⟨"inspect",["record","query"]⟩,false,none⟩,
     ⟨⟨"history certified through",["record","limit"]⟩,false,none⟩]
+  coverage := [("cut short","covered"), ("effective","covered"), ("inactive","covered")]
   rules := r#"  "covered" for "record", "query"
     under "History — coverage" for some "limit"
       if "inspect" and "history certified through" and "query" is no later than "limit"

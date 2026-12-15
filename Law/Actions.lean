@@ -59,6 +59,11 @@ def parse? (s : String) : Option Action := do
   guard ((verb :: a.atom.args).all validName && a.text == s)
   return a
 
+/-- Plain predicate names cannot acquire action semantics when a helper
+    supplies the missing argument slots. Reserve precisely the four headers. -/
+def reserved (name : String) := statuses.any fun s =>
+  ["", " →", " @", " → @"].any fun slots => name.startsWith ("[" ++ s.word ++ slots ++ "] ")
+
 def ofAtom? (sig : Atom) : Option Action := do
   let who :: rest := sig.args | none
   let status ← statuses.find? fun x => sig.name.startsWith ("[" ++ x.word ++ "] ") ||
@@ -74,6 +79,10 @@ end Action
 
 def signatureText (sig : Atom) := ((Action.ofAtom? sig).map Action.text).getD sig.text
 
-def signature? (s : String) : Option Atom := (Action.parse? s).map Action.atom <|> atom? s
+def signature? (s : String) : Option Atom := do
+  if let some a := Action.parse? s then return a.atom
+  let a ← atom? s
+  guard (!Action.reserved a.name)
+  return a
 
 end Law.Book

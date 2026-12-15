@@ -17,12 +17,27 @@ structure Trace where
 private def extend (base : Lookup) (names : Names) (hits : List Hit) : Lookup :=
   fun a => if names.contains a.name then pure (hits.any (·.conclusion == a)) else base a
 
+/-- Validate an evaluator's entire output before exposing the first tuple,
+    including before using the absence of a result as a negative premise. -/
+def Calculation.validateHits (outputs : List Atom) (p : Program) (frame : Frame)
+    (hits : List Hit) : Except String Unit := do
+  for h in hits do
+    let a := h.conclusion
+    let some sig := outputs.find? (·.name == a.name)
+      | throw ("undeclared calculation output " ++ a.name)
+    unless sig.args.length == a.args.length do throw ("wrong calculation arity for " ++ a.name)
+    for (role,x) in sig.args.zip a.args do
+      let domain ← p.domain role
+      unless ((frame.domains.lookup domain).getD []).contains x do
+        throw s!"calculation output {a.name} has {x} outside {domain}"
+
 def Plan.initial (p : Plan) (r : Record) : Except String (List Hit × Lookup) := do
   let base := r.lookup []
   let some step := p.step | return (← p.first.run r.frame base, base)
   let earlier ← step.prior.run r.frame base
   let prior := extend base step.available earlier
   let computed ← step.evaluate r prior
+  Calculation.validateHits step.outputs p.program r.frame computed
   let results := extend base (step.outputs.map Atom.name) computed
   let later ← p.first.run r.frame (extend results step.available earlier)
   return (earlier ++ computed ++ later,results)

@@ -177,6 +177,7 @@ def parseBlock (lines : List String) : Except String Block := do
             !d.clauses.isEmpty && d.performance.isNone do
           throw "expected one fulfillment block after the conditions of a duty"
         let result ← name (line.dropPrefix "    fulfilled as ").toString
+        if Action.reserved result then throw "reserved action name in fulfillment"
         defs := {d with performance := some ⟨result,[]⟩} :: tail
       else
         let c ← parseClause line

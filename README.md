@@ -30,6 +30,8 @@ python3 -B trials/16/reader.py > /tmp/gift.html
 
 [The found watch](trials/17/RESULTS.md) records the first transfer test. The revised [Hebrew clauses](examples/il/lost/lost.ruleset#L60-L82) give one duty two independent ways to fulfill it.
 
+[Calling for help](trials/18/RESULTS.md) applies the revised language to Israel’s duty to rescue. Read the [Hebrew rules](examples/il/rescue/rescue.ruleset#L26) or run `python3 -B trials/18/show.py /tmp/rescue` and open `/tmp/rescue/rescue.html`.
+
 ## Try it
 
 You need Bash and [Lean with Lake](https://lean-lang.org/install/). The project pins [Lean 4.36.0](lean-toolchain). The first run builds the interpreter. No Mathlib dependency is required.
@@ -143,7 +145,7 @@ The [history library](Law/Library/History.lean) supplies executable rules. A cli
 The current language handles finite domains, named findings, ordered rule definitions, dated register checks and deductions from a single fund. An open register question can leave a decision unresolved. The author supplies the judgments and possible readings. Lean can check consequences of that model, but cannot establish that the author interpreted a statute correctly or included every relevant reading. The examples are research exercises and provide no legal advice.
 
 - [Try the radio amendment](trials/12/GUIDE.md) for an interactive example of how a one-line change affects five cases.
-- [Review the seventeen trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
+- [Review the eighteen trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
 - [Explore the implementation](Law/Book.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
 - Read the [survey of Lean law projects](docs/SURVEY.md) and [research on formal frameworks for law](docs/FRAMEWORKS.md).
 
@@ -163,7 +165,7 @@ The current language handles finite domains, named findings, ordered rule defini
 Run from the project root with Python 3 and standard GNU command-line tools available.
 
 ```sh
-bash check.sh --live       # Test the current library against all seventeen trials
+bash check.sh --live       # Test the current library against all eighteen trials
 bash check.sh --history    # Rebuild and replay the archived editions
 ```
 

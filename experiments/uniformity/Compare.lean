@@ -1,6 +1,6 @@
 import Law.AuditReport
 import Law.Questions
-import Law.Support
+import Law.BookSupport
 
 /-! Finite comparisons using the actual book compiler and evaluator.
     Run from the repository root. See docs/semantics/gaps.md. -/
@@ -14,26 +14,8 @@ private def get (x : Except String α) : IO α := do
 private def expect (ok : Bool) (what : String) : IO Unit :=
   unless ok do throw (IO.userError what)
 
-/-- Relate a local block of positive book rules to finite support. We share
-    binding and grounding, then discard declaration order. Keeping the
-    grounded Hit as source lets us compare more than the result tuples. -/
-private abbrev Entry := Law.Support.Ground Atom (Option Hit)
-
-private def groundRules (d : Checked) : Except String (List Entry) := do
-  let p := d.plan.program
-  unless p.views.isEmpty && d.plan.step.isNone && d.plan.middle.isNone &&
-      d.plan.last.isNone && p.inputs.all (d.plan.base.closed.contains ·.name) do
-    throw "expected complete inputs and ordinary local rules only"
-  let mut entries := []
-  for rule in p.rules do
-    for env in ← bind p d.plan.base.frame rule do
-      let needs ← rule.tests.mapM fun t => do
-        let .ask true a := t | throw "outside the positive fragment"
-        ground env a
-      let head ← ground env rule.result
-      let hit : Hit := ⟨rule.label, env, head⟩
-      entries := ⟨some hit, needs, head⟩ :: entries
-  return entries
+#print axioms Law.Support.forward_iff
+#print axioms Law.Book.Positive.Certificate.hit_iff
 
 private def sameHits (xs ys : List Hit) :=
   xs.length == ys.length && xs.all fun x => xs.count x == ys.count x
@@ -52,16 +34,15 @@ private def panel : IO Unit := do
   let readings := ((Law.Fields.choices .any pool).zipIdx.map fun (facts,n) =>
     String.intercalate "\n" (("Reading \"" ++ toString n ++ "\"") :: facts))
   let d ← get (Surface.read (String.intercalate "\n\n" (first :: readings)))
-  let rules ← get (groundRules d)
+  let proofs ← get (Positive.certify d)
   let trace ← get d.run
-  expect (trace.reports.length == 128) "expected every subset of seven inputs"
+  expect (trace.reports.length == 128 && proofs.length == 128) "expected every subset of seven inputs"
   let mut duties := 0
   let mut double := 0
-  for (r,i) in trace.reports.zipIdx do
+  for ((r,cert),i) in (trace.reports.zip proofs).zipIdx do
     let some hits := r.results | throw (IO.userError "pending panel")
-    let seeds : List Entry := (d.plan.base.fixed ++ r.evidence.facts).filterMap fun (a,b) =>
-      if b then some ⟨none, [], a⟩ else none
-    for entries in [rules ++ seeds, (rules ++ seeds).reverse] do
+    expect (cert.reading == r.evidence && cert.hits == hits) "provenance belongs to another reading"
+    for entries in [cert.rules, cert.rules.reverse] do
       let hs := (Law.Support.derive entries).filterMap (·.source)
       expect (sameHits hits hs) s!"support mismatch on panel case {i}"
     let pay := hits.filter (·.label == "Orders — reimbursement")
@@ -77,7 +58,16 @@ private def panel : IO Unit := do
     expect (orders.filterMap (·.binding.lookup "order") == expected &&
       pay.length == (if expected.isEmpty then 0 else 1)) s!"wrong order on panel case {i}"
     if !pay.isEmpty then duties := duties + 1
-    if orders.length == 2 then double := double + 1
+    if orders.length == 2 then
+      double := double + 1
+      let [duty] := pay | throw (IO.userError "missing reimbursement duty")
+      -- Removing a shared premise defeats both routes. Removing just one
+      -- order leaves the other. The final clause and binding stay fixed.
+      let survives := fun (drop : Atom) =>
+        let remaining := cert.rules.filter (·.head != drop)
+        (Law.Support.derive remaining).any (·.source == some duty)
+      expect (survives ⟨"order in force",["A"]⟩ && survives ⟨"order in force",["B"]⟩ &&
+        !survives notice.atom) "wrong dependence on shared premise"
   -- Three prerequisites and at least one matching pair among two orders.
   expect (duties == 7 && double == 1) "missing or spurious order"
   IO.println "Panel · 128 readings agree on hits in both scan orders. Seven impose reimbursement."
@@ -100,6 +90,7 @@ private def transfer : IO Unit := do
         book := book.replace "Yes \"release\" for \"Cy\", \"P\"\n" released
         if !power then book := book.replace "Yes \"power to transfer\"" "No \"power to transfer\""
         let d ← get (Surface.read book)
+        if let .ok _ := Positive.certify d then throw (IO.userError "negative premise accepted")
         let candidates := (← get (Planning.search d)).candidates
         let reports := (← get d.run).reports
         expect (reports.map (·.evidence.selected.lookup "filing") == [some [],some ["P"]] &&

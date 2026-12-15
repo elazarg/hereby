@@ -12,7 +12,10 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 The [live follow-up](experiments/induction/README.md) traces descent and control through any number of links on a finite record. In the [inheritance example](examples/inheritance.book), the same rules compare children, grandchildren and a great-grandchild. The book also tells the reader when to check a contradictory pedigree or continue beyond its scope.
 
+[Applicability conditions](experiments/applicability/README.md) make assumptions such as the size of an electorate executable. Ask about a specific conclusion with `query`. The [election book](examples/applicability/election.book) handles a three-member college and flags a six-member college in the same reading for review.
+
 ```sh
+./lawbook query examples/applicability/election.book '"null by law" for "small"'
 ./lawbook run examples/inheritance.book
 ./lawbook run trials/23/fiction-classics/luggnagg.book
 bash trials/23/check.sh /tmp/law-23  # Build the offline case explorer and replay the frozen trial
@@ -223,7 +226,7 @@ Run from the project root with Python 3 and standard GNU command-line tools avai
 
 ```sh
 bash check.sh --live       # Run trials 1–22 and the additional live checks below
-bash experiments/check.sh  # Coverage, provenance, strategies and induction
+bash experiments/check.sh  # Applicability, coverage, provenance, strategies and induction
 python3 -B experiments/induction/regression.py corpus  # Trial 23 cases on the live edition
 bash check.sh --history    # Rebuild and replay the archived editions
 ```

@@ -1,0 +1,51 @@
+Roles
+  "court" from "courts"
+  "child" from "children"
+  "application" from "applications"
+  "years" from "ages"
+  "threshold" from "ages"
+
+Findings
+  fixed "adoption before court" for "court", "child", "application"
+  varying "age" for "child", "years"
+  varying "court finds understanding" for "application", "child"
+  varying "expression impossible" for "child"
+
+In each reading
+  "single age" for "child"
+    under "One reported age" if exactly 1 distinct "years" in "age"
+  "review age" for "application", "child"
+    under "Missing or conflicting ages" for some "court" if "adoption before court" and not "single age"
+  "under fourteen" for "child"
+    only when "single age"
+    under "Threshold" for some "years", "threshold"
+      if "age" and "threshold" has value "14" and "years" is less than "threshold"
+  "court" must "consider views of" towards "child" concerning "application"
+    under "Section 90 subsection 5" if "adoption before court" and "court finds understanding"
+  "court" must "obtain consent of" towards "child" concerning "application"
+    only when "single age"
+    under "Section 90 subsection 6"
+      if "adoption before court" and not "under fourteen" and not "expression impossible"
+
+Evidence
+Domain "courts" contains "Bench"
+Domain "children" contains "Ara", "Deo"
+Domain "applications" contains "File"
+Domain "ages" contains "13", "14", "15"
+Complete "adoption before court"
+Complete "age"
+Complete "court finds understanding"
+Complete "expression impossible"
+Yes "adoption before court" for "Bench", "Ara", "File"
+
+Reading "missing age with a finding"
+Yes "court finds understanding" for "File", "Ara"
+
+Reading "inconsistent ages"
+Yes "age" for "Ara", "13"
+Yes "age" for "Ara", "14"
+
+Reading "other child has two records"
+Yes "age" for "Ara", "14"
+Yes "age" for "Deo", "13"
+Yes "age" for "Deo", "14"

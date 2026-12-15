@@ -46,6 +46,8 @@ The graph and family grids exhaust the stated dimensions only. Tests can overlap
 
 ## Identity and remaining gaps
 
+**Follow-up.** [Applicability checks](../applicability/README.md) now cover the finder, election, adoption and recount examples below. The archived case files retain the original behavior.
+
 [Identity.lean](Identity.lean) enumerated all 60 pairs of positions sharing a domain within a single input signature across 27 of the 73 books. All 60 had a positive example with different values. Just five also had an equal pair. For each pair the audit took the first distinct positive example, changed only that tuple, rechecked the book and compared the declared query sets against the unchanged control.
 
 | Edit | Answer changed | Unchanged | Input rejected |

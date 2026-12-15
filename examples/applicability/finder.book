@@ -1,0 +1,62 @@
+Roles
+  "finder" from "people"
+  "possessor" from "people"
+  "mayor" from "people"
+  "item" from "movables"
+  "town" from "municipalities"
+
+Findings
+  fixed "local mayor" for "town", "mayor" with one "mayor"
+  varying "found" for "finder", "item", "town"
+  varying "treasure" for "item"
+  varying "known prior possessor" for "finder", "item", "possessor"
+
+In each reading
+  "ordinary find" for "finder", "item"
+    under "Non-treasure" for some "town" if "found" and not "treasure"
+  "possession resolved" for "finder", "item"
+    under "Prior possessor unknown" if exactly 0 distinct "possessor" in "known prior possessor"
+    under "One other possessor" for some "possessor"
+      if exactly 1 distinct "possessor" in "known prior possessor"
+      and "known prior possessor" and "finder" differs from "possessor"
+  "assessable find" for "finder", "item"
+    under "One location and possession resolved"
+      if "ordinary find" and exactly 1 distinct "town" in "found" and "possession resolved"
+  "review find" for "finder", "item"
+    under "Check location or identity" if "ordinary find" and not "assessable find"
+  "finder" must "restore" towards "possessor" concerning "item"
+    only when "assessable find"
+    under "Article 615 known possessor" if "known prior possessor"
+  "finder" must "deposit immediately" towards "mayor" concerning "item"
+    only when "assessable find"
+    under "Article 615 unknown possessor" for some "town"
+      if "found" and exactly 0 distinct "possessor" in "known prior possessor" and "local mayor"
+
+Evidence
+Domain "people" contains "Inez", "Ciro", "Luz", "Rui"
+Domain "movables" contains "Bag", "Case"
+Domain "municipalities" contains "Leon", "Cadiz"
+Complete "local mayor"
+Complete "found"
+Complete "treasure"
+Complete "known prior possessor"
+Yes "local mayor" for "Cadiz", "Luz"
+Yes "local mayor" for "Leon", "Rui"
+
+Reading "finder named as previous possessor beside an ordinary find"
+Yes "found" for "Inez", "Bag", "Cadiz"
+Yes "known prior possessor" for "Inez", "Bag", "Inez"
+Yes "found" for "Inez", "Case", "Leon"
+
+Reading "competing possessors"
+Yes "found" for "Inez", "Bag", "Cadiz"
+Yes "known prior possessor" for "Inez", "Bag", "Luz"
+Yes "known prior possessor" for "Inez", "Bag", "Ciro"
+
+Reading "one possessor"
+Yes "found" for "Inez", "Bag", "Cadiz"
+Yes "known prior possessor" for "Inez", "Bag", "Ciro"
+
+Reading "two locations"
+Yes "found" for "Inez", "Bag", "Cadiz"
+Yes "found" for "Inez", "Bag", "Leon"

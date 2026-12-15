@@ -8,7 +8,7 @@ Assessment of `main` at `c6dfb48`, 15 December 2026. The subject is the [book la
 
 The [two-actor follow-up](../../experiments/handoff/README.md) tests private observations, lost replies and a paid inquiry. The [shared operators](operators.md) recover the one-step strategy test and bounded procedure search under explicit assumptions. A client still has to justify who sees which facts and what the participants can assume about one another's choices.
 
-[Trial 23](../../trials/23/RESULTS.md) tests these distinctions on a wider collection. A reviewer caught a missing inequality between two people who had different roles. Two additional probes, descent and Go liberties, required following links beyond a chosen depth. Neither recursive attempt passed the frozen layer checker. Both now run unchanged in the [live follow-up](../../experiments/induction/README.md), which also tests same-domain input pairs across the corpus.
+[Trial 23](../../trials/23/RESULTS.md) tests these distinctions on a wider collection. A reviewer caught a missing inequality between two people who had different roles. Two additional probes, descent and Go liberties, required following links beyond a chosen depth. Neither recursive attempt passed the frozen layer checker. Both now run unchanged in the [live follow-up](../../experiments/induction/README.md), which also tests same-domain input pairs across the corpus. [Applicability conditions](../../experiments/applicability/README.md) now let an author state a limit once for an entire definition and test how it affects a concrete query.
 
 ## What counts as uniform handling?
 

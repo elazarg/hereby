@@ -91,6 +91,37 @@ The [path library](Library/Paths.lean) supplies the common binary case. Import `
 
 For Lean clients that inspect compiled plans, `Layers.Checked.stages` now contains `Stage.plain` or `Stage.inductiveRule`. Ordinary clients can keep calling `Certified.run`. The lower-level `Layers.compile` still accepts only the original ordered fragment.
 
+## Applicability and counts
+
+Use an ordinary result to say when a decision can be made. Put `only when` immediately below the result it protects. The [election example](../examples/applicability/election.book) uses a three-member interpretation of a threshold.
+
+```text
+  "three electors" for "election"
+    under "Size of the college" if exactly 3 distinct "elector" in "member"
+  "null by law" for "election"
+    only when "three electors"
+    under "At least two omitted and one of them absent" for some "elector", "other"
+      if "overlooked" and not "present" and "overlooked" using "other" as "elector"
+      and "elector" differs from "other"
+```
+
+The count varies a single declared column with **all other arguments fixed**. Here it counts electors separately for each election. Several grounds for the same tuple count once. Zero is a valid count. Write `exactly 1 distinct "person" in "holder" using "post" as "office"` to change a grouping key. The counted role itself stays fixed in the signature and is bound locally by the count. It supplies no witness to the enclosing clause.
+
+Count a finding or an earlier named result with unconditional coverage. The [column lookup](Relations.lean) checks every value, including after the threshold is exceeded. A missing answer on an open input is an error. A count cannot refer to the result under construction. Use `with one` on an input when a missing or duplicate value should invalidate the entire record. Use an exact count inside an applicability condition when other decisions can still be made, as in the [age example](../examples/applicability/adoption.book).
+
+A single `only when` call applies to every clause of the definition. It names an earlier unconditional result in the same block, possibly supplied by an import. All arguments of this call must be visible in the protected result after substitution. Build a helper to combine several conditions or to project other witnesses. The compiler checks the same key on negative use through aliases and across readings. A false gate suppresses its conclusion. The ordinary evaluator still checks the rest of the evidence eagerly.
+
+### Ask about one result
+
+```sh
+./lawbook query examples/applicability/election.book '"null by law" for "small"'
+./lawbook query examples/mandate.book '"may sign" for "order 31", "Thu"'
+```
+
+The [query](Query.lean) answers each reading separately, or once for a result across readings. It distinguishes support, absence within scope, missing coverage and an unsettled register. The second example identifies the missing certification for Thursday. The first command exits 0. The second exits 2 because a required condition is missing. Invalid queries exit 3. Use `import Law.Query` and `d.query target` for the Lean API. [More cases and limits](../experiments/applicability/README.md) include directed actions and decisions on either side of a register.
+
+Lean clients that match on `Law.Book.Condition` or `Law.Rel.Guard` need to handle the new `.exactly` case. If you construct a `Definition` directly, its new `gate` field defaults to `none` in record syntax. Compiled `Window` and `Final` values now carry their own `coverage` policies. To inspect all requirements, read the compiled policy for the relevant stage. The history library now declares its conditions in the rules themselves, so inspecting `Interface.coverage` alone would miss them.
+
 ## Contracts for negative premises
 
 The checked signature gives each predicate its ordered roles and their domains. Its producer determines when a missing tuple can be used negatively.
@@ -104,7 +135,7 @@ The checked signature gives each predicate its ordered roles and their domains. 
 | Across-reading summary | Whole nonempty family | All readings must settle. Negating a conditionally covered result additionally requires its guard in every reading. |
 | Calculation | One completed invocation per reading | The registered evaluator promises complete output. The interpreter validates emitted keys, arities and domain membership. |
 
-[History](Library/History.lean) declares `("effective","covered")` in `Interface.coverage`. In the mandate example, either use the positive result `"inactive"` or write a guarded condition.
+[History](Library/History.lean) uses `only when "covered"` on its date-dependent results. In the mandate example, either use the positive result `"inactive"` or write a guarded condition.
 
 ```text
     under "guarded lapse" if "covered" and not "effective"
@@ -113,7 +144,7 @@ The checked signature gives each predicate its ordered roles and their domains. 
 
 These lines belong in separate local and final clauses. The compiler rejects an unguarded negative reference to a protected predicate. This also applies to existing books. The underlying event log may be marked Complete even though its certification stops before the requested date.
 
-[Coverage](Coverage.lean) follows formal arguments through imports, role substitutions, helpers and summaries. A provider declares pairs of its own derived predicates. The guard must be unconditional and its roles must be a subset of the result roles. Each negative use needs the corresponding positive guard in the same conjunction. A guard referring to a different day fails. The checker conservatively combines dependencies from every route, even where only one route fires. Projecting away a required key still permits positive use but prevents later negation.
+[Coverage](Coverage.lean) follows formal arguments through imports, role substitutions, helpers and summaries. A provider can also declare pairs of derived predicates in `Interface.coverage` to restrict negative use alone. This form can still allow affirmative evidence outside the area where absence is licensed. The guard must be unconditional and its roles must be a subset of the result roles. Each negative use needs the corresponding positive guard in the same conjunction. A guard referring to a different day fails. The checker conservatively combines dependencies from every route, even where only one route fires. Projecting away a required key still permits positive use but prevents later negation.
 
 Some consumers implicitly reason from absence without a place to supply the guard. Register event sources, calculation providers, deduction triggers, planned duties and prohibitions, their fulfillment results and strategy observations must have unconditional coverage. This can reject a query on a fully covered particular file. No coverage check proves that a provider's external assertions are true. The implementation checks contracts on compiled books, and low-level relation programs remain available separately.
 
@@ -139,7 +170,7 @@ The original [Law.lean](../Law.lean) entry point, `lake exe law` and `lake test`
 
 ### Positive books and provenance
 
-Import [Law.BookSupport](BookSupport.lean) and call `Law.Book.Positive.certify d` on a checked book. The adapter accepts complete inputs and local positive calls, including induction and ordinary imported clauses. It rejects comparisons, negative guards, views, calculations, registers and final rules. This is an optional check that enumerates ground instances, best suited to small inputs.
+Import [Law.BookSupport](BookSupport.lean) and call `Law.Book.Positive.certify d` on a checked book. The adapter accepts complete inputs and local positive calls, including induction and ordinary imported clauses. It rejects comparisons, exact counts, negative guards, views, calculations, registers and final rules. This is an optional check that enumerates ground instances, best suited to small inputs.
 
 Each successful certificate keeps the reading, raw positive tuples, grounded rules and the exact hit list from normal execution. The replay uses a forward pass when the prerequisites are ordered and finite support otherwise. [`forward_iff`](Support/Ordered.lean) proves that the single pass and the general derivation procedure retain the same applicable grounds when no premise can be supplied by the current or a later ground. [`Certificate.hit_iff`](BookSupport.lean) connects each certified hit to a ground with finitely supported premises. The certificate checks exact agreement with the ordinary trace. Use `Law.Support.ordered c.rules` to inspect ordering. The former `c.acyclic` field could only describe the ordered fragment. The translation from source text to ground rules remains outside that theorem.
 

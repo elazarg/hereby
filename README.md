@@ -80,9 +80,21 @@ Open `gift.html` for two interactive cases in Hebrew. The model covers all eight
 
 Section 3 illustrates where a judgment belongs. The [rule](examples/il/gift/gift.ruleset#L90-L96) joins the day the recipient learned of the gift to the day they notified the giver of rejection. It checks their order and asks whether **that interval** was reasonable for **that gift**. The [six readings](examples/il/gift/intervals.evidence) use complete lists, so an omitted judgment counts as false. The dates are labels mapped to day numbers. Same-day events tie. The interval is represented by its two endpoints and no fixed deadline is assumed.
 
-Section 4 illustrates how laws share concepts. The [Gift Law import](examples/il/gift/gift.ruleset#L14) binds the person in a [shared Israeli interface](Law/Library/IL.lean) to the claimant. The case supplies who holds or represents the office. The [local rule](examples/il/gift/gift.ruleset#L140-L142) decides when that person may demand performance. See [how imports work](Law/README.md#shared-findings).
+Section 4 illustrates how laws share concepts. The [Gift Law import](examples/il/gift/gift.ruleset#L15) binds the person in a [shared Israeli interface](Law/Library/IL.lean) to the claimant. The case supplies who holds or represents the office. The [local rule](examples/il/gift/gift.ruleset#L140-L142) decides when that person may demand performance. See [how imports work](Law/README.md#shared-findings).
 
 The Hebrew and English displays use the same evaluator. To change the output language, put `--he` or `--en` before the command. Quoted names keep their original spelling. [Trial 13](trials/13/RESULTS.md) checks both displays and explains where the model stops.
+
+Section 5 uses a [shared family relationship](Law/Library/Social.lean). The [rule](examples/il/gift/gift.ruleset#L156-L162) binds the same person to the relationship, the conduct and the judgment that it warrants withdrawal. Try the [five readings](examples/il/gift/family.evidence) to see why the identity matters.
+
+## Ownership and time
+
+Run `./lawbook run examples/transfer.book` to compare six readings of a fictional sale. The [rule](examples/transfer.book) imports ownership and a transfer proposal. It makes acquisition conditional on the seller owning that asset at the time of the offer and on timely payment.
+
+```text
+"payment" is within 2 periods from "offer"
+```
+
+For an offer at 10 this accepts times 10 through 12 inclusive. Both events need timestamps on a common scale. The rule yields an acquisition event. Determining who still owns the asset later would require a history of subsequent events. See [how the concepts are divided](docs/DESIGN.md#shared-relationships).
 
 ## Scope and experiments
 

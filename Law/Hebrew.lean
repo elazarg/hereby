@@ -24,6 +24,7 @@ def phrases : List (String × String) := [
   ("if","אם"), ("and","וגם"), ("not","לא מתקיים"),
   ("equals","זהה עם"), ("differs from","שונה מן"),
   ("has value","ערכו"), ("is less than","קטן מן"),
+  ("is within","חל בתוך"), ("periods from","יחידות זמן החל מן"),
   ("is no later than","אינו מאוחר מן"), ("precedes","קודם למועד"),
   ("In","ביחס לממצא"), ("keep earliest","נבחר המועד המוקדם ביותר של"),
   ("per","לכל צירוף של"), ("from","מתוך"),

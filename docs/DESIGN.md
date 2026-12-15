@@ -156,3 +156,22 @@ Keep distinctive operations visible where the obligations differ. Declaring a re
 3. **Human readers and uncertain interpretations.** The agent exercise cannot establish readability for people. Ask a reader to edit a clause and then predict a case that the draft author did not choose. Include a case the source leaves genuinely unsettled. Record abstentions separately.
 
 I favor keeping the baseline small until an unfamiliar example breaks it. If direct Lean plus a checked document vocabulary continues to outperform a bespoke syntax for independent authors, that is a reason to keep the language embedded. If the missing structure repeatedly appears in otherwise unrelated clients, that is evidence for a new primitive.
+
+## Shared relationships
+
+A useful test for a proposed abstraction is to change one circumstance and ask which conclusions should survive.
+
+| Change | What must remain distinguishable | Current home |
+|---|---|---|
+| Move payment from the last allowed period to the next one | A mechanical deadline and a judgment about reasonable delay | [Time comparisons](../Law/Relations.lean) and a separate case finding |
+| Replace the seller with another person | The actual owner and the proposed transferor | [Property and transaction interfaces](../Law/Library/Property.lean) |
+| Transfer the asset again | An acquisition event and ownership at a later time | [Fictional sale](../examples/transfer.book) derives only the event |
+| Change whom the conduct affected | The giver, a family member and a different person | [Social interface](../Law/Library/Social.lean) and [Gift Law](../examples/il/gift/gift.ruleset#L156-L162) |
+
+The language compares times using a common numerical scale. “Within N periods from” includes both endpoints. Add a strict precedence test to exclude the start. Missing timestamps are errors. Calendar conventions such as business days would need an explicit calendar. A bounded comparison alone cannot establish that no event occurred before a deadline. The [register](../Law/Window.lean) checks coverage for that question.
+
+The shared interfaces describe inputs. A rule can express a condition by requiring several findings about the same transaction. The sale assumes one proposal per identifier and one full payment. It says nothing about earlier partial payments, later cancellation, or competing transfers. The Gift Law example still treats the effect of a suspensive condition as a finding. A general library for conditional acts would need examples that distinguish activation, expiration and reversal.
+
+The family relation is evaluated under one applicable standard per reading. Its first argument identifies whose family is in question. The model provides no automatic symmetry, transitivity or list of qualifying relatives. It assumes one assessment of conduct per gift and affected person. Multiple incidents involving the same pair would need an incident identifier.
+
+These examples are design probes. Before treating an interface as stable, try it unchanged on an independent rule. A useful follow-up would be a transaction with multiple assets and a family relationship that changes between proposal and performance.

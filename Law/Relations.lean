@@ -17,6 +17,7 @@ inductive Guard where
   | literal (role item : String)
   | less (x y : String)
   | before (strict : Bool) (x y : String)
+  | within (periods : Nat) (event start : String)
   deriving DecidableEq, Repr
 
 structure Rule where
@@ -57,6 +58,7 @@ def Guard.text : Guard → String
   | .same sign x y => quote x ++ (if sign then " equals " else " differs from ") ++ quote y
   | .literal x v => quote x ++ " has value " ++ quote v
   | .less x y => quote x ++ " is less than " ++ quote y
+  | .within n x y => quote x ++ s!" is within {n} periods from " ++ quote y
   | .before s x y => quote x ++ (if s then " precedes " else " is no later than ") ++ quote y
 
 def Selection.text (s : Selection) :=
@@ -96,6 +98,8 @@ def guard? (s : String) : Option Guard := do
     if s.startsWith pre then return .ask sign (← atom? (s.dropPrefix pre).toString)
   let ["  ",x,op,y,""] := s.splitOn "\"" | none
   guard (validName x && validName y)
+  if let ["","is","within",n,"periods","from",""] := op.splitOn " " then
+    return .within (← n.toNat?) x y
   match op with
   | " equals " => return .same true x y
   | " differs from " => return .same false x y
@@ -150,7 +154,7 @@ def parse (s : String) : Except String Program := do
 def Guard.args : Guard → Names
   | .ask _ a => a.args
   | .literal x _ => [x]
-  | .same _ x y | .before _ x y | .less x y => [x,y]
+  | .same _ x y | .before _ x y | .less x y | .within _ x y => [x,y]
 
 def Rule.vars (r : Rule) := (r.tests.flatMap Guard.args).eraseDups
 
@@ -208,7 +212,7 @@ def Program.validate (p : Program) (policy := Policy.roles) : Except String Unit
       | .literal x _ => discard <| p.domain x
       | .less x y =>
         unless (← p.domain x) == (← p.domain y) do throw "quantity comparison across domains"
-      | .before _ x y =>
+      | .before _ x y | .within _ x y =>
         discard <| p.domain x
         discard <| p.domain y
     p.accept policy p.outputs r.result
@@ -309,6 +313,10 @@ def checkGuard (p : Program) (f : Frame) (ask : Lookup) (env : Env) :
     unless ((f.domains.lookup d).getD []).contains v do throw s!"{v} outside {d}"
     return (← value env x) == v
   | .less x y => do return (← quantity (← value env x)) < (← quantity (← value env y))
+  | .within n event start => do
+    let t ← moment p f env event
+    let a ← moment p f env start
+    return a ≤ t && t ≤ a + n
   | .before strict x y => do
     let u ← moment p f env x
     let v ← moment p f env y

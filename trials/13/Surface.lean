@@ -31,6 +31,18 @@ def main (args : List String) : IO Unit := do
   let [dir] := args | throw (IO.userError "supply control directory")
   for (en,he) in Hebrew.phrases do
     expect ((← get (Hebrew.convert true en)) == he && (← get (Hebrew.convert false he)) == en) en
+  let transfer ← IO.FS.readFile "examples/transfer.book"
+  both transfer
+  let sales ← get (Surface.read transfer)
+  let acquired := (← get sales.run).reports.map fun r =>
+    (r.results.getD []).map (·.conclusion.args)
+  expect (acquired == [[],[["sale","B","violin","start"]],[["sale","B","violin","end"]],[],[],[]])
+    "wrong party, asset or time window"
+  let zero ← get (Surface.read (transfer.replace "within 2" "within 0"))
+  expect ((← get zero.run).reports.map (fun r => (r.results.getD []).length) == [0,1,0,0,0,0])
+    "zero-length interval"
+  let untimed ← get (Surface.read (transfer.replace "At 9 in \"times\" place \"before\"\n" ""))
+  reject untimed.run "missing time treated as outside the interval"
   let acct ← IO.FS.readFile "trials/12/accounts.book"
   let withKeywords := acct.replace "Desk 1" "if and using for אם לגבי בכל גרסה בנפרד" |>.replace
     "has an account" "תפקידים אם וגם not under for"
@@ -91,4 +103,4 @@ No \"בא כוח היועץ המשפטי לממשלה\" for \"A\""
   let miss := promise.replace "אינו מתקיים \"ההרעה מצדיקה את החזרה\" לגבי \"הפסנתר\"\n" ""
   let partialDoc ← get (Surface.read miss)
   reject partialDoc.run "missing finding counted as false"
-  IO.println "שמונה מסמכים בשתי שפות ובשתי צורות דפוס שוחזרו במדויק. התוצאות זהות."
+  IO.println "תשעה מסמכים בשתי שפות ובשתי צורות דפוס שוחזרו במדויק. התוצאות זהות."

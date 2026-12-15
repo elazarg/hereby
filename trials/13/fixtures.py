@@ -24,10 +24,9 @@ facts = {
     "fulfilled": "ההתחייבות כבר קוימה",
     "reliance": "המקבל שינה את מצבו בהסתמך על ההתחייבות",
     "waiver": "הנותן ויתר בכתב על רשות החזרה",
-    "donor": "המקבל התנהג באופן מחפיר כלפי הנותן",
-    "family": "המקבל התנהג באופן מחפיר כלפי בן משפחתו של הנותן",
-    "donor_justified": "ההתנהגות כלפי הנותן מצדיקה חזרה",
-    "conduct": "ההתנהגות כלפי בן המשפחה מצדיקה חזרה",
+    "kin": "האדם האחר נמנה עם בני המשפחה",
+    "mistreat": "המקבל התנהג באופן מחפיר כלפי הנפגע",
+    "warrants": "ההתנהגות כלפי הנפגע מצדיקה חזרה",
     "decline_finance": "חלה הרעה ניכרת במצבו הכלכלי של הנותן",
     "justified": "ההרעה מצדיקה את החזרה",
     "hand": "הנכס נמסר למקבל",
@@ -39,7 +38,7 @@ facts = {
     "renounce": "הנותן ויתר על זכותו כלפי המקבל",
     "forgive": "הנותן מחל על חיוב המקבל כלפיו",
 }
-assert list(facts.values()) == re.findall('^  ממצא משתנה "([^"]+)"', rules, re.M)
+assert [v for k,v in facts.items() if k != "kin"] == re.findall('^  ממצא משתנה "([^"]+)"', rules, re.M)
 
 def names(xs):
     return ', '.join(f'"{x}"' for x in xs)
@@ -51,7 +50,12 @@ def record(readings, *, item="הכינור", giver="נועה", receiver="עיד�
            kind=1, promise=False, duties=(), parties=(), officials=(), explicit=(), dates=()):
     """One act per record. Each reading lists all positives for the varying findings.
     A tuple specifies a relation with extra roles. An explicit finding also records negatives."""
-    people = list(dict.fromkeys([giver,receiver,*parties,*officials]))
+    # Unpack the original trial's shorthand without changing its sealed cases.
+    relative = "הבת"
+    old_targets = {"family": ("mistreat",relative), "conduct": ("warrants",relative),
+                   "donor": ("mistreat",giver), "donor_justified": ("warrants",giver)}
+    relatives = [relative] if any("family" in es or "conduct" in es for _,es in readings) else []
+    people = list(dict.fromkeys([giver,receiver,*parties,*officials,*relatives]))
     # Representative days for the original camera case and consent truth table.
     start, end = day[:4]+"0601", day[:4]+"0602"
     defaults = {"decline": (end,), "timely": (start,end)}
@@ -62,7 +66,7 @@ def record(readings, *, item="הכינור", giver="נועה", receiver="עיד�
     lines=["נתונים"]+[f'תחום "{k}" כולל {names(vs)}' for k,vs in domains]
     lines += [f'בזמן {date.fromisoformat(d).toordinal()} בתחום "תאריכים" מציבים את "{d}"' for d in days]
     offices = ["היועץ המשפטי לממשלה","בא כוח היועץ המשפטי לממשלה"]
-    for name in offices + re.findall('^  ממצא (?:קבוע|משתנה) "([^"]+)"', rules, re.M):
+    for name in offices + [facts["kin"]] + re.findall('^  ממצא (?:קבוע|משתנה) "([^"]+)"', rules, re.M):
         if name not in [facts[k] for k in explicit]:
             lines.append(f'רשימה מלאה עבור "{name}"')
     lines += [fact("מועד הפעולה", item, day),fact("זהות הנותן",item,giver),
@@ -74,7 +78,14 @@ def record(readings, *, item="הכינור", giver="נועה", receiver="עיד�
         lines.extend(["",f'גרסה "{title}"'])
         if legacy:
             lines.append(fact(facts["learn"],item,start))
+        if "family" in entries or "conduct" in entries:
+            lines.append(fact(facts["kin"],giver,relative))
         for entry in entries:
+            if isinstance(entry,str):
+                entry = old_targets.get(entry,entry)
+            if isinstance(entry,tuple) and entry[0] == "kin":
+                lines.append(fact(facts["kin"],*entry[1:]))
+                continue
             k,*extra = (entry,*defaults.get(entry,())) if isinstance(entry,str) else entry
             lines.append(fact(facts[k],item,*extra))
         for k in explicit:

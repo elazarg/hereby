@@ -239,6 +239,7 @@ example=examples/il/gift
 (cd "$d"; for m in blind first score; do sha256sum --quiet -c "$m.sha256"; done)
 python3 -B "$d/current.py" "$tmpdir"
 "$leanbin" --run "$d/First.lean" "$example/intervals.evidence" | python3 -B "$d/intervals.py"
+"$leanbin" --run "$d/First.lean" "$example/family.evidence" | python3 -B "$d/family.py"
 "$leanbin" --run "$d/First.lean" "$tmpdir"/case{0..9}.evidence > "$tmpdir/13.jsonl"
 python3 -B "$d/score.py" < "$tmpdir/13.jsonl" | tee "$tmpdir/score13"
 diff -u "$d/first.txt" "$tmpdir/score13"

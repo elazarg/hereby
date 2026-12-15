@@ -13,6 +13,7 @@ private def changeGuard (roles : Names) (g : Guard) : List Guard :=
     | .same s _ _, [x,y] => some (.same s x y)
     | .literal _ v, [x] => some (.literal x v)
     | .less _ _, [x,y] => some (.less x y)
+    | .within n _ _, [x,y] => some (.within n x y)
     | .before s _ _, [x,y] => some (.before s x y)
     | _, _ => none
 

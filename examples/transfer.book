@@ -1,0 +1,56 @@
+Roles
+  "deal" from "transactions"
+  "seller" from "people"
+  "buyer" from "people"
+  "asset" from "assets"
+  "offer" from "times"
+  "payment" from "times"
+
+Findings
+  import "Property — ownership" using "seller" as "owner" using "offer" as "time"
+  import "Transactions — proposed transfer" using "deal" as "transaction" using "seller" as "transferor" using "buyer" as "transferee" using "offer" as "time"
+  varying "paid in full" for "deal", "payment"
+
+In each reading
+  "acquires" for "deal", "buyer", "asset", "payment"
+    under "Toy sale" for some "seller", "offer"
+      if "proposes transfer" and "owns" and "paid in full"
+      and "payment" is within 2 periods from "offer"
+
+Evidence
+Domain "transactions" contains "sale"
+Domain "people" contains "A", "B"
+Domain "assets" contains "violin"
+Domain "times" contains "before", "start", "end", "late"
+At 9 in "times" place "before"
+At 10 in "times" place "start"
+At 12 in "times" place "end"
+At 13 in "times" place "late"
+Complete "proposes transfer"
+Complete "owns"
+Complete "paid in full"
+Yes "proposes transfer" for "sale", "A", "B", "violin", "start"
+
+Reading "early"
+Yes "owns" for "A", "violin", "start"
+Yes "paid in full" for "sale", "before"
+
+Reading "immediate"
+Yes "owns" for "A", "violin", "start"
+Yes "paid in full" for "sale", "start"
+
+Reading "last period"
+Yes "owns" for "A", "violin", "start"
+Yes "paid in full" for "sale", "end"
+
+Reading "too late"
+Yes "owns" for "A", "violin", "start"
+Yes "paid in full" for "sale", "late"
+
+Reading "wrong owner"
+Yes "owns" for "B", "violin", "start"
+Yes "paid in full" for "sale", "end"
+
+Reading "wrong time"
+Yes "owns" for "A", "violin", "before"
+Yes "paid in full" for "sale", "end"

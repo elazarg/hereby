@@ -1,0 +1,52 @@
+# What can a client rely on?
+
+A proposed meaning for a library is a contract over the **observable results of using it**, including refusal, outstanding commitments and promises about progress. The question that distinguishes it from a list of rules is whether a client can substitute another implementation while preserving a named guarantee. This note proposes tests. None of the sibling theorems below proves a result about Law.
+
+## A counterexample with five credits
+
+A fictional venue accepts applications against a refundable deposit of four credits. It must answer by noon. An approved applicant must pay a separate verification fee of three credits by 13:00. There is no borrowing. Payment before approval is unavailable. Refusal creates no fee. Assume the applicant can always submit and can pay whenever funds permit. Compare four providers.
+
+| Provider | What happens | Answers by noon | Approval possible | Applicant can meet every resulting fee obligation with five credits |
+|---|---|---|---|---|
+| A | Approves at noon and releases the deposit immediately | Yes | Yes | Yes |
+| B | Approves at noon and releases the deposit at 14:00 | Yes | Yes | No |
+| C | Refuses at noon and releases the deposit immediately | Yes | No | Yes, vacuously |
+| D | Takes the deposit and never answers | No | No | Yes, vacuously |
+
+All four are *possible behaviors* to test, including the provider that breaches its duty. Each answer concerns a particular actor. A client requiring a timely decision should reject D. A client requiring a possible approval should also reject C. A promise that every approval gets the deposit back by day's end holds for A and B, yet a client can distinguish them using the intervening fee.
+
+Let `p` be the maximum funds tied up through a stage and `r` the funds still unavailable at the handoff. For a fixed path with no outside income the two-stage requirement here is `max(p₁, r₁ + p₂)`. A needs `max(4, 0 + 3) = 4`. B needs `max(4, 4 + 3) = 7`. With seven credits both can succeed. These figures describe this particular schedule. Allowing release during the fee stage requires finer timing. A library publishing only the upper bound `r₁ ≤ 4` cannot certify success with five credits for every provider. A still succeeds. **An insufficient guarantee and a witnessed impossibility are different answers.**
+
+## Three candidate semantics
+
+1. **Exact finite histories.** Enumerate attempts, answers, releases and payments up to a specified cutoff. Annotate each history with activated duties, outstanding obligations and failures. Keep forbidden but feasible attempts in the history space. At 12:30 B has a pending obligation. Just after 13:00 with adequate evidence the applicant has missed the payment deadline. Even at noon one could already show that no compliant continuation exists. These three observations need separate queries. This is the best candidate for a small reference interpreter.
+2. **Contracts on observable transitions.** Each module states preconditions, admissible results and a separate progress requirement. Check that every actual result satisfies the promises, and prove separately which results must or can occur. Publishing a set of allowed exits gives an upper bound on possibilities. Removing an exit can preserve safety while breaking a client's reliance on its availability. Expose the deposit remaining at noon to verify the venue client without exposing the provider's private steps. This approach scales by discarding detail, at a cost in precision.
+3. **Equivalence under client experiments.** Choose a vocabulary of interactions and observable reports. Two providers are interchangeable for that vocabulary if every allowed experiment yields the same observations. A and B agree for a client reading only the decision and final deposit refund. A client trying to pay the fee at noon separates them. This approach defines what must survive abstraction. It needs a delimited set of clients and an account of which party controls each choice.
+
+There is no need to commit to all three as language primitives. First implement or hand-enumerate the smallest histories, then test proposed contracts against them. Use separating clients to find the missing information. Compare the [dynamics](dynamics.md) and [rule](rules.md) experiments for other observables.
+
+## Source code that motivates these tests
+
+### V · Keep safety, progress and resource demand distinct
+
+- [V/LinearContract.lean](https://github.com/elazarg/v/blob/9ff4c383f91edaa8112daf5f65ac778535bb5f40/V/LinearContract.lean) defines `V.Linear.Interface.Accepts` by containment of covered receipts in the public flow. `Interface.Conforms` adds readiness at each published progress allowance. [V/LinearAdmission.lean](https://github.com/elazarg/v/blob/9ff4c383f91edaa8112daf5f65ac778535bb5f40/V/LinearAdmission.lean) proves `Code.Ready.funded` under space and gate assumptions. In the venue example, a guarantee of an answer still permits refusal. A deadline, success and an opportunity to choose are independent obligations.
+- [V/LinearEffect.lean](https://github.com/elazarg/v/blob/9ff4c383f91edaa8112daf5f65ac778535bb5f40/V/LinearEffect.lean) defines `Demand.seq` and proves `Demand.seq_bounds` and `Effect.Covers.seq`. A peak requirement and residual use compose differently. V tracks grant, debit, space, growth and depth. The five-credit calculation adapts the sequencing idea to a much simpler fixed path. A refundable deposit is a modeling choice here.
+- [V/LinearFlow.lean](https://github.com/elazarg/v/blob/9ff4c383f91edaa8112daf5f65ac778535bb5f40/V/LinearFlow.lean) defines `Flow.Covers` by an existential matching edge and proves `Flow.Covers.compact`. Widening can forget tags and facts. Coverage goes one way. A remaining abstract path need not be executable. Require a concrete replay before presenting a positive witness. A failed search over a partial sample cannot certify impossibility.
+
+### Vegas and VegasCore · Distinguish event order from evidence of order
+
+- [vegas/src/main/kotlin/vegas/semantics/Semantics.kt](https://github.com/elazarg/vegas/blob/fc688a6b523f9ff72fe9165619ec9fc06500aa2e/src/main/kotlin/vegas/semantics/Semantics.kt) separates `GameSemantics.enabledMoves` and `canFinalizeFrontier` from tree generation. [FrontierMachine.resolveEnabled](https://github.com/elazarg/vegas/blob/fc688a6b523f9ff72fe9165619ec9fc06500aa2e/src/main/kotlin/vegas/dag/FrontierMachine.kt) advances an entire ready set. For Law, enumerate operationally available moves and let norms evaluate those moves. Using permission to filter the transition relation would erase violations.
+- [VegasCore/Vegas/EventGraph/Order.lean](https://github.com/elazarg/VegasCore/blob/87f6e1d5f5d07dca300286f9a98b5ee2fc7fa3bc/Vegas/EventGraph/Order.lean) gives a predecessor-closed `EventOrder.Cut` and `Cut.Ready`. [SchedulerErasure.lean](https://github.com/elazarg/VegasCore/blob/87f6e1d5f5d07dca300286f9a98b5ee2fc7fa3bc/Vegas/EventGraph/SchedulerErasure.lean) proves `ReadyIndependent.runPlan_map_runKey` under explicit independence conditions for a particular observation. A refund and a debit on the same account can alter each other's feasibility. Test both orders before discarding either.
+- [Interaction/ChallengeWindow.lean](https://github.com/elazarg/VegasCore/blob/87f6e1d5f5d07dca300286f9a98b5ee2fc7fa3bc/Interaction/ChallengeWindow.lean) distinguishes submission from inclusion. `EvidenceReport.mem_deliveredEvidence` tests inclusion by the deadline. A payment at 12:59 with a report included at 13:01 poses two questions. A rule can care about either time. [Law.Window.absent_iff](../../Law/Window.lean) already formalizes why negative evidence needs coverage of the relevant interval.
+
+### LAS, GameTheory and KFOL · Choose who can observe and act
+
+- In the local, unversioned `../las` tree, `las/kernel.py` defines `explore`, which checks that a player's view determines the next observable event and raises an error on a step-limit overrun. `_settle` debits transfers in sequence. `las/resources.py` groups outcomes by exit in `review`, using `_possibilities` to count distinct fact values at each view. `las/rights.py` consumes the old handle in `Right.delegate`, `exercise` and `expire`. This fits an exclusive single-use option. It would overconstrain an ordinary permission that several people can exercise repeatedly.
+- [GameTheory/Protocol/Information.lean](https://github.com/elazarg/GameTheory/blob/8aab006efb7d7242bf1920856443fdfca25f1f43/GameTheory/Protocol/Information.lean) defines `InformationModel.Policy` as a function of the player's information. `menu_adequate` requires an information state to determine available choices. Unless the client knows the balance, a payment *attempt* may be the available choice, with success determined later. Treating only successful payments as menu entries can leak the hidden refund time.
+- [KFOL/Rounds/FullAbstraction.lean](https://github.com/elazarg/KFOL/blob/7bfa3e13c9cb4e0a441fe81cd20a3e107507af0a/KFOL/Rounds/FullAbstraction.lean) proves `Game.sequentialValues_eq_iff_boolean` for its disclosed games with at least three roles, an explicit order and a fixed winner observer. The transferable idea is to seek a client that separates proposed equivalents. Neither that observation vocabulary nor its completeness theorem carries over to Law.
+
+## A small next experiment
+
+Keep [Law.Compatibility.incompatible](../../Law/Compatibility.lean) as a certificate over finite failure sets. Today [Planning.search](../../Law/Audit.lean) supplies complete action bundles over one background. Try supplying bounded histories to the same solver for an existential query, keeping the horizon, controlling actors and coverage assumptions visible. For a guarantee, quantify over policies and all compatible replies. [Law.Procedure.Solvable](../../Law/Procedure.lean) and its `exact` theorem already perform this alternation for one reviewer with one-use steps. [Machine.Certificate.exact](../../Law/Continuations.lean) already tests observational equivalence for deterministic machines and fixed menus.
+
+Use A–D at budgets 4, 5 and 7. Independently replay a successful history, an unsuccessful one and two orders of same-time release and debit. Compare the verdicts after hiding the noon balance, after withholding the report until 13:01 and after replacing A by B. Reject an empty environment or exhausted exploration as a purported proof of compliance. Ask which facts a client needed to distinguish each pair before adding a new core construct.

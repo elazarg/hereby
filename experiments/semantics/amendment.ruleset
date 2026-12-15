@@ -1,0 +1,25 @@
+Roles
+  "amendment" from "changes"
+  "participant" from "parties"
+
+Findings
+  fixed "valid amendment issued" for "amendment"
+  fixed "participant is protected by paragraph four" for "participant", "amendment"
+  varying "beneficiary authorized in advance" for "amendment"
+  varying "issuer has received valid acceptance" for "amendment"
+  varying "participant consents" for "participant", "amendment"
+
+Articles
+  undertaking amended  [amendment]
+    under article 8 paragraph 2
+      if valid amendment issued
+      and beneficiary authorized in advance
+    under article 8 paragraph 3
+      if valid amendment issued
+      and issuer has received valid acceptance
+      unless beneficiary authorized in advance
+  paragraph four blocks a change for this participant  [participant, amendment]
+    under article 8 paragraph 4
+      if undertaking amended
+      and participant is protected by paragraph four
+      unless participant consents

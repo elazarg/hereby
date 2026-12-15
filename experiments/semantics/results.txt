@@ -1,0 +1,24 @@
+1-input reports: 27 distinct, 27/255 exact, 228 allow spurious readings
+2-input reports: 165 distinct, 165/255 exact, 90 allow spurious readings
+3-input reports: 255 distinct, 255/255 exact, 0 allow spurious readings
+May repeal any of 0 sources: 2/8 distinguishable profiles
+May repeal any of 1 sources: 3/8 distinguishable profiles
+May repeal any of 2 sources: 5/8 distinguishable profiles
+May repeal any of 3 sources: 8/8 distinguishable profiles
+hidden roster, 16 tables. Any path / each roster / guaranteed: 15 9 7
+visible roster, 16 tables. Any path / each roster / guaranteed: 15 9 9
+A 4 1 1 1 paid
+B 4 1 1 0 fee overdue
+C 4 1 0 1 no fee
+D 4 0 0 1 decision overdue
+A 5 1 1 1 paid
+B 5 1 1 0 fee overdue
+C 5 1 0 1 no fee
+D 5 0 0 1 decision overdue
+A 7 1 1 1 paid
+B 7 1 1 1 paid
+C 7 1 0 1 no fee
+D 7 0 0 1 decision overdue
+same instant, release/debit vs debit/release 4 True False
+same instant, release/debit vs debit/release 5 True False
+same instant, release/debit vs debit/release 7 True True

@@ -84,6 +84,7 @@ def checkGuard (p : Program) (f : Frame) (ask : Lookup) (env : Env) :
     let d ← p.domain x
     unless ((f.domains.lookup d).getD []).contains v do throw s!"{v} outside {d}"
     return (← value env x) == v
+  | .bound op x n _ => do return op.test (← quantity (← value env x)) n
   | .less x y => do return (← quantity (← value env x)) < (← quantity (← value env y))
   | .within n event start => do
     let t ← moment p f env event

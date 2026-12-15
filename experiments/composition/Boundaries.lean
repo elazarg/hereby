@@ -41,14 +41,14 @@ private def extraRule : IO Unit := do
     let a ← get (variant "")
     let b ← get (variant unused)
     expect ((← get a.run).reports == (← get b.run).reports) "different evidence or local hits"
-    let [(none,.uncovered [none])] ← get (q a "Tue") | throw (IO.userError "expected lost guard")
-    let [(none,.absent)] ← get (q b "Tue") | throw (IO.userError "expected covered Tuesday")
     for d in [a,b] do
+      let [(none,.absent)] ← get (q d "Tue") | throw (IO.userError "expected covered Tuesday")
       let [(none,.supported _)] ← get (q d "Mon") | throw (IO.userError "Monday")
-      let [(none,.uncovered _)] ← get (q d "Thu") | throw (IO.userError "Thursday")
+      let [(none,.uncovered [some _])] ← get (q d "Thu") | throw (IO.userError "Thursday")
   let neg ← change finalRule "some reading supports" "no reading supports"
-  rejects (Surface.read (source.replace "\n\nEvidence" (neg ++ unused ++ "\n\nEvidence"))) "requires positive coverage"
-  IO.println "Mandate · in all three scopes an unused final rule changes Tuesday from uncovered to absent. Monday and Thursday retain their status."
+  for extra in ["",unused] do
+    rejects (Surface.read (source.replace "\n\nEvidence" (neg ++ extra ++ "\n\nEvidence"))) "requires positive coverage"
+  IO.println "Mandate · all scopes retain support, absence and concrete missing coverage with or without an unused rule."
 
 private def amount := r#"Roles
   "price" from "units"

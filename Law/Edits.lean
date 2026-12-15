@@ -13,6 +13,7 @@ private def changeGuard (roles : Names) (g : Guard) : List Guard :=
     | .exactly n k a, _ => some (.exactly n k {a with args := xs.insertIdx (a.args.idxOf k) k})
     | .same s _ _, [x,y] => some (.same s x y)
     | .literal _ v, [x] => some (.literal x v)
+    | .bound b _ n d, [x] => some (.bound b x n d)
     | .less _ _, [x,y] => some (.less x y)
     | .within n _ _, [x,y] => some (.within n x y)
     | .before s _ _, [x,y] => some (.before s x y)

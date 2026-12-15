@@ -53,6 +53,11 @@ private def delimit (ctx : Context) (he : Bool) (s : String) : String := Id.run 
         let parts := (rest.splitOn (sep "before")).map fun x =>
           String.intercalate (sep "at") ((x.splitOn (sep "at")).map quote)
         return result ++ String.intercalate (sep "before") parts
+  for op in [Bound.below,.atMost,.above,.atLeast] do
+    if let [x,rest] := body.splitOn (sep op.phrase) then
+      let n :: domain := rest.splitOn " " | continue
+      if ctx.roles.contains x && n.toNat?.isSome && !domain.isEmpty then
+        return pre ++ quote x ++ sep op.phrase ++ n ++ " " ++ quote (String.intercalate " " domain)
   if let [x,rest] := body.splitOn (sep "is within") then
     if let [n,y] := rest.splitOn (sep "periods from") then
       if ctx.roles.contains x && n.toNat?.isSome then

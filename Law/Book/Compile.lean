@@ -69,23 +69,31 @@ structure Final where
 def summaries (s : Source) (ds : Block) (outputs : List Atom) (reserved : Names)
     (policy : Coverage.Policy := []) :
     Except String Final := do
-  let mut links : List Across.Link := []
-  let mut imported : List Atom := []
-  let mut used := reserved
+  let mut requested : List (String × Across.Scope) := []
   for d in ds do
     for clause in d.clauses do
       for t in clause.tests do
         let .test _ call := t | continue
         let some scope := call.scope | continue
-        if links.any (fun l => l.relation == call.relation && l.scope == scope) then continue
-        if scope == .majority && s.readings.isEmpty then throw "majority requires an explicit list of readings"
-        let some a := outputs.find? (·.name == call.relation)
-          | throw ("expected a per-reading result for " ++ quote call.relation)
-        let choices := (List.range (used.length+1)).map fun i => s!"summary {i+1}"
-        let some key := choices.find? (!used.contains ·) | throw "cannot allocate a summary"
-        links := links ++ [⟨a.name,scope,key⟩]
-        imported := imported ++ [{a with name := key}]
-        used := key :: used
+        requested := requested ++ [(call.relation,scope)]
+  -- A query about absence needs coverage even when no author mentions
+  -- the guard in the final block. Append implicit links after explicit ones.
+  -- Guards are unconditional by Coverage.check, so one pass suffices.
+  let guards := policy.filterMap fun req => do
+    guard (requested.any (·.1 == req.subject.name))
+    return ((← req.guard).name, Across.Scope.every)
+  let mut links : List Across.Link := []
+  let mut imported : List Atom := []
+  let mut used := reserved
+  for (name,scope) in (requested ++ guards).eraseDups do
+    if scope == .majority && s.readings.isEmpty then throw "majority requires an explicit list of readings"
+    let some a := outputs.find? (·.name == name)
+      | throw ("expected a per-reading result for " ++ quote name)
+    let choices := (List.range (used.length+1)).map fun i => s!"summary {i+1}"
+    let some key := choices.find? (!used.contains ·) | throw "cannot allocate a summary"
+    links := links ++ [⟨a.name,scope,key⟩]
+    imported := imported ++ [{a with name := key}]
+    used := key :: used
   let fixed := s.fixed
   let views := s.views.filter fun v => fixed.any (·.name == v.relation)
   let q ← lower s.roles (fixed ++ imported) ds views links
@@ -175,6 +183,15 @@ def compile (s : Source) : Except String Plan := do
   if let some fund := s.fund then
     let some step := last | throw "a single fund requires final results across readings"
     fund.validate step.program base.frame
+  -- A domain used with a numeric bound is a column of natural quantities.
+  -- Validate it once, including unused entries and stages behind a register.
+  let programs := [p] ++ middle.toList.map Window.program ++ last.toList.map Final.program
+  let units := programs.flatMap fun program => program.rules.flatMap fun r =>
+    r.tests.filterMap fun | .bound _ _ _ d => some d | _ => none
+  for unit in units.eraseDups do
+    let some values := base.frame.domains.lookup unit | throw ("missing domain " ++ unit)
+    for x in values do
+      if (quantity x).toOption.isNone then throw s!"expected a natural quantity in {unit}: {x}"
   return ⟨p,first,step,middle,last,base,rows,coverage⟩
 
 end Law.Book

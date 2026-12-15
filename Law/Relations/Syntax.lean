@@ -11,15 +11,46 @@ structure Atom where
   args : Names
   deriving DecidableEq, Repr
 
+/-- Compare a role against a natural constant in its declared domain.
+    The constant is syntax and does not participate in binding enumeration. -/
+inductive Bound where
+  | below | atMost | above | atLeast
+  deriving DecidableEq, Repr
+
+def Bound.phrase : Bound → String
+  | .below => "is below"
+  | .atMost => "is at most"
+  | .above => "exceeds"
+  | .atLeast => "is at least"
+
+def Bound.test (op : Bound) (v n : Nat) : Bool :=
+  match op with
+  | .below => v < n
+  | .atMost => v ≤ n
+  | .above => v > n
+  | .atLeast => v ≥ n
+
 inductive Guard where
   | ask (positive : Bool) (atom : Atom)
   | exactly (size : Nat) (role : String) (atom : Atom)
   | same (positive : Bool) (x y : String)
   | literal (role item : String)
   | less (x y : String)
+  | bound (op : Bound) (role : String) (limit : Nat) (domain : String)
   | before (strict : Bool) (x y : String)
   | within (periods : Nat) (event start : String)
   deriving DecidableEq, Repr
+
+/-- An exact count reads the entire column, even for a positive target.
+    Keep the actual argument positions for dependency and coverage checks. -/
+inductive ReadMode where
+  | positive | negative | count
+  deriving DecidableEq, Repr
+
+def Guard.read? : Guard → Option (ReadMode × Atom)
+  | .ask b a => some (if b then .positive else .negative, a)
+  | .exactly _ _ a => some (.count,a)
+  | .same .. | .literal .. | .less .. | .bound .. | .before .. | .within .. => none
 
 structure Rule where
   label : String
@@ -59,6 +90,7 @@ def Guard.text : Guard → String
   | .exactly n k a => s!"exactly {n} distinct " ++ quote k ++ " in " ++ a.text
   | .same sign x y => quote x ++ (if sign then " equals " else " differs from ") ++ quote y
   | .literal x v => quote x ++ " has value " ++ quote v
+  | .bound op x n d => s!"{quote x} {op.phrase} {n} {quote d}"
   | .less x y => quote x ++ " is less than " ++ quote y
   | .within n x y => quote x ++ s!" is within {n} periods from " ++ quote y
   | .before s x y => quote x ++ (if s then " precedes " else " is no later than ") ++ quote y
@@ -109,6 +141,12 @@ def guard? (s : String) : Option Guard := do
     if s.startsWith pre then return .ask sign (← atom? (s.dropPrefix pre).toString)
   let ["  ",x,op,y,""] := s.splitOn "\"" | none
   guard (validName x && validName y)
+  for cmp in [Bound.below,.atMost,.above,.atLeast] do
+    let marker := " " ++ cmp.phrase ++ " "
+    if op.startsWith marker then
+      let tail := (op.dropPrefix marker).toString
+      if tail.endsWith " " then
+        return .bound cmp x (← (tail.dropEnd 1).toString.toNat?) y
   if let ["","is","within",n,"periods","from",""] := op.splitOn " " then
     return .within (← n.toNat?) x y
   match op with

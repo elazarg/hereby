@@ -66,13 +66,12 @@ def check (p : Program) (initial : Policy) (links : List Law.Across.Link := []) 
     let mut inherited := []
     for r in p.rules.filter (·.result.name == out.name) do
       for test in r.tests do
-        if let .exactly _ _ a := test then
-          if known.any (·.subject.name == a.name) then
-            throw s!"Under {r.label}, counting requires unconditional coverage of {a.name}"
-        let .ask positive a := test | continue
+        let some (mode,a) := test.read? | continue
         for req in known.filter (·.subject.name == a.name) do
+          if mode == .count then
+            throw s!"Under {r.label}, counting requires unconditional coverage of {a.name}"
           let gate := req.instantiate a
-          unless positive do
+          if mode == .negative then
             let some g := gate
               | throw s!"Under {r.label}, negating {describe links a} needs the full coverage key and its guard in every reading"
             unless r.tests.contains (.ask true g) do

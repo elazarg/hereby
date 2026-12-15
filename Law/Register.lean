@@ -32,9 +32,8 @@ def decode (s : String) : Except String Spec := do
   unless r.text == s do throw "invalid window document"
   return r
 
-def depends (name : String) (r : Law.Rel.Rule) := r.tests.any fun g => match g with
-  | .ask _ a => a.name == name
-  | _ => false
+def depends (name : String) (r : Law.Rel.Rule) :=
+  r.tests.any fun g => g.read?.any fun (_,a) => a.name == name
 
 structure Checked where
   spec : Spec
@@ -116,9 +115,8 @@ theorem blocked_by_check {rs : List Report} {r : Report} {x : Finding}
     They must never derive an answer by negating a pending absence. -/
 def Checked.canReport (c : Checked) (checks : List Finding) :=
   settled checks || !(c.downstream.body.rules.any fun r =>
-    r.tests.any fun g => match g with
-    | .ask false a => a.name == c.spec.effect.name
-    | _ => false)
+    r.tests.any fun g => g.read?.any fun (mode,a) =>
+      a.name == c.spec.effect.name && mode != .positive)
 
 private def inspect (c : Checked) (f : Frame) (hits : List Hit) (now through : Nat)
     (a : Atom) : Except String Finding := do

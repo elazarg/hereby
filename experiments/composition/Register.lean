@@ -75,31 +75,33 @@ private def get (e : Except String α) : IO α := do
   | .ok x => return x
   | .error msg => throw (IO.userError msg)
 
-private def checkRows (origin : String) (run : Nat → Except String (List Law.Register.Report))
-    (legacy : Bool) : IO Unit := do
+private def checkRows (origin : String) (run : Nat → Except String (List Law.Register.Report)) : IO Unit := do
   let [early] ← get (run 2) | throw (IO.userError "early rows")
   let [late] ← get (run 3) | throw (IO.userError "late rows")
   unless early.checks.map (·.status) == [.applies,.waiting] && !early.complete &&
       late.checks.map (·.status) == [.applies,.applies] && late.complete do
     throw (IO.userError "unexpected register status")
   let hits := fun (row : Law.Register.Report) => (row.results.getD []).map Hit.conclusion
-  let both := [Atom.mk "by both" ["one","two"]]
   let counted := [Atom.mk "by count" ["one","two"],Atom.mk "by count" ["one","three"]]
-  if legacy then
-    unless hits early == both && hits late == [] do throw (IO.userError "revisit legacy finding")
-  else
-    unless early.results.isNone && hits late == counted do throw (IO.userError "unexpected book result")
-  IO.println s!"{origin} · early {reprStr (hits early)} · settled {reprStr (hits late)}"
+  unless early.results.isNone && hits late == counted do throw (IO.userError "wrong count or premature report")
+  IO.println s!"{origin} · pending at day two, both keys counted at day three"
 
 def main : IO Unit := do
-  checkRows "Register" (fun n => Law.Register.study rules evidence spec n n) true
-  checkRows "Handoff" (fun n => Law.Handoff.study rules evidence grouped n n) true
+  checkRows "Register" (fun n => Law.Register.study rules evidence spec n n)
+  checkRows "Handoff" (fun n => Law.Handoff.study rules evidence grouped n n)
   let d ← get (Surface.read book)
-  checkRows "Book" (fun n => (d.run (some ⟨n,n⟩)).map (·.reports)) false
+  checkRows "Book" (fun n => (d.run (some ⟨n,n⟩)).map (·.reports))
   let circular := rules.replace "  require \"delivery\"" (
     "  exactly 0 distinct \"end\" in \"late\" for \"start\", \"end\"\n  require \"delivery\"")
-  discard <| get (Law.Register.load circular spec)
-  let .error msg := Law.Register.study circular evidence spec 3 3
-    | throw (IO.userError "circular producer should fail")
-  unless msg.contains "no finding" do throw (IO.userError msg)
-  IO.println "A producer counting its own default passes the legacy dependency check and fails at runtime."
+  for result in [(Law.Register.load circular spec).map (fun _ => ()),
+                 (Law.Handoff.load circular grouped).map (fun _ => ())] do
+    let .error msg := result | throw (IO.userError "accepted circular count")
+    unless msg.contains "circular" do throw (IO.userError msg)
+  -- A direct positive read can still be reported provisionally.
+  let positive := rules.replace "  exactly 2 distinct \"end\" in \"late\" for \"start\", \"end\""
+    "  require \"late\" for \"start\", \"end\""
+  let positive := positive.replace "  exactly 1 distinct \"end\" in \"late\" for \"start\", \"end\"\n" ""
+  let [row] ← get (Law.Register.study positive evidence spec 2 2) | throw (IO.userError "positive")
+  unless !row.complete && (row.results.getD []).length == 2 do
+    throw (IO.userError "lost provisional positive results")
+  IO.println "Rejected circular counts at load. Preserved provisional positives."

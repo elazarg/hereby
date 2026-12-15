@@ -52,6 +52,14 @@ Import [Law.Modal](Modal.lean) for tests, composition and knowledge relative to 
 
 The `articles` command prints the per-reading block with one condition per line. [Articles](Book/Articles.lean) removes quotation marks only when the same boundaries can be recovered. The printer checks the inverse on the entire document. `expand` shows the bindings and `shorten` restores compact clauses. See the [worked example and limitations](../trials/16/RESULTS.md).
 
+## Quantity bounds
+
+A value supplied by evidence can be compared directly with a natural number. For example, the condition `"months" exceeds 6 "months of imprisonment"` checks that the role belongs to the named domain. The four operators are `is below`, `is at most`, `exceeds` and `is at least`. Use `is less than` between two roles when the second value comes from a schedule or other finding. See the [two alternatives](../experiments/structure/limits.book) in one book.
+
+A literal bound costs no binding and need not appear in the evidence. Its role still needs an independent source if it is a hidden witness. Each domain used in a bound must contain only canonical decimal natural numbers. The book compiler checks even unused entries. The domain name supplies the unit, so an amount in months cannot be tested against a bound in years. The author chooses the units and supplies any conversions. Role substitutions leave the unit unchanged.
+
+[Guard.read?](Relations/Syntax.lean) records direct reads, negative reads and counts. Counts and negatives over register effects require settlement. Across readings the compiler retains every-reading coverage for a requested relation whenever the guard key survives. A projected-away key still gives an uncovered answer. This does not authorize a negative premise without its explicit guard.
+
 ## Shared findings
 
 Put imports at the start of `Findings`, before local declarations. For example, the English rendering of the [Gift Law](../examples/il/gift/gift.ruleset#L14) contains

@@ -7,7 +7,7 @@ open Draft
 def Guard.args : Guard → Names
   | .ask _ a => a.args
   | .exactly _ k a => a.args.erase k
-  | .literal x _ => [x]
+  | .literal x _ | .bound _ x .. => [x]
   | .same _ x y | .before _ x y | .less x y | .within _ x y => [x,y]
 
 def Rule.vars (r : Rule) := (r.tests.flatMap Guard.args).eraseDups
@@ -70,6 +70,8 @@ def Program.validate (p : Program) (policy := Policy.roles) : Except String Unit
       | .same _ x y =>
         unless (← p.domain x) == (← p.domain y) do throw "equality across sorts"
       | .literal x _ => discard <| p.domain x
+      | .bound _ x _ d =>
+        unless (← p.domain x) == d do throw ("quantity bound requires domain " ++ d)
       | .less x y =>
         unless (← p.domain x) == (← p.domain y) do throw "quantity comparison across domains"
       | .before _ x y | .within _ x y =>

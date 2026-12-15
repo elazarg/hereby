@@ -89,6 +89,7 @@ private def rebind (f : String → String) : Condition → Condition
   | .exactly n k c => .exactly n (f k) (rebindCall f c)
   | .compare (.literal x v) => .compare (.literal (f x) v)
   | .compare (.same b x y) => .compare (.same b (f x) (f y))
+  | .compare (.bound b x n d) => .compare (.bound b (f x) n d)
   | .compare (.less x y) => .compare (.less (f x) (f y))
   | .compare (.before b x y) => .compare (.before b (f x) (f y))
   | .compare (.within n x y) => .compare (.within n (f x) (f y))

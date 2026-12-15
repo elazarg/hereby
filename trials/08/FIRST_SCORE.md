@@ -1,0 +1,11 @@
+# First score · all six judgments, two missing interpretations
+
+[Original rules](source.md) · [Printed pairs](pairs.md) · [Author's key](secret.json) · [Direct review](reviews.txt) · [Case predictions](cases.txt) · [Comparison](first.txt)
+
+The author supplied the six rules and a private key before the trials. One fresh reader saw the sources and the printed drafts. One independently predicted the outcomes of ten concrete cases per rule from the sources alone. Each was instructed to read only its own materials. These are role assignments in a shared workspace, without technical isolation. The author and both readers are instances of the same underlying model. This is a small test of the machinery, with no inference about how people perform.
+
+The first reader correctly accepted both unchanged drafts, rejected all four mutations and supplied a distinguishing case for each. It also supplied an unnecessary example code for each acceptance. The scorer uses only the decision for acceptances. The other reader matched all 60 authored case outcomes. Using the case predictions to simulate an adaptive interview identified the intended draft in the four cases our family could express. Every complete three-answer path selects a draft. On the two omitted readings, this confidently selected an incorrect draft. A fourth, reserved query detected both mismatches. The resulting accept or reject decisions agreed with all six answers. There was no demonstrated advantage over direct review here.
+
+In the original menu of single-recipient cases, three adaptive questions were enough for eight candidates. The best three fixed questions separated five distinct answer patterns. Four separated seven. Five sufficed. This is a property of the menu. The compressed phrase “distinguish five” counts patterns, including patterns shared by several drafts.
+
+The author supplied the case distribution requested by the experiment. The independent checker compares the drafts on the finite menu, using a separate interpreter for the answer key. Reader B's responses were obtained in one batch. The other seven answers were hidden from the simulated three-step search. The exercise cannot show what a reader might change after seeing feedback.

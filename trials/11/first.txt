@@ -1,0 +1,36 @@
+original|1|DS|-|No transfer, Ria retains without support|0 absent|0 absent
+original|2|DS|DS|Transfer to Tev|1|2
+original|3|D/S|D/S|Transfer to Tev|0 divided|0 divided
+original|4|D/S|D/-|No transfer, Ria retains on divided support|0 divided|0 absent
+original|5|D/S/-|D/S/-|No transfer, Ria retains on divided support|0 divided|0 divided
+original|6|DS/D|DS/D|Transfer to Tev|1|0 divided
+original|7|DS|D|Transfer to Tev|1|0 absent
+original|8|S/DS|S/DS|Transfer to Tev|0 divided|2
+original|9|S/S|S/S|Transfer to Tev|0 absent|2
+ignore notice|1|DS|DS|Transfer to Tev|1|2
+ignore notice|2|DS|DS|Transfer to Tev|1|2
+ignore notice|3|D/S|D/S|Transfer to Tev|0 divided|0 divided
+ignore notice|4|D/S|D/S|Transfer to Tev|0 divided|0 divided
+ignore notice|5|D/S/-|D/S/-|No transfer, Ria retains on divided support|0 divided|0 divided
+ignore notice|6|DS/D|DS/D|Transfer to Tev|1|0 divided
+ignore notice|7|DS|DS|Transfer to Tev|1|2
+ignore notice|8|S/DS|S/DS|Transfer to Tev|0 divided|2
+ignore notice|9|S/S|S/S|Transfer to Tev|0 absent|2
+one rate|1|DS|-|No transfer, Ria retains without support|0 absent|0 absent
+one rate|2|DS|DS|Transfer to Tev|1|2
+one rate|3|D/-|D/-|No transfer, Ria retains on divided support|0 divided|0 absent
+one rate|4|D/-|D/-|No transfer, Ria retains on divided support|0 divided|0 absent
+one rate|5|D/-/-|D/-/-|No transfer, Ria retains on divided support|0 divided|0 absent
+one rate|6|DS/D|DS/D|Transfer to Tev|1|0 divided
+one rate|7|DS|D|Transfer to Tev|1|0 absent
+one rate|8|-/DS|-/DS|No transfer, Ria retains on divided support|0 divided|0 divided
+one rate|9|-/S|-/S|No transfer, Ria retains on divided support|0 absent|0 divided
+no excuse|1|DS|-|No transfer, Ria retains without support|0 absent|0 absent
+no excuse|2|DS|DS|Transfer to Tev|1|2
+no excuse|3|D/DS|D/DS|Transfer to Tev|1|0 divided
+no excuse|4|D/DS|D/D|Transfer to Tev|1|0 absent
+no excuse|5|D/DS/D|D/DS/D|Transfer to Tev|1|0 divided
+no excuse|6|DS/D|DS/D|Transfer to Tev|1|0 divided
+no excuse|7|DS|D|Transfer to Tev|1|0 absent
+no excuse|8|S/DS|S/DS|Transfer to Tev|0 divided|2
+no excuse|9|DS/S|DS/S|Transfer to Tev|0 divided|2

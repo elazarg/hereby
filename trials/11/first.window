@@ -1,0 +1,11 @@
+Keep each trigger separate
+For each "check" from "start" through "end"
+  look for "disqualifier" dated by "check-in" for that same record
+  if absent at expiry
+  derive "no disqualifier" for "reading", "ground", "start", "end"
+
+Across readings under "8.4 Service"
+  test "supported" for "stall"
+  if all "Transfer to Tev"
+  if some but not all "No transfer, Ria retains on divided support"
+  if none "No transfer, Ria retains without support"

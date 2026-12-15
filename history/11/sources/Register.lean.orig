@@ -1,0 +1,41 @@
+import Law.Framework
+open Law.Register Law.Fields
+
+private def get (x : Except String α) : IO α :=
+  match x with
+  | .ok v => pure v
+  | .error msg => throw (IO.userError msg)
+
+def main (args : List String) : IO Unit := do
+  if let ["pack",r,f,w] := args then
+    let d ← get (Law.Framework.pack (← IO.FS.readFile r) (← IO.FS.readFile f) (← IO.FS.readFile w))
+    return ← IO.println d.source.text
+  if let ["check",path] := args then
+    return ← IO.println (← get (Law.Framework.load (← IO.FS.readFile path))).source.text
+  let (exec,t,k,decision) ← match args with
+    | [path,t,k] => do
+      let d ← get (Law.Framework.load (← IO.FS.readFile path))
+      pure (d.run,t,k,d.source.decision)
+    | [rules,fields,spec,t,k] => do
+      let run := Law.Handoff.study (← IO.FS.readFile rules) (← IO.FS.readFile fields) (← IO.FS.readFile spec)
+      pure (run,t,k,none)
+    | _ => throw (IO.userError "register pack RULES FIELDS WINDOW | check FILE | FILE AS_OF THROUGH | RULES FIELDS WINDOW AS_OF THROUGH")
+  let some now := t.toNat? | throw (IO.userError "invalid observation time")
+  let some through := k.toNat? | throw (IO.userError "invalid coverage")
+  let reports ← get (exec now through)
+  IO.println s!"Close of {now}, register complete through {through}."
+  for r in reports do
+    IO.println (selectedText r.evidence)
+    if r.checks.isEmpty then IO.println "  No trigger"
+    for x in r.checks do
+      IO.println ("  " ++ x.trigger.text)
+      IO.println s!"    {x.first}–{x.last} · {x.status.text} · observed at {x.witnesses}"
+      if x.status == .applies then IO.println ("    Derived " ++ x.subject.text)
+    match r.results with
+    | none => IO.println "  Downstream effects unresolved"
+    | some [] => IO.println "  No downstream effect"
+    | some xs => for h in xs do IO.println ("  " ++ h.label ++ " — " ++ h.conclusion.text)
+  if let some d := decision then
+    match d.answer reports with
+    | some answer => IO.println (Law.Draft.quote d.label ++ " — " ++ Law.Draft.quote answer)
+    | none => IO.println (Law.Draft.quote d.label ++ " — unresolved")

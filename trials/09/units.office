@@ -1,0 +1,18 @@
+Show tuples of "duty incurred"
+Show tuples of "still owed"
+Show tuples of "protected transfer"
+On "pay HA"
+  when "pay HA" is no
+  when unsupported "refused request" for "Hana", "A"
+  set "pay HA" to yes
+  reply "recorded"
+On "pay HB"
+  when "pay HB" is no
+  when unsupported "refused request" for "Hana", "B"
+  set "pay HB" to yes
+  reply "recorded"
+On "pay MA"
+  when "pay MA" is no
+  when unsupported "refused request" for "Mo", "A"
+  set "pay MA" to yes
+  reply "recorded"

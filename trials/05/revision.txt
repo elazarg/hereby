@@ -1,0 +1,7 @@
+'Law.Review.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Review.same_results' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Review.only_if_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+64/64 named bases agreed after revision. Six changed, zero substantive results changed.
+For known ordinary witnessing, the cost of identifying grounds fell from one question to zero.
+Two starts tie on the six records. Asking about C first can end early. Asking about intent first cannot for grounds.
+One shared choice matched both linked Boolean records and reduced exact-credit questions from two to one.

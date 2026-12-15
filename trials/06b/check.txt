@@ -1,0 +1,5 @@
+'Law.Handoff.projection_iff' does not depend on any axioms
+'Law.Handoff.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+Two requesters expose false grounds. The core now rejects the missing guard itself.
+Identical old exports changed downstream parties. Public events distinguish them and ignore provider names.
+The explicitly existential policy groups two fee notices. One unpaid notice suffices in this synthetic extension.

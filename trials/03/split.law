@@ -1,0 +1,33 @@
+"Insufficient present memory" holds when all apply
+  "the witness once knew the matter"
+  not "the witness can now testify fully and accurately from memory"
+"Timely making" holds when all apply
+  "the witness made this record"
+  "the matter was fresh in memory at making"
+"Timely adoption" holds when all apply
+  "the witness adopted this record"
+  "the matter was fresh in memory at adoption"
+"Timely record" holds when any apply
+  clause "Timely making"
+  clause "Timely adoption"
+"Accurate record" holds when all apply
+  "the record faithfully reflects the witness's knowledge"
+"Recorded recollection" holds when all apply
+  clause "Insufficient present memory"
+  clause "Timely record"
+  clause "Accurate record"
+"Admission" holds when all apply
+  "the court admitted the record under paragraph 5"
+"No adverse offer" holds when all apply
+  clause "Admission"
+  not "an adverse party offered the record as an exhibit"
+"Making route" holds when all apply
+  clause "Recorded recollection"
+  clause "Timely making"
+"Remaining adoption route" holds when all apply
+  clause "Recorded recollection"
+  not clause "Timely making"
+Under "803(5) M" when "Making route" holds, "the record" counts as "excepted from the hearsay exclusion under this paragraph".
+Under "803(5) A" when "Remaining adoption route" holds, "the record" counts as "excepted from the hearsay exclusion under this paragraph".
+Under "803(5) reading" when "Admission" holds, "the record" may "be read into evidence".
+Under "803(5) exhibit" when "No adverse offer" holds, "the court" must not "receive the record as an exhibit".

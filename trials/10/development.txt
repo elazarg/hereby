@@ -1,0 +1,23 @@
+'Law.Rel.run_hidden_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Rel.record_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Framework.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+trials/04/desk.rules · "Desk 1" — domain only "closing" · omitted from result "closing" · requires singleton "closing"
+trials/05/accounts.rules · "Desk 1" — domain only "closing" · omitted from result "closing" · requires singleton "closing"
+trials/06/admission.rules · "36b other proceeding" — domain only "other action" · omitted from result "action" · requires singleton none
+trials/06/default.rules · "36b other proceeding" — domain only "other action" · omitted from result "action" · requires singleton none
+trials/06b/default.rules · "36b other proceeding" — domain only "other action" · omitted from result "action", "requester", "service", "cutoff" · requires singleton none
+trials/09/leave.rules · "Closed decisions" — domain only "employee", "portion" · omitted from result none · requires singleton none
+trials/09/leave.rules · "16 4 Hana no agreement" — domain only "portion" · omitted from result "employee" · requires singleton none
+trials/09/leave.rules · "16 4 Hana unpaid" — domain only "portion" · omitted from result "employee" · requires singleton none
+trials/09/leave.rules · "16 4 Mo no agreement" — domain only "portion" · omitted from result "employee" · requires singleton none
+trials/09/leave.rules · "16 4 Mo unpaid" — domain only "portion" · omitted from result "employee" · requires singleton none
+trials/09/units.rules · "Closed decisions" — domain only "employee", "portion" · omitted from result none · requires singleton none
+trials/09/units.rules · "16 4 no agreement" — domain only "employee", "portion" · omitted from result none · requires singleton none
+trials/09/units.rules · "16 4 no transfer" — domain only "employee", "portion" · omitted from result none · requires singleton none
+21 programs · 80 clauses · 13 range over a domain · 2 hide such a role · 53 omit any role.
+Parsed, normalized and recovered 16 prior evidence files.
+Hidden deadline rejected. Designated end denies both records, designated appeal credits both.
+Six invisible or directional characters rejected across six inputs. Hebrew and German names admitted.
+Trial 04 earliest example agrees through Rel, Fields, Review, Procedure and Office.
+One framework · 8 subsets × 3 review cutoffs. Only A and B together distinguish the missing selection.
+Trial 06b · two requesters collapse in one result. Retaining party roles recovers X versus P.

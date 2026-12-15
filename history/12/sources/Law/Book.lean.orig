@@ -1,0 +1,222 @@
+import Law.Clauses
+
+/-! One document. Rules, then evidence. Generated alternatives and explicitly
+    listed accounts share the rule notation but retain different counting rights. -/
+namespace Law.Book
+open Law.Rel Law.Draft
+
+structure Fact where
+  sig : Atom
+  varies : Bool
+  single : Option String := none
+  deriving Repr, DecidableEq
+
+def Fact.text (f : Fact) :=
+  (if f.varies then "  varying " else "  fixed ") ++ f.sig.text ++
+    (f.single.map (fun x => " with one " ++ quote x)).getD ""
+
+def fact (s : String) : Except String Fact := do
+  let varies := s.startsWith "  varying "
+  let raw := (s.dropPrefix (if varies then "  varying " else "  fixed ")).toString
+  let (key,one) ← match split raw " with one " with
+    | [x] => pure (x,none)
+    | [x,y] => pure (x,some (← name y))
+    | _ => throw "expected one role for a single-valued finding"
+  return ⟨← needSome ("invalid finding " ++ s) (atom? key),varies,one⟩
+
+structure Register where
+  spec : Handoff.Interface
+  after : Block
+  deriving Repr, DecidableEq
+
+structure Source where
+  roles : Env
+  facts : List Fact
+  views : List Selection
+  per : Block
+  register : Option Register
+  final : Option Block
+  fund : Option Balance.Schedule
+  evidence : Fields.File
+  readings : List Across.Reading
+  deriving Repr, DecidableEq
+
+def Source.text (d : Source) := String.intercalate "\n\n" <|
+  [String.intercalate "\n" ("Roles" :: d.roles.map (fun (r,t) => "  " ++ quote r ++ " from " ++ quote t)),
+   String.intercalate "\n" (["Findings"] ++ d.facts.map Fact.text ++ d.views.map Selection.text),
+   "In each reading\n" ++ render d.per] ++
+  d.register.toList.flatMap (fun r => ["Register\n" ++ r.spec.text,"After the register\n" ++ render r.after]) ++
+  d.final.toList.map (fun ds => "Across readings\n" ++ render ds) ++
+  d.fund.toList.map Balance.Schedule.text ++ ["Evidence\n" ++ d.evidence.text] ++
+  d.readings.map Across.Reading.text
+
+private def strip (label s : String) : Except String String := do
+  unless s.startsWith (label ++ "\n") do throw ("expected " ++ label)
+  return (s.dropPrefix (label ++ "\n")).toString
+
+private def parseSection (label s : String) : Except String Block := do
+  parseBlock ((← strip label s).splitOn "\n")
+
+def decode (s : String) : Except String Source := do
+  let r :: f :: p :: more := s.splitOn "\n\n" | throw "need Roles, Findings and In each reading"
+  let roles ← ((← strip "Roles" r).splitOn "\n").mapM fun line => do
+    let ["  ",x," from ",t,""] := line.splitOn "\"" | throw ("bad role " ++ line)
+    unless validName x && validName t do throw "invalid role or domain"
+    return (x,t)
+  let lines := (← strip "Findings" f).splitOn "\n"
+  let fs ← (lines.takeWhile fun l => !l.startsWith "In ").mapM fact
+  let views ← (lines.drop fs.length).mapM (fun l => needSome "invalid earliest view" (selection? l))
+  let per ← parseSection "In each reading" p
+  let mut rest := more
+  let mut reg := none
+  let mut last := none
+  let mut fund := none
+  if (rest.headD "").startsWith "Register\n" then
+    let w :: q :: tail := rest | throw "need rules after register"
+    reg := some ⟨← Handoff.parse (← strip "Register" w),← parseSection "After the register" q⟩
+    rest := tail
+  if (rest.headD "").startsWith "Across readings\n" then
+    last := some (← parseSection "Across readings" (rest.headD ""))
+    rest := rest.drop 1
+  if (rest.headD "").startsWith "Under " then
+    fund := some (← Balance.parse (rest.headD ""))
+    rest := rest.drop 1
+  let e :: rows := rest | throw "missing evidence"
+  let file ← Fields.decode (← strip "Evidence" e)
+  let src := Source.mk roles fs views per reg last fund file (← rows.mapM Across.parseReading)
+  unless src.text == s do throw "use the canonical order, indentation and spacing"
+  return src
+
+def Source.inputs (s : Source) := s.facts.map Fact.sig
+def Source.fixed (s : Source) := (s.facts.filter (!·.varies)).map Fact.sig
+
+private def columns (s : Source) (p : Program) (r : Record) : Except String Unit := do
+  for f in s.facts do
+    if let some role := f.single then
+      let q : Columns.Single := ⟨role,f.sig.name,f.sig.args.erase role⟩
+      q.check p r
+
+/-- Explicit rows, a field product, or one fixed record. No implicit
+    cross-product between two representations of uncertainty. -/
+def accounts (s : Source) (p : Program) : Except String (Record × List Fields.Reading) := do
+  let (base,generated) ← Fields.compile p s.evidence
+  let allowed := (s.facts.filter Fact.varies).map (·.sig.name)
+  let rows ← if s.readings.isEmpty then do
+      if !allowed.isEmpty && s.evidence.fields.isEmpty then throw "list a reading or supply fields"
+      pure generated
+    else do
+      unless s.evidence.fields.isEmpty do throw "choose either fields or named readings"
+      unless unique (s.readings.map Across.Reading.name) do throw "duplicate reading"
+      pure (s.readings.map fun r => Fields.Reading.mk [(r.name,[])] r.facts)
+  for (row,i) in rows.zipIdx do
+    unless row.facts.all (fun (a,_) => allowed.contains a.name) do
+      throw s!"Reading {i+1} changes a fixed finding"
+    let r := {base with fixed := base.fixed ++ row.facts}
+    match r.check p *> columns s p r with
+    | .error e => throw s!"Reading {i+1} — {e}"
+    | .ok _ => pure ()
+  return (base,rows)
+
+structure Window where
+  spec : Law.Register.Spec
+  key : Atom
+  program : Program
+  plan : Layers.Checked .sorts
+
+/-- An event table exports exactly the trigger roles and its time.
+    Bindings from a different rule are never used to reconstruct the key. -/
+def window (s : Source) (p : Program) (base : Record) (reg : Register) : Except String Window := do
+  let w := reg.spec.window
+  let some key := p.inputs.find? (·.name == w.anchor) | throw "unknown register trigger"
+  unless base.closed.contains w.anchor && unique key.args && key.args.contains w.first &&
+      key.args.contains w.last && w.first != w.last do throw "need complete triggers with two bounds"
+  if p.views.any (·.relation == w.anchor) then throw "cannot filter register triggers"
+  unless unique w.effect.args && w.effect.args.all key.args.contains &&
+      (reg.spec.mode != .separate || w.effect.args == key.args) do throw "invalid register key"
+  let some event := p.outputs.find? (·.name == w.event) | throw "unknown event"
+  unless event.args == key.args ++ [w.clock] && unique event.args do throw "wrong event key"
+  for rule in p.rules.filter (·.result.name == w.event) do
+    unless rule.tests.contains (.ask true key) do throw "an event must match its trigger"
+  let q ← lower s.roles (p.inputs ++ p.outputs ++ [w.effect]) reg.after p.views
+  return ⟨w,key,q,← Layers.check .sorts q⟩
+
+structure Final where
+  links : List Across.Link
+  program : Program
+  plan : Layers.Checked .sorts
+
+/-- Construct one import per distinct scope and relation. The names are
+    internal and chosen fresh, even if the source deliberately imitates them. -/
+def summaries (s : Source) (ds : Block) (outputs : List Atom) (reserved : Names) :
+    Except String Final := do
+  let mut links : List Across.Link := []
+  let mut imported : List Atom := []
+  let mut used := reserved
+  for d in ds do
+    for clause in d.clauses do
+      for t in clause.tests do
+        let .test _ call := t | continue
+        let some scope := call.scope | continue
+        if links.any (fun l => l.relation == call.relation && l.scope == scope) then continue
+        if scope == .majority && s.readings.isEmpty then throw "majority requires an explicit list of readings"
+        let some a := outputs.find? (·.name == call.relation)
+          | throw ("expected a per-reading result for " ++ quote call.relation)
+        let choices := (List.range (used.length+1)).map fun i => s!"summary {i+1}"
+        let some key := choices.find? (!used.contains ·) | throw "cannot allocate a summary"
+        links := links ++ [⟨a.name,scope,key⟩]
+        imported := imported ++ [{a with name := key}]
+        used := key :: used
+  let fixed := s.fixed
+  let views := s.views.filter fun v => fixed.any (·.name == v.relation)
+  let q ← lower s.roles (fixed ++ imported) ds views links
+  return ⟨links,q,← Layers.check .sorts q⟩
+
+structure Plan where
+  program : Program
+  first : Layers.Checked .sorts
+  middle : Option Window
+  last : Option Final
+  base : Record
+  rows : List Fields.Reading
+
+def compile (s : Source) : Except String Plan := do
+  let blocks := s.per ++ s.register.toList.flatMap Register.after ++ s.final.toList.flatten
+  let sigs := s.inputs ++ blocks.map Definition.head ++ s.register.toList.map (·.spec.window.effect)
+  unless unique (sigs.map Atom.name) && sigs.all (fun a => unique a.args) do
+    throw "need distinct relation names and distinct roles within each signature"
+  let labels := (blocks.flatMap Definition.clauses).map Clause.label ++ s.fund.toList.map Balance.Schedule.label
+  unless unique labels do throw "duplicate clause name"
+  let p ← lower s.roles s.inputs s.per s.views
+  let first ← Layers.check .sorts p
+  let (base,rows) ← accounts s p
+  let middle ← s.register.mapM (window s p base)
+  let results := p.outputs ++ middle.toList.flatMap (·.program.outputs)
+  let last ← s.final.mapM (fun ds => summaries s ds results (sigs.map Atom.name))
+  if let some fund := s.fund then
+    let some step := last | throw "a single fund requires final results across readings"
+    fund.validate step.program base.frame
+  return ⟨p,first,middle,last,base,rows⟩
+
+structure Checked where
+  source : Source
+  plan : Plan
+  recovery : decode source.text = .ok source
+  compiled : compile source = .ok plan
+
+def load (input : String) : Except String Checked := do
+  let s ← decode (← unflow (input.dropSuffix "\n").toString)
+  match h : decode s.text with
+  | .error e => throw e
+  | .ok other =>
+    if eq : other = s then
+      match c : compile s with
+      | .error e => throw e
+      | .ok plan => return ⟨s,plan,by rw [eq] at h; exact h,c⟩
+    else throw "recovery failed"
+
+theorem injective {x y : Checked} (h : x.source.text = y.source.text) : x.source = y.source := by
+  have e := x.recovery
+  rw [h,y.recovery] at e
+  exact (Except.ok.inj e).symm
+
+end Law.Book

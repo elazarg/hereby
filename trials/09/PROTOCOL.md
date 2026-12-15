@@ -1,0 +1,12 @@
+# Trial 09 · What must a second office remember?
+
+Two old reports fail a new use. Trial 07 can lose which results will return after retraction. Trial 08 can lose what survives deletion of a named receipt. The controls reproduce both. Instead of picking another list of fields, specify a downstream reader by what they can see and what they can try. Compare files by their entire observable behavior. This is the familiar deterministic state minimization problem.
+
+## Predictions before opening the source
+
+A fresh reader chose a short real provision involving later actions and sealed the source and checklist together. SHA-256 555c6934a83c77b395885c5691c53b3487e5a96803a26386979399fb290e783f. Only that description and digest were available to this implementation. This is one model-selected transfer, with shared model background. The development examples are invented or reused.
+
+- Try to express each contrast with one checked relational program, a finite record and one office. Hold domains, rules and available actions fixed across input states. Named actions and clauses are allowed. External judgments may be inputs. A slot or an action name that simply says the legal answer earns no credit.
+- Expect good transfer for enabling, blocking and undoing a single effect. Expect friction for amounts, fresh identities, order involving arbitrary dates, obligations over unbounded instances and genuinely incomplete or conflicting evidence. A finite enumeration can mask these weaknesses. Predict at least one pair of files with the same requested report will need different future behavior, and at least one distinction between files can be dropped. Do not pad the model with irrelevant fields to obtain a saving.
+- After opening, write down the reading and expected answers before the client. Each original contrast gets full credit only for correct executable behavior from the stated inputs, partial for a narrower proxy, miss for absent or incorrect behavior. Report omissions even when outside the checklist. Preserve that score before revising. Test the result with a fresh read of the source.
+- For a fixed admissible file, reply and refusal are observations, as are reports after every step. A state bound concerns deterministic offline replay for this exact interface. It says nothing by itself about confidentiality, authority to act, preventing repeated spending, or correctness of the source reading. There is no claim that histories with unknown files reduce to a single state. The office updates answers in complete rows, not statements or source text.

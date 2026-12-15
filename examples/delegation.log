@@ -1,0 +1,8 @@
+grant 1 2
+delegate 2 3
+exercise 2
+revoke 1
+exercise 3
+grant 1 4
+exercise 4
+exercise 4

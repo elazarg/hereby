@@ -1,0 +1,181 @@
+Actions "pay HA", "pay HB", "pay MA"
+State 0
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 0
+  On "pay HB" reply "recorded" and enter 2
+  On "pay MA" reply "recorded" and enter 1
+State 1
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 1
+  On "pay HB" reply "recorded" and enter 3
+  On "pay MA" refuse and enter 1
+State 2
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 2
+  On "pay HB" refuse and enter 2
+  On "pay MA" reply "recorded" and enter 3
+State 3
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 3
+  On "pay HB" refuse and enter 3
+  On "pay MA" refuse and enter 3
+State 4
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 4
+  On "pay HB" reply "recorded" and enter 6
+  On "pay MA" reply "recorded" and enter 5
+State 5
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 5
+  On "pay HB" reply "recorded" and enter 7
+  On "pay MA" refuse and enter 5
+State 6
+  Report "Hana days left" count 4
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 6
+  On "pay HB" refuse and enter 6
+  On "pay MA" reply "recorded" and enter 7
+State 7
+  Report "Hana days left" count 4
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 7
+  On "pay HB" refuse and enter 7
+  On "pay MA" refuse and enter 7
+State 8
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 0
+  On "pay HB" reply "recorded" and enter 10
+  On "pay MA" reply "recorded" and enter 9
+State 9
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 1
+  On "pay HB" reply "recorded" and enter 11
+  On "pay MA" refuse and enter 9
+State 10
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 2
+  On "pay HB" refuse and enter 10
+  On "pay MA" reply "recorded" and enter 11
+State 11
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 3
+  On "pay HB" refuse and enter 11
+  On "pay MA" refuse and enter 11
+State 12
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 4
+  On "pay HB" reply "recorded" and enter 14
+  On "pay MA" reply "recorded" and enter 13
+State 13
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 5
+  On "pay HB" reply "recorded" and enter 15
+  On "pay MA" refuse and enter 13
+State 14
+  Report "Hana days left" count 4
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 6
+  On "pay HB" refuse and enter 14
+  On "pay MA" reply "recorded" and enter 15
+State 15
+  Report "Hana days left" count 4
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 7
+  On "pay HB" refuse and enter 15
+  On "pay MA" refuse and enter 15
+State 16
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 20
+  On "pay HB" reply "recorded" and enter 18
+  On "pay MA" reply "recorded" and enter 17
+State 17
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 21
+  On "pay HB" reply "recorded" and enter 19
+  On "pay MA" refuse and enter 17
+State 18
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 6
+  On "pay HB" refuse and enter 18
+  On "pay MA" reply "recorded" and enter 19
+State 19
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 7
+  On "pay HB" refuse and enter 19
+  On "pay MA" refuse and enter 19
+State 20
+  Report "Hana days left" count 4
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 20
+  On "pay HB" reply "recorded" and enter 6
+  On "pay MA" reply "recorded" and enter 21
+State 21
+  Report "Hana days left" count 4
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 21
+  On "pay HB" reply "recorded" and enter 7
+  On "pay MA" refuse and enter 21
+State 22
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 26
+  On "pay HB" reply "recorded" and enter 24
+  On "pay MA" reply "recorded" and enter 23
+State 23
+  Report "Hana days left" count 5
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 27
+  On "pay HB" reply "recorded" and enter 25
+  On "pay MA" refuse and enter 23
+State 24
+  Report "Hana days left" count 4
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 28
+  On "pay HB" refuse and enter 24
+  On "pay MA" reply "recorded" and enter 25
+State 25
+  Report "Hana days left" count 4
+  Report "Mo days left" count 5
+  On "pay HA" reply "recorded" and enter 29
+  On "pay HB" refuse and enter 25
+  On "pay MA" refuse and enter 25
+State 26
+  Report "Hana days left" count 4
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 26
+  On "pay HB" reply "recorded" and enter 28
+  On "pay MA" reply "recorded" and enter 27
+State 27
+  Report "Hana days left" count 4
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 27
+  On "pay HB" reply "recorded" and enter 29
+  On "pay MA" refuse and enter 27
+State 28
+  Report "Hana days left" count 3
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 28
+  On "pay HB" refuse and enter 28
+  On "pay MA" reply "recorded" and enter 29
+State 29
+  Report "Hana days left" count 3
+  Report "Mo days left" count 5
+  On "pay HA" refuse and enter 29
+  On "pay HB" refuse and enter 29
+  On "pay MA" refuse and enter 29

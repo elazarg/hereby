@@ -1,0 +1,27 @@
+Roles
+  "sender" from "people"
+  "recipient" from "people"
+  "notice" from "messages"
+  "closing" from "deadlines"
+
+Findings
+  fixed "sent by" for "notice", "sender"
+  fixed "delivered to" for "notice", "recipient"
+  fixed "has an account" for "recipient"
+
+In each reading
+  "delivery credited" for "notice", "sender", "recipient"
+    under "Desk 1" for some "closing" if "sent by" and "delivered to" and "has an account" and "has an account" using "sender" as "recipient" and "notice" is no later than "closing"
+
+Evidence
+Domain "people" contains "Ada", "Ben"
+Domain "messages" contains "letter"
+Domain "deadlines" contains "end"
+At 3 in "messages" place "letter"
+At 3 in "deadlines" place "end"
+Complete "sent by"
+Complete "delivered to"
+Complete "has an account"
+Yes "sent by" for "letter", "Ada"
+Yes "delivered to" for "letter", "Ben"
+Yes "has an account" for "Ben"

@@ -1,0 +1,3 @@
+'Law.Framework.unanimous_iff' depends on axioms: [propext, Quot.sound]
+Two flares at 7. A single flash at 9 answers both. At 7 it answers neither.
+Two witnesses support one stipend. Hold across readings. Breaking distinct ties yields Refuse.

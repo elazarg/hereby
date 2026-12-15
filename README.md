@@ -1,0 +1,84 @@
+# Law
+
+**An experimental language for writing and testing legal rules in Lean 4.**
+
+Write a rule, supply the findings it depends on, and see which conclusions follow. If the evidence admits several accounts, the same rule can run on each one. A decision can then depend on what holds in some, all, or a majority of the accounts. The output names the clauses and witnesses behind each result.
+
+[Writing guide](trials/12/GUIDE.md) · [Design notes](DESIGN.md) · [Trial notebook](TRIALS.md) · [Prior research](FRAMEWORKS.md)
+
+## Try it
+
+You need Bash and [Lean with Lake](https://lean-lang.org/install/). The project pins [Lean 4.36.0](lean-toolchain). The first run builds the interpreter. No Mathlib dependency is required.
+
+```sh
+git clone https://github.com/elazarg/law.git
+cd law
+./lawbook run trials/12/market.ruleset trials/12/market.evidence
+```
+
+The example is a [fictional market regulation](trials/11/CHECKLIST.md). Ria paid one crown and arrived late. A notice names two grounds for transferring her stall to Tev. The clerk is unsure whether Ria had a pass.
+
+| Reading of the record | Fee due | Ground established |
+|---|---:|---|
+| Ria had no pass | 1 crown | Delay |
+| Ria had a pass excusing the delay | 2 crowns | Underpayment |
+
+**Tev gets the stall. The full three-crown deposit is returned.** Every reading supports a ground for transfer. A deduction requires the *same* ground to hold in every reading. Neither does.
+
+## How the rule says that
+
+These are excerpts from the [rules](trials/12/market.ruleset). The [evidence](trials/12/market.evidence) lives in a separate file.
+
+```text
+In each reading
+  "covered" for "reservation"
+    under "8.4 At least one" for some "ground" if "named and incurred"
+
+Across readings
+  "effective" for "reservation"
+    under "8.4 Takes effect" if every reading supports "covered"
+
+  "retain" for "reservation", "ground"
+    under "8.5 Retain" if "effective" and every reading supports "named and incurred"
+```
+
+A heading lists the roles a result keeps. In `"covered"`, the words `for some "ground"` let each reading supply its own reason. In `"retain"`, the ground stays in the heading, so the clerk must test one particular ground across all readings.
+
+**Try an amendment.** In a copy of the rules, replace the line beginning `under "8.4 Takes effect"` with this one.
+
+```text
+    under "8.4 Takes effect" for some "ground" if every reading supports "named and incurred"
+```
+
+Run the copy against the same evidence. Now Ria keeps the stall. The refund stays at three crowns.
+
+## Inspect a rule
+
+```sh
+./lawbook check trials/12/market.ruleset trials/12/market.evidence
+book="$(mktemp)"
+./lawbook expand trials/12/market.ruleset trials/12/market.evidence > "$book"
+./lawbook run "$book"
+```
+
+The short form uses declared role names. The expanded form prints the arguments at every use, which makes changes to a declaration easier to review. Both forms are executable. [Lean proves](Law/Projection.lean) that identical text from two successfully printed documents determines the same structured source, even across display modes.
+
+## Scope and experiments
+
+The current language handles finite domains, named findings, ordered rule definitions, dated register checks and deductions from a single fund. An open register question can leave a decision unresolved. The author supplies the judgments and possible readings. Lean can check consequences of that model, but cannot establish that the author interpreted a statute correctly or included every relevant reading. The examples are research exercises and provide no legal advice.
+
+- [Try the radio amendment](trials/12/GUIDE.md) for an interactive example of how a one-line change affects five cases.
+- [Review the twelve trials](TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
+- [Explore the implementation](Law/Book.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
+- Read the [survey of Lean law projects](SURVEY.md) and [research on formal frameworks for law](FRAMEWORKS.md).
+
+## Reproduce the results
+
+Run from the project root with Python 3 and standard GNU command-line tools available.
+
+```sh
+bash check.sh --live       # Test the current library against all twelve trials
+bash check.sh --history    # Rebuild and replay the archived editions
+```
+
+Run `bash check.sh` for both. The [trial guide](trials/12/GUIDE.md#reproducing-and-changing-the-experiment) explains how to preserve a frozen experiment before changing shared code.

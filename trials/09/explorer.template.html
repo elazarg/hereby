@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What must the next office remember? · Trial 09</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f6f0;--ink:#142e32;--teal:#075e58;--mint:#e0efe8;--rule:#c8d3cb;--dim:#475e60;--rust:#933e1d;--sand:#faeade}
+body{margin:0 auto;padding:1.25rem 4vw 2rem;max-width:1190px;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+h1,h2,.number,.headline{font:normal 2.4rem/1.05 Georgia,serif;margin:.35em 0;letter-spacing:-.03em}
+h1{font-size:clamp(2.15rem,4.5vw,3.9rem);margin-bottom:.22em}h2{font-size:1.85rem}
+p{margin:.4rem 0 .9rem}a,summary{color:var(--teal);text-underline-offset:3px}
+.brow,header,.meta,small{font-size:12px;font-weight:730;letter-spacing:.105em;text-transform:uppercase;color:var(--rust)}
+header,footer,.row,.pair,.actions,.bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+header,footer,.row,.bar{justify-content:space-between}
+header{border-bottom:2px solid var(--ink);padding-bottom:.72rem}
+header span:last-child,small,.dim,footer{color:var(--dim)}
+button,select{font:600 .94rem system-ui,sans-serif;color:var(--teal);background:white;border:1px solid #91a8a2;border-radius:5px;min-height:42px;padding:.55rem .78rem;cursor:pointer;max-width:100%}
+button:hover:not(:disabled),select:hover{border-color:var(--teal);background:var(--mint)}
+button.main{background:var(--teal);color:white;border-color:var(--teal)}button.main:hover:not(:disabled){background:#143d3b}
+button:disabled{opacity:.47;cursor:default}
+:focus-visible{outline:3px solid #b15a2c;outline-offset:3px}
+.chooser{display:grid;grid-template-columns:1.13fr 1fr;gap:1rem;border-top:1px solid var(--rule);padding:1rem 0 .4rem}
+label select{display:block;width:100%;margin-top:.3rem}
+.bar{padding:.4rem 0 1rem;gap:.45rem}.bar p{margin:0;max-width:660px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:.9rem}
+article{background:#fff;border:1px solid var(--rule);border-top:4px solid var(--teal);border-radius:5px;padding:1rem 1.15rem}
+article.changed{border-top-color:var(--rust)}
+.number{font-size:clamp(1.6rem,3.6vw,2.65rem);display:block}
+small{display:inline-block;font-size:11px}.reply{margin:.5rem 0 0;color:var(--teal);font-weight:630}
+.pill{background:var(--mint);color:var(--teal);padding:.2rem .6rem;border-radius:4px;font-weight:650;font-size:.86rem;font-variant-numeric:tabular-nums}
+#decision{background:var(--mint);padding:.85rem 1rem;margin:.8rem 0;border-radius:5px}
+#decision.changed{background:var(--sand)}
+#decision p{margin:.2rem 0}
+.actions{padding:.35rem 0}.grow{flex:1}
+.details{border-top:1px solid var(--rule);margin-top:1.25rem}
+details{padding:.85rem 0;border-bottom:1px solid var(--rule)}
+summary{font-weight:650;cursor:pointer}
+pre{font:.85rem/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#17363b;color:#eef8f2;padding:1rem;border-radius:5px}
+footer{font-size:.86rem;padding-top:1.3rem}
+#steps{font: .91rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--dim)}
+#stats{font-size:.95rem;font-weight:630;color:var(--teal);font-variant-numeric:tabular-nums}
+#intro{max-width:52rem}.block{display:block;margin-top:.4rem;overflow-wrap:anywhere}
+#files p{font-size:.93rem}
+@media(max-width:700px){body{padding:1rem 4vw}header{font-size:10px}.chooser{grid-template-columns:1fr;gap:.55rem}.bar{font-size:.94rem}.pair{gap:.5rem}article{padding:.68rem}.pill{font-size:.76rem;padding:.18rem .38rem}.reply,.block{font-size:.85rem}small{font-size:10px}.actions .grow{display:none}.actions button{font-size:.86rem;padding:.44rem .61rem}#stats{font-size:.85rem}select{font-size:.9rem}.number{font-size:1.6rem}.row{gap:.3rem}}
+</style></head><body>
+<header><span>Law &nbsp; / &nbsp; Language experiments</span><span>Trial 09 &nbsp; · &nbsp; Offline lab</span></header>
+<main>
+<h1>What must the next office remember?</h1>
+<p id="intro">Two files can show the same answer today. Try the same action on both, then change what the reader can see. A state number tells the reader which row of its table to use.</p>
+<div class="chooser">
+<label><span class="brow">01 &nbsp; Compare two files</span><select id="scenario"></select></label>
+<label><span class="brow">02 &nbsp; Choose the reader</span><select id="reader"></select></label>
+</div>
+<div class="bar"><p id="story"></p><div id="stats"></div></div>
+<section aria-live="polite" aria-atomic="true">
+<div class="pair"><article id="left"></article><article id="right"></article></div>
+<div id="decision"></div>
+</section>
+<div class="actions"><span id="actions" class="actions"></span><span class="grow"></span><button id="back">Undo</button><button id="reset">Restart</button></div>
+<div class="actions"><button id="hint">Find a difference</button><span id="tip"></span></div>
+<p id="steps"></p>
+<div class="details">
+<details id="private"><summary>Inspect the two underlying files</summary>
+<p>These synthetic facts are included for the experiment. The offline reader above runs from the smaller table alone. Its state numbers can disclose facts even before an action.</p>
+<div class="pair" id="files"></div>
+</details>
+<details><summary>How many states are necessary?</summary><p id="depth"></p>
+<p>Two files can share a state exactly when every finite sequence of the listed actions gives the same reports and replies. In the ordinary interface, a refusal is visible. Choose a receipt-only reader to hide the difference between acceptance and refusal. The underlying file changes in exactly the same way. State numbers are local to one table. Restarting a simulation never authorizes a real payment.</p></details>
+<details><summary>Read the checked rules, record and actions</summary>
+<p>A view at the end replaces the displayed results while preserving actions. The summaries above shorten the printed reports. The complete reports at the current states appear here.</p>
+<pre id="raw"></pre><pre id="source"></pre></details>
+</div>
+</main>
+<footer><span>Historical exercise using stipulated one-day portions · <a href="https://www.legislation.govt.nz/act/public/2003/129/en/2023-12-20.pdf#page=24">New Zealand Holidays Act, §§28A–B</a></span><span>Fictional people &nbsp; · &nbsp; No legal advice</span></footer>
+<script>
+"use strict";
+const models=__TABLES__;
+const $=id=>document.getElementById(id), names=["Leave office · both balances","Leave office · at least four for Hana","Payroll · duties, transfers and balances","Queue · case on file","Grant · filing only","Grant · filing and residence","Balances · receipt only","Four-day test · receipt only","Queue · receipt only"];
+const cases=[
+["5 · Same balance, different day owed",66,42,0,[0,1,2,6,7],"Hana has been paid for B in both files. The unpaid agreement covers A on the left and C on the right. HA means Hana’s day A. Try paying it."],
+["Two payments to tell the files apart",64,48,1,[0,1,2,6,7],"Both files have an agreement for HA. Only the left also has one for HB. Both start with five days. Try paying HA and then HB."],
+["1 · Refusal and agreement",0,48,2,[0,1,2,6,7],"The employer refused HA on the left and agreed on the right. A transfer after refusal is outside this exercise. Both files still show five days."],
+["2 · A second payment",68,70,0,[0,1,2,6,7],"Both A and B were agreed for Hana. The employer paid only A on the left and paid both on the right. A repeated transfer is outside the menu of accepted steps."],
+["3 · An unmatched transfer",54,70,2,[0,1,2,6,7],"Both files record payments for HA and HB. Only the right includes a request and agreement for B. The unmatched payment is an admitted payroll error."],
+["4 · A belongs to which employee?",70,67,2,[0,1,2,6,7],"Both files include payment for HB. The other transfer concerns Hana’s A on the left and Mo’s A on the right. Only Hana requested A."],
+["A distinction the desk can forget",48,56,0,[0,1,2,6,7],"Only the right includes a request and agreement for HC. This desk has no action to pay C. Compare the leave view with payroll."],
+["A queue that takes three actions",0,8,3,[3,8],"The queue is empty. Only the right file passed validation. Each step copies the old queue to the ready slot and copies validation to the queue. Try two steps and inspect."],
+["A paper copy never inspected",0,1,3,[3,8],"The same queue with one extra paper copy on the right. No action can read the copy."],
+["A new power to recognize residence",0,2,4,[4,5],"Neither file shows residence. The right file was timely. Change the reader to add the power to recognize residence, then try it."]
+];
+const option=(s,t,v)=>s.add(new Option(t,String(v)));
+cases.forEach((x,i)=>option($("scenario"),x[0],i));
+let c,m,path=[],plan=null;
+function choose(){c=cases[+$("scenario").value];$("reader").replaceChildren();for(const k of c[4])option($("reader"),names[k],k);$("reader").value=c[3];path=[];reader()}
+function reader(){
+ m=models[+$("reader").value];$("story").textContent=c[5]+(+$("reader").value>5?" Here every attempt gets the same receipt, even when nothing changed.":"");
+ $("stats").textContent=m.values.length+" files · "+m.depths[0]+" report"+(m.depths[0]==1?"":"s")+" · "+m.states.length+" states";
+ $("depth").textContent="With no action, then at most one action, and so on, the number of distinguishable classes is "+m.depths.join(" → ")+". Trying longer paths gives no further splits. Lean checked the table, and an independent computation reproduced these classes.";
+ $("source").textContent=m.source;$("actions").replaceChildren();
+ m.menu.forEach((a,i)=>{const el=document.createElement("button");el.className="main";el.textContent=a[0].toUpperCase()+a.slice(1);el.onclick=()=>{path.push(i);render()};$("actions").append(el)});
+ render()
+}
+function run(i){
+ let s=m.codes[i],v=i,reply=null,trace=[m.states[s].report];
+ for(const act of path){[reply,s]=m.states[s].edges[act];v=m.original[v].edges[act][1];trace.push(reply,m.states[s].report)}
+ return {s,v,report:m.states[s].report,reply,trace}
+}
+const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+function separate(l,r){
+ const todo=[[l,r,[]]], seen=new Set;
+ for(const [a,b,q] of todo){
+  if(a===b||seen.has(a+","+b))continue;seen.add(a+","+b);
+  for(let p=0;p<m.menu.length;p++){
+   const [x,u]=m.states[a].edges[p],[y,v]=m.states[b].edges[p],next=q.concat(p);
+   if(x!==y||!eq(m.states[u].report,m.states[v].report))return next;
+   todo.push([u,v,next])
+  }
+ }
+ return null
+}
+function fmt(r){
+ const word=v=>v.split(" — ").at(-1);
+ if(m.key==="both"||m.key==="balancesOnly")return ["Hana · "+word(r[0])+" days","Mo · "+word(r[1])+" days"];
+ if(m.key==="four"||m.key==="answerOnly")return [word(r[0])==="yes"?"Yes":"No","At least four days for Hana"];
+ if(m.key==="queue"||m.key==="silent")return ["On file","Case C"];
+ if(m.key==="payroll"){
+  const ids=t=>r.filter(a=>a.startsWith('"'+t+'"')).map(a=>a.split('"')[3][0]+a.split('"')[5]).join(", ")||"none";
+  return ["Hana · "+r.at(-2).slice(-1)+" days","Mo · "+r.at(-1).slice(-1)+" days","Duties incurred · "+ids("duty incurred"),"Still owed · "+ids("still owed"),"Protected · "+ids("protected transfer")]
+ }
+ return [r[0].endsWith("yes")?"Supported":"Unsupported","Grant for Ada"]
+}
+function add(el,cls,text){const e=document.createElement("span");e.className=cls;e.textContent=text;el.append(e);return e}
+function panel(id,title,x,changed){
+ const el=$(id);el.replaceChildren();el.classList.toggle("changed",changed);
+ const line=add(el,"row","");add(line,"brow",title);add(line,"pill","State "+x.s);
+ fmt(x.report).forEach((s,i)=>add(el,i?"block":"number",s));
+ if(path.length)add(el,"reply block",m.menu[path.at(-1)]+" → "+(x.reply??"refused"));
+ const p=document.createElement("p");add(p,"meta",title+" · current file");
+ for(const [name,v] of m.values[x.v])add(p,"block",name+" · "+(v?"yes":"no"));$("files").append(p)
+}
+function render(){
+ const a=run(c[1]),b=run(c[2]),different=!eq(a.report,b.report),answer=a.reply!==b.reply,ever=!eq(a.trace,b.trace);
+ $("files").replaceChildren();panel("left","Left",a,different||answer);panel("right","Right",b,different||answer);
+ $("raw").textContent=[a,b].map((x,i)=>(i?"Right":"Left")+" · state "+x.s+"\n"+x.report.join("\n")).join("\n\n");
+ const same=a.s===b.s,box=$("decision");box.classList.toggle("changed",different||answer);
+ const title=different?"The reports differ.":answer?"Only the replies differ.":same?"One state suffices from here.":"The reports match, but a later action can tell the files apart.";
+ const comment=same?"Every later action sequence gives identical replies and reports.":different||answer?"Change the reader or undo an action to see which fact matters.":"Try a step or find a shortest sequence below.";
+ box.replaceChildren();add(box,"",title).style.fontWeight="730";const p=document.createElement("p");p.textContent=(ever&&!different&&!answer?"Earlier steps already differed. ":"")+comment;box.append(p);
+ $("steps").textContent=path.length?"Path · "+path.map(i=>m.menu[i]).join(" → "):"At handoff · no actions yet";
+ $("back").disabled=$("reset").disabled=!path.length;
+ plan=null;$("tip").textContent="";$("hint").textContent="Find a difference";$("hint").disabled=same||different||answer;
+}
+$("hint").onclick=()=>{
+ if(plan){path.push(...plan);render();return}
+ plan=separate(run(c[1]).s,run(c[2]).s);
+ if(plan){$("tip").textContent=plan.map(i=>m.menu[i]).join(" → ");$("hint").textContent="Run this sequence"}
+};
+$("scenario").onchange=choose;$("reader").onchange=reader;
+$("back").onclick=()=>{path.pop();render()};$("reset").onclick=()=>{path=[];render()};choose()
+</script></body></html>

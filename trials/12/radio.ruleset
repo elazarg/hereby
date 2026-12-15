@@ -1,0 +1,25 @@
+Roles
+  "show" from "shows"
+  "clip" from "clips"
+  "listener" from "staff"
+  "editor" from "staff"
+
+Findings
+  fixed "on the show" for "show", "clip"
+  varying "edited" for "clip", "editor"
+  varying "heard" for "clip", "listener"
+
+In each reading
+  "can vouch" for "show", "clip", "listener"
+    under "Vouch" for some "editor"
+      if "on the show" and "heard" and "edited" and "editor" differs from "listener"
+  "backed" for "show", "clip"
+    under "Backing" for some "listener" if "can vouch"
+  "ready" for "show"
+    under "Ready" for some "clip" if "backed"
+
+Across readings
+  "schedule" for "show"
+    under "Schedule" for some "clip", "listener" if every reading supports "can vouch"
+  "leave unscheduled" for "show"
+    under "No qualifying choice" if not "schedule"

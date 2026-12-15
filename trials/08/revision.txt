@@ -1,0 +1,4 @@
+Single deliveries give only 13 answer patterns for 16 drafts. All four both-required timings coincide.
+8 drafts, 10 possible questions. Adaptive and fixed both 3. Fixed witness [0, 7, 8].
+16 drafts, 10 possible questions. Adaptive and fixed both 4. Fixed witness [0, 3, 7, 8].
+All 16 possible four-answer patterns occur. No spare answers to detect a new reading.

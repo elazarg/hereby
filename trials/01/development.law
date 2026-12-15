@@ -1,0 +1,31 @@
+Under "US Constitution I.5.1 / quorum", if
+  more than half of "members" satisfy "present"
+then "the group present" counts as "a quorum for business".
+
+Under "US Constitution I.5.1 / smaller group", if
+  both hold
+    someone in "members" satisfies "present"
+    the following is false
+      more than half of "members" satisfy "present"
+then "the smaller group" may "adjourn from day to day".
+
+Under "FRCP 15(a)(1)(A) / served pleading with no response required", if
+  both hold
+    the balance of "remaining amendments as of course" is at least 1
+    "filing" falls 0 to 21 days after "service" inclusive
+then "the party" may "amend this pleading as of course".
+
+Under "Cooperative 1", if
+  both hold
+    the balance of "available vouchers" is at least 1
+    the finding is "the identifier is fresh"
+then "this issue" counts as "a live voucher".
+
+Under "Cooperative 2", if
+  the following is false
+    everyone in "members" satisfies "consulted"
+then "the steward" must not "issue this voucher".
+
+Under "Cooperative 3", if
+  the finding is "the voucher is live"
+then "the holder" may "redeem this voucher".

@@ -1,0 +1,27 @@
+import Law.Handoff
+open Law.Register Law.Fields
+
+private def get (x : Except String α) : IO α :=
+  match x with
+  | .ok v => pure v
+  | .error msg => throw (IO.userError msg)
+
+def main (args : List String) : IO Unit := do
+  let [rules,fields,spec,t,k] := args |
+    throw (IO.userError "register RULES FIELDS WINDOW AS_OF COMPLETE_THROUGH")
+  let some now := t.toNat? | throw (IO.userError "invalid observation time")
+  let some through := k.toNat? | throw (IO.userError "invalid coverage")
+  let reports ← get (Law.Handoff.study (← IO.FS.readFile rules) (← IO.FS.readFile fields)
+    (← IO.FS.readFile spec) now through)
+  IO.println s!"Close of {now}, register complete through {through}."
+  for r in reports do
+    IO.println (selectedText r.evidence)
+    if r.checks.isEmpty then IO.println "  No trigger"
+    for x in r.checks do
+      IO.println ("  " ++ x.trigger.text)
+      IO.println s!"    {x.first}–{x.last} · {x.status.text} · observed at {x.witnesses}"
+      if x.status == .applies then IO.println ("    Derived " ++ x.subject.text)
+    match r.results with
+    | none => IO.println "  Downstream effects unresolved"
+    | some [] => IO.println "  No downstream effect"
+    | some xs => for h in xs do IO.println ("  " ++ h.label ++ " — " ++ h.conclusion.text)

@@ -1,0 +1,9 @@
+'Law.Fields.choices_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Fields.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Questions.Problem.exact' depends on axioms: [propext, Quot.sound]
+'Law.Questions.Problem.certify' depends on axioms: [propext, Quot.sound]
+51 profiles through six candidates matched direct mask enumeration.
+desk matched both records including hits. Bytes 405 to 387. Distance 2 bits to 1 field.
+german matched both records including hits. Bytes 636 to 580. Distance 2 bits to 1 field.
+Linked deliveries. Two valid records. Independent fields admitted four.
+Identity costs matched 10 lower bounds. Adaptive questions 2, fixed questions 3.

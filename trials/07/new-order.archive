@@ -1,0 +1,31 @@
+Require statements by "Docket" then keep maximal sets
+Statement "declaration only" by "Docket" recorded 1 effective from 1
+  No "Ren confirmed"
+Statement "initial position" by "File" recorded 1 effective from 1
+  No "grounds for Mira"
+  No "grounds for Lin"
+  No "heard by Mira"
+  No "heard by Lin"
+Statement "identification" by "Jo" recorded 2 effective from 2
+  Yes "visitor is Ren"
+Statement "identification rejected" by "Pat" recorded 2 effective from 2
+  No "visitor is Ren"
+Statement "receipt" by "File" recorded 2 effective from 2
+  Yes "heard by Mira"
+  No "heard by Lin"
+  No "grounds for Lin"
+Statement "reading A" by "Assessment" recorded 2 effective from 2
+  Yes "grounds for Mira"
+Statement "first clerk" by "Clerk 1" recorded 4 effective from 4
+  Yes "Ren confirmed"
+Statement "listed only" by "Clerk 2" recorded 4 effective from 4
+  No "Ren confirmed"
+Statement "absent through day 5" by "Docket" recorded 6 effective from 4
+  No "Ren confirmed"
+Statement "new confirmation" by "Docket" recorded 6 effective from 6
+  Yes "Ren confirmed"
+Retract "initial position" by "File" recorded 2 effective from 2
+Retract "declaration only" by "Docket" recorded 4 effective from 4
+Limit "absent through day 5" through day 5
+Limit "first clerk" through day 4
+Limit "listed only" through day 4

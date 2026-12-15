@@ -1,0 +1,10 @@
+original — Lead 15/15 · Silence 15/15 · Earn 15/15
+no priority filter — Lead 10/15 · Silence 11/15 · Earn 11/15
+  Distinguished by 4, 7.1, 8.1, 9.11, 9.12
+inclusive tie — Lead 1/15 · Silence 4/15 · Earn 9/15
+  Distinguished by 2, 3, 4, 5, 6.1, 6.2, 7.1, 7.2, 8.1, 8.2, 9.11, 9.12, 9.21, 9.22
+any quay — Lead 12/15 · Silence 13/15 · Earn 13/15
+  Distinguished by 5, 9.21, 9.22
+any channel — Lead 15/15 · Silence 11/15 · Earn 11/15
+  Distinguished by 2, 5, 6.1, 6.2
+Roll has no expression in the frozen register. Direct coverage 0/9.

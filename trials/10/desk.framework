@@ -1,0 +1,46 @@
+Check roles by name
+In "receipt" keep earliest "arrival" per "file"
+Take "file" from "files"
+Take "opens" from "starts"
+Take "closes" from "ends"
+Take "arrival" from "receipts"
+Finding "period" for "file", "opens", "closes"
+Finding "receipt" for "file", "arrival"
+Finding "complete form" for "arrival"
+Finding "no qualifying reply" for "file", "opens", "closes"
+Result "qualifying reply" for "file", "opens", "closes", "arrival"
+Result "route for review" for "file"
+Under "First batch"
+  require "period" for "file", "opens", "closes"
+  require "receipt" for "file", "arrival"
+  require "complete form" for "arrival"
+  conclude "qualifying reply" for "file", "opens", "closes", "arrival"
+Under "Review on silence"
+  require "no qualifying reply" for "file", "opens", "closes"
+  conclude "route for review" for "file"
+
+Evidence
+Domain "files" contains "F"
+Domain "starts" contains "start"
+Domain "ends" contains "end"
+Domain "receipts" contains "A", "B", "C"
+At 1 in "starts" place "start"
+At 2 in "ends" place "end"
+At 1 in "receipts" place "A"
+At 2 in "receipts" place "B"
+At 1 in "receipts" place "C"
+Complete "period"
+Complete "receipt"
+Complete "complete form"
+Yes "period" for "F", "start", "end"
+Yes "complete form" for "B"
+Yes "complete form" for "C"
+Field "copies" fills "arrival" in "receipt" fixing "F"
+  choose any subset of "A", "B", "C"
+
+Register
+Keep each trigger separate
+For each "period" from "opens" through "closes"
+  look for "qualifying reply" dated by "arrival" for that same record
+  if absent at expiry
+  derive "no qualifying reply" for "file", "opens", "closes"

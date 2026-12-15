@@ -1,0 +1,14 @@
+'Law.Continuations.Machine.replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Continuations.Machine.adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Continuations.Machine.Certificate.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Continuations.Machine.adequate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Office.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Transfer.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+Trial 08 — same endpoint profile, different result after deleting receipt A.
+Trial 07 — same complete printed review. Retracting One exposes 0 versus 1 granting record.
+file — 4 files, reports 2, 3 states, 20 replays
+amend — 4 files, reports 2, 4 states, 124 replays
+desk — 4 files, reports 2, 4 states, 124 replays
+queue — 16 files, reports 1, 8 states, 496 replays
+The queue first separates on step, step, inspect. It never needs the paper-copy bit.
+Rejected six unsafe document edits and three malformed tables.

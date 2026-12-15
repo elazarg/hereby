@@ -1,0 +1,63 @@
+Roles
+  "flare" from "entries"
+  "entry" from "entries"
+  "question" from "questions"
+  "watch start" from "opening"
+  "watch end" from "closing"
+  "quay" from "quays"
+  "channel" from "channels"
+  "limit" from "two minutes after"
+  "label" from "labels"
+  "keeper" from "keepers"
+
+Findings
+  fixed "inspect" for "flare", "question", "watch start", "watch end"
+  varying "present" for "entry"
+  fixed "sent at" for "flare", "quay"
+  fixed "uses" for "flare", "channel"
+  fixed "sent in minute" for "flare", "limit"
+  fixed "labelled" for "flare", "label"
+  fixed "sent by" for "flare", "keeper"
+  fixed "claimant" for "keeper"
+  fixed "white flash at" for "entry", "quay", "channel"
+  fixed "tests priority" for "question"
+  fixed "tests silence" for "question"
+
+In each reading
+  "defeater" for "flare", "question", "watch start", "watch end", "entry"
+    under "Earlier flare" for some "quay"
+      if "inspect" and "sent at" and "present" and "sent at" using "entry" as "flare"
+      and "entry" precedes "flare"
+    under "Matching answer" for some "quay", "channel", "limit"
+      if "inspect" and "tests silence" and "sent at" and "uses" and "sent in minute"
+      and "present" and "white flash at" and "flare" precedes "entry"
+      and "entry" is no later than "limit"
+
+Register
+Keep each trigger separate
+For each "inspect" from "watch start" through "watch end"
+  look for "defeater" dated by "entry" for that same record
+  if absent at expiry
+  derive "no defeater" for "flare", "question", "watch start", "watch end"
+
+After the register
+  "priority" for "label"
+    under "Lead" for some "flare", "question", "watch start", "watch end"
+      if "present" using "flare" as "entry" and "labelled" and "tests priority"
+      and "no defeater"
+  "unanswered priority" for "label"
+    under "Silence" for some "flare", "question", "watch start", "watch end"
+      if "present" using "flare" as "entry" and "labelled" and "tests silence" and "no defeater"
+  "stipend" for "keeper"
+    under "Earn" for some "flare", "question", "watch start", "watch end"
+      if "present" using "flare" as "entry" and "sent by" and "claimant" and "tests silence"
+      and "no defeater"
+
+Across readings
+  "Pay" for "keeper"
+    under "Roll all" if "claimant" and every reading supports "stipend"
+  "Hold" for "keeper"
+    under "Roll mixed"
+      if "claimant" and some reading supports "stipend" and not every reading supports "stipend"
+  "Refuse" for "keeper"
+    under "Roll none" if "claimant" and no reading supports "stipend"

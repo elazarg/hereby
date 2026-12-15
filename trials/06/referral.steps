@@ -1,0 +1,8 @@
+Determine tuples for "delivery credited"
+Ask "holder" whether "Ada" is in "delivery"
+  may return "refused"
+  may return "no reply"
+Ask "register" whether "Ben" is in "delivery"
+  after "holder" returns "refused"
+Allow closure as "refer to the panel"
+  after "holder" returns "no reply"

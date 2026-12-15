@@ -1,0 +1,9 @@
+'Law.Procedure.sufficient' depends on axioms: [propext, Quot.sound]
+'Law.Procedure.Related.within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Procedure.Related.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+unavailable — 1 histories, 1 with flags, 1 with no history, changes permissions false
+registry — 6 histories, 6 with flags, 6 with no history, changes permissions false
+referral — 7 histories, 7 with flags, 6 with no history, changes permissions true
+indirect — 27 histories, 16 with flags, 16 with no history, changes permissions false
+direct — 144 histories, 40 with flags, 36 with no history, changes permissions true
+Changing just the access condition restores a three-step guarantee and one step after C declines and A answers no.

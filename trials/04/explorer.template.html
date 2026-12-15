@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who received the notice? · Law 04</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f9f7f0;--ink:#1c3233;--green:#075e55;--dark:#133f3c;--line:#c8d2cb;--tint:#e0eee7;--clay:#8c3a21;--warm:#fae9d8}
+body{color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:0 auto;padding:18px 4vw 50px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px;gap:10px}
+header span,.cap,h3{color:var(--clay);text-transform:uppercase;letter-spacing:.11em;font-size:12px;font-weight:720}
+header span{color:var(--ink)}
+button,select{font:inherit;color:inherit;background:white;cursor:pointer;padding:8px 13px;border-radius:5px;border:1px solid #94a8a1;font-size:15px;font-weight:550}
+button:hover,button[aria-pressed=true]{background:var(--tint)}
+nav button[aria-pressed=true],.dark{color:white;background:var(--dark);border-color:var(--dark)}
+.dark:hover{background:var(--green)}
+:focus-visible{outline:3px solid #bf6509;outline-offset:3px}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.035em;line-height:1.12;font-weight:500}
+h1{font-size:clamp(39px,5vw,66px);margin:23px 0 9px}
+h2{font-size:clamp(26px,3.2vw,36px);margin:6px 0 14px}
+p{margin:0 0 14px} .intro{font-size:18px;max-width:68ch}
+nav,.flex{display:flex;flex-wrap:wrap;gap:8px}
+nav{margin:23px 0 24px;border-bottom:1px solid var(--line);padding-bottom:17px}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4.7vw;align-items:start}
+.box{background:white;border:1px solid var(--line);border-radius:6px;padding:20px;box-shadow:0 2px 4px #283a3207}
+h3{margin:0 0 8px}
+#question{font:24px/1.25 Georgia,serif;margin-top:7px}
+.answers{display:grid;gap:8px}
+.answers button{width:100%;text-align:left}
+small,.note,footer{font-size:14px;line-height:1.52;color:#435d5b}
+a{color:var(--green);text-underline-offset:3px}
+.raw{margin:26px 0 15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
+summary{color:var(--green);font-weight:650;cursor:pointer}
+pre{background:#193b3a;color:#fbfaf5;padding:17px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 ui-monospace,monospace;border-radius:5px}
+#rawName{margin:14px 0 0;max-width:100%}
+#view{margin:17px 0}
+.timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;text-align:center;margin:20px 0 16px;gap:4px}
+.timeline:before{content:'';height:2px;position:absolute;background:var(--line);top:16px;left:10%;right:10%;z-index:-1}
+.point{display:block;margin:auto;width:34px;height:34px;border-radius:50%;background:var(--paper);border:2px solid var(--line);font-size:15px;line-height:30px}
+.mark .point{background:var(--green);color:white;border-color:var(--green)}
+.current .point{outline:3px solid #ad542e;outline-offset:2px}
+.tick{font-size:13px;overflow-wrap:anywhere;line-height:1.22}
+.tick i{margin-top:11px;display:block;font-style:normal;color:var(--green);font-weight:620}
+.tick b{display:block;color:var(--clay);margin-top:8px}
+label{display:flex;align-items:center;gap:10px;font-size:15px;margin:10px 0}
+label select{margin-left:auto;min-width:0}
+input{accent-color:var(--green);width:20px;height:20px;flex-shrink:0;margin:0}
+.controls{padding:10px 0;border-top:1px solid var(--line)}
+.facts{padding:15px 18px;background:#eeece3;border-radius:5px}
+.facts strong{display:block;font-size:16px}
+.facts div+div{border-top:1px solid #ced0c6;padding-top:9px;margin-top:9px}
+#feedback{background:var(--tint);border-left:3px solid var(--green);padding:10px 14px;font-size:15px;margin-bottom:15px}
+#feedback.alternate{background:var(--warm);border-color:var(--clay)}
+.line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:10px 0;line-height:1.4}
+.line b{white-space:nowrap;color:var(--green)}
+.line small{display:block}
+#result{margin:12px 0}
+#result p{margin:10px 0 0}.cap{margin:3px 0}
+#answerTitle{font-size:26px}
+footer{max-width:82ch} [hidden]{display:none!important}
+@media(max-width:790px){main{grid-template-columns:1fr;gap:15px}nav button{padding:8px;font-size:14px}nav{margin:18px 0 16px}.box{padding:16px}.intro{font-size:16px}.tick{font-size:12px}}
+@media(max-width:470px){nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}nav button{padding:6px 3px;font-size:13px}header span{font-size:11px}label{flex-wrap:wrap}label select{margin-left:0;max-width:100%}.point{width:29px;height:29px;line-height:25px}.timeline:before{top:14px}.line{font-size:15px}}
+</style>
+</head>
+<body>
+<header><span>Law &nbsp; / &nbsp; Trial 04</span><button id="reset">Reset exercise</button></header>
+<h1>Who received the notice?</h1>
+<p class="intro">Predict what the executable rules will say. Reveal the result, then change one assumption and see which answers survive.</p>
+<nav aria-label="Exercises">
+<button id="tab0" aria-pressed="true">01 &nbsp; Timing</button>
+<button id="tab1" aria-pressed="false">02 &nbsp; Authority</button>
+<button id="tab2" aria-pressed="false">03 &nbsp; Identity</button>
+</nav>
+<noscript>This exercise needs JavaScript. The archive includes the command line programs.</noscript>
+<main>
+<section>
+<div id="case" class="cap"></div>
+<h2 id="title"></h2>
+<div id="description"></div>
+<div id="view"></div>
+<div id="controls" class="controls" hidden></div>
+<small id="source"></small>
+</section>
+<section class="box">
+<div id="predict">
+<div class="cap">Your prediction</div>
+<p id="question"></p>
+<div class="answers" id="choices"></div>
+<p class="note" style="margin-top:15px">You can inspect the exact rules below. Answers stay on this page.</p>
+<button id="skip" class="dark">Reveal without guessing</button>
+</div>
+<div hidden id="answer">
+<div id="feedback"></div>
+<div class="cap">Lean results</div>
+<h2 id="answerTitle"></h2>
+<div id="result" aria-live="polite"></div>
+<div id="explanation" class="note"></div>
+<div class="flex" style="margin-top:16px"><button id="next" class="dark">Next exercise</button><button id="again">Try again</button></div>
+</div>
+</section>
+</main>
+<details class="raw"><summary>Inspect the executable text and initial record</summary>
+<select aria-label="Document" id="rawName"></select><pre id="rawText"></pre></details>
+<footer>These are synthetic examples of research translations. A result means the selected clauses support it on the supplied record. Silence leaves other legal grounds open. The original texts and the modeling choices are distinct. All result tables were computed in Lean. The page works offline and sends no responses.</footer>
+<script>
+"use strict";
+const data=/*TABLES*/;
+const el=id=>document.getElementById(id);
+const node=(tag,text,cl)=>{const v=document.createElement(tag);v.textContent=text;if(cl)v.className=cl;return v};
+const items=[
+ {tag:"Israel · Contracts Law §10",title:"Two copies, one acceptance",text:"Noa accepts Tal’s offer. Tal receives the acceptance at time 2 and a copy of the same notice at time 4. Noa’s withdrawal reaches Tal at time 3.",extra:"The original rule looks for any matching delivery no earlier than the withdrawal. The revision keeps only the earliest deliveries for this acceptance and offeror.",question:"Which drafts support withdrawal on this record?",choices:["Both drafts","Only the original","Only the revision","Neither draft"],correct:1,why:"The original can use the copy at 4. The revised rule compares the withdrawal to time 2.",source:"Knesset scan · enacted Hebrew, p. 1",url:"https://fs.knesset.gov.il/7/law/7_lsr_208381.pdf#page=1"},
+ {tag:"Germany · BGB §167(1)",title:"One declaration, two routes",text:"Pat declares the appointment of Alex for transaction T. The declaration went to exactly one person, either Alex or Dana. Dana is the intended counterparty for T.",extra:"The modeled grant can follow from a declaration to the agent or to the intended third party. Kim is connected only to a different transaction.",question:"What survives the uncertainty about who received the declaration?",choices:["The grant and one common route","The grant, through different routes","The grant in just one record","No grant in either record"],correct:1,why:"The same grant follows through the agent in one record and the intended third party in the other.",source:"German federal legal portal · §167",url:"https://www.gesetze-im-internet.de/bgb/__167.html"},
+ {tag:"Fictional desk · delivery credit",title:"Someone, but who?",text:"Ada sends a letter. Exactly one account holder received it before or at closing. The recipient was either Ada herself or Ben.",extra:"The desk credits the recipient of a timely message. The sender may also receive it. The two roles can name one person.",question:"Which credit is guaranteed?",choices:["Ada is credited","Ben is credited","Both are credited","Someone is credited, but the person varies"],correct:3,why:"The two possible records agree that someone qualifies. The credited person differs.",source:"Synthetic development exercise"}
+];
+let i=0,revealed=false,t=3,copy=true,tal=true,restricted=true,other=false,docs=[];
+function choose(n){
+ i=n;revealed=false;t=3;copy=true;tal=true;restricted=true;other=false;
+ const q=items[i];
+ items.forEach((_,j)=>el("tab"+j).setAttribute("aria-pressed",i===j));
+ el("case").textContent=q.tag;el("title").textContent=q.title;
+ el("description").replaceChildren(node("p",q.text),node("p",q.extra,"note"));
+ el("question").textContent=q.question;
+ el("choices").replaceChildren();
+ q.choices.forEach((x,j)=>{const b=node("button",x);b.onclick=()=>reveal(j);el("choices").append(b)});
+ el("predict").hidden=false;el("answer").hidden=true;el("controls").hidden=true;
+ const src=node(q.url?"a":"span",q.source);if(q.url){src.href=q.url;src.target="_blank";src.rel="noopener noreferrer"}el("source").replaceChildren(src);
+ const d=i===1?data.bgb:data.desk;
+ docs=i===0?[["Original",data.il.original],["Revision",data.il.revised],["Swapped recipient",data.il.mistake],["Initial record",data.il.record]]:[["Rules",d.source],["Initial record",d.record]];
+ el("rawName").replaceChildren(...docs.map((p,j)=>new Option(p[0],j)));read();
+ el("controls").replaceChildren();
+ if(!i){
+  const label=node("label","Withdrawal arrives at");const sel=node("select","");sel.id="time";
+  for(let j=1;j<=5;j++)sel.add(new Option("Time "+j,j));sel.value=t;sel.onchange=()=>{t=+sel.value;update()};label.append(sel);el("controls").append(label);
+  toggle("copy","Include a later copy at time 4",true,x=>copy=x);
+  toggle("offeree","Deliver withdrawal to Noa instead of Tal",false,x=>tal=!x)
+ }else{
+  toggle("single","Require exactly one recipient",true,x=>restricted=x);
+  if(i===1)toggle("outsider","Replace Dana with Kim as a possible recipient",false,x=>other=x)
+ }
+ update()
+}
+function toggle(id,text,value,act){
+ const label=node("label","");const b=document.createElement("input");b.type="checkbox";b.id=id;b.checked=value;b.onchange=()=>{act(b.checked);update()};
+ label.append(b,document.createTextNode(text));el("controls").append(label)
+}
+function reveal(j){
+ revealed=true;el("predict").hidden=true;el("answer").hidden=false;el("controls").hidden=false;
+ const q=items[i];el("feedback").className=j!==-1&&j!==q.correct?"alternate":"";
+ el("feedback").textContent=(j===-1?"Initial record. ":j===q.correct?"Your prediction matches. ":"The initial record gives a different result. ")+q.why;
+ el("next").textContent=i===2?"Back to timing":"Next exercise";update()
+}
+function read(){el("rawText").textContent=docs[el("rawName").selectedIndex][1]}
+function line(left,info,right){
+ const row=node("div","","line"),a=node("span",left);if(info)a.append(node("small",info));row.append(a,node("b",right));el("result").append(row)
+}
+function fact(label,value){const div=node("div","");div.append(node("strong",label),node("span",value));el("view").append(div)}
+function update(){
+ el("view").replaceChildren();el("result").replaceChildren();
+ const varied=t!==3||!copy||!tal||!restricted||other;
+ el("feedback").hidden=varied;
+ let text=items[i].text;
+ if(varied){
+  const count=restricted?"Exactly one person received it.":"Any combination of recipients is possible.";
+  if(i===0)text="Noa accepts Tal’s offer. Tal receives the acceptance at time 2"+(copy?" and a copy at time 4.":".")+" The withdrawal reaches "+(tal?"Tal":"Noa")+" at time "+t+".";
+  else if(i===1)text="Pat declares the appointment of Alex for transaction T. Dana is the intended counterparty for T. "+count;
+  else text="Ada sends a letter at or before closing. The possible recipients are Ada and Ben, who both have accounts. "+count;
+ }
+ el("description").firstChild.textContent=text;
+ if(i===0){
+  el("view").className="timeline";
+  for(let n=1;n<=5;n++){
+   const a=n===2||n===4&&copy;const tick=node("div","","tick"+(a?" mark":"")+(t===n?" current":""));
+   tick.append(node("span",n,"point"));if(a)tick.append(node("i",n===2?"First":"Copy"));if(n===t)tick.append(node("b",tal?"To Tal":"To Noa"));el("view").append(tick)
+  }
+  if(!revealed)return;
+  const c=data.il.cases.find(x=>x.time===t&&x.copy===copy&&x.tal===tal);
+  el("answerTitle").textContent="Withdrawal at time "+t;
+  ["Original","Earliest delivery","Earliest, recipient swapped"].forEach((title,j)=>{
+   const hits=c.hits[j];line(title,hits.length?"Uses "+hits.map(v=>v==="first"?"time 2":"time 4").join(" and "):"",hits.length?"Supported":"No support")
+  });
+  el("explanation").textContent="The third draft tests delivery to the offeree, Noa. The Hebrew uses למציע, the offeror. Changing the declaration and all uses consistently passes both static checks. A tie counts as timely. The earliest-copy rule is our stress-test interpretation.";
+ }else{
+  el("view").className="facts";
+  const people=i===1?["Alex",other?"Kim":"Dana"]:["Ada","Ben"];
+  fact("Possible recipients",people.join(" and "));fact("Evidence constraint",restricted?"Exactly one received it":"Any combination, including neither");
+  if(!revealed)return;
+  const d=i===1?data.bgb:data.desk;
+  const rows=other?(restricted?d.other:d.otherFree):(restricted?d.restricted:d.free);
+  const n=rows.filter(([_,hits])=>hits.length).length;
+  el("answerTitle").textContent=(i===1?"Grant":"Someone credited")+" in "+n+" of "+rows.length+" records";
+  for(const [bits,hits] of rows){
+   const who=people.filter((_,j)=>bits[j]).join(" + ")||"Neither";
+   const route=i===1?hits.map(h=>h[0].split(") ")[1]).join(" and "):hits.map(h=>h[1][2]).join(" and ");
+   line(who,hits.length?(i===1?"Via ":"Credit for ")+route:"",hits.length?"Supported":"No support")
+  }
+  el("explanation").textContent=(restricted?"Changing the recipient flips two findings together. ":"The independent model also permits both and neither. ")+(i===1?"The form result in paragraph 2 is a separate question.":"Every record can have a recipient without one person being credited in every record.")
+ }
+}
+items.forEach((_,j)=>el("tab"+j).onclick=()=>choose(j));
+el("skip").onclick=()=>reveal(-1);el("rawName").onchange=read;el("again").onclick=()=>choose(i);el("next").onclick=()=>choose((i+1)%3);
+el("reset").onclick=()=>choose(0);choose(0)
+</script>
+</body></html>

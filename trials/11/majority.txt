@@ -1,0 +1,3 @@
+One scope edit — both majority decisions, holders, deductions and returns match. Original extra cards still pass.
+48 nonempty subsets checked, including the full families.
+On card 13, repeating the first account under a fresh name changes the return from 1 to 3.

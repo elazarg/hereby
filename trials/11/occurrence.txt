@@ -1,0 +1,4 @@
+Cards 1–9 agree on all 15 named result sets and 9 decisions.
+Earn bindings differ on 6 readings, growing from 6 to 21 in total.
+Extra agrees on both readings and Roll. Earn bindings grow from 2 to 6.
+{a:KAx2 | Ax2} changes Hold to Pay. Earn pairs the absent flare a:KAx2 with Ax2.

@@ -1,0 +1,7 @@
+Show presence of "grant"
+On "accept filing"
+  set "timely" to yes
+  reply "recorded"
+On "recognize residence"
+  set "resident" to yes
+  reply "recorded"

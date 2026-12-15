@@ -1,0 +1,5 @@
+2048 assignments. Foundation supported on 112. One added test changed 56.
+Changed with making but no adoption: 16. Adoption but no making: 16.
+(Lines, maximum leading spaces): named (26, 2), binary (27, 10).
+Splitting the qualification changed no consequence. A common supporting label disappeared.
+Agency: no grant is refused. Scope and third-party communications are missing.

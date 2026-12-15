@@ -1,0 +1,12 @@
+bgb
+Relations — 174 edits, 146 rejected by sorts and binding (11 unbound), 174 by roles and binding.
+Comparisons — 24 edits, 12 rejected by sorts and binding (0 unbound), 12 by roles and binding.
+BGB matched all 64 records, 20 grants, 16 form results.
+Single recipient. 2/2 with constraints, 3/4 independent. Kim instead of Dana gives 1/2.
+il
+Relations — 120 edits, 108 rejected by sorts and binding (0 unbound), 120 by roles and binding.
+Comparisons — 16 edits, 0 rejected by sorts and binding (0 unbound), 0 by roles and binding.
+IL matched 24 empty/single observations and 12 identity or missing-premise controls.
+IL missed 12/48 timing records against the earliest matching observation.
+The second copy at 4 made withdrawal at 3 pass despite first receipt at 2.
+A consistent recipient change passes role checking and reverses both test answers.

@@ -1,0 +1,26 @@
+Roles
+  "file" from "files"
+  "opens" from "starts"
+  "closes" from "ends"
+  "arrival" from "receipts"
+
+Findings
+  fixed "period" for "file", "opens", "closes"
+  varying "receipt" for "file", "arrival"
+  fixed "complete form" for "arrival"
+In "receipt" keep earliest "arrival" per "file"
+
+In each reading
+  "qualifying reply" for "file", "opens", "closes", "arrival"
+    under "First batch" if "period" and "receipt" and "complete form"
+
+Register
+Keep each trigger separate
+For each "period" from "opens" through "closes"
+  look for "qualifying reply" dated by "arrival" for that same record
+  if absent at expiry
+  derive "no qualifying reply" for "file", "opens", "closes"
+
+After the register
+  "route for review" for "file"
+    under "Review on silence" for some "opens", "closes" if "no qualifying reply"

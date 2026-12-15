@@ -1,0 +1,8 @@
+'Law.Book.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Book.review_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Book.page_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scope, role, timing, variation, quantity and display controls passed. An omitted sender test and a wrong quantifier both run and change results.
+Market — 64 files, 88 readings. Exact retained matches, final results, common grounds and balances.
+Both independent edits agreed on every disposition. Different outcomes [m3, pair0, twice]. Only multiplicities changed [m2, one3-6].
+Earliest receipt — 8 subsets at 3 cutoffs, identical checks and settled matches, pending rows withheld.
+Watches — 11 files, 19 readings, identical register checks and downstream matches after dropping the redundant entry alias.

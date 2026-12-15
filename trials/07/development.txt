@@ -1,0 +1,8 @@
+'Law.Testimony.frontier_iff' depends on axioms: [propext, Quot.sound]
+'Law.Testimony.no_leak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Testimony.prospective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Testimony.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+Whole 0/2 grants, split 1/4, strict blocked, named source 0/1. Duplicate did not break the tie.
+98 combinations of effective date and filing cutoff distinguish correction and move.
+Seven invalid edits rejected. A different source may make a new statement.
+1920 policy and evidence combinations matched direct search and reversed input.

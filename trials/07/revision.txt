@@ -1,0 +1,10 @@
+'Law.Archive.expired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Archive.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Archive.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+Frozen later order — day 6 wrongly keeps the first clerk's report, rejecting the second.
+correction-ontario — day 4 keeps listed only, neither clerk supplies day 6, grounds and witnesses persist.
+Day 7 remains open given only negative docket evidence through day 6.
+new-order — day 4 keeps listed only, neither clerk supplies day 6, grounds and witnesses persist.
+verified — day 4 keeps first clerk, neither clerk supplies day 6, grounds and witnesses persist.
+Twin's order starts on day 5 only. Ren's bar persists.
+Unknown, empty and duplicate spans rejected. Search bound enforced on active statements.

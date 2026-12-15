@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When does silence count? · Law 06</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f7f6f1;--ink:#132f31;--sub:#465e5b;--line:#c8d4cc;--green:#075c55;--warm:#99441f;--mint:#dfeee7}
+body{font:16px/1.52 system-ui,sans-serif;color:var(--ink);background:var(--bg);max-width:1170px;margin:auto;padding:20px 4vw 32px}
+header,footer,nav,.row{display:flex;justify-content:space-between;gap:9px;align-items:center;flex-wrap:wrap}
+header,footer{padding:10px 0;border-bottom:2px solid var(--ink)}
+footer{font-size:13px;border-top:1px solid var(--line);border-bottom:0;margin-top:20px;color:var(--sub)}
+header,.label,legend,h3{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:730;color:var(--warm)}
+header span:last-child{color:var(--sub)}
+h1,h2,.finding{font-family:Georgia,serif;letter-spacing:-.025em;line-height:1.06;font-weight:normal;margin:.38em 0}
+h1{font-size:clamp(2.35rem,5.1vw,4.25rem)}h2{font-size:clamp(1.65rem,3.5vw,2.3rem)}h3{margin:0 0 .6rem}
+p{margin:.45rem 0 1rem}a,summary{color:var(--green);text-underline-offset:3px}
+nav{justify-content:flex-start;gap:4px;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+button,select{font:inherit;font-size:15px;color:var(--green);background:#fff;border:1px solid #9bb3a9;border-radius:5px;cursor:pointer;min-height:41px;padding:8px 13px;font-weight:620;max-width:100%}
+button:hover:not(:disabled),select:hover{background:var(--mint);border-color:var(--green);color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e19248;outline-offset:2px}
+nav button{border-color:transparent;background:none}select{display:block;width:100%;margin-top:5px}
+main{margin-top:18px}.lede{max-width:78ch;color:var(--sub);font-size:17px}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}
+section,aside{min-width:0;border:1px solid var(--line);padding:clamp(15px,2vw,25px);background:white;border-radius:9px}
+aside{background:var(--mint);border-color:#c1dace}
+.move,.entry{padding:15px 0;border-bottom:1px solid var(--line)}
+.move:last-child,.entry:last-child{padding-bottom:0;border:0}
+.entry{padding:10px 0}.step{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hint,small,.trail{font-size:14px;color:var(--sub)}.trail{line-height:1.75;overflow-wrap:anywhere}
+.finding{font-size:clamp(1.65rem,3.2vw,2.25rem);margin-bottom:14px}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+.bar div{padding:12px 10px;background:#ffffffa3;border-radius:6px;font-size:13px;color:var(--sub)}
+.bar strong{display:block;color:var(--green);font-size:1.1rem;margin-top:3px}
+.entry span{font-weight:700;color:var(--green)}
+.tip{padding:12px 14px;border-left:3px solid var(--warm);font-size:15px;margin:15px 0 0;background:#f6f1e9}
+fieldset{padding:0;border:0;margin:0 0 20px;min-width:0}legend{padding:0 0 3px}
+details{margin:16px 0}summary{cursor:pointer;font-weight:650}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#163537;color:white;padding:16px;font:14px/1.55 monospace;border-radius:7px}
+.track{display:flex;gap:2px;margin:10px 0 4px;height:14px}.track i{display:block;height:100%;border-radius:2px;background:#cad8d1}.track .covered{background:var(--green)}.track .hole{background:repeating-linear-gradient(120deg,#ae5027,#ae5027 2px,#fff1e6 2px,#fff1e6 6px)}
+label.check{display:flex;align-items:center;gap:8px}input{width:18px;height:18px;accent-color:var(--green)}.badge{color:var(--warm);font-size:14px;font-weight:650}
+@media(max-width:720px){body{padding-top:9px}.grid{grid-template-columns:1fr;gap:12px}header{font-size:10px}nav{display:grid;grid-template-columns:1fr 1fr}nav button{padding:6px}aside,section{padding:16px}h1{margin:18px 0}select{font-size:14px}nav button{font-size:14px}}
+</style></head><body>
+<header><span>Law &ensp; / &ensp; Language experiments</span><span>06 &ensp; Questions &amp; evidence</span></header>
+<h1>When does silence count?</h1>
+<nav aria-label="Experiment"></nav>
+<main></main>
+<details><summary>Read the controlled text</summary><pre id="source"></pre></details>
+<footer>Fictional records · Results computed in Lean · No live data or legal advice<span>Works offline</span></footer>
+<script>
+function plain(value){
+ const span=document.createElement('span');
+ span.textContent=String(value);
+ return span.innerHTML;
+}
+const data=/*DATA*/;
+const main=document.querySelector('main'),nav=document.querySelector('nav'),src=document.querySelector('#source');
+const parts=['Desk','Witnesses','US · Admission','UK · Fees'];
+let screen=0,policy='referral',path=[],day=2,coverage=0,entry=0,base=true;
+function button(text,action,active,disabled=false){return '<button data-act="'+action+'"'+(active===undefined?'':' aria-pressed="'+active+'"')+(disabled?' disabled':'')+'>'+text+'</button>'}
+function select(name,label,opts,value){return '<label><span class="label">'+label+'</span><select id="'+name+'">'+opts.map(([k,v])=>'<option value="'+k+'" '+(k==value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'}
+function stat(label,v){return '<div>'+label+'<strong>'+(v===null?'No guarantee':v===0?'Ready now':v+' step'+(v===1?'':'s'))+'</strong></div>'}
+function play(){
+ const will=screen===1,s=data[policy],node=path.length?path.at(-1).child:s.root;
+ const title=will?'Whose word is required?':'Who received the letter?';
+ const intro=will?'Exactly two of A, B and C observed the signing. A and B signed in time. C signed late. Find the operative ground, or establish that neither ground applies. The access policies here are invented.':'Exactly one of Ada and Ben received a letter. You are the reviewer. Choose the reply you receive, then see whether you can identify the recipient or close the file.';
+ const opts=will?[['indirect','Proof by inference'],['direct','Require C’s own answer']]:[['referral','Register on refusal, panel on silence'],['registry','Register on refusal, no silence'],['unavailable','No access']];
+ let left=select('policy','Access policy',opts,policy);
+ left+='<div class="move"><div class="row"><strong>History</strong>'+button('Undo','undo',undefined,!path.length)+'</div><div class="trail">'+(path.map(p=>plain(p.name)+' → '+plain(p.reply)).join(' &nbsp; / &nbsp; ')||'No steps taken')+'</div></div>';
+ for(const [i,m] of node.moves.entries()){
+   left+='<div class="move"><strong>'+plain(m.label)+'</strong>';
+   if(m.blocked.length)left+='<div class="badge">Blocked</div><small>Available '+m.blocked.map(plain).join(' and ')+'</small>';
+   else left+='<div class="step">'+m.edges.map((e,j)=>button(plain(e.reply),i+','+j)).join('')+'</div>';
+   left+='</div>';
+ }
+ if(!node.moves.length)left+='<p class="hint">No steps remain.</p>';
+ const rows=node.ids.map(i=>s.rows[i]),answer=r=>[...new Set(r.answer)].map(plain).join(' / ')||'Neither ground';
+ const known=node.costs[0]===0;
+ let right='<h3>Current position</h3><div class="finding">'+(known?(will?answer(rows[0]):'Delivered to '+answer(rows[0])):will?'Ground unresolved':'Recipient unknown')+'</div>';
+ if(node.routes.length)right+='<strong>May refer to the panel.</strong> The evidence still allows either recipient.';
+ else if(!known)right+='<p>No separate closure route is open.</p>';
+ right+='<div class="bar">'+stat('Know the result',node.costs[0])+stat('Know it or close',node.costs[1])+'</div><p class="hint">Minimum steps in the worst case, counting every possible reply.</p>';
+ right+='<h3>'+rows.length+' compatible record'+(rows.length===1?'':'s')+'</h3>';
+ for(const r of rows){
+   const v=Object.fromEntries(r.selected);
+   right+='<div class="entry">'+(will?v.observers.map(plain).join(' + ')+' · Intent showing '+(v['intent showing'].length?'made':'absent')+' → ':'Delivered to ')+'<span>'+answer(r)+'</span></div>';
+ }
+ let tip=will?'Try “no” from A. With only B and C left, C must have observed. Now require C’s own answer and try a refusal.':'Try “refused”, undo it, then choose “no reply”. Count the records and compare your options.';
+ if(policy==='unavailable')tip='No source can be asked. Nothing in the history records a refusal.';
+ if(policy==='registry')tip='A refusal opens the register. Even in the worst case, you can determine the recipient.';
+ display(title,intro,left,right,tip,s.text)
+}
+function display(title,intro,left,right,tip,text){
+ main.innerHTML='<h2>'+title+'</h2><p class="lede">'+intro+'</p><div class="grid"><section>'+left+'</section><aside aria-live="polite">'+right+'</aside></div><p class="tip">'+tip+'</p>';
+ src.textContent=text;
+}
+function timing(){
+ const us=screen===2,s=data[us?'us':'uk'],end=us?30:111,first=us?1:20;
+ const row=s.rows[day*3+coverage],c=row.cells[entry+(!us&&!base?3:0)],t=row.day,k=row.through;
+ const intro=us?'A request concerns delivery in case A. The stipulated last day for a qualifying response is day 30. Compare an empty register with a timely or late denial.':'A fees notice was given on day 20. The supplied three-month period ends on day 111. Change the date, payment record and other grounds for the duty.';
+ let left='<fieldset><legend>Review at the close of day</legend><div class="step">'+s.days.map((d,i)=>button(d,'day'+i,day===i)).join('')+'</div></fieldset>';
+ left+=select('entry',us?'Response history':'Payment history',us?[[0,'No reply'],[1,'Signed denial on day 30'],[2,'Signed denial on day 31']]:[[0,'No transfer'],[1,'Paid on day 111'],[2,'Paid for another notice on day 111']],entry);
+ left+='<p class="hint">Only entries through the review date count.</p>';
+ left+=select('coverage','Register complete through',[[0,'Review date · day '+t],[1,'One day short · day '+(Math.min(t,end)-1)],[2,'No period covered']],coverage);
+ if(!us)left+='<p><label class="check"><input id="base" type="checkbox" '+(base?'checked':'')+'>Other conditions for the duty hold</label></p>';
+ const last=Math.min(t,end),solid=Math.max(0,k-first+1),missing=last-Math.max(first-1,k);
+ left+='<div class="track" aria-hidden="true">'+[[solid,'covered'],[missing,'hole'],[end-last,'']].map(([n,cl])=>n>0?'<i class="'+cl+'" style="flex:'+n+'"></i>':'').join('')+'</div><div class="row"><small>Day '+first+'</small><small>Day '+end+'</small></div><small>Green covers verified days. Hatching marks gaps. Grey marks future days.</small>';
+ const open=c.state==='period still open',gap=c.results===null,found=c.seen.length>0;
+ let title=gap?'Insufficient coverage':open?'Too early for default':found?(us?'Timely denial recorded':'Timely payment recorded'):(us?'Admitted by default':'Fee condition applies');
+ let desc=gap?'A relevant entry may be missing. Downstream conclusions are withheld.':open?'An empty register through today cannot settle the rest of the response period.':found?'The matching entry on day '+c.seen[0]+' settles this question even with gaps elsewhere.':'The register covers every required day through day '+last+'. No qualifying entry appears.';
+ let right='<h3>At the close of day '+t+'</h3><div class="finding">'+title+'</div><p>'+desc+'</p><h3>Effects in this model</h3>';
+ if(us){
+   right+='<div class="entry"><span>Case A</span> · '+(gap?'Default unresolved.':c.results.length?'Delivery is conclusive by default.':'No admission by default.')+'</div><div class="entry"><span>Case B</span> · '+(gap?'No inference.':c.results.length?'Use of this admission against the party is barred.':'No default admission to carry over.')+'</div><div class="entry"><span>Actual delivery</span> · Both possibilities remain.</div>';
+ }else{
+   right+='<div class="entry"><span>Section 9</span> · '+(gap?'Effect unresolved.':found?'Payment removes this obstacle.':t<end?'Qualifies the duty while payment is outstanding.':'No timely payment for this notice.')+'</div><div class="entry"><span>Section 1</span> · '+(gap?'Downstream calculation withheld.':c.results.includes("obligation remains")?'Obligation remains on the supplied assumptions.':found?'Other conditions are missing. No duty follows.':'No obligation in this example while the fee condition applies.')+'</div>';
+ }
+ right+='<p class="hint">See '+(us?'<a href="https://www.law.cornell.edu/rules/frcp/rule_36">Rule 36(a)(3) and (b)</a>':'<a href="https://www.legislation.gov.uk/ukpga/2000/36/enacted#section-9">FOIA 2000, section 9 as enacted</a>')+'. The dates are inputs. The model covers selected effects only.</p>';
+ display(us?'Has the response period run?':'Does payment restore a duty?',intro,left,right,us?'At day 30 try a register one day short, then add a timely denial. A gap matters differently when a positive entry exists.':'At day 111 select timely payment. Clear the other conditions and compare which conclusion survives.',s.text);
+}
+function draw(focus){
+ nav.innerHTML=parts.map((p,i)=>button(p,'screen'+i,screen===i)).join('');
+ if(screen<2)play();else timing();
+ if(focus)document.querySelector(focus)?.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+ const a=e.target.dataset.act;if(!a)return;
+ if(a.startsWith('screen')){
+   screen=+a.slice(6);path=[];policy=screen===1?'indirect':'referral';day=screen===3?3:2;coverage=0;entry=0;base=true;
+ }else if(a.startsWith('day'))day=+a.slice(3);
+ else if(a==='undo')path.pop();
+ else{const [i,j]=a.split(',').map(Number),m=(path.at(-1)?.child||data[policy].root).moves[i];path.push({name:m.name,...m.edges[j]});}
+ draw('[data-act="'+(a.includes(',')?'undo':a)+'"]');
+});
+document.addEventListener('change',e=>{
+ const {id,value,checked}=e.target;
+ if(id==='entry')entry=+value;else if(id==='coverage')coverage=+value;
+ else if(id==='policy'){policy=value;path=[]}else if(id==='base')base=checked;else return;
+ draw('#'+id);
+});
+draw();
+</script></body></html>

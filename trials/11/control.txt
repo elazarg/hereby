@@ -1,0 +1,10 @@
+'Law.Across.every_iff' depends on axioms: [propext, Quot.sound]
+'Law.Across.summary_suffices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Across.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Across.attached_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Balance.conserved' depends on axioms: [propext]
+'Law.Balance.extensional' depends on axioms: [propext, Quot.sound]
+18 bad market drafts or inputs rejected. Order, quoted delimiters, gaps and duplicate witnesses checked.
+Charging for a merely possible allegation changes the return on card 3 from 3 to 0.
+All 9 watch decisions agree, with no other claimant. Removing the K restriction also refuses V.
+Insufficient coverage blocks the final rules. The event producer cannot be imported.

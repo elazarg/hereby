@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the record qualify? · Law 03</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193131;--teal:#006355;--pine:#163e39;--light:#e6f1ec;--paper:#f8f7f1;--line:#ccd6cf;--rust:#913c1e;--soft:#f7e9d9;--muted:#486060}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1300px;padding:20px 4vw 42px}
+header{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.15em;font-weight:700;border-bottom:2px solid var(--ink);padding-bottom:11px}
+a{color:var(--teal);text-underline-offset:3px}
+h1,h2{font-family:Georgia,serif;line-height:1.14;font-weight:500;letter-spacing:-.03em;margin:0}
+h1{font-size:clamp(35px,5vw,60px);margin:24px 0 8px}
+h2{font-size:28px;margin-bottom:10px}
+p{margin:.4em 0 1em} .intro{max-width:72ch;font-size:17px}
+small,.note{color:var(--muted);font-size:14px}.note{margin-top:14px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #8da39c;border-radius:5px;background:white}
+button{padding:7px 13px;font-weight:560;font-size:14px}
+button:hover{background:var(--light)}
+select{font-size:14px;font-weight:600;padding:5px 3px;min-width:94px}
+select.open{background:var(--soft);color:#703913}
+:is(select,button,summary,a):focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.actions button:first-child{color:#fff;background:var(--pine)}
+main{display:grid;grid-template-columns:minmax(0, 39fr) minmax(0,61fr);gap:3.8vw}
+.inputs,.outputs{border-top:1px solid var(--line);padding:19px 0 0}
+label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px;line-height:1.34}
+label+label{border-top:1px solid var(--line)}
+fieldset{border:0;margin:0;padding:0}
+legend,h3{font:700 12px/1.25 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--rust);margin:0 0 4px;padding:0}
+fieldset+fieldset{margin-top:14px}
+.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}
+.card{border:1px solid var(--line);border-top:4px solid var(--teal);background:white;padding:14px;border-radius:4px}
+.card:last-child{border-top-color:var(--rust)}
+.card h3{color:var(--ink);letter-spacing:.04em;font-size:13px}
+.count{font:normal clamp(25px,2.6vw,37px)/1.3 Georgia,serif;letter-spacing:-.04em;display:block;padding-top:5px}
+.bar{display:block;height:6px;background:#e5eae6;margin:8px 0 10px}
+.bar span{display:block;height:100%;background:var(--teal)}.card:last-child .bar span{background:var(--rust)}
+.card small{display:block;line-height:1.35}
+.info{background:var(--light);border-left:3px solid var(--teal);padding:15px 18px;margin-bottom:23px}
+.info p{margin:0 0 .45em}.info p:last-child{margin:0}
+.row{padding:10px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:15px}
+.row strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+details{border-top:1px solid var(--line);padding:11px 0}summary{cursor:pointer;font-weight:590;color:var(--teal)}
+li{margin:.6em 0}ol{padding-left:1.6em}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--pine);color:white;font:14px/1.55 monospace;border-radius:5px}
+footer{margin-top:32px;border-top:1px solid var(--line);padding-top:15px;font-size:14px;color:var(--muted)}
+@media(max-width:920px){body{padding:15px 4vw}main{grid-template-columns:1fr;gap:24px}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}.inputs h2,.inputs .note{grid-column:1/-1}fieldset+fieldset{margin:0}}
+@media(max-width:610px){.inputs{display:block}fieldset+fieldset{margin-top:15px}.card{padding:10px 7px}.card h3{min-height:2.6em;font-size:12px}.card small{font-size:13px}.results{gap:5px}.count{font-size:clamp(15px,4.6vw,24px)}.card{overflow-wrap:anywhere}body{font-size:15px}}
+.jump{display:none}
+@media(max-width:920px){.jump{display:flex;gap:6px;position:sticky;top:0;padding:10px 0;margin:0 0 8px;z-index:1;background:var(--paper);border-bottom:1px solid var(--line)}.jump a{background:var(--pine);color:white;flex:1;font-size:13px;text-align:center;text-decoration:none;border-radius:5px;padding:4px 2px}.jump b{display:block;font-variant-numeric:tabular-nums}#results{scroll-margin-top:90px}}
+</style></head>
+<body>
+<header><span>Law &ensp; / &ensp; Experiment 03</span><a href="https://www.uscourts.gov/sites/default/files/2025-02/federal-rules-of-evidence-dec-1-2024.pdf#page=34">US Evidence Rule 803(5) ↗</a></header>
+<h1>Does the record qualify?</h1>
+<p class="intro">A witness made a record and also adopted it. Vary the findings. Compare a single rule, the same rule split into two routes, and a fictional amendment requiring written confirmation.</p>
+<noscript>This offline comparison needs JavaScript. The project archive includes a command-line version.</noscript>
+<div class="actions">
+<button id="reset">Reset example</button><button id="cross">Try mismatched freshness</button><button id="unsigned">Try unsigned adoption</button><button id="all">Dispute everything</button>
+</div>
+<div class="jump" aria-label="Jump to results"><a href="#results">Single rule<b></b></a><a href="#results">Split rule<b></b></a><a href="#results">Fictional edit<b></b></a></div>
+<main>
+<section class="inputs" id="inputs"><h2>Findings</h2></section>
+<section class="outputs" id="results"><h2>Exception to the hearsay rule</h2>
+<div aria-live="polite" aria-atomic="true">
+<div id="title"></div>
+<div id="cards" class="results"></div>
+<div class="info" id="insight"></div>
+<h2>After admission</h2>
+<div class="row"><span>Permission to read into evidence</span><strong id="read"></strong></div>
+<div class="row"><span>Prohibition on receiving as an exhibit</span><strong id="block"></strong></div>
+</div>
+<p class="note">All three drafts agree on these effects. Recorded admission is a separate input. An adverse offer removes this specific obstacle to exhibit receipt. Other obstacles could remain.</p>
+<details open><summary>Which findings suffice?</summary>
+<p>Each route below is sufficient by itself in the first two drafts. Removing any one finding leaves a possible failure.</p><ol id="reasons"></ol>
+<p>The fictional amendment needs written confirmation on either route.</p></details>
+<details><summary>Read the three executable drafts</summary>
+<label>Draft <select id="version"><option>Single rule</option><option>Split rule</option><option>Fictional edit</option></select></label>
+<pre id="source"></pre></details>
+</section>
+</main>
+<footer>Independent yes or no alternatives, before any procedural defaults. The browser filters 2,048 assignments evaluated by Lean for each draft. The counts include hypothetical combinations and carry no probability. The reset example fixes availability to yes. Changing availability has no effect here. This is a research translation of one paragraph from the December 2024 edition. It does not determine admissibility or provide legal advice.</footer>
+<script>
+"use strict";
+const data = /*LEAN_DATA*/;
+const el=id=>document.getElementById(id);
+const nodes=[];
+const titles=["Single rule","Split rule","Fictional edit"];
+const labels=["The witness once knew the matter","The witness can now testify fully and accurately from memory","The witness made this record","The matter was fresh at making","The witness adopted this record","The matter was fresh at adoption","The record reflects the witness’s knowledge accurately","The court admitted it under this paragraph","An adverse party offered it as an exhibit","The witness supplied written confirmation","The declarant is available"];
+const group={0:"Knowledge and recall",2:"Making and adoption",6:"Accuracy and admission",9:"Other inputs"};
+function tag(t,s,cls){const n=document.createElement(t);n.textContent=s;if(cls)n.className=cls;return n}
+let fs;
+for(let i=0;i<labels.length;i++){
+ if(group[i]){fs=tag("fieldset","");fs.append(tag("legend",group[i]));el("inputs").append(fs)}
+ const label=tag("label",labels[i]);
+ const select=document.createElement("select");
+ ["No","Yes","Disputed"].forEach((v,j)=>select.add(new Option(v,j)));
+ select.onchange=update;label.append(select);fs.append(label);nodes.push(select)
+}
+el("inputs").append(tag("p","Disputed means both answers are considered. Freshness is relevant only at an event that occurred. Written confirmation matters only in the fictional edit.","note"));
+const reasons=data.drafts[0].reasons[0];
+reasons.forEach(ps=>el("reasons").append(tag("li",ps.map(([k,v])=>(v?"Yes — ":"No — ")+k).join(". ")+".")));
+function update(){
+ const chosen=nodes.map(s=>{s.className=s.value==="2"?"open":"";return +s.value});
+ const n=chosen.length;
+ const ids=data.drafts[0].index.map((_,i)=>i).filter(i=>chosen.every((v,j)=>v===2||v===((i>>(n-1-j))&1)));
+ const count=ids.length;
+ const view=data.drafts.map(d=>ids.map(i=>d.dict[d.index[i]]));
+ const hit=(rows,k)=>rows.filter(r=>r[k].length).length;
+ const fmt=x=>x.toLocaleString("en-US")+" / "+count.toLocaleString("en-US");
+ el("title").textContent="Support across "+count.toLocaleString("en-US")+(count===1?" alternative":" alternatives");
+ el("cards").replaceChildren();
+ view.forEach((rows,j)=>{
+  const box=tag("div","","card"), num=hit(rows,0);
+  document.querySelectorAll(".jump b")[j].textContent=fmt(num);
+  const bar=tag("div","","bar"),fill=tag("span","");
+  fill.style.width=100*num/count+"%";bar.append(fill);
+  const common=rows[0][0].filter(x=>rows.every(row=>row[0].includes(x)));
+  let info=num===0?"No support":num<count?"Support varies":common.length?"Common rule in every case":"No common rule label";
+  box.append(tag("h3",titles[j]), tag("span",fmt(num),"count"), bar, tag("small",info));
+  el("cards").append(box)
+ });
+ const made=view[1].filter(r=>r[0].includes("803(5) M")).length, adopted=hit(view[1],0)-made;
+ const change=hit(view[0],0)-hit(view[2],0);
+ const split=made&&adopted?"Both routes contribute. ":made?"Only the making route contributes. ":adopted?"Only the adoption route contributes. ":"Neither route qualifies. ";
+ el("insight").replaceChildren(tag("p",split+"The split draft cites making in "+made+" and adoption in "+adopted+". If both qualify, it cites making."),
+   tag("p","Reorganizing the rule changes zero answers. The fictional amendment removes support in "+change+"." ));
+ el("read").textContent=fmt(hit(view[0],1));el("block").textContent=fmt(hit(view[0],2))
+}
+function showSource(){el("source").textContent=data.drafts[el("version").selectedIndex].source}
+function set(v){nodes.forEach((el,i)=>{el.value=v[i]===null?"2":String(+v[i])});update()}
+function reset(){const v=data.initial.slice();v[10]=true;set(v)}
+el("version").onchange=showSource;
+el("reset").onclick=reset;
+el("all").onclick=()=>set(nodes.map(()=>null));
+el("cross").onclick=()=>set([1,0,1,0,0,1,1,0,0,1,1]);
+el("unsigned").onclick=()=>set([1,0,0,0,1,1,1,1,1,0,1]);
+showSource();reset();
+</script>
+</body></html>

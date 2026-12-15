@@ -1,0 +1,18 @@
+Require statements by "Docket" then keep maximal sets
+Statement "declaration only" by "Docket" recorded 1 effective from 1
+  No "Ren confirmed"
+Statement "identification" by "Jo" recorded 2 effective from 2
+  Yes "visitor is Ren"
+Statement "identification rejected" by "Pat" recorded 2 effective from 2
+  No "visitor is Ren"
+Statement "Lin only" by "File" recorded 2 effective from 2
+  Yes "heard by Lin"
+  No "heard by Mira"
+  Yes "grounds for Lin"
+  No "grounds for Mira"
+Statement "forwarded" by "File" recorded 3 effective from 3
+  Yes "heard by Lin"
+  Yes "heard by Mira"
+  Yes "grounds for Lin"
+  Yes "grounds for Mira"
+Retract "Lin only" by "File" recorded 3 effective from 3

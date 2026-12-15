@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which question would you ask? · Law 05</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183231;--paper:#faf9f4;--light:#e1eee7;--green:#075d54;--line:#cad4cd;--red:#8b3e22;--mute:#4a615f}
+body{margin:0 auto;max-width:1170px;background:var(--paper);color:var(--ink);padding:20px 4vw 40px;font:16px/1.48 system-ui,sans-serif}
+header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}header{border-bottom:2px solid var(--ink);padding-bottom:10px}
+header span,h3,.cap,label{font-size:12px;font-weight:730;letter-spacing:.11em;text-transform:uppercase;color:var(--red)}
+h3{margin:0}header span{color:var(--ink)}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.035em;line-height:1.13;font-weight:500;margin:0}
+h1{font-size:clamp(37px,5.2vw,62px);margin:20px 0 8px}h2{font-size:28px}
+p{margin:7px 0 14px}.intro{font-size:17px;max-width:78ch}
+a{color:var(--green);text-underline-offset:3px}
+select,button{appearance:auto;cursor:pointer;font:550 14px/1.4 system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid #98aca3;border-radius:5px;padding:8px 11px;max-width:100%}
+button:hover,select:hover{background:var(--light)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #bd601d;outline-offset:3px}
+.controls{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px;margin:18px 0}
+label select{display:block;margin-top:5px;width:100%;text-transform:none;letter-spacing:normal}
+#prompt{padding:15px 20px;background:#e9ede5;border-radius:6px;margin-bottom:22px}
+#prompt p{margin:0 0 5px}#source{font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:3.6vw;align-items:start}
+section{min-width:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:13px 0}
+.meter{font-variant-numeric:tabular-nums;color:var(--green);font-weight:680;white-space:nowrap}
+.note,small,footer{font-size:14px;color:var(--mute)}
+.query{margin:10px 0;padding:13px 15px;background:white;border:1px solid var(--line);border-left:4px solid #9aacaa;border-radius:4px}
+.query.best{border-left-color:var(--green)}
+.query b{font-size:16px;font-weight:630}.price{color:var(--red);font-size:13px;font-weight:620}
+.best .price{color:var(--green)}.answers{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.answers button{padding:6px 15px;font-variant-numeric:tabular-nums}
+.best .answers button{background:var(--green);color:white}
+.best .answers button:hover{background:#123936}
+.history{padding:11px 0;border-top:1px solid var(--line);color:var(--green);font-size:14px}
+.done{background:var(--light);border:1px solid #a2bcae;border-radius:5px;padding:18px;margin-bottom:14px}
+.done strong{font:24px/1.3 Georgia,serif}.done p:last-child{margin-bottom:0}
+.thead,.record{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:12px;padding:11px 9px;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.thead{font-weight:650;background:#eeece3}
+.record div+div{color:var(--green);font-weight:570}
+.record div.empty{color:var(--mute);font-weight:400}
+.record.out{background:#efeee9;color:#64716d}.record.out div+div{color:#64716d;text-decoration:line-through;font-weight:400}
+#tip{border-left:3px solid var(--red);padding:1px 0 1px 13px;margin-top:17px}
+details,footer{border-top:1px solid var(--line);padding-top:14px;margin-top:24px}
+summary{color:var(--green);cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#163a39;padding:16px;color:white;font:14px/1.55 ui-monospace,monospace;border-radius:5px}
+@media(max-width:820px){main{grid-template-columns:1fr;gap:16px}.controls{grid-template-columns:1fr 1fr;gap:9px}.controls label:first-child{grid-column:1/-1}h2{font-size:25px}.bar{flex-wrap:wrap}#prompt{padding:13px 14px}body{font-size:15px}.intro{font-size:16px}select{padding:8px 5px}}
+@media(max-width:440px){.controls{grid-template-columns:1fr}.query{padding:11px}.bar{padding:10px 0}.meter{font-size:14px}.intro{font-size:15px}header span{letter-spacing:.06em}h1{margin-top:15px}}
+</style></head>
+<body>
+<header><span>Law &nbsp;/&nbsp; Trial 05</span><div><button id="undo" disabled>Undo</button> <button id="reset">Start over</button></div></header>
+<h1>Which question would you ask?</h1>
+<p class="intro">Pick a question and supply a possible answer. Watch the records narrow until they agree on your chosen goal. Each answer costs one step.</p>
+<noscript>Please enable JavaScript for this offline exercise.</noscript>
+<div class="controls">
+<label>Record &amp; rule<select id="study">
+<option value="will">California · Witnesses with fallback</option>
+<option value="raw">California · Original draft</option>
+<option value="notice">GDPR · Notify recipients</option>
+<option value="inform">GDPR · Inform the subject</option>
+<option value="grant">Germany · Authority to act</option>
+<option value="shared">Desk · One shared recipient</option>
+<option value="separate">Desk · Independent recipients</option>
+</select></label>
+<label>Review goal<select id="goal">
+<option value="grounds">Results and legal grounds</option>
+<option value="tuples">Exact results</option>
+<option value="some">Does any result follow?</option>
+</select></label>
+<label>Allowed questions<select id="access">
+<option value="member">Ask about one candidate</option>
+<option value="field">Read the whole field</option>
+</select></label>
+</div>
+<div id="prompt"><p id="facts"></p><a id="source" target="_blank" rel="noopener"></a></div>
+<main>
+<section>
+<div class="bar"><h2 id="heading">Next question</h2><span id="cost" class="meter" aria-live="polite"></span></div>
+<div id="history"></div>
+<div id="actions"></div>
+<div id="legend" class="note">The number next to a question counts this step and the most you’ll need afterward if you choose optimally. Green bars mark equally good starting choices by that measure.</div>
+</section>
+<section>
+<div class="bar"><h2>Possible records</h2><span id="count" class="meter" aria-live="polite"></span></div>
+<div class="thead"><span id="col"></span><span>Answer to your goal</span></div>
+<div id="rows"></div>
+<p class="note" id="tip"></p>
+</section>
+</main>
+<details><summary>Inspect the executable rules and evidence</summary><pre id="rules"></pre><pre id="fields"></pre></details>
+<footer>All records, possible answers and question costs come from the Lean experiments. The counts assume truthful answers, equal cost per question and the stated set of possible records. A whole field can reveal more information than one membership answer. The examples illustrate scoped research interpretations. They cannot determine legal validity or compliance. This page works offline and sends no answers.</footer>
+<script>
+"use strict";
+const data=/*TABLES*/;
+const el=id=>document.getElementById(id);
+const put=(id,value)=>{el(id).textContent=value};
+function node(tag,text,cl){const n=document.createElement(tag);n.textContent=text;if(cl)n.className=cl;return n}
+const ca="https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=6110.&lawCode=PROB";
+const eu="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/pdf#page=45";
+const de="https://www.gesetze-im-internet.de/bgb/__167.html";
+const willFacts="Two of A, B and C observed the same signing. A and B signed during the testator’s lifetime. C signed too late. All three understood the instrument. It is disputed whether the proponent proved the required intent at signing by clear and convincing evidence.";
+const recipients="A correction affects a file disclosed to exactly two of A, B and C. Communication to C would take disproportionate effort. The data subject requests the recipients’ identities.";
+const facts={
+ will:[willFacts+" The fallback applies only if ordinary witnessing fails.",ca,"California Probate Code §6110(c)","Observers · intent proved","Try answering No for C. The two records left disagree about the evidence of intent. They agree on the ordinary ground. Compare the original draft."],
+ raw:[willFacts+" The original draft reports every matching route, including the fallback when the ordinary basis already applies.",ca,"California Probate Code §6110(c)","Observers · intent proved","Try answering No for C. This draft still asks about intent for the grounds. It gave the right bottom-line answer but named an extra basis in six test cases."],
+ notice:[recipients+" Find whom the controller must notify of the change.",eu,"GDPR Article 19 · first sentence","Prior recipients","Compare the exact results with the existence question. A duty always survives because at most one of the two recipients is excepted."],
+ inform:[recipients+" Find which recipients the controller must identify to the subject. Here the list includes C if C received the data.",eu,"GDPR Article 19 · second sentence","Prior recipients","Compare the notification duty. We apply the communication exception only to the first sentence. Both duties are modeled per recipient."],
+ grant:["Pat appoints Alex for transaction T. The declaration went either to Alex or to Dana, the relevant third party. Determine support for the same conferral of authority.",de,"BGB §167(1)","Recipient","The grant is common to both records. Change the goal to the exact results and see which question disappears."],
+ shared:["Ada sent a letter and its copy to one recipient. The office credits each timely delivery. Ada and Ben both have accounts. The copy has the same recipient as the original.","","Fictional desk example","Original · copy","Compare the independent fields. A second variable would allow impossible mixed deliveries in this example."],
+ separate:["Ada sent an original and a copy. The office credits each timely delivery. Ada and Ben both have accounts. The two delivery records can name different people.","","Fictional desk example","Original · copy","Compare the shared recipient. The extra question is justified only if delivery to different people is actually possible."]
+};
+let study,goal,access,doc,current,steps=[];
+function question([key,x]){
+ const one=!!x;
+ if(key==="observers")return one?"Did "+x+" observe the signing?":"Who observed the signing?";
+ if(key==="intent showing")return "Was the required intent proved?";
+ if(key==="prior disclosures")return one?"Did "+x+" receive the data?":"Who received the data?";
+ if(key==="delivery")return one?"Was the declaration made to "+x+"?":"Who received the declaration?";
+ const what=study==="shared"?"both messages":key==="first"?"the original":"the copy";
+ return one?"Did "+x+" receive "+what+"?":"Who received "+what+"?"
+}
+function answer(q,a){if(q[1]||q[0]==="intent showing")return a.length?"Yes":"No";return a.length?a.join(" and "):"None"}
+function evidence(r){
+ const v=Object.fromEntries(r.selected);
+ if(v.observers)return v.observers.join(" + ")+" · "+(v["intent showing"].length?"yes":"no");
+ if(v.first)return v.first[0]+" · "+(v.second||v.first)[0];
+ return r.selected[0][1].join(" + ")
+}
+function outcome(r){
+ if(!r.hits.length)return "No support";
+ if(goal==="some")return "Yes";
+ const labels=[...new Set(r.hits.map(h=>h[1]))];
+ const basis=goal==="grounds";
+ if(study==="will"||study==="raw")return basis?"Supported under "+labels.map(x=>x.startsWith("6110(c)(1)")?"(c)(1)":"(c)(2)").join(" and "):"Witness requirement met or treated as met";
+ if(study==="grant")return "Authority conferred"+(basis?(labels[0].endsWith("agent")?" via agent":" via third party"):"");
+ if(study==="notice"||study==="inform")return (study==="notice"?"Notify ":"Identify ")+r.hits.map(h=>h[0].at(-1)).join(" and ")+(basis?" · Art. 19":"");
+ return r.hits.map(h=>h[0][0]+" → "+h[0][2]).join(", ")+(basis?" · Desk 1":"")
+}
+function show(){
+ const done=current.cost===0;
+ put("heading",done?"Goal resolved":"Next question");
+ put("cost",steps.length+" asked · "+current.cost+" more at worst");
+ put("count",current.ids.length+" of "+doc.rows.length+" remain");
+ el("undo").disabled=!steps.length;
+ el("history").replaceChildren(...steps.map((s,i)=>node("div",(i+1)+". "+s.text,"history")));
+ el("legend").hidden=done;
+ el("actions").replaceChildren();
+ if(done){
+  const box=node("div","","done");
+  box.append(node("strong",outcome(doc.rows[current.ids[0]])));
+  box.append(node("p",current.ids.length>1?"The remaining records agree. You can leave their other differences unresolved.":"Only one record remains."));
+  const b=node("button","Try another path");b.onclick=reset;box.append(b);el("actions").append(box)
+ }
+ for(const q of current.questions){
+  const div=node("div","","query"+(current.cost===q.worst?" best":""));
+  const title=question(q.q);
+  const h=node("div","","row");
+  h.append(node("b",title),node("span",q.worst+" step"+(q.worst===1?"":"s")+" at worst","price"));
+  const actions=node("div","","answers");
+  const edges=q.edges.slice().sort((x,y)=>answer(q.q,y.answer)==="Yes"?1:answer(q.q,x.answer)==="Yes"?-1:0);
+  for(const e of edges){
+   const label=answer(q.q,e.answer);
+   const b=node("button",label);
+   b.setAttribute("aria-label",title+" "+label);
+   b.onclick=()=>{steps.push({text:title+" "+label,prior:current});current=e.child;show()};actions.append(b)
+  }
+  div.append(h,actions);el("actions").append(div)
+ }
+ el("rows").replaceChildren();
+ doc.rows.forEach((r,i)=>{
+  const live=current.ids.includes(i);
+  const row=node("div","","record"+(live?"":" out"));
+  row.append(node("div",evidence(r)),node("div",outcome(r),r.hits.length?"":"empty"));
+  if(!live)row.setAttribute("aria-label","Excluded record");el("rows").append(row)
+ });
+}
+function reset(){
+ study=el("study").value;goal=el("goal").value;access=el("access").value;
+ doc=data[study];current=doc.trees[goal+"-"+access];steps=[];
+ const [desc,url,label,col,hint]=facts[study];
+ put("facts",desc);put("col",col);put("tip",hint);put("source",label);
+ if(url)el("source").href=url;else el("source").removeAttribute("href");
+ put("rules",doc.rules);put("fields",doc.record);show()
+}
+el("reset").onclick=reset;el("undo").onclick=()=>{if(steps.length){current=steps.pop().prior;show()}};
+for(const k of ["study","goal","access"])el(k).onchange=reset;
+reset()
+</script></body></html>

@@ -1,0 +1,10 @@
+Actions "accept filing"
+State 0
+  Report "grant" supported no
+  On "accept filing" reply "recorded" and enter 0
+State 1
+  Report "grant" supported no
+  On "accept filing" reply "recorded" and enter 2
+State 2
+  Report "grant" supported yes
+  On "accept filing" reply "recorded" and enter 2

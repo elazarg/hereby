@@ -1,0 +1,12 @@
+"Ada delivery" holds when all apply
+  "Ada sent the letter"
+  "the letter reached Ada"
+  "Ada has an account"
+  not "closing" is on an earlier day than "letter"
+"Ben delivery" holds when all apply
+  "Ada sent the letter"
+  "the letter reached Ben"
+  "Ben has an account"
+  not "closing" is on an earlier day than "letter"
+Under "Desk A" when "Ada delivery" holds, "the office" must "credit Ada for the letter".
+Under "Desk B" when "Ben delivery" holds, "the office" must "credit Ben for the letter".

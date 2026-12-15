@@ -1,0 +1,67 @@
+import Law.Handoff
+
+/-! One reversible envelope for the rules, a finite choice of findings
+    and a register. The sections use the same parsers as the individual
+    tools. No executable action or custom host callback is stored. -/
+namespace Law.Framework
+open Law.Rel Law.Fields
+
+structure Source where
+  rules : Program
+  evidence : File
+  window : Law.Handoff.Interface
+  deriving Repr, DecidableEq
+
+def Source.text (s : Source) :=
+  s.rules.render ++ "\n\nEvidence\n" ++ s.evidence.text ++
+    "\n\nRegister\n" ++ s.window.text
+
+def decode (input : String) : Except String Source := do
+  let [rules,other] := input.splitOn "\n\nEvidence\n" | throw "expected an Evidence section"
+  let [fields,spec] := other.splitOn "\n\nRegister\n" | throw "expected a Register section"
+  let p ← Law.Rel.parse rules
+  unless p.policy == some .roles do throw "a register requires Check roles by name"
+  return ⟨p,← Law.Fields.decode fields,← Law.Handoff.parse spec⟩
+
+structure Checked where
+  source : Source
+  port : Law.Handoff.Checked
+  recovery : decode source.text = .ok source
+  sameProgram : port.core.source.body = source.rules
+  sameWindow : Law.Handoff.Interface.mk port.mode port.core.spec = source.window
+
+def load (input : String) : Except String Checked := do
+  let src := (input.dropSuffix "\n").toString
+  let s ← decode src
+  unless s.text == src do throw "noncanonical sections"
+  let port ← Law.Handoff.load s.rules.render s.window.text
+  let (record,readings) ← Law.Fields.compile s.rules s.evidence
+  unless record.closed.contains s.window.window.anchor do throw "incomplete trigger register"
+  let derived := s.window.window.effect.name
+  if record.closed.contains derived || (record.fixed ++ (readings.head?.map Reading.facts).getD []).any
+      (fun x => x.1.name == derived) then throw "reserved derived relation"
+  unless s.rules.scoped record.frame do throw "an omitted role has multiple candidates"
+  match h : decode s.text with
+  | .error msg => throw msg
+  | .ok other =>
+    if e : other = s ∧ port.core.source.body = s.rules ∧
+        Law.Handoff.Interface.mk port.mode port.core.spec = s.window then
+      return ⟨s,port,by rw [e.1] at h; exact h,e.2.1,e.2.2⟩
+    else throw "framework recovery failed"
+
+def pack (rules fields window : String) : Except String Checked := do
+  let p := (rules.dropSuffix "\n").toString
+  let header := Policy.roles.text
+  let r := if p.startsWith header then p else header ++ "\n" ++ p
+  load (r ++ "\n\nEvidence\n" ++ (fields.dropSuffix "\n").toString ++ "\n\nRegister\n" ++ window)
+
+def Checked.run (d : Checked) (now through : Nat) :=
+  Law.Handoff.run d.port d.source.evidence now through
+
+theorem injective {a b : Checked} (same : a.source.text = b.source.text) :
+    a.source = b.source := by
+  have h := a.recovery
+  rw [same,b.recovery] at h
+  exact (Except.ok.inj h).symm
+
+end Law.Framework

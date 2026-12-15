@@ -1,0 +1,8 @@
+Take "applicant" from "people"
+Finding "filed in time" for "applicant"
+Finding "resident" for "applicant"
+Result "grant" for "applicant"
+Under "Desk grant"
+  require "filed in time" for "applicant"
+  require "resident" for "applicant"
+  conclude "grant" for "applicant"

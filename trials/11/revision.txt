@@ -1,0 +1,6 @@
+Sealed key after revision — 16/16 fees, 16/16 ground sets, 9/9 common sets, notice outcomes, holders and refunds, 18/18 deductions.
+All labels and multiplicities checked for each local derivation. Every shared and final tuple checked.
+64 documents and 154 nonempty subsets including full families agreed with direct calculation.
+48 singleton inputs. All 15 nonempty subsets of four ground patterns under each of four notice choices.
+1 reading(s) — 12 files, 12 profiles, 0 opposite-transfer pairs
+2 reading(s) — 66 files, 56 profiles, 4 opposite-transfer pairs

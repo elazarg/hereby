@@ -1,0 +1,81 @@
+Actions "pay HA", "pay HB", "pay MA"
+State 0
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" refuse and enter 0
+  On "pay HB" reply "recorded" and enter 2
+  On "pay MA" reply "recorded" and enter 1
+State 1
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" refuse and enter 1
+  On "pay HB" reply "recorded" and enter 3
+  On "pay MA" refuse and enter 1
+State 2
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" refuse and enter 2
+  On "pay HB" refuse and enter 2
+  On "pay MA" reply "recorded" and enter 3
+State 3
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" refuse and enter 3
+  On "pay HB" refuse and enter 3
+  On "pay MA" refuse and enter 3
+State 4
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" reply "recorded" and enter 0
+  On "pay HB" reply "recorded" and enter 6
+  On "pay MA" reply "recorded" and enter 5
+State 5
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" reply "recorded" and enter 1
+  On "pay HB" reply "recorded" and enter 7
+  On "pay MA" refuse and enter 5
+State 6
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" reply "recorded" and enter 2
+  On "pay HB" refuse and enter 6
+  On "pay MA" reply "recorded" and enter 7
+State 7
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" reply "recorded" and enter 3
+  On "pay HB" refuse and enter 7
+  On "pay MA" refuse and enter 7
+State 8
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" reply "recorded" and enter 12
+  On "pay HB" reply "recorded" and enter 10
+  On "pay MA" reply "recorded" and enter 9
+State 9
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" reply "recorded" and enter 13
+  On "pay HB" reply "recorded" and enter 11
+  On "pay MA" refuse and enter 9
+State 10
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" reply "recorded" and enter 14
+  On "pay HB" refuse and enter 10
+  On "pay MA" reply "recorded" and enter 11
+State 11
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" reply "recorded" and enter 15
+  On "pay HB" refuse and enter 11
+  On "pay MA" refuse and enter 11
+State 12
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" refuse and enter 12
+  On "pay HB" reply "recorded" and enter 14
+  On "pay MA" reply "recorded" and enter 13
+State 13
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — yes
+  On "pay HA" refuse and enter 13
+  On "pay HB" reply "recorded" and enter 15
+  On "pay MA" refuse and enter 13
+State 14
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — no
+  On "pay HA" refuse and enter 14
+  On "pay HB" refuse and enter 14
+  On "pay MA" reply "recorded" and enter 15
+State 15
+  Report At least 4 distinct "portion" in "days left" with "employee" set to "Hana" — no
+  On "pay HA" refuse and enter 15
+  On "pay HB" refuse and enter 15
+  On "pay MA" refuse and enter 15

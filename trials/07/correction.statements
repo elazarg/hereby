@@ -1,0 +1,8 @@
+Keep maximal sets of whole statements
+Statement "One" by "Office" recorded 1 effective from 1
+  Yes "timely"
+  No "resident"
+Statement "Correction" by "Office" recorded 5 effective from 1
+  Yes "timely"
+  Yes "resident"
+Retract "One" by "Office" recorded 5 effective from 1

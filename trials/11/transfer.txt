@@ -1,0 +1,7 @@
+10 — DS, Effective, Tev, D 0, S 2, return 1
+11 — DS/D, Ineffective, Ria, D 0, S 0, return 3
+12 — D/S/S, Effective, Tev, D 0, S 0, return 3
+13 — D/S/S, Effective, Tev, D 0, S 0, return 3 (key requires S 2, return 1)
+14 — D/S/S/D, Effective, Tev, D 0, S 0, return 3
+Unchanged rule 3/3. Variant 1/2 by coincidence with the original rule. The required majority test is unavailable.
+Cards 13 and 14 have identical sets of distinct result tables and identical summaries.

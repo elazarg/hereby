@@ -1,0 +1,8 @@
+Show presence of "grant"
+On "reopen"
+  when "timely" is no
+  set "timely" to yes
+  reply "opened"
+On "grant review"
+  when supported "grant" for "Ada"
+  reply "approved"

@@ -1,0 +1,21 @@
+Evidence
+Domain "shows" contains "Opening"
+Domain "clips" contains "Bell", "Rain"
+Domain "staff" contains "Ada", "Ben", "Cy"
+Complete "on the show"
+Complete "edited"
+Complete "heard"
+Yes "on the show" for "Opening", "Bell"
+Yes "on the show" for "Opening", "Rain"
+
+Reading "a"
+Yes "edited" for "Bell", "Cy"
+Yes "heard" for "Bell", "Ada"
+Yes "edited" for "Rain", "Cy"
+Yes "heard" for "Rain", "Ben"
+
+Reading "b"
+Yes "edited" for "Bell", "Cy"
+Yes "heard" for "Bell", "Ben"
+Yes "edited" for "Rain", "Cy"
+Yes "heard" for "Rain", "Ada"

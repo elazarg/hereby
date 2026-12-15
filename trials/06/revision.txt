@@ -1,0 +1,8 @@
+'Law.Window.absent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Window.no_conflict' depends on axioms: [propext]
+'Law.Window.waiting' depends on axioms: [propext]
+'Law.Register.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+640 interval cases matched exhaustive completion over four positions.
+US — pending, incomplete, default, late, observed despite a gap, two actions and two changes.
+UK — current qualification, no notice, incomplete register, boundaries and independent duty.
+Rejected invalid windows, circular dependence, asserted default and future coverage.

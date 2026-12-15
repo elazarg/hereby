@@ -1,0 +1,77 @@
+"Lawful detention condition" holds when all apply
+  "the measure was detention"
+  "the independent lawfulness requirement is met"
+"Arrest or detention" holds when any apply
+  "the measure was arrest"
+  "the measure was detention"
+"Lawful arrest or detention condition" holds when all apply
+  clause "Arrest or detention"
+  "the independent lawfulness requirement is met"
+"(a) Conviction" holds when all apply
+  clause "Lawful detention condition"
+  "there was a conviction"
+  "the convicting court was competent"
+  "conviction" is on an earlier day than "detention"
+"Court order" holds when all apply
+  "the ground was noncompliance with a court order"
+  "that order was lawful"
+"Obligation" holds when all apply
+  "the purpose was performance of an obligation"
+  "law prescribed that obligation"
+"Basis for (b)" holds when any apply
+  clause "Court order"
+  clause "Obligation"
+"(b) Compliance" holds when all apply
+  clause "Lawful arrest or detention condition"
+  clause "Basis for (b)"
+"Basis for (c)" holds when any apply
+  "a reasonable suspicion of an offence was established"
+  "the prevention of an offence was reasonably considered necessary"
+  "preventing flight after an offence was reasonably considered necessary"
+"(c) Appearance" holds when all apply
+  clause "Lawful arrest or detention condition"
+  "the purpose was appearance before the competent authority"
+  clause "Basis for (c)"
+"Education" holds when all apply
+  "the measure was detention"
+  "a lawful order directed detention"
+  "the purpose was educational supervision"
+"Appearance" holds when all apply
+  clause "Lawful detention condition"
+  "the purpose was appearance before the competent authority"
+"Basis for (d)" holds when any apply
+  clause "Education"
+  clause "Appearance"
+"(d) Minor" holds when all apply
+  "the person was a minor"
+  clause "Basis for (d)"
+"Basis for (e)" holds when any apply
+  "the purpose was preventing the spread of infectious disease"
+  "the mental health category in (e) applies"
+  "the alcohol category in (e) applies"
+  "the drugs category in (e) applies"
+  "the vagrancy category in (e) applies"
+"(e) Specified grounds" holds when all apply
+  clause "Lawful detention condition"
+  clause "Basis for (e)"
+"Basis for (f)" holds when any apply
+  "the purpose was preventing unauthorized entry"
+  "action toward deportation was underway"
+  "action toward extradition was underway"
+"(f) Entry or removal" holds when all apply
+  clause "Lawful arrest or detention condition"
+  clause "Basis for (f)"
+"Listed ground" holds when any apply
+  clause "(a) Conviction"
+  clause "(b) Compliance"
+  clause "(c) Appearance"
+  clause "(d) Minor"
+  clause "(e) Specified grounds"
+  clause "(f) Entry or removal"
+"Necessary conditions" holds when all apply
+  "the prescribed procedure was followed"
+  clause "Listed ground"
+"Restriction" holds when all apply
+  "the person was deprived of liberty"
+  not clause "Necessary conditions"
+Under "ECHR 5(1) / necessary conditions only" when "Restriction" holds, "the authority" must not "deprive this person of liberty".

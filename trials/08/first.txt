@@ -1,0 +1,8 @@
+1 YNNYNNYNNN draft=Tal strict all same=False A=REJECT N/4 valid=True B=YNNYNNYNNN after3=Tal strict all after4=outside
+2 NNNYNYYNYN draft=Noa strict some same=True A=ACCEPT N/24 valid=True B=NNNYNYYNYN after3=Noa strict some after4=Noa strict some
+3 YNNNNNYNNN draft=Tal strict all same=True A=ACCEPT T/4 valid=True B=YNNNNNYNNN after3=Tal strict all after4=Tal strict all
+4 NNNYYNYYNN draft=Tal inclusive all same=False A=REJECT N/3 valid=True B=NNNYYNYYNN after3=Noa inclusive all after4=Noa inclusive all
+5 YYYNNNYYYN draft=Tal inclusive all same=False A=REJECT T/24 valid=True B=YYYNNNYYYN after3=Tal inclusive some after4=Tal inclusive some
+6 NNNNNNYYYN draft=Tal inclusive some same=False A=REJECT T/3 valid=True B=NNNNNNYYYN after3=Noa strict all after4=outside
+Of six, valid A decisions with witnesses, B model after 3, after 4, B decisions, exact B vectors
+[6, 4, 6, 6, 6]

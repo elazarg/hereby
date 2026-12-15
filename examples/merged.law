@@ -1,0 +1,12 @@
+"Timely claim" holds when all apply
+  "the claim is timely"
+"Personal signature required" holds when all apply
+  "the claimant filed in person"
+"Do not publish" holds when all apply
+  "the record is confidential"
+"Disclosure request" holds when all apply
+  "a disclosure request was made"
+Under "Office A" when "Timely claim" holds, "the office" must "open the file".
+Under "Signature" when "Personal signature required" holds, "the claimant" must "sign in person".
+Under "Secrecy" when "Do not publish" holds, "the office" must not "publish the file".
+Under "Access" when "Disclosure request" holds, "the office" may "publish the file".

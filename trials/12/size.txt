@@ -1,0 +1,7 @@
+case   form      lines  chars longest  roles
+market previous     99   4101      74    108
+market short        47   2195      89     47
+market expanded     59   2799      96     82
+quay   previous     90   3524      82    137
+quay   short        58   2524      96     79
+quay   expanded     67   3261      95    135

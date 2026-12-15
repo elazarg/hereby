@@ -1,0 +1,11 @@
+Shared evidence
+Domain "stalls" contains "stall"
+Domain "grounds" contains "D", "S"
+Domain "traders" contains "Ria", "Tev"
+Domain "crowns" contains "0", "1", "2"
+Complete "notice names"
+Complete "paid"
+Complete "reserved by"
+Complete "next in line"
+Yes "reserved by" for "stall", "Ria"
+Yes "next in line" for "stall", "Tev"

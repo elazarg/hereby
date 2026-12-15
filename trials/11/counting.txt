@@ -1,0 +1,5 @@
+'Law.Across.majority_iff' depends on axioms: [propext, Quot.sound]
+'Law.Across.duplicate_witnesses' depends on axioms: [propext, Quot.sound]
+'Law.Across.one_more_no' depends on axioms: [propext]
+'Law.Across.same_decisions' depends on axioms: [propext, Classical.choice, Quot.sound]
+All 45 support counts through eight rows passed. Three proofs per positive row. Missing results block.

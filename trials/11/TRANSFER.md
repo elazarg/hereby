@@ -1,0 +1,5 @@
+# Follow-up procedure
+
+Another agent without conversation history read only the provision and public cases. It was asked to supply additional cards and one small variant to expose weak generalization. Its sealed [digest](bonus.sha256) arrived before implementation finished. The provision, case design and implementation are all from agents on the same platform.
+
+Freeze the revised language, market document generator, comparison, predictions and controls before opening that agent's file. For cards on the original provision, use the frozen document visibly unchanged except for evidence and its roster of amounts. Score against the supplied key. For the variant try one edit to the rule document, no interpreter changes. Describe any workaround or gaps. Predictions are that existing rules should handle extra money and additional complete readings, but a variant could require a different ordering of projection, a vote on readings, overlapping payments or finer attribution. The repeat exercise is a targeted diagnostic with the original cards disclosed to its author.

@@ -1,0 +1,20 @@
+"No mandate" holds when all apply
+  not "the principal granted the agent any authority"
+"Exceeded mandate" holds when all apply
+  "the principal granted the agent any authority"
+  not "the mandate covers this act"
+"Defective authority" holds when any apply
+  clause "No mandate"
+  clause "Exceeded mandate"
+"Appearance" holds when all apply
+  "the principal caused this third party's belief"
+  "this third party reasonably believed the agent could represent the principal"
+  "this third party reasonably believed the mandate covered this act"
+"Ordinary consequence" holds when all apply
+  clause "Defective authority"
+  not clause "Appearance"
+"Preclusion" holds when all apply
+  clause "Defective authority"
+  clause "Appearance"
+Under "2.2.5(1)" when "Ordinary consequence" holds, "the act" counts as "without effect on relations between this principal and this third party under this article".
+Under "2.2.5(2)" when "Preclusion" holds, "this principal" counts as "barred from invoking lack of authority against this third party for this act".

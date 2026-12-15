@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which case would catch the error? · Language experiments</title>
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#f7f6f1;--ink:#132f31;--sub:#465e5b;--line:#c8d4cc;--green:#075c55;--warm:#99441f;--mint:#dfeee7}
+body{font:16px/1.52 system-ui,sans-serif;color:var(--ink);background:var(--bg);max-width:1170px;margin:auto;padding:20px 4vw 32px}
+header,footer,nav,.row{display:flex;justify-content:space-between;gap:9px;align-items:center;flex-wrap:wrap}
+header,footer{padding:10px 0;border-bottom:2px solid var(--ink)}
+footer{font-size:13px;border-top:1px solid var(--line);border-bottom:0;margin-top:20px;color:var(--sub)}
+header,.label,legend,h3{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:730;color:var(--warm)}
+header span:last-child{color:var(--sub)}
+h1,h2,.finding{font-family:Georgia,serif;letter-spacing:-.025em;line-height:1.06;font-weight:normal;margin:.38em 0}
+h1{font-size:clamp(2.35rem,5.1vw,4.25rem)}h2{font-size:clamp(1.65rem,3.5vw,2.3rem)}h3{margin:0 0 .6rem}
+p{margin:.45rem 0 1rem}a,summary{color:var(--green);text-underline-offset:3px}
+nav{justify-content:flex-start;gap:4px;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+button,select{font:inherit;font-size:15px;color:var(--green);background:#fff;border:1px solid #9bb3a9;border-radius:5px;cursor:pointer;min-height:41px;padding:8px 13px;font-weight:620;max-width:100%}
+button:hover:not(:disabled),select:hover{background:var(--mint);border-color:var(--green);color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e19248;outline-offset:2px}
+nav button{border-color:transparent;background:none}select{display:block;width:100%;margin-top:5px}
+main{margin-top:18px}.lede{max-width:78ch;color:var(--sub);font-size:17px}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}
+section,aside{min-width:0;border:1px solid var(--line);padding:clamp(15px,2vw,25px);background:white;border-radius:9px}
+aside{background:var(--mint);border-color:#c1dace}
+.move,.entry{padding:15px 0;border-bottom:1px solid var(--line)}
+.move:last-child,.entry:last-child{padding-bottom:0;border:0}
+.entry{padding:10px 0}.step{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hint,small,.trail{font-size:14px;color:var(--sub)}.trail{line-height:1.75;overflow-wrap:anywhere}
+.finding{font-size:clamp(1.65rem,3.2vw,2.25rem);margin-bottom:14px}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+.bar div{padding:12px 10px;background:#ffffffa3;border-radius:6px;font-size:13px;color:var(--sub)}
+.bar strong{display:block;color:var(--green);font-size:1.1rem;margin-top:3px}
+.entry span{font-weight:700;color:var(--green)}
+.tip{padding:12px 14px;border-left:3px solid var(--warm);font-size:15px;margin:15px 0 0;background:#f6f1e9}
+fieldset{padding:0;border:0;margin:0 0 20px;min-width:0}legend{padding:0 0 3px}
+details{margin:16px 0}summary{cursor:pointer;font-weight:650}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#163537;color:white;padding:16px;font:14px/1.55 monospace;border-radius:7px}
+.track{display:flex;gap:2px;margin:10px 0 4px;height:14px}.track i{display:block;height:100%;border-radius:2px;background:#cad8d1}.track .covered{background:var(--green)}.track .hole{background:repeating-linear-gradient(120deg,#ae5027,#ae5027 2px,#fff1e6 2px,#fff1e6 6px)}
+label.check{display:flex;align-items:center;gap:8px}input{width:18px;height:18px;accent-color:var(--green)}.badge{color:var(--warm);font-size:14px;font-weight:650}
+@media(max-width:720px){body{padding-top:9px}.grid{grid-template-columns:1fr;gap:12px}header{font-size:10px}nav{display:grid;grid-template-columns:1fr 1fr}nav button{padding:6px}aside,section{padding:16px}h1{margin:18px 0}select{font-size:14px}nav button{font-size:14px}}
+
+nav{display:flex;gap:4px}nav button{flex:auto;max-width:270px}
+h1{font-size:clamp(2.2rem,4.5vw,3.6rem)}
+main{margin-top:18px}.grid{grid-template-columns:1.04fr 1fr;align-items:stretch;gap:16px}
+section,aside{padding:20px}
+select{padding:9px 6px;max-width:100%;text-overflow:ellipsis}
+h2{font-size:clamp(1.6rem,3vw,2.1rem)}.finding{font-size:1.85rem}
+main p{margin:.55rem 0 .8rem}.line{border-bottom:1px solid var(--line);margin-bottom:14px;padding-bottom:3px}
+.wording{font:1.18rem/1.4 Georgia,serif}.rubric{font-size:15px;color:var(--sub)}
+.row.compact{justify-content:start;gap:7px}.row.compact button{padding:6px 10px}
+table{font-size:14px;border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed}
+th{text-align:center;font-size:13px;font-weight:650}th:first-child{text-align:left;width:17%}td{padding:0}
+td button{padding:0;min-height:34px;width:100%;border-color:transparent;background:#f2f7f3;font-size:18px;display:block}
+td button.good{background:var(--green);color:white}td button.bad{background:#a43b1d;color:white}
+td button.focused{outline:2px solid var(--ink);outline-offset:1px}
+.note{font-size:14px;color:#3c5353;margin-top:8px}.error{color:#963519}
+details p{max-width:75ch}summary{cursor:pointer}.facts{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
+.facts strong{font-weight:700;letter-spacing:-.03em} .step button{flex:auto}
+td button:hover{outline:2px solid var(--green)} .explain{font-size:.95rem}
+.flag{display:inline-block;color:#873b19;font-size:.85rem;font-weight:700;letter-spacing:.05em}
+.summary{background:#ffffffb0;padding:12px;border-radius:7px}
+@media(max-width:760px){body{padding:12px}section,aside{padding:13px}.grid{grid-template-columns:1fr}.row.compact{gap:5px}
+table{border-spacing:3px}th{font-size:12px}nav button{padding:6px;font-size:14px}.grid{gap:10px}
+.words{font-size:1.1rem}nav{flex-wrap:wrap}td button{width:100%;min-height:35px}}
+</style></head><body>
+<header><span>Law &ensp; / &ensp; Language experiments</span><span>07 &amp; 08 &ensp; · &ensp; Review lab</span></header>
+<h1 id="title"></h1>
+<nav aria-label="Experiment"></nav>
+<main></main>
+<details id="document"><summary>Read the controlled text</summary><pre></pre></details>
+<footer>Computed in Lean and independently checked · Synthetic files · No legal advice<span>Offline edition</span></footer>
+<script>
+const db=/*DATA*/;
+const $=q=>document.querySelector(q),main=$('main');
+let tab=0,idx=6,mode=0,point=-1,historyId=0,time=3,policy=0;
+const who=['Neither','Tal','Noa','Both'];
+const btn=(label,act,on,cl='',alt='')=>'<button data-a="'+act+'" class="'+cl+'"'+(on===null?'':' aria-pressed="'+on+'"')+(alt?' aria-label="'+alt+'" title="'+alt+'"':'')+'>'+label+'</button>';
+function select(id,caption,opts,v){return '<label><span class="label">'+caption+'</span><select id="'+id+'">'+opts.map((x,i)=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
+function render(title,intro,l,r,help,source){
+ $('#title').textContent=title;
+ main.innerHTML='<p class="lede">'+intro+'</p><div class="grid"><section>'+l+'</section><aside aria-live="polite">'+r+'</aside></div><div class="tip">'+help+'</div>';
+ $('pre').textContent=source;
+}
+const words={'strict all':'before every receipt','inclusive all':'no later than every receipt','strict some':'before at least one receipt','inclusive some':'no later than at least one receipt'};
+const persons={Tal:'Tal must receive the notice',Noa:'Noa must receive the notice',Both:'Both must receive the notice',Either:'At least one must receive the notice'};
+const pretty=key=>persons[key.split(' ')[0]]+' '+words[key.slice(key.indexOf(' ')+1)]+'.';
+const desc=i=>who[Math.floor(i/6)]+' · '+db.schedules[i%6].join(' and ');
+function probe(){
+ const x=db.items[idx],diff=i=>x.truth[i]!==x.bits[i];
+ const probes=[db.original,x.checks,Array.from({length:24},(_,i)=>i)][mode];
+ const miss=probes.filter(diff),selected=point<0?(miss[0]??-1):point;
+ let l=select('idx','Source and proposed draft',['1 · Either recipient','2 · A later receipt','3 · First receipt','4 · The right party','5 · The last receipt','6 · Both recipients','7 · A tie followed by another receipt','8 · A tie after an earlier receipt'],idx);
+ l+='<div class="entry"><h3>Source rule</h3><p class="wording">'+x.text+'</p></div><div class="entry"><h3>Proposed translation</h3><p class="wording">'+pretty(x.draft)+'</p></div>';
+ l+='<p class="rubric">The withdrawal arrives at time 3. The letter is separate. Its receipts may precede, coincide with or follow the notice.</p><div class="row compact">'+['Original 10','Boundary '+x.checks.length,'All 24'].map((s,i)=>btn(s,'m'+i,i===mode)).join('')+'</div>';
+ let r='<h3>'+probes.length+' cases checked</h3><div class="finding '+(miss.length?'error':'')+'">'+(miss.length?(miss.length===1?'One disagreement':miss.length+' disagreements'):'All selected cases agree')+'</div>';
+ r+='<div class="note">Rows give notice recipients. Columns give letter receipt times.</div><table><thead><tr><th></th>'+db.schedules.map(s=>'<th>'+s.join(',')+'</th>').join('')+'</tr></thead><tbody>';
+ for(let a=0;a<4;a++){
+  r+='<tr><th>'+who[a]+'</th>';
+  for(let b=0;b<6;b++){
+   let i=a*6+b,on=probes.includes(i),cl=on?(diff(i)?'bad':'good'):'';
+   r+='<td>'+btn(on?(diff(i)?'×':'✓'):'·','p'+i,null,cl+(selected===i?' focused':''),desc(i)+(on?(diff(i)?' different':' agree'):' unchecked'))+'</td>';
+  }r+='</tr>';
+ }
+ r+='</tbody></table><div class="note">✓ Agree &nbsp; × Differ &nbsp; · Outside this set. Select any cell to inspect it.</div>';
+ if(selected>=0){
+  let verdict=c=>c==='Y'?'accepts':'rejects';
+  r+='<p class="summary"><b>'+desc(selected)+'</b><br>Source '+verdict(x.truth[selected])+'. Draft '+verdict(x.bits[selected])+'.'+(!probes.includes(selected)?' This is an extra case.':'')+'</p>';
+ }else if(mode===0)r+='<p>Agreement here can hide an error. Try the boundary cases.</p>';
+ else r+='<p>The rules agree under the assumptions below.</p>';
+ const help='<strong>What the boundary checks assume.</strong> The rule can use who received the notice and where the earliest and latest receipts fall relative to time 3. Adding a recipient or moving either endpoint later must preserve success. The checks use the weakest accepted and strongest rejected cases of the draft. Under these assumptions every other answer follows from them. A rule that counts duplicates or requires exactly one recipient needs a different test.';
+ render('Which case would catch the error?','Try the ten original checks, then the smaller set chosen for the draft. The first six sources are from the blind exercise. The last two challenge the method.',l,r,help,x.body);
+}
+function timeline(){
+ const h=db.histories[historyId],cell=h.cells[time],r=cell.review;
+ let l=select('historyId','What the docket establishes on day 6',['First confirmation on day 6','Day 4 confirmation verified','Clerk corrected, no order through day 6'],historyId);
+ l+='<div class="entry"><h3>Day under review</h3><div class="step">'+['1','2','4','6'].map((n,i)=>btn(n,'t'+[0,1,3,4][i],+n===cell.day)).join('')+'</div>';
+ if(cell.day===4)l+='<p>Which records may the reviewer use?</p><div class="step">'+btn('Through day 4','t2',time===2)+btn('Through day 6','t3',time===3)+'</div>';
+ l+='</div><p>On day 1 a declaration covers Ren’s estate. From day 2 Mira, the representative, has reasonable grounds to believe Ren is alive. Jo identifies the visitor as Ren. Pat identifies the twin.</p><p>On day 4 one clerk reports a confirmation order. Another says the matter was only listed. Day 6 brings reliable court records.</p>';
+ const a=r.rows.every(z=>z.hit),b=r.rows.some(z=>z.hit);
+ let right='<h3>Day '+cell.day+' · Known by day '+cell.known+'</h3><div class="finding">'+(a?'Stop administration':b?'The answer is open':'No bar under section 5')+'</div>';
+ right+='<p>'+(a?'The declaration covers this estate and Mira has grounds. The record supports no confirmation at that time.':b?'The two accounts disagree about confirmation. Each remains possible at this cutoff.':cell.day===1?'The supplied grounds are absent on day 1.':'A qualifying confirmation removes this particular bar. Mira’s grounds remain on file.')+'</p>';
+ const names={'declaration only':'No confirmation yet','first clerk':'Clerk 1 reports confirmation','listed only':'Clerk 2 reports a listing only','clerical correction':'Clerk 1 corrects the report','verified docket':'Docket verifies no confirmation','new confirmation':'Order made on day 6','earlier confirmation':'Order made on day 4','absent through day 5':'Docket shows no order through day 5'};
+ for(const id of r.live.filter(x=>x in names)){
+  let n=r.rows.filter(z=>z.support.some(([k])=>k===id)).length;
+  right+='<div class="entry">'+names[id]+'<br><span>'+n+' of '+r.rows.length+' retained records agree</span></div>';
+ }
+ right+='<p class="note">'+r.rows.length+' possible records. No finding here determines whether Ren is alive.</p>';
+ render('Which day are we asking about?','Change the evidence available to the reviewer and the day of the proposed distribution independently for day 4.',l,right,'<strong>Scope.</strong> This models the bar in <a href="https://www.ontario.ca/laws/statute/02d14">Ontario’s Declarations of Death Act, section 5</a>. Other conditions on distribution remain outside the exercise. The priority of the docket is a premise of this example. The clerks report on day 4 only.',h.text);
+}
+function grant(){
+ const c=db.policies[policy],rows=c.review.rows;
+ let l=select('policy','Treatment of competing accounts',['Keep whole statements','Separate each finding','Require all statements','Require the office’s statement','Require the applicant’s statement'],policy);
+ l+='<div class="entry"><h3>Office</h3><p class="wording">Ada filed on time. She wasn’t resident.</p></div><div class="entry"><h3>Applicant</h3><p class="wording">I was resident. I filed late.</p></div><p>The fictional rule requires both timely filing and residence.</p>';
+ const n=rows.filter(x=>x.hit).length;
+ let r='<h3>'+rows.length+' of four records retained</h3><div class="finding">'+(!rows.length?'Review blocked':n?'A grant is possible':'No grant in these records')+'</div>';
+ if(!rows.length)r+='<p>There is no record satisfying both accounts. The review cannot produce a decision.</p>';
+ for(const z of rows){
+  let a=Object.fromEntries(z.values);
+  r+='<div class="entry"><span>'+(a.timely?'On time':'Late')+' · '+(a.resident?'Resident':'Nonresident')+' → '+(z.hit?'Grant':'No grant')+'</span><br><small>'+z.support.map(([id,claims])=>(id==='One'?'Office':'Applicant')+' on '+claims.map(([k])=>k==='resident'?'residence':'timing').join(' and ')).join(' · ')+'</small></div>';
+ }
+ render('May we split a witness’s account?','Keep the legal rule and both statements fixed. Change how the reviewer treats their disagreement.',l,r,'<strong>Try separating the findings.</strong> Neither speaker gives an account that would qualify Ada. Combining parts of their accounts can change that. Counts describe possible reconstructions and carry no probabilities.',c.text);
+}
+function draw(focus){
+ $('nav').innerHTML=['Check a translation','Review the estate','Weigh testimony'].map((v,i)=>btn(v,'v'+i,tab===i)).join('');
+ [probe,timeline,grant][tab]();
+ if(focus)$(focus)?.focus({preventScroll:true});
+}
+document.addEventListener('change',e=>{
+ const k=e.target.id;
+ if(k==='idx'){idx=+e.target.value;point=-1;mode=0}
+ else if(k==='historyId')historyId=+e.target.value;
+ else if(k==='policy')policy=+e.target.value;
+ else return;
+ draw('#'+k)
+});
+document.addEventListener('click',e=>{
+ const a=e.target.dataset.a;if(!a)return;
+ const n=+a.slice(1);
+ if(a[0]==='v'){tab=n;$('#document').open=false}
+ if(a[0]==='m'){mode=n;point=-1}
+ if(a[0]==='p')point=n;
+ if(a[0]==='t')time=n;
+ draw('[data-a="'+a+'"]');
+});
+draw();
+</script></body></html>

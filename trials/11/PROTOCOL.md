@@ -1,0 +1,13 @@
+# Trial 11 · Can a conclusion about evidence be used by another rule?
+
+## Before seeing either text
+
+Freeze the whole Lean vocabulary and all launchers at the end of trial 10. A fresh agent without repository or conversation context is writing one small fictional provision with explicitly enumerated complete alternative readings, an interacting operation of its own choice and a downstream consequence. It will supply 6–9 contrasting cases. No particular legal operation, quantifier or implementation was requested. Ask for the source and the key in separate files. Verify both hashes and open only the source. Record an interpretation, translation and first output before inspecting the key.
+
+**Test.** Use a single fixed program across the cards. Vary the stated facts, alternatives and parameters. No hard-coded answers, syntax additions, host-side legal tests, synthetic input for a derived fact or rule specialized to a card. A harness may transcribe raw facts, enumerate the supplied readings exactly, tabulate the interpreter's output and compare to the key. Record any scaffolding. Count an automatic answer only when the published language itself produces it. If a library operation works with extra wiring, report that separately. Do not score unavailable outputs as wrong answers or pass a test on agreement with silence. In particular distinguish a negative decision from a failure to express one.
+
+Score all requested intermediate sets by exact equality, keeping their natural unit (one reading or one card). Score every disposition across the cards. Check named grounds separately where the source calls for them. Show any errors and scope assumptions. State the strongest alternative encoding we can find, including a second pass by a reader. Try at least two plausible wrong readings and give a distinguishing input or report survival. A revised score is development data. Seek an independently designed contrast for the revision.
+
+**Predictions.** A single test of a particular tuple in every reading, no reading, or an intermediate fraction can be named directly. Different witnesses within each reading should not matter. I expect trouble if the next rule needs to know *who* qualified across the readings, or to reuse more than one such determination. Counting independent merits and computing priority after an evidential test are riskier than the final display. A missing evaluation is different from a completed adverse one.
+
+**Limits.** Same platform, different agent. Purposive fictional transfer. Local hashes protect replay against accidental drift. They give neither public timing nor external authorship guarantees. No claims of legal accuracy or comprehension by human readers.

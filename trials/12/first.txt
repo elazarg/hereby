@@ -1,0 +1,16 @@
+original 1 — schedule via Bell + A
+original 2 — leave unscheduled
+original 3 — leave unscheduled
+original 4 — leave unscheduled
+original 5 — leave unscheduled
+  Ready and every supporting triple 11/11. Decisions and exact qualifying sets 5/5.
+amended 1 — schedule via Bell
+amended 2 — schedule via Bell
+amended 3 — schedule via Bell, Rain
+amended 4 — leave unscheduled
+amended 5 — leave unscheduled
+  Ready and every supporting triple 11/11. Decisions and exact qualifying sets 5/5.
+self against original — changed account observations ['1a', '5b'], changed decisions [5]
+coeditor against original — changed account observations ['1a'], changed decisions [1]
+same-editor against original — changed account observations [], changed decisions [1]
+ready against amended — changed account observations [], changed decisions [4]

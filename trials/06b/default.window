@@ -1,0 +1,5 @@
+Keep each trigger separate
+For each "request" from "service" through "cutoff"
+  look for "qualifying response" dated by "reply" for that same record
+  if absent at expiry
+  derive "admitted by default" for "action", "matter", "requester", "respondent", "service", "cutoff"

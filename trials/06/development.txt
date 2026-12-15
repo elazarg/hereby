@@ -1,0 +1,13 @@
+'Law.Procedure.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Procedure.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Procedure.nonanswer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Procedure.needs_history' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Procedure.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+unavailable — 1 histories, know impossible, determine or close impossible
+registry — 6 histories, know 2, determine or close 2
+referral — 7 histories, know impossible, determine or close 2
+indirect — 27 histories, know 3, determine or close 3
+direct — 144 histories, know impossible, determine or close impossible
+Same two records and unspent steps. Refusal opens the register. Silence permits referral.
+A absent entails C present. It supplies no reply from C.
+Rejected 4 bad traces and 8 invalid edits.

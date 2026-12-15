@@ -1,0 +1,5 @@
+Across readings under "Roll"
+  test "stipend" for "K"
+  if all "Pay"
+  if some but not all "Hold"
+  if none "Refuse"

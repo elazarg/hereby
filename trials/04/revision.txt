@@ -1,0 +1,5 @@
+'Law.Earliest.recovered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Earliest.onTime_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Earliest.later_copy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Selection matched the earliest reference on 48/48 and retained all tied evidence on 144/144 trials.
+Unrelated events and disputes stayed separate. Mixed acceptance routes remain separate too.

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Quay Watch Fund · Trial 10</title>
+<style>
+*{box-sizing:border-box} :root{--paper:#f8f6f0;--ink:#142f3a;--teal:#00615a;--mint:#dfefe4;--line:#c9d5cd;--amber:#914218;--dim:#435d61}
+body{margin:auto;max-width:1150px;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:1.2rem 4vw 3rem}
+header,footer,.row,.actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.45rem}
+header,footer{border-bottom:2px solid var(--ink);padding-bottom:.6rem}
+footer{border:0;color:var(--dim);font-size:.88rem;margin-top:1.2rem}
+header,.kicker{color:var(--amber);font-size:.76rem;letter-spacing:.115em;text-transform:uppercase;font-weight:750}
+header span+span{color:var(--dim)}
+h1,h2,.verdict{font:normal clamp(2.3rem,5vw,3.8rem)/1.05 Georgia,serif;letter-spacing:-.03em;margin:.36em 0 .18em}
+h2{font-size:1.9rem;margin:.75em 0 .35em}
+p{margin:.32rem 0 .75rem}.intro{max-width:51rem}.dim,small{color:var(--dim)}small{font-size:.86rem}
+button,select{cursor:pointer;font:600 .93rem system-ui,sans-serif;color:var(--teal);background:#fff;border:1px solid #839f99;padding:.55rem .85rem;min-height:41px;max-width:100%;border-radius:5px}
+button:hover,select:hover{background:var(--mint)}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.pick{border-block:1px solid var(--line);margin:1rem 0; padding:.9rem 0}
+.columns{display:grid;grid-template-columns:1.22fr 1fr;gap:1.1rem;margin:1rem 0}
+.box,aside{border:1px solid var(--line);padding:1.2rem 1.35rem;border-radius:6px;background:white;min-width:0}
+aside{background:var(--mint);border-color:#bfd5cc}
+aside[data-verdict=Hold]{background:#fff0cf;border-color:#dbc599}
+aside[data-verdict=Refuse]{background:#f8e3d6;border-color:#dbbba9}
+aside p:last-child,.box p:last-child{margin-bottom:0}
+.verdict{font-size:3.1rem;margin:.18em 0}
+.actions{justify-content:flex-start;margin:.5rem 0}
+label,summary{font-weight:650}summary{color:var(--teal);cursor:pointer}
+.tag{display:inline-block;font-size:.93rem;font-weight:640;background:#edf2ef;padding:.15rem .46rem;border-radius:4px;margin:.12rem}
+.reading{display:grid;grid-template-columns:1fr 2.2fr .85fr 1fr 1fr;gap:.75rem;border-bottom:1px solid var(--line);padding:.8rem .25rem;align-items:center}
+.reading.head{padding:.5rem .25rem;background:var(--ink);color:#fff;border:0;font-size:.83rem;font-weight:630}
+.reading .yes{color:var(--teal);font-weight:720}.reading .no{color:var(--amber);font-weight:720}
+.reading.excluded{background:#eeeee9;color:var(--dim)}.excluded>span:first-child{font-style:italic}
+.note{margin:1rem 0;font-size:.96rem}
+details{border-bottom:1px solid var(--line);padding:.8rem 0}pre{font:.87rem/1.5 ui-monospace,monospace;background:#192f3a;color:#edf9f5;padding:1.1rem;overflow-wrap:anywhere;white-space:pre-wrap;border-radius:5px}
+@media(max-width:750px){body{padding:1rem 4vw}header{font-size:.64rem}.columns{grid-template-columns:1fr;gap:.6rem}.box,aside{padding:.85rem}.reading{grid-template-columns:1fr 1fr 1fr;gap:.4rem;padding:.8rem .4rem}.reading.head{display:none}.reading>span:nth-child(2){grid-column:span 2}.reading>span:nth-child(n+3)::before{display:block;content:attr(data-label);font-size:.8rem;color:var(--dim);font-weight:550}.verdict{font-size:2.3rem}.pick select{width:100%}.actions button{font-size:.88rem}.actions{gap:.36rem}}
+</style></head>
+<body><header><span>Law &nbsp; / &nbsp; Language experiments</span><span>Trial 10 &nbsp; · &nbsp; Fictional rule</span></header>
+<main>
+<h1>Does keeper K earn a stipend?</h1>
+<p class="intro">At each quay, only the earliest flares count. Ties stand. K earns if one of K’s priority flares gets no white flash at that quay on that channel in the <b>next two minutes</b>.</p>
+<div class="row pick"><label for="card">Choose a watch</label><select id="card"></select><button id="reset">Restore all readings</button></div>
+<div class="columns">
+<section class="box"><div class="kicker">The clerk’s log</div><p id="fixed"></p>
+<div id="marks"></div><small>KAx2 means K sent a flare at quay A on channel x in minute 2. Ax4 means a white flash at A on x in minute 4. Letters a and b identify flares.</small></section>
+<aside aria-live="polite" id="status"><div class="kicker">Roll · decision across readings</div><div class="verdict" id="answer"></div>
+<b id="tally"></b><p id="why"></p></aside>
+</div>
+<h2>Which flares support the claim?</h2>
+<div id="table"></div>
+<p id="insight" class="note"></p>
+<details><summary>Read the rule and the decision clause</summary>
+<p>The first flares at each quay have priority, even across channels and keepers. An answer never promotes a later flare. A flash in the same minute or three minutes later does not answer. One flash may answer multiple flares.</p>
+<p>The watch is closed and fully observed from minute 0 through minute 9. Each damaged mark represents exactly one whole entry. Resolve a mark above to restrict the possible readings.</p>
+<pre id="roll"></pre></details>
+<details><summary>Read the complete checked document for this watch</summary><p>These are the original inputs before any filtering above. The language tests for earlier rivals and matching answers by looking for evidence that would defeat each claim. The clock table supplies each two-minute limit.</p><pre id="source"></pre></details>
+</main>
+<footer><span>All nine cards evaluated in Lean and cross-checked in Python</span><span>Offline experiment · No legal advice</span></footer>
+<script>
+"use strict";
+const cards=__CARDS__, $=id=>document.getElementById(id);
+const titles=["A blank watch","A flash outside the window","The second minute counts","An answered rival","Separate quays","Different flares, same decision","A possible tie","A rival or an answer","Two damaged marks"];
+const notes=[
+"An empty watch has one complete reading. It contains no qualifying flare.",
+"Both flares are first. The flashes on x are in the same minute and three minutes later. Neither counts.",
+"The flash at minute 5 answers a flare at minute 3. The end of the interval is included.",
+"The rival’s earlier flare keeps priority even after it gets an answer. K’s later flare never qualifies.",
+"A rival at quay A has no effect on priority at B. A flash on channel x cannot answer a flare on y.",
+"On one reading, only b supports K. On the other, only a does. Requiring the same flare to earn in every reading would wrongly withhold the stipend.",
+"The rival may have been first or may have tied. Until the time is resolved, the two readings disagree.",
+"Either a rival was earlier or a flash answered K. Ignoring the mark would borrow the missing rival from one reading and the missing answer from the other.",
+"Only reading 22 pays. It places the rival at another quay and the flash outside the two-minute interval."];
+titles.forEach((t,i)=>$("card").add(new Option((i+1)+" · "+t,i)));
+let current,selection;
+function add(parent,text,cl="",tag="span"){const el=document.createElement(tag);el.textContent=text;el.className=cl;parent.append(el);return el}
+function choose(){
+ current=cards[+$("card").value];selection=current.choices.map(()=>-1);
+ $("fixed").replaceChildren();for(const e of current.fixed)add($("fixed"),e,"tag");
+ if(!current.fixed.length)add($("fixed"),"No certain entries.");
+ $("marks").replaceChildren();
+ current.choices.forEach((mark,i)=>{
+  add($("marks"),"Damaged mark "+(i+1),"","strong");
+  const row=add($("marks"),"","actions","div");
+  for(const [n,text] of ["Either",...mark].entries()){
+   const b=add(row,text,"","button");b.onclick=()=>{selection[i]=n-1;draw()};b.setAttribute("aria-label","Mark "+(i+1)+" · "+text)
+  }
+ });
+ if(!current.choices.length)add($("marks"),"No damaged marks.","dim","p");
+ $("source").textContent=current.source;$("roll").textContent=current.source.slice(current.source.lastIndexOf("Across readings"));
+ $("insight").textContent=notes[current.number-1];draw()
+}
+function draw(){
+ $("marks").querySelectorAll(".actions").forEach((row,i)=>Array.from(row.children).forEach((b,j)=>b.setAttribute("aria-pressed",String(selection[i]===j-1))));
+ let mask=0,n=0,y=0;const table=$("table");table.replaceChildren();
+ const head=add(table,"","reading head","div"),labels=["Reading","Entries","Priority","Unanswered","K earns"];
+ for(const t of labels)add(head,t);
+ current.rows.forEach((r,i)=>{
+  const kept=selection.every((v,j)=>v<0||r.marks[j][1][0]===current.choices[j][v]);
+  if(kept){mask|=1<<i;n++;y+=Number(r.earns.length>0)}
+  const row=add(table,"",kept?"reading":"reading excluded","div");
+  add(row,(r.reading||"Only one")+(kept?"":" · ruled out"));
+  const events=add(row,"");for(const e of r.events)add(events,e,"tag");
+  if(!r.events.length)add(events,"None");
+  add(row,r.lead.join(", ")||"—").dataset.label=labels[2];add(row,r.silence.join(", ")||"—").dataset.label=labels[3];
+  add(row,r.earns.length?"Yes · "+r.witnesses.join(", "):"No",r.earns.length?"yes":"no").dataset.label=labels[4]
+ });
+ const v=current.outcomes[mask];$("status").dataset.verdict=v;$("answer").textContent=v;
+ $("tally").textContent="K earns in "+y+" of "+n+" remaining "+(n===1?"reading":"readings")+".";
+ $("why").textContent=v==="Pay"?"Every remaining reading supports K’s claim. The supporting flare may differ.":v==="Hold"?"The readings disagree. The clerk must inquire before deciding.":"No remaining reading gives K an unanswered priority flare."
+}
+$("card").value=5;$("card").onchange=choose;$("reset").onclick=choose;choose()
+</script></body></html>

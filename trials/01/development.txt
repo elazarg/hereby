@@ -1,0 +1,5 @@
+65 assembly sizes and attendance counts
+325 two-filing histories including days before service, 21 and 22
+4665 cooperative histories of length 0 to 4
+832 generated clause round trips plus whole books and malformed inputs
+Development checks passed.

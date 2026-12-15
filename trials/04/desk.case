@@ -1,0 +1,7 @@
+yes "Ada sent the letter"
+dispute "the letter reached Ada"
+dispute "the letter reached Ben"
+yes "Ada has an account"
+yes "Ben has an account"
+day "closing" 3
+day "letter" 3

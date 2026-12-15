@@ -1,0 +1,5 @@
+Domain "people" contains "Hana"
+Domain "units" contains "A"
+Yes "payment made" for "Hana", "A"
+Open "error" on "paid out incorrectly" for "Hana", "A"
+Open "request" on "requested this payment" for "Hana", "A"

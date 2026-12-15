@@ -1,0 +1,5 @@
+Keep each trigger separate
+For each "inspect" from "watch start" through "watch end"
+  look for "defeater" dated by "entry" for that same record
+  if absent at expiry
+  derive "no defeater" for "flare", "question", "watch start", "watch end"

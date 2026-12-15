@@ -1,0 +1,51 @@
+Roles
+  "reservation" from "stalls"
+  "ground" from "grounds"
+  "holder" from "traders"
+  "fee" from "crowns"
+  "payment" from "crowns"
+
+Findings
+  fixed "reserved by" for "reservation", "holder" with one "holder"
+  fixed "next in line" for "reservation", "holder" with one "holder"
+  fixed "notice names" for "reservation", "ground"
+  varying "after bell" for "reservation"
+  varying "pass" for "reservation"
+  varying "paid" for "reservation", "payment" with one "payment"
+
+In each reading
+  "fee due" for "reservation", "fee"
+    under "8.2 Ordinary fee" for some "holder"
+      if "reserved by" and not "pass" and "fee" has value "1"
+    under "8.2 Pass fee" if "pass" and "fee" has value "2"
+  "incurred" for "reservation", "ground"
+    under "8.2 Delay" if "after bell" and not "pass" and "ground" has value "D"
+    under "8.2 Shortfall" for some "payment", "fee"
+      if "paid" and "fee due" and "payment" is less than "fee" and "ground" has value "S"
+  "named and incurred" for "reservation", "ground"
+    under "8.4 Within the notice" if "notice names" and "incurred"
+  "covered" for "reservation"
+    under "8.4 At least one" for some "ground" if "named and incurred"
+  "served" for "reservation"
+    under "8.4 Service" for some "ground" if "notice names"
+
+Across readings
+  "common ground" for "reservation", "ground"
+    under "8.2 Common grounds" if every reading supports "incurred"
+  "effective" for "reservation"
+    under "8.4 Takes effect" if every reading supports "covered"
+  "ineffective" for "reservation"
+    under "8.4 Insufficient" if every reading supports "served" and not "effective"
+  "no service" for "reservation"
+    under "8.4 Unserved" for some "holder"
+      if "reserved by" and not every reading supports "served"
+  "holds at opening" for "reservation", "holder"
+    under "8.4 Reassign" if "next in line" and "effective"
+    under "8.4 Continue" if "reserved by" and not "effective"
+  "retain" for "reservation", "ground"
+    under "8.5 Retain" if "effective" and every reading supports "named and incurred"
+
+Under "8.5 Deposit" from 3 "crowns"
+  deduct 1 once if "retain" for "stall", "D"
+  deduct 2 once if "retain" for "stall", "S"
+  return the balance

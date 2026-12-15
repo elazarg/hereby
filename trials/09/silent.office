@@ -1,0 +1,31 @@
+Show tuples of "case on file"
+On "step"
+  when "secret" is yes
+  when "queued" is yes
+  set "queued" to yes
+  set "ready" to yes
+  reply "attempt received"
+On "step"
+  when "secret" is yes
+  when "queued" is no
+  set "queued" to yes
+  set "ready" to no
+  reply "attempt received"
+On "step"
+  when "secret" is no
+  when "queued" is yes
+  set "queued" to no
+  set "ready" to yes
+  reply "attempt received"
+On "step"
+  when "secret" is no
+  when "queued" is no
+  set "queued" to no
+  set "ready" to no
+  reply "attempt received"
+On "inspect"
+  when "ready" is yes
+  reply "attempt received"
+On "inspect"
+  when "ready" is no
+  reply "attempt received"

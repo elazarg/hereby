@@ -1,0 +1,4 @@
+For each "fees notice given" from "notice" through "last day"
+  look for "timely payment" dated by "payment" for that same record
+  if absent so far
+  derive "unpaid in period" for "authority", "request"

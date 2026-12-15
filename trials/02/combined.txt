@@ -1,0 +1,86 @@
+161 scoped comparisons passed, including repeated fixtures.
+139 distinct files.
+Under "ECHR 5(1) / necessary conditions only", if
+  both hold
+    the finding is "the person was deprived of liberty"
+    the following is false
+      both hold
+        the finding is "the prescribed procedure was followed"
+        at least one holds
+          both hold
+            both hold
+              the finding is "the measure was detention"
+              the finding is "the independent lawfulness requirement is met"
+            both hold
+              the finding is "there was a conviction"
+              both hold
+                the finding is "the convicting court was competent"
+                "conviction" is on an earlier day than "detention"
+          at least one holds
+            both hold
+              both hold
+                at least one holds
+                  the finding is "the measure was arrest"
+                  the finding is "the measure was detention"
+                the finding is "the independent lawfulness requirement is met"
+              at least one holds
+                both hold
+                  the finding is "the ground was noncompliance with a court order"
+                  the finding is "that order was lawful"
+                both hold
+                  the finding is "the purpose was performance of an obligation"
+                  the finding is "law prescribed that obligation"
+            at least one holds
+              both hold
+                both hold
+                  at least one holds
+                    the finding is "the measure was arrest"
+                    the finding is "the measure was detention"
+                  the finding is "the independent lawfulness requirement is met"
+                both hold
+                  the finding is "the purpose was appearance before the competent authority"
+                  at least one holds
+                    the finding is "a reasonable suspicion of an offence was established"
+                    at least one holds
+                      the finding is "the prevention of an offence was reasonably considered necessary"
+                      the finding is "preventing flight after an offence was reasonably considered necessary"
+              at least one holds
+                both hold
+                  the finding is "the person was a minor"
+                  at least one holds
+                    both hold
+                      the finding is "the measure was detention"
+                      both hold
+                        the finding is "a lawful order directed detention"
+                        the finding is "the purpose was educational supervision"
+                    both hold
+                      both hold
+                        the finding is "the measure was detention"
+                        the finding is "the independent lawfulness requirement is met"
+                      the finding is "the purpose was appearance before the competent authority"
+                at least one holds
+                  both hold
+                    both hold
+                      the finding is "the measure was detention"
+                      the finding is "the independent lawfulness requirement is met"
+                    at least one holds
+                      the finding is "the purpose was preventing the spread of infectious disease"
+                      at least one holds
+                        the finding is "the mental health category in (e) applies"
+                        at least one holds
+                          the finding is "the alcohol category in (e) applies"
+                          at least one holds
+                            the finding is "the drugs category in (e) applies"
+                            the finding is "the vagrancy category in (e) applies"
+                  both hold
+                    both hold
+                      at least one holds
+                        the finding is "the measure was arrest"
+                        the finding is "the measure was detention"
+                      the finding is "the independent lawfulness requirement is met"
+                    at least one holds
+                      the finding is "the purpose was preventing unauthorized entry"
+                      at least one holds
+                        the finding is "action toward deportation was underway"
+                        the finding is "action toward extradition was underway"
+then "the authority" must not "deprive this person of liberty".

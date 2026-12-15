@@ -1,0 +1,27 @@
+payroll — 80 files, 64 reports, 80 states
+1L state 0 — "Hana days left" count 5 / "Mo days left" count 5
+1R state 48 — "duty incurred" for "Hana", "A" / "still owed" for "Hana", "A" / "Hana days left" count 5 / "Mo days left" count 5
+2L state 68 — "duty incurred" for "Hana", "A" / "duty incurred" for "Hana", "B" / "still owed" for "Hana", "B" / "Hana days left" count 4 / "Mo days left" count 5
+2R state 70 — "duty incurred" for "Hana", "A" / "duty incurred" for "Hana", "B" / "Hana days left" count 3 / "Mo days left" count 5
+3L state 54 — "duty incurred" for "Hana", "A" / "protected transfer" for "Hana", "B" / "Hana days left" count 4 / "Mo days left" count 5
+3R state 70 — "duty incurred" for "Hana", "A" / "duty incurred" for "Hana", "B" / "Hana days left" count 3 / "Mo days left" count 5
+4L state 70 — "duty incurred" for "Hana", "A" / "duty incurred" for "Hana", "B" / "Hana days left" count 3 / "Mo days left" count 5
+4R state 67 — "duty incurred" for "Hana", "A" / "duty incurred" for "Hana", "B" / "still owed" for "Hana", "A" / "protected transfer" for "Mo", "A" / "Hana days left" count 4 / "Mo days left" count 5
+5L state 66 — "duty incurred" for "Hana", "A" / "duty incurred" for "Hana", "B" / "still owed" for "Hana", "A" / "Hana days left" count 4 / "Mo days left" count 5
+5R state 42 — "duty incurred" for "Hana", "B" / "duty incurred" for "Hana", "C" / "still owed" for "Hana", "C" / "Hana days left" count 4 / "Mo days left" count 5
+5L+ state 70 — "duty incurred" for "Hana", "A" / "duty incurred" for "Hana", "B" / "Hana days left" count 3 / "Mo days left" count 5
+5R+ state 46 — "duty incurred" for "Hana", "B" / "duty incurred" for "Hana", "C" / "still owed" for "Hana", "C" / "protected transfer" for "Hana", "A" / "Hana days left" count 4 / "Mo days left" count 5
+leave — 80 files, 3 reports, 30 states
+1L state 0 — "Hana days left" count 5 / "Mo days left" count 5
+1R state 16 — "Hana days left" count 5 / "Mo days left" count 5
+2L state 26 — "Hana days left" count 4 / "Mo days left" count 5
+2R state 28 — "Hana days left" count 3 / "Mo days left" count 5
+3L state 6 — "Hana days left" count 4 / "Mo days left" count 5
+3R state 28 — "Hana days left" count 3 / "Mo days left" count 5
+4L state 28 — "Hana days left" count 3 / "Mo days left" count 5
+4R state 25 — "Hana days left" count 4 / "Mo days left" count 5
+5L state 24 — "Hana days left" count 4 / "Mo days left" count 5
+5R state 14 — "Hana days left" count 4 / "Mo days left" count 5
+5L+ state 28 — "Hana days left" count 3 / "Mo days left" count 5
+5R+ state 6 — "Hana days left" count 4 / "Mo days left" count 5
+All five pairs matched. Four-day comparison performed in Lean outside the DSL.

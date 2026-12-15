@@ -1,0 +1,5 @@
+yes "the claim is timely"
+dispute "the claimant filed in person"
+dispute "the record is confidential"
+yes "a disclosure request was made"
+default no "the claimant filed in person" under "invented office procedure"

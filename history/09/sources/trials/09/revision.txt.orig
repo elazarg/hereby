@@ -1,0 +1,16 @@
+'Law.Groups.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Groups.member_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Groups.no_double_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Units.once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Routes.commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+The old reader merged two different transcripts. Explicit report labels separate them.
+Trial 05 — 2, 1, 1 distinct recipients, unchanged by duplicate derivations. Empty group counts zero.
+Independent error and request inputs — one protected combination of four. Both omissions detected.
+Hana — 240 transitions preserve every unit or debit exactly the matching unit.
+Mo — 240 transitions preserve every unit or debit exactly the matching unit.
+Hana — 480 transitions preserve every unit or debit exactly the matching unit.
+Mo — 480 transitions preserve every unit or debit exactly the matching unit.
+Omitting the refusal check survives all 80 first files and their edges.
+80 payroll → 30 balance → 16 threshold states. Direct conversion agrees. Both reversals fail.
+All 6400 ordered pairs agree with the four proposed flags. Checked 240 flag updates.
+Case 5 resumes from payroll 66 and 42, balances 24 and 14, threshold 10 and 6.

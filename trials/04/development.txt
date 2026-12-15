@@ -1,0 +1,8 @@
+'Law.Rel.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Rel.common_implies_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Rel.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+Relations — 24 edits, 20 rejected by sorts and binding (1 unbound), 24 by roles and binding.
+Comparisons — 6 edits, 0 rejected by sorts and binding (0 unbound), 0 by roles and binding.
+Desk matched direct records and named clauses. Distinct roles can coincide.
+Pinned roles rejected a wrong edit and a useful reuse. Consistent misdeclaration and two value errors escaped.
+6560 nonempty tables. 6050 vary. 232 require multiple changes.

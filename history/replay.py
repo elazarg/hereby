@@ -1,0 +1,142 @@
+"""Replay the reviewed tree or a pre-revision language.
+A byte can be shared across editions until the author changes it."""
+import argparse
+from hashlib import sha256
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+
+
+def manifest(edition):
+    if edition == "11b":
+        return root/"trials/11/revised.sha256"
+    if edition == "09":
+        return root/"history/09/SHA256"
+    return root/"trials"/edition/"frozen.sha256"
+
+
+def sources(edition, preserve=()):
+    for line in manifest(edition).read_text().splitlines():
+        digest, name = line.split(maxsplit=1)
+        path = Path(name)
+        if path.is_absolute() or ".." in path.parts or ".lake" in path.parts:
+            raise ValueError(name)
+        old = root/"history"/edition/"sources"/(name+".orig")
+        src = old if old.is_file() else root/path
+        if not src.is_file() or sha256(src.read_bytes()).hexdigest() != digest:
+            raise SystemExit(f"Missing original for {name}. Restore the previous bytes at {old}.")
+        if name in preserve and src != old:
+            old.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, old)
+        yield src, path
+
+
+def restore(edition, dest):
+    for src, name in sources(edition):
+        target = dest / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, target)
+    if edition == "11b":
+        # The revision digest pins changed library code. The Lake configuration
+        # and Lean version are inherited from the same trial's first freeze.
+        for src, name in sources("11"):
+            if name.name in ("lakefile.toml","lake-manifest.json","lean-toolchain"):
+                shutil.copy2(src,dest/name)
+    if edition == "12":
+        trial = root/"trials/12"
+        for m in ("blind.sha256","reading.sha256","first.sha256","score.sha256"):
+            subprocess.run(["sha256sum","--quiet","-c",m],cwd=trial,check=True)
+            for line in (trial/m).read_text().splitlines():
+                name = line.split(maxsplit=1)[1]
+                shutil.copy2(trial/name,dest/"trials/12"/name)
+    if edition in ("11","11b"):
+        trial = root/"trials/11"
+        manifests = ["blind.sha256","first.sha256","reading.sha256","comparison.sha256"]
+        if edition == "11b":
+            manifests += ["bonus.sha256","transfer.sha256"]
+        for m in manifests:
+            subprocess.run(["sha256sum","--quiet","-c",m],cwd=trial,check=True)
+            for line in (trial/m).read_text().splitlines():
+                name = line.split(maxsplit=1)[1]
+                shutil.copy2(trial/name,dest/"trials/11"/name)
+    if edition == "10":
+        trial = root/"trials/10"
+        for m in ("first.sha256","reading.sha256"):
+            subprocess.run(["sha256sum","--quiet","-c",m],cwd=trial,check=True)
+            for line in (trial/m).read_text().splitlines():
+                name = line.split(maxsplit=1)[1]
+                shutil.copy2(trial/name, dest/"trials/10"/name)
+        subprocess.run(["sha256sum","--quiet","-c","trials/10/checklist.sha256"],cwd=root,check=True)
+        shutil.copy2(trial/"CHECKLIST.md", dest/"trials/10/CHECKLIST.md")
+
+
+def replay(edition, dest):
+    restore(edition, dest)
+    if not (dest/"lean-toolchain").is_file() or not (dest/"lakefile.toml").is_file():
+        raise SystemExit("Missing pinned Lake project for replay")
+    def run(*cmd, **kw):
+        return subprocess.run(cmd, cwd=dest, check=True, **kw)
+    if edition == "09":
+        run("bash","check.sh")
+        return
+    if edition == "11b":
+        run("lake","build","Law.Across")
+        run("python3","-B","trials/11/bonus.py",".")
+        raw = run("lake","env","lean","--run","trials/11/Revision.lean",".",
+                  *[f"b{i}" for i in range(10,15)],stdout=subprocess.PIPE)
+        score = run("python3","-B","trials/11/bonus.py",input=raw.stdout,stdout=subprocess.PIPE)
+        if score.stdout != (dest/"trials/11/transfer.txt").read_bytes():
+            raise SystemExit("trial 11 transfer score differs")
+        print("Trial 11 follow-up before counting reproduced.")
+        return
+    if edition == "12":
+        run("lake","build","Law.Projection")
+        run("python3","-B","trials/12/radio.py",".")
+        raw = run("lake","env","lean","--run","trials/12/First.lean",".",stdout=subprocess.PIPE)
+        trial = dest/"trials/12"
+        if sha256(raw.stdout).hexdigest() != (trial/"outputs.sha256").read_text().split()[0]:
+            raise SystemExit("trial 12 first traces differ")
+        score = run("python3","-B","trials/12/score.py",input=raw.stdout,stdout=subprocess.PIPE)
+        if score.stdout != (trial/"first.txt").read_bytes():
+            raise SystemExit("trial 12 first score differs")
+        print("Trial 12 frozen traces and score reproduced.")
+        return
+    run("lake","build","Law.Framework")
+    if edition == "11":
+        run("python3","-B","trials/11/cards.py",".")
+        first = run("lake","env","lean","--run","trials/11/First.lean",".",stdout=subprocess.PIPE)
+        if first.stdout != (dest/"trials/11/first.txt").read_bytes():
+            raise SystemExit("trial 11 first outputs differ")
+        score = run("python3","-B","trials/11/score.py",stdout=subprocess.PIPE)
+        if score.stdout != (dest/"trials/11/first-score.txt").read_bytes():
+            raise SystemExit("trial 11 first score differs")
+        print("Trial 11 frozen outputs and score reproduced.")
+        return
+    run("python3","-B","trials/10/cards.py",".")
+    outputs = run("lake","env","lean","--run","trials/10/First.lean",".",capture_output=True)
+    score = run("python3","-B","trials/10/score.py",input=outputs.stdout,stdout=subprocess.PIPE)
+    if score.stdout != (dest/"trials/10/first.txt").read_bytes():
+        raise SystemExit("trial 10 first score differs")
+    print("Trial 10 frozen score reproduced.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("edition",choices=["09","10","11","11b","12"])
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--verify",action="store_true")
+    group.add_argument("--restore",type=Path, metavar="NEW_DIRECTORY")
+    group.add_argument("--preserve",nargs="+",metavar="PATH")
+    args = parser.parse_args()
+    if args.verify or args.preserve:
+        n=len(list(sources(args.edition,args.preserve or [])))
+        print("Edition",args.edition,"verified,",n,"files.")
+    elif args.restore:
+        args.restore.mkdir()
+        restore(args.edition,args.restore)
+    else:
+        with tempfile.TemporaryDirectory(prefix="law-"+args.edition+"-") as tmp:
+            replay(args.edition,Path(tmp))

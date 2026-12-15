@@ -1,0 +1,5 @@
+Determine tuples for "delivery credited"
+Ask "holder" whether "Ada" is in "delivery"
+  may return "refused"
+Ask "register" whether "Ben" is in "delivery"
+  after "holder" returns "refused"

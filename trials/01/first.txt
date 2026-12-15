@@ -1,0 +1,23 @@
+CISG 17 — direct and event results agree on 1562 prefixes.
+30 single-message date checks passed. Same-day order lost by the clause adapter.
+UDHR 20(1) — 4 activity checks. The permission approximation lacks right and bearer.
+Under "CISG 17", if
+  both hold
+    the finding is "the communication concerns this offer"
+    both hold
+      the finding is "the communication is a rejection"
+      both hold
+        the finding is "the communication reached the offeror"
+        the following is false
+          "review" is on an earlier day than "communication"
+then "this offer" counts as "terminated under Article 17".
+
+Under "UDHR 20(1) / permission approximation", if
+  both hold
+    the finding is "this is an assembly"
+    the finding is "the assembly is peaceful"
+then "the person" may "assemble".
+
+Under "UDHR 20(1) / permission approximation", if
+  the finding is "this is association"
+then "the person" may "associate".

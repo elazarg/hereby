@@ -1,0 +1,7 @@
+Actions "go"
+State 0
+  Report "go" → "ok"
+  Report State 1
+  On "go" reply "bad" and enter 1
+State 1
+  On "go" refuse and enter 1

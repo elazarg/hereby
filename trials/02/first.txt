@@ -1,0 +1,8 @@
+ECHR 5(1). Every person has the following rights.
+  Liberty.
+  Security of person.
+A first matching deprivation locates a record, but two such records differ on the prohibition.
+Direct comparator: 24 minimal routes, 85 individual deletions.
+'TrialTwo.anyPerson' does not depend on any axioms
+'TrialTwo.lostDistinction' does not depend on any axioms
+'TrialTwo.orderMatters' does not depend on any axioms

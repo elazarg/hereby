@@ -1,0 +1,31 @@
+Show tuples of "duty incurred"
+Show tuples of "still owed"
+Show tuples of "protected transfer"
+On "pay HA"
+  when "pay HA" is no
+  when unsupported "refused request" for "Hana", "A"
+  set "pay HA" to yes
+  reply "attempt received"
+On "pay HB"
+  when "pay HB" is no
+  when unsupported "refused request" for "Hana", "B"
+  set "pay HB" to yes
+  reply "attempt received"
+On "pay MA"
+  when "pay MA" is no
+  when unsupported "refused request" for "Mo", "A"
+  set "pay MA" to yes
+  reply "attempt received"
+On "pay HA"
+  when "pay HA" is yes
+  reply "attempt received"
+On "pay HA"
+  when "pay HA" is no
+  when supported "refused request" for "Hana", "A"
+  reply "attempt received"
+On "pay HB"
+  when "pay HB" is yes
+  reply "attempt received"
+On "pay MA"
+  when "pay MA" is yes
+  reply "attempt received"

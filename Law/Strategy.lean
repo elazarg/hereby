@@ -1,4 +1,5 @@
 import Law.Audit
+import Law.Modal
 
 /-! One observation followed by one choice. The client supplies the possible
     worlds, the observation each makes available, and the successful moves.
@@ -20,8 +21,7 @@ def feasible (rows : Table S M) :=
 /-- Quantify only over the worlds indistinguishable at this observation.
     Unreachable signals yield no knowledge or recommendation. -/
 def knows (rows : Table S M) (s : S) (p : Row S M → Bool) :=
-  let cell := rows.filter (·.signal == s)
-  !cell.isEmpty && cell.all p
+  (Modal.bySignal rows Row.signal).eval p s
 
 def choose (rows : Table S M) (s : S) :=
   (rows.flatMap Row.good).find? fun m => knows rows s (·.good.contains m)
@@ -33,9 +33,7 @@ theorem choose_safe {rows : Table S M} {r : Row S M} {m : M}
     (mem : r ∈ rows) (ok : choose rows r.signal = some m) : m ∈ r.good := by
   unfold choose at ok
   have known := List.find?_some ok
-  unfold knows at known
-  have h := (Bool.and_eq_true_iff.mp known).2
-  exact List.contains_iff_mem.mp (List.all_eq_true.mp h r (by simp [mem]))
+  exact List.contains_iff_mem.mp (((Modal.bySignal_iff _ _ _ _).mp known).2 r mem rfl)
 
 theorem wins_iff (rows : Table S M) :
     wins rows = true ↔ rows ≠ [] ∧ ∃ policy : S → Option M,
@@ -55,16 +53,12 @@ theorem wins_iff (rows : Table S M) :
       have mem : m ∈ rows.flatMap Row.good := List.mem_flatMap.mpr ⟨r,hr,hm⟩
       have impossible := List.find?_eq_none.mp h m mem
       have safe : knows rows r.signal (·.good.contains m) = true := by
-        apply Bool.and_eq_true_iff.mpr
-        constructor
-        · have t : r ∈ rows.filter (·.signal == r.signal) := by simp [hr]
-          simp [List.ne_nil_of_mem t]
-        · apply List.all_eq_true.mpr
-          intro other ho
-          obtain ⟨inRows,eq⟩ := List.mem_filter.mp ho
-          obtain ⟨n,hn,yes⟩ := works other inRows
-          rw [beq_iff_eq.mp eq,selected] at yes
-          exact List.contains_iff_mem.mpr ((Option.some.inj yes).symm ▸ hn)
+        apply (Modal.bySignal_iff _ _ _ _).mpr
+        refine ⟨⟨r,hr,rfl⟩,?_⟩
+        intro other inRows eq
+        obtain ⟨n,hn,yes⟩ := works other inRows
+        rw [eq,selected] at yes
+        exact List.contains_iff_mem.mpr ((Option.some.inj yes).symm ▸ hn)
       rw [safe] at impossible
       contradiction
 

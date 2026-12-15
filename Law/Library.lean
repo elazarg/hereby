@@ -1,3 +1,4 @@
+import Law.Library.History
 import Law.Library.IL
 import Law.Library.Property
 import Law.Library.Social
@@ -5,6 +6,6 @@ import Law.Library.Social
 namespace Law.Book.Library
 
 /-- The catalog is fixed for a reader edition, like its grammar. -/
-def catalog : List Interface := IL.interfaces ++ [Social.family, Property.ownership, Property.proposal]
+def catalog : List Interface := IL.interfaces ++ [History.persistence, Social.family, Property.ownership, Property.proposal]
 
 end Law.Book.Library

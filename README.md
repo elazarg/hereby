@@ -96,12 +96,18 @@ Run `./lawbook run examples/transfer.book` to compare six readings of a fictiona
 
 For an offer at 10 this accepts times 10 through 12 inclusive. Both events need timestamps on a common scale. The rule yields an acquisition event. Determining who still owns the asset later would require a history of subsequent events. See [how the concepts are divided](docs/DESIGN.md#shared-relationships).
 
+## When does an effect survive?
+
+Run `./lawbook run examples/mandate.book`. A mandate is granted Monday and revoked Tuesday. The readings disagree about reinstatement on Wednesday. On Thursday the record runs out, so the rules establish neither authority nor inactivity.
+
+The [history library](Law/Library/History.lean) supplies executable rules. A client can decide which events count as endings, as in the [Washington filing](examples/filing.book) and [German agency](examples/authority.book) examples. Read the [survey and limits](trials/14/RESULTS.md) or [write a provider](Law/README.md#executable-imports).
+
 ## Scope and experiments
 
 The current language handles finite domains, named findings, ordered rule definitions, dated register checks and deductions from a single fund. An open register question can leave a decision unresolved. The author supplies the judgments and possible readings. Lean can check consequences of that model, but cannot establish that the author interpreted a statute correctly or included every relevant reading. The examples are research exercises and provide no legal advice.
 
 - [Try the radio amendment](trials/12/GUIDE.md) for an interactive example of how a one-line change affects five cases.
-- [Review the thirteen trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
+- [Review the fourteen trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
 - [Explore the implementation](Law/Book.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
 - Read the [survey of Lean law projects](docs/SURVEY.md) and [research on formal frameworks for law](docs/FRAMEWORKS.md).
 
@@ -121,7 +127,7 @@ The current language handles finite domains, named findings, ordered rule defini
 Run from the project root with Python 3 and standard GNU command-line tools available.
 
 ```sh
-bash check.sh --live       # Test the current library against all thirteen trials
+bash check.sh --live       # Test the current library against all fourteen trials
 bash check.sh --history    # Rebuild and replay the archived editions
 ```
 

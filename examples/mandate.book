@@ -1,0 +1,41 @@
+Roles
+  "mandate" from "records"
+  "grant" from "times"
+  "revocation" from "times"
+  "decision" from "times"
+  "limit" from "times"
+
+Findings
+  import "History — effect until ended" using "mandate" as "record" using "grant" as "start" using "revocation" as "stop" using "decision" as "query"
+
+In each reading
+  "may sign" for "mandate", "decision"
+    under "Office policy" if "effective"
+  "needs new grant" for "mandate", "decision"
+    under "Expired authority" if "inactive"
+
+Evidence
+Domain "records" contains "order 31"
+Domain "times" contains "Mon", "Tue", "Wed", "Thu"
+At 1 in "times" place "Mon"
+At 2 in "times" place "Tue"
+At 3 in "times" place "Wed"
+At 4 in "times" place "Thu"
+Complete "begins"
+Complete "ends"
+Complete "inspect"
+Complete "history certified through"
+Yes "inspect" for "order 31", "Mon"
+Yes "inspect" for "order 31", "Tue"
+Yes "inspect" for "order 31", "Wed"
+Yes "inspect" for "order 31", "Thu"
+Yes "history certified through" for "order 31", "Wed"
+
+Reading "reinstatement"
+Yes "begins" for "order 31", "Mon"
+Yes "ends" for "order 31", "Tue"
+Yes "begins" for "order 31", "Wed"
+
+Reading "no reinstatement"
+Yes "begins" for "order 31", "Mon"
+Yes "ends" for "order 31", "Tue"

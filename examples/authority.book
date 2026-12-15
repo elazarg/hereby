@@ -1,0 +1,50 @@
+Roles
+  "declaration" from "records"
+  "recipient" from "people"
+  "start" from "times"
+  "stop" from "times"
+  "query" from "times"
+  "limit" from "times"
+
+Findings
+  import "History — effect until ended" using "declaration" as "record" providing "ends"
+  fixed "addressed to" for "declaration", "recipient" with one "recipient"
+  fixed "principal told recipient of expiry" for "declaration", "recipient", "stop"
+  varying "knew or ought to know of expiry at transaction" for "declaration", "recipient", "query"
+
+In each reading
+  "ends" for "declaration", "stop"
+    under "BGB 170 notice" for some "recipient"
+      if "addressed to" and "principal told recipient of expiry"
+  "continued effect toward" for "declaration", "recipient", "query"
+    under "BGB 170 subject to 173"
+      if "effective" and "addressed to" and not "knew or ought to know of expiry at transaction"
+
+Evidence
+Domain "records" contains "letter A", "letter B"
+Domain "people" contains "A", "B"
+Domain "times" contains "grant", "sale"
+At 1 in "times" place "grant"
+At 2 in "times" place "sale"
+Complete "inspect"
+Complete "history certified through"
+Complete "begins"
+Complete "addressed to"
+Complete "principal told recipient of expiry"
+Complete "knew or ought to know of expiry at transaction"
+Yes "addressed to" for "letter A", "A"
+Yes "addressed to" for "letter B", "B"
+Yes "inspect" for "letter A", "sale"
+Yes "inspect" for "letter B", "sale"
+Yes "history certified through" for "letter A", "sale"
+Yes "history certified through" for "letter B", "sale"
+Yes "principal told recipient of expiry" for "letter A", "A", "sale"
+
+Reading "only A notified"
+Yes "begins" for "letter A", "grant"
+Yes "begins" for "letter B", "grant"
+
+Reading "B independently knew"
+Yes "begins" for "letter A", "grant"
+Yes "begins" for "letter B", "grant"
+Yes "knew or ought to know of expiry at transaction" for "letter B", "B", "sale"

@@ -30,7 +30,21 @@ The [Israeli interface](Library/IL.lean) declares two fixed findings about a per
 
 [Resolution](Interfaces.lean) rejects unknown interfaces, incompatible roles and repeated bindings. [Book](Book.lean) rejects collisions between imported and local finding names. The document retains the import in both print forms. Expanded calls show the local arguments. The checked inverse assumes the same [catalog](Library.lean) on reading and printing.
 
-To add an interface, declare its roles and exported findings in a library module, register it in the catalog and rebuild `Law.Hebrew`. Only explicitly imported findings enter scope. Imports currently share signatures. They supply no evidence or executable rules. The office example assumes a single relevant time and capacity per case. Questions about changing officeholders or authority for a particular matter would require extra arguments.
+To add an interface, declare its roles and exported findings in a library module, register it in the catalog and rebuild `Law.Hebrew`. Only explicitly imported findings enter scope. An interface can also supply per-reading rules. Evidence stays with the case. The office example assumes a single relevant time and capacity per case. Questions about changing officeholders or authority for a particular matter would require extra arguments.
+
+## Executable imports
+
+The [history module](Library/History.lean) stores ordinary clauses in `Interface.rules`. The loader validates them against their own declarations, binds role names and checks the composed program. The short and expanded documents retain the import. The trace includes the imported clauses that fired.
+
+A client can supply a local definition for an unconstrained varying input. The [filing example](../examples/filing.book) uses
+
+```text
+  import "History — effect until ended" using "statement" as "record" using "filing" as "stop" providing "ends"
+```
+
+Here `ends` must be a local result with the ordered roles `statement` and `filing`. The evidence cannot supply it directly. List multiple names separated by commas. The compiler inserts the imported clauses immediately after the last provider. Write consumers after that point. Imports without providers run before local definitions. Dependencies must be acyclic. Imported results and labels share the document namespace, so a second instance using the same result names is currently rejected.
+
+For a negative history status, use the library's `inactive` result. See [trial 14](../trials/14/RESULTS.md) for the difference between incomplete evidence and an established ending.
 
 ## Extending the language
 

@@ -251,4 +251,5 @@ diff -u "$d/first.txt" "$tmpdir/score13"
 "$leanbin" --run Book.lean run "$tmpdir/gift.he" | grep -F '"רשות החזרה תלויה בגרסה"'
 "$leanbin" --run "$d/First.lean" "$example"/{promise,violin}.evidence > "$tmpdir/gifts.jsonl"
 python3 -B "$d/explorer.py" "$tmpdir/gifts.jsonl" > "$tmpdir/gift.html"
-printf 'All thirteen trials replayed successfully.\n'
+python3 -B trials/14/check.py "$leanbin"
+printf "All fourteen trials passed.\n"

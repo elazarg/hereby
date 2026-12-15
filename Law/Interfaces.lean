@@ -27,15 +27,48 @@ structure Interface where
   key : String
   roles : Env
   exports : List Fact
+  /-- Optional per-reading definitions in ordinary clause syntax. -/
+  rules : String := ""
 
 structure Dependency where
   request : Call
   findings : List Fact
+  definitions : Block
+  provided : List Atom
   deriving Repr, DecidableEq
+
+def Dependency.text (d : Dependency) :=
+  "  import " ++ d.request.text ++
+  (if d.provided.isEmpty then "" else " providing " ++ namesText (d.provided.map Atom.name))
+
+/-- Rename only role positions. Labels, literals and relation names are data. -/
+private def rebind (f : String → String) : Condition → Condition
+  | .test b c => .test b {c with changes := c.changes.map fun (x,y) => (f x,f y)}
+  | .compare (.literal x v) => .compare (.literal (f x) v)
+  | .compare (.same b x y) => .compare (.same b (f x) (f y))
+  | .compare (.less x y) => .compare (.less (f x) (f y))
+  | .compare (.before b x y) => .compare (.before b (f x) (f y))
+  | .compare (.within n x y) => .compare (.within n (f x) (f y))
+  | .compare (.ask b a) => .compare (.ask b {a with args := a.args.map f})
+
+private def instantiate (i : Interface) (f : String → String) : Except String Block := do
+  if i.rules.isEmpty then return []
+  let ds ← parseBlock ((← unflow i.rules).splitOn "\n")
+  -- Validate in isolation so an accidental reference cannot capture a client finding.
+  let p ← lower i.roles (i.exports.map Fact.sig) ds
+  discard <| Layers.check .sorts p
+  return ds.map fun d =>
+    { head := {d.head with args := d.head.args.map f}
+      clauses := d.clauses.map fun c =>
+        {c with witnesses := c.witnesses.map f, tests := c.tests.map (rebind f)} }
 
 def dependency (catalog : List Interface) (roles : Env) (line : String) :
     Except String Dependency := do
-  let .test true c ← condition (line.dropPrefix "  import ").toString
+  let (request,provided) ← match split (line.dropPrefix "  import ").toString " providing " with
+    | [x] => pure (x,[])
+    | [x,ns] => pure (x,← needSome "expected provided names" (names? ns))
+    | _ => throw "expected one list of provided definitions"
+  let .test true c ← condition request
     | throw "expected an interface name and role bindings"
   unless c.scope.isNone do throw "an import cannot select readings"
   let [i] := catalog.filter (·.key == c.relation)
@@ -51,6 +84,12 @@ def dependency (catalog : List Interface) (roles : Env) (line : String) :
       throw ("undeclared interface role in " ++ i.key)
     return {f with sig := {f.sig with args := f.sig.args.map bindRole},
                    single := f.single.map bindRole}
-  return ⟨c,findings⟩
+  unless unique provided do throw "duplicate provided definition"
+  let supplied ← provided.mapM fun n => do
+    let some input := findings.find? (·.sig.name == n) | throw ("unknown imported input " ++ n)
+    unless !i.rules.isEmpty && input.varies && input.single.isNone do
+      throw ("expected an unconstrained varying rule input " ++ n)
+    return input.sig
+  return ⟨c,findings.filter (fun a => !provided.contains a.sig.name),← instantiate i bindRole,supplied⟩
 
 end Law.Book

@@ -26,10 +26,25 @@ structure Source where
 
 def Source.facts (d : Source) := d.dependencies.flatMap Dependency.findings ++ d.localFacts
 
+/-- Insert each module as soon as its last local provider is in scope.
+    Ordinary layer checking rejects forward references and cycles. -/
+def Source.definitions (d : Source) : Block := Id.run do
+  let mut ready := []
+  let mut pending := d.dependencies
+  let mut out := []
+  for next in [none] ++ d.per.map some do
+    if let some defn := next then
+      ready := defn.head :: ready
+      out := out ++ [defn]
+    let (now,later) := pending.partition fun dep => dep.provided.all ready.contains
+    out := out ++ now.flatMap Dependency.definitions
+    pending := later
+  return out
+
 def Source.text (d : Source) := String.intercalate "\n\n" <|
   [String.intercalate "\n" ("Roles" :: d.roles.map (fun (r,t) => "  " ++ quote r ++ " from " ++ quote t)),
    String.intercalate "\n" (["Findings"] ++
-     d.dependencies.map (fun dep => "  import " ++ dep.request.text) ++
+     d.dependencies.map Dependency.text ++
      d.localFacts.map Fact.text ++ d.views.map Selection.text),
    "In each reading\n" ++ render d.per] ++
   d.register.toList.flatMap (fun r => ["Register\n" ++ r.spec.text,"After the register\n" ++ render r.after]) ++
@@ -172,13 +187,20 @@ structure Plan where
   rows : List Fields.Reading
 
 def compile (s : Source) : Except String Plan := do
-  let blocks := s.per ++ s.register.toList.flatMap Register.after ++ s.final.toList.flatten
+  for dep in s.dependencies do
+    for sig in dep.provided do
+      unless s.per.any (·.head == sig) do
+        throw ("missing or incompatible local definition for " ++ sig.text)
+  let blocks := s.definitions ++ s.register.toList.flatMap Register.after ++ s.final.toList.flatten
   let sigs := s.inputs ++ blocks.map Definition.head ++ s.register.toList.map (·.spec.window.effect)
   unless unique (sigs.map Atom.name) && sigs.all (fun a => unique a.args) do
     throw "need distinct relation names and distinct roles within each signature"
   let labels := (blocks.flatMap Definition.clauses).map Clause.label ++ s.fund.toList.map Balance.Schedule.label
   unless unique labels do throw "duplicate clause name"
-  let p ← lower s.roles s.inputs s.per s.views
+  for dep in s.dependencies do
+    if !dep.definitions.isEmpty && dep.findings.any (fun f => s.views.any (·.relation == f.sig.name)) then
+      throw "cannot filter evidence used by imported rules"
+  let p ← lower s.roles s.inputs s.definitions s.views
   let first ← Layers.check .sorts p
   let (base,rows) ← accounts s p
   let middle ← s.register.mapM (window s p base)

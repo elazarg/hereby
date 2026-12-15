@@ -8,7 +8,7 @@ namespace Hebrew
 /-- Choose the longest complete phrase in the input language. -/
 def phrases : List (String × String) := [
   ("Roles","תפקידים"), ("Findings","ממצאים"),
-  ("import","ייבוא"), ("fixed","ממצא קבוע"), ("varying","ממצא משתנה"),
+  ("import","ייבוא"), ("providing","עם הגדרה מקומית של"), ("fixed","ממצא קבוע"), ("varying","ממצא משתנה"),
   ("with one","עם ערך יחיד עבור"),
   ("In each reading","בכל גרסה בנפרד"), ("Across readings","הכרעה על סמך הגרסאות"),
   ("After the register","לאחר בדיקת המרשם"), ("Register","מרשם"),

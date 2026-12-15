@@ -1,0 +1,44 @@
+Roles
+  "statement" from "records"
+  "start" from "times"
+  "filing" from "times"
+  "query" from "times"
+  "limit" from "times"
+
+Findings
+  import "History — effect until ended" using "statement" as "record" using "filing" as "stop" providing "ends"
+  fixed "termination filed" for "statement", "filing"
+  varying "authorized for this statement" for "statement", "filing"
+
+In each reading
+  "ends" for "statement", "filing"
+    under "RCW 62A.9A-513(d) and 510(a)"
+      if "termination filed" and "authorized for this statement"
+  "statement still effective" for "statement", "query"
+    under "Status inquiry" if "effective"
+
+Evidence
+Domain "records" contains "F", "G"
+Domain "times" contains "initial", "later"
+At 1 in "times" place "initial"
+At 2 in "times" place "later"
+Complete "begins"
+Complete "inspect"
+Complete "history certified through"
+Complete "termination filed"
+Complete "authorized for this statement"
+Yes "inspect" for "F", "later"
+Yes "inspect" for "G", "later"
+Yes "history certified through" for "F", "later"
+Yes "history certified through" for "G", "later"
+Yes "termination filed" for "F", "later"
+
+Reading "authorized"
+Yes "begins" for "F", "initial"
+Yes "begins" for "G", "initial"
+Yes "authorized for this statement" for "F", "later"
+
+Reading "wrong statement"
+Yes "begins" for "F", "initial"
+Yes "begins" for "G", "initial"
+Yes "authorized for this statement" for "G", "later"

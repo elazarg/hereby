@@ -62,6 +62,7 @@ def Checked.run (d : Checked) (cut : Option Cutoff := none) : Except String Trac
 /-- Only the vocabulary of an explanation varies. Keep the same iteration,
     witness selection and result ordering in all presentations. -/
 structure ReportWords where
+  action : Action → String := Action.text
   reading : String := "Reading"
   across : String := "Across readings"
   under : String := "under"
@@ -77,7 +78,9 @@ structure ReportWords where
   noSelection : String := "none"
 
 private def describe (w : ReportWords) (a : Atom) :=
-  quote a.name ++ " " ++ w.regarding ++ " " ++ namesText a.args
+  match Action.ofAtom? a with
+  | some act => w.action act
+  | none => quote a.name ++ " " ++ w.regarding ++ " " ++ namesText a.args
 
 private def hitLines (w : ReportWords) (hits : List Hit) (sigs : List Atom) : List String := Id.run do
   let mut lines := []

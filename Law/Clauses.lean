@@ -1,4 +1,4 @@
-import Law.Across
+import Law.Actions
 
 /-! One notation for local and final clauses. A heading supplies the
     result roles. A clause names its other roles as existential witnesses.
@@ -57,6 +57,8 @@ structure Call where
   relation : String
   changes : List (String × String) := [] -- formal role, actual role
   scope : Option Scope := none
+  action : Option Action := none
+  alreadyBy : Option String := none
   deriving Repr, DecidableEq
 
 def modality : Option Scope → String
@@ -66,7 +68,11 @@ def modality : Option Scope → String
   | some .majority => "more than half of the listed readings support "
 
 def Call.text (c : Call) :=
-  modality c.scope ++ quote c.relation ++ String.join (c.changes.map fun (formal,actual) =>
+  modality c.scope ++ (match c.action with
+    | some a => match c.alreadyBy with
+      | some t => a.phrase "had already performed" ++ " before " ++ quote t
+      | none => a.text
+    | none => quote c.relation) ++ String.join (c.changes.map fun (formal,actual) =>
     " using " ++ quote actual ++ " as " ++ quote formal)
 
 inductive Condition where
@@ -90,11 +96,27 @@ def condition (s : String) : Except String Condition := do
   let rest := (s.dropPrefix "not ").toString
   let modes : List (Option Scope) := [some .every,some .some,some .majority,none]
   let some scope := modes.find? (fun m => rest.startsWith (modality m)) | throw "invalid scope"
-  let head :: tail := split (rest.dropPrefix (modality scope)).toString " using " | throw "missing call"
+  let term := (rest.dropPrefix (modality scope)).toString
+  let parts ← match split term " had already performed " with
+    | [_] => pure [term]
+    | [who,rest] => do
+      let [what,t] := split rest " before " | throw "already needs a reference time"
+      pure [who ++ " did " ++ what,t]
+    | _ => throw "expected one dated event"
+  if let some a := Action.parse? (parts.headD "") then
+    let limit ← match parts with
+      | [_] => pure none
+      | [_,t] => do
+        unless b && scope.isNone && a.status == .did && a.time.isSome do
+          throw "already requires a positive dated event in this reading"
+        pure (some (← name t))
+      | _ => throw "expected a single reference time"
+    return .test b ⟨a.atom.name,[],scope,some a,limit⟩
+  let head :: tail := split term " using " | throw "missing call"
   let changes ← tail.mapM fun entry => do
     let [actual,formal] := split entry " as " | throw "expected a role substitution"
     return (← name formal,← name actual)
-  return .test b ⟨← name head,changes,scope⟩
+  return .test b ⟨← name head,changes,scope,none,none⟩
 
 structure Clause where
   label : String
@@ -124,7 +146,7 @@ structure Definition where
   deriving Repr, DecidableEq
 
 def Definition.text (d : Definition) :=
-  String.intercalate "\n" (("  " ++ d.head.text) :: d.clauses.map Clause.text)
+  String.intercalate "\n" (("  " ++ signatureText d.head) :: d.clauses.map Clause.text)
 
 abbrev Block := List Definition
 
@@ -137,13 +159,18 @@ def parseBlock (lines : List String) : Except String Block := do
       let d :: tail := defs | throw "clause before its result"
       defs := {d with clauses := d.clauses ++ [← parseClause line]} :: tail
     else
-      let a ← needSome ("expected a result in " ++ line) (atom? (line.dropPrefix "  ").toString)
+      let a ← needSome ("expected a result in " ++ line) (signature? (line.dropPrefix "  ").toString)
       defs := ⟨a,[]⟩ :: defs
   unless !defs.isEmpty && defs.all (!·.clauses.isEmpty) do throw "each result needs a clause"
   return defs.reverse
 
 /-- One substitution does not affect any other substitution in the same call. -/
 def Call.bind (c : Call) (sig : Atom) : Except String Atom := do
+  if let some a := c.action then
+    unless a.atom.args.length == sig.args.length && c.changes.isEmpty do
+      throw "incompatible action roles"
+    return {sig with args := a.atom.args}
+  if (Action.ofAtom? sig).isSome then throw "use the structured action form"
   unless unique (c.changes.map Prod.fst) do throw "repeated formal role"
   for (formal,actual) in c.changes do
     unless sig.args.contains formal do throw (c.relation ++ " has no role " ++ quote formal)
@@ -155,10 +182,16 @@ def Call.bind (c : Call) (sig : Atom) : Except String Atom := do
 abbrev Resolve := Call → Except String Atom
 
 def Clause.lower (c : Clause) (head : Atom) (resolve : Resolve) : Except String Rel.Rule := do
-  let tests ← c.tests.mapM fun t => match t with
-    | .test b call => Guard.ask b <$> resolve call
-    | .compare g => pure g
-  let r := Rel.Rule.mk c.label tests head
+  let tests ← c.tests.mapM fun t => do
+    match t with
+    | .test b call =>
+      let ask := Guard.ask b (← resolve call)
+      if let some limit := call.alreadyBy then
+        let some time := call.action.bind (·.time) | throw "missing event time"
+        return [ask,Guard.before true time limit]
+      return [ask]
+    | .compare g => return [g]
+  let r := Rel.Rule.mk c.label tests.flatten head
   unless unique (head.args ++ c.witnesses) do throw "repeated or shadowed role"
   unless r.projected.all c.witnesses.contains && c.witnesses.all r.projected.contains do
     let expected := if r.projected.isEmpty then "none" else namesText r.projected

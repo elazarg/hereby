@@ -6,6 +6,27 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 [חוק המתנה בעברית](examples/il/gift/README.md) · [Writing guide](trials/12/GUIDE.md) · [Design notes](docs/DESIGN.md) · [Trial notebook](docs/TRIALS.md) · [Prior research](docs/FRAMEWORKS.md)
 
+## Read a law as an executable text
+
+Start with [§5 of Israel’s Gift Law in controlled Hebrew](examples/il/gift/withdrawal.ruleset#L24-L61). This excerpt is executable as part of that file.
+
+```text
+  הנותן רשאי לחזור בו בעניין ההתחייבות
+    לפי סעיף 5(ב)  [המקבל]
+      אם ההתחייבות בכתב עדיין עומדת בעינה
+      אלא אם המקבל שינה את מצבו בהסתמך על ההתחייבות
+      אלא אם הנותן ויתר בכתב על רשות החזרה
+```
+
+The giver's intention, permission to withdraw and actual withdrawal can differ. [Trial 16](trials/16/RESULTS.md) shows how to edit a decision, inspect every binding and compare four readings. The [source enactment](https://fs.knesset.gov.il/6/law/6_lsr_210199.pdf) supplies the legal text. The example adds explicit assumptions and a diagnostic question.
+
+```sh
+d=examples/il/gift
+./lawbook run "$d/withdrawal.ruleset" "$d/withdrawal.evidence"
+./lawbook articles "$d/gift.ruleset" "$d/violin.evidence"
+python3 -B trials/16/reader.py > /tmp/gift.html
+```
+
 ## Try it
 
 You need Bash and [Lean with Lake](https://lean-lang.org/install/). The project pins [Lean 4.36.0](lean-toolchain). The first run builds the interpreter. No Mathlib dependency is required.
@@ -119,7 +140,7 @@ The [history library](Law/Library/History.lean) supplies executable rules. A cli
 The current language handles finite domains, named findings, ordered rule definitions, dated register checks and deductions from a single fund. An open register question can leave a decision unresolved. The author supplies the judgments and possible readings. Lean can check consequences of that model, but cannot establish that the author interpreted a statute correctly or included every relevant reading. The examples are research exercises and provide no legal advice.
 
 - [Try the radio amendment](trials/12/GUIDE.md) for an interactive example of how a one-line change affects five cases.
-- [Review the fifteen trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
+- [Review the sixteen trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
 - [Explore the implementation](Law/Book.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
 - Read the [survey of Lean law projects](docs/SURVEY.md) and [research on formal frameworks for law](docs/FRAMEWORKS.md).
 
@@ -139,7 +160,7 @@ The current language handles finite domains, named findings, ordered rule defini
 Run from the project root with Python 3 and standard GNU command-line tools available.
 
 ```sh
-bash check.sh --live       # Test the current library against all fifteen trials
+bash check.sh --live       # Test the current library against all sixteen trials
 bash check.sh --history    # Rebuild and replay the archived editions
 ```
 

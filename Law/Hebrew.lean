@@ -7,6 +7,9 @@ namespace Hebrew
 
 /-- Choose the longest complete phrase in the input language. -/
 def phrases : List (String × String) := [
+  ("intends to","מתכוון"), ("may","רשאי"), ("must","חייב"), ("must not","אסור לו"),
+  ("did","ביצע"), ("towards","כלפי"), ("concerning","בעניין"),
+  ("at","במועד"), ("had already performed","כבר ביצע"), ("before","לפני"),
   ("Roles","תפקידים"), ("Findings","ממצאים"),
   ("import","ייבוא"), ("providing","עם הגדרה מקומית של"), ("fixed","ממצא קבוע"), ("varying","ממצא משתנה"),
   ("with one","עם ערך יחיד עבור"),
@@ -78,6 +81,7 @@ def convert (toHebrew : Bool) (text : String) : Except String String := do
   return String.intercalate "\n" lines
 
 def words : ReportWords := {
+  action := fun a => (convert true a.text).toOption.getD a.text,
   reading := "גרסה", across := "הכרעה על סמך הגרסאות", under := "לפי",
   regarding := "לגבי", withWitness := "כאשר", empty := "אין מסקנות",
   waiting := "ממתינים להשלמת הבדיקה במרשם", pending := "אין הכרעה",
@@ -92,6 +96,104 @@ def words : ReportWords := {
 
 end Hebrew
 
+namespace Articles
+open Law.Draft Law.Rel
+
+/- A line carries exactly one condition. Remove quotation marks only where
+   the inverse can reconstruct the very same argument boundaries. -/
+private def word (he : Bool) (en : String) :=
+  if he then ((Hebrew.phrases.find? (·.1 == en)).map Prod.snd).getD en else en
+
+private def delimit (he : Bool) (s : String) : String := Id.run do
+  if s.contains '"' then return s
+  let sep := fun op => " " ++ word he op ++ " "
+  let neg := word he "not" ++ " "
+  let pre := if s.startsWith neg then neg else ""
+  let body := (s.dropPrefix pre).toString
+  for op in ["had already performed","intends to","must not","must","may","did"] do
+    if let [actor,tail] := body.splitOn (sep op) then
+      if let [act,rest] := tail.splitOn (sep "concerning") then
+        let mut result := pre ++ quote actor ++ sep op
+        result := result ++ String.intercalate (sep "towards") ((act.splitOn (sep "towards")).map quote)
+        result := result ++ sep "concerning"
+        let parts := (rest.splitOn (sep "before")).map fun x =>
+          String.intercalate (sep "at") ((x.splitOn (sep "at")).map quote)
+        return result ++ String.intercalate (sep "before") parts
+  for op in ["differs from","equals","precedes","is no later than","is less than","has value"] do
+    if let [x,y] := body.splitOn (sep op) then return pre ++ quote x ++ sep op ++ quote y
+  return pre ++ quote body
+
+private def compact (he : Bool) (s : String) :=
+  let bare := s.replace "\"" ""
+  if delimit he bare == s then bare else s
+
+/-- The square brackets keep the result arguments or local witnesses
+    visible without putting role declarations into the sentence. -/
+private def heading (he clause : Bool) (text : String) : String := Id.run do
+  if text.contains '"' then return text
+  let pre := if clause then word he "under" ++ " " else ""
+  let bare := (text.dropPrefix pre).toString
+  if let [label,slots] := bare.splitOn "  [" then
+    if slots.endsWith "]" then
+      let op := word he (if clause then "for some" else "for")
+      return pre ++ quote label ++ " " ++ op ++ " " ++
+        namesText ((slots.dropEnd 1).toString.splitOn ", ")
+  return if clause then pre ++ quote bare else delimit he text
+
+private def shortHeading (he clause : Bool) (label : String) (args : Names) (original : String) :=
+  let pre := if clause then word he "under" ++ " " else ""
+  let trial := pre ++ label ++ (if args.isEmpty then "" else "  [" ++ String.intercalate ", " args ++ "]")
+  if heading he clause trial == original then trial else original
+
+def title (he : Bool) := if he then "סעיפים" else "Articles"
+
+private def join (he : Bool) (first neg : Bool) :=
+  if first then word he "if" else if neg then (if he then "אלא אם" else "unless") else word he "and"
+
+def render (he : Bool) (s : Source) : Except String String := do
+  let convert := fun x => if he then Hebrew.convert true x else .ok x
+  let sections ← (s.text.splitOn "\n\n").mapM fun part => do
+    unless part.startsWith "In each reading\n" do return ← convert part
+    let mut lines := #[title he]
+    for d in s.per do
+      let original ← convert (signatureText d.head)
+      let title := if (Action.ofAtom? d.head).isSome then compact he original else
+        shortHeading he false d.head.name d.head.args original
+      lines := lines.push ("  " ++ title)
+      for c in d.clauses do
+        let heading := "under " ++ quote c.label ++
+          (if c.witnesses.isEmpty then "" else " for some " ++ namesText c.witnesses)
+        lines := lines.push ("    " ++ shortHeading he true c.label c.witnesses (← convert heading))
+        for (test,i) in c.tests.zipIdx do
+          let neg := i != 0 && test.text.startsWith "not "
+          let text := if neg then (test.text.dropPrefix "not ").toString else test.text
+          let body ← convert text
+          lines := lines.push ("      " ++ join he (i == 0) neg ++ " " ++ compact he body)
+    return String.intercalate "\n" lines.toList
+  return String.intercalate "\n\n" sections
+
+def restore (he : Bool) (src : String) : Except String String := do
+  let sections ← (src.splitOn "\n\n").mapM fun part => do
+    unless part.startsWith (title he ++ "\n") do return part
+    let mut out := #[word he "In each reading"]
+    for line in (part.splitOn "\n").drop 1 do
+      if line.startsWith "      " then
+        let rest := (line.drop 6).toString
+        let unlessWord := join he false true ++ " "
+        let neg := rest.startsWith unlessWord
+        let intro := if neg then unlessWord else if rest.startsWith (word he "if" ++ " ") then
+          word he "if" ++ " " else word he "and" ++ " "
+        unless rest.startsWith intro do throw ("expected a connective in " ++ line)
+        let prefixWord := if neg then word he "and" ++ " " ++ word he "not" ++ " " else intro
+        out := out.push ("      " ++ prefixWord ++ delimit he (rest.dropPrefix intro).toString)
+      else if line.startsWith "    " then out := out.push ("    " ++ heading he true (line.drop 4).toString)
+      else if line.startsWith "  " then out := out.push ("  " ++ heading he false (line.drop 2).toString)
+      else throw ("expected an indented article in " ++ line)
+    return String.intercalate "\n" out.toList
+  return String.intercalate "\n\n" sections
+
+end Articles
+
 namespace Surface
 
 inductive Language where | en | he
@@ -102,6 +204,8 @@ def detect (s : String) := if s.startsWith "תפקידים\n" then Language.he e
 /-- There is one decoder and one checker. The Hebrew front end does not
     have its own accounts, scope policy or interpreter. -/
 def decode (src : String) : Except String Source := do
+  let he := detect src == .he
+  let src ← if src.contains ("\n\n" ++ Articles.title he ++ "\n") then Articles.restore he src else pure src
   match detect src with
   | .en => decodePage src
   | .he =>
@@ -126,6 +230,14 @@ def print (d : Checked) (lang : Language) (verbose := false) : Except String Pri
   | .ok s =>
     if eq : s = d.source then return ⟨d,text,by rw [eq] at h; exact h⟩
     else throw "הטקסט המודפס שינה את הכללים"
+
+def articles (d : Checked) (lang : Language) : Except String Printed := do
+  let text ← Articles.render (lang == .he) d.source
+  match h : decode text with
+  | .error e => throw e
+  | .ok s =>
+    if eq : s = d.source then return ⟨d,text,by rw [eq] at h; exact h⟩
+    else throw "article rendering changed the source"
 
 theorem injective {a b : Printed} (same : a.text = b.text) : a.doc.source = b.doc.source := by
   have h := a.recovery

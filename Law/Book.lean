@@ -41,6 +41,25 @@ def Source.definitions (d : Source) : Block := Id.run do
     pending := later
   return out
 
+/-- Keep action names internal to the relational interpreter. The evidence
+    writer uses the same grammar as the rule author, with values in the slots. -/
+private def actionRows (print : Bool) (inputs : List Atom) (text : String) : String := Id.run do
+  let mut out := #[]
+  for line in text.splitOn "\n" do
+    let mut result := line
+    for pre in ["Yes ","No ","Complete "] do
+      if line.startsWith pre then
+        let rest := (line.dropPrefix pre).toString
+        if print then
+          if pre == "Complete " then
+            if let some a := inputs.find? (fun a => quote a.name == rest) then
+              if let some act := Action.ofAtom? a then result := pre ++ act.text
+          else if let some a := atom? rest then result := pre ++ signatureText a
+        else if let some act := Action.parse? rest then
+          result := pre ++ (if pre == "Complete " then quote act.atom.name else act.atom.text)
+    out := out.push result
+  return String.intercalate "\n" out.toList
+
 def Source.text (d : Source) := String.intercalate "\n\n" <|
   [String.intercalate "\n" ("Roles" :: d.roles.map (fun (r,t) => "  " ++ quote r ++ " from " ++ quote t)),
    String.intercalate "\n" (["Findings"] ++
@@ -49,8 +68,8 @@ def Source.text (d : Source) := String.intercalate "\n\n" <|
    "In each reading\n" ++ render d.per] ++
   d.register.toList.flatMap (fun r => ["Register\n" ++ r.spec.text,"After the register\n" ++ render r.after]) ++
   d.final.toList.map (fun ds => "Across readings\n" ++ render ds) ++
-  d.fund.toList.map Balance.Schedule.text ++ ["Evidence\n" ++ d.evidence.text] ++
-  d.readings.map Across.Reading.text
+  d.fund.toList.map Balance.Schedule.text ++ (["Evidence\n" ++ d.evidence.text] ++
+  d.readings.map Across.Reading.text).map (actionRows true (d.localFacts.map Fact.sig))
 
 private def strip (label s : String) : Except String String := do
   unless s.startsWith (label ++ "\n") do throw ("expected " ++ label)
@@ -89,8 +108,8 @@ def decode (s : String) : Except String Source := do
     fund := some (← Balance.parse (rest.headD ""))
     rest := rest.drop 1
   let e :: rows := rest | throw "missing evidence"
-  let file ← Fields.decode (← strip "Evidence" e)
-  let src := Source.mk roles deps fs views per reg last fund file (← rows.mapM Across.parseReading)
+  let file ← Fields.decode (actionRows false [] (← strip "Evidence" e))
+  let src := Source.mk roles deps fs views per reg last fund file (← rows.mapM (fun row => Across.parseReading (actionRows false [] row)))
   unless src.text == s do throw "use the canonical order, indentation and spacing"
   return src
 

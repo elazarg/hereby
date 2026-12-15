@@ -17,6 +17,12 @@ Start with [the market rules](../trials/12/market.ruleset) and [two readings](..
 | Compare and settle | [Across](Across.lean), [Balance](Balance.lean) | A reading casts at most one vote per tuple. A deduction is taken once per listed trigger. |
 | Present | [Hebrew](Hebrew.lean), [BookRun](BookRun.lean) | `Surface.print` produces a re-readable document. `Surface.explain` renders the decision trace for a person. Only the document has a checked inverse. |
 
+## Actions and articles
+
+[Actions](Actions.lean) encode status and the presence of a target and time in a relational key. Arguments are actor, optional target, matter and optional time in that order. Names like `[may] appeal` are internal to the interpreter. Use the structured action spelling in findings, clauses and evidence. [Clauses](Clauses.lean) resolves the action arguments and lowers prior performance to an event test plus a time comparison.
+
+The `articles` command prints the per-reading block with one condition per line. [Articles](Hebrew.lean) removes quotation marks only when the same boundaries can be recovered. The printer checks the inverse on the entire document. `expand` shows the bindings and `shorten` restores compact clauses. See the [worked example and limitations](../trials/16/RESULTS.md).
+
 ## Shared findings
 
 Put imports at the start of `Findings`, before local declarations. For example, the English rendering of the [Gift Law](../examples/il/gift/gift.ruleset#L14) contains

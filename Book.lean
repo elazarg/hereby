@@ -6,7 +6,7 @@ private def get (x : Except String α) : IO α := match x with
   | .error e => throw (IO.userError e)
 
 def main (args : List String) : IO Unit := do
-  let usage := IO.userError "lawbook [--he|--en] check|run|expand|shorten FILE [EVIDENCE] [at NOW THROUGH]"
+  let usage := IO.userError "lawbook [--he|--en] check|run|articles|expand|shorten FILE [EVIDENCE] [at NOW THROUGH]"
   let (requested,args) : Option Surface.Language × List String := match args with
     | "--he" :: more => (some .he, more)
     | "--en" :: more => (some .en, more)
@@ -26,6 +26,7 @@ def main (args : List String) : IO Unit := do
   let d ← get (Surface.read src)
   let lang := requested.getD (Surface.detect src)
   match cmd with
+  | "articles" => IO.println (← get (Surface.articles d lang)).text
   | "shorten" => IO.println (← get (Surface.print d lang)).text
   | "expand" => IO.println (← get (Surface.print d lang true)).text
   | "check" =>

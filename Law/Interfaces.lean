@@ -10,7 +10,7 @@ structure Fact where
   deriving Repr, DecidableEq
 
 def Fact.text (f : Fact) :=
-  (if f.varies then "  varying " else "  fixed ") ++ f.sig.text ++
+  (if f.varies then "  varying " else "  fixed ") ++ signatureText f.sig ++
     (f.single.map (fun x => " with one " ++ quote x)).getD ""
 
 def fact (s : String) : Except String Fact := do
@@ -20,7 +20,7 @@ def fact (s : String) : Except String Fact := do
     | [x] => pure (x,none)
     | [x,y] => pure (x,some (← name y))
     | _ => throw "expected one role for a single-valued finding"
-  return ⟨← needSome ("invalid finding " ++ s) (atom? key),varies,one⟩
+  return ⟨← needSome ("invalid finding " ++ s) (signature? key),varies,one⟩
 
 /-- A shared vocabulary. It declares the evidence a provider must supply. -/
 structure Interface where
@@ -45,7 +45,11 @@ def Dependency.text (d : Dependency) :=
 
 /-- Rename only role positions. Labels, literals and relation names are data. -/
 private def rebind (f : String → String) : Condition → Condition
-  | .test b c => .test b {c with changes := c.changes.map fun (x,y) => (f x,f y)}
+  | .test b c =>
+    let action := c.action.map fun a =>
+      {a with actor := f a.actor, target := a.target.map f, matter := f a.matter, time := a.time.map f}
+    .test b {c with action, alreadyBy := c.alreadyBy.map f,
+                    changes := c.changes.map fun (x,y) => (f x,f y)}
   | .compare (.literal x v) => .compare (.literal (f x) v)
   | .compare (.same b x y) => .compare (.same b (f x) (f y))
   | .compare (.less x y) => .compare (.less (f x) (f y))
@@ -72,7 +76,7 @@ def dependency (catalog : List Interface) (roles : Env) (line : String) :
     | _ => throw "expected one list of provided definitions"
   let .test true c ← condition request
     | throw "expected an interface name and role bindings"
-  unless c.scope.isNone do throw "an import cannot select readings"
+  unless c.scope.isNone && c.action.isNone do throw "an import cannot select readings"
   let [i] := catalog.filter (·.key == c.relation)
     | throw ("unknown or ambiguous interface " ++ c.relation)
   let mapped ← c.bind ⟨i.key,i.roles.map Prod.fst⟩

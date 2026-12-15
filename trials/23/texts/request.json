@@ -1,0 +1,63 @@
+{
+  "title": "Request for finer staple food",
+  "jurisdiction": "Theravada monastic discipline",
+  "citation": "Bhikkhu Pācittiya 39, Ṭhānissaro Bhikkhu, The Buddhist Monastic Code I, Food chapter, Effort and Result and Non-offenses",
+  "url": "https://www.dhammatalks.org/vinaya/bmc/Section0019.html",
+  "question": "When does a personal request give a ground for a lesser offense and subsequent eating a ground for confession?",
+  "scope": "One request per portion of finer staple food. Assume use by the requester, and a responding gift whenever the requested portion is eaten. Apply the relative, invitation and illness exceptions.",
+  "limits": "Illness at the request, kinship, food category and the chain linking gift to request are given. No wilderness allowance, purchases with own resources, acceptance-stage offenses or counts per mouthful.",
+  "fit": "conditional",
+  "features": [
+    "identity",
+    "exception",
+    "stages",
+    "witness"
+  ],
+  "queries": [
+    "request ground",
+    "consumption ground"
+  ],
+  "cases": {
+    "request alone": [
+      [
+        "request ground",
+        "M",
+        "A"
+      ]
+    ],
+    "eat response": [
+      [
+        "request ground",
+        "M",
+        "A"
+      ],
+      [
+        "consumption ground",
+        "M",
+        "A"
+      ]
+    ],
+    "another meal": [
+      [
+        "request ground",
+        "M",
+        "A"
+      ]
+    ],
+    "invitation": [],
+    "wrong donor": [
+      [
+        "request ground",
+        "M",
+        "A"
+      ],
+      [
+        "consumption ground",
+        "M",
+        "A"
+      ]
+    ],
+    "kin": [],
+    "ill at request": []
+  }
+}

@@ -1,0 +1,72 @@
+Roles
+  "item" from "goods"
+
+Findings
+  varying "covered failure" for "item"
+  varying "remediable" for "item"
+  varying "required repair" for "item"
+  varying "refused or neglected" for "item"
+  varying "time expired without repair" for "item"
+  varying "substantial" for "item"
+  varying "rejection barred" for "item"
+
+In each reading
+  "require remedy" for "item"
+    under "Correctable failure" if "covered failure" and "remediable"
+  "recover outside repair cost" for "item"
+    under "Refusal or neglect"
+      if "require remedy" and "required repair" and "refused or neglected"
+    under "Too slow" if "require remedy" and "required repair" and "time expired without repair"
+  "rejection route" for "item"
+    under "After supplier failure" if "recover outside repair cost" and not "rejection barred"
+    under "Irremediable" if "covered failure" and not "remediable" and not "rejection barred"
+    under "Substantial" if "covered failure" and "substantial" and not "rejection barred"
+
+Evidence
+Domain "goods" contains "K", "L"
+Complete "covered failure"
+Complete "remediable"
+Complete "required repair"
+Complete "refused or neglected"
+Complete "time expired without repair"
+Complete "substantial"
+Complete "rejection barred"
+
+Reading "no covered defect"
+Yes "substantial" for "K"
+
+Reading "minor defect"
+Yes "covered failure" for "K"
+Yes "remediable" for "K"
+
+Reading "different request"
+Yes "covered failure" for "K"
+Yes "remediable" for "K"
+Yes "required repair" for "L"
+Yes "refused or neglected" for "K"
+
+Reading "supplier refuses"
+Yes "covered failure" for "K"
+Yes "remediable" for "K"
+Yes "required repair" for "K"
+Yes "refused or neglected" for "K"
+
+Reading "late with bar"
+Yes "covered failure" for "K"
+Yes "remediable" for "K"
+Yes "required repair" for "K"
+Yes "time expired without repair" for "K"
+Yes "rejection barred" for "K"
+
+Reading "irreparable"
+Yes "covered failure" for "K"
+
+Reading "substantial yet repairable"
+Yes "covered failure" for "K"
+Yes "remediable" for "K"
+Yes "substantial" for "K"
+
+Reading "both grounds blocked"
+Yes "covered failure" for "K"
+Yes "substantial" for "K"
+Yes "rejection barred" for "K"

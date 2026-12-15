@@ -1,0 +1,30 @@
+{
+  "title": "Citizenship presumption at discovery",
+  "jurisdiction": "Kenya",
+  "citation": "Constitution of Kenya 2010, art. 14(4)",
+  "url": "https://kenyalaw.org/akn/ke/act/2010/constitution/eng",
+  "question": "Does the child found in Kenya receive the presumption of citizenship by birth?",
+  "scope": "The initial inquiry uses actual or apparent age in completed years. Both nationality and parents must be unknown. The domain contains children only.",
+  "limits": "Exhaustive findings distinguish no known nationality or parent from missing evidence. No inference about actual citizenship, later discoveries, revocation or conflicts between age assessments.",
+  "fit": "direct",
+  "features": ["alternatives", "numeric comparison", "exception", "identity"],
+  "queries": [
+    "presumed citizen by birth"
+  ],
+  "cases": {
+    "seven years": [
+      ["presumed citizen by birth", "Adhi"]
+    ],
+    "eighth birthday": [],
+    "appearance alone": [
+      ["presumed citizen by birth", "Adhi"]
+    ],
+    "nationality known": [],
+    "parents known": [],
+    "other child found": [],
+    "no age assessment": [],
+    "information belongs to other child": [
+      ["presumed citizen by birth", "Adhi"]
+    ]
+  }
+}

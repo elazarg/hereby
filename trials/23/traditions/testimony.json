@@ -1,0 +1,98 @@
+{
+  "title": "Witnesses, decrees and exclusions",
+  "jurisdiction": "Catholic canon law",
+  "citation": "Code of Canon Law, cann. 1549 and 1550 §§1–2",
+  "url": "https://www.vatican.va/archive/cod-iuris-canonici/eng/documents/cic_lib7-cann1501-1670_en.html",
+  "question": "Which proposed witnesses may the judge hear on each matter, and which are excluded even with a decree?",
+  "scope": "The age and capacity limits admit an express expediency decree. The parties, their representatives or helpers, court officers specified here, and material heard on the occasion of confession are subject to separate exclusions.",
+  "limits": "Each matter identifies the evidence offered, including how it was learned. Assistance includes past assistance and advocacy, and court staff here means the judge’s assistants. Stipulated findings include limited capacity and the decree’s content. No other exclusion or weighing of proofs.",
+  "fit": "conditional",
+  "features": [
+    "threshold",
+    "identity",
+    "exception",
+    "negation",
+    "action"
+  ],
+  "queries": [
+    "absolute exclusion",
+    "[may →] hear witness"
+  ],
+  "cases": {
+    "age boundary": [
+      [
+        "[may →] hear witness",
+        "Jo",
+        "Eva",
+        "sale"
+      ]
+    ],
+    "decree permits a hearing": [
+      [
+        "[may →] hear witness",
+        "Jo",
+        "Leo",
+        "sale"
+      ]
+    ],
+    "judge of a different cause": [],
+    "party despite decree": [
+      [
+        "absolute exclusion",
+        "Leo",
+        "X",
+        "sale"
+      ]
+    ],
+    "prior assistance in only one case": [
+      [
+        "absolute exclusion",
+        "Eva",
+        "X",
+        "sale"
+      ],
+      [
+        "[may →] hear witness",
+        "Kay",
+        "Eva",
+        "sale"
+      ]
+    ],
+    "court personnel": [
+      [
+        "absolute exclusion",
+        "Jo",
+        "X",
+        "sale"
+      ],
+      [
+        "absolute exclusion",
+        "Kay",
+        "X",
+        "rent"
+      ]
+    ],
+    "separate sources of knowledge": [
+      [
+        "absolute exclusion",
+        "Leo",
+        "X",
+        "sale"
+      ],
+      [
+        "[may →] hear witness",
+        "Jo",
+        "Leo",
+        "rent"
+      ]
+    ],
+    "limited capacity with decree": [
+      [
+        "[may →] hear witness",
+        "Kay",
+        "Eva",
+        "sale"
+      ]
+    ]
+  }
+}

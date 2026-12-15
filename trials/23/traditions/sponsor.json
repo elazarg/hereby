@@ -1,0 +1,54 @@
+{
+  "title": "Admission as a baptismal sponsor",
+  "jurisdiction": "Catholic canon law",
+  "citation": "Code of Canon Law, can. 874 §1, nn. 1–5",
+  "url": "https://www.vatican.va/archive/cod-iuris-canonici/eng/documents/cic_lib4-cann834-878_en.html",
+  "question": "Which proposed sponsors satisfy the conditions for this infant’s baptism?",
+  "scope": "Test nomination by a parent or substitute, or by the pastor or minister in their absence. Apply the diocesan age if set, otherwise sixteen, and allow a justified exception by the pastor or minister. Check qualifications and exclusions separately.",
+  "limits": "Infant cannot designate a sponsor. At most one diocesan age is in force. Aptitude, intention, life of faith, just cause and binding penalties are findings. Individual admission only, without testing the final combination of sponsors.",
+  "fit": "conditional",
+  "features": [
+    "identity",
+    "threshold",
+    "exception",
+    "action"
+  ],
+  "queries": [
+    "[may] sponsor"
+  ],
+  "cases": {
+    "default age": [
+      [
+        "[may] sponsor",
+        "Ina",
+        "font"
+      ]
+    ],
+    "lower diocesan age": [
+      [
+        "[may] sponsor",
+        "Lea",
+        "font"
+      ]
+    ],
+    "higher diocesan age": [],
+    "pastor grants exception": [
+      [
+        "[may] sponsor",
+        "Lea",
+        "font"
+      ]
+    ],
+    "just cause for another": [],
+    "parent cannot serve": [],
+    "minister while parents available": [],
+    "minister during absence": [
+      [
+        "[may] sponsor",
+        "Ina",
+        "font"
+      ]
+    ],
+    "substitute and penalty": []
+  }
+}

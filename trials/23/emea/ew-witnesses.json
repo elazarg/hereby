@@ -1,0 +1,29 @@
+{
+  "title": "Two witnesses to one testamentary act",
+  "jurisdiction": "England and Wales",
+  "citation": "Wills Act 1837, s. 9(1)(c)–(d)",
+  "url": "https://www.legislation.gov.uk/ukpga/Will4and1Vict/7/26/section/9",
+  "question": "Do two distinct witnesses share the same signing or acknowledgment and each complete a permitted witness act?",
+  "scope": "Ordinary written will personally signed with the requisite intent. Events distinguish signing or acknowledgment sessions. Each pair of witnesses observes the same event together. They may perform their own acts separately.",
+  "limits": "Physical presence only. Each event concerns the one signature on its will. Witness acts are recorded in the required sequence. No determination of overall validity, capacity, privileged wills or remote presence.",
+  "fit": "direct",
+  "features": ["identity", "existential witness", "role substitution", "alternatives"],
+  "queries": [
+    "witness formalities met"
+  ],
+  "cases": {
+    "joint signing mixed follow up": [
+      ["witness formalities met", "Elm"]
+    ],
+    "joint acknowledgment": [
+      ["witness formalities met", "Elm"]
+    ],
+    "same witness performs both acts": [],
+    "separate acknowledgments": [],
+    "third person signs instead": [],
+    "both attest": [
+      ["witness formalities met", "Elm"]
+    ],
+    "no act by testator": []
+  }
+}

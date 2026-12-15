@@ -1,0 +1,78 @@
+{
+  "title": "Entry into force by default",
+  "jurisdiction": "Law of treaties",
+  "citation": "Vienna Convention on the Law of Treaties (1969), art 24(1)–(3)",
+  "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf#page=10",
+  "question": "Under the default rule, is a treaty in force by the observation date, and for which consenting States?",
+  "scope": "A closed, nonempty roster of negotiating States. No agreed or treaty-specific entry provisions. All negotiating States must have consented by the date. Other States may join afterwards.",
+  "limits": "Consent and entitlement to accede are supplied. No withdrawal, reservations, provisional application, pre-entry procedural effects, conflicting instruments or contested consent.",
+  "fit": "direct",
+  "features": [
+    "universal",
+    "time",
+    "exception",
+    "identity"
+  ],
+  "queries": [
+    "in force",
+    "in force for"
+  ],
+  "cases": {
+    "one consent": [],
+    "nonparty cannot substitute": [],
+    "not yet": [],
+    "final consent today": [
+      [
+        "in force",
+        "T"
+      ],
+      [
+        "in force for",
+        "T",
+        "A"
+      ],
+      [
+        "in force for",
+        "T",
+        "B"
+      ]
+    ],
+    "joins later": [
+      [
+        "in force",
+        "T"
+      ],
+      [
+        "in force for",
+        "T",
+        "A"
+      ],
+      [
+        "in force for",
+        "T",
+        "B"
+      ],
+      [
+        "in force for",
+        "T",
+        "C"
+      ]
+    ],
+    "not joined yet": [
+      [
+        "in force",
+        "T"
+      ],
+      [
+        "in force for",
+        "T",
+        "A"
+      ],
+      [
+        "in force for",
+        "T",
+        "B"
+      ]
+    ]
+  }
+}

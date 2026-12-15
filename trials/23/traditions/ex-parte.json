@@ -1,0 +1,73 @@
+{
+  "title": "Hearing one litigant in the absence of the other",
+  "jurisdiction": "Jewish law",
+  "citation": "Mishneh Torah, Sanhedrin 21:7, judge and litigant prohibitions",
+  "url": "https://www.chabad.org/library/article_cdo/aid/1172744/jewish/Sanhedrin-vehaOnashin-haMesurin-lahem-Chapter-21.htm",
+  "question": "At a proposed hearing, which judge is barred from hearing a party and which party faces the express pre-arrival bar on presenting the case?",
+  "scope": "Each two-party suit has its own judge and attendance record. The judge’s rule covers absence, including departure. The litigant query tracks the text’s express warning before arrival.",
+  "limits": "The record is a snapshot. A missing pre-arrival bar is not permission to speak after departure. No decision on remedies or exceptions under other sources.",
+  "fit": "direct",
+  "features": [
+    "identity",
+    "negation",
+    "action"
+  ],
+  "queries": [
+    "[must not →] hear",
+    "[must not →] present arguments"
+  ],
+  "cases": {
+    "first arrival": [
+      [
+        "[must not →] hear",
+        "Jo",
+        "Ada",
+        "X"
+      ],
+      [
+        "[must not →] present arguments",
+        "Ada",
+        "Jo",
+        "X"
+      ]
+    ],
+    "opposite party": [
+      [
+        "[must not →] hear",
+        "Jo",
+        "Dan",
+        "X"
+      ],
+      [
+        "[must not →] present arguments",
+        "Dan",
+        "Jo",
+        "X"
+      ]
+    ],
+    "both in court": [],
+    "opponent left": [
+      [
+        "[must not →] hear",
+        "Jo",
+        "Ada",
+        "X"
+      ]
+    ],
+    "other proceeding": [
+      [
+        "[must not →] hear",
+        "Jo",
+        "Dan",
+        "X"
+      ],
+      [
+        "[must not →] present arguments",
+        "Dan",
+        "Jo",
+        "X"
+      ]
+    ],
+    "empty room": []
+  }
+}

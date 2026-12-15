@@ -1,0 +1,78 @@
+Roles
+  "entity" from "entities"
+  "employee" from "employees"
+  "day" from "days"
+  "position" from "counts"
+  "limit" from "counts"
+
+Findings
+  fixed "employs" for "entity", "employee"
+  varying "sick day number" for "employee", "day", "position"
+  varying "annual leave available" for "employee", "day"
+  varying "designated occupational illness" for "employee", "day"
+  varying "designated chronic illness" for "employee", "day"
+  varying "committee bars work" for "employee", "day"
+
+In each reading
+  "excess day" for "employee", "day"
+    under "Over fifteen" for some "position", "limit"
+      if "sick day number" and "limit" has value "15" and "limit" is less than "position"
+  "special case" for "employee", "day"
+    under "Article 21 occupational" if "designated occupational illness"
+    under "Article 21 chronic" if "designated chronic illness"
+    under "Article 21 restriction" if "committee bars work"
+  "gross salary provision" for "employee", "day"
+    under "Article 21 first fifteen" for some "position" if "sick day number" and not "excess day"
+    under "Article 21 clause 5" for some "position" if "sick day number" and "special case"
+  "charge annual leave" for "employee", "day"
+    under "Article 21 debit"
+      if "excess day" and not "special case" and "annual leave available"
+  "without salary" for "employee", "day"
+    under "Article 21 no balance"
+      if "excess day" and not "special case" and not "annual leave available"
+  "entity" must "refer to committee" towards "employee" concerning "day"
+    under "Article 21 clause 3" if "employs" and "excess day"
+
+Evidence
+Domain "entities" contains "Agency"
+Domain "employees" contains "Hana"
+Domain "days" contains "Today", "Yesterday"
+Domain "counts" contains "14", "15", "16"
+Complete "employs"
+Complete "sick day number"
+Complete "annual leave available"
+Complete "designated occupational illness"
+Complete "designated chronic illness"
+Complete "committee bars work"
+Yes "employs" for "Agency", "Hana"
+
+Reading "before threshold"
+Yes "sick day number" for "Hana", "Today", "14"
+Yes "annual leave available" for "Hana", "Today"
+
+Reading "fifteenth day"
+Yes "sick day number" for "Hana", "Today", "15"
+
+Reading "balance remaining"
+Yes "sick day number" for "Hana", "Today", "16"
+Yes "annual leave available" for "Hana", "Today"
+
+Reading "no balance"
+Yes "sick day number" for "Hana", "Today", "16"
+
+Reading "designated job related illness"
+Yes "sick day number" for "Hana", "Today", "16"
+Yes "designated occupational illness" for "Hana", "Today"
+
+Reading "designated chronic illness"
+Yes "sick day number" for "Hana", "Today", "16"
+Yes "annual leave available" for "Hana", "Today"
+Yes "designated chronic illness" for "Hana", "Today"
+
+Reading "committee bars work today"
+Yes "sick day number" for "Hana", "Today", "16"
+Yes "committee bars work" for "Hana", "Today"
+
+Reading "restriction on a different day"
+Yes "sick day number" for "Hana", "Today", "16"
+Yes "committee bars work" for "Hana", "Yesterday"

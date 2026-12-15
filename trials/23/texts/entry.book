@@ -1,0 +1,40 @@
+Roles
+  "visitor" from "people"
+  "house" from "houses"
+
+Findings
+  varying "finds nobody home" for "visitor", "house"
+  varying "permission received" for "visitor", "house"
+  varying "asked to leave" for "visitor", "house"
+
+In each reading
+  "visitor" must not "enter" concerning "house"
+    under "No occupant found" if "finds nobody home" and not "permission received"
+  "visitor" must "turn back" concerning "house"
+    under "Return requested" if "asked to leave"
+
+Evidence
+Domain "people" contains "Ali", "Bo"
+Domain "houses" contains "H", "J"
+Complete "finds nobody home"
+Complete "permission received"
+Complete "asked to leave"
+
+Reading "nobody"
+Yes "finds nobody home" for "Ali", "H"
+
+Reading "authorized"
+Yes "finds nobody home" for "Ali", "H"
+Yes "permission received" for "Ali", "H"
+
+Reading "another door"
+Yes "finds nobody home" for "Ali", "H"
+Yes "permission received" for "Ali", "J"
+
+Reading "another visitor"
+Yes "finds nobody home" for "Ali", "H"
+Yes "permission received" for "Bo", "H"
+Yes "asked to leave" for "Bo", "J"
+
+Reading "sent away"
+Yes "asked to leave" for "Ali", "H"

@@ -1,0 +1,80 @@
+Roles
+  "finder" from "people"
+  "owner" from "people"
+  "item" from "goods"
+
+Findings
+  fixed "found lost goods" for "finder", "item"
+  fixed "owns" for "owner", "item"
+  varying "commonly traded" for "item"
+  varying "owner unlocatable with reasonable diligence" for "finder", "item"
+  varying "refused lawful charges on demand" for "owner", "finder", "item"
+  varying "in danger of perishing" for "item"
+  varying "at risk of losing most value" for "item"
+  varying "lawful charges equal two thirds of value" for "finder", "item"
+
+In each reading
+  "owner obstacle" for "finder", "item"
+    under "Search" if "owner unlocatable with reasonable diligence"
+    under "Demand" for some "owner"
+      if "owns" and "refused lawful charges on demand"
+  "sale ground" for "finder", "item"
+    under "Perishing" if "found lost goods" and "in danger of perishing"
+    under "Depreciation" if "found lost goods" and "at risk of losing most value"
+    under "Cost" if "lawful charges equal two thirds of value"
+  "finder" may "sell" concerning "item"
+    under "Section 169" if "found lost goods" and "commonly traded" and "owner obstacle" and "sale ground"
+
+Evidence
+Domain "people" contains "Asha", "Dev", "Ravi"
+Domain "goods" contains "tea", "rice"
+Complete "found lost goods"
+Complete "owns"
+Complete "commonly traded"
+Complete "owner unlocatable with reasonable diligence"
+Complete "refused lawful charges on demand"
+Complete "in danger of perishing"
+Complete "at risk of losing most value"
+Complete "lawful charges equal two thirds of value"
+Yes "found lost goods" for "Asha", "tea"
+Yes "found lost goods" for "Dev", "rice"
+Yes "owns" for "Ravi", "tea"
+Yes "owns" for "Ravi", "rice"
+
+Reading "perishable and owner missing"
+Yes "commonly traded" for "tea"
+Yes "owner unlocatable with reasonable diligence" for "Asha", "tea"
+Yes "in danger of perishing" for "tea"
+
+Reading "perishable alone"
+Yes "commonly traded" for "tea"
+Yes "in danger of perishing" for "tea"
+
+Reading "different goods in peril"
+Yes "commonly traded" for "tea"
+Yes "commonly traded" for "rice"
+Yes "owner unlocatable with reasonable diligence" for "Asha", "tea"
+Yes "in danger of perishing" for "rice"
+
+Reading "refusal by a stranger"
+Yes "commonly traded" for "tea"
+Yes "refused lawful charges on demand" for "Dev", "Asha", "tea"
+Yes "at risk of losing most value" for "tea"
+
+Reading "depreciation and refusal"
+Yes "commonly traded" for "tea"
+Yes "refused lawful charges on demand" for "Ravi", "Asha", "tea"
+Yes "at risk of losing most value" for "tea"
+
+Reading "ordinary charges below ratio"
+Yes "commonly traded" for "rice"
+Yes "refused lawful charges on demand" for "Ravi", "Dev", "rice"
+
+Reading "exact ratio"
+Yes "commonly traded" for "rice"
+Yes "refused lawful charges on demand" for "Ravi", "Dev", "rice"
+Yes "lawful charges equal two thirds of value" for "Dev", "rice"
+
+Reading "unusual goods"
+Yes "refused lawful charges on demand" for "Ravi", "Dev", "rice"
+Yes "lawful charges equal two thirds of value" for "Dev", "rice"

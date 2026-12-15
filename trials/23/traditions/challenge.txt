@@ -1,0 +1,99 @@
+[
+  {
+    "unit": "pacific/display",
+    "reading": "Reading \"authorization attached to other copy\"\nYes \"made lawfully under title 17\" for \"print\"\nYes \"made lawfully under title 17\" for \"slide\"\nYes \"copy owner authorized display\" for \"ArtCo\", \"Gia\", \"slide\"\nYes \"copy owner authorized display\" for \"Pat\", \"Gia\", \"print\"\nYes \"direct public display proposed\" for \"Gia\", \"slide\"\nYes \"direct public display proposed\" for \"Gia\", \"print\"\nYes \"viewers present\" for \"Gia\", \"slide\", \"hall\"\nYes \"viewers present\" for \"Gia\", \"print\", \"annex\"\nYes \"obtained possession from copyright owner without ownership\" for \"Gia\", \"slide\"\nYes \"obtained possession from copyright owner without ownership\" for \"Gia\", \"print\"\nYes \"copyright owner authorizes\" for \"Gia\", \"print\"",
+    "expected": [
+      [
+        "[may] publicly display",
+        "Gia",
+        "print"
+      ]
+    ],
+    "reason": "Section 109(d) limits a nonowner possessor’s privilege. Authorization for the print should remove only the restriction on that copy.",
+    "url": "https://www.law.cornell.edu/uscode/text/17/109"
+  },
+  {
+    "unit": "pacific/display",
+    "reading": "Reading \"one image for one presenter\"\nYes \"made lawfully under title 17\" for \"slide\"\nYes \"copy owner authorized display\" for \"ArtCo\", \"Gia\", \"slide\"\nYes \"projected public display proposed with simultaneous images\" for \"Gia\", \"slide\", \"3\"\nYes \"projected public display proposed with simultaneous images\" for \"ArtCo\", \"slide\", \"1\"\nYes \"viewers present\" for \"Gia\", \"slide\", \"hall\"\nYes \"viewers present\" for \"ArtCo\", \"slide\", \"hall\"",
+    "expected": [
+      [
+        "[may] publicly display",
+        "ArtCo",
+        "slide"
+      ]
+    ],
+    "reason": "Section 109(c) limits projected displays to one image at a time. Delegation should not let a multi-image presenter borrow the owner’s compliant method.",
+    "url": "https://www.law.cornell.edu/uscode/text/17/109"
+  },
+  {
+    "unit": "pacific/recount",
+    "reading": "Reading \"distinct candidates tied in the west\"\nYes \"vote gap\" for \"East\", \"Lee\", \"Max\", \"10\"\nYes \"vote gap\" for \"West\", \"Max\", \"Lee\", \"0\"\nYes \"request made\" for \"RO\", \"Judge\", \"West\", \"four\"",
+    "expected": [
+      [
+        "[must →] request recount",
+        "RO",
+        "Judge",
+        "West"
+      ],
+      [
+        "timely request",
+        "RO",
+        "Judge",
+        "West",
+        "four"
+      ]
+    ],
+    "reason": "Section 300(1) compares the highest vote total with that of another candidate. A tie means a zero gap between distinct candidates. The other district is exactly at the excluded threshold.",
+    "url": "https://laws-lois.justice.gc.ca/eng/acts/E-2.01/section-300.html"
+  },
+  {
+    "unit": "pacific/recount",
+    "reading": "Reading \"both close only one timely\"\nYes \"vote gap\" for \"East\", \"Lee\", \"Max\", \"8\"\nYes \"vote gap\" for \"West\", \"Max\", \"Lee\", \"8\"\nYes \"request made\" for \"RO\", \"Judge\", \"East\", \"four\"\nYes \"request made\" for \"RO\", \"Judge\", \"West\", \"five\"",
+    "expected": [
+      [
+        "[must →] request recount",
+        "RO",
+        "Judge",
+        "West"
+      ],
+      [
+        "[must →] request recount",
+        "RO",
+        "Judge",
+        "East"
+      ],
+      [
+        "timely request",
+        "RO",
+        "Judge",
+        "East",
+        "four"
+      ]
+    ],
+    "reason": "Section 300(1) requires each close contest to be presented within four days. Even the same officer and judge cannot carry a timely request from one district to another.",
+    "url": "https://laws-lois.justice.gc.ca/eng/acts/E-2.01/section-300.html"
+  },
+  {
+    "unit": "pacific/gifts",
+    "reading": "Reading \"guilty parties attached to opposite gifts\"\nYes \"found guilty\" for \"Luz\", \"X\"\nYes \"found guilty\" for \"Luz\", \"Y\"\nYes \"found guilty\" for \"Rey\", \"X\"\nYes \"found guilty\" for \"Ana\", \"Y\"\nYes \"in consideration of offense\" for \"watch\", \"X\"\nYes \"in consideration of offense\" for \"ring\", \"Y\"",
+    "expected": [],
+    "reason": "Article 739(2) requires shared guilt and the matching consideration between the same parties. Each recipient shares guilt with the donor but for the other gift’s offense.",
+    "url": "https://www.lawphil.net/statutes/repacts/ra1949/ra_386_1949.html"
+  },
+  {
+    "unit": "pacific/gifts",
+    "reading": "Reading \"independent grounds with overlapping proof\"\nYes \"found guilty\" for \"Luz\", \"X\"\nYes \"found guilty\" for \"Ana\", \"X\"\nYes \"in consideration of offense\" for \"watch\", \"X\"\nYes \"descendant of officer\" for \"Ana\", \"Eli\"\nYes \"by reason of office\" for \"watch\", \"Eli\"\nYes \"by reason of office\" for \"ring\", \"Rey\"",
+    "expected": [
+      [
+        "void donation",
+        "watch"
+      ],
+      [
+        "void donation",
+        "ring"
+      ]
+    ],
+    "reason": "Article 739(2) and (3) can overlap. Two grounds for the watch produce one void gift, and a separate officer’s own office supplies the ground for the ring.",
+    "url": "https://www.lawphil.net/statutes/repacts/ra1949/ra_386_1949.html"
+  }
+]

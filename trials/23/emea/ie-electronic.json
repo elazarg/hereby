@@ -1,0 +1,32 @@
+{
+  "title": "Electronic receipt and the designated system",
+  "jurisdiction": "Ireland",
+  "citation": "Electronic Commerce Act 2000, enacted text, s. 21(2)–(3)",
+  "url": "https://www.irishstatutebook.ie/eli/2000/act/27/enacted/en/pdf#page=16",
+  "question": "When does the statutory default deem an electronic message received?",
+  "scope": "One addressee, at most one designated system and first entry or first attention times for each relevant combination. A different agreement displaces both defaults. A contrary legal provision is tested in subsection (2).",
+  "limits": "Displaced defaults yield no date here. The book does not infer any substitute rule, dispatch time or receipt location.",
+  "fit": "direct",
+  "features": ["time", "identity", "exception", "existential witness"],
+  "queries": [
+    "deemed received"
+  ],
+  "cases": {
+    "designated system controls": [
+      ["deemed received", "Bid", "Mae", "dawn"]
+    ],
+    "attention controls": [
+      ["deemed received", "Bid", "Mae", "noon"]
+    ],
+    "wrong system despite attention": [],
+    "system designated by another person": [
+      ["deemed received", "Bid", "Mae", "noon"]
+    ],
+    "unseen without designation": [],
+    "agreement overrides attention": [],
+    "law overrides entry": [],
+    "separate agreement about a different message": [
+      ["deemed received", "Bid", "Mae", "dawn"]
+    ]
+  }
+}

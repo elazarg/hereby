@@ -1,0 +1,43 @@
+{
+  "title": "Third-party opposition to disclosure",
+  "jurisdiction": "Chile",
+  "citation": "Ley 20.285, art primero, Ley de Transparencia, art 20 paragraphs 2–3, version of 11 July 2025",
+  "url": "https://www.bcn.cl/leychile/navegar?idNorma=276363&idParte=8564036&idVersion=2025-07-11",
+  "question": "Which requested files must a public body withhold because of third-party opposition?",
+  "scope": "Each request concerns a distinct file and an affected third party has statutory notice. A written, reasoned objection within three business days bars release unless the Council orders otherwise.",
+  "limits": "Dates are supplied as business-day indices from service, with day three included. Council orders are assumed procedurally valid and controlling for the file. No other grounds of secrecy or affirmative duty to release are decided.",
+  "fit": "conditional",
+  "features": [
+    "time",
+    "identity",
+    "exception",
+    "prohibition",
+    "witness"
+  ],
+  "queries": [
+    "[must not →] disclose"
+  ],
+  "cases": {
+    "last business day": [
+      [
+        "[must not →] disclose",
+        "Office",
+        "Ana",
+        "A"
+      ]
+    ],
+    "next business day": [],
+    "two incomplete submissions": [],
+    "oral only": [],
+    "order on other file": [
+      [
+        "[must not →] disclose",
+        "Office",
+        "Ana",
+        "A"
+      ]
+    ],
+    "overridden": [],
+    "wrong party": []
+  }
+}

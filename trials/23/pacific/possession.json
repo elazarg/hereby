@@ -1,0 +1,49 @@
+{
+  "title": "Second disposition by a seller still in possession",
+  "jurisdiction": "Singapore",
+  "citation": "Factors Act 1889, s 8",
+  "url": "https://sso.agc.gov.sg/Act/FA1889?ProvIds=pr8-",
+  "question": "Which resale deliveries have the effect of delivery with express authority from the owner?",
+  "scope": "The earlier seller retains possession of the goods. A later delivery of those goods under a new sale can be by that seller or a mercantile agent acting for the seller. One resale per item.",
+  "limits": "Only actual goods and resales. Documents of title, pledges, other dispositions and agreements are outside the sample. Good faith, notice and mercantile agency are classified inputs. The result concerns the effect of delivery, without deciding title.",
+  "fit": "conditional",
+  "features": [
+    "identity",
+    "witness",
+    "exception",
+    "alternatives"
+  ],
+  "queries": [
+    "effect of authorized delivery"
+  ],
+  "cases": {
+    "personal resale": [
+      [
+        "effect of authorized delivery",
+        "Tan",
+        "Lim",
+        "loom"
+      ]
+    ],
+    "agent resale": [
+      [
+        "effect of authorized delivery",
+        "Goh",
+        "Lim",
+        "loom"
+      ]
+    ],
+    "wrong principal": [],
+    "notice of the other sale": [
+      [
+        "effect of authorized delivery",
+        "Tan",
+        "Lim",
+        "loom"
+      ]
+    ],
+    "notice of this sale": [],
+    "no good faith": [],
+    "other seller retained possession": []
+  }
+}

@@ -1,0 +1,60 @@
+Roles
+  "finder" from "people"
+  "possessor" from "people"
+  "mayor" from "people"
+  "item" from "movables"
+  "town" from "municipalities"
+
+Findings
+  fixed "local mayor" for "town", "mayor" with one "mayor"
+  varying "found" for "finder", "item", "town"
+  varying "treasure" for "item"
+  varying "known prior possessor" for "finder", "item", "possessor"
+
+In each reading
+  "possessor identified" for "finder", "item"
+    under "Knowledge" for some "possessor" if "known prior possessor"
+  "finder" must "restore" towards "possessor" concerning "item"
+    under "Article 615 known possessor" for some "town"
+      if "found" and not "treasure" and "known prior possessor"
+  "finder" must "deposit immediately" towards "mayor" concerning "item"
+    under "Article 615 unknown possessor" for some "town"
+      if "found" and not "treasure" and not "possessor identified" and "local mayor"
+
+Evidence
+Domain "people" contains "Inez", "Ciro", "Luz", "Rui"
+Domain "movables" contains "Bag", "Case"
+Domain "municipalities" contains "Leon", "Cadiz"
+Complete "local mayor"
+Complete "found"
+Complete "treasure"
+Complete "known prior possessor"
+Yes "local mayor" for "Cadiz", "Luz"
+Yes "local mayor" for "Leon", "Rui"
+
+Reading "known possessor"
+Yes "found" for "Inez", "Bag", "Cadiz"
+Yes "known prior possessor" for "Inez", "Bag", "Ciro"
+
+Reading "possessor unknown"
+Yes "found" for "Inez", "Bag", "Cadiz"
+
+Reading "knowledge about another item"
+Yes "found" for "Inez", "Bag", "Cadiz"
+Yes "known prior possessor" for "Inez", "Case", "Ciro"
+
+Reading "different municipality"
+Yes "found" for "Inez", "Bag", "Leon"
+
+Reading "treasure excluded"
+Yes "found" for "Inez", "Bag", "Cadiz"
+Yes "known prior possessor" for "Inez", "Bag", "Ciro"
+Yes "treasure" for "Bag"
+
+Reading "two items two recipients"
+Yes "found" for "Inez", "Bag", "Cadiz"
+Yes "known prior possessor" for "Inez", "Bag", "Ciro"
+Yes "found" for "Inez", "Case", "Leon"
+
+Reading "information without finding"
+Yes "known prior possessor" for "Inez", "Bag", "Ciro"

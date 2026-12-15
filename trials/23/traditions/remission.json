@@ -1,0 +1,61 @@
+{
+  "title": "Remission at the end of the sabbatical year",
+  "jurisdiction": "Jewish law",
+  "citation": "Mishneh Torah, Sabbatical Year and Jubilee 9:4, 6, 11 and 15",
+  "url": "https://www.chabad.org/library/article_cdo/aid/1007173/jewish/Shemita-Chapter-9.htm",
+  "question": "Which outstanding obligations are cancelled at the close of the sabbatical year?",
+  "scope": "Compare ordinary loans, store credit and wages. For collection through a court, both delivery of the note and the instruction to collect must concern the same debt and court. A written judgment independently protects a debt.",
+  "limits": "Assumes otherwise due, undisputed, unsecured obligations and no prozbul. Debt conversion, judicial status and the calendar boundary are inputs. No partial remission.",
+  "fit": "conditional",
+  "features": [
+    "identity",
+    "time",
+    "exception",
+    "alternative"
+  ],
+  "queries": [
+    "cancelled"
+  ],
+  "cases": {
+    "before sunset": [],
+    "at sunset": [
+      [
+        "cancelled",
+        "loan"
+      ]
+    ],
+    "converted wages": [
+      [
+        "cancelled",
+        "loan"
+      ],
+      [
+        "cancelled",
+        "pay"
+      ]
+    ],
+    "credit converted and loan delivered": [
+      [
+        "cancelled",
+        "tab"
+      ]
+    ],
+    "two courts": [
+      [
+        "cancelled",
+        "loan"
+      ]
+    ],
+    "different obligations": [
+      [
+        "cancelled",
+        "loan"
+      ],
+      [
+        "cancelled",
+        "tab"
+      ]
+    ],
+    "written judgment": []
+  }
+}

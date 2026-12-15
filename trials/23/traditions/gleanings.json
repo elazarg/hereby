@@ -1,0 +1,47 @@
+{
+  "title": "Fallen stalks at harvest",
+  "jurisdiction": "Jewish law",
+  "citation": "Mishneh Torah, Gifts to the Poor 4:1–2",
+  "url": "https://www.chabad.org/library/article_cdo/aid/986705/jewish/Matnot-Aniyim-Chapter-4.htm",
+  "question": "Which falls of grain qualify as leket, the gleanings reserved to the poor?",
+  "scope": "Each fall groups one to three simultaneous stalks. Stalk identities determine the count. Compare sickle harvest, hand pulling of a crop normally pulled by hand, reverse movement and a thorn dislodging produce already gathered.",
+  "limits": "Facts distinguish the cause and stage of each fall and the customary method for that crop. The book omits later mixed heaps and uncut stalks.",
+  "fit": "direct",
+  "features": [
+    "count",
+    "identity",
+    "exception",
+    "negation"
+  ],
+  "queries": [
+    "leket"
+  ],
+  "cases": {
+    "two from sickle": [
+      [
+        "leket",
+        "north"
+      ]
+    ],
+    "three together": [],
+    "three in two falls": [
+      [
+        "leket",
+        "north"
+      ],
+      [
+        "leket",
+        "south"
+      ]
+    ],
+    "one behind the sickle": [],
+    "unusual hand harvest": [],
+    "customary hand harvest": [
+      [
+        "leket",
+        "north"
+      ]
+    ],
+    "thorn after gathering a handful": []
+  }
+}

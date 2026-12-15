@@ -1,0 +1,66 @@
+{
+  "title": "Priority between two lost items",
+  "jurisdiction": "Jewish law",
+  "citation": "Mishnah Bava Metzia 2:11, opening comparisons",
+  "url": "https://www.sefaria.org/Mishnah_Bava_Metzia.2.11",
+  "question": "Whose loss should the finder attend to first?",
+  "scope": "Pairwise priorities for distinct goods of the finder, father and teacher of Torah. Each answer names the finder, first item and deferred item.",
+  "limits": "Only the stated comparisons apply. This does not determine who counts as a teacher or scholar, whether recovery is feasible, or how to resolve other conflicts.",
+  "fit": "direct",
+  "features": [
+    "identity",
+    "priority",
+    "exception"
+  ],
+  "queries": [
+    "priority"
+  ],
+  "cases": {
+    "father and teacher": [
+      [
+        "priority",
+        "Noa",
+        "book",
+        "bag"
+      ]
+    ],
+    "learned father": [
+      [
+        "priority",
+        "Noa",
+        "bag",
+        "book"
+      ]
+    ],
+    "unrelated scholar": [
+      [
+        "priority",
+        "Noa",
+        "book",
+        "bag"
+      ]
+    ],
+    "one finder for three objects": [
+      [
+        "priority",
+        "Noa",
+        "ring",
+        "bag"
+      ],
+      [
+        "priority",
+        "Noa",
+        "ring",
+        "book"
+      ],
+      [
+        "priority",
+        "Noa",
+        "bag",
+        "book"
+      ]
+    ],
+    "different finders": [],
+    "one shared object": []
+  }
+}

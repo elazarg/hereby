@@ -1,0 +1,85 @@
+{
+  "title": "Close election and request for a recount",
+  "jurisdiction": "Canada",
+  "citation": "Canada Elections Act, S.C. 2000 c. 9, s 300(1)",
+  "url": "https://laws-lois.justice.gc.ca/eng/acts/E-2.01/section-300.html",
+  "question": "Which returning officer owes a recount request, and which recorded requests meet that duty in time?",
+  "scope": "Each district has 10,000 votes cast and one designated judge. The threshold is strictly below ten votes. Results have been validated. Requests are tested after validation up to and including the fourth day.",
+  "limits": "Validated leaders and nonnegative vote gaps from those leaders are supplied. The records cover two candidates per district. Calendar adjustments, other recount routes, notification and judicial action are excluded.",
+  "fit": "conditional",
+  "features": [
+    "quantity",
+    "time",
+    "identity",
+    "witness",
+    "obligation"
+  ],
+  "queries": [
+    "[must →] request recount",
+    "timely request"
+  ],
+  "cases": {
+    "just inside and filed on fourth day": [
+      [
+        "[must →] request recount",
+        "RO",
+        "Judge",
+        "East"
+      ],
+      [
+        "timely request",
+        "RO",
+        "Judge",
+        "East",
+        "four"
+      ]
+    ],
+    "threshold reached": [],
+    "self comparison excluded": [],
+    "fifth day": [
+      [
+        "[must →] request recount",
+        "RO",
+        "Judge",
+        "East"
+      ]
+    ],
+    "premature": [
+      [
+        "[must →] request recount",
+        "RO",
+        "Judge",
+        "East"
+      ]
+    ],
+    "wrong district": [
+      [
+        "[must →] request recount",
+        "RO",
+        "Judge",
+        "East"
+      ]
+    ],
+    "both districts": [
+      [
+        "[must →] request recount",
+        "RO",
+        "Judge",
+        "East"
+      ],
+      [
+        "[must →] request recount",
+        "RO",
+        "Judge",
+        "West"
+      ],
+      [
+        "timely request",
+        "RO",
+        "Judge",
+        "West",
+        "four"
+      ]
+    ]
+  }
+}

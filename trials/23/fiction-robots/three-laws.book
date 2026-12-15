@@ -1,0 +1,90 @@
+Roles
+  "robot" from "machines"
+  "task" from "tasks"
+  "human" from "people"
+
+Findings
+  varying "human harmed by act" for "robot", "task", "human"
+  varying "human harmed by omission" for "robot", "task", "human"
+  varying "orders action" for "robot", "task", "human"
+  varying "orders inaction" for "robot", "task", "human"
+  varying "act destroys robot" for "robot", "task"
+  varying "inaction destroys robot" for "robot", "task"
+
+In each reading
+  "human claim" for "robot", "task"
+    under "Prevent injury" for some "human" if "human harmed by act"
+    under "Prevent harm by omission" for some "human" if "human harmed by omission"
+  "order present" for "robot", "task"
+    under "Positive order" for some "human" if "orders action"
+    under "Negative order" for some "human" if "orders inaction"
+  "robot" must "intervene" concerning "task"
+    under "Rescue" for some "human" if "human harmed by omission"
+    under "Obey positive order" for some "human" if "orders action" and not "human claim"
+    under "Survival by action"
+      if "inaction destroys robot" and not "act destroys robot" and not "human claim"
+      and not "order present"
+  "robot" must not "intervene" concerning "task"
+    under "Avoid injury" for some "human" if "human harmed by act"
+    under "Obey negative order" for some "human" if "orders inaction" and not "human claim"
+    under "Survival by inaction"
+      if "act destroys robot" and not "inaction destroys robot" and not "human claim"
+      and not "order present"
+  "incompatible directives" for "robot", "task"
+    under "No binary move complies"
+      if "robot" must "intervene" concerning "task"
+      and "robot" must not "intervene" concerning "task"
+
+Evidence
+Domain "machines" contains "R", "S"
+Domain "tasks" contains "X", "Y"
+Domain "people" contains "A", "B"
+Complete "human harmed by act"
+Complete "human harmed by omission"
+Complete "orders action"
+Complete "orders inaction"
+Complete "act destroys robot"
+Complete "inaction destroys robot"
+
+Reading "self preservation"
+Yes "act destroys robot" for "R", "X"
+
+Reading "self preservation requires action"
+Yes "inaction destroys robot" for "R", "X"
+
+Reading "obey at own cost"
+Yes "orders action" for "R", "X", "A"
+Yes "act destroys robot" for "R", "X"
+
+Reading "ordered to wait"
+Yes "orders inaction" for "R", "X", "B"
+Yes "inaction destroys robot" for "R", "X"
+
+Reading "forbidden despite order"
+Yes "orders action" for "R", "X", "A"
+Yes "human harmed by act" for "R", "X", "B"
+Yes "inaction destroys robot" for "R", "X"
+
+Reading "obligatory despite order"
+Yes "orders inaction" for "R", "X", "B"
+Yes "human harmed by omission" for "R", "X", "A"
+Yes "act destroys robot" for "R", "X"
+
+Reading "human interests collide"
+Yes "human harmed by act" for "R", "X", "B"
+Yes "human harmed by omission" for "R", "X", "A"
+Yes "orders action" for "R", "X", "A"
+
+Reading "commands collide"
+Yes "orders action" for "R", "X", "A"
+Yes "orders inaction" for "R", "X", "B"
+Yes "act destroys robot" for "R", "X"
+
+Reading "no survival advantage"
+Yes "act destroys robot" for "R", "X"
+Yes "inaction destroys robot" for "R", "X"
+
+Reading "distinct machines and tasks"
+Yes "act destroys robot" for "R", "X"
+Yes "orders action" for "S", "X", "A"
+Yes "human harmed by omission" for "R", "Y", "B"

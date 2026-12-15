@@ -1,0 +1,47 @@
+Roles
+  "person" from "people"
+  "event" from "events"
+
+Findings
+  varying "detained by enactment" for "person", "event"
+  varying "arrested for offence" for "person", "event"
+  varying "other arrest" for "person", "event"
+  varying "released" for "person", "event"
+
+In each reading
+  "reason and counsel" for "person", "event"
+    under "Detention under statute" if "detained by enactment"
+    under "Offence arrest" if "arrested for offence"
+    under "Other arrest" if "other arrest"
+  "prompt charge or release" for "person", "event"
+    under "Alternative obligation" if "arrested for offence"
+  "appearance required" for "person", "event"
+    under "Before court or tribunal" if "arrested for offence" and not "released"
+
+Evidence
+Domain "people" contains "Ana", "Ben"
+Domain "events" contains "X", "Y"
+Complete "detained by enactment"
+Complete "arrested for offence"
+Complete "other arrest"
+Complete "released"
+
+Reading "detention"
+Yes "detained by enactment" for "Ana", "X"
+
+Reading "other arrest"
+Yes "other arrest" for "Ben", "Y"
+
+Reading "still held"
+Yes "arrested for offence" for "Ana", "X"
+
+Reading "released"
+Yes "arrested for offence" for "Ana", "X"
+Yes "released" for "Ana", "X"
+
+Reading "other release"
+Yes "arrested for offence" for "Ana", "X"
+Yes "released" for "Ana", "Y"
+
+Reading "no custody event"
+Yes "released" for "Ben", "Y"

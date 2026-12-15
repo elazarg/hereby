@@ -1,0 +1,59 @@
+Roles
+  "speaker" from "people"
+  "oath" from "oaths"
+
+Findings
+  varying "deliberate" for "speaker", "oath"
+  varying "broken" for "speaker", "oath"
+  varying "can feed ten" for "speaker"
+  varying "can clothe ten" for "speaker"
+  varying "can free a person" for "speaker"
+
+In each reading
+  "primary route" for "speaker"
+    under "Food" if "can feed ten"
+    under "Clothing" if "can clothe ten"
+    under "Manumission" if "can free a person"
+  "expiation due" for "speaker", "oath"
+    under "Binding oath broken" if "deliberate" and "broken"
+  "speaker" must "fast three days" concerning "oath"
+    under "Fallback" if "expiation due" and not "primary route"
+
+Evidence
+Domain "people" contains "Ali", "Bo"
+Domain "oaths" contains "P", "Q"
+Complete "deliberate"
+Complete "broken"
+Complete "can feed ten"
+Complete "can clothe ten"
+Complete "can free a person"
+
+Reading "careless"
+Yes "broken" for "Ali", "P"
+
+Reading "still kept"
+Yes "deliberate" for "Ali", "P"
+
+Reading "different promises"
+Yes "deliberate" for "Ali", "Q"
+Yes "broken" for "Ali", "P"
+
+Reading "no means"
+Yes "deliberate" for "Ali", "P"
+Yes "broken" for "Ali", "P"
+Yes "can feed ten" for "Bo"
+
+Reading "food possible"
+Yes "deliberate" for "Ali", "P"
+Yes "broken" for "Ali", "P"
+Yes "can feed ten" for "Ali"
+
+Reading "clothing possible"
+Yes "deliberate" for "Ali", "P"
+Yes "broken" for "Ali", "P"
+Yes "can clothe ten" for "Ali"
+
+Reading "historic alternative"
+Yes "deliberate" for "Ali", "P"
+Yes "broken" for "Ali", "P"
+Yes "can free a person" for "Ali"

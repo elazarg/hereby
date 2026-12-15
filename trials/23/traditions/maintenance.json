@@ -1,0 +1,67 @@
+{
+  "title": "A widow’s support from the estate",
+  "jurisdiction": "Jewish law",
+  "citation": "Mishneh Torah, Marriage 18:1",
+  "url": "https://www.chabad.org/library/article_cdo/aid/952892/jewish/Ishut-Chapter-18.htm",
+  "question": "Which widows retain an entitlement to support from the respective estates?",
+  "scope": "For each widow and ketubah, distinguish a private demand from a demand in court, a sale of some rights from a sale of all, and a sale before death from a later one. Full collection, pledging the whole claim, designation for collection and new betrothal are separate grounds.",
+  "limits": "Each ketubah has an exhaustive list of rights and at most one sale. Facts cover events through review, with demands after death. Assume the ordinary right to maintenance and no other grounds for its loss. No amounts, housing or custom.",
+  "fit": "direct",
+  "features": [
+    "identity",
+    "exception",
+    "negation"
+  ],
+  "queries": [
+    "support"
+  ],
+  "cases": {
+    "private demand": [
+      [
+        "support",
+        "Leah",
+        "X"
+      ],
+      [
+        "support",
+        "Ruth",
+        "Y"
+      ]
+    ],
+    "demand in court": [
+      [
+        "support",
+        "Ruth",
+        "Y"
+      ]
+    ],
+    "partial sale": [
+      [
+        "support",
+        "Leah",
+        "X"
+      ],
+      [
+        "support",
+        "Ruth",
+        "Y"
+      ]
+    ],
+    "complete sale before death": [
+      [
+        "support",
+        "Ruth",
+        "Y"
+      ]
+    ],
+    "complete sale after death": [
+      [
+        "support",
+        "Ruth",
+        "Y"
+      ]
+    ],
+    "two different grounds": [],
+    "pledge and designation": []
+  }
+}

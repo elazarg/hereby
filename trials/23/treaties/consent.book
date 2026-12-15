@@ -1,0 +1,61 @@
+Roles
+  "treaty" from "treaties"
+  "state" from "states"
+  "consent" from "times"
+  "review" from "times"
+
+Findings
+  fixed "negotiator" for "treaty", "state"
+  fixed "evaluate" for "treaty", "review"
+  varying "bound by consent" for "treaty", "state", "consent"
+
+In each reading
+  "consented by review" for "treaty", "state"
+    under "Effective consent" for some "consent", "review"
+      if "bound by consent" and "evaluate" and "consent" is no later than "review"
+  "missing negotiator" for "treaty"
+    under "Missing or later" for some "state" if "negotiator" and not "consented by review"
+  "in force" for "treaty"
+    under "Every negotiating state" for some "state"
+      if "negotiator" and not "missing negotiator"
+  "in force for" for "treaty", "state"
+    under "Individual state" if "in force" and "consented by review"
+
+Evidence
+Domain "treaties" contains "T"
+Domain "states" contains "A", "B", "C"
+Domain "times" contains "early", "middle", "late"
+At 1 in "times" place "early"
+At 2 in "times" place "middle"
+At 3 in "times" place "late"
+Complete "negotiator"
+Complete "evaluate"
+Complete "bound by consent"
+Yes "negotiator" for "T", "A"
+Yes "negotiator" for "T", "B"
+Yes "evaluate" for "T", "middle"
+
+Reading "one consent"
+Yes "bound by consent" for "T", "A", "early"
+
+Reading "nonparty cannot substitute"
+Yes "bound by consent" for "T", "A", "early"
+Yes "bound by consent" for "T", "C", "middle"
+
+Reading "not yet"
+Yes "bound by consent" for "T", "A", "early"
+Yes "bound by consent" for "T", "B", "late"
+
+Reading "final consent today"
+Yes "bound by consent" for "T", "A", "early"
+Yes "bound by consent" for "T", "B", "middle"
+
+Reading "joins later"
+Yes "bound by consent" for "T", "A", "early"
+Yes "bound by consent" for "T", "B", "early"
+Yes "bound by consent" for "T", "C", "middle"
+
+Reading "not joined yet"
+Yes "bound by consent" for "T", "A", "early"
+Yes "bound by consent" for "T", "B", "early"
+Yes "bound by consent" for "T", "C", "late"

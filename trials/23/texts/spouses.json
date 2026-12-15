@@ -1,0 +1,58 @@
+{
+  "title": "Spousal fractions of an estate",
+  "jurisdiction": "Quranic provisions",
+  "citation": "Quran 4:12, opening clauses, translation by Mustafa Khattab",
+  "url": "https://quran.com/4/12",
+  "question": "Which nominal collective fraction applies to the surviving husband or wives of each decedent?",
+  "scope": "Net estate after debts and bequests. Posit one surviving husband or a group of surviving wives. A child belongs to a particular decedent.",
+  "limits": "No calculation of money, allocation between multiple wives, other heirs, adjustments when shares exceed the estate or contested descent. A child here is a living immediate child.",
+  "fit": "direct",
+  "features": [
+    "identity",
+    "alternatives",
+    "shares"
+  ],
+  "queries": [
+    "half for husband",
+    "quarter for husband",
+    "quarter for wives",
+    "eighth for wives"
+  ],
+  "cases": {
+    "husband alone": [
+      [
+        "half for husband",
+        "E"
+      ]
+    ],
+    "two children": [
+      [
+        "quarter for husband",
+        "E"
+      ]
+    ],
+    "wives without child": [
+      [
+        "quarter for wives",
+        "E"
+      ]
+    ],
+    "wife with child": [
+      [
+        "eighth for wives",
+        "E"
+      ]
+    ],
+    "child of another decedent": [
+      [
+        "quarter for wives",
+        "E"
+      ],
+      [
+        "quarter for husband",
+        "F"
+      ]
+    ],
+    "no surviving spouse": []
+  }
+}

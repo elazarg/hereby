@@ -1,0 +1,58 @@
+{
+  "title": "Fallback for an oath",
+  "jurisdiction": "Quranic provisions",
+  "citation": "Quran 5:89, translation by Mustafa Khattab",
+  "url": "https://quran.com/5/89",
+  "question": "When is expiation called for and when does the three-day fasting fallback apply?",
+  "scope": "Breakage and deliberateness attach to the same oath. Classify the three primary routes separately for the oath taker.",
+  "limits": "The ability to provide the specified food or clothing for ten people, or manumission in the historical setting, is an input. No ruling on intention, sequencing of days or performance.",
+  "fit": "conditional",
+  "features": [
+    "fallback",
+    "alternatives",
+    "identity",
+    "obligation"
+  ],
+  "queries": [
+    "expiation due",
+    "[must] fast three days"
+  ],
+  "cases": {
+    "careless": [],
+    "still kept": [],
+    "different promises": [],
+    "no means": [
+      [
+        "expiation due",
+        "Ali",
+        "P"
+      ],
+      [
+        "[must] fast three days",
+        "Ali",
+        "P"
+      ]
+    ],
+    "food possible": [
+      [
+        "expiation due",
+        "Ali",
+        "P"
+      ]
+    ],
+    "clothing possible": [
+      [
+        "expiation due",
+        "Ali",
+        "P"
+      ]
+    ],
+    "historic alternative": [
+      [
+        "expiation due",
+        "Ali",
+        "P"
+      ]
+    ]
+  }
+}

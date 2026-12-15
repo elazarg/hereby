@@ -1,0 +1,44 @@
+{
+  "title": "Two notification clocks for one data breach",
+  "jurisdiction": "Rwanda",
+  "citation": "Law No 058/2021 relating to the protection of personal data and privacy, art. 43",
+  "url": "https://dpo.gov.rw/dpp-law/obligations-of-the-data-controller-and-the-data-processor",
+  "question": "Who owes a breach notice to whom, and which duties have a notice within forty-eight hours of the sender becoming aware?",
+  "scope": "One processor and its controller for a covered breach. Awareness times are separately recorded in whole hours. Notice at awareness or exactly forty-eight hours later counts. The duty column records its trigger even after performance.",
+  "limits": "The records supply roles, breach classification, actual awareness and acts of notification. Delivery is not automatic evidence of awareness. No separate report, data-subject notice, assessment of breach gravity or sanction.",
+  "fit": "direct",
+  "features": ["typed action", "time", "identity", "existential witness"],
+  "queries": ["[must →] notify", "timely notice"],
+  "cases": {
+    "no awareness": [],
+    "processor alone at limit": [
+      ["[must →] notify", "Host", "Store", "Leak"],
+      ["timely notice", "Host", "Store", "Leak"]
+    ],
+    "controller alone at limit": [
+      ["[must →] notify", "Store", "DPO", "Leak"],
+      ["timely notice", "Store", "DPO", "Leak"]
+    ],
+    "same hour different clocks": [
+      ["[must →] notify", "Host", "Store", "Leak"],
+      ["[must →] notify", "Store", "DPO", "Leak"],
+      ["timely notice", "Store", "DPO", "Leak"]
+    ],
+    "swapped recipients": [
+      ["[must →] notify", "Host", "Store", "Leak"],
+      ["[must →] notify", "Store", "DPO", "Leak"]
+    ],
+    "unrelated incident": [
+      ["[must →] notify", "Store", "DPO", "Leak"]
+    ],
+    "premature notice": [
+      ["[must →] notify", "Store", "DPO", "Leak"]
+    ],
+    "immediate and last hour": [
+      ["[must →] notify", "Host", "Store", "Leak"],
+      ["[must →] notify", "Store", "DPO", "Leak"],
+      ["timely notice", "Host", "Store", "Leak"],
+      ["timely notice", "Store", "DPO", "Leak"]
+    ]
+  }
+}

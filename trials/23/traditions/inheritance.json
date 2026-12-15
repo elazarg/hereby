@@ -1,0 +1,85 @@
+{
+  "title": "Intestate succession through two generations",
+  "jurisdiction": "Jewish law",
+  "citation": "Mishneh Torah, Inheritances 1:1–3",
+  "url": "https://www.chabad.org/library/article_cdo/aid/1170530/jewish/Nachalot-Chapter-1.htm",
+  "question": "Which living children, grandchildren or father take from this decedent?",
+  "scope": "For a male decedent, choose the living child or the preferred surviving grandchildren of a predeceased child. A represented son’s branch still precedes a daughter. The father follows all surviving descendant branches.",
+  "limits": "The complete family has no descendants below grandchildren. An empty answer may require looking to collateral relatives. The unrestricted rule has unbounded depth. This finite version computes eligibility, without shares, firstborn preferences or wills.",
+  "fit": "direct",
+  "features": [
+    "identity",
+    "priority",
+    "negation"
+  ],
+  "queries": [
+    "inherits"
+  ],
+  "cases": {
+    "living parents exclude their own children": [
+      [
+        "inherits",
+        "David",
+        "Ari"
+      ],
+      [
+        "inherits",
+        "David",
+        "Ben"
+      ]
+    ],
+    "granddaughter through son": [
+      [
+        "inherits",
+        "David",
+        "Ora"
+      ]
+    ],
+    "two branches and local priority": [
+      [
+        "inherits",
+        "David",
+        "Gad"
+      ],
+      [
+        "inherits",
+        "David",
+        "Ruth"
+      ]
+    ],
+    "surviving son alongside niece": [
+      [
+        "inherits",
+        "David",
+        "Ben"
+      ],
+      [
+        "inherits",
+        "David",
+        "Ora"
+      ]
+    ],
+    "daughter ahead of father": [
+      [
+        "inherits",
+        "David",
+        "Leah"
+      ]
+    ],
+    "grandson through daughter": [
+      [
+        "inherits",
+        "David",
+        "Eli"
+      ]
+    ],
+    "father alone": [
+      [
+        "inherits",
+        "David",
+        "Ezra"
+      ]
+    ],
+    "collateral search required": []
+  }
+}

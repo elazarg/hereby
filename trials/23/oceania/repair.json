@@ -1,0 +1,77 @@
+{
+  "title": "Remedies for nonconforming goods",
+  "jurisdiction": "New Zealand",
+  "citation": "Consumer Guarantees Act 1993, s 18(1)–(3)",
+  "url": "https://www.legislation.govt.nz/act/public/1993/91/en/latest/sections/DLM312823/",
+  "question": "Can a consumer require a remedy, turn to another provider at reasonable cost, or take the rejection route for these goods?",
+  "scope": "Failure under a guarantee and Part 2 redress are stipulated per item. One buyer and one supplier. Distinguish a remediable failure of substantial character from an ordinary remediable failure.",
+  "limits": "Inputs include substantial character, reasonable time and section 20 bars. Rejection still requires the section 22 procedure. No assessment of damages, cost or election between remedies.",
+  "fit": "conditional",
+  "features": [
+    "remedy",
+    "priority",
+    "exception",
+    "procedure"
+  ],
+  "queries": [
+    "require remedy",
+    "recover outside repair cost",
+    "rejection route"
+  ],
+  "cases": {
+    "no covered defect": [],
+    "minor defect": [
+      [
+        "require remedy",
+        "K"
+      ]
+    ],
+    "different request": [
+      [
+        "require remedy",
+        "K"
+      ]
+    ],
+    "supplier refuses": [
+      [
+        "require remedy",
+        "K"
+      ],
+      [
+        "recover outside repair cost",
+        "K"
+      ],
+      [
+        "rejection route",
+        "K"
+      ]
+    ],
+    "late with bar": [
+      [
+        "require remedy",
+        "K"
+      ],
+      [
+        "recover outside repair cost",
+        "K"
+      ]
+    ],
+    "irreparable": [
+      [
+        "rejection route",
+        "K"
+      ]
+    ],
+    "substantial yet repairable": [
+      [
+        "require remedy",
+        "K"
+      ],
+      [
+        "rejection route",
+        "K"
+      ]
+    ],
+    "both grounds blocked": []
+  }
+}

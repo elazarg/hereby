@@ -1,0 +1,55 @@
+{
+  "title": "Nobody at home",
+  "jurisdiction": "Quranic provisions",
+  "citation": "Quran 24:28, translation by Mustafa Khattab",
+  "url": "https://quran.com/24/28",
+  "question": "At a private dwelling, what follows from finding nobody home or being asked to turn back?",
+  "scope": "Visitors at dwellings other than their own, each permission and request indexed to a visitor and dwelling. Tests two specific grounds independently.",
+  "limits": "Assume valid communications at the decision point. Public places and the greeting rule are out of scope. Removing one prohibition confers no general permission.",
+  "fit": "direct",
+  "features": [
+    "identity",
+    "prohibition",
+    "obligation"
+  ],
+  "queries": [
+    "[must not] enter",
+    "[must] turn back"
+  ],
+  "cases": {
+    "nobody": [
+      [
+        "[must not] enter",
+        "Ali",
+        "H"
+      ]
+    ],
+    "authorized": [],
+    "another door": [
+      [
+        "[must not] enter",
+        "Ali",
+        "H"
+      ]
+    ],
+    "another visitor": [
+      [
+        "[must not] enter",
+        "Ali",
+        "H"
+      ],
+      [
+        "[must] turn back",
+        "Bo",
+        "J"
+      ]
+    ],
+    "sent away": [
+      [
+        "[must] turn back",
+        "Ali",
+        "H"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Priority among four orders of relatives",
+  "jurisdiction": "France",
+  "citation": "Code civil, art. 734, opening and closing paragraphs and 1°–4°",
+  "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006430952",
+  "question": "In the absence of a spouse entitled to inherit, which occupied order comes first under article 734?",
+  "scope": "Intestate succession. Relatives supplied as candidates by family relationship. The comparison ranks the statutory orders only.",
+  "limits": "The input contains the complete eligible kin by relationship, with other ascendants and other collaterals already distinguished. No pedigree search, spousal eligibility analysis, special rules, intra-order allocation, representation or shares.",
+  "fit": "conditional",
+  "features": ["priority", "numeric comparison", "existential witness", "role substitution"],
+  "queries": [
+    "first occupied order"
+  ],
+  "cases": {
+    "all orders represented": [
+      ["first occupied order", "Estate", "1"]
+    ],
+    "sibling ahead of ascendant": [
+      ["first occupied order", "Estate", "2"]
+    ],
+    "niece ahead of collateral": [
+      ["first occupied order", "Estate", "2"]
+    ],
+    "parent alone": [
+      ["first occupied order", "Estate", "2"]
+    ],
+    "ascendant ahead of collateral": [
+      ["first occupied order", "Estate", "3"]
+    ],
+    "residual collateral": [
+      ["first occupied order", "Estate", "4"]
+    ],
+    "eligible spouse": [],
+    "no kin": []
+  }
+}

@@ -1,0 +1,63 @@
+Roles
+  "offer" from "offers"
+  "receipt" from "times"
+  "dispatch" from "times"
+
+Findings
+  varying "revocation arrives" for "offer", "receipt"
+  varying "acceptance sent" for "offer", "dispatch"
+  varying "irrevocability indicated" for "offer"
+  varying "reasonable to rely" for "offer"
+  varying "acted in reliance" for "offer"
+
+In each reading
+  "protected" for "offer"
+    under "Express or implied assurance" if "irrevocability indicated"
+    under "Reliance requires action" if "reasonable to rely" and "acted in reliance"
+  "too late" for "offer"
+    under "Acceptance already sent" for some "dispatch", "receipt"
+      if "acceptance sent" and "revocation arrives" and "dispatch" is no later than "receipt"
+  "revoked" for "offer"
+    under "Timely revocable offer" for some "receipt"
+      if "revocation arrives" and not "too late" and not "protected"
+
+Evidence
+Domain "offers" contains "A", "B"
+Domain "times" contains "early", "middle", "late"
+At 1 in "times" place "early"
+At 2 in "times" place "middle"
+At 3 in "times" place "late"
+Complete "revocation arrives"
+Complete "acceptance sent"
+Complete "irrevocability indicated"
+Complete "reasonable to rely"
+Complete "acted in reliance"
+
+Reading "before dispatch"
+Yes "revocation arrives" for "A", "early"
+Yes "acceptance sent" for "A", "middle"
+
+Reading "same instant"
+Yes "revocation arrives" for "A", "middle"
+Yes "acceptance sent" for "A", "middle"
+
+Reading "after dispatch"
+Yes "revocation arrives" for "A", "late"
+Yes "acceptance sent" for "A", "middle"
+
+Reading "undertaking"
+Yes "revocation arrives" for "A", "early"
+Yes "irrevocability indicated" for "A"
+
+Reading "reasonable reliance acted upon"
+Yes "revocation arrives" for "A", "early"
+Yes "reasonable to rely" for "A"
+Yes "acted in reliance" for "A"
+
+Reading "different offers"
+Yes "revocation arrives" for "A", "early"
+Yes "reasonable to rely" for "A"
+Yes "acted in reliance" for "B"
+
+Reading "no dispatch"
+Yes "revocation arrives" for "B", "middle"

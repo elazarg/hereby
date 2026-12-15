@@ -1,0 +1,62 @@
+Roles
+  "cache" from "caches"
+  "response" from "entries"
+
+Findings
+  fixed "stores" for "cache", "response"
+  varying "requires revalidation" for "response"
+  varying "stale" for "response"
+  varying "validated" for "response"
+  varying "offline" for "cache"
+  varying "better error" for "response"
+
+In each reading
+  "cache" must not "reuse" concerning "response"
+    under "Validate first"
+      if "stores" and "requires revalidation" and "stale" and not "validated"
+  "cache" must "return error" concerning "response"
+    under "Offline" if "cache" must not "reuse" concerning "response" and "offline"
+  "prefer 504" for "cache", "response"
+    under "Default status"
+      if "cache" must "return error" concerning "response" and not "better error"
+
+Evidence
+Domain "caches" contains "Edge"
+Domain "entries" contains "A", "B"
+Complete "stores"
+Complete "requires revalidation"
+Complete "stale"
+Complete "validated"
+Complete "offline"
+Complete "better error"
+Yes "stores" for "Edge", "A"
+Yes "stores" for "Edge", "B"
+
+Reading "fresh"
+Yes "requires revalidation" for "A"
+Yes "offline" for "Edge"
+
+Reading "stale"
+Yes "requires revalidation" for "A"
+Yes "stale" for "A"
+
+Reading "validated"
+Yes "requires revalidation" for "A"
+Yes "stale" for "A"
+Yes "validated" for "A"
+
+Reading "cannot connect"
+Yes "requires revalidation" for "A"
+Yes "stale" for "A"
+Yes "offline" for "Edge"
+
+Reading "better code"
+Yes "requires revalidation" for "A"
+Yes "stale" for "A"
+Yes "offline" for "Edge"
+Yes "better error" for "A"
+
+Reading "other entry"
+Yes "requires revalidation" for "A"
+Yes "stale" for "B"
+Yes "offline" for "Edge"

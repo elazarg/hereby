@@ -1,0 +1,42 @@
+{
+  "title": "Can an offer be revoked?",
+  "jurisdiction": "International sale of goods",
+  "citation": "CISG art 16(1)–(2), as reproduced in the UNCITRAL Digest",
+  "url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/08-51939_ebook.pdf#page=81",
+  "question": "Which revocations take effect when acceptance may already have been dispatched?",
+  "scope": "One outstanding offer per key, already received. Revocation reaches the offeree before formation of a contract. Compare receipt to dispatch strictly. Evaluate both protections for irrevocability.",
+  "limits": "An indication of irrevocability and reasonable reliance are supplied judgments. No decision on whether a stated time alone suffices. Excludes withdrawal and formation by conduct.",
+  "fit": "conditional",
+  "features": [
+    "exception",
+    "time",
+    "reliance"
+  ],
+  "queries": [
+    "revoked"
+  ],
+  "cases": {
+    "before dispatch": [
+      [
+        "revoked",
+        "A"
+      ]
+    ],
+    "same instant": [],
+    "after dispatch": [],
+    "undertaking": [],
+    "reasonable reliance acted upon": [],
+    "different offers": [
+      [
+        "revoked",
+        "A"
+      ]
+    ],
+    "no dispatch": [
+      [
+        "revoked",
+        "B"
+      ]
+    ]
+  }
+}

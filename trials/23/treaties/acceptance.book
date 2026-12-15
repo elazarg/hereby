@@ -1,0 +1,70 @@
+Roles
+  "offer" from "offers"
+  "moment" from "times"
+  "deadline" from "times"
+
+Findings
+  fixed "cutoff" for "offer", "deadline"
+  varying "statement arrives" for "offer", "moment"
+  varying "performs assent" for "offer", "moment"
+  varying "offer allows act" for "offer"
+  varying "practice allows act" for "offer"
+  varying "usage allows act" for "offer"
+  varying "silence" for "offer"
+
+In each reading
+  "without notice" for "offer"
+    under "Offer permits" if "offer allows act"
+    under "Established practices" if "practice allows act"
+    under "Usage" if "usage allows act"
+  "acceptance effective" for "offer", "moment"
+    under "Receipt" for some "deadline"
+      if "statement arrives" and "cutoff" and "moment" is no later than "deadline"
+    under "Performance" for some "deadline"
+      if "performs assent" and "without notice" and "cutoff"
+      and "moment" is no later than "deadline"
+
+Evidence
+Domain "offers" contains "A", "B"
+Domain "times" contains "early", "middle", "late"
+At 1 in "times" place "early"
+At 2 in "times" place "middle"
+At 3 in "times" place "late"
+Complete "cutoff"
+Complete "statement arrives"
+Complete "performs assent"
+Complete "offer allows act"
+Complete "practice allows act"
+Complete "usage allows act"
+Complete "silence"
+Yes "cutoff" for "A", "middle"
+Yes "cutoff" for "B", "middle"
+
+Reading "silence alone"
+Yes "silence" for "A"
+
+Reading "at deadline"
+Yes "statement arrives" for "A", "middle"
+
+Reading "late notice"
+Yes "statement arrives" for "A", "late"
+
+Reading "offer provides"
+Yes "performs assent" for "A", "early"
+Yes "offer allows act" for "A"
+
+Reading "practice"
+Yes "performs assent" for "A", "middle"
+Yes "practice allows act" for "A"
+
+Reading "usage"
+Yes "performs assent" for "B", "middle"
+Yes "usage allows act" for "B"
+
+Reading "wrong transaction"
+Yes "performs assent" for "A", "early"
+Yes "practice allows act" for "B"
+
+Reading "late performance"
+Yes "performs assent" for "A", "late"
+Yes "usage allows act" for "A"

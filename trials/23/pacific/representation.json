@@ -1,0 +1,54 @@
+{
+  "title": "A grandchild taking by representation",
+  "jurisdiction": "Japan",
+  "citation": "Civil Code, art 887(1)–(2), bilingual text through Act 94 of 2013, p 58",
+  "url": "https://www.japaneselawtranslation.go.jp/ja/laws/download/4275/14/m29Aa000890309je8.0_h25A94.pdf#page=58",
+  "question": "Which grandchild takes through which child on the opening of this succession?",
+  "scope": "One generation of representation. Child status is tested at the relevant family links. The child must predecease the opening, be disqualified under art 891 or be disinherited.",
+  "limits": "Lineal descent is a separate legal finding for adoption cases. Disqualification and disinheritance are supplied as legal determinations. All grandchildren considered are living and otherwise eligible. No shares, further generations, renunciation or simultaneous death.",
+  "fit": "conditional",
+  "features": [
+    "time",
+    "exception",
+    "identity",
+    "witness"
+  ],
+  "queries": [
+    "takes by representation"
+  ],
+  "cases": {
+    "child survived opening": [],
+    "death before opening": [
+      [
+        "takes by representation",
+        "Aya",
+        "Ken",
+        "Emi"
+      ]
+    ],
+    "no lineal link to the decedent": [],
+    "disqualified branch": [
+      [
+        "takes by representation",
+        "Aya",
+        "Sui",
+        "Jun"
+      ]
+    ],
+    "both branches": [
+      [
+        "takes by representation",
+        "Aya",
+        "Ken",
+        "Emi"
+      ],
+      [
+        "takes by representation",
+        "Aya",
+        "Sui",
+        "Jun"
+      ]
+    ],
+    "different estate": []
+  }
+}

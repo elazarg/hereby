@@ -1,0 +1,75 @@
+Roles
+  "message" from "messages"
+  "addressee" from "people"
+  "system" from "systems"
+  "moment" from "times"
+
+Findings
+  fixed "addressed" for "message", "addressee"
+  varying "designated" for "addressee", "system"
+  varying "entered" for "message", "system", "moment"
+  varying "noticed" for "message", "addressee", "moment"
+  varying "different agreement" for "message", "addressee"
+  varying "contrary law" for "message", "addressee"
+
+In each reading
+  "has designation" for "addressee"
+    under "System chosen" for some "system" if "designated"
+  "deemed received" for "message", "addressee", "moment"
+    under "Section 21 subsection 2" for some "system"
+      if "addressed" and "designated" and "entered"
+      and not "different agreement" and not "contrary law"
+    under "Section 21 subsection 3"
+      if "addressed" and not "has designation" and "noticed" and not "different agreement"
+
+Evidence
+Domain "messages" contains "Bid", "Reply"
+Domain "people" contains "Mae", "Sol"
+Domain "systems" contains "Inbox", "Archive"
+Domain "times" contains "dawn", "noon"
+At 6 in "times" place "dawn"
+At 12 in "times" place "noon"
+Complete "addressed"
+Complete "designated"
+Complete "entered"
+Complete "noticed"
+Complete "different agreement"
+Complete "contrary law"
+Yes "addressed" for "Bid", "Mae"
+Yes "addressed" for "Reply", "Mae"
+
+Reading "designated system controls"
+Yes "designated" for "Mae", "Inbox"
+Yes "entered" for "Bid", "Inbox", "dawn"
+Yes "noticed" for "Bid", "Mae", "noon"
+
+Reading "attention controls"
+Yes "entered" for "Bid", "Inbox", "dawn"
+Yes "noticed" for "Bid", "Mae", "noon"
+
+Reading "wrong system despite attention"
+Yes "designated" for "Mae", "Inbox"
+Yes "entered" for "Bid", "Archive", "dawn"
+Yes "noticed" for "Bid", "Mae", "noon"
+
+Reading "system designated by another person"
+Yes "designated" for "Sol", "Inbox"
+Yes "entered" for "Bid", "Inbox", "dawn"
+Yes "noticed" for "Bid", "Mae", "noon"
+
+Reading "unseen without designation"
+Yes "entered" for "Bid", "Inbox", "dawn"
+
+Reading "agreement overrides attention"
+Yes "noticed" for "Bid", "Mae", "noon"
+Yes "different agreement" for "Bid", "Mae"
+
+Reading "law overrides entry"
+Yes "designated" for "Mae", "Inbox"
+Yes "entered" for "Bid", "Inbox", "dawn"
+Yes "contrary law" for "Bid", "Mae"
+
+Reading "separate agreement about a different message"
+Yes "designated" for "Mae", "Inbox"
+Yes "entered" for "Bid", "Inbox", "dawn"
+Yes "different agreement" for "Reply", "Mae"

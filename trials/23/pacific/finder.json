@@ -1,0 +1,47 @@
+{
+  "title": "Sale by a finder",
+  "jurisdiction": "India",
+  "citation": "Indian Contract Act 1872, s 169(1)–(2)",
+  "url": "https://indiacode.ecourtsindia.com/contract-act/section/169/",
+  "question": "Which finder has statutory permission to sell a lost item?",
+  "scope": "Items with one owner each. An unsuccessful diligent search or refusal of charges on demand must combine with one of the statutory sale grounds.",
+  "limits": "The findings supply diligence, degree of danger, lawful charges and their ratio to value. The examples compare amounts below two thirds with exactly two thirds, leaving higher amounts open.",
+  "fit": "conditional",
+  "features": [
+    "permission",
+    "alternatives",
+    "identity",
+    "witness"
+  ],
+  "queries": [
+    "[may] sell"
+  ],
+  "cases": {
+    "perishable and owner missing": [
+      [
+        "[may] sell",
+        "Asha",
+        "tea"
+      ]
+    ],
+    "perishable alone": [],
+    "different goods in peril": [],
+    "refusal by a stranger": [],
+    "depreciation and refusal": [
+      [
+        "[may] sell",
+        "Asha",
+        "tea"
+      ]
+    ],
+    "ordinary charges below ratio": [],
+    "exact ratio": [
+      [
+        "[may] sell",
+        "Dev",
+        "rice"
+      ]
+    ],
+    "unusual goods": []
+  }
+}

@@ -1,0 +1,77 @@
+Roles
+  "estate" from "estates"
+  "relative" from "people"
+  "order" from "orders"
+  "prior" from "orders"
+
+Findings
+  varying "successible spouse" for "estate", "relative"
+  varying "descendant" for "estate", "relative"
+  varying "parent" for "estate", "relative"
+  varying "sibling" for "estate", "relative"
+  varying "sibling descendant" for "estate", "relative"
+  varying "other ascendant" for "estate", "relative"
+  varying "other collateral" for "estate", "relative"
+
+In each reading
+  "spouse present" for "estate"
+    under "Article 734 opening" for some "relative" if "successible spouse"
+  "occupied" for "estate", "order"
+    under "Order 1" for some "relative" if "descendant" and "order" has value "1"
+    under "Order 2 parents" for some "relative" if "parent" and "order" has value "2"
+    under "Order 2 siblings" for some "relative" if "sibling" and "order" has value "2"
+    under "Order 2 descendants" for some "relative"
+      if "sibling descendant" and "order" has value "2"
+    under "Order 3" for some "relative" if "other ascendant" and "order" has value "3"
+    under "Order 4" for some "relative" if "other collateral" and "order" has value "4"
+  "displaced" for "estate", "order"
+    under "Exclusion by earlier order" for some "prior"
+      if "occupied" and "occupied" using "prior" as "order" and "prior" is less than "order"
+  "first occupied order" for "estate", "order"
+    under "Article 734 final paragraph"
+      if "occupied" and not "displaced" and not "spouse present"
+
+Evidence
+Domain "estates" contains "Estate"
+Domain "people" contains "Jo", "Lou", "Jules", "Ida", "Ray", "Flo", "Pat"
+Domain "orders" contains "1", "2", "3", "4"
+Complete "successible spouse"
+Complete "descendant"
+Complete "parent"
+Complete "sibling"
+Complete "sibling descendant"
+Complete "other ascendant"
+Complete "other collateral"
+
+Reading "all orders represented"
+Yes "descendant" for "Estate", "Jo"
+Yes "parent" for "Estate", "Lou"
+Yes "sibling" for "Estate", "Jules"
+Yes "other ascendant" for "Estate", "Ray"
+Yes "other collateral" for "Estate", "Flo"
+
+Reading "sibling ahead of ascendant"
+Yes "sibling" for "Estate", "Jules"
+Yes "other ascendant" for "Estate", "Ray"
+Yes "other collateral" for "Estate", "Flo"
+
+Reading "niece ahead of collateral"
+Yes "sibling descendant" for "Estate", "Ida"
+Yes "other collateral" for "Estate", "Flo"
+
+Reading "parent alone"
+Yes "parent" for "Estate", "Lou"
+
+Reading "ascendant ahead of collateral"
+Yes "other ascendant" for "Estate", "Ray"
+Yes "other collateral" for "Estate", "Flo"
+
+Reading "residual collateral"
+Yes "other collateral" for "Estate", "Flo"
+
+Reading "eligible spouse"
+Yes "descendant" for "Estate", "Jo"
+Yes "other ascendant" for "Estate", "Ray"
+Yes "successible spouse" for "Estate", "Pat"
+
+Reading "no kin"

@@ -1,0 +1,63 @@
+Roles
+  "contract" from "contracts"
+  "voucher" from "vouchers"
+  "time" from "times"
+  "recorded" from "times"
+
+Findings
+  fixed "voucher for service" for "voucher", "contract"
+  varying "actual performance" for "contract", "time"
+  varying "voucher states" for "voucher", "recorded"
+  varying "parties agreed another time" for "contract", "time"
+
+In each reading
+  "agreement exists" for "contract"
+    under "Override" for some "time" if "parties agreed another time"
+  "dated voucher" for "voucher"
+    under "Date" for some "recorded" if "voucher states"
+  "default time" for "contract", "time"
+    under "Consistent voucher" for some "voucher", "recorded"
+      if "voucher for service" and "voucher states" and "actual performance" and "time" equals "recorded"
+    under "Missing time" for some "voucher"
+      if "voucher for service" and "actual performance" and not "dated voucher"
+    under "Inconsistent voucher" for some "voucher", "recorded"
+      if "voucher for service" and "voucher states" and "actual performance" and "time" differs from "recorded"
+  "service time" for "contract", "time"
+    under "Party agreement" if "parties agreed another time"
+    under "No override" if "default time" and not "agreement exists"
+
+Evidence
+Domain "contracts" contains "tour", "lesson"
+Domain "vouchers" contains "V", "W"
+Domain "times" contains "noon", "dusk", "dawn"
+Complete "voucher for service"
+Complete "actual performance"
+Complete "voucher states"
+Complete "parties agreed another time"
+Yes "voucher for service" for "V", "tour"
+Yes "voucher for service" for "W", "lesson"
+
+Reading "consistent voucher"
+Yes "actual performance" for "tour", "noon"
+Yes "voucher states" for "V", "noon"
+
+Reading "time absent"
+Yes "actual performance" for "tour", "noon"
+Yes "voucher states" for "W", "dusk"
+
+Reading "actual time differs"
+Yes "actual performance" for "tour", "dusk"
+Yes "voucher states" for "V", "noon"
+
+Reading "override controls"
+Yes "actual performance" for "tour", "dusk"
+Yes "voucher states" for "V", "noon"
+Yes "parties agreed another time" for "tour", "dawn"
+
+Reading "other contract override"
+Yes "actual performance" for "tour", "dusk"
+Yes "voucher states" for "V", "noon"
+Yes "actual performance" for "lesson", "noon"
+Yes "parties agreed another time" for "lesson", "dawn"
+
+Reading "no completed services or agreements"

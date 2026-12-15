@@ -1,0 +1,53 @@
+{
+  "title": "Family and prior-marriage impediments",
+  "jurisdiction": "Argentina",
+  "citation": "Código Civil y Comercial de la Nación, Ley 26.994, anexo I, art 403(a)–(d), original text",
+  "url": "https://www.argentina.gob.ar/normativa/nacional/235975/texto",
+  "question": "Which intended marriages face a listed impediment from kinship, affinity or a continuing prior marriage?",
+  "scope": "A common legal parent captures half and full siblings. Lineal kinship and affinity in either direction cover all degrees. A prior marriage of either person must still subsist on the proposed date.",
+  "limits": "The family record supplies complete lineal kinship and affinity and recognized parentage. Prior unions are valid until an effective end date, treated as the first day no longer married. Other impediments, dispensations and consequences are outside scope.",
+  "fit": "conditional",
+  "features": [
+    "identity",
+    "witness",
+    "time",
+    "negation",
+    "substitution"
+  ],
+  "queries": [
+    "impediment"
+  ],
+  "cases": {
+    "half siblings": [
+      [
+        "impediment",
+        "P"
+      ]
+    ],
+    "different parents": [],
+    "lineal relationship in either order": [
+      [
+        "impediment",
+        "P"
+      ],
+      [
+        "impediment",
+        "Q"
+      ]
+    ],
+    "prior union ended": [],
+    "termination is effective today": [],
+    "termination still to come": [
+      [
+        "impediment",
+        "P"
+      ]
+    ],
+    "only other marriage ended": [
+      [
+        "impediment",
+        "Q"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "title": "A replacement after a recurring fault",
+  "jurisdiction": "Colombia",
+  "citation": "Ley 1480 de 2011, art 11 numeral 2",
+  "url": "https://normativa.colpensiones.gov.co/colpens/compilacion/docs/ley_1480_2011.htm",
+  "question": "Which offered full replacements satisfy the repeated-fault exchange route chosen by the consumer?",
+  "scope": "Covered goods suited to full exchange. A fault repaired once recurs on the same unit. Offered goods must be of the same kind and comparable, with no decrease in the one varying characteristic, capacity.",
+  "limits": "Suitability of exchange and comparable product characteristics are stipulated. Higher capacity is better and all other specifications match. One prior repair and one reported fault per good. No price remedy, partial exchange or decision on warranty duration.",
+  "fit": "conditional",
+  "features": [
+    "time",
+    "identity",
+    "quantity",
+    "witness"
+  ],
+  "queries": [
+    "qualifying replacement"
+  ],
+  "cases": {
+    "equal capacity": [
+      [
+        "qualifying replacement",
+        "A",
+        "B"
+      ]
+    ],
+    "one of two offers": [
+      [
+        "qualifying replacement",
+        "A",
+        "C"
+      ]
+    ],
+    "different fault": [],
+    "different unit": [],
+    "original fault only": [],
+    "higher capacity but another kind": [],
+    "consumer opted otherwise": []
+  }
+}

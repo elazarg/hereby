@@ -1,0 +1,62 @@
+{
+  "title": "When withheld wages trigger a prohibition",
+  "jurisdiction": "Jewish law",
+  "citation": "Mishneh Torah, Hiring 11:2 and 11:4",
+  "url": "https://www.chabad.org/library/article_cdo/aid/1368675/jewish/Sechirut-Chapter-11.htm",
+  "question": "Has a direct employer violated the prohibition against delaying payment, and at which boundary did the payment period expire?",
+  "scope": "Full day or night shifts allow the following period for payment. Short hourly work allows the rest of its own period. Check demand, means, timely payment and whether the same third party accepted the referral.",
+  "limits": "Ordinary direct employment without an agent. Demand and availability of funds concern the due period. The supplied calendar orders boundaries, and the evidence records completed payments. The question does not resolve surviving wage claims.",
+  "fit": "direct",
+  "features": [
+    "time",
+    "identity",
+    "exception",
+    "negation"
+  ],
+  "queries": [
+    "violation"
+  ],
+  "cases": {
+    "full day at sunset": [],
+    "full day at dawn": [
+      [
+        "violation",
+        "Jo",
+        "Dan",
+        "harvest",
+        "dawn"
+      ]
+    ],
+    "few hours instead": [
+      [
+        "violation",
+        "Jo",
+        "Dan",
+        "harvest",
+        "sunset"
+      ]
+    ],
+    "night work paid during day": [],
+    "night work paid too late": [
+      [
+        "violation",
+        "Jo",
+        "Dan",
+        "harvest",
+        "dusk"
+      ]
+    ],
+    "accepted referral": [],
+    "different person accepted": [
+      [
+        "violation",
+        "Jo",
+        "Dan",
+        "harvest",
+        "dawn"
+      ]
+    ],
+    "no request": [],
+    "no means": []
+  }
+}

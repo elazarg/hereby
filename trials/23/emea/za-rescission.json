@@ -1,0 +1,30 @@
+{
+  "title": "The later date for a cooling-off notice",
+  "jurisdiction": "South Africa",
+  "citation": "Consumer Protection Act 68 of 2008, ss. 16(1), 16(3)(a)–(b) and 2(6), gazetted text",
+  "url": "https://www.gov.za/sites/default/files/32186_467.pdf?kovsieapp=true#page=27",
+  "question": "Which recorded notices to the supplier fall within the consumer’s statutory five-business-day rescission window?",
+  "scope": "A direct-marketing sale of goods with a conclusion date and a delivery date. The dates are consecutive business-day indices. Notices tested are after both events. Either writing or another recorded form can qualify.",
+  "limits": "The calendar conversion, direct marketing link and applicability of Electronic Communications and Transactions Act s. 44 are inputs. No treatment of same-day or pre-delivery notices, returns or refunds.",
+  "fit": "conditional",
+  "features": ["time", "maximum", "exception", "typed action", "identity"],
+  "queries": [
+    "[may → @] rescind"
+  ],
+  "cases": {
+    "five after delivery": [
+      ["[may → @] rescind", "Ada", "Mart", "Sale", "d9"]
+    ],
+    "six after delivery": [],
+    "later conclusion": [
+      ["[may → @] rescind", "Ada", "Mart", "Sale", "d9"]
+    ],
+    "same day delivery and conclusion": [
+      ["[may → @] rescind", "Ada", "Mart", "Sale", "d6"]
+    ],
+    "wrong recipient": [],
+    "electronic transactions exclusion": [],
+    "ordinary sale": [],
+    "unrecorded notice": []
+  }
+}

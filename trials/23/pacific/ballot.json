@@ -1,0 +1,99 @@
+{
+  "title": "Presidential runoff after withdrawals",
+  "jurisdiction": "Türkiye",
+  "citation": "Constitution of the Republic of Türkiye, art 101, first-ballot majority, replacement and referendum clauses, English court edition p 100",
+  "url": "https://ww2.anayasa.gov.tr/media/7963/basic_legal_texts.pdf#page=100",
+  "question": "Who wins outright, runs in a second ballot or faces a single-candidate referendum?",
+  "scope": "One election with three candidates, exactly 100 valid first-round votes distributed without ties, and at least one candidate still available. If necessary the top two remaining candidates are found by comparing vote counts and checking for two distinct higher-ranked people.",
+  "limits": "Only the first-round result and next ballot format are determined. Inability to participate is given. The fixed denominator avoids calculating the total. No ties, scheduling, candidacy qualifications, final referendum result or election renewal.",
+  "fit": "direct",
+  "features": [
+    "quantity",
+    "identity",
+    "priority",
+    "witness",
+    "negation",
+    "substitution"
+  ],
+  "queries": [
+    "elected outright",
+    "runoff contender",
+    "referendum candidate"
+  ],
+  "cases": {
+    "more than half": [
+      [
+        "elected outright",
+        "P",
+        "Ada"
+      ]
+    ],
+    "exactly half": [
+      [
+        "runoff contender",
+        "P",
+        "Ada"
+      ],
+      [
+        "runoff contender",
+        "P",
+        "Bora"
+      ]
+    ],
+    "second unable": [
+      [
+        "runoff contender",
+        "P",
+        "Ada"
+      ],
+      [
+        "runoff contender",
+        "P",
+        "Cem"
+      ]
+    ],
+    "first unable": [
+      [
+        "runoff contender",
+        "P",
+        "Bora"
+      ],
+      [
+        "runoff contender",
+        "P",
+        "Cem"
+      ]
+    ],
+    "only third available": [
+      [
+        "referendum candidate",
+        "P",
+        "Cem"
+      ]
+    ],
+    "ranking reversed": [
+      [
+        "runoff contender",
+        "P",
+        "Bora"
+      ],
+      [
+        "runoff contender",
+        "P",
+        "Cem"
+      ]
+    ],
+    "third out without effect": [
+      [
+        "runoff contender",
+        "P",
+        "Bora"
+      ],
+      [
+        "runoff contender",
+        "P",
+        "Cem"
+      ]
+    ]
+  }
+}

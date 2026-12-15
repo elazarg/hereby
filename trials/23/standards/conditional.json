@@ -1,0 +1,62 @@
+{
+  "title": "Conditional requests",
+  "jurisdiction": "HTTP semantics",
+  "citation": "RFC 9110, §13.1.2, If-None-Match",
+  "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.2",
+  "question": "When must an origin server suppress an operation and which status is required?",
+  "scope": "One method and selected representation at most per request. For this header a wildcard tests existence. A list tests equality of opaque tag values, disregarding weakness.",
+  "limits": "Valid parsed requests, with no earlier failed precondition or independently failing response. GET, HEAD and PUT illustrated. No parsing, validators from a different request or caching decision.",
+  "fit": "direct",
+  "features": [
+    "identity",
+    "obligation",
+    "prohibition",
+    "alternative"
+  ],
+  "queries": [
+    "[must not] perform",
+    "[must] send 304",
+    "[must] send 412"
+  ],
+  "cases": {
+    "get tag list": [
+      [
+        "[must not] perform",
+        "Origin",
+        "A"
+      ],
+      [
+        "[must] send 304",
+        "Origin",
+        "A"
+      ]
+    ],
+    "head wildcard": [
+      [
+        "[must not] perform",
+        "Origin",
+        "B"
+      ],
+      [
+        "[must] send 304",
+        "Origin",
+        "B"
+      ]
+    ],
+    "unrepresented target": [],
+    "resource exists": [
+      [
+        "[must not] perform",
+        "Origin",
+        "A"
+      ],
+      [
+        "[must] send 412",
+        "Origin",
+        "A"
+      ]
+    ],
+    "other request": [],
+    "mismatch": []
+  }
+}

@@ -1,0 +1,50 @@
+Roles
+  "estate" from "estates"
+  "child" from "children"
+
+Findings
+  varying "husband survives" for "estate"
+  varying "wife survives" for "estate"
+  varying "child of decedent" for "estate", "child"
+
+In each reading
+  "leaves children" for "estate"
+    under "Child exists" for some "child" if "child of decedent"
+  "half for husband" for "estate"
+    under "No child of wife" if "husband survives" and not "leaves children"
+  "quarter for husband" for "estate"
+    under "Child of wife" if "husband survives" and "leaves children"
+  "quarter for wives" for "estate"
+    under "No child of husband" if "wife survives" and not "leaves children"
+  "eighth for wives" for "estate"
+    under "Child of husband" if "wife survives" and "leaves children"
+
+Evidence
+Domain "estates" contains "E", "F"
+Domain "children" contains "Kit", "Pat"
+Complete "husband survives"
+Complete "wife survives"
+Complete "child of decedent"
+
+Reading "husband alone"
+Yes "husband survives" for "E"
+
+Reading "two children"
+Yes "husband survives" for "E"
+Yes "child of decedent" for "E", "Kit"
+Yes "child of decedent" for "E", "Pat"
+
+Reading "wives without child"
+Yes "wife survives" for "E"
+
+Reading "wife with child"
+Yes "wife survives" for "E"
+Yes "child of decedent" for "E", "Kit"
+
+Reading "child of another decedent"
+Yes "wife survives" for "E"
+Yes "husband survives" for "F"
+Yes "child of decedent" for "F", "Kit"
+
+Reading "no surviving spouse"
+Yes "child of decedent" for "E", "Kit"

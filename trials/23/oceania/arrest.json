@@ -1,0 +1,83 @@
+{
+  "title": "Rights at and after arrest",
+  "jurisdiction": "New Zealand",
+  "citation": "New Zealand Bill of Rights Act 1990, s 23(1)–(3)",
+  "url": "https://www.legislation.govt.nz/act/public/1990/109/en/latest/sections/DLM225525/",
+  "question": "Which protections arise at detention, which require an offence arrest, and which persist only if the person has not been released?",
+  "scope": "Return the initial rights at the event and a separate requirement for appearance while unreleased. An offence arrest entails an arrest. Each episode has one subject.",
+  "limits": "Assume Act coverage and classifications of the events. No judgment on lawfulness, adequate explanation, actual delay, judicial remedies, or exercise of habeas corpus.",
+  "fit": "conditional",
+  "features": [
+    "identity",
+    "obligation",
+    "stages"
+  ],
+  "queries": [
+    "reason and counsel",
+    "prompt charge or release",
+    "appearance required"
+  ],
+  "cases": {
+    "detention": [
+      [
+        "reason and counsel",
+        "Ana",
+        "X"
+      ]
+    ],
+    "other arrest": [
+      [
+        "reason and counsel",
+        "Ben",
+        "Y"
+      ]
+    ],
+    "still held": [
+      [
+        "reason and counsel",
+        "Ana",
+        "X"
+      ],
+      [
+        "prompt charge or release",
+        "Ana",
+        "X"
+      ],
+      [
+        "appearance required",
+        "Ana",
+        "X"
+      ]
+    ],
+    "released": [
+      [
+        "reason and counsel",
+        "Ana",
+        "X"
+      ],
+      [
+        "prompt charge or release",
+        "Ana",
+        "X"
+      ]
+    ],
+    "other release": [
+      [
+        "reason and counsel",
+        "Ana",
+        "X"
+      ],
+      [
+        "prompt charge or release",
+        "Ana",
+        "X"
+      ],
+      [
+        "appearance required",
+        "Ana",
+        "X"
+      ]
+    ],
+    "no custody event": []
+  }
+}

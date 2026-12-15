@@ -1,0 +1,56 @@
+{
+  "title": "Constitutional referendum and affected states",
+  "jurisdiction": "Australia",
+  "citation": "Commonwealth Constitution, s 128, electoral approval and protected State interests",
+  "url": "https://peo.gov.au/public/assets/documents/2023_Australian_Constitution.pdf#page=42",
+  "question": "Which proposals meet both majorities, and which also pass the affected-State test?",
+  "scope": "Six States. Derive four distinct approving States by a witness test. The national vote includes voting territories. Keep a protected State objection separate from the double majority.",
+  "limits": "The national majority and each local majority come from the poll. Identification of affected States is supplied. No parliamentary gateway, timing or assent. The output concerns electoral conditions only.",
+  "fit": "conditional",
+  "features": [
+    "witness",
+    "threshold",
+    "exception",
+    "identity"
+  ],
+  "queries": [
+    "double majority",
+    "electoral conditions met"
+  ],
+  "cases": {
+    "three states": [],
+    "no nationwide majority": [],
+    "four states": [
+      [
+        "double majority",
+        "P"
+      ],
+      [
+        "electoral conditions met",
+        "P"
+      ]
+    ],
+    "affected state approves": [
+      [
+        "double majority",
+        "P"
+      ],
+      [
+        "electoral conditions met",
+        "P"
+      ]
+    ],
+    "five but affected one objects": [
+      [
+        "double majority",
+        "P"
+      ]
+    ],
+    "one affected state missing": [
+      [
+        "double majority",
+        "P"
+      ]
+    ]
+  }
+}

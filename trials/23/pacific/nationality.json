@@ -1,0 +1,50 @@
+{
+  "title": "Nationality at birth and the place of finding",
+  "jurisdiction": "Republic of Korea",
+  "citation": "Nationality Act, art 2(1)–(2), KLRI translation through Act 14183 of 2016",
+  "url": "https://elaw.klri.re.kr/eng_service/lawViewContent.do?hseq=40003",
+  "question": "Who qualifies at birth, including through the statutory place-of-birth rule for an abandoned child?",
+  "scope": "Nationality of a parent at birth, or of a predeceased father at death, is distinct from the territorial route. Finding an abandoned child in Korea supplies the latter route’s location component.",
+  "limits": "Parentage and nationality at the specified instants are stipulated. Both parents unknown and both stateless are tested separately. No mixed unknown and stateless case, disputed dates or subsequent changes of nationality.",
+  "fit": "direct",
+  "features": [
+    "time",
+    "identity",
+    "witness",
+    "alternatives",
+    "deeming"
+  ],
+  "queries": [
+    "national at birth"
+  ],
+  "cases": {
+    "national mother abroad": [
+      [
+        "national at birth",
+        "Min"
+      ]
+    ],
+    "national father at earlier death": [
+      [
+        "national at birth",
+        "Min"
+      ]
+    ],
+    "father acquired nationality later": [],
+    "another national at death": [],
+    "abandoned and unknown": [
+      [
+        "national at birth",
+        "Min"
+      ]
+    ],
+    "found in Korea without abandonment": [],
+    "local birth and stateless parents": [
+      [
+        "national at birth",
+        "Yun"
+      ]
+    ],
+    "abandonment with known foreign parents": []
+  }
+}

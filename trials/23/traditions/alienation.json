@@ -1,0 +1,69 @@
+{
+  "title": "Disclosure when alienating a divisible asset",
+  "jurisdiction": "Catholic canon law",
+  "citation": "Code of Canon Law, can. 1292 §3",
+  "url": "https://www.vatican.va/archive/cod-iuris-canonici/eng/documents/cic_lib5-cann1254-1310_en.html",
+  "question": "Which earlier parts went unmentioned in an application, and which grants of permission does that omission invalidate?",
+  "scope": "Check every part of the same divisible asset alienated before the application. Link the omissions to the particular request and the resulting permission.",
+  "limits": "Assumes permission is required. Times order separate events. No test of appraisals, minimum values, competent authorities, other grounds of invalidity or civil effects.",
+  "fit": "direct",
+  "features": [
+    "time",
+    "identity",
+    "negation"
+  ],
+  "queries": [
+    "omission",
+    "invalid permission"
+  ],
+  "cases": {
+    "all parts disclosed": [],
+    "one omission": [
+      [
+        "omission",
+        "A",
+        "mill"
+      ],
+      [
+        "invalid permission",
+        "alpha"
+      ]
+    ],
+    "two omissions one permission": [
+      [
+        "omission",
+        "A",
+        "hill"
+      ],
+      [
+        "omission",
+        "A",
+        "mill"
+      ],
+      [
+        "invalid permission",
+        "alpha"
+      ]
+    ],
+    "other asset": [],
+    "later transfer": [],
+    "request pending": [
+      [
+        "omission",
+        "A",
+        "hill"
+      ]
+    ],
+    "disclosure in one application": [
+      [
+        "omission",
+        "A",
+        "hill"
+      ],
+      [
+        "invalid permission",
+        "alpha"
+      ]
+    ]
+  }
+}

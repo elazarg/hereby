@@ -1,0 +1,84 @@
+[
+  {
+    "unit": "traditions/wages",
+    "reading": "Reading \"EMEA employer names himself\"\nYes \"hourly\" for \"harvest\", \"night\"\nYes \"observed\" for \"dawn\"\nYes \"demanded\" for \"Dan\", \"harvest\"\nYes \"money\" for \"Jo\", \"harvest\"\nYes \"referred\" for \"Jo\", \"Dan\", \"harvest\", \"Jo\"\nYes \"accepted\" for \"Jo\", \"Dan\", \"harvest\"",
+    "expected": [
+      [
+        "violation",
+        "Jo",
+        "Dan",
+        "harvest",
+        "dawn"
+      ]
+    ],
+    "reason": "Hiring 11:2 and 11:4. Night hours expire at dawn. Another person must accept responsibility. Recording Jo on both sides of the referral leaves the original obligor in place.",
+    "url": "https://www.chabad.org/library/article_cdo/aid/1368675/jewish/Sechirut-Chapter-11.htm"
+  },
+  {
+    "unit": "traditions/wages",
+    "reading": "Reading \"EMEA different person takes over\"\nYes \"hourly\" for \"harvest\", \"night\"\nYes \"observed\" for \"dawn\"\nYes \"demanded\" for \"Dan\", \"harvest\"\nYes \"money\" for \"Jo\", \"harvest\"\nYes \"referred\" for \"Jo\", \"Dan\", \"harvest\", \"Ben\"\nYes \"accepted\" for \"Ben\", \"Dan\", \"harvest\"",
+    "expected": [],
+    "reason": "The same expired hourly shift and demand now have a distinct person who accepted the referral under 11:4.",
+    "url": "https://www.chabad.org/library/article_cdo/aid/1368675/jewish/Sechirut-Chapter-11.htm"
+  },
+  {
+    "unit": "traditions/lost-priority",
+    "reading": "Reading \"EMEA two belongings of the teacher\"\nYes \"found\" for \"Noa\", \"bag\"\nYes \"found\" for \"Noa\", \"ring\"\nYes \"found\" for \"Noa\", \"book\"\nYes \"lost\" for \"Dan\", \"ring\"\nYes \"lost\" for \"Dan\", \"bag\"\nYes \"lost\" for \"Eli\", \"book\"\nYes \"scholar\" for \"Dan\"",
+    "expected": [
+      [
+        "priority",
+        "Noa",
+        "ring",
+        "book"
+      ],
+      [
+        "priority",
+        "Noa",
+        "bag",
+        "book"
+      ]
+    ],
+    "reason": "Bava Metzia 2:11. Both of the teacher’s losses outrank the father’s. The text supplies no priority between two losses of the same owner.",
+    "url": "https://www.sefaria.org/Mishnah_Bava_Metzia.2.11"
+  },
+  {
+    "unit": "traditions/lost-priority",
+    "reading": "Reading \"EMEA both scholars and two belongings\"\nYes \"found\" for \"Noa\", \"bag\"\nYes \"found\" for \"Noa\", \"ring\"\nYes \"found\" for \"Noa\", \"book\"\nYes \"lost\" for \"Dan\", \"ring\"\nYes \"lost\" for \"Dan\", \"bag\"\nYes \"lost\" for \"Eli\", \"book\"\nYes \"scholar\" for \"Dan\"\nYes \"scholar\" for \"Eli\"",
+    "expected": [
+      [
+        "priority",
+        "Noa",
+        "book",
+        "ring"
+      ],
+      [
+        "priority",
+        "Noa",
+        "book",
+        "bag"
+      ]
+    ],
+    "reason": "The learned father exception reverses both comparisons even though the teacher is also learned. This uses the Mishnah’s stated test without a separate comparison of scholarship.",
+    "url": "https://www.sefaria.org/Mishnah_Bava_Metzia.2.11"
+  },
+  {
+    "unit": "traditions/sponsor",
+    "reading": "Reading \"EMEA local age and ministerial exception\"\nYes \"names\" for \"Bea\", \"Lea\", \"font\"\nYes \"names\" for \"Bea\", \"Ina\", \"font\"\nYes \"diocesan\" for \"font\", \"17\"\nYes \"granted\" for \"Mo\", \"Lea\", \"font\"\nYes \"cause\" for \"Lea\", \"font\"",
+    "expected": [
+      [
+        "[may] sponsor",
+        "Lea",
+        "font"
+      ]
+    ],
+    "reason": "Canon 874 §1 n. 2. The diocesan age excludes Ina. The minister may grant a justified age exception to Lea even though her designation comes from the parent.",
+    "url": "https://www.vatican.va/archive/cod-iuris-canonici/eng/documents/cic_lib4-cann834-878_en.html"
+  },
+  {
+    "unit": "traditions/sponsor",
+    "reading": "Reading \"EMEA exception does not cure a penalty\"\nYes \"names\" for \"Bea\", \"Lea\", \"font\"\nYes \"names\" for \"Bea\", \"Ina\", \"font\"\nYes \"diocesan\" for \"font\", \"17\"\nYes \"granted\" for \"Mo\", \"Lea\", \"font\"\nYes \"cause\" for \"Lea\", \"font\"\nYes \"penalty\" for \"Lea\"",
+    "expected": [],
+    "reason": "Canon 874 §1 nn. 2 and 4. The minister’s age exception leaves the disqualifying penalty intact.",
+    "url": "https://www.vatican.va/archive/cod-iuris-canonici/eng/documents/cic_lib4-cann834-878_en.html"
+  }
+]

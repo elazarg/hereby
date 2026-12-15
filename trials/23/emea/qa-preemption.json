@@ -1,0 +1,36 @@
+{
+  "title": "Two notices, a deposit and the pre-emption claim",
+  "jurisdiction": "Qatar",
+  "citation": "Civil Code (Law No. 22 of 2004), arts. 927(1)–(2) and 928",
+  "url": "https://www.almeezan.qa/LawArticles.aspx?LawTreeSectionID=9082&language=en&lawId=2559",
+  "question": "Was formal intention notified to both parties in time, and on which proposed date may the holder then file a claim?",
+  "scope": "One owner of the pre-emption right, one seller and one buyer. Both notices in a complete pair bear the same service date. Time runs in elapsed days with no distance allowance. The suit names both parties.",
+  "limits": "Eligibility and awareness are supplied. The deposit is the real sale price with the named court treasury. All deposit and filing dates are distinct. No split-date service, third-party evidence, other lapse grounds, distance extensions or procedural calendars.",
+  "fit": "direct",
+  "features": ["time", "identity", "role substitution", "typed action", "existential witness"],
+  "queries": ["effective notice pair", "[may @] file claim"],
+  "cases": {
+    "last day of both windows": [
+      ["effective notice pair", "Nura", "Plot", "d16"],
+      ["[may @] file claim", "Nura", "Plot", "d46"]
+    ],
+    "both notices late": [],
+    "seller served twice": [],
+    "late suit": [
+      ["effective notice pair", "Nura", "Plot", "d16"]
+    ],
+    "wrong treasury": [
+      ["effective notice pair", "Nura", "Plot", "d16"]
+    ],
+    "deposit follows suit": [
+      ["effective notice pair", "Nura", "Plot", "d16"]
+    ],
+    "no deposit": [
+      ["effective notice pair", "Nura", "Plot", "d16"]
+    ],
+    "earlier service moves the filing window": [
+      ["effective notice pair", "Nura", "Plot", "d10"],
+      ["[may @] file claim", "Nura", "Plot", "d40"]
+    ]
+  }
+}

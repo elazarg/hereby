@@ -1,0 +1,88 @@
+{
+  "title": "Protected workers and night assignments",
+  "jurisdiction": "Kazakhstan",
+  "citation": "Labour Code of the Republic of Kazakhstan, art 76(1)–(4)",
+  "url": "https://old.adilet.zan.kz/rus/docs/K1500000414",
+  "question": "Which proposed assignments at a given hour does the night-work provision prohibit?",
+  "scope": "Local one-hour slots start on the hour from 0 through 23. Night includes the 22:00 and 05:00 slots. Consent cannot overcome the absolute bars or a prohibitory medical report for a worker with a disability.",
+  "limits": "One employer and one date. Completed ages, disability, care arrangements, submission of pregnancy certificates and contents of medical reports are facts. No scheduling across dates, overtime or payment rules.",
+  "fit": "direct",
+  "features": [
+    "quantity",
+    "time",
+    "exception",
+    "prohibition",
+    "identity",
+    "witness"
+  ],
+  "queries": [
+    "[must not → @] assign"
+  ],
+  "cases": {
+    "minor despite consent": [
+      [
+        "[must not → @] assign",
+        "Co",
+        "A",
+        "shift",
+        "22"
+      ]
+    ],
+    "just eighteen": [],
+    "certified pregnancy at dawn": [
+      [
+        "[must not → @] assign",
+        "Co",
+        "B",
+        "shift",
+        "5"
+      ]
+    ],
+    "consent only for one slot": [
+      [
+        "[must not → @] assign",
+        "Co",
+        "A",
+        "shift",
+        "23"
+      ]
+    ],
+    "medical restriction despite consent": [
+      [
+        "[must not → @] assign",
+        "Co",
+        "A",
+        "shift",
+        "22"
+      ]
+    ],
+    "mothers at boundary": [
+      [
+        "[must not → @] assign",
+        "Co",
+        "A",
+        "shift",
+        "22"
+      ]
+    ],
+    "raising without mother": [
+      [
+        "[must not → @] assign",
+        "Co",
+        "B",
+        "shift",
+        "5"
+      ]
+    ],
+    "child with disability at seventeen": [
+      [
+        "[must not → @] assign",
+        "Co",
+        "B",
+        "shift",
+        "5"
+      ]
+    ],
+    "different child has disability": []
+  }
+}

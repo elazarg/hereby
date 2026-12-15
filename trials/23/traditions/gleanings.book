@@ -1,0 +1,73 @@
+Roles
+  "fall" from "falls"
+  "one" from "stalks"
+  "two" from "stalks"
+  "three" from "stalks"
+
+Findings
+  varying "fell" for "fall", "one"
+  varying "sickle" for "fall"
+  varying "pulled" for "fall"
+  varying "customary" for "fall"
+  varying "behind" for "fall"
+  varying "thorn" for "fall"
+
+In each reading
+  "large fall" for "fall"
+    under "Three together" for some "one", "two", "three"
+      if "fell" and "fell" using "two" as "one" and "fell" using "three" as "one"
+      and "one" differs from "two" and "one" differs from "three" and "two" differs from "three"
+  "harvest method" for "fall"
+    under "Sickle or gathering hand" if "sickle"
+    under "Crop normally pulled by hand" if "pulled" and "customary"
+  "leket" for "fall"
+    under "Small fall during the harvest" for some "one"
+      if "fell" and "harvest method" and not "large fall" and not "behind" and not "thorn"
+
+Evidence
+Domain "falls" contains "north", "south"
+Domain "stalks" contains "a", "b", "c"
+Complete "fell"
+Complete "sickle"
+Complete "pulled"
+Complete "customary"
+Complete "behind"
+Complete "thorn"
+
+Reading "two from sickle"
+Yes "sickle" for "north"
+Yes "fell" for "north", "a"
+Yes "fell" for "north", "b"
+
+Reading "three together"
+Yes "sickle" for "north"
+Yes "fell" for "north", "a"
+Yes "fell" for "north", "b"
+Yes "fell" for "north", "c"
+
+Reading "three in two falls"
+Yes "sickle" for "north"
+Yes "fell" for "north", "a"
+Yes "fell" for "north", "b"
+Yes "sickle" for "south"
+Yes "fell" for "south", "c"
+
+Reading "one behind the sickle"
+Yes "sickle" for "north"
+Yes "fell" for "north", "a"
+Yes "behind" for "north"
+
+Reading "unusual hand harvest"
+Yes "pulled" for "north"
+Yes "fell" for "north", "a"
+
+Reading "customary hand harvest"
+Yes "pulled" for "north"
+Yes "customary" for "north"
+Yes "fell" for "north", "a"
+
+Reading "thorn after gathering a handful"
+Yes "pulled" for "north"
+Yes "customary" for "north"
+Yes "fell" for "north", "a"
+Yes "thorn" for "north"

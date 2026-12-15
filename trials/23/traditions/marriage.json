@@ -1,0 +1,66 @@
+{
+  "title": "Marriage before witnesses in exceptional circumstances",
+  "jurisdiction": "Catholic canon law",
+  "citation": "Code of Canon Law, cann. 1108 §1 and 1116 §§1–2",
+  "url": "https://www.vatican.va/archive/cod-iuris-canonici/eng/documents/cic_lib4-cann998-1165_en.html",
+  "question": "When is the proposed witness-only form sufficient for validity, and when must the couple also call an available cleric?",
+  "scope": "For two Latin Catholics intending true marriage, check whether a competent assistant could attend or be approached without grave inconvenience. Distinguish the two witnesses needed for the form from the additional call to an available priest or deacon.",
+  "limits": "A single alternative cleric is available at most. Competence, danger, grave inconvenience and the prudent forecast of a full month are findings. Other impediments, actual attendance, consent and overall liceity remain outside the questions.",
+  "fit": "conditional",
+  "features": [
+    "identity",
+    "exception",
+    "negation",
+    "action"
+  ],
+  "queries": [
+    "witness form sufficient",
+    "[must →] call"
+  ],
+  "cases": {
+    "danger alone": [
+      [
+        "witness form sufficient",
+        "AB",
+        "wedding"
+      ]
+    ],
+    "one month and another priest": [
+      [
+        "witness form sufficient",
+        "AB",
+        "wedding"
+      ],
+      [
+        "[must →] call",
+        "AB",
+        "Jo",
+        "wedding"
+      ]
+    ],
+    "one witness and a deacon": [
+      [
+        "[must →] call",
+        "AB",
+        "Lee",
+        "wedding"
+      ]
+    ],
+    "competent person approachable": [],
+    "ordinary assistance available": [],
+    "different people": [
+      [
+        "witness form sufficient",
+        "AB",
+        "wedding"
+      ],
+      [
+        "[must →] call",
+        "AB",
+        "Lee",
+        "wedding"
+      ]
+    ],
+    "temporary inconvenience only": []
+  }
+}

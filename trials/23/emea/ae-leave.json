@@ -1,0 +1,44 @@
+{
+  "title": "Federal sick leave beyond fifteen working days",
+  "jurisdiction": "United Arab Emirates",
+  "citation": "Federal Law by Decree No. 49 of 2022 on Human Resources in the Federal Government, art. 21(2), (3) and (5)",
+  "url": "https://uaelegislation.gov.ae/en/legislations/1594/download#page=13",
+  "question": "For a particular sick day, what pay or leave treatment applies and does the federal entity have a committee referral duty?",
+  "scope": "Authorized federal sick leave within regulatory duration limits. Day position counts working days of sick leave in the year. Clause (5) displaces clause (2) for protected illnesses or committee restrictions, leaving clause (3) in force.",
+  "limits": "Sick-day position, remaining leave, official illness designations and the period of a medical restriction are supplied. No running balance, approval, actual referral, repeat-referral policy or six-month review.",
+  "fit": "conditional",
+  "features": ["numeric comparison", "exception", "typed action", "identity"],
+  "queries": ["gross salary provision", "charge annual leave", "without salary", "[must →] refer to committee"],
+  "cases": {
+    "before threshold": [
+      ["gross salary provision", "Hana", "Today"]
+    ],
+    "fifteenth day": [
+      ["gross salary provision", "Hana", "Today"]
+    ],
+    "balance remaining": [
+      ["charge annual leave", "Hana", "Today"],
+      ["[must →] refer to committee", "Agency", "Hana", "Today"]
+    ],
+    "no balance": [
+      ["without salary", "Hana", "Today"],
+      ["[must →] refer to committee", "Agency", "Hana", "Today"]
+    ],
+    "designated job related illness": [
+      ["gross salary provision", "Hana", "Today"],
+      ["[must →] refer to committee", "Agency", "Hana", "Today"]
+    ],
+    "designated chronic illness": [
+      ["gross salary provision", "Hana", "Today"],
+      ["[must →] refer to committee", "Agency", "Hana", "Today"]
+    ],
+    "committee bars work today": [
+      ["gross salary provision", "Hana", "Today"],
+      ["[must →] refer to committee", "Agency", "Hana", "Today"]
+    ],
+    "restriction on a different day": [
+      ["without salary", "Hana", "Today"],
+      ["[must →] refer to committee", "Agency", "Hana", "Today"]
+    ]
+  }
+}

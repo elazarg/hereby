@@ -1,0 +1,106 @@
+Roles
+  "carrier" from "carriers"
+  "passenger" from "passengers"
+  "flight" from "flights"
+  "route" from "routes"
+  "lead" from "days"
+  "week" from "days"
+  "fortnight" from "days"
+  "early" from "minutes"
+  "late" from "minutes"
+  "one hour" from "minutes"
+  "two hours" from "minutes"
+  "four hours" from "minutes"
+
+Findings
+  fixed "affected by cancellation" for "carrier", "passenger", "flight"
+  varying "informed" for "passenger", "flight", "lead"
+  varying "offered route" for "passenger", "flight", "route", "early", "late"
+
+In each reading
+  "at most two hours early" for "passenger", "flight", "route", "late"
+    under "Exactly two" for some "early" if "offered route" and "early" has value "120"
+    under "Below two" for some "early", "two hours"
+      if "offered route" and "two hours" has value "120" and "early" is less than "two hours"
+  "at most one hour early" for "passenger", "flight", "route", "late"
+    under "Exactly one" for some "early" if "offered route" and "early" has value "60"
+    under "Below one" for some "early", "one hour"
+      if "offered route" and "one hour" has value "60" and "early" is less than "one hour"
+  "short notice" for "passenger", "flight"
+    under "Under seven" for some "lead", "week"
+      if "informed" and "week" has value "7" and "lead" is less than "week"
+  "under two weeks" for "passenger", "flight"
+    under "Under fourteen" for some "lead", "fortnight"
+      if "informed" and "fortnight" has value "14" and "lead" is less than "fortnight"
+  "notice exception" for "passenger", "flight"
+    under "Article 5 c i" for some "lead"
+      if "informed" and not "under two weeks"
+    under "Article 5 c ii" for some "route", "late", "four hours"
+      if "under two weeks" and not "short notice" and "at most two hours early"
+      and "four hours" has value "240" and "late" is less than "four hours"
+    under "Article 5 c iii" for some "route", "late", "two hours"
+      if "short notice" and "at most one hour early"
+      and "two hours" has value "120" and "late" is less than "two hours"
+  "carrier" must "compensate" towards "passenger" concerning "flight"
+    under "Article 5 c" if "affected by cancellation" and not "notice exception"
+
+Evidence
+Domain "carriers" contains "Air"
+Domain "passengers" contains "Ria"
+Domain "flights" contains "F"
+Domain "routes" contains "X", "Y"
+Domain "days" contains "6", "7", "13", "14"
+Domain "minutes" contains "0", "60", "61", "119", "120", "121", "239", "240"
+Complete "affected by cancellation"
+Complete "informed"
+Complete "offered route"
+Yes "affected by cancellation" for "Air", "Ria", "F"
+
+Reading "nothing communicated"
+
+Reading "fourteen days no offer"
+Yes "informed" for "Ria", "F", "14"
+
+Reading "thirteen days no offer"
+Yes "informed" for "Ria", "F", "13"
+
+Reading "seven days at inclusive departure edge"
+Yes "informed" for "Ria", "F", "7"
+Yes "offered route" for "Ria", "F", "X", "120", "239"
+
+Reading "four hour arrival fails"
+Yes "informed" for "Ria", "F", "7"
+Yes "offered route" for "Ria", "F", "X", "120", "240"
+
+Reading "too early despite timely arrival"
+Yes "informed" for "Ria", "F", "13"
+Yes "offered route" for "Ria", "F", "X", "121", "119"
+
+Reading "six days narrower window"
+Yes "informed" for "Ria", "F", "6"
+Yes "offered route" for "Ria", "F", "X", "120", "119"
+
+Reading "one hour early just under two hours late"
+Yes "informed" for "Ria", "F", "6"
+Yes "offered route" for "Ria", "F", "X", "60", "119"
+
+Reading "exactly two hours late"
+Yes "informed" for "Ria", "F", "6"
+Yes "offered route" for "Ria", "F", "X", "60", "120"
+
+Reading "two offers cannot be combined"
+Yes "informed" for "Ria", "F", "6"
+Yes "offered route" for "Ria", "F", "X", "60", "120"
+Yes "offered route" for "Ria", "F", "Y", "61", "119"
+
+Reading "one good alternative"
+Yes "informed" for "Ria", "F", "6"
+Yes "offered route" for "Ria", "F", "X", "60", "120"
+Yes "offered route" for "Ria", "F", "Y", "60", "119"
+
+Reading "on time departure and arrival"
+Yes "informed" for "Ria", "F", "6"
+Yes "offered route" for "Ria", "F", "X", "0", "0"
+
+Reading "offer without notice"
+Yes "offered route" for "Ria", "F", "X", "60", "119"

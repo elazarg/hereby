@@ -1,0 +1,32 @@
+{
+  "title": "Where the finder must take lost property",
+  "jurisdiction": "Spain",
+  "citation": "Código Civil, art. 615, first paragraph",
+  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763#a615",
+  "question": "Whom must the finder of a movable item return it to, or where must they immediately deposit it?",
+  "scope": "Initial duty for a found movable outside the treasure category. Each example supplies a unique mayor per town and at most one identified previous possessor per find.",
+  "limits": "The records about known possessors are exhaustive. Treasure status is stipulated. Later publicity, storage, sale, expenses and rewards are outside the question.",
+  "fit": "direct",
+  "features": ["typed action", "identity", "exception", "existential witness"],
+  "queries": ["[must →] restore", "[must →] deposit immediately"],
+  "cases": {
+    "known possessor": [
+      ["[must →] restore", "Inez", "Ciro", "Bag"]
+    ],
+    "possessor unknown": [
+      ["[must →] deposit immediately", "Inez", "Luz", "Bag"]
+    ],
+    "knowledge about another item": [
+      ["[must →] deposit immediately", "Inez", "Luz", "Bag"]
+    ],
+    "different municipality": [
+      ["[must →] deposit immediately", "Inez", "Rui", "Bag"]
+    ],
+    "treasure excluded": [],
+    "two items two recipients": [
+      ["[must →] restore", "Inez", "Ciro", "Bag"],
+      ["[must →] deposit immediately", "Inez", "Rui", "Case"]
+    ],
+    "information without finding": []
+  }
+}

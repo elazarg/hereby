@@ -1,0 +1,55 @@
+{
+  "title": "Who receives the thief’s payment?",
+  "jurisdiction": "Jewish law",
+  "citation": "Mishnah Bava Metzia 3:1, the two choices of an unpaid bailee",
+  "url": "https://www.sefaria.org/Mishnah_Bava_Metzia.3.1",
+  "question": "When the thief is found, to whom must the thief pay the award?",
+  "scope": "Deposit with an unpaid bailee, theft from that bailee and a later identified thief subject to the prescribed payment. Compare full reimbursement without oath to an oath with refusal to pay.",
+  "limits": "The claim is about the payee for those two choices. It leaves valuation, evidentiary burdens, merely promising to pay, and later mixed conduct open.",
+  "fit": "direct",
+  "features": [
+    "identity",
+    "alternative",
+    "negation",
+    "action"
+  ],
+  "queries": [
+    "[must →] pay award"
+  ],
+  "cases": {
+    "reimbursement": [
+      [
+        "[must →] pay award",
+        "Gad",
+        "Paz",
+        "urn"
+      ]
+    ],
+    "oath and refusal": [
+      [
+        "[must →] pay award",
+        "Gad",
+        "Leah",
+        "urn"
+      ]
+    ],
+    "two owners and choices": [
+      [
+        "[must →] pay award",
+        "Gad",
+        "Paz",
+        "urn"
+      ],
+      [
+        "[must →] pay award",
+        "Gad",
+        "Ruth",
+        "rug"
+      ]
+    ],
+    "reimbursed wrong owner": [],
+    "thief found for another item": [],
+    "refusal without oath": [],
+    "oath for another item": []
+  }
+}

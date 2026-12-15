@@ -1,0 +1,86 @@
+Roles
+  "first" from "players"
+  "last" from "players"
+  "white" from "players"
+  "game" from "games"
+
+Findings
+  fixed "is white" for "white"
+  fixed "black last" for "last"
+  varying "first passed" for "first", "game"
+  varying "next passed" for "last", "game"
+  varying "resumed opening" for "game"
+  varying "agreement" for "game"
+  varying "disagreement" for "game"
+
+In each reading
+  "pair" for "first", "last", "game"
+    under "Consecutive passes"
+      if "first passed" and "next passed" and "first" differs from "last"
+  "pause" for "game"
+    under "Discuss stones" for some "first", "last" if "pair" and not "resumed opening"
+  "first to resume" for "first", "game"
+    under "Opponent of last passer" for some "last" if "pair" and "pause" and "disagreement"
+  "all stones remain" for "game"
+    under "Resumption opens with passes" for some "first", "last"
+      if "pair" and "resumed opening"
+  "close" for "game"
+    under "Agreement reached" if "pause" and "agreement"
+    under "Four passes" if "all stones remain"
+  "white" must "pass again" concerning "game"
+    under "White passes last" for some "first", "last"
+      if "close" and "pair" and "black last" and "is white"
+
+Evidence
+Domain "players" contains "Black", "White"
+Domain "games" contains "G", "H"
+Complete "is white"
+Complete "black last"
+Complete "first passed"
+Complete "next passed"
+Complete "resumed opening"
+Complete "agreement"
+Complete "disagreement"
+Yes "is white" for "White"
+Yes "black last" for "Black"
+
+Reading "only one"
+Yes "next passed" for "Black", "G"
+
+Reading "await discussion"
+Yes "first passed" for "White", "G"
+Yes "next passed" for "Black", "G"
+
+Reading "black last and agreed"
+Yes "first passed" for "White", "G"
+Yes "next passed" for "Black", "G"
+Yes "agreement" for "G"
+
+Reading "white last and agreed"
+Yes "first passed" for "Black", "G"
+Yes "next passed" for "White", "G"
+Yes "agreement" for "G"
+
+Reading "disputed"
+Yes "first passed" for "Black", "G"
+Yes "next passed" for "White", "G"
+Yes "disagreement" for "G"
+
+Reading "disputed after black"
+Yes "first passed" for "White", "G"
+Yes "next passed" for "Black", "G"
+Yes "disagreement" for "G"
+
+Reading "resumed black last"
+Yes "first passed" for "White", "G"
+Yes "next passed" for "Black", "G"
+Yes "resumed opening" for "G"
+
+Reading "resumed white last"
+Yes "first passed" for "Black", "G"
+Yes "next passed" for "White", "G"
+Yes "resumed opening" for "G"
+
+Reading "split games"
+Yes "first passed" for "White", "G"
+Yes "next passed" for "Black", "H"

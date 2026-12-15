@@ -1,0 +1,75 @@
+Roles
+  "seller" from "people"
+  "actor" from "people"
+  "recipient" from "people"
+  "item" from "goods"
+
+Findings
+  fixed "previously sold" for "seller", "item"
+  varying "still possesses" for "seller", "item"
+  varying "mercantile agent acting for seller" for "actor", "seller", "item"
+  varying "delivered under resale" for "actor", "recipient", "item"
+  varying "received in good faith" for "recipient", "item"
+  varying "had notice of previous sale" for "recipient", "item"
+
+In each reading
+  "seller delivery" for "seller", "actor", "recipient", "item"
+    under "Personal delivery"
+      if "previously sold" and "delivered under resale" and "actor" equals "seller"
+    under "Agent delivery"
+      if "previously sold" and "delivered under resale" and "mercantile agent acting for seller"
+  "effect of authorized delivery" for "actor", "recipient", "item"
+    under "Section 8" for some "seller"
+      if "seller delivery" and "still possesses" and "received in good faith"
+      and not "had notice of previous sale"
+
+Evidence
+Domain "people" contains "Tan", "Goh", "Lim", "Koh"
+Domain "goods" contains "loom", "mill"
+Complete "previously sold"
+Complete "still possesses"
+Complete "mercantile agent acting for seller"
+Complete "delivered under resale"
+Complete "received in good faith"
+Complete "had notice of previous sale"
+Yes "previously sold" for "Tan", "loom"
+Yes "previously sold" for "Koh", "mill"
+
+Reading "personal resale"
+Yes "still possesses" for "Tan", "loom"
+Yes "delivered under resale" for "Tan", "Lim", "loom"
+Yes "received in good faith" for "Lim", "loom"
+
+Reading "agent resale"
+Yes "still possesses" for "Tan", "loom"
+Yes "mercantile agent acting for seller" for "Goh", "Tan", "loom"
+Yes "delivered under resale" for "Goh", "Lim", "loom"
+Yes "received in good faith" for "Lim", "loom"
+
+Reading "wrong principal"
+Yes "still possesses" for "Tan", "loom"
+Yes "mercantile agent acting for seller" for "Goh", "Koh", "loom"
+Yes "delivered under resale" for "Goh", "Lim", "loom"
+Yes "received in good faith" for "Lim", "loom"
+
+Reading "notice of the other sale"
+Yes "still possesses" for "Tan", "loom"
+Yes "delivered under resale" for "Tan", "Lim", "loom"
+Yes "received in good faith" for "Lim", "loom"
+Yes "had notice of previous sale" for "Lim", "mill"
+
+Reading "notice of this sale"
+Yes "still possesses" for "Tan", "loom"
+Yes "delivered under resale" for "Tan", "Lim", "loom"
+Yes "received in good faith" for "Lim", "loom"
+Yes "had notice of previous sale" for "Lim", "loom"
+
+Reading "no good faith"
+Yes "still possesses" for "Tan", "loom"
+Yes "delivered under resale" for "Tan", "Lim", "loom"
+Yes "received in good faith" for "Koh", "loom"
+
+Reading "other seller retained possession"
+Yes "still possesses" for "Koh", "mill"
+Yes "delivered under resale" for "Tan", "Lim", "loom"
+Yes "received in good faith" for "Lim", "loom"

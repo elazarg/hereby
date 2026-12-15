@@ -1,0 +1,43 @@
+{
+  "title": "Food received as a gift",
+  "jurisdiction": "Theravada monastic discipline",
+  "citation": "Bhikkhu Pācittiya 40, Ṭhānissaro Bhikkhu, The Buddhist Monastic Code I, Food chapter",
+  "url": "https://www.dhammatalks.org/vinaya/bmc/Section0019.html",
+  "question": "Which instances of taking an edible into the mouth satisfy the stated rule on unoffered food?",
+  "scope": "One item per occasion. The object classes follow this translation, including its two explicit exclusions. Restrict to deliberate consumption by an ordained monk.",
+  "limits": "Valid giving is supplied for the relevant monk and portion. No determination of exceptional medical use or how delivery was effected. This is one Vinaya interpretation.",
+  "fit": "conditional",
+  "features": [
+    "identity",
+    "exception"
+  ],
+  "queries": [
+    "confession ground"
+  ],
+  "cases": {
+    "ordinary meal": [
+      [
+        "confession ground",
+        "M",
+        "A"
+      ]
+    ],
+    "proper gift": [],
+    "only another portion": [
+      [
+        "confession ground",
+        "M",
+        "A"
+      ]
+    ],
+    "water": [],
+    "tooth cleaner": [],
+    "two portions": [
+      [
+        "confession ground",
+        "M",
+        "A"
+      ]
+    ]
+  }
+}

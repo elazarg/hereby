@@ -1,0 +1,59 @@
+Roles
+  "monk" from "monks"
+  "donor" from "donors"
+  "portion" from "portions"
+
+Findings
+  varying "asks for self" for "monk", "donor", "portion"
+  varying "relative" for "monk", "donor"
+  varying "invited" for "monk", "donor"
+  varying "ill when asking" for "monk", "portion"
+  varying "eats" for "monk", "portion"
+
+In each reading
+  "request ground" for "monk", "portion"
+    under "Request without exception" for some "donor"
+      if "asks for self" and not "ill when asking" and not "relative" and not "invited"
+  "consumption ground" for "monk", "portion"
+    under "Requested food consumed" if "request ground" and "eats"
+
+Evidence
+Domain "monks" contains "M", "N"
+Domain "donors" contains "D", "E"
+Domain "portions" contains "A", "B"
+Complete "asks for self"
+Complete "relative"
+Complete "invited"
+Complete "ill when asking"
+Complete "eats"
+
+Reading "request alone"
+Yes "asks for self" for "M", "D", "A"
+
+Reading "eat response"
+Yes "asks for self" for "M", "D", "A"
+Yes "eats" for "M", "A"
+
+Reading "another meal"
+Yes "asks for self" for "M", "D", "A"
+Yes "eats" for "M", "B"
+
+Reading "invitation"
+Yes "asks for self" for "M", "D", "A"
+Yes "eats" for "M", "A"
+Yes "invited" for "M", "D"
+
+Reading "wrong donor"
+Yes "asks for self" for "M", "D", "A"
+Yes "eats" for "M", "A"
+Yes "invited" for "M", "E"
+
+Reading "kin"
+Yes "asks for self" for "M", "D", "A"
+Yes "eats" for "M", "A"
+Yes "relative" for "M", "D"
+
+Reading "ill at request"
+Yes "asks for self" for "M", "D", "A"
+Yes "eats" for "M", "A"
+Yes "ill when asking" for "M", "A"

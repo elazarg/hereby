@@ -1,0 +1,47 @@
+{
+  "title": "Omission of electors",
+  "jurisdiction": "Catholic canon law",
+  "citation": "Code of Canon Law, can. 166 §§2–3",
+  "url": "https://www.vatican.va/archive/cod-iuris-canonici/eng/documents/cic_lib1-cann145-196_en.html",
+  "question": "Does omission of electors nullify an election or oblige the competent authority to rescind it?",
+  "scope": "In a college of three electors, overlooking two exceeds one third. Automatic nullity depends on actual attendance. For one omitted elector, test proved oversight, absence caused by it and timely recourse by that elector.",
+  "limits": "The cardinality test is specific to a three-member electorate. Failed convocation here means oversight. Evidence supplies causation, proof and the legally established days of notice and recourse. No other invalidity is at issue.",
+  "fit": "conditional",
+  "features": [
+    "count",
+    "time",
+    "identity",
+    "exception",
+    "action"
+  ],
+  "queries": [
+    "null by law",
+    "[must] rescind"
+  ],
+  "cases": {
+    "exactly a third and timely": [
+      [
+        "[must] rescind",
+        "Bishop",
+        "vote"
+      ]
+    ],
+    "late by one day": [],
+    "someone else petitions": [],
+    "proof missing": [],
+    "absence unrelated": [],
+    "two omitted one absent": [
+      [
+        "null by law",
+        "vote"
+      ]
+    ],
+    "both omitted electors present": [],
+    "nullity despite timely filing": [
+      [
+        "null by law",
+        "vote"
+      ]
+    ]
+  }
+}

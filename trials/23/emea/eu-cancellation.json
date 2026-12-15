@@ -1,0 +1,53 @@
+{
+  "title": "Cancellation notice and alternative flights",
+  "jurisdiction": "European Union",
+  "citation": "Regulation (EC) No 261/2004 as adopted, art. 5(1)(c)(i)–(iii), OJ L 46, 17 February 2004, p. 4",
+  "url": "https://www.legislation.gov.uk/eur/2004/261/pdfs/eur_20040261_adopted_en.pdf#page=4",
+  "question": "For a covered cancellation without an extraordinary circumstances defence, does notice excuse the operating carrier from paying compensation?",
+  "scope": "Cancellation and coverage established. The first proven notice, if any, is timed in whole days before scheduled departure. A route offer records minutes early at departure and minutes late at the final destination. Exactly seven days belongs to the middle band.",
+  "limits": "The time differences and whether the passenger was informed are supplied. Cases have no delayed departures or early arrivals. No art. 5(3) defence, amount, assistance, proof dispute or case law.",
+  "fit": "conditional",
+  "features": ["numeric comparison", "time", "exception", "existential witness", "typed action"],
+  "queries": ["notice exception", "[must →] compensate"],
+  "cases": {
+    "nothing communicated": [
+      ["[must →] compensate", "Air", "Ria", "F"]
+    ],
+    "fourteen days no offer": [
+      ["notice exception", "Ria", "F"]
+    ],
+    "thirteen days no offer": [
+      ["[must →] compensate", "Air", "Ria", "F"]
+    ],
+    "seven days at inclusive departure edge": [
+      ["notice exception", "Ria", "F"]
+    ],
+    "four hour arrival fails": [
+      ["[must →] compensate", "Air", "Ria", "F"]
+    ],
+    "too early despite timely arrival": [
+      ["[must →] compensate", "Air", "Ria", "F"]
+    ],
+    "six days narrower window": [
+      ["[must →] compensate", "Air", "Ria", "F"]
+    ],
+    "one hour early just under two hours late": [
+      ["notice exception", "Ria", "F"]
+    ],
+    "exactly two hours late": [
+      ["[must →] compensate", "Air", "Ria", "F"]
+    ],
+    "two offers cannot be combined": [
+      ["[must →] compensate", "Air", "Ria", "F"]
+    ],
+    "one good alternative": [
+      ["notice exception", "Ria", "F"]
+    ],
+    "on time departure and arrival": [
+      ["notice exception", "Ria", "F"]
+    ],
+    "offer without notice": [
+      ["[must →] compensate", "Air", "Ria", "F"]
+    ]
+  }
+}

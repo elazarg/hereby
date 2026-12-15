@@ -1,0 +1,63 @@
+Roles
+  "child" from "children"
+  "age" from "years"
+  "limit" from "years"
+
+Findings
+  varying "found in Kenya" for "child"
+  varying "actual age" for "child", "age"
+  varying "apparent age" for "child", "age"
+  varying "known nationality" for "child"
+  varying "known parents" for "child"
+
+In each reading
+  "age evidence" for "child", "age"
+    under "Age" if "actual age"
+    under "Appearance" if "apparent age"
+  "presumed citizen by birth" for "child"
+    under "Article 14 clause 4" for some "age", "limit"
+      if "found in Kenya" and "age evidence" and "limit" has value "8"
+      and "age" is less than "limit" and not "known nationality" and not "known parents"
+
+Evidence
+Domain "children" contains "Adhi", "Zuri"
+Domain "years" contains "7", "8"
+Complete "found in Kenya"
+Complete "actual age"
+Complete "apparent age"
+Complete "known nationality"
+Complete "known parents"
+
+Reading "seven years"
+Yes "found in Kenya" for "Adhi"
+Yes "actual age" for "Adhi", "7"
+
+Reading "eighth birthday"
+Yes "found in Kenya" for "Adhi"
+Yes "actual age" for "Adhi", "8"
+
+Reading "appearance alone"
+Yes "found in Kenya" for "Adhi"
+Yes "apparent age" for "Adhi", "7"
+
+Reading "nationality known"
+Yes "found in Kenya" for "Adhi"
+Yes "apparent age" for "Adhi", "7"
+Yes "known nationality" for "Adhi"
+
+Reading "parents known"
+Yes "found in Kenya" for "Adhi"
+Yes "actual age" for "Adhi", "7"
+Yes "known parents" for "Adhi"
+
+Reading "other child found"
+Yes "found in Kenya" for "Zuri"
+Yes "actual age" for "Adhi", "7"
+
+Reading "no age assessment"
+Yes "found in Kenya" for "Adhi"
+
+Reading "information belongs to other child"
+Yes "found in Kenya" for "Adhi"
+Yes "actual age" for "Adhi", "7"
+Yes "known parents" for "Zuri"

@@ -1,0 +1,66 @@
+{
+  "title": "Substitution and management of the presidential office",
+  "jurisdiction": "Peru",
+  "citation": "Constitución Política del Perú, art 115, Congress edition of July 2022, p 31",
+  "url": "https://www.congreso.gob.pe/Docs/files/constitucion/Constitucion/constitucion-politica-del-peru_%28julio_2022%29.pdf#page=31",
+  "question": "Who assumes presidential functions during an impediment, or handles the office during a trip abroad?",
+  "scope": "Distinct cases of presidential impediment and ordinary travel. Vice presidents are considered in order. The president of Congress is reached only through the impediment route.",
+  "limits": "Legal impediments and vice-presidential unavailability are findings. The immediate election call, coinciding impediment and travel, and later legislation on remote management are outside scope. No selected vice president on travel leaves the travel query empty.",
+  "fit": "conditional",
+  "features": [
+    "priority",
+    "negation",
+    "alternatives",
+    "identity"
+  ],
+  "queries": [
+    "assumes functions",
+    "handles office"
+  ],
+  "cases": {
+    "ordinary duties": [],
+    "temporary impediment": [
+      [
+        "assumes functions",
+        "Uno",
+        "Visit"
+      ]
+    ],
+    "first unavailable": [
+      [
+        "assumes functions",
+        "Dos",
+        "Visit"
+      ]
+    ],
+    "permanent impediment with only first available": [
+      [
+        "assumes functions",
+        "Uno",
+        "Visit"
+      ]
+    ],
+    "no vice president available": [
+      [
+        "assumes functions",
+        "Chair",
+        "Visit"
+      ]
+    ],
+    "travel abroad": [
+      [
+        "handles office",
+        "Uno",
+        "Visit"
+      ]
+    ],
+    "travel with second deputy": [
+      [
+        "handles office",
+        "Dos",
+        "Visit"
+      ]
+    ],
+    "travel supplies no congressional fallback": []
+  }
+}

@@ -1,0 +1,74 @@
+Roles
+  "official" from "persons"
+  "event" from "events"
+
+Findings
+  fixed "first vice president" for "official"
+  fixed "second vice president" for "official"
+  fixed "president of Congress" for "official"
+  varying "temporary presidential impediment" for "event"
+  varying "permanent presidential impediment" for "event"
+  varying "president leaves Peru" for "event"
+  varying "unavailable" for "official", "event"
+
+In each reading
+  "impediment" for "event"
+    under "Temporary" if "temporary presidential impediment"
+    under "Permanent" if "permanent presidential impediment"
+  "first unavailable" for "event"
+    under "First vacancy" for some "official" if "first vice president" and "unavailable"
+  "both unavailable" for "event"
+    under "Second vacancy" for some "official"
+      if "first unavailable" and "second vice president" and "unavailable"
+  "acting deputy" for "official", "event"
+    under "First priority" if "first vice president" and not "unavailable"
+    under "Second priority" if "second vice president" and "first unavailable" and not "unavailable"
+  "assumes functions" for "official", "event"
+    under "Vice president" if "impediment" and "acting deputy"
+    under "Congress" if "impediment" and "both unavailable" and "president of Congress"
+  "handles office" for "official", "event"
+    under "Travel" if "president leaves Peru" and "acting deputy"
+
+Evidence
+Domain "persons" contains "Uno", "Dos", "Chair"
+Domain "events" contains "Visit"
+Complete "first vice president"
+Complete "second vice president"
+Complete "president of Congress"
+Complete "temporary presidential impediment"
+Complete "permanent presidential impediment"
+Complete "president leaves Peru"
+Complete "unavailable"
+Yes "first vice president" for "Uno"
+Yes "second vice president" for "Dos"
+Yes "president of Congress" for "Chair"
+
+Reading "ordinary duties"
+
+Reading "temporary impediment"
+Yes "temporary presidential impediment" for "Visit"
+
+Reading "first unavailable"
+Yes "temporary presidential impediment" for "Visit"
+Yes "unavailable" for "Uno", "Visit"
+
+Reading "permanent impediment with only first available"
+Yes "permanent presidential impediment" for "Visit"
+Yes "unavailable" for "Dos", "Visit"
+
+Reading "no vice president available"
+Yes "permanent presidential impediment" for "Visit"
+Yes "unavailable" for "Uno", "Visit"
+Yes "unavailable" for "Dos", "Visit"
+
+Reading "travel abroad"
+Yes "president leaves Peru" for "Visit"
+
+Reading "travel with second deputy"
+Yes "president leaves Peru" for "Visit"
+Yes "unavailable" for "Uno", "Visit"
+
+Reading "travel supplies no congressional fallback"
+Yes "president leaves Peru" for "Visit"
+Yes "unavailable" for "Uno", "Visit"
+Yes "unavailable" for "Dos", "Visit"

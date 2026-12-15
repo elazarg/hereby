@@ -1,0 +1,71 @@
+{
+  "title": "Supplying tools and charging for wear",
+  "jurisdiction": "Mexico",
+  "citation": "Ley Federal del Trabajo, art 132 fracción III, Chamber of Deputies text dated 14 May 2026, pp 33–34",
+  "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf#page=33",
+  "question": "Which tools must an employer supply or replace, and when is a demand for wear compensation prohibited?",
+  "scope": "One employer per worker. The duty to supply each necessary tool in good condition is tested when initially needed. Replacement is tested when an issued work tool ceases to be effective. An undertaking to use personal tools applies to the specified tool.",
+  "limits": "Ordinary wear is stipulated. The demand prohibition is tested for employer-issued equipment. No inference of permission to charge for other damage, no measure of loss and no timing calculation.",
+  "fit": "direct",
+  "features": [
+    "obligation",
+    "prohibition",
+    "exception",
+    "identity"
+  ],
+  "queries": [
+    "[must →] promptly supply sound tool of good quality",
+    "[must →] immediately replace",
+    "[must not →] demand wear compensation"
+  ],
+  "cases": {
+    "new requirement": [
+      [
+        "[must →] promptly supply sound tool of good quality",
+        "Taller",
+        "Sol",
+        "drill"
+      ]
+    ],
+    "own equipment undertaking": [],
+    "undertaking for another tool": [
+      [
+        "[must →] promptly supply sound tool of good quality",
+        "Taller",
+        "Sol",
+        "drill"
+      ]
+    ],
+    "ordinary wear with failure": [
+      [
+        "[must →] immediately replace",
+        "Taller",
+        "Sol",
+        "brush"
+      ],
+      [
+        "[must not →] demand wear compensation",
+        "Taller",
+        "Sol",
+        "brush"
+      ]
+    ],
+    "still functional": [
+      [
+        "[must not →] demand wear compensation",
+        "Taller",
+        "Sol",
+        "brush"
+      ]
+    ],
+    "failure from other cause": [
+      [
+        "[must →] immediately replace",
+        "Taller",
+        "Sol",
+        "brush"
+      ]
+    ],
+    "other worker and other tool": []
+  }
+}

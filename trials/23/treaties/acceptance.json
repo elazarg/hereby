@@ -1,0 +1,52 @@
+{
+  "title": "Assent with or without notice",
+  "jurisdiction": "International sale of goods",
+  "citation": "CISG art 18, UNCITRAL convention text",
+  "url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/v1056997-cisg-e-book.pdf#page=16",
+  "question": "When is acceptance effective under the notice or performance route?",
+  "scope": "One timely opportunity per offer, a fixed inclusive deadline and at most one manifestation. A statement must arrive. An act expressing assent can stand alone if the offer, established practices or usage permits it.",
+  "limits": "Assent, relevant practice and usage are facts. No oral offer, conflicting forms, withdrawal, effective late acceptance under art 21 or acceptance by a separate silence convention.",
+  "fit": "conditional",
+  "features": [
+    "time",
+    "procedure",
+    "alternatives"
+  ],
+  "queries": [
+    "acceptance effective"
+  ],
+  "cases": {
+    "silence alone": [],
+    "at deadline": [
+      [
+        "acceptance effective",
+        "A",
+        "middle"
+      ]
+    ],
+    "late notice": [],
+    "offer provides": [
+      [
+        "acceptance effective",
+        "A",
+        "early"
+      ]
+    ],
+    "practice": [
+      [
+        "acceptance effective",
+        "A",
+        "middle"
+      ]
+    ],
+    "usage": [
+      [
+        "acceptance effective",
+        "B",
+        "middle"
+      ]
+    ],
+    "wrong transaction": [],
+    "late performance": []
+  }
+}

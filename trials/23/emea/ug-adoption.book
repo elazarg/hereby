@@ -1,0 +1,64 @@
+Roles
+  "court" from "courts"
+  "child" from "children"
+  "application" from "applications"
+  "years" from "ages"
+  "threshold" from "ages"
+
+Findings
+  fixed "adoption before court" for "court", "child", "application"
+  varying "age" for "child", "years"
+  varying "court finds understanding" for "application", "child"
+  varying "expression impossible" for "child"
+
+In each reading
+  "under fourteen" for "child"
+    under "Threshold" for some "years", "threshold"
+      if "age" and "threshold" has value "14" and "years" is less than "threshold"
+  "court" must "consider views of" towards "child" concerning "application"
+    under "Section 90 subsection 5" if "adoption before court" and "court finds understanding"
+  "court" must "obtain consent of" towards "child" concerning "application"
+    under "Section 90 subsection 6" for some "years"
+      if "adoption before court" and "age" and not "under fourteen" and not "expression impossible"
+
+Evidence
+Domain "courts" contains "Bench"
+Domain "children" contains "Ara", "Deo"
+Domain "applications" contains "File"
+Domain "ages" contains "13", "14", "15"
+Complete "adoption before court"
+Complete "age"
+Complete "court finds understanding"
+Complete "expression impossible"
+Yes "adoption before court" for "Bench", "Ara", "File"
+
+Reading "young with understanding"
+Yes "age" for "Ara", "13"
+Yes "court finds understanding" for "File", "Ara"
+
+Reading "young without finding"
+Yes "age" for "Ara", "13"
+
+Reading "fourteenth birthday"
+Yes "age" for "Ara", "14"
+
+Reading "both duties"
+Yes "age" for "Ara", "14"
+Yes "court finds understanding" for "File", "Ara"
+
+Reading "cannot express wishes"
+Yes "age" for "Ara", "14"
+Yes "expression impossible" for "Ara"
+
+Reading "understanding with inability to express"
+Yes "age" for "Ara", "14"
+Yes "court finds understanding" for "File", "Ara"
+Yes "expression impossible" for "Ara"
+
+Reading "finding and exception on another child"
+Yes "age" for "Ara", "14"
+Yes "court finds understanding" for "File", "Deo"
+Yes "expression impossible" for "Deo"
+
+Reading "older child"
+Yes "age" for "Ara", "15"

@@ -1,0 +1,118 @@
+{
+  "title": "The Three Laws of Robotics",
+  "jurisdiction": "Isaac Asimov, Runaround",
+  "citation": "Runaround (1942), Powell’s statement of the three laws, reproduced in Cambridge University Press excerpt, first PDF page",
+  "url": "https://assets.cambridge.org/97811084/98470/excerpt/9781108498470_excerpt.pdf#page=1",
+  "question": "In a binary choice between intervening and doing nothing, which directives prevail and when do they conflict?",
+  "scope": "One intervention per robot and task. Human injury through action and preventable harm through omission take priority over human orders. Orders take priority over self-preservation. Retain opposing directives at the highest applicable level.",
+  "limits": "The text supplies a hierarchy. Treating harm predictions as certain, reporting unresolved equal-rank clashes, and restricting choice to two alternatives are modeling decisions. Each risk concerns its indicated choice. Losing the robot either way gives no survival preference. No balancing of injuries, degrees of command, probabilities, later Zeroth Law or narrative behavior.",
+  "fit": "conditional",
+  "features": [
+    "priority",
+    "prohibition",
+    "obligation",
+    "inaction",
+    "conflict"
+  ],
+  "queries": [
+    "[must] intervene",
+    "[must not] intervene",
+    "incompatible directives"
+  ],
+  "cases": {
+    "self preservation": [
+      [
+        "[must not] intervene",
+        "R",
+        "X"
+      ]
+    ],
+    "self preservation requires action": [
+      [
+        "[must] intervene",
+        "R",
+        "X"
+      ]
+    ],
+    "obey at own cost": [
+      [
+        "[must] intervene",
+        "R",
+        "X"
+      ]
+    ],
+    "ordered to wait": [
+      [
+        "[must not] intervene",
+        "R",
+        "X"
+      ]
+    ],
+    "forbidden despite order": [
+      [
+        "[must not] intervene",
+        "R",
+        "X"
+      ]
+    ],
+    "obligatory despite order": [
+      [
+        "[must] intervene",
+        "R",
+        "X"
+      ]
+    ],
+    "human interests collide": [
+      [
+        "[must] intervene",
+        "R",
+        "X"
+      ],
+      [
+        "[must not] intervene",
+        "R",
+        "X"
+      ],
+      [
+        "incompatible directives",
+        "R",
+        "X"
+      ]
+    ],
+    "commands collide": [
+      [
+        "[must] intervene",
+        "R",
+        "X"
+      ],
+      [
+        "[must not] intervene",
+        "R",
+        "X"
+      ],
+      [
+        "incompatible directives",
+        "R",
+        "X"
+      ]
+    ],
+    "no survival advantage": [],
+    "distinct machines and tasks": [
+      [
+        "[must not] intervene",
+        "R",
+        "X"
+      ],
+      [
+        "[must] intervene",
+        "S",
+        "X"
+      ],
+      [
+        "[must] intervene",
+        "R",
+        "Y"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Consent to overtime and the right to complain",
+  "jurisdiction": "Ghana",
+  "citation": "Labour Act 2003 (Act 651), s. 55(1)(b) and (2)",
+  "url": "https://aanma.gov.gh/documents/Labour%20Act%2C%202003%20%28651%29.pdf#page=11",
+  "question": "Who is barred from assigning the overtime and who may file a written complaint about an actual contravention?",
+  "scope": "A planned engagement for overtime involving an employer and worker. A complaint against that employer goes to the National Labour Commission. Child age is measured in completed months at engagement.",
+  "limits": "No separate night work inquiry, employment classification, enforcement, procedural deadlines or adjudication of the complaint. Consent is specific to the worker, employer and shift.",
+  "fit": "direct",
+  "features": ["typed action", "numeric comparison", "exception", "identity", "existential witness"],
+  "queries": ["[must not →] engage for overtime", "[may →] complain in writing against"],
+  "cases": {
+    "pregnant with no assignment yet": [
+      ["[must not →] engage for overtime", "Mill", "Ama", "Saturday"]
+    ],
+    "engagement without consent": [
+      ["[must not →] engage for overtime", "Mill", "Ama", "Saturday"],
+      ["[may →] complain in writing against", "Ama", "Mill", "Saturday"]
+    ],
+    "consent covers the engagement": [],
+    "mother of seven month old": [
+      ["[must not →] engage for overtime", "Mill", "Ama", "Saturday"],
+      ["[may →] complain in writing against", "Ama", "Mill", "Saturday"]
+    ],
+    "eight months reached": [],
+    "another child is younger": [],
+    "consent to another shift": [
+      ["[must not →] engage for overtime", "Mill", "Ama", "Saturday"],
+      ["[may →] complain in writing against", "Ama", "Mill", "Saturday"]
+    ],
+    "other shift worked": [
+      ["[must not →] engage for overtime", "Mill", "Ama", "Saturday"]
+    ]
+  }
+}

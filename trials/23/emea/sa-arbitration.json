@@ -1,0 +1,29 @@
+{
+  "title": "Can the presiding arbitrator decide alone?",
+  "jurisdiction": "Saudi Arabia",
+  "citation": "Law of Arbitration, art. 39(3), Ministry of Investment English text, p. 10",
+  "url": "https://misa.gov.sa/app/uploads/2025/07/Law-of-Arbitration.pdf#page=10",
+  "question": "Which procedural decisions may the chair issue on the parties’ written authority or on the authority of every tribunal member?",
+  "scope": "A three-member tribunal and two parties. Written authorization from each party and unanimous member approval are independent grounds for the chair to act. A contrary agreement displaces that permission.",
+  "limits": "The roster and records of authorization are exhaustive. A contrary agreement is one concluded by both parties excluding the chair’s authority. No majority voting on the merits or review of decisions.",
+  "fit": "direct",
+  "features": ["unanimity", "negated witness", "exception", "identity", "typed action"],
+  "queries": [
+    "[may] issue decision"
+  ],
+  "cases": {
+    "both parties in writing": [
+      ["[may] issue decision", "Chair", "Date"]
+    ],
+    "all members": [
+      ["[may] issue decision", "Chair", "Date"]
+    ],
+    "majority plus one party": [],
+    "approval of a different decision": [],
+    "contrary agreement defeats both routes": [],
+    "merits outside procedure": [],
+    "agreement limited to another matter": [
+      ["[may] issue decision", "Chair", "Date"]
+    ]
+  }
+}

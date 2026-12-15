@@ -1,0 +1,62 @@
+{
+  "title": "A disconnected cache",
+  "jurisdiction": "HTTP caching",
+  "citation": "RFC 9111, §5.2.2.2, must-revalidate",
+  "url": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.2",
+  "question": "May the cache reuse a stale entry under this directive, and when is an error required or a 504 preferred?",
+  "scope": "A request mapped to a stored response. Distinguish the reuse prohibition, mandatory disconnected error and defeasible advice on the status code.",
+  "limits": "Freshness, origin validation and a more applicable status are supplied. No other cache directives or origin failures. A missing prohibition here grants no independent permission.",
+  "fit": "conditional",
+  "features": [
+    "default",
+    "exception",
+    "prohibition",
+    "obligation"
+  ],
+  "queries": [
+    "[must not] reuse",
+    "[must] return error",
+    "prefer 504"
+  ],
+  "cases": {
+    "fresh": [],
+    "stale": [
+      [
+        "[must not] reuse",
+        "Edge",
+        "A"
+      ]
+    ],
+    "validated": [],
+    "cannot connect": [
+      [
+        "[must not] reuse",
+        "Edge",
+        "A"
+      ],
+      [
+        "[must] return error",
+        "Edge",
+        "A"
+      ],
+      [
+        "prefer 504",
+        "Edge",
+        "A"
+      ]
+    ],
+    "better code": [
+      [
+        "[must not] reuse",
+        "Edge",
+        "A"
+      ],
+      [
+        "[must] return error",
+        "Edge",
+        "A"
+      ]
+    ],
+    "other entry": []
+  }
+}

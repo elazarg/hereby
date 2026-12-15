@@ -1,0 +1,66 @@
+{
+  "title": "When a draw offer survives",
+  "jurisdiction": "Chess",
+  "citation": "FIDE Laws of Chess effective 1 January 2023, art 9.1.2.1",
+  "url": "https://handbook.fide.com/chapter/e012023",
+  "question": "Was a draw offer made in the prescribed window and is it still open at the end of the record?",
+  "scope": "An event allowing draw agreements. One unconditional offer during play per game, distinct instants, move and clock press by the offeror on that turn. A touch refers to a piece, with intent tracked separately.",
+  "limits": "All responses recorded after the offer. No treatment of distraction penalties, forced termination on acceptance, draw claims, or the validity of any moves. An attempted withdrawal has no effect.",
+  "fit": "direct",
+  "features": [
+    "sequence",
+    "persistence",
+    "time",
+    "identity"
+  ],
+  "queries": [
+    "timing proper",
+    "offer open"
+  ],
+  "cases": {
+    "normal": [
+      [
+        "timing proper",
+        "A",
+        "G"
+      ],
+      [
+        "offer open",
+        "A",
+        "G"
+      ]
+    ],
+    "late offer": [
+      [
+        "offer open",
+        "A",
+        "G"
+      ]
+    ],
+    "withdrawal fails": [
+      [
+        "offer open",
+        "A",
+        "G"
+      ]
+    ],
+    "touch alone": [
+      [
+        "offer open",
+        "A",
+        "G"
+      ]
+    ],
+    "deliberate touch": [],
+    "different game": [
+      [
+        "offer open",
+        "A",
+        "G"
+      ]
+    ],
+    "decline": [],
+    "agreement": [],
+    "game ends": []
+  }
+}

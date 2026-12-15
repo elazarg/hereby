@@ -1,0 +1,63 @@
+{
+  "title": "Settlement after judgment",
+  "jurisdiction": "Jewish law",
+  "citation": "Shulchan Arukh, Choshen Mishpat 12:2, settlement after pronouncement",
+  "url": "https://www.sefaria.org/Shulchan_Arukh%2C_Choshen_Mishpat.12.2?with=Commentary",
+  "question": "After judgment, who may arrange a consensual settlement and when is the deciding court barred?",
+  "scope": "The deciding court ordinarily cannot arrange it after pronouncement. The oath exception requires a court-imposed oath and a settlement directed to relieving that obligation. A non-judge may intervene outside the judicial sitting.",
+  "limits": "Consenting parties and correctly attributed judgments are assumed. The book addresses permission to arrange settlement, leaving enforceability, coercion, and pre-judgment duties open.",
+  "fit": "direct",
+  "features": [
+    "exception",
+    "identity",
+    "action"
+  ],
+  "queries": [
+    "[may] settle",
+    "[must not] settle"
+  ],
+  "cases": {
+    "ordinary judgment": [
+      [
+        "[must not] settle",
+        "Court",
+        "X"
+      ]
+    ],
+    "relieving the oath": [
+      [
+        "[may] settle",
+        "Court",
+        "X"
+      ]
+    ],
+    "wrong party": [
+      [
+        "[must not] settle",
+        "Court",
+        "X"
+      ]
+    ],
+    "oath in another lawsuit": [
+      [
+        "[must not] settle",
+        "Court",
+        "X"
+      ]
+    ],
+    "outside sitting": [
+      [
+        "[may] settle",
+        "Mediator",
+        "X"
+      ],
+      [
+        "[must not] settle",
+        "Court",
+        "X"
+      ]
+    ],
+    "during sitting": [],
+    "before pronouncement": []
+  }
+}

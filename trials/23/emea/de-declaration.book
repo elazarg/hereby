@@ -1,0 +1,58 @@
+Roles
+  "declaration" from "messages"
+  "recipient" from "people"
+  "arrival" from "times"
+  "recall" from "times"
+
+Findings
+  fixed "addressed to" for "declaration", "recipient"
+  varying "received" for "declaration", "recipient", "arrival"
+  varying "withdrawal received" for "declaration", "recipient", "recall"
+
+In each reading
+  "prevented by withdrawal" for "declaration", "recipient", "arrival"
+    under "Section 130 first paragraph second sentence" for some "recall"
+      if "addressed to" and "received" and "withdrawal received"
+      and "recall" is no later than "arrival"
+  "takes effect" for "declaration", "recipient", "arrival"
+    under "Section 130 first paragraph first sentence"
+      if "addressed to" and "received" and not "prevented by withdrawal"
+
+Evidence
+Domain "messages" contains "Quote", "Order"
+Domain "people" contains "Mira", "Ivo"
+Domain "times" contains "dawn", "noon", "dusk"
+At 6 in "times" place "dawn"
+At 12 in "times" place "noon"
+At 18 in "times" place "dusk"
+Complete "addressed to"
+Complete "received"
+Complete "withdrawal received"
+Yes "addressed to" for "Quote", "Mira"
+Yes "addressed to" for "Order", "Mira"
+
+Reading "no withdrawal"
+Yes "received" for "Quote", "Mira", "noon"
+
+Reading "earlier withdrawal"
+Yes "received" for "Quote", "Mira", "noon"
+Yes "withdrawal received" for "Quote", "Mira", "dawn"
+
+Reading "simultaneous receipt"
+Yes "received" for "Quote", "Mira", "noon"
+Yes "withdrawal received" for "Quote", "Mira", "noon"
+
+Reading "later withdrawal"
+Yes "received" for "Quote", "Mira", "noon"
+Yes "withdrawal received" for "Quote", "Mira", "dusk"
+
+Reading "another recipient and another declaration"
+Yes "received" for "Quote", "Mira", "noon"
+Yes "withdrawal received" for "Quote", "Ivo", "noon"
+Yes "withdrawal received" for "Order", "Mira", "dawn"
+
+Reading "withdrawal alone"
+Yes "withdrawal received" for "Quote", "Mira", "noon"
+
+Reading "misdelivery"
+Yes "received" for "Quote", "Ivo", "noon"

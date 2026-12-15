@@ -1,0 +1,46 @@
+Roles
+  "monk" from "monks"
+  "portion" from "portions"
+
+Findings
+  varying "takes into mouth" for "monk", "portion"
+  varying "given" for "monk", "portion"
+  varying "water" for "portion"
+  varying "tooth stick" for "portion"
+
+In each reading
+  "confession ground" for "monk", "portion"
+    under "Unoffered edible"
+      if "takes into mouth" and not "given" and not "water" and not "tooth stick"
+
+Evidence
+Domain "monks" contains "M", "N"
+Domain "portions" contains "A", "B"
+Complete "takes into mouth"
+Complete "given"
+Complete "water"
+Complete "tooth stick"
+
+Reading "ordinary meal"
+Yes "takes into mouth" for "M", "A"
+
+Reading "proper gift"
+Yes "takes into mouth" for "M", "A"
+Yes "given" for "M", "A"
+
+Reading "only another portion"
+Yes "takes into mouth" for "M", "A"
+Yes "given" for "M", "B"
+
+Reading "water"
+Yes "takes into mouth" for "M", "A"
+Yes "water" for "A"
+
+Reading "tooth cleaner"
+Yes "takes into mouth" for "M", "A"
+Yes "tooth stick" for "A"
+
+Reading "two portions"
+Yes "takes into mouth" for "M", "A"
+Yes "takes into mouth" for "N", "B"
+Yes "given" for "N", "B"

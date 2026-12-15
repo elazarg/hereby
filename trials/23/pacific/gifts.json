@@ -1,0 +1,53 @@
+{
+  "title": "Void donations linked to an offense or office",
+  "jurisdiction": "Philippines",
+  "citation": "Civil Code, Republic Act 386, art 739(2)–(3)",
+  "url": "https://www.lawphil.net/statutes/repacts/ra1949/ra_386_1949.html",
+  "question": "Which donations are void for a shared offense or a link to public office?",
+  "scope": "Gifts between parties found guilty of one offense must also be in consideration of that offense. The office ground joins the reason for the gift to the officer or a relative listed in the text.",
+  "limits": "Assumes established guilt, motive and family facts. Applies the listed term wife as written in this text. Paragraph (1), later family legislation, remedies and other validity requirements are outside this question.",
+  "fit": "direct",
+  "features": [
+    "identity",
+    "witness",
+    "alternatives",
+    "substitution"
+  ],
+  "queries": [
+    "void donation"
+  ],
+  "cases": {
+    "same offense": [
+      [
+        "void donation",
+        "watch"
+      ]
+    ],
+    "different offenses": [],
+    "different consideration": [],
+    "officer and wife": [
+      [
+        "void donation",
+        "ring"
+      ],
+      [
+        "void donation",
+        "watch"
+      ]
+    ],
+    "office of someone else": [],
+    "child of officer": [
+      [
+        "void donation",
+        "watch"
+      ]
+    ],
+    "parent of officer": [
+      [
+        "void donation",
+        "watch"
+      ]
+    ],
+    "kinship alone": []
+  }
+}

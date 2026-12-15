@@ -1,0 +1,48 @@
+{
+  "title": "Public display of a particular copy",
+  "jurisdiction": "United States",
+  "citation": "17 U.S.C. § 109(c)–(d)",
+  "url": "https://www.law.cornell.edu/uscode/text/17/109",
+  "question": "Which proposed public displays qualify for the particular-copy privilege?",
+  "scope": "One proposed display per person and copy. The public must be physically present where the copy is kept. Direct display and projection of a single image at a time are separate routes. A nonowner who obtained possession directly from the copyright owner is subject to subsection (d).",
+  "limits": "Ownership and lawful manufacture are legal inputs. Only positive image counts occur for projections. Copyright-owner authorization here lifts the subsection (d) restriction. Other licenses and defenses are outside this privilege test.",
+  "fit": "conditional",
+  "features": [
+    "permission",
+    "identity",
+    "quantity",
+    "witness",
+    "exception"
+  ],
+  "queries": [
+    "[may] publicly display"
+  ],
+  "cases": {
+    "direct by owner": [
+      [
+        "[may] publicly display",
+        "Pat",
+        "print"
+      ]
+    ],
+    "authorized projection": [
+      [
+        "[may] publicly display",
+        "Gia",
+        "slide"
+      ]
+    ],
+    "two at once": [],
+    "remote audience": [],
+    "authority from other owner": [],
+    "unlawfully made": [],
+    "subsection d restriction": [],
+    "restriction lifted": [
+      [
+        "[may] publicly display",
+        "Gia",
+        "slide"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+Roles
+  "employer" from "employers"
+  "worker" from "workers"
+  "shift" from "shifts"
+  "child" from "children"
+  "age" from "months"
+  "limit" from "months"
+
+Findings
+  fixed "planned engagement" for "employer", "worker", "shift"
+  varying "pregnant" for "worker"
+  varying "mother of" for "worker", "child"
+  varying "age in months" for "child", "age"
+  varying "agreed" for "worker", "employer", "shift"
+  varying "employer" did "engage for overtime" towards "worker" concerning "shift"
+
+In each reading
+  "protected worker" for "worker"
+    under "Pregnancy" if "pregnant"
+    under "Mother" for some "child", "age", "limit"
+      if "mother of" and "age in months" and "limit" has value "8" and "age" is less than "limit"
+  "employer" must not "engage for overtime" towards "worker" concerning "shift"
+    under "Section 55 subsection 1 b"
+      if "planned engagement" and "protected worker" and not "agreed"
+  "worker" may "complain in writing against" towards "employer" concerning "shift"
+    under "Section 55 subsection 2"
+      if "employer" must not "engage for overtime" towards "worker" concerning "shift"
+      and "employer" did "engage for overtime" towards "worker" concerning "shift"
+
+Evidence
+Domain "employers" contains "Mill"
+Domain "workers" contains "Ama"
+Domain "children" contains "Kofi", "Nii"
+Domain "shifts" contains "Saturday", "Sunday"
+Domain "months" contains "7", "8"
+Complete "planned engagement"
+Complete "pregnant"
+Complete "mother of"
+Complete "age in months"
+Complete "agreed"
+Complete "employer" did "engage for overtime" towards "worker" concerning "shift"
+Yes "planned engagement" for "Mill", "Ama", "Saturday"
+
+Reading "pregnant with no assignment yet"
+Yes "pregnant" for "Ama"
+
+Reading "engagement without consent"
+Yes "pregnant" for "Ama"
+Yes "Mill" did "engage for overtime" towards "Ama" concerning "Saturday"
+
+Reading "consent covers the engagement"
+Yes "pregnant" for "Ama"
+Yes "Mill" did "engage for overtime" towards "Ama" concerning "Saturday"
+Yes "agreed" for "Ama", "Mill", "Saturday"
+
+Reading "mother of seven month old"
+Yes "mother of" for "Ama", "Kofi"
+Yes "age in months" for "Kofi", "7"
+Yes "Mill" did "engage for overtime" towards "Ama" concerning "Saturday"
+
+Reading "eight months reached"
+Yes "mother of" for "Ama", "Kofi"
+Yes "age in months" for "Kofi", "8"
+Yes "Mill" did "engage for overtime" towards "Ama" concerning "Saturday"
+
+Reading "another child is younger"
+Yes "mother of" for "Ama", "Kofi"
+Yes "age in months" for "Nii", "7"
+Yes "age in months" for "Kofi", "8"
+Yes "Mill" did "engage for overtime" towards "Ama" concerning "Saturday"
+
+Reading "consent to another shift"
+Yes "pregnant" for "Ama"
+Yes "agreed" for "Ama", "Mill", "Sunday"
+Yes "Mill" did "engage for overtime" towards "Ama" concerning "Saturday"
+
+Reading "other shift worked"
+Yes "pregnant" for "Ama"
+Yes "Mill" did "engage for overtime" towards "Ama" concerning "Sunday"

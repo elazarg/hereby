@@ -1,0 +1,48 @@
+{
+  "title": "Presidential election by the Knesset",
+  "jurisdiction": "Israel",
+  "citation": "Basic-Law, The President of the State, s. 8(a), with Basic-Law, The Knesset, s. 3",
+  "url": "https://main.knesset.gov.il/EN/activity/Documents/BasicLawsPDF/BasicLawThePresident.pdf#page=3",
+  "question": "Which candidates advance from a contested first ballot, who wins, and must a tied runoff be repeated?",
+  "scope": "A 120-seat Knesset with at least two candidates and no first-round ties. A first-round majority requires over 60 votes. A runoff election compares votes for the two highest candidates. Its participant list remains visible after the second ballot.",
+  "limits": "Official tallies are inputs, with at most one count per candidate per ballot. No count validation, first-round ties, single-candidate elections or execution of repeated ballots. A second vote is considered only for the derived pair.",
+  "fit": "conditional",
+  "features": ["numeric comparison", "priority", "role substitution", "existential witness", "state transition"],
+  "queries": ["elected", "runoff candidate", "repeat ballot"],
+  "cases": {
+    "sixty one wins": [
+      ["elected", "A"]
+    ],
+    "sixty falls short": [
+      ["runoff candidate", "A"],
+      ["runoff candidate", "B"]
+    ],
+    "runoff with abstentions": [
+      ["runoff candidate", "A"],
+      ["runoff candidate", "B"],
+      ["elected", "B"]
+    ],
+    "runoff tie": [
+      ["runoff candidate", "A"],
+      ["runoff candidate", "B"],
+      ["repeat ballot", "A"],
+      ["repeat ballot", "B"]
+    ],
+    "different top pair": [
+      ["runoff candidate", "A"],
+      ["runoff candidate", "C"],
+      ["elected", "A"]
+    ],
+    "third candidate outpolls A": [
+      ["runoff candidate", "B"],
+      ["runoff candidate", "C"]
+    ],
+    "first round majority elsewhere": [
+      ["elected", "B"]
+    ],
+    "no second tally for one finalist": [
+      ["runoff candidate", "A"],
+      ["runoff candidate", "B"]
+    ]
+  }
+}

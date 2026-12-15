@@ -1,0 +1,62 @@
+{
+  "title": "Service time under electronic contracts",
+  "jurisdiction": "China",
+  "citation": "Civil Code (2020), art 512, first paragraph on services and final paragraph",
+  "url": "https://gdca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_573d6ef5018b46b6a4e1f31ca085a710.html",
+  "question": "What time counts for a service under an electronic contract?",
+  "scope": "Completed services with a single known performance time and one generated paper or electronic voucher. The voucher time yields to inconsistent performance. A different party agreement controls.",
+  "limits": "A voucher lacking a time is represented by the absence of a time on that voucher. Only service contracts are modeled. Goods and online transmission of digital products are excluded.",
+  "fit": "direct",
+  "features": [
+    "exception",
+    "identity",
+    "time",
+    "negation"
+  ],
+  "queries": [
+    "service time"
+  ],
+  "cases": {
+    "consistent voucher": [
+      [
+        "service time",
+        "tour",
+        "noon"
+      ]
+    ],
+    "time absent": [
+      [
+        "service time",
+        "tour",
+        "noon"
+      ]
+    ],
+    "actual time differs": [
+      [
+        "service time",
+        "tour",
+        "dusk"
+      ]
+    ],
+    "override controls": [
+      [
+        "service time",
+        "tour",
+        "dawn"
+      ]
+    ],
+    "other contract override": [
+      [
+        "service time",
+        "tour",
+        "dusk"
+      ],
+      [
+        "service time",
+        "lesson",
+        "dawn"
+      ]
+    ],
+    "no completed services or agreements": []
+  }
+}

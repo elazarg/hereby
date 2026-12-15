@@ -1,0 +1,63 @@
+{
+  "title": "Liability for a spreading fire",
+  "jurisdiction": "Jewish law",
+  "citation": "Mishnah Bava Kamma 6:4, wood, fire and fanning",
+  "url": "https://www.sefaria.org/Mishnah_Bava_Kamma.6.4",
+  "question": "Which participant is liable for the damage when fire and wood are brought in sequence?",
+  "scope": "Two distinct people contribute fire and wood. The later contribution causes spread unless a third person or the wind causes it by fanning. The wind case produces an explicit exemption.",
+  "limits": "Causal attribution of fanning and damage comes from evidence. Cases assume a unique sequence and at most one cause of fanning per incident. No distance, barrier or damages rules.",
+  "fit": "conditional",
+  "features": [
+    "time",
+    "identity",
+    "exception",
+    "negation"
+  ],
+  "queries": [
+    "liable",
+    "exempt"
+  ],
+  "cases": {
+    "wood second": [
+      [
+        "liable",
+        "Ben",
+        "east"
+      ]
+    ],
+    "fire second": [
+      [
+        "liable",
+        "Avi",
+        "east"
+      ]
+    ],
+    "another person caused spread": [
+      [
+        "liable",
+        "Cy",
+        "east"
+      ]
+    ],
+    "wind caused spread": [
+      [
+        "exempt",
+        "Avi",
+        "east"
+      ],
+      [
+        "exempt",
+        "Ben",
+        "east"
+      ]
+    ],
+    "wind elsewhere": [
+      [
+        "liable",
+        "Ben",
+        "east"
+      ]
+    ],
+    "no loss": []
+  }
+}

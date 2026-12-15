@@ -1,0 +1,76 @@
+Roles
+  "sender" from "organizations"
+  "recipient" from "organizations"
+  "incident" from "incidents"
+  "knowledge" from "hours"
+  "notice" from "hours"
+
+Findings
+  fixed "processor for controller" for "sender", "recipient", "incident"
+  fixed "controller under authority" for "sender", "recipient", "incident"
+  varying "became aware" for "sender", "incident", "knowledge"
+  varying "sender" did "notify" towards "recipient" concerning "incident" at "notice"
+
+In each reading
+  "sender" must "notify" towards "recipient" concerning "incident"
+    under "Article 43 controller" for some "knowledge"
+      if "controller under authority" and "became aware"
+    under "Article 43 processor" for some "knowledge"
+      if "processor for controller" and "became aware"
+  "timely notice" for "sender", "recipient", "incident"
+    under "Article 43 time limit" for some "knowledge", "notice"
+      if "sender" must "notify" towards "recipient" concerning "incident"
+      and "became aware" and "sender" did "notify" towards "recipient" concerning "incident" at "notice"
+      and "notice" is within 48 periods from "knowledge"
+
+Evidence
+Domain "organizations" contains "Host", "Store", "DPO"
+Domain "incidents" contains "Leak", "Other"
+Domain "hours" contains "h1", "h4", "h49", "h50", "h52"
+At 1 in "hours" place "h1"
+At 4 in "hours" place "h4"
+At 49 in "hours" place "h49"
+At 50 in "hours" place "h50"
+At 52 in "hours" place "h52"
+Complete "processor for controller"
+Complete "controller under authority"
+Complete "became aware"
+Complete "sender" did "notify" towards "recipient" concerning "incident" at "notice"
+Yes "processor for controller" for "Host", "Store", "Leak"
+Yes "controller under authority" for "Store", "DPO", "Leak"
+
+Reading "no awareness"
+
+Reading "processor alone at limit"
+Yes "became aware" for "Host", "Leak", "h1"
+Yes "Host" did "notify" towards "Store" concerning "Leak" at "h49"
+
+Reading "controller alone at limit"
+Yes "became aware" for "Store", "Leak", "h4"
+Yes "Store" did "notify" towards "DPO" concerning "Leak" at "h52"
+
+Reading "same hour different clocks"
+Yes "became aware" for "Host", "Leak", "h1"
+Yes "became aware" for "Store", "Leak", "h4"
+Yes "Host" did "notify" towards "Store" concerning "Leak" at "h50"
+Yes "Store" did "notify" towards "DPO" concerning "Leak" at "h50"
+
+Reading "swapped recipients"
+Yes "became aware" for "Host", "Leak", "h1"
+Yes "became aware" for "Store", "Leak", "h4"
+Yes "Host" did "notify" towards "DPO" concerning "Leak" at "h49"
+Yes "Store" did "notify" towards "Host" concerning "Leak" at "h49"
+
+Reading "unrelated incident"
+Yes "became aware" for "Store", "Leak", "h4"
+Yes "Store" did "notify" towards "DPO" concerning "Other" at "h49"
+
+Reading "premature notice"
+Yes "became aware" for "Store", "Leak", "h4"
+Yes "Store" did "notify" towards "DPO" concerning "Leak" at "h1"
+
+Reading "immediate and last hour"
+Yes "became aware" for "Host", "Leak", "h1"
+Yes "became aware" for "Store", "Leak", "h4"
+Yes "Host" did "notify" towards "Store" concerning "Leak" at "h1"
+Yes "Store" did "notify" towards "DPO" concerning "Leak" at "h52"

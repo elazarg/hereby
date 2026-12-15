@@ -1,0 +1,103 @@
+[
+  {
+    "unit": "texts/spouses",
+    "reading": "Reading \"independent fractions after two children\"\nYes \"husband survives\" for \"E\"\nYes \"wife survives\" for \"F\"\nYes \"child of decedent\" for \"F\", \"Kit\"\nYes \"child of decedent\" for \"F\", \"Pat\"",
+    "expected": [
+      [
+        "half for husband",
+        "E"
+      ],
+      [
+        "eighth for wives",
+        "F"
+      ]
+    ],
+    "reason": "Quran 4:12 assigns the smaller wives’ share once even with two children. Neither child affects the husband of the childless decedent.",
+    "url": "https://quran.com/4/12"
+  },
+  {
+    "unit": "texts/spouses",
+    "reading": "Reading \"one child related to two remarried decedents\"\nYes \"husband survives\" for \"E\"\nYes \"wife survives\" for \"F\"\nYes \"child of decedent\" for \"E\", \"Pat\"\nYes \"child of decedent\" for \"F\", \"Pat\"",
+    "expected": [
+      [
+        "quarter for husband",
+        "E"
+      ],
+      [
+        "eighth for wives",
+        "F"
+      ]
+    ],
+    "reason": "The shared child of former spouses triggers the child condition for each estate under Quran 4:12. Each current spouse’s fraction still depends on which decedent left that estate.",
+    "url": "https://quran.com/4/12"
+  },
+  {
+    "unit": "games/go",
+    "reading": "Reading \"dispute and agreement after identical last moves\"\nYes \"first passed\" for \"White\", \"G\"\nYes \"next passed\" for \"Black\", \"G\"\nYes \"disagreement\" for \"G\"\nYes \"first passed\" for \"White\", \"H\"\nYes \"next passed\" for \"Black\", \"H\"\nYes \"agreement\" for \"H\"",
+    "expected": [
+      [
+        "pause",
+        "G"
+      ],
+      [
+        "first to resume",
+        "White",
+        "G"
+      ],
+      [
+        "pause",
+        "H"
+      ],
+      [
+        "[must] pass again",
+        "White",
+        "H"
+      ]
+    ],
+    "reason": "The BGA Game End and White Passes Last clauses give White the next turn after a dispute but require White to pass after agreement when Black passed last. The games must remain separate.",
+    "url": "https://www.britgo.org/rules/agasummary.html"
+  },
+  {
+    "unit": "games/go",
+    "reading": "Reading \"first resumed pass is insufficient\"\nYes \"first passed\" for \"White\", \"G\"\nYes \"resumed opening\" for \"G\"\nYes \"first passed\" for \"Black\", \"H\"\nYes \"next passed\" for \"White\", \"H\"\nYes \"resumed opening\" for \"H\"",
+    "expected": [
+      [
+        "all stones remain",
+        "H"
+      ]
+    ],
+    "reason": "The BGA Game End clause requires two passes at resumption. Only H gets both, and White already passed last in H.",
+    "url": "https://www.britgo.org/rules/agasummary.html"
+  },
+  {
+    "unit": "games/chess",
+    "reading": "Reading \"offer before moving and withdrawal\"\nYes \"offered\" for \"B\", \"G\", \"t1\"\nYes \"moved\" for \"B\", \"G\", \"t2\"\nYes \"pressed\" for \"B\", \"G\", \"t3\"\nYes \"tries withdrawal\" for \"B\", \"G\"",
+    "expected": [
+      [
+        "offer open",
+        "B",
+        "G"
+      ]
+    ],
+    "reason": "FIDE art 9.1.2.1 keeps an early offer valid during play. The subsequent move by the offeror does not allow withdrawal or put the offer inside the prescribed interval.",
+    "url": "https://handbook.fide.com/chapter/e012023"
+  },
+  {
+    "unit": "games/chess",
+    "reading": "Reading \"proper timing despite opponent rejection\"\nYes \"moved\" for \"B\", \"H\", \"t1\"\nYes \"offered\" for \"B\", \"H\", \"t2\"\nYes \"pressed\" for \"B\", \"H\", \"t3\"\nYes \"touches\" for \"A\", \"H\"\nYes \"intends move or capture\" for \"A\", \"H\"\nYes \"offered\" for \"A\", \"G\", \"t1\"",
+    "expected": [
+      [
+        "timing proper",
+        "B",
+        "H"
+      ],
+      [
+        "offer open",
+        "A",
+        "G"
+      ]
+    ],
+    "reason": "FIDE art 9.1.2.1 separates timely delivery from later rejection by deliberate touch. A’s response in H cannot end the offer in G.",
+    "url": "https://handbook.fide.com/chapter/e012023"
+  }
+]

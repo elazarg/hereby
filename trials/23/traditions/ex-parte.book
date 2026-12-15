@@ -1,0 +1,61 @@
+Roles
+  "judge" from "people"
+  "party" from "people"
+  "other" from "people"
+  "suit" from "suits"
+
+Findings
+  fixed "assigned" for "judge", "suit"
+  fixed "litigant" for "party", "suit"
+  varying "arrived" for "party", "suit"
+  varying "left" for "party", "suit"
+
+In each reading
+  "present" for "party", "suit"
+    under "Arrived and still here" if "arrived" and not "left"
+  "hearing" for "judge", "party", "other", "suit"
+    under "One litigant present before the assigned judge"
+      if "assigned" and "litigant" and "present"
+      and "litigant" using "other" as "party" and "other" differs from "party"
+  "judge" must not "hear" towards "party" concerning "suit"
+    under "Opponent absent" for some "other"
+      if "hearing" and not "present" using "other" as "party"
+  "party" must not "present arguments" towards "judge" concerning "suit"
+    under "Before opponent arrives" for some "other"
+      if "hearing" and not "arrived" using "other" as "party"
+
+Evidence
+Domain "people" contains "Ada", "Dan", "Eva", "Gil", "Jo"
+Domain "suits" contains "X", "Y"
+Complete "assigned"
+Complete "litigant"
+Complete "arrived"
+Complete "left"
+Yes "assigned" for "Jo", "X"
+Yes "assigned" for "Gil", "Y"
+Yes "litigant" for "Ada", "X"
+Yes "litigant" for "Dan", "X"
+Yes "litigant" for "Ada", "Y"
+Yes "litigant" for "Eva", "Y"
+
+Reading "first arrival"
+Yes "arrived" for "Ada", "X"
+
+Reading "opposite party"
+Yes "arrived" for "Dan", "X"
+
+Reading "both in court"
+Yes "arrived" for "Ada", "X"
+Yes "arrived" for "Dan", "X"
+
+Reading "opponent left"
+Yes "arrived" for "Ada", "X"
+Yes "arrived" for "Dan", "X"
+Yes "left" for "Dan", "X"
+
+Reading "other proceeding"
+Yes "arrived" for "Ada", "Y"
+Yes "arrived" for "Dan", "X"
+Yes "arrived" for "Eva", "Y"
+
+Reading "empty room"

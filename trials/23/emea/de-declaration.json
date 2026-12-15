@@ -1,0 +1,31 @@
+{
+  "title": "Withdrawal delivered with a declaration",
+  "jurisdiction": "Germany",
+  "citation": "Bürgerliches Gesetzbuch, § 130(1), sentences 1–2",
+  "url": "https://www.gesetze-im-internet.de/bgb/__130.html",
+  "question": "On receipt by an absent addressee, does the declaration take effect or is it intercepted by a withdrawal?",
+  "scope": "Ordinary declarations requiring communication, issued in the addressee’s absence. Receipt is recorded once per declaration and intended recipient. Times can coincide.",
+  "limits": "Receipt and attribution of each withdrawal are facts. No inquiry into capacity, certified copies or the underlying transaction.",
+  "fit": "direct",
+  "features": ["time", "identity", "exception", "explicit contrary"],
+  "queries": ["takes effect", "prevented by withdrawal"],
+  "cases": {
+    "no withdrawal": [
+      ["takes effect", "Quote", "Mira", "noon"]
+    ],
+    "earlier withdrawal": [
+      ["prevented by withdrawal", "Quote", "Mira", "noon"]
+    ],
+    "simultaneous receipt": [
+      ["prevented by withdrawal", "Quote", "Mira", "noon"]
+    ],
+    "later withdrawal": [
+      ["takes effect", "Quote", "Mira", "noon"]
+    ],
+    "another recipient and another declaration": [
+      ["takes effect", "Quote", "Mira", "noon"]
+    ],
+    "withdrawal alone": [],
+    "misdelivery": []
+  }
+}

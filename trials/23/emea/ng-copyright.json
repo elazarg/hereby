@@ -1,0 +1,32 @@
+{
+  "title": "The last surviving author and copyright duration",
+  "jurisdiction": "Nigeria",
+  "citation": "Copyright Act 2022, s. 19(1)(a) and (3), gazette pp. A189–A190",
+  "url": "https://copyright.gov.ng/CopyrightAct/CopyrightAct2023FinalPublication1.pdf#page=14",
+  "question": "Which requested calendar years fall in the seventy full years following the year the last author of a named literary work died?",
+  "scope": "Protected literary works with known natural authors, excluding section 7 works. Complete authorship and one death year per deceased author. A living collaborator prevents the posthumous period from starting.",
+  "limits": "A missing posthumous year does not imply public domain status. No calculation of rights during life or the death year, transitional rights, anonymous publication, moral rights or other categories of work.",
+  "fit": "direct",
+  "features": ["time", "existential witness", "role substitution", "identity", "maximum"],
+  "queries": [
+    "within posthumous term"
+  ],
+  "cases": {
+    "single author last year": [
+      ["within posthumous term", "Book", "2070"]
+    ],
+    "single author next year": [],
+    "coauthor moves the limit": [
+      ["within posthumous term", "Book", "2071"],
+      ["within posthumous term", "Book", "2080"]
+    ],
+    "later death unrelated": [],
+    "coauthor alive": [],
+    "same year deaths": [
+      ["within posthumous term", "Book", "2070"]
+    ],
+    "first full year": [
+      ["within posthumous term", "Book", "2011"]
+    ]
+  }
+}

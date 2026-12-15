@@ -1,0 +1,65 @@
+Roles
+  "employer" from "parties"
+  "worker" from "parties"
+  "tool" from "tools"
+
+Findings
+  fixed "employs" for "employer", "worker"
+  varying "initially needs for work" for "worker", "tool"
+  varying "undertook to use own tool" for "worker", "tool"
+  varying "issued necessary work tool" for "employer", "worker", "tool"
+  varying "ceased to be effective" for "worker", "tool"
+  varying "natural wear" for "worker", "tool"
+
+In each reading
+  "employer" must "promptly supply sound tool of good quality" towards "worker" concerning "tool"
+    under "Initial provision"
+      if "employs" and "initially needs for work" and not "undertook to use own tool"
+  "employer" must "immediately replace" towards "worker" concerning "tool"
+    under "Loss of function"
+      if "employs" and "issued necessary work tool" and "ceased to be effective"
+      and not "undertook to use own tool"
+  "employer" must not "demand wear compensation" towards "worker" concerning "tool"
+    under "Wear"
+      if "employs" and "issued necessary work tool" and "natural wear"
+
+Evidence
+Domain "parties" contains "Taller", "Sol", "Ro"
+Domain "tools" contains "brush", "drill"
+Complete "employs"
+Complete "initially needs for work"
+Complete "undertook to use own tool"
+Complete "issued necessary work tool"
+Complete "ceased to be effective"
+Complete "natural wear"
+Yes "employs" for "Taller", "Sol"
+Yes "employs" for "Taller", "Ro"
+
+Reading "new requirement"
+Yes "initially needs for work" for "Sol", "drill"
+
+Reading "own equipment undertaking"
+Yes "initially needs for work" for "Sol", "drill"
+Yes "undertook to use own tool" for "Sol", "drill"
+
+Reading "undertaking for another tool"
+Yes "initially needs for work" for "Sol", "drill"
+Yes "undertook to use own tool" for "Sol", "brush"
+
+Reading "ordinary wear with failure"
+Yes "issued necessary work tool" for "Taller", "Sol", "brush"
+Yes "ceased to be effective" for "Sol", "brush"
+Yes "natural wear" for "Sol", "brush"
+
+Reading "still functional"
+Yes "issued necessary work tool" for "Taller", "Sol", "brush"
+Yes "natural wear" for "Sol", "brush"
+
+Reading "failure from other cause"
+Yes "issued necessary work tool" for "Taller", "Sol", "brush"
+Yes "ceased to be effective" for "Sol", "brush"
+
+Reading "other worker and other tool"
+Yes "issued necessary work tool" for "Taller", "Sol", "brush"
+Yes "ceased to be effective" for "Ro", "brush"
+Yes "natural wear" for "Sol", "drill"

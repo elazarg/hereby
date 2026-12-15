@@ -1,0 +1,76 @@
+Roles
+  "actor" from "actors"
+  "suit" from "suits"
+  "party" from "litigants"
+
+Findings
+  fixed "decides" for "actor", "suit"
+  fixed "outsider" for "actor"
+  varying "pronounced" for "suit"
+  varying "sitting" for "suit"
+  varying "proposes" for "actor", "suit"
+  varying "oath" for "suit", "party"
+  varying "relieve" for "suit", "party"
+
+In each reading
+  "oath relief" for "suit"
+    under "Removing an imposed oath" for some "party" if "oath" and "relieve"
+  "actor" may "settle" concerning "suit"
+    under "Court can relieve an oath"
+      if "pronounced" and "proposes" and "decides" and "oath relief"
+    under "Nonjudge outside the court sitting"
+      if "pronounced" and "proposes" and "outsider" and not "sitting"
+  "actor" must not "settle" concerning "suit"
+    under "Deciding court after pronouncement"
+      if "pronounced" and "proposes" and "decides" and not "oath relief"
+
+Evidence
+Domain "actors" contains "Court", "Mediator"
+Domain "suits" contains "X", "Y"
+Domain "litigants" contains "Leah", "Noah"
+Complete "decides"
+Complete "outsider"
+Complete "pronounced"
+Complete "sitting"
+Complete "proposes"
+Complete "oath"
+Complete "relieve"
+Yes "decides" for "Court", "X"
+Yes "decides" for "Court", "Y"
+Yes "outsider" for "Mediator"
+
+Reading "ordinary judgment"
+Yes "pronounced" for "X"
+Yes "proposes" for "Court", "X"
+
+Reading "relieving the oath"
+Yes "pronounced" for "X"
+Yes "proposes" for "Court", "X"
+Yes "oath" for "X", "Leah"
+Yes "relieve" for "X", "Leah"
+
+Reading "wrong party"
+Yes "pronounced" for "X"
+Yes "proposes" for "Court", "X"
+Yes "oath" for "X", "Leah"
+Yes "relieve" for "X", "Noah"
+
+Reading "oath in another lawsuit"
+Yes "pronounced" for "X"
+Yes "pronounced" for "Y"
+Yes "proposes" for "Court", "X"
+Yes "oath" for "Y", "Leah"
+Yes "relieve" for "X", "Leah"
+
+Reading "outside sitting"
+Yes "pronounced" for "X"
+Yes "proposes" for "Mediator", "X"
+Yes "proposes" for "Court", "X"
+
+Reading "during sitting"
+Yes "pronounced" for "X"
+Yes "proposes" for "Mediator", "X"
+Yes "sitting" for "X"
+
+Reading "before pronouncement"
+Yes "proposes" for "Court", "X"

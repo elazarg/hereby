@@ -1,0 +1,35 @@
+{
+  "title": "A child’s voice in adoption proceedings",
+  "jurisdiction": "Uganda",
+  "citation": "Children Act, Chapter 62, text dated 16 August 2024, s. 90(5)–(6)",
+  "url": "https://ulii.org/en/akn/ug/act/statute/1996/6/eng%402024-08-16",
+  "question": "Which adoption proceedings require consideration of the child’s views, obtaining the child’s consent, or both?",
+  "scope": "Pending application with a named court and child. Age is measured in completed years. Consideration of views and the consent requirement are assessed separately.",
+  "limits": "The court’s judgment about understanding and impossibility of expression are supplied. The book does not infer actual consent, the views expressed, parental consent or entitlement to an order.",
+  "fit": "conditional",
+  "features": ["typed action", "exception", "numeric comparison", "identity"],
+  "queries": ["[must →] consider views of", "[must →] obtain consent of"],
+  "cases": {
+    "young with understanding": [
+      ["[must →] consider views of", "Bench", "Ara", "File"]
+    ],
+    "young without finding": [],
+    "fourteenth birthday": [
+      ["[must →] obtain consent of", "Bench", "Ara", "File"]
+    ],
+    "both duties": [
+      ["[must →] consider views of", "Bench", "Ara", "File"],
+      ["[must →] obtain consent of", "Bench", "Ara", "File"]
+    ],
+    "cannot express wishes": [],
+    "understanding with inability to express": [
+      ["[must →] consider views of", "Bench", "Ara", "File"]
+    ],
+    "finding and exception on another child": [
+      ["[must →] obtain consent of", "Bench", "Ara", "File"]
+    ],
+    "older child": [
+      ["[must →] obtain consent of", "Bench", "Ara", "File"]
+    ]
+  }
+}

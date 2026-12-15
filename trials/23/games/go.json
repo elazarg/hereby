@@ -1,0 +1,88 @@
+{
+  "title": "Ending a game after passes",
+  "jurisdiction": "Go",
+  "citation": "British Go Association, AGA-style rules summary, Pass, Game End and White Passes Last",
+  "url": "https://www.britgo.org/rules/agasummary.html",
+  "question": "What follows when both players pass, including after they cannot agree about removing stones?",
+  "scope": "Take the last two consecutive legal turns in a position, either in ordinary play or the first two after a resumption. Use the British summary. The first passer is the other player relative to the last passer.",
+  "limits": "The stage and order of turns are inputs. A disagreement is explicit, pending discussion leaves it open. No pass stone transfers, board legality, scoring, or adjudication of life and death.",
+  "fit": "conditional",
+  "features": [
+    "sequence",
+    "identity",
+    "obligation",
+    "procedure"
+  ],
+  "queries": [
+    "pause",
+    "first to resume",
+    "all stones remain",
+    "[must] pass again"
+  ],
+  "cases": {
+    "only one": [],
+    "await discussion": [
+      [
+        "pause",
+        "G"
+      ]
+    ],
+    "black last and agreed": [
+      [
+        "pause",
+        "G"
+      ],
+      [
+        "[must] pass again",
+        "White",
+        "G"
+      ]
+    ],
+    "white last and agreed": [
+      [
+        "pause",
+        "G"
+      ]
+    ],
+    "disputed": [
+      [
+        "pause",
+        "G"
+      ],
+      [
+        "first to resume",
+        "Black",
+        "G"
+      ]
+    ],
+    "disputed after black": [
+      [
+        "pause",
+        "G"
+      ],
+      [
+        "first to resume",
+        "White",
+        "G"
+      ]
+    ],
+    "resumed black last": [
+      [
+        "all stones remain",
+        "G"
+      ],
+      [
+        "[must] pass again",
+        "White",
+        "G"
+      ]
+    ],
+    "resumed white last": [
+      [
+        "all stones remain",
+        "G"
+      ]
+    ],
+    "split games": []
+  }
+}

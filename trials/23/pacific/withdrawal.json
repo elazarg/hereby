@@ -1,0 +1,72 @@
+{
+  "title": "Withdrawal and return of payments",
+  "jurisdiction": "Brazil",
+  "citation": "Código de Defesa do Consumidor, Lei 8.078/1990, art 49 and sole paragraph",
+  "url": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
+  "question": "At an attempted withdrawal, does the consumer have the statutory right and which payments must the supplier return?",
+  "scope": "Consumer contracts with one supplier. Signature and receipt occur together. Days run from that common event as day zero, with day seven included. Payments are indexed to a contract and made by that consumer to its supplier.",
+  "limits": "Assumes ordinary days without deadline adjustments and no special sector rules. The refund query covers payments made during reflection by the time of exercise. It gives the duty of immediate adjusted repayment, without computing the indexation.",
+  "fit": "direct",
+  "features": [
+    "permission",
+    "obligation",
+    "time",
+    "identity",
+    "witness"
+  ],
+  "queries": [
+    "[may → @] withdraw",
+    "[must →] immediately refund adjusted payment"
+  ],
+  "cases": {
+    "last day with two payments": [
+      [
+        "[may → @] withdraw",
+        "Bia",
+        "Loja",
+        "A",
+        "seven"
+      ],
+      [
+        "[must →] immediately refund adjusted payment",
+        "Loja",
+        "Bia",
+        "fee"
+      ],
+      [
+        "[must →] immediately refund adjusted payment",
+        "Loja",
+        "Bia",
+        "price"
+      ]
+    ],
+    "one day late": [],
+    "shop purchase": [],
+    "same day": [
+      [
+        "[may → @] withdraw",
+        "Bia",
+        "Loja",
+        "A",
+        "zero"
+      ],
+      [
+        "[must →] immediately refund adjusted payment",
+        "Loja",
+        "Bia",
+        "price"
+      ]
+    ],
+    "earlier payment and another contract": [
+      [
+        "[may → @] withdraw",
+        "Bia",
+        "Loja",
+        "A",
+        "two"
+      ]
+    ],
+    "wrong consumer": [],
+    "before contract": []
+  }
+}

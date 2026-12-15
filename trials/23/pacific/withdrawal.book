@@ -1,0 +1,78 @@
+Roles
+  "consumer" from "parties"
+  "supplier" from "parties"
+  "contract" from "contracts"
+  "start" from "times"
+  "attempt" from "times"
+  "paid" from "times"
+  "payment" from "payments"
+
+Findings
+  fixed "signature and receipt" for "contract", "consumer", "supplier", "start"
+  varying "contracted off premises" for "contract"
+  varying "withdrawal attempted" for "consumer", "contract", "attempt"
+  varying "paid on contract" for "payment", "contract", "paid"
+
+In each reading
+  "consumer" may "withdraw" towards "supplier" concerning "contract" at "attempt"
+    under "Seven days" for some "start"
+      if "signature and receipt" and "contracted off premises" and "withdrawal attempted"
+      and "attempt" is within 7 periods from "start"
+  "supplier" must "immediately refund adjusted payment" towards "consumer" concerning "payment"
+    under "Sole paragraph" for some "contract", "start", "attempt", "paid"
+      if "consumer" may "withdraw" towards "supplier" concerning "contract" at "attempt"
+      and "signature and receipt" and "paid on contract"
+      and "paid" is within 7 periods from "start" and "paid" is no later than "attempt"
+
+Evidence
+Domain "parties" contains "Bia", "Rui", "Loja"
+Domain "contracts" contains "A", "B"
+Domain "times" contains "prior", "zero", "two", "seven", "eight"
+Domain "payments" contains "fee", "price"
+At 1 in "times" place "prior"
+At 2 in "times" place "zero"
+At 4 in "times" place "two"
+At 9 in "times" place "seven"
+At 10 in "times" place "eight"
+Complete "signature and receipt"
+Complete "contracted off premises"
+Complete "withdrawal attempted"
+Complete "paid on contract"
+Yes "signature and receipt" for "A", "Bia", "Loja", "zero"
+Yes "signature and receipt" for "B", "Rui", "Loja", "zero"
+
+Reading "last day with two payments"
+Yes "contracted off premises" for "A"
+Yes "withdrawal attempted" for "Bia", "A", "seven"
+Yes "paid on contract" for "fee", "A", "zero"
+Yes "paid on contract" for "price", "A", "two"
+
+Reading "one day late"
+Yes "contracted off premises" for "A"
+Yes "withdrawal attempted" for "Bia", "A", "eight"
+Yes "paid on contract" for "fee", "A", "zero"
+Yes "paid on contract" for "price", "A", "two"
+
+Reading "shop purchase"
+Yes "withdrawal attempted" for "Bia", "A", "seven"
+Yes "paid on contract" for "fee", "A", "zero"
+
+Reading "same day"
+Yes "contracted off premises" for "A"
+Yes "withdrawal attempted" for "Bia", "A", "zero"
+Yes "paid on contract" for "price", "A", "zero"
+
+Reading "earlier payment and another contract"
+Yes "contracted off premises" for "A"
+Yes "withdrawal attempted" for "Bia", "A", "two"
+Yes "paid on contract" for "fee", "A", "prior"
+Yes "paid on contract" for "price", "B", "two"
+
+Reading "wrong consumer"
+Yes "contracted off premises" for "A"
+Yes "withdrawal attempted" for "Rui", "A", "two"
+Yes "paid on contract" for "price", "A", "two"
+
+Reading "before contract"
+Yes "contracted off premises" for "A"
+Yes "withdrawal attempted" for "Bia", "A", "prior"

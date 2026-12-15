@@ -10,6 +10,8 @@ The [two-actor follow-up](../../experiments/handoff/README.md) tests private obs
 
 [Trial 23](../../trials/23/RESULTS.md) tests these distinctions on a wider collection. A reviewer caught a missing inequality between two people who had different roles. Two additional probes, descent and Go liberties, required following links beyond a chosen depth. Neither recursive attempt passed the frozen layer checker. Both now run unchanged in the [live follow-up](../../experiments/induction/README.md), which also tests same-domain input pairs across the corpus. [Applicability conditions](../../experiments/applicability/README.md) now let an author state a limit once for an entire definition and test how it affects a concrete query.
 
+The [language design review](../../experiments/composition/README.md) tests helper extraction across 89 books and reproduces two further failures involving register consumers and coverage across readings. It also examines which numerical expressions would remove the most workarounds.
+
 ## What counts as uniform handling?
 
 Consider Ada's promise to Cy that she will refrain from transferring parcel P to Ben. The buyer, promisee and person with power to release the promise can all matter. Asking whether Ada can comply permits a smaller answer than asking who can release her.

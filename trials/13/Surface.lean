@@ -48,6 +48,34 @@ def main (args : List String) : IO Unit := do
   let path := "examples/il/gift/"
   let promise ← combine (path ++ "gift.ruleset") (path ++ "promise.evidence")
   both promise
+  let imp := "  ייבוא \"ישראל — היועץ המשפטי לממשלה\" בהצבת \"דורש\" בתפקיד \"אדם\""
+  reject (Surface.read (promise.replace (imp ++ "\n") "")) "unimported office"
+  reject (Surface.read (promise.replace imp (imp ++ "\n" ++ imp))) "duplicate import"
+  reject (Surface.read (promise.replace imp (imp.replace "ישראל" "missing"))) "unknown interface"
+  reject (Surface.read (promise.replace imp (imp.replace "דורש" "פעולה"))) "non-person import"
+  reject (Surface.read (promise.replace imp (imp.replace "אדם" "איש"))) "unknown formal role"
+  reject (Surface.read (promise.replace imp (imp ++ "\n  ממצא קבוע \"היועץ המשפטי לממשלה\" לגבי \"דורש\"")))
+    "shadowed import"
+  -- Independent client with a different local role and no Gift Law definitions.
+  let standalone := "Roles
+  \"reviewer\" from \"אנשים\"
+
+Findings
+  import \"ישראל — היועץ המשפטי לממשלה\" using \"reviewer\" as \"אדם\"
+
+In each reading
+  \"matched\" for \"reviewer\"
+    under \"test\" if \"היועץ המשפטי לממשלה\"
+
+Evidence
+Domain \"אנשים\" contains \"A\"
+Yes \"היועץ המשפטי לממשלה\" for \"A\"
+No \"בא כוח היועץ המשפטי לממשלה\" for \"A\""
+  both standalone
+  let client ← get (Surface.read standalone)
+  expect (client.source.inputs.head?.map (·.args) == some ["reviewer"]) "import substitution"
+  let missing ← get (Surface.read (standalone.replace "Yes \"היועץ המשפטי לממשלה\" for \"A\"\n" ""))
+  reject missing.run "import supplied missing evidence"
   both (← combine (path ++ "gift.ruleset") (path ++ "violin.evidence"))
   let d ← get (Surface.read promise)
   let t ← get d.run
@@ -63,4 +91,4 @@ def main (args : List String) : IO Unit := do
   let miss := promise.replace "אינו מתקיים \"ההרעה מצדיקה את החזרה\" לגבי \"הפסנתר\"\n" ""
   let partialDoc ← get (Surface.read miss)
   reject partialDoc.run "missing finding counted as false"
-  IO.println "שבעה מסמכים בשתי שפות ובשתי צורות דפוס שוחזרו במדויק. התוצאות זהות."
+  IO.println "שמונה מסמכים בשתי שפות ובשתי צורות דפוס שוחזרו במדויק. התוצאות זהות."

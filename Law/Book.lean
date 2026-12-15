@@ -1,29 +1,10 @@
-import Law.Clauses
+import Law.Library
 import Law.Anchors
 
 /-! One document. Rules, then evidence. Generated alternatives and explicitly
     listed accounts share the rule notation but retain different counting rights. -/
 namespace Law.Book
 open Law.Rel Law.Draft
-
-structure Fact where
-  sig : Atom
-  varies : Bool
-  single : Option String := none
-  deriving Repr, DecidableEq
-
-def Fact.text (f : Fact) :=
-  (if f.varies then "  varying " else "  fixed ") ++ f.sig.text ++
-    (f.single.map (fun x => " with one " ++ quote x)).getD ""
-
-def fact (s : String) : Except String Fact := do
-  let varies := s.startsWith "  varying "
-  let raw := (s.dropPrefix (if varies then "  varying " else "  fixed ")).toString
-  let (key,one) ← match split raw " with one " with
-    | [x] => pure (x,none)
-    | [x,y] => pure (x,some (← name y))
-    | _ => throw "expected one role for a single-valued finding"
-  return ⟨← needSome ("invalid finding " ++ s) (atom? key),varies,one⟩
 
 structure Register where
   spec : Handoff.Interface
@@ -32,7 +13,8 @@ structure Register where
 
 structure Source where
   roles : Env
-  facts : List Fact
+  dependencies : List Dependency
+  localFacts : List Fact
   views : List Selection
   per : Block
   register : Option Register
@@ -42,9 +24,13 @@ structure Source where
   readings : List Across.Reading
   deriving Repr, DecidableEq
 
+def Source.facts (d : Source) := d.dependencies.flatMap Dependency.findings ++ d.localFacts
+
 def Source.text (d : Source) := String.intercalate "\n\n" <|
   [String.intercalate "\n" ("Roles" :: d.roles.map (fun (r,t) => "  " ++ quote r ++ " from " ++ quote t)),
-   String.intercalate "\n" (["Findings"] ++ d.facts.map Fact.text ++ d.views.map Selection.text),
+   String.intercalate "\n" (["Findings"] ++
+     d.dependencies.map (fun dep => "  import " ++ dep.request.text) ++
+     d.localFacts.map Fact.text ++ d.views.map Selection.text),
    "In each reading\n" ++ render d.per] ++
   d.register.toList.flatMap (fun r => ["Register\n" ++ r.spec.text,"After the register\n" ++ render r.after]) ++
   d.final.toList.map (fun ds => "Across readings\n" ++ render ds) ++
@@ -65,7 +51,12 @@ def decode (s : String) : Except String Source := do
     unless validName x && validName t do throw "invalid role or domain"
     return (x,t)
   let lines := (← strip "Findings" f).splitOn "\n"
+  let requests := lines.takeWhile (·.startsWith "  import ")
+  let deps ← requests.mapM (dependency Library.catalog roles)
+  let lines := lines.drop requests.length
   let fs ← (lines.takeWhile fun l => !l.startsWith "In ").mapM fact
+  unless unique ((deps.flatMap Dependency.findings ++ fs).map (·.sig.name)) do
+    throw "duplicate finding in imports or local declarations"
   let views ← (lines.drop fs.length).mapM (fun l => needSome "invalid earliest view" (selection? l))
   let per ← parseSection "In each reading" p
   let mut rest := more
@@ -84,7 +75,7 @@ def decode (s : String) : Except String Source := do
     rest := rest.drop 1
   let e :: rows := rest | throw "missing evidence"
   let file ← Fields.decode (← strip "Evidence" e)
-  let src := Source.mk roles fs views per reg last fund file (← rows.mapM Across.parseReading)
+  let src := Source.mk roles deps fs views per reg last fund file (← rows.mapM Across.parseReading)
   unless src.text == s do throw "use the canonical order, indentation and spacing"
   return src
 

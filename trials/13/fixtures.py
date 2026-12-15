@@ -61,13 +61,14 @@ def record(readings, *, item="הכינור", giver="נועה", receiver="עיד�
                ("סוגי הענקה",kinds), ("תאריכים", days)]
     lines=["נתונים"]+[f'תחום "{k}" כולל {names(vs)}' for k,vs in domains]
     lines += [f'בזמן {date.fromisoformat(d).toordinal()} בתחום "תאריכים" מציבים את "{d}"' for d in days]
-    for name in re.findall('^  ממצא (?:קבוע|משתנה) "([^"]+)"', rules, re.M):
+    offices = ["היועץ המשפטי לממשלה","בא כוח היועץ המשפטי לממשלה"]
+    for name in offices + re.findall('^  ממצא (?:קבוע|משתנה) "([^"]+)"', rules, re.M):
         if name not in [facts[k] for k in explicit]:
             lines.append(f'רשימה מלאה עבור "{name}"')
     lines += [fact("מועד הפעולה", item, day),fact("זהות הנותן",item,giver),
               fact("זהות המקבל",item,receiver),fact("סוג ההענקה",item,kinds[kind]),
               fact("הוסכם על התחייבות לעתיד",item,yes=promise)]
-    for key,person in zip(["היועץ המשפטי לממשלה","בא כוח היועץ המשפטי לממשלה"],officials):
+    for key,person in zip(offices,officials):
         lines.append(fact(key,person))
     for title, entries in readings:
         lines.extend(["",f'גרסה "{title}"'])

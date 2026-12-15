@@ -29,12 +29,14 @@ structure Interface where
   exports : List Fact
   /-- Optional per-reading definitions in ordinary clause syntax. -/
   rules : String := ""
+  computed : List Atom := []
 
 structure Dependency where
   request : Call
   findings : List Fact
   definitions : Block
   provided : List Atom
+  computed : List Atom
   deriving Repr, DecidableEq
 
 def Dependency.text (d : Dependency) :=
@@ -87,9 +89,10 @@ def dependency (catalog : List Interface) (roles : Env) (line : String) :
   unless unique provided do throw "duplicate provided definition"
   let supplied ← provided.mapM fun n => do
     let some input := findings.find? (·.sig.name == n) | throw ("unknown imported input " ++ n)
-    unless !i.rules.isEmpty && input.varies && input.single.isNone do
+    unless (!i.rules.isEmpty || !i.computed.isEmpty) && input.varies && input.single.isNone do
       throw ("expected an unconstrained varying rule input " ++ n)
     return input.sig
-  return ⟨c,findings.filter (fun a => !provided.contains a.sig.name),← instantiate i bindRole,supplied⟩
+  return ⟨c,findings.filter (fun a => !provided.contains a.sig.name),← instantiate i bindRole,supplied,
+    i.computed.map (fun a => {a with args := a.args.map bindRole})⟩
 
 end Law.Book

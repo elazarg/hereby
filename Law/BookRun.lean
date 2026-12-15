@@ -14,17 +14,30 @@ structure Trace where
   statement : Option Balance.Statement
   deriving Repr, DecidableEq
 
+private def extend (base : Lookup) (names : Names) (hits : List Hit) : Lookup :=
+  fun a => if names.contains a.name then pure (hits.any (·.conclusion == a)) else base a
+
+private def Plan.initial (p : Plan) (r : Record) : Except String (List Hit × Lookup) := do
+  let base := r.lookup []
+  let some step := p.step | return (← p.first.run r.frame base, base)
+  let earlier ← step.prior.run r.frame base
+  let prior := extend base step.available earlier
+  let computed ← step.evaluate r prior
+  let results := extend base (step.outputs.map Atom.name) computed
+  let later ← p.first.run r.frame (extend results step.available earlier)
+  return (earlier ++ computed ++ later,results)
+
 def Plan.read (p : Plan) (cut : Option Cutoff) (row : Fields.Reading) :
     Except String Law.Register.Report := do
   let r := {p.base with fixed := p.base.fixed ++ row.facts}
-  let hits ← p.first.run r.frame (r.lookup [])
+  let (hits,base) ← p.initial r
   let some w := p.middle | return ⟨row,[],some hits⟩
   let some t := cut | throw "give an observation time and register coverage"
   let (checks,absence) ← Handoff.scan w.spec w.key p.program.roles r (Layers.tuples hits) t.now t.through
   let some facts := absence | return ⟨row,checks,none⟩
   if !Law.Register.settled checks then return ⟨row,checks,none⟩
   let lookup : Lookup := fun a =>
-    if a.name == w.spec.effect.name then pure (facts.contains a) else r.lookup [] a
+    if a.name == w.spec.effect.name then pure (facts.contains a) else base a
   let more ← w.plan.run r.frame lookup
   return ⟨row,checks,some more⟩
 
@@ -78,7 +91,7 @@ private def hitLines (w : ReportWords) (hits : List Hit) (sigs : List Atom) : Li
 
 def Trace.render (t : Trace) (d : Checked) (w : ReportWords) : String := Id.run do
   let p := d.plan
-  let sigs := p.program.outputs ++ p.middle.toList.flatMap (·.program.outputs)
+  let sigs := d.source.computed ++ p.program.outputs ++ p.middle.toList.flatMap (·.program.outputs)
   let mut lines := []
   for (r,i) in t.reports.zipIdx do
     let title := match d.source.readings[i]? with

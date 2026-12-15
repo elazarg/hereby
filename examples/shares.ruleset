@@ -1,0 +1,27 @@
+Roles
+  "asset" from "assets"
+  "holder" from "people"
+  "sender" from "people"
+  "recipient" from "people"
+  "instruction" from "instructions"
+  "amount" from "units"
+  "instant" from "times"
+
+Findings
+  import "Shares — reject competing overdrafts" providing "eligible"
+  varying "authorized" for "instruction"
+
+In each reading
+  "eligible" for "instruction"
+    under "Require authorization" if "authorized"
+  "zero" for "amount"
+    under "No units" if "amount" has value "0"
+  "co-owner" for "asset", "holder", "instant"
+    under "Some but not all" for some "amount"
+      if "closing units" and not "issued" and not "zero"
+
+Across readings
+  "undisputed co-owner" for "asset", "holder", "instant"
+    under "All accounts" if every reading supports "co-owner"
+  "always overdrawn" for "instruction"
+    under "All fail" if every reading supports "overdrawn"

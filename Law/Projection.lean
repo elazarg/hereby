@@ -7,7 +7,7 @@ namespace Law.Book
 open Law.Rel Law.Draft
 
 def Source.signatures (s : Source) :=
-  s.inputs ++ s.register.toList.map (·.spec.window.effect) ++ (s.definitions ++ s.register.toList.flatMap Register.after ++
+  s.inputs ++ s.computed ++ s.register.toList.map (·.spec.window.effect) ++ (s.definitions ++ s.register.toList.flatMap Register.after ++
     s.final.toList.flatten).map Definition.head
 
 private def annotate (s : Source) (test : String) : Except String String := do

@@ -95,6 +95,7 @@ def decode (s : String) : Except String Source := do
   return src
 
 def Source.inputs (s : Source) := s.facts.map Fact.sig
+def Source.computed (s : Source) := s.dependencies.flatMap Dependency.computed
 def Source.fixed (s : Source) := (s.facts.filter (!·.varies)).map Fact.sig
 
 private def columns (s : Source) (p : Program) (r : Record) : Except String Unit := do
@@ -178,9 +179,33 @@ def summaries (s : Source) (ds : Block) (outputs : List Atom) (reserved : Names)
   let q ← lower s.roles (fixed ++ imported) ds views links
   return ⟨links,q,← Layers.check .sorts q⟩
 
+/-- Run only after local providers, before any clause consuming computed tuples. -/
+structure Calculation where
+  prior : Layers.Checked .sorts
+  available : Names
+  outputs : List Atom
+  evaluate : Record → Lookup → Except String (List Hit)
+
+private def calculation (s : Source) (first : Layers.Checked .sorts) :
+    Except String (Option Calculation × Layers.Checked .sorts) := do
+  if s.computed.isEmpty then return (none,first)
+  let [dep] := s.dependencies.filter (!·.computed.isEmpty)
+    | throw "expected a single calculation"
+  unless dep.request.relation == Library.Shares.contract.key do throw "unknown calculation"
+  let mut n := 0
+  for (d,j) in s.definitions.zipIdx do
+    if dep.provided.contains d.head then n := j+1
+  let prior := s.definitions.take n
+  -- Lower without computed signatures to rule out direct and indirect cycles.
+  discard <| lower s.roles s.inputs prior s.views
+  let step : Calculation := ⟨⟨first.stages.take n⟩,prior.map (·.head.name),dep.computed,
+    Library.Shares.run⟩
+  return (some step,⟨first.stages.drop n⟩)
+
 structure Plan where
   program : Program
   first : Layers.Checked .sorts
+  step : Option Calculation
   middle : Option Window
   last : Option Final
   base : Record
@@ -192,23 +217,27 @@ def compile (s : Source) : Except String Plan := do
       unless s.per.any (·.head == sig) do
         throw ("missing or incompatible local definition for " ++ sig.text)
   let blocks := s.definitions ++ s.register.toList.flatMap Register.after ++ s.final.toList.flatten
-  let sigs := s.inputs ++ blocks.map Definition.head ++ s.register.toList.map (·.spec.window.effect)
+  let sigs := s.inputs ++ s.computed ++ blocks.map Definition.head ++ s.register.toList.map (·.spec.window.effect)
   unless unique (sigs.map Atom.name) && sigs.all (fun a => unique a.args) do
     throw "need distinct relation names and distinct roles within each signature"
   let labels := (blocks.flatMap Definition.clauses).map Clause.label ++ s.fund.toList.map Balance.Schedule.label
   unless unique labels do throw "duplicate clause name"
   for dep in s.dependencies do
-    if !dep.definitions.isEmpty && dep.findings.any (fun f => s.views.any (·.relation == f.sig.name)) then
+    if (!dep.definitions.isEmpty || !dep.computed.isEmpty) && dep.findings.any (fun f => s.views.any (·.relation == f.sig.name)) then
       throw "cannot filter evidence used by imported rules"
-  let p ← lower s.roles s.inputs s.definitions s.views
+  if s.views.any (fun v => s.computed.any (·.name == v.relation)) then
+    throw "cannot filter computed tuples"
+  let p ← lower s.roles (s.inputs ++ s.computed) s.definitions s.views
   let first ← Layers.check .sorts p
-  let (base,rows) ← accounts s p
+  let (step,first) ← calculation s first
+  -- Computed relations are never writable evidence, even through generated fields.
+  let (base,rows) ← accounts s {p with inputs := s.inputs}
   let middle ← s.register.mapM (window s p base)
   let firstOrigins ← Layers.anchors base.frame p (Layers.inputs p.inputs)
   -- Event candidates can include future entries. Only the assessed effect
   -- crosses the register, with its roles taken from a real trigger.
   let (results,origins) ← match middle with
-    | none => pure (p.outputs,firstOrigins)
+    | none => pure (p.outputs ++ s.computed,firstOrigins)
     | some w => do
       let clocks := (firstOrigins.lookup w.spec.event).getD []
       unless clocks.contains w.spec.clock || p.singleton base.frame w.spec.clock do
@@ -222,7 +251,7 @@ def compile (s : Source) : Except String Plan := do
   if let some fund := s.fund then
     let some step := last | throw "a single fund requires final results across readings"
     fund.validate step.program base.frame
-  return ⟨p,first,middle,last,base,rows⟩
+  return ⟨p,first,step,middle,last,base,rows⟩
 
 structure Checked where
   source : Source

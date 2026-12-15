@@ -2,7 +2,7 @@
 
 Should we interpret possible histories? **Keep that as a candidate. First specify which questions two interpretations must agree on.** A chronological record works well for a notice taking effect on receipt. Reading the record cannot by itself tell us who could have acted differently, what they knew, or which reading of a disputed term must persist across hypothetical cases.
 
-This research branch leaves Law's language and interpreter unchanged. The examples test what information different answers preserve. They give no unique choice of foundations.
+The experiments leave Law's language and interpreter unchanged. The [assessment of semantic gaps](gaps.md) tests where the implementations agree, where they lose information and which differences need an explicit policy.
 
 ## Start with a separating question
 
@@ -69,7 +69,7 @@ Keep the evidence for each answer distinct.
 
 Check that the assumed environments and eligible cases exist before reporting universal success. A missing report can leave a deadline question open even when the actual event already happened.
 
-## Next discriminating experiment
+## Original proposal for the waiver experiment
 
 Freeze two independent implementations before selecting another source. Give one team directed rules with explicit grounds, the other an event model with shared interpretation parameters. Ask a third reader to prepare paired cases involving a waiver, a conflicting amendment and incomplete evidence. Reserve one intervention until after both teams publish their answers. Compare agreement, the facts each implementation delegated to judgment, and what had to change to answer the reserved question. If a simpler representation handles the intervention using its original vocabulary, that is evidence for keeping the extra machinery local to a library.
 

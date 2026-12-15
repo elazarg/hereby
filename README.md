@@ -182,6 +182,7 @@ The current language handles finite domains, named findings, ordered rule defini
 
 - [Try the radio amendment](trials/12/GUIDE.md) for an interactive example of how a one-line change affects five cases.
 - [Review the twenty-two trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
+- [Compare alternative semantics](docs/semantics/README.md) and [see where concepts change meaning](docs/semantics/gaps.md) between the book language, libraries and experimental evaluators.
 - [Explore the implementation](Law/BookCore.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
 - Read the [survey of Lean law projects](docs/SURVEY.md) and [research on formal frameworks for law](docs/FRAMEWORKS.md).
 

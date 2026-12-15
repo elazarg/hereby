@@ -1,0 +1,35 @@
+Roles
+  "seller" from "people"
+  "buyer" from "people"
+  "holder" from "people"
+  "parcel" from "parcels"
+
+Findings
+  fixed "promise" for "seller", "buyer", "holder", "parcel"
+  fixed "release" for "holder", "parcel"
+  fixed "power to transfer" for "seller", "buyer", "parcel"
+  varying "seller" did "file" towards "buyer" concerning "parcel"
+
+In each reading
+  "live promise" for "seller", "buyer", "holder", "parcel"
+    under "only this holder can release" if "promise" and not "release"
+  "seller" must not "file" towards "buyer" concerning "parcel"
+    under "restraint" for some "holder" if "live promise"
+  "breach against" for "seller", "buyer", "holder", "parcel"
+    under "broken promise" if "live promise" and "seller" did "file" towards "buyer" concerning "parcel"
+  "title passes" for "seller", "buyer", "parcel"
+    under "registry" if "power to transfer" and "seller" did "file" towards "buyer" concerning "parcel"
+
+Evidence
+Domain "people" contains "Ada", "Ben", "Cy", "Di"
+Domain "parcels" contains "P"
+Complete "promise"
+Complete "release"
+Complete "power to transfer"
+Complete "seller" did "file" towards "buyer" concerning "parcel"
+Yes "promise" for "Ada", "Ben", "Cy", "P"
+Yes "promise" for "Ada", "Ben", "Di", "P"
+Yes "release" for "Cy", "P"
+Yes "power to transfer" for "Ada", "Ben", "P"
+Field "filing" fills "parcel" in "seller" did "file" towards "buyer" concerning "parcel" fixing "Ada", "Ben"
+  choose any subset of "P"

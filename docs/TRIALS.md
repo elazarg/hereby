@@ -4,6 +4,8 @@
 
 **Can we state how a rule works while leaving the judgments it depends on open to challenge?**
 
+[Trial 23](../trials/23/RESULTS.md) freezes the checker and compares 73 questions across legal systems, religious texts, games, technical standards and fiction. [Browse the source index](../trials/23/CATALOG.md). Run `bash trials/23/check.sh /tmp/law-23` for the separate frozen replay.
+
 [Trial 22](../trials/22/RESULTS.md) evaluates 256 calendar property selections under a technical standard and optional client requirements.
 
 [Trial 21](../trials/21/RESULTS.md) separates direct conflicts from jointly impossible requirements and checks minimal explanations.
@@ -135,7 +137,7 @@ CISG 17. For each offer, it ends at the first event meeting all the conditions b
 
 The input fixes the classifications of the communications. The program matches the offer and recipient and identifies the first qualifying event. Evidence can be contested by changing its classification and running both readings. Order stays visible in the computation. The language cannot settle whether a particular ambiguous message counts as a rejection. See [the source and scope](../trials/01/CHECKLIST.md).
 
-This repository is a language lab. It contains competing small designs and twenty-two trials. There is no settled grammar, legal database, case-specific advice or audited translation of a body of law.
+This repository is a language lab. It contains competing small designs and twenty-three trials. There is no settled grammar, legal database, case-specific advice or audited translation of a body of law.
 
 ## Run it
 
@@ -204,12 +206,13 @@ The [named draft reader](../Law/Draft.lean) feeds the earlier conditional evalua
 
 The original CLI is still available with `lake build`, `lake exe law`, `lake exe law print` and `lake exe law read trials/01/development.law`. Its [demonstration rules](../trials/01/development.law) use the expanded format. [Development.lean](../Law/Development.lean) shows the adapters. `lake test` exercises the original development set.
 
-**`bash check.sh` replays all twenty-two trials.** Use `--history` for the archived runs or `--live` for the working library. The [guide](../trials/13/RESULTS.md#שחזור) describes preservation before edits. It verifies the manifests, reproduces the draws, compares saved scores and runs the separate revisions and explorer export checks. Git and a network connection are unnecessary for replay with the pinned toolchain installed.
+**`bash check.sh` replays trials 1–22.** Use `--history` for the archived runs or `--live` for the working library. The [guide](../trials/13/RESULTS.md#שחזור) describes preservation before edits. It verifies the manifests, reproduces the draws, compares saved scores and runs the separate revisions and explorer export checks. Git and a network connection are unnecessary for replay with the pinned toolchain installed.
 
 ## Findings
 
 | Question | Evidence |
 |---|---|
+| What survived a change of author and domain? | In [trial 23](../trials/23/RESULTS.md), role names concealed an accidental identity. Two different domains exposed the same obstacle to following links beyond a stated depth. |
 | Can the same interpreter read Hebrew and English? | [Trial 13](../trials/13/RESULTS.md) recovered the same source and trace from 28 printed pages. The Gift Law cases exposed a separate error in the transition rule. |
 | What changes when a clause keeps one fewer role? | [Trial 12](../trials/12/RESULTS.md) changes two decisions in five cases without changing a single local ground. |
 | Does counting witnesses tell us how many readings support a claim? | [Trial 11](../trials/11/RESULTS.md) finds that repeating a witness changes no votes. Repeating an account under a new name can reverse a majority. |

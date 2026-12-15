@@ -1,0 +1,25 @@
+Roles
+  "ancestor" from "people"
+  "child" from "people"
+  "descendant" from "people"
+
+Findings
+  fixed "parent of" for "ancestor", "child"
+  varying "survives" for "descendant"
+
+In each reading
+  "living issue" for "ancestor", "descendant"
+    under "One generation" if "parent of" using "descendant" as "child" and "survives"
+    under "Deeper branch" for some "child"
+      if "parent of" and "living issue" using "child" as "ancestor"
+
+Evidence
+Domain "people" contains "David", "Ari", "Gad", "Li"
+Complete "parent of"
+Complete "survives"
+Yes "parent of" for "David", "Ari"
+Yes "parent of" for "Ari", "Gad"
+Yes "parent of" for "Gad", "Li"
+
+Reading "only great grandchild survives"
+Yes "survives" for "Li"

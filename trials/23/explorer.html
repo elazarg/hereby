@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testing rules across worlds · Law / 23</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192f35;background:#f7f6f0;font:16px/1.48 system-ui,sans-serif}
+header{background:#143a40;color:white;padding:24px max(4vw,(100vw - 1390px)/2) 22px}
+h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(30px,3.2vw,49px)/1.08 Georgia,serif;letter-spacing:-.03em}
+h1{margin:7px 0}h2{font-size:clamp(26px,2.6vw,40px);margin:8px 0 14px}h3,.label{font:700 12px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em}
+header .label{color:#a2d8c6}header p{color:#dcebe9;font-size:14px}a{color:#116566;text-underline-offset:3px}
+header nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}header a{background:#245157;color:white;border-radius:4px;text-decoration:none;padding:6px 10px;font-size:14px}
+header a:hover{background:#367375}main{display:grid;grid-template-columns:minmax(272px,28%) minmax(0,1fr);gap:32px;max-width:1450px;padding:26px 3vw 64px;margin:auto}
+aside{align-self:start;position:sticky;top:14px}input,select,button{font:inherit;min-width:0;color:inherit;border:1px solid #b6c4c1;background:white;border-radius:5px;padding:9px;cursor:pointer}input{cursor:text}
+input,select{width:100%}button:hover{border-color:#0c716c}*:focus-visible{outline:3px solid #cf7729;outline-offset:1px}
+.filters{display:grid;grid-template-columns:1.35fr 1fr;gap:6px;margin:7px 0 10px;font-size:14px}
+#count{margin:12px 0 5px}#list{overflow:auto;max-height:calc(100vh - 190px);border-top:1px solid #adbcb6}
+#list button{width:100%;display:block;text-align:left;background:transparent;border:0;border-bottom:1px solid #d3dcd7;border-radius:0;padding:12px;line-height:1.32}
+#list button:hover{background:#e8ede8}#list button[aria-current=true]{background:#dcebe4;box-shadow:inset 4px 0 #0b6d60}
+small,.muted{color:#526865;font-size:14px}#list small{display:block;margin-bottom:5px;font-size:12px}
+article{min-width:0}article>.label{color:#126456}.question{font-size:19px;line-height:1.42;margin-bottom:9px}
+.summary{border-bottom:1px solid #c0cbc6;padding:0 0 18px}.summary p{margin-top:10px}
+.card{margin:18px 0;background:#fff;border:1px solid #ced6d1;border-radius:9px;padding:20px}
+.row{display:flex;align-items:center;gap:8px}.row select{flex:1}.row button{min-width:40px}
+#caseTitle{margin-bottom:7px}#counter{font-weight:400;float:right}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:20px 0 12px}
+pre{margin:9px 0;line-height:1.5;white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.box{background:#ecf4f0;border-radius:4px;padding:11px;margin-top:8px;overflow-wrap:anywhere}.box small{display:block;margin-top:4px}
+.box.none{background:#f0f1ec;font-size:14px}.warn{border-left:4px solid #cc702e;background:#fff3e4;padding:12px;margin:14px 0;color:#613111}
+details{margin-top:12px;border-top:1px solid #d3dcd7;padding-top:11px}summary{cursor:pointer;font-weight:600}
+#model{max-height:550px;overflow:auto;background:#f0f3ee;padding:12px}#trace{max-height:320px;overflow:auto}#download{display:inline-block;margin:12px 0}
+footer{color:#53635e;font-size:14px;padding:15px 0} [hidden]{display:none!important}#review{font-size:14px;margin-top:12px}
+@media(max-width:800px){main{grid-template-columns:100%;padding:16px;gap:16px}aside{position:static}#list{max-height:180px}.split{grid-template-columns:100%;gap:12px}.card{padding:13px}header{padding:18px 16px}h1{font-size:32px}}
+</style>
+<header><div class="label">Law &nbsp; / &nbsp; Trial 23 &nbsp; · &nbsp; Frozen at 064f1f2</div>
+<h1>Testing rules across worlds</h1>
+<p>73 books &nbsp; · &nbsp; 549 authored cases &nbsp; · &nbsp; 46 cross-review cases &nbsp; · &nbsp; 1,088 additional generated checks</p>
+<nav aria-label="Featured comparisons">
+<a href="#traditions/wages">A missed wage violation</a>
+<a href="#fiction-classics/luggnagg">The immortal spouses</a>
+<a href="#fiction-classics/looking-glass">Jam tomorrow</a>
+<a href="#fiction-robots/three-laws">The Three Laws</a>
+<a href="#games/chess">A draw offer</a>
+<a href="#emea/ew-witnesses">Two witnesses</a>
+</nav></header>
+<main>
+<aside>
+<input type="search" id="search" placeholder="Search sources, rules, places…" aria-label="Search the collection">
+<div class="filters"><select id="group" aria-label="Category"><option value="">All categories</option></select>
+<select id="fit" aria-label="Kind of model"><option value="">Both kinds</option><option value="direct">Direct</option><option value="conditional">Conditional</option></select></div>
+<h3 id="count"></h3><div id="list" aria-label="Matching books"></div>
+</aside>
+<article>
+<div id="category" class="label"></div>
+<h2 id="title"></h2><p class="question" id="question"></p>
+<div class="summary"><a id="citation" target="_blank" rel="noopener noreferrer"></a>
+<p id="scope"></p><p id="limits" class="muted"></p></div>
+<div class="card">
+<h3 id="caseTitle"><span id="counter"></span>Choose a case</h3>
+<div class="row"><button id="prev" aria-label="Previous case">←</button><select id="cases" aria-label="Case"></select><button id="next" aria-label="Next case">→</button></div>
+<div id="warning" class="warn" hidden></div><div id="review" hidden></div>
+<div class="split"><div><h3>Facts for this case</h3><pre id="facts"></pre></div>
+<div><h3 id="resultTitle">Results and supporting clauses</h3><div id="results"></div></div></div>
+<details><summary>Shared record and domain declarations</summary><pre id="shared"></pre></details>
+<details><summary>All derived tuples, including intermediate results</summary><pre id="trace"></pre></details>
+<details><summary>Rule text in the frozen language</summary><a id="download">Download the original book</a><pre id="model"></pre></details>
+</div>
+<footer>
+<p><b>How to read the results.</b> Direct models derive the chosen conclusion within their stated scope. Conditional models rely on a material judgment, calculation or state supplied by the author. Both use finite evidence. No conclusion means only that the selected result was absent.</p>
+<p>These are stored executions. The menu includes the authored cases and any follow-up challenges. Each challenge was written by another agent who could inspect the model. Two further recursive attempts were rejected by the checker. The sample was deliberately selected. These results do not establish legal or religious correctness or current applicability.</p>
+</footer>
+</article>
+</main>
+<script>
+const data=/*RECORDS*/[];
+const $=id=>document.getElementById(id);
+const elem=(tag,text,cls)=>{const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node};
+const options=[...new Set(data.map(b=>b.section))].sort();
+for(const value of options)$('group').add(new Option(value,value));
+let book, labels, blocks, url;
+function showCase(){
+ const label=labels[$('cases').selectedIndex], c=book.challenges[label];
+ const rows=c?c.hits:book.run.rows[label];
+ $('counter').textContent=($('cases').selectedIndex+1)+' / '+labels.length;
+ $('facts').textContent=(c?c.reading:blocks[label]).split('\n').slice(1).join('\n').trim()||'No additional positive facts.';
+ $('review').hidden=!c;
+ if(c)$('review').textContent='Reviewer’s test · '+c.reason;
+ $('warning').hidden=!(book.name==='traditions/wages'&&label==='EMEA employer names himself');
+ $('warning').textContent='The first version found no violation here. Jo appeared as employer and as substitute payer. The corrected rule requires a different payer. Compare the next case, in which Ben accepts responsibility.';
+ $('results').replaceChildren();
+ for(const q of book.spec.queries){
+   const hits=rows.filter(r=>r[1]===q), values=new Map();
+   for(const [clause,_,...args] of hits){
+     const key=JSON.stringify(args);if(!values.has(key))values.set(key,new Set());values.get(key).add(clause)
+   }
+   if(!hits.length)$('results').append(elem('div',q+' · no result','box none'));
+   for(const [key,grounds] of values){
+     const node=elem('div',q+' ('+JSON.parse(key).join(', ')+')','box');
+     node.append(elem('small',[...grounds].join(' · ')));$('results').append(node)
+   }
+ }
+ $('trace').textContent=rows.map(([label,name,...args])=>name+' ('+args.join(', ')+')  ←  '+label).join('\n')||'No derived tuples.';
+}
+function show(b){
+ book=b;const s=b.spec;
+ $('category').textContent=b.section+'  /  '+s.jurisdiction+'  /  '+s.fit;
+ for(const k of ['title','question','citation','scope'])$(k).textContent=s[k];
+ $('limits').textContent='Limits · '+s.limits;$('citation').href=s.url;
+ $('cases').replaceChildren();labels=[...Object.keys(s.cases),...Object.keys(b.challenges)];
+ for(const label of labels)$('cases').add(new Option((b.challenges[label]?'Review · ':'')+label,label));
+ const [prefix,...readings]=b.text.trimEnd().split('\n\nReading "');
+ const [rules,shared]=prefix.split('\n\nEvidence\n');$('shared').textContent=shared;$('model').textContent=rules;
+ blocks=Object.fromEntries(readings.map(t=>[t.split('"')[0],'Reading "'+t]));
+ const feature={'traditions/wages':'EMEA employer names himself','fiction-classics/luggnagg':'older turns eighty',
+ 'fiction-classics/looking-glass':'same date three perspectives','fiction-robots/three-laws':'human interests collide',
+ 'games/chess':'late offer','emea/ew-witnesses':'two full audiences with split completers'}[b.name];
+ if(feature&&labels.includes(feature))$('cases').value=feature;
+ if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([b.text],{type:'text/plain'}));
+ $('download').href=url;$('download').download=b.name.replace('/','-')+'.book';
+ for(const e of document.querySelectorAll('details'))e.open=false;
+ for(const e of $('list').children)e.setAttribute('aria-current',String(e.dataset.key===b.name));
+ showCase()
+}
+function filter(pick){
+ const term=$('search').value.trim().toLowerCase();
+ const selected=data.filter(b=>(!$('group').value||$('group').value===b.section)&&(!$('fit').value||$('fit').value===b.spec.fit)&&
+ [b.name,b.section,b.spec.title,b.spec.citation,b.spec.jurisdiction,b.spec.question,b.spec.features.join(' '),b.text].join(' ').toLowerCase().includes(term));
+ $('list').replaceChildren();$('count').textContent=selected.length+' of '+data.length+' books';
+ for(const b of selected){
+   const a=elem('button','');a.dataset.key=b.name;
+   const reviews=Object.keys(b.challenges).length;
+   a.append(elem('small',b.spec.jurisdiction+' · '+Object.keys(b.spec.cases).length+' cases'+(reviews?' + '+reviews+' reviews':'')),document.createTextNode(b.spec.title));
+   a.onclick=()=>{history.replaceState(null,'','#'+b.name);show(b);if(innerWidth<=800)document.querySelector('article').scrollIntoView()};$('list').append(a)
+ }
+ const target=selected.find(b=>b.name===pick)||selected[0];document.querySelector('article').hidden=!target;
+ if(target){show(target);const active=$('list').querySelector('[aria-current=true]');$('list').scrollTop=active.offsetTop-$('list').firstChild.offsetTop}
+ else $('list').append(elem('p','No match. Clear your search or change the filters.'))
+}
+function featured(){
+ $('group').value='';$('fit').value='';$('search').value='';filter(location.hash.slice(1)||'fiction-classics/luggnagg')
+}
+for(const control of ['search','group','fit'])$(control).oninput=()=>filter(book?.name);
+for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{$('cases').selectedIndex=($('cases').selectedIndex+delta+labels.length)%labels.length;showCase()};
+$('cases').onchange=showCase;window.onhashchange=featured;
+for(const a of document.querySelectorAll('nav a'))a.onclick=()=>{if(a.hash===location.hash)featured()};
+featured();
+</script></html>

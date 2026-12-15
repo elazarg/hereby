@@ -1,4 +1,5 @@
 """Add independently written challenges as readings, without editing the books."""
+import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
@@ -28,7 +29,7 @@ def append(spec, source, cards):
     return spec, source
 
 
-def review(first=False, fiction=False):
+def review(first=False, fiction=False, results=None):
     groups = {k: v for k, v in challenge_sets().items() if k.startswith("fiction-") == fiction}
     require(len(groups) == (11 if fiction else 12) and all(len(g) == 2 for g in groups.values()),
             "missing challenge books or readings")
@@ -46,6 +47,10 @@ def review(first=False, fiction=False):
         runs = execute(list(jobs))
     diffs = []
     for (unit, spec), run in zip(jobs.values(), runs, strict=True):
+        if results is not None:
+            originals = metadata(HERE / (unit + ".json"))["cases"]
+            results[unit] = {name: hits for name, hits in run.get("rows", {}).items()
+                             if name not in originals}
         for stage, error in assess(spec, run):
             diffs.append([unit, stage, error])
     print(f"{sum(map(len, groups.values()))} challenges on {len(groups)} books. Differences found {len(diffs)}")
@@ -55,11 +60,17 @@ def review(first=False, fiction=False):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
     verify(HERE / "language.sha256")
+    results = {}
     expected = json.loads((HERE / "first/result.json").read_text())
     print("Before repair")
     require(review(first=True) == expected, "first result changed")
     print("After repair")
-    require(not review(), "challenge discrepancy")
+    require(not review(results=results), "challenge discrepancy")
     print("Fiction added separately")
-    require(not review(fiction=True), "fiction discrepancy")
+    require(not review(fiction=True, results=results), "fiction discrepancy")
+    if args.output:
+        args.output.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")

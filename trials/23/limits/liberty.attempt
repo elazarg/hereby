@@ -1,0 +1,27 @@
+Roles
+  "stone" from "stones"
+  "neighbor" from "stones"
+
+Findings
+  fixed "adjacent same color" for "stone", "neighbor"
+  varying "touches empty point" for "stone"
+
+In each reading
+  "has liberty" for "stone"
+    under "Direct" if "touches empty point"
+    under "Along string" for some "neighbor"
+      if "adjacent same color" and "has liberty" using "neighbor" as "stone"
+
+Evidence
+Domain "stones" contains "A", "B", "C"
+Complete "adjacent same color"
+Complete "touches empty point"
+Yes "adjacent same color" for "A", "B"
+Yes "adjacent same color" for "B", "A"
+Yes "adjacent same color" for "B", "C"
+Yes "adjacent same color" for "C", "B"
+
+Reading "only far end open"
+Yes "touches empty point" for "C"
+
+Reading "none open"

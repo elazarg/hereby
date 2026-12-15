@@ -17,7 +17,7 @@ structure Trace where
 private def extend (base : Lookup) (names : Names) (hits : List Hit) : Lookup :=
   fun a => if names.contains a.name then pure (hits.any (·.conclusion == a)) else base a
 
-private def Plan.initial (p : Plan) (r : Record) : Except String (List Hit × Lookup) := do
+def Plan.initial (p : Plan) (r : Record) : Except String (List Hit × Lookup) := do
   let base := r.lookup []
   let some step := p.step | return (← p.first.run r.frame base, base)
   let earlier ← step.prior.run r.frame base
@@ -82,7 +82,7 @@ private def describe (w : ReportWords) (a : Atom) :=
   | some act => w.action act
   | none => quote a.name ++ " " ++ w.regarding ++ " " ++ namesText a.args
 
-private def hitLines (w : ReportWords) (hits : List Hit) (sigs : List Atom) : List String := Id.run do
+def hitLines (w : ReportWords) (hits : List Hit) (sigs : List Atom) : List String := Id.run do
   let mut lines := []
   for h in hits do
     let slots := (sigs.find? (·.name == h.conclusion.name)).map Atom.args |>.getD []

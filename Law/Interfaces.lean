@@ -91,14 +91,15 @@ private def rebind (f : String → String) : Condition → Condition
 private def instantiate (i : Interface) (f : String → String) : Except String Block := do
   if i.rules.isEmpty then return []
   let ds ← parseBlock ((← unflow i.rules).splitOn "\n")
-  let ds := ds.flatMap Definition.expand
   -- Validate in isolation so an accidental reference cannot capture a client finding.
-  let p ← lower i.roles (i.exports.map Fact.sig) ds
+  let p ← lower i.roles (i.exports.map Fact.sig) (ds.flatMap Definition.expand)
   discard <| Layers.check .sorts p
+  let rename := fun (c : Clause) =>
+    {c with witnesses := c.witnesses.map f, tests := c.tests.map (rebind f)}
   return ds.map fun d =>
     { head := {d.head with args := d.head.args.map f}
-      clauses := d.clauses.map fun c =>
-        {c with witnesses := c.witnesses.map f, tests := c.tests.map (rebind f)} }
+      clauses := d.clauses.map rename
+      performance := d.performance.map fun p => {p with routes := p.routes.map rename} }
 
 def dependency (catalog : List Interface) (roles : Env) (line : String) :
     Except String Dependency := do

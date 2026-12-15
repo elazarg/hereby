@@ -13,7 +13,7 @@ case "$*" in
 esac
 printf 'Testing the current library against the earlier examples.\n'
 bash trials/01/check.sh
-lake build Law.Hebrew Law.Replication Law.Framework Law.Units Law.Transcript Law.Handoff Law.Archive Law.Endpoints Law.Probes Law.Register Law.Protocol Law.Memory Law.Inquiry Law.Delegation Law.Reasons Law.Earliest Law.Edits Law.Review
+lake build Law.AuditReport Law.Replication Law.Framework Law.Units Law.Transcript Law.Handoff Law.Archive Law.Endpoints Law.Probes Law.Register Law.Protocol Law.Memory Law.Inquiry Law.Delegation Law.Reasons Law.Earliest Law.Edits Law.Review
 tmpdir="$(mktemp -d)"
 trap 'rm -f "$tmpdir"/*; rmdir "$tmpdir"' EXIT
 root="$PWD"
@@ -264,4 +264,10 @@ python3 -B trials/18/show.py
 "$leanbin" --run trials/19/Portable.lean
 python3 -B trials/19/check.py
 python3 -B trials/20/check.py
-printf "All twenty trials passed.\n"
+printf "Testing trial 21.\n"
+"$leanbin" -o "$tmpdir/Cases.olean" trials/21/Cases.lean
+"$leanbin" --run trials/21/Controls.lean
+"$leanbin" --run trials/21/Occurrences.lean
+"$leanbin" --run trials/21/Priority.lean
+python3 -B trials/21/check.py "$leanbin" "$tmpdir/6.evidence"
+printf "All twenty-one trials passed.\n"

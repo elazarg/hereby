@@ -1,12 +1,12 @@
-import Law.Hebrew
+import Law.AuditReport
 open Law.Book
 
 private def get (x : Except String α) : IO α := match x with
   | .ok a => pure a
   | .error e => throw (IO.userError e)
 
-def main (args : List String) : IO Unit := do
-  let usage := IO.userError "lawbook [--he|--en] check|run|articles|expand|shorten FILE [EVIDENCE] [at NOW THROUGH]"
+private def execute (args : List String) : IO UInt32 := do
+  let usage := IO.userError "lawbook [--he|--en] check|run|conflicts|plans|articles|expand|shorten FILE [EVIDENCE] [at NOW THROUGH]"
   let (requested,args) : Option Surface.Language × List String := match args with
     | "--he" :: more => (some .he, more)
     | "--en" :: more => (some .en, more)
@@ -26,6 +26,15 @@ def main (args : List String) : IO Unit := do
   let d ← get (Surface.read src)
   let lang := requested.getD (Surface.detect src)
   match cmd with
+  | "conflicts" =>
+    let (text,status) := Surface.conflictReport lang d (← get (d.conflicts cut))
+    IO.println text
+    return status
+  | "plans" =>
+    if cut.isSome then throw usage
+    let (text,status) := Surface.planReport lang (← get (Planning.search d))
+    IO.println text
+    return status
   | "articles" => IO.println (← get (Surface.articles d lang)).text
   | "shorten" => IO.println (← get (Surface.print d lang)).text
   | "expand" => IO.println (← get (Surface.print d lang true)).text
@@ -34,3 +43,10 @@ def main (args : List String) : IO Unit := do
     IO.println (← get (Surface.print d lang)).text
   | "run" => IO.println (Surface.explain lang (← get (d.run cut)) d)
   | _ => throw usage
+  return 0
+
+def main (args : List String) : IO UInt32 := do
+  try execute args
+  catch e =>
+    IO.eprintln e
+    return 3

@@ -3,7 +3,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 from="$PWD"
 cd "$here"
-lake build Law.Hebrew >/dev/null
+lake build Law.AuditReport >/dev/null
 export LEAN_PATH="$(lake env printenv LEAN_PATH)"
 leanbin="$(lake env which lean)"
 cd "$from"

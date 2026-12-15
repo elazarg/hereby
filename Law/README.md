@@ -25,6 +25,12 @@ Start with [the market rules](../trials/12/market.ruleset) and [two readings](..
 | Compare and settle | [Across](Across.lean), [Balance](Balance.lean) | A reading casts at most one vote per tuple. A deduction is taken once per listed trigger. |
 | Present | [Hebrew](Hebrew.lean), [BookRun](BookRun.lean) | `Surface.print` produces a re-readable document. `Surface.explain` renders the decision trace for a person. Only the document has a checked inverse. |
 
+## Compatibility
+
+[Audit](Audit.lean) adds two independent queries to a certified book. `Certified.conflicts` groups direct oppositions by reading and typed action. `Planning.search` checks a product of hypothetical performance fields. [Compatibility](Compatibility.lean) certifies the finite explanations without depending on any legal vocabulary. See the [query contract and examples](../trials/21/RESULTS.md). Build `Law.AuditReport` for the complete CLI.
+
+The [occurrence](Library/Occurrences.lean) and [priority](Library/Priority.lean) interfaces use ordinary rules. They preserve identity and select maximal candidates respectively. Neither assumes what counts as a legal conflict.
+
 ## Actions and articles
 
 [Actions](Actions.lean) encode status and the presence of a target and time in a relational key. Arguments are actor, optional target, matter and optional time in that order. Names like `[may] appeal` are internal to the interpreter. Use the structured action spelling in findings, clauses and evidence. [Clauses](Clauses.lean) resolves the action arguments and lowers prior performance to an event test plus a time comparison.

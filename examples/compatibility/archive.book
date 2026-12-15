@@ -1,0 +1,85 @@
+Roles
+  "question" from "questions"
+  "editor" from "people"
+  "photo" from "photos"
+  "occurrence" from "occurrences"
+  "actor" from "people"
+  "kind" from "kinds"
+  "category" from "categories"
+  "purpose" from "purposes"
+  "position" from "positions"
+  "other position" from "positions"
+  "rank" from "ranks"
+  "higher rank" from "ranks"
+
+Findings
+  import "Priority — highest rank" providing "candidate"
+  import "Occurrences — classification by purpose"
+  fixed "publication request" for "question", "editor", "photo"
+  fixed "owner responded to request" for "question", "actor", "occurrence"
+  varying "review hold" for "question"
+
+Articles
+  concerning "photo"
+  candidate  [question, position, rank]
+    under private by default  [editor, photo]
+      if publication request
+      and position has value deny
+      and rank has value 0
+    under owner consent  [actor, occurrence, kind, category, purpose]
+      if owner responded to request
+      and classified act
+      and category has value consent
+      and purpose has value publication
+      and position has value allow
+      and rank has value 1
+    under review hold policy
+      if review hold
+      and position has value deny
+      and rank has value 1
+  editor may publish
+    under permission  [question, position, rank]
+      if publication request
+      and prevailing candidate
+      and position has value allow
+  editor must not publish
+    under restriction  [question, position, rank]
+      if publication request
+      and prevailing candidate
+      and position has value deny
+
+Evidence
+Domain "questions" contains "request 7"
+Domain "people" contains "Lee", "Jo"
+Domain "photos" contains "sunrise"
+Domain "occurrences" contains "message A", "message B"
+Domain "kinds" contains "email"
+Domain "categories" contains "consent"
+Domain "purposes" contains "publication", "storage"
+Domain "positions" contains "allow", "deny"
+Domain "ranks" contains "0", "1", "2"
+Complete "publication request"
+Complete "owner responded to request"
+Complete "review hold"
+Complete "act occurred"
+Complete "occurrence counts as"
+Yes "publication request" for "request 7", "Lee", "sunrise"
+Yes "owner responded to request" for "request 7", "Jo", "message A"
+
+Reading "storage consent"
+Yes "act occurred" for "message A", "Jo", "email"
+Yes "occurrence counts as" for "message A", "consent", "storage"
+
+Reading "another email"
+Yes "act occurred" for "message A", "Jo", "email"
+Yes "act occurred" for "message B", "Jo", "email"
+Yes "occurrence counts as" for "message B", "consent", "publication"
+
+Reading "publication consent"
+Yes "act occurred" for "message A", "Jo", "email"
+Yes "occurrence counts as" for "message A", "consent", "publication"
+
+Reading "consent and hold"
+Yes "act occurred" for "message A", "Jo", "email"
+Yes "occurrence counts as" for "message A", "consent", "publication"
+Yes "review hold" for "request 7"

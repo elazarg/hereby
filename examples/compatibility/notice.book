@@ -1,0 +1,41 @@
+Roles
+  "clerk" from "people"
+  "file" from "files"
+
+Findings
+  fixed "notice required" for "clerk", "file"
+  fixed "paper barred" for "clerk", "file"
+  fixed "email barred" for "clerk", "file"
+  varying "clerk" did "post" concerning "file"
+  varying "clerk" did "email" concerning "file"
+
+Articles
+  concerning "file"
+  clerk must give notice
+    under service rule
+      if notice required
+    fulfilled as "notice given"
+    under by post
+      if clerk did post
+    under electronically
+      if clerk did email
+  clerk must not post
+    under paperless policy
+      if paper barred
+  clerk must not email
+    under confidentiality rule
+      if email barred
+
+Evidence
+Domain "people" contains "Jo"
+Domain "files" contains "A"
+Complete "notice required"
+Complete "paper barred"
+Complete "email barred"
+Yes "notice required" for "Jo", "A"
+Yes "paper barred" for "Jo", "A"
+Yes "email barred" for "Jo", "A"
+Field "post" fills "file" in "clerk" did "post" concerning "file" fixing "Jo"
+  choose any subset of "A"
+Field "email" fills "file" in "clerk" did "email" concerning "file" fixing "Jo"
+  choose any subset of "A"

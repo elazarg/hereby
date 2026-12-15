@@ -40,7 +40,7 @@ def Source.link (d : Source) : Block × List Dependency := Id.run do
     for _ in [:pending.length] do
       let (now,later) := pending.partition fun dep => dep.provided.all ready.contains
       if now.isEmpty then break
-      let added := now.flatMap Dependency.definitions
+      let added := (now.flatMap Dependency.definitions).flatMap Definition.expand
       ready := added.map Definition.head ++ ready
       out := out ++ added
       pending := later
@@ -54,6 +54,16 @@ private def actionRows (print : Bool) (inputs : List Atom) (text : String) : Str
   let mut out := #[]
   for line in text.splitOn "\n" do
     let mut result := line
+    if line.startsWith "Field " then
+      if let [lhs,rhs] := split line " in " then
+        let parts := split rhs " fixing "
+        let key := parts.headD ""
+        let tail := (rhs.dropPrefix key).toString
+        if print then
+          if let some sig := inputs.find? (fun a => quote a.name == key) then
+            if let some act := Action.ofAtom? sig then result := lhs ++ " in " ++ act.text ++ tail
+        else if let some act := Action.parse? key then
+          result := lhs ++ " in " ++ quote act.atom.name ++ tail
     for pre in ["Yes ","No ","Complete "] do
       if line.startsWith pre then
         let rest := (line.dropPrefix pre).toString

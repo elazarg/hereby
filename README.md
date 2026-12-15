@@ -6,6 +6,17 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 [חוק המתנה בעברית](examples/il/gift/README.md) · [Writing guide](trials/12/GUIDE.md) · [Design notes](docs/DESIGN.md) · [Trial notebook](docs/TRIALS.md) · [Prior research](docs/FRAMEWORKS.md)
 
+## Can all the rules be followed?
+
+Jo must give notice by post or email. Two policies forbid those channels separately. No pair of rules directly contradicts the other. Together they leave Jo with no compliant plan.
+
+```sh
+./lawbook conflicts examples/compatibility/notice.book  # 0 direct clashes
+./lawbook plans examples/compatibility/notice.book      # 0 of 4 plans, exit 1
+```
+
+The [finite checker](trials/21/RESULTS.md) returns a compliant plan or an inclusion-minimal incompatible group within the declared choices. The [archive example](examples/compatibility/archive.book) shows how exceptions and priorities can leave a permission and a prohibition in force together.
+
 ## Read a rule as an executable text
 
 In this [fictional association](examples/panel.book), the panel can impose a reimbursement obligation once it has jurisdiction and the claimant has served notice.
@@ -168,7 +179,7 @@ The [history library](Law/Library/History.lean) supplies executable rules. A cli
 The current language handles finite domains, named findings, ordered rule definitions, dated register checks and deductions from a single fund. An open register question can leave a decision unresolved. The author supplies the judgments and possible readings. Lean can check consequences of that model, but cannot establish that the author interpreted a statute correctly or included every relevant reading. The examples are research exercises and provide no legal advice.
 
 - [Try the radio amendment](trials/12/GUIDE.md) for an interactive example of how a one-line change affects five cases.
-- [Review the twenty trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
+- [Review the twenty-one trials](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
 - [Explore the implementation](Law/BookCore.lean) from [clause syntax](Law/Clauses.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).
 - Read the [survey of Lean law projects](docs/SURVEY.md) and [research on formal frameworks for law](docs/FRAMEWORKS.md).
 
@@ -188,7 +199,7 @@ The current language handles finite domains, named findings, ordered rule defini
 Run from the project root with Python 3 and standard GNU command-line tools available.
 
 ```sh
-bash check.sh --live       # Test the current library against all twenty trials
+bash check.sh --live       # Test the current library against all twenty-one trials
 bash check.sh --history    # Rebuild and replay the archived editions
 ```
 

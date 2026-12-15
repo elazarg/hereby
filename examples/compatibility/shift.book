@@ -1,0 +1,22 @@
+Roles
+  "guide" from "people"
+  "tour" from "tours"
+
+Findings
+  fixed "guide is assigned to tour" for "guide", "tour"
+  varying "guide" did "lead" concerning "tour"
+
+Articles
+  concerning "tour"
+  guide must lead
+    under staffing rule
+      if guide is assigned to tour
+
+Evidence
+Domain "people" contains "Lee"
+Domain "tours" contains "East", "West"
+Complete "guide is assigned to tour"
+Yes "guide is assigned to tour" for "Lee", "East"
+Yes "guide is assigned to tour" for "Lee", "West"
+Field "simultaneous tours" fills "tour" in "guide" did "lead" concerning "tour" fixing "Lee"
+  choose at most one of "East", "West"

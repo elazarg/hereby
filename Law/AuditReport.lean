@@ -1,0 +1,71 @@
+import Law.Audit
+import Law.Hebrew
+
+namespace Law.Book
+open Law.Rel Law.Draft
+
+private def choicesText (w : ReportWords) (choices : List (String × Names)) :=
+  String.intercalate " / " (choices.map fun (k,vs) =>
+    quote k ++ " = " ++ if vs.isEmpty then w.noSelection else namesText vs)
+
+private def labels (hs : List Hit) := namesText (hs.map Hit.label).eraseDups
+
+def Surface.conflictReport (lang : Language) (d : Checked) (rows : List AuditRow) :
+    String × UInt32 := Id.run do
+  let he := lang == .he
+  let w := if he then Hebrew.words else ({} : ReportWords)
+  let mut out := #[]
+  let mut count := 0
+  let mut waiting := false
+  for row in rows do
+    let mut title := w.across
+    if let some n := row.reading then
+      let xs := (d.plan.rows[n-1]?.map Fields.Reading.selected).getD []
+      let which := match d.source.readings[n-1]? with
+        | some r => quote r.name
+        | none => if xs.isEmpty then toString n else choicesText w xs
+      title := w.reading ++ " " ++ which
+      if d.plan.middle.isSome then
+        title := title ++ (if row.beforeRegister then (if he then " · לפני המרשם" else " · before register")
+          else (if he then " · אחרי המרשם" else " · after register"))
+    let some pairs := row.clashes | do
+      waiting := true
+      out := out.push (title ++ " — " ++ w.pending)
+      continue
+    for pair in pairs do
+      let a := pair.positive
+      let kind := if a.status == .must then (if he then "חובה ואיסור" else "duty vs prohibition")
+        else (if he then "רשות ואיסור" else "permission vs prohibition")
+      out := out.push (title ++ " — " ++ kind)
+      for line in hitLines w (pair.grounds ++ pair.contrary) d.source.signatures do
+        out := out.push line
+      count := count + 1
+  out := out.push ((if he then "סתירות ישירות בין מסקנות" else "Direct clashes among derived norms") ++
+    s!" = {count}")
+  return (String.intercalate "\n" out.toList, if waiting then 2 else if count > 0 then 1 else 0)
+
+def Surface.planReport (lang : Language) (result : Planning.Search) : String × UInt32 := Id.run do
+  let he := lang == .he
+  let w := if he then Hebrew.words else ({} : ReportWords)
+  let count := result.candidates.length
+  let good := result.candidates.filter (·.failed.isEmpty)
+  let mut out := #[(if he then "תכניות שמקיימות את הדרישות" else "Compliant plans") ++
+    s!" = {good.length}/{count}"]
+  match result.answer with
+  | .witness _ =>
+    for c in good.take 1 do
+      out := out.push ((if he then "דוגמה" else "Witness") ++ " — " ++ choicesText w c.choices)
+    return (String.intercalate "\n" out.toList,0)
+  | .blocked core _ =>
+    out := out.push (if he then "קבוצה מינימלית של דרישות סותרות בתחום שנבדק"
+      else "Inclusion-minimal conflict within the declared choices")
+    for n in core do
+      let hs := result.candidates.flatMap fun c => c.grounds.filter (·.conclusion == n.atom)
+      out := out.push ("  " ++ w.action n ++ " " ++ w.under ++ " " ++ labels hs)
+      let others := core.erase n
+      if let some c := result.candidates.find? (fun c => Compatibility.meets others c.failed) then
+        out := out.push ("    " ++ (if he then "לשאר הדרישות בקבוצה" else "Meets the rest of this group") ++
+          " — " ++ choicesText w c.choices)
+    return (String.intercalate "\n" out.toList,1)
+
+end Law.Book

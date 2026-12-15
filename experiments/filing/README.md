@@ -44,7 +44,7 @@ For a fixed protocol, write `good(w, m)` when bundle m is affordable and complia
 
 The paired test changes only disclosure time. It checks equality of the complete candidate tables, including failed norms and their grounds. The two guarantees still differ. Aggregating the per-world feasibility bits cannot answer the question.
 
-The observation relation and success condition belong to the library query. In particular, a legal permission does not imply that a person can secure its effect. A general syntax for arbitrary nested modalities would need further evidence. A useful next test would involve two agents who see different reports, or a second inquiry whose availability depends on the first reply. This implementation covers one observer, one signal and one subsequent choice per protocol.
+The observation relation and success condition belong to the library query. In particular, a legal permission does not imply that a person can secure its effect. This experiment covers one observer, one signal and one subsequent choice per protocol. The [handoff experiment](../handoff/README.md) adds a registrar who sees different facts and an inquiry that depends on what Jo received. It uses [composable Lean operators](../../docs/semantics/operators.md) with this same book.
 
 ## Replay and bounds
 

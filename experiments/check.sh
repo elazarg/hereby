@@ -2,7 +2,8 @@
 # Additional checks at the interfaces of the live library and the experiments.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-lake build Law.AuditReport Law.BookSupport Law.Strategy Law.Questions
+lake build Law.AuditReport Law.BookSupport Law.Modal.Strategy Law.Modal.Procedure Law.Protocol
 for example in uniformity/Boundaries uniformity/Compare filing/Check; do
   lake env lean --run "experiments/$example.lean"
 done
+lake env lean --run experiments/handoff/Check.lean --matrix | python3 -B experiments/handoff/compare.py

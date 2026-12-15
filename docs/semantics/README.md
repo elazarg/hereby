@@ -2,7 +2,7 @@
 
 Should we interpret possible histories? **Keep that as a candidate. First specify which questions two interpretations must agree on.** A chronological record works well for a notice taking effect on receipt. Reading the record cannot by itself tell us who could have acted differently, what they knew, or which reading of a disputed term must persist across hypothetical cases.
 
-The experiments leave Law's language and interpreter unchanged. The [assessment of semantic gaps](gaps.md) tests where the implementations agree, where they lose information and which differences need an explicit policy.
+The [assessment of semantic gaps](gaps.md) tests where the implementations agree, where they lose information and which differences need an explicit policy. The [operator guide](operators.md) describes the resulting Lean library for knowledge and sequential choice.
 
 ## Start with a separating question
 
@@ -56,6 +56,10 @@ A shared reading parameter is one remedy. Giving every choice global scope would
 For each possible staffing roster there may be a desk where filing succeeds. An applicant who cannot see the roster must choose the same desk in indistinguishable situations. In [Rights.lean](../../experiments/semantics/Rights.lean), two environments with the same charter differ on guaranteed access. An access test over the charter alone cannot distinguish them. Quantifying over a stated class of environments gives a different, meaningful test. Whether guaranteed access is the right legal standard remains open.
 
 The [venue experiment](../../experiments/semantics/compare.py) also separates ability from obligation. At five credits a deposit of four and fee of three can both be paid if the deposit returns first. Reversing the two operations at the same instant defeats payment. This checks the arithmetic and replay independently of Law's planner.
+
+### A private observation can change another person's options
+
+In the [handoff](../../experiments/handoff/README.md), the registrar can use an acknowledgment to avoid a prohibited duplicate report. Jo can even infer which claim was released from silence under an agreed selective resend policy. Allow messages to be lost and that inference fails. The [library](operators.md) keeps all possible outcomes of the registrar's policy together when checking Jo's next choice.
 
 ## Consequences for incompatibility tests
 

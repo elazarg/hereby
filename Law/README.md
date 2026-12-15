@@ -33,6 +33,10 @@ The [occurrence](Library/Occurrences.lean) and [priority](Library/Priority.lean)
 
 [Planning.strategy](Strategy.lean) adds an optional Lean query over a family of planning books. It compares feasible bundles with strategies that can depend only on the information available before acting. The [filing experiment](../experiments/filing/README.md) tests report timing, deadlines, releases and the cost of asking.
 
+## Reasoning across observations and moves
+
+Import [Law.Modal](Modal.lean) for tests, composition and knowledge relative to a supplied observation. [Law.Modal.Intervention](Modal/Intervention.lean) adds rounds in which one actor chooses a move per observation and passes every possible outcome to the next stage. Use [Law.Modal.Strategy](Modal/Strategy.lean) and [Law.Modal.Procedure](Modal/Procedure.lean) for the reductions to the existing solvers. The [operator guide](../docs/semantics/operators.md) explains the laws, how to define an operator in a client and when to use a plain test. The [handoff](../experiments/handoff/README.md) combines these queries with a checked book.
+
 ## Actions and articles
 
 [Actions](Actions.lean) encode status and the presence of a target and time in a relational key. Arguments are actor, optional target, matter and optional time in that order. Names like `[may] appeal` are internal to the interpreter. The reader reserves all five status headers with all four target and time shapes, including in fulfillment names and register effects. Use the structured action spelling in findings, clauses and evidence. [Clauses](Clauses.lean) resolves the action arguments and lowers prior performance to an event test plus a time comparison.

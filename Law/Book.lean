@@ -184,14 +184,15 @@ structure Calculation where
   prior : Layers.Checked .sorts
   available : Names
   outputs : List Atom
-  evaluate : Record → Lookup → Except String (List Hit)
+  evaluate : Library.Evaluator
 
 private def calculation (s : Source) (first : Layers.Checked .sorts) :
     Except String (Option Calculation × Layers.Checked .sorts) := do
   if s.computed.isEmpty then return (none,first)
   let [dep] := s.dependencies.filter (!·.computed.isEmpty)
     | throw "expected a single calculation"
-  unless dep.request.relation == Library.Shares.contract.key do throw "unknown calculation"
+  let some (_,evaluate) := Library.calculations.find? (·.1.key == dep.request.relation)
+    | throw "unknown calculation"
   let mut n := 0
   for (d,j) in s.definitions.zipIdx do
     if dep.provided.contains d.head then n := j+1
@@ -199,7 +200,7 @@ private def calculation (s : Source) (first : Layers.Checked .sorts) :
   -- Lower without computed signatures to rule out direct and indirect cycles.
   discard <| lower s.roles s.inputs prior s.views
   let step : Calculation := ⟨⟨first.stages.take n⟩,prior.map (·.head.name),dep.computed,
-    Library.Shares.run⟩
+    evaluate⟩
   return (some step,⟨first.stages.drop n⟩)
 
 structure Plan where

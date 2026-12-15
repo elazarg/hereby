@@ -46,6 +46,16 @@ Here `ends` must be a local result with the ordered roles `statement` and `filin
 
 For a negative history status, use the library's `inactive` result. See [trial 14](../trials/14/RESULTS.md) for the difference between incomplete evidence and an established ending.
 
+## Calculations between clauses
+
+The [share example](../examples/shares.ruleset) uses the same import and provider syntax. The [library catalog](Library.lean) pairs a contract with a Lean evaluator for calculations that need to carry quantities forward. A document can use one such calculation alongside ordinary imports.
+
+1. The compiler checks the clauses through the last local provider with the computed signatures out of scope. This prevents circular eligibility tests.
+2. At runtime each reading supplies a record and a lookup for prior results. The [share evaluator](Library/Shares.lean) reads the complete opening roster, issued quantities and instruction table. It queries eligibility by instruction ID. It returns hits for executed and overdrawn instructions and closing holdings.
+3. [BookRun](BookRun.lean) makes those tuples available to the remaining clauses. The compiler excludes computed signatures when checking incoming evidence. The local rules can use settlement results without allowing a caller to write them directly.
+
+The evaluator is trusted Lean code. Adding a new calculation requires matching its output names and argument order to the declared signatures. The [trial report](../trials/15/RESULTS.md) separates the conservation proof from the integration tests.
+
 ## Extending the language
 
 For a change in wording, start with the phrase table and report vocabulary in [Hebrew.lean](Hebrew.lean). For a new condition, check parsing, role binding, witness origins and evaluation together. Add a case that distinguishes the change from an existing rule, and test the printed forms with [Surface.lean](../trials/13/Surface.lean).

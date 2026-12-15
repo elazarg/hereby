@@ -4,6 +4,8 @@
 
 **Can we state how a rule works while leaving the judgments it depends on open to challenge?**
 
+[Trial 15](../trials/15/RESULTS.md) tests partial ownership across time. The first run matched all 80 sealed synthetic histories. The proof concerns conservation and the tests also check who received each quantity.
+
 [Trial 14](../trials/14/RESULTS.md) compares one imported history module with a forward simulation and applies it to a fictional mandate, Washington filing rules and German agency rules. It is a live regression suite.
 
 [Trial 13](../trials/13/RESULTS.md) uses [all eight sections of Israel’s Gift Law](../examples/il/gift/README.md) to test the Hebrew presentation. Changing a public-interest finding changes who may demand performance of a duty under a gift. The transfer itself stays fixed. [Inspect the Hebrew rules](../examples/il/gift/gift.ruleset).
@@ -119,7 +121,7 @@ CISG 17. For each offer, it ends at the first event meeting all the conditions b
 
 The input fixes the classifications of the communications. The program matches the offer and recipient and identifies the first qualifying event. Evidence can be contested by changing its classification and running both readings. Order stays visible in the computation. The language cannot settle whether a particular ambiguous message counts as a rejection. See [the source and scope](../trials/01/CHECKLIST.md).
 
-This repository is a language lab. It contains competing small designs and fourteen trials. There is no settled grammar, legal database, case-specific advice or audited translation of a body of law.
+This repository is a language lab. It contains competing small designs and fifteen trials. There is no settled grammar, legal database, case-specific advice or audited translation of a body of law.
 
 ## Run it
 
@@ -188,7 +190,7 @@ The [named draft reader](../Law/Draft.lean) feeds the earlier conditional evalua
 
 The original CLI is still available with `lake build`, `lake exe law`, `lake exe law print` and `lake exe law read trials/01/development.law`. Its [demonstration rules](../trials/01/development.law) use the expanded format. [Development.lean](../Law/Development.lean) shows the adapters. `lake test` exercises the original development set.
 
-**`bash check.sh` replays all fourteen trials.** Use `--history` for the archived runs or `--live` for the working library. The [guide](../trials/13/RESULTS.md#שחזור) describes preservation before edits. It verifies the manifests, reproduces the draws, compares saved scores and runs the separate revisions and explorer export checks. Git and a network connection are unnecessary for replay with the pinned toolchain installed.
+**`bash check.sh` replays all fifteen trials.** Use `--history` for the archived runs or `--live` for the working library. The [guide](../trials/13/RESULTS.md#שחזור) describes preservation before edits. It verifies the manifests, reproduces the draws, compares saved scores and runs the separate revisions and explorer export checks. Git and a network connection are unnecessary for replay with the pinned toolchain installed.
 
 ## Findings
 

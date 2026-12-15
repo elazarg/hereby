@@ -53,7 +53,7 @@ out.mkdir(exist_ok=True, parents=True)
 articles = escape(rules.split('סעיפים\n')[1])
 html = '''<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>חובת הצלה · סעיף 1</title>
+<title>חובת הצלה · סעיפים 1 ו־2(ב)</title>
 <style>
 body{max-width:920px;margin:auto;padding:4%;font:18px/1.6 Arial;background:#f7f5ee;color:#182e39}
 h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15}a,summary,b{color:#00685b}
@@ -64,7 +64,7 @@ summary{cursor:pointer}pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywh
 article{padding:1em 3%;background:white;border-right:5px solid #00776a}
 details[open]{font-size:.94em}details[open] summary{font-weight:bold}
 </style>
-<a href="https://fs.knesset.gov.il/14/law/14_lsr_211515.PDF">חוק לא תעמוד על דם רעך · התשנ״ח · סעיף 1 בנוסח המקורי</a>
+<a href="https://fs.knesset.gov.il/14/law/14_lsr_211515.PDF">חוק לא תעמוד על דם רעך · התשנ״ח · סעיפים 1 ו־2(ב) בנוסח המקורי</a>
 <h1>מתי הזעקת אדם אחר נחשבת לעזרה?</h1>
 <p>דן הזעיק את טל לעזרת גיל. מה משתנה אם רק דן מסוגל לעזור? ומה אם דן כלל לא ראה את גיל?</p>
 <p>לחצו על שם הגרסה כדי לקרוא את הממצאים ואת נימוקי המערכת. קו מציין שהמסקנה לא הוסקה. אין בכך קביעה שהחוק הופר.</p>

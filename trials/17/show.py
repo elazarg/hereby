@@ -72,8 +72,8 @@ aside{border-right:4px solid #a76328;padding:0 16px}nav{display:flex;gap:20px;fl
 <p>אמיר מצא שעון, נטל אותו והודיע למשטרה בהקדם. בשתי הגרסאות הראשונות רק עובדה אחת משתנה — האם המשטרה דרשה ממנו למסור לה את השעון.</p>
 <nav><a href="#comparison">רשות וחובה</a><a href="#cases">תוצאות ההרצה</a><a href="https://fs.knesset.gov.il/7/law/7_lsr_209702.pdf">החוק המקורי</a></nav>
 <p>זהו ניסוי בשפה פורמלית לפי החוק בעת חקיקתו. השורות להלן הן הכללים שהמחשב קורא. כל שורת ״לפי״ פותחת מסלול נפרד. בסוגריים מרובעים מופיעים התפקידים במסקנה או במסלול.</p>'''
-for i,part in enumerate(parts):
-    anchor=' id="comparison"' if i==8 else ''
+for part in parts:
+    anchor=' id="comparison"' if part.startswith("<h2>המוצא רשאי למסור") else ''
     html+=f'<article{anchor}>{part}</article>'
 html+='<h2 id="cases">ארבע גרסאות של המקרה</h2>'
 for i,row in enumerate(readings(trace)):

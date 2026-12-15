@@ -1,0 +1,46 @@
+Roles
+  "payer" from "people"
+  "recipient" from "people"
+  "costs" from "items"
+  "order" from "orders"
+  "claim" from "claims"
+
+Findings
+  import "Orders — reimbursement" using "payer" as "debtor" using "recipient" as "creditor" using "costs" as "item" providing "obligation imposed by operative order"
+  import "Orders — exercise of power" using "payer" as "debtor" using "recipient" as "creditor" using "costs" as "item" providing "power to impose obligation"
+  fixed "costs concern the claim" for "costs", "claim" with one "claim"
+  fixed "payer is a party" for "payer", "claim"
+  varying "court decides to make a costs order" for "claim"
+  varying "payer lost" for "payer", "claim"
+  varying "recipient won" for "recipient", "claim"
+  varying "Court of Appeal matter connected with Family Division proceedings" for "claim"
+  varying "Court of Appeal review of a probate or family ruling" for "claim"
+  varying "claim is a statutory SLAPP" for "claim"
+  varying "payer is a defendant" for "payer", "claim"
+  varying "recipient is a claimant" for "recipient", "claim"
+  varying "court finds the misconduct of the payer justifies this award" for "payer", "recipient", "costs"
+
+Articles
+  paragraph nine bars this direction  [payer, recipient, costs]
+    under CPR 44.2(9) and (10)  [claim]
+      if costs concern the claim
+      and claim is a statutory SLAPP
+      and payer is a defendant
+      and recipient is a claimant
+      unless court finds the misconduct of the payer justifies this award
+  power to impose obligation  [payer, recipient, costs]
+    under CPR 44.2(1)(a) and (2)(b)  [claim]
+      if costs concern the claim
+      and payer is a party
+      and payer is a party  [payer := recipient]
+      and payer differs from recipient
+      unless paragraph nine bars this direction
+  the general rule favours this award  [payer, recipient, costs]
+    under CPR 44.2(2)(a) subject to (3) and (9)  [claim]
+      if costs concern the claim
+      and court decides to make a costs order
+      and power to impose obligation
+      and payer lost
+      and recipient won
+      unless Court of Appeal matter connected with Family Division proceedings
+      unless Court of Appeal review of a probate or family ruling

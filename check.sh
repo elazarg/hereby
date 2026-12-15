@@ -263,4 +263,5 @@ python3 -B trials/17/show.py
 python3 -B trials/18/show.py
 "$leanbin" --run trials/19/Portable.lean
 python3 -B trials/19/check.py
-printf "All nineteen trials passed.\n"
+python3 -B trials/20/check.py
+printf "All twenty trials passed.\n"

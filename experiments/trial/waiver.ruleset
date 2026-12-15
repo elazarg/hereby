@@ -1,0 +1,25 @@
+Roles
+  "term" from "terms"
+  "notice" from "notices"
+
+Findings
+  fixed "buyer waived an executory term" for "term"
+  varying "buyer sent notice" for "notice"
+  varying "seller received notice" for "notice"
+  varying "notice demands strict performance of term" for "notice", "term"
+  varying "notification is reasonable" for "notice"
+  varying "material change in reliance on waiver" for "term"
+  varying "retraction unjust because of that change" for "term"
+
+In each reading
+  "reliance blocks retraction" for "term"
+    under "2-209(5) exception"
+      if "material change in reliance on waiver" and "retraction unjust because of that change"
+  "strict performance restored" for "term"
+    under "2-209(5) term by term" for some "notice"
+      if "buyer waived an executory term"
+      and "buyer sent notice"
+      and "seller received notice"
+      and "notice demands strict performance of term"
+      and "notification is reasonable"
+      and not "reliance blocks retraction"

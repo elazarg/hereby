@@ -82,3 +82,7 @@ bash experiments/semantics/check.sh /tmp/law-semantics
 ```
 
 Open `/tmp/law-semantics/meaning.html` locally. Choose an observation and an input protocol, then compare two states and try the shortest distinguishing sequence. The script also runs the Lean proofs, cross-checks the machine partitions in Python and compares the finite experiments with [recorded results](../../experiments/semantics/results.txt).
+
+## Follow-up
+
+The [blinded waiver trial](../../experiments/trial/README.md) tested two frozen engines on an independently selected provision. Both lost the same distinction when a notice covered only one of two terms. The existing Law language handled the extension.

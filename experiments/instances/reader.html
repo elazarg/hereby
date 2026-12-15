@@ -52,6 +52,16 @@ summary .marker{margin:0 .5rem;vertical-align:middle}
 .legend{font-size:.88em;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 pre{font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere}
 footer{margin:24px 0}
+.delta{padding:7px 12px;margin:4px 0;border-inline-start:3px solid #13765d;background:#f1f8f5;overflow-wrap:anywhere}
+.before{background:#faf3ed;border-color:#bb7450}
+#contrast{margin-top:10px}
+#contrast h3{font-size:.92rem;margin:10px 0 4px}
+#evidence summary{font-weight:500}
+#evidence select{display:inline-block;width:auto;margin:0}
+#evidence{padding:12px 16px}
+#answer h1 bdi{cursor:help}
+#answer [dir=rtl]{font-family:Arial,sans-serif}
+#cases bdi{flex:1;text-align:start}
 @media(max-width:790px){.grid,.controls{grid-template-columns:1fr}.grid{gap:12px}aside{position:static}#cases{display:flex;max-height:none;padding-bottom:8px}#cases button{min-width:145px;max-width:200px;flex:none}header{flex-wrap:wrap}.test{flex-wrap:wrap;gap:8px}.test button{margin-left:32px}.test .body{flex-basis:calc(100% - 36px)}.controls{gap:7px;margin:12px 0}article,.result,details{padding:11px}header strong{font-size:1rem}}
 </style>
 <main>
@@ -66,6 +76,8 @@ footer{margin:24px 0}
 <aside><h2>Readings</h2><p>Choose a case to inspect the same question.</p><div id="cases"></div></aside>
 <section aria-live="polite">
 <div id="answer" class="result"></div>
+<details id="evidence"><summary>Compare evidence across readings</summary>
+<div id="contrast"></div></details>
 <div class="bar"><h2>Rule applications</h2><button id="all">Expand all</button></div>
 <p class="muted">Each card tests one assignment. Follow a premise to inspect its grounds. Use browser Back to return.</p>
 <div class="legend"><span class="rule">Derived</span> · <span class="input">Evidence</span> · <span class="role">Role</span> · <span class="code">Operator</span> · Hover or focus a token for its declaration.</div>
@@ -129,6 +141,27 @@ function reason(ans){
  if(tag==="uncovered")return codes[tag]+" · "+detail.map(x=>x??"projected key").join(", ");
  return codes[tag];
 }
+let comparison=null;
+function compareEvidence(){
+ const panel=$("contrast"),row=book.rows[i];
+ panel.replaceChildren();
+ $("evidence").hidden=book.rows.length<2;
+ if(book.rows.length<2)return;
+ const other=comparison?.book===b&&comparison?.row!==i?comparison.row:i===0?1:0;
+ const ref=book.rows[other];
+ const select=item(item(panel,"label","Compare with "),"select","");
+ select.dir="auto";
+ fill(select,book.rows.flatMap((r,n)=>n===i?[]:[[n,r.name]]),other);
+ select.onchange=()=>{comparison={book:b,row:+select.value};compareEvidence()};
+ for(const [a,c,style] of [[row,ref,"delta"],[ref,row,"delta before"]]){
+  const differences=a.facts.filter(f=>!c.facts.some(t=>t[0]===f[0]));
+  const heading=item(panel,"h3","Only in ");
+  item(heading,"bdi",a.name);
+  for(const line of differences)item(panel,"div",line[h],style).dir=dir();
+  if(!differences.length)item(panel,"small","No unique findings");
+ }
+ item(panel,"small","Shared facts are omitted. Each line preserves its original polarity.");
+}
 function draw(){
  tip.hidden=true;
  const parts=location.hash.slice(1).split("/").map(Number);
@@ -160,7 +193,12 @@ function draw(){
  const status=row.answers[j], answer=$("answer");
  answer.replaceChildren();
  answer.className="result "+(status[0]==="supported"?"yes":status[0]==="absent"?"":"unsure");
- item(answer,"h1",sig.text[h]).dir=dir();
+ const title=item(answer,"h1","");title.dir=dir();
+ for(const part of book.questions[j][h].split(/("[^"]*")/)){
+  if(part.startsWith('"'))token(title,part.slice(1,-1),"",sig.text[h]);
+  else title.append(part);
+ }
+ compareEvidence();
  slots(answer,sig.roles.map((r,n)=>[r,target[1][n]]));
  const summary=item(answer,"div","","ground");marker(summary,status[0]);
  item(summary,"strong",reason(status));item(summary,"bdi",row.name,"muted");

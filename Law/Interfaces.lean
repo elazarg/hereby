@@ -53,6 +53,8 @@ structure Interface where
   forms : List ActionForm := []
   /-- Pairs of derived relations and the positive guards licensing negation. -/
   coverage : List (String × String) := []
+  /-- Only these formal domains may be inferred from a client's role declarations. -/
+  parameters : Names := []
   deriving DecidableEq
 
 /-- A named individual is a derived unary relation over a typed domain.
@@ -99,6 +101,7 @@ def qualifyKey (scope : Option String) (key : String) : String :=
 private structure Binding where
   role : String → String
   symbol : String → String
+  domain : String → String
 
 private def Binding.action (b : Binding) (a : Action) : Action :=
   {a with verb := b.symbol a.verb, actor := b.role a.actor, target := a.target.map b.role,
@@ -120,7 +123,7 @@ private def Binding.test (b : Binding) : Condition → Condition
   | .exactly n k c => .exactly n (b.role k) (b.call c)
   | .compare (.literal x v) => .compare (.literal (b.role x) v)
   | .compare (.same sign x y) => .compare (.same sign (b.role x) (b.role y))
-  | .compare (.bound op x n d) => .compare (.bound op (b.role x) n d)
+  | .compare (.bound op x n d) => .compare (.bound op (b.role x) n (b.domain d))
   | .compare (.less x y) => .compare (.less (b.role x) (b.role y))
   | .compare (.before sign x y) => .compare (.before sign (b.role x) (b.role y))
   | .compare (.within n x y) => .compare (.within n (b.role x) (b.role y))
@@ -140,6 +143,22 @@ private def instantiate (i : Interface) (b : Binding) : Except String Block := d
       clauses := d.clauses.map rename
       gate := d.gate.map b.call
       performance := d.performance.map fun p => ⟨b.symbol p.result,p.routes.map rename⟩ }
+
+/-- Instantiate each parameter consistently. Do not let two distinct
+    interface sorts collapse, including a parameter and a fixed sort. -/
+private def inferDomains (i : Interface) (roles : Env) (args : Names) : Except String Env := do
+  unless unique i.parameters && i.parameters.all (i.roles.map Prod.snd).contains do
+    throw ("invalid domain parameters for " ++ i.key)
+  let mut mapping : Env := []
+  for (actual,(_,formal)) in args.zip i.roles do
+    let some domain := roles.lookup actual | throw s!"{i.key} requires {actual} from {formal}"
+    let expected := (mapping.lookup formal).getD formal
+    if (!i.parameters.contains formal || (mapping.lookup formal).isSome) && domain != expected then
+      throw s!"{i.key} requires {actual} from {expected}"
+    if mapping.any (fun (k,v) => k != formal && v == domain) then
+      throw s!"{i.key} aliases distinct domains at {domain}"
+    mapping := (formal,domain) :: mapping
+  return mapping
 
 def dependency (catalog : List Interface) (roles : Env) (line : String)
     (validate : Interface → Except String Unit := fun _ => pure ()) : Except String Dependency := do
@@ -162,11 +181,9 @@ def dependency (catalog : List Interface) (roles : Env) (line : String)
   validate i
   let mapped ← c.bind ⟨i.key,i.roles.map Prod.fst⟩
   unless unique mapped.args do throw "import aliases distinct roles"
-  for (actual,(_,domain)) in mapped.args.zip i.roles do
-    unless roles.lookup actual == some domain do
-      throw s!"{i.key} requires {actual} from {domain}"
+  let domains ← inferDomains i roles mapped.args
   let bindRole := fun x => (c.changes.lookup x).getD x
-  let b : Binding := ⟨bindRole, qualify scope⟩
+  let b : Binding := ⟨bindRole, qualify scope, fun x => (domains.lookup x).getD x⟩
   let findings ← i.exports.mapM fun f => do
     unless f.sig.args.all (fun x => (i.roles.lookup x).isSome) do
       throw ("undeclared interface role in " ++ i.key)

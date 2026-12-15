@@ -73,7 +73,11 @@ Findings
   import "ישראל — היועץ המשפטי לממשלה" using "דורש" as "אדם"
 ```
 
-The [Israeli interface](Library/IL.lean) declares two fixed findings about a person. The import binds that person to the local claimant. A different law can bind the same person role to a reviewer. Each local role must belong to the domain declared by the interface. Omit the substitution when the names already agree.
+The [Israeli interface](Library/IL.lean) declares two fixed findings about a person. The import binds that person to the local claimant. A different law can bind the same person role to a reviewer. By default each local role must belong to the domain declared by the interface. Omit the substitution when the names already agree.
+
+An interface may list domain names in `Interface.parameters`. The resolver infers each from the client's role declarations after substitution. All occurrences of one parameter must agree, including units in numerical bounds. Distinct formal domains must remain distinct, even when only one is a parameter. The parameters must be unique and present among the declared role domains.
+
+The [event library](Library/Events.lean) uses this facility in three imports. `Events — by review` orders the event, review and certification limit on one scale. `Messages — delivery` links dispatch and arrival by message and addressee. `Evidence — written declaration` joins content, form and attribution on one document. See the [same observation policy](../experiments/evidence/README.md) applied to performance of an undertaking and dispatch of acceptance for an offer.
 
 [Resolution](Interfaces.lean) rejects unknown interfaces, incompatible roles and repeated bindings. [The source reader](Book/Source.lean) rejects collisions between imported and local finding names. The document retains the import in both print forms. Expanded calls show the local arguments. The checked inverse assumes the same [edition](Edition.lean) on reading and printing.
 

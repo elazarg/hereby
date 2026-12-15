@@ -8,6 +8,8 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 ## What rules can it express?
 
+What does “not yet performed” mean when the record ends yesterday? The [dated evidence experiment](experiments/evidence/README.md) starts with a written undertaking in Hebrew and reuses the same test for dispatch of an acceptance in international sales. Its inspector lets you change one fact and follow the consequences through a rule.
+
 [Trial 23](trials/23/RESULTS.md) froze the language and tested [73 source questions](trials/23/CATALOG.md) across domestic law, treaties, four religious traditions, chess, Go, HTTP and fiction. In cross-review, a wage model incorrectly treated a referral back to the employer as a transfer of responsibility. Jewish inheritance and Go exposed a shared limit on following relationships through an unknown number of links.
 
 The [live follow-up](experiments/induction/README.md) traces descent and control through any number of links on a finite record. In the [inheritance example](examples/inheritance.book), the same rules compare children, grandchildren and a great-grandchild. The book also tells the reader when to check a contradictory pedigree or continue beyond its scope.

@@ -1,3 +1,4 @@
+import Law.Library.Events
 import Law.Library.Orders
 import Law.Library.Social
 
@@ -37,7 +38,22 @@ private def orders : Library.Orders.Terms where
   imposed := "החיוב נקבע בצו תקף"
   reimburse := "לשפות"
 
-def interfaces := Library.Orders.interfaces orders ++
+private def events : Law.Rel.Env := [
+  ("Events — by review","אירועים — עד מועד הבדיקה"),
+  ("subject","נושא"),("event time","מועד האירוע"),("review","מועד"),("limit","גבול"),
+  ("occurs","אירע"),("inspect","בדיקה"),("certified through","רישום מלא עד"),
+  ("covered","כיסוי"),("occurred by review","כבר אירע"),("not yet","טרם אירע"),
+  ("witnessed","נמצא תיעוד"),("Witness suffices","די בתיעוד חיובי"),("Positive answer","ממצא חיובי"),
+  ("Certified interval","תחום הרישום"),("Observed event","אירוע מתועד"),("Certified absence","היעדר ברישום מלא"),
+  ("Messages — delivery","הודעות — מסירה"),("message","הודעה"),("sender","שולח"),
+  ("recipient","נמען"),("matter","עניין"),("dispatch","משלוח"),("receipt","קבלה"),
+  ("about","תוכן ההודעה"),("send","לשלוח"),("arrived","הגיעה"),("sent","נשלחה"),
+  ("delivered","נמסרה"),("Dispatch","משלוח הודעה"),("Same message and addressee","אותה הודעה ואותו נמען"),
+  ("Evidence — written declaration","ראיות — הצהרה בכתב"),("document","מסמך"),
+  ("declarant","מצהיר"),("declaration","הצהרה"),("written","בכתב"),("records","מתעד"),
+  ("attributed to","מיוחס"),("declared in writing","הצהיר בכתב"),("Same document","אותו מסמך")]
+
+def interfaces := Library.Events.interfaces events ++ Library.Orders.interfaces orders ++
   [Library.Social.familyWith "קשרים חברתיים — משפחה" "אדם" "קרוב" "אנשים" "האדם האחר נמנה עם בני המשפחה",
   directed "להושיט עזרה" "הושיט עזרה",
   directed "להודיע" "הודיע",directed "למסור את האבידה" "מסר את האבידה",withdrawal]

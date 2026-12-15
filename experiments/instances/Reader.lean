@@ -69,19 +69,23 @@ private def encode (title raw : String) : IO Json := do
     return Json.mkObj [("key",toJson a.name),("kind",toJson kind),("roles",toJson a.args),
       ("text",← bilingual (fact.map Fact.text |>.getD (signatureText a))),
       ("origin",← bilingual ((origins.lookup a.name).getD ""))]
-  let readings := rows.zipIdx.map fun ((row,i) : Explanation.Reading × Nat) =>
+  let questions ← targets.mapM fun a => bilingual (signatureText a)
+  let readings ← (rows.zip d.plan.rows).zipIdx.mapM fun ((row,inputs),i) => do
     let title := (d.source.readings[i]?.map Law.Across.Reading.name).getD s!"#{i+1}"
     let attempts := row.attempts.map fun (a : Explanation.Attempt) =>
       Json.arr #[atom a.hit.conclusion,toJson a.hit.label,toJson a.hit.binding,toJson a.passed,
         toJson (a.tests.map check)]
     let answers := targets.map fun target => answer (Answer.classify d.plan.coverage target row.hits)
-    Json.mkObj [("name",toJson title),("answers",toJson answers),("attempts",toJson attempts)]
+    let facts ← inputs.facts.mapM fun (a,yes) =>
+      bilingual ((if yes then "Yes " else "No ") ++ signatureText a)
+    return Json.mkObj [("name",toJson title),("answers",toJson answers),("attempts",toJson attempts),
+      ("facts",toJson facts)]
   IO.println s!"{title} · {readings.length} readings · {targets.length} ground questions"
   return Json.mkObj [
     ("title",toJson title),("hebrew",toJson (Surface.detect raw == .he)),
     ("source",← bilingual (flow d.source.text)),("signatures",toJson signatures),
     ("roles",toJson d.source.roles),("rules",toJson (← p.rules.mapM ruleData)),
-    ("targets",toJson (targets.map atom)),("rows",toJson readings)]
+    ("questions",toJson questions),("targets",toJson (targets.map atom)),("rows",toJson readings)]
 
 def main (args : List String) : IO Unit := do
   let out :: files := args | throw (IO.userError "provide an output path and at least one book")

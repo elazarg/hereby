@@ -4,6 +4,8 @@ One book can now ask two questions about the same people, companies or events wi
 
 ## Start with one changed link
 
+The heading shows the question with the actual participants filled in. Hover or focus a name to see the declaration. Open **Compare evidence across readings** and choose a second reading to see only the input facts that differ, including explicit negative observations. The panel lists changes whether or not they affect the selected answer.
+
 In [groups.book](groups.book), A has a voting majority in B. In the second reading, B exercises dominant influence over C. Keep A and C selected and change the conclusion from `subsidiary undertaking` to `subsidiary company`. Follow the two `controls` calls. One permits the path through B. The other has no second link under its narrower input rule.
 
 The [Companies Act 2006, section 1159](https://www.legislation.gov.uk/ukpga/2006/46/section/1159) and [section 1162](https://www.legislation.gov.uk/ukpga/2006/46/section/1162) motivate this distinction. This example uses only the majority-vote and actual dominant-influence grounds indicated in the rule labels, on a population of companies. It exercises transitivity independently under each test. Rights attribution, the remaining grounds, schedules and further questions about group structure stay outside the model. An absent result is relative to these modeled grounds.

@@ -1,0 +1,2 @@
+80/80 histories matched exactly. Failed indices []
+1440 balances and 500 instructions tested.

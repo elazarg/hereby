@@ -39,7 +39,7 @@ Use the [placement test](../composition/meaning.md#where-meaning-belongs) on eac
 
 ### What would justify further changes?
 
-1. **Two histories in one book.** A person can hold citizenship and an office on different dates. Try importing two instances, then exchange their records. Require independent public names and a failed cross-binding test before extending module syntax. The [existing probe](../composition/Boundaries.lean) documents the collision today.
+1. **Two histories in one book.** [Implemented and tested with two independent authorizations](../instances/README.md). The original proposal follows. A person can hold citizenship and an office on different dates. Try importing two instances, then exchange their records. Require independent public names and a failed cross-binding test before extending module syntax. The [existing probe](../composition/Boundaries.lean) documents the collision today.
 2. **Changes in law.** Supply two editions of one provision, a repeal, an act and a judgment. Test amendment date, commencement date and date of finality independently. An edition link must remain meaningful even if its rule is never invoked. A priority rule needs its own legal basis.
 3. **Payments and thresholds.** Add computed expressions only when an actual question needs composition, such as an indexed cap with a specified rounding rule. Every added expression must expose its reads, binding roles, evidence requirements and printable form. Reuse a library definition once the policy is shared by independent examples.
 

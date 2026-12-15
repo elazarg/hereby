@@ -1,0 +1,102 @@
+import Law.AuditReport
+import Law.Explanation
+import Lean.Data.Json
+
+/-! A static inspector for small checked books. The browser follows ground
+    references and filters attempts. It never re-evaluates a rule. -/
+open Law.Book Law.Rel Law.Draft
+open Lean (Json toJson)
+
+private def get (x : Except String α) : IO α := do
+  match x with
+  | .error msg => throw (IO.userError msg)
+  | .ok value => return value
+
+private def atom (a : Atom) := toJson (a.name,a.args)
+
+private def answer : Answer → Json
+  | .supported hits => toJson ("supported",hits.map (·.label))
+  | .uncovered missing => toJson ("uncovered",missing.map (·.map signatureText))
+  | .absent => toJson ("absent",([] : Names))
+  | .pending => toJson ("pending",([] : Names))
+
+private def check (t : Explanation.Test) : Json :=
+  let item := t.premise.map fun (a,_) => atom a
+  let label := t.premise.map fun (_,origin) => match origin with
+    | .derived status => answer status
+    | .supplied (some value) => toJson [if value then "yes" else "no"]
+    | .supplied none => toJson ["closed"]
+    | .filtered => toJson ["filtered"]
+  Json.arr #[toJson t.passed,toJson item,toJson label,toJson t.count]
+
+private def bilingual (text : String) : IO Json := do
+  return toJson [text,← get (Hebrew.convert true text)]
+
+private def ruleData (r : Rule) : IO Json := do
+  let tests ← r.tests.mapM fun g => do
+    let text := match g with
+      | .ask positive a => (if positive then "" else "not ") ++ signatureText a
+      | _ => g.text
+    -- Classify quoted tokens by their slots, even if a role, value and
+    -- predicate share exactly the same spelling.
+    let slots : List String := match g with
+      | .ask _ a =>
+        if (Action.ofAtom? a).isSome then ["role","symbol"] ++ List.replicate (a.args.length - 1) "role"
+        else "symbol" :: List.replicate a.args.length "role"
+      | .exactly _ _ a => ["column","symbol"] ++ List.replicate a.args.length "role"
+      | .bound .. => ["role","unit"]
+      | .literal .. => ["role","literal"]
+      | .same .. | .less .. | .within .. | .before .. => ["role","role"]
+    unless (text.splitOn "\"").length == 2 * slots.length + 1 do
+      throw (IO.userError ("unexpected guard layout under " ++ r.label))
+    return Json.mkObj [("slots",toJson slots),("text",← bilingual text),("key",toJson (g.read?.map (·.2.name))),
+      ("roles",toJson g.args)]
+  return Json.mkObj [("label",toJson r.label),("head",atom r.result),("tests",toJson tests)]
+
+private def encode (title raw : String) : IO Json := do
+  let d ← get (Surface.read raw)
+  let p := d.plan.program
+  let rows ← get (Explanation.initial d)
+  let some first := rows.head? | throw (IO.userError "no readings")
+  let targets := (first.attempts.map (·.hit.conclusion)).eraseDups
+  if targets.isEmpty then throw (IO.userError "no ground rule assignments to display")
+  let origins := d.source.dependencies.flatMap fun dep =>
+    (dep.findings.map Fact.sig ++ dep.computed ++ (dep.definitions.flatMap Definition.expand).map Definition.head).map
+      fun a => (a.name,dep.text.trimAscii.toString)
+  let signatures ← (p.inputs ++ p.outputs).mapM fun a => do
+    let fact := d.source.facts.find? (·.sig.name == a.name)
+    let kind := if fact.isSome then "input" else if p.outputs.contains a then "rule" else "calculation"
+    return Json.mkObj [("key",toJson a.name),("kind",toJson kind),("roles",toJson a.args),
+      ("text",← bilingual (fact.map Fact.text |>.getD (signatureText a))),
+      ("origin",← bilingual ((origins.lookup a.name).getD ""))]
+  let readings := rows.zipIdx.map fun ((row,i) : Explanation.Reading × Nat) =>
+    let title := (d.source.readings[i]?.map Law.Across.Reading.name).getD s!"#{i+1}"
+    let attempts := row.attempts.map fun (a : Explanation.Attempt) =>
+      Json.arr #[atom a.hit.conclusion,toJson a.hit.label,toJson a.hit.binding,toJson a.passed,
+        toJson (a.tests.map check)]
+    let answers := targets.map fun target => answer (Answer.classify d.plan.coverage target row.hits)
+    Json.mkObj [("name",toJson title),("answers",toJson answers),("attempts",toJson attempts)]
+  IO.println s!"{title} · {readings.length} readings · {targets.length} ground questions"
+  return Json.mkObj [
+    ("title",toJson title),("hebrew",toJson (Surface.detect raw == .he)),
+    ("source",← bilingual (flow d.source.text)),("signatures",toJson signatures),
+    ("roles",toJson d.source.roles),("rules",toJson (← p.rules.mapM ruleData)),
+    ("targets",toJson (targets.map atom)),("rows",toJson readings)]
+
+def main (args : List String) : IO Unit := do
+  let out :: files := args | throw (IO.userError "provide an output path and at least one book")
+  let mut books := #[]
+  let mut rest := files
+  for _ in [:files.length] do
+    let file :: tail := rest | break
+    rest := tail
+    let mut raw ← IO.FS.readFile file
+    if file.endsWith ".ruleset" then
+      let cases :: more := rest | throw (IO.userError "missing evidence")
+      rest := more
+      raw := raw.trimAsciiEnd.toString ++ "\n\n" ++ (← IO.FS.readFile cases)
+    let title := (System.FilePath.mk file).fileStem.getD "Book"
+    books := books.push (← encode title raw)
+  if books.isEmpty then throw (IO.userError "provide a book")
+  let html ← IO.FS.readFile "experiments/instances/reader.html"
+  IO.FS.writeFile out (html.replace "/*BOOKS*/" ((Json.arr books).compress.replace "<" "\\u003c"))

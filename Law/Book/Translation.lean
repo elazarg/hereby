@@ -13,7 +13,7 @@ def phrases : List (String × String) := [
   ("did","ביצע"), ("towards","כלפי"), ("concerning","בעניין"),
   ("at","במועד"), ("had already performed","כבר ביצע"), ("before","לפני"),
   ("Roles","תפקידים"), ("Findings","ממצאים"),
-  ("import","ייבוא"), ("providing","עם הגדרה של"), ("fixed","ממצא קבוע"), ("varying","ממצא משתנה"),
+  ("import","ייבוא"), ("named","בשם"), ("providing","עם הגדרה של"), ("fixed","ממצא קבוע"), ("varying","ממצא משתנה"),
   ("with one","עם ערך יחיד עבור"),
   ("In each reading","בכל גרסה בנפרד"), ("Across readings","הכרעה על סמך הגרסאות"),
   ("After the register","לאחר בדיקת המרשם"), ("Register","מרשם"),

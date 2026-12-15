@@ -1,6 +1,6 @@
 # Which parts of a rule can be reused?
 
-> **Status.** The first two findings below describe earlier behavior. The live readers now agree on the count, reject circular counts and preserve coverage when adding an unused rule. [Direct quantity bounds and three follow-up experiments](../structure/README.md) address the constant operand case. The tables below record the original observations.
+> **Status.** The first two findings below describe earlier behavior. The live readers now agree on the count, reject circular counts and preserve coverage when adding an unused rule. [Direct quantity bounds and three follow-up experiments](../structure/README.md) address the constant operand case. The live language also supports [named imports](../instances/README.md), including independent recursive definitions. The tables below record the original observations.
 
 Language design review of `3edf611`, following the [semantic review](../../docs/semantics/gaps.md) and [applicability work](../applicability/README.md). The review covers the bilingual book language, its standard library and selected Lean clients. The examples test executable models. Their original interpretations and scope limits remain in force.
 

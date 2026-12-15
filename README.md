@@ -208,6 +208,7 @@ The current language handles finite domains, named findings, ordered rule defini
 - [Try the radio amendment](trials/12/GUIDE.md) for an interactive example of how a one-line change affects five cases.
 - [Review the trial notebook](docs/TRIALS.md#findings), including failed translations, held-out cases and subsequent repairs. Earlier experiments on procedures, testimony and resources use separate interfaces.
 - [Compare alternative semantics](docs/semantics/README.md) and [see where concepts change meaning](docs/semantics/gaps.md) between the book language, libraries and experimental evaluators.
+- [Inspect rule applications across legal systems](experiments/instances/README.md) and follow individual premises to see why a conclusion was reached or what failed. Build the browser with `bash experiments/instances/build.sh /tmp/inspect.html`.
 - [Compare structured rules with case findings](experiments/structure/README.md) for monetary ceilings, citizenship history and a duty to send a report. The interactive Hebrew comparison shows actual bindings and direct conflicts.
 - [Review language compositionality](experiments/composition/README.md) across 89 books, including the effects of extracting helpers, counting groups and carrying coverage into a final decision.
 - [Explore the implementation](Law/BookCore.lean) from [clause syntax](Law/Book/Syntax.lean) and [compilation](Law/Book/Compile.lean) through [evaluation](Law/BookRun.lean) and [printing](Law/Projection.lean).

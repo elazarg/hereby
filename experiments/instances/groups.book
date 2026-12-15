@@ -1,0 +1,47 @@
+Roles
+  "parent" from "companies"
+  "child" from "companies"
+  "intermediate" from "companies"
+
+Findings
+  import "Companies — chain of control" using "parent" as "holding company" using "child" as "subsidiary" named "company" providing "company.direct control"
+  import "Companies — chain of control" using "parent" as "holding company" using "child" as "subsidiary" named "undertaking" providing "undertaking.direct control"
+  varying "majority of voting rights" for "parent", "child"
+  varying "exercises dominant influence" for "parent", "child"
+
+In each reading
+  "company.direct control" for "parent", "child"
+    under "1159(1)(a) — votes" if "majority of voting rights"
+  "undertaking.direct control" for "parent", "child"
+    under "1162(2)(a) — votes" if "majority of voting rights"
+    under "1162(4)(a) — influence" if "exercises dominant influence"
+  "subsidiary company" for "parent", "child"
+    under "1159(1) — chain" if "company.controls" and "parent" differs from "child"
+  "subsidiary undertaking" for "parent", "child"
+    under "1162(5) — chain" if "undertaking.controls" and "parent" differs from "child"
+
+Evidence
+Domain "companies" contains "A", "B", "C"
+Complete "majority of voting rights"
+Complete "exercises dominant influence"
+
+Reading "Two majorities"
+Yes "majority of voting rights" for "A", "B"
+Yes "majority of voting rights" for "B", "C"
+
+Reading "Influence on the second link"
+Yes "majority of voting rights" for "A", "B"
+Yes "exercises dominant influence" for "B", "C"
+
+Reading "Influence on the first link"
+Yes "exercises dominant influence" for "A", "B"
+Yes "majority of voting rights" for "B", "C"
+
+Reading "Reversed second link"
+Yes "majority of voting rights" for "A", "B"
+Yes "exercises dominant influence" for "C", "B"
+
+Reading "Two grounds for one link"
+Yes "majority of voting rights" for "A", "B"
+Yes "majority of voting rights" for "B", "C"
+Yes "exercises dominant influence" for "B", "C"

@@ -60,6 +60,10 @@ A literal bound costs no binding and need not appear in the evidence. Its role s
 
 [Guard.read?](Relations/Syntax.lean) records direct reads, negative reads and counts. Counts and negatives over register effects require settlement. Across readings the compiler retains every-reading coverage for a requested relation whenever the guard key survives. A projected-away key still gives an uncovered answer. This does not authorize a negative premise without its explicit guard.
 
+## Inspecting a result
+
+Import [Law.Explanation](Explanation.lean) and call `Law.Book.Explanation.initial d` to inspect all bindings of the per-reading rules in a checked book. Each test records its Boolean result and any ground premise or observed column count. An explicit no, an omission under completeness, a filtered input and missing coverage have distinct representations. Successful matches are checked against the evaluator. See the [HTML inspector](../experiments/instances/README.md#inspect-any-small-book) for a client. This diagnostic enumerates unsuccessful assignments too. It covers only the initial stage, and can cost much more memory than a normal run.
+
 ## Shared findings
 
 Put imports at the start of `Findings`, before local declarations. For example, the English rendering of the [Gift Law](../examples/il/gift/gift.ruleset#L14) contains
@@ -72,6 +76,15 @@ Findings
 The [Israeli interface](Library/IL.lean) declares two fixed findings about a person. The import binds that person to the local claimant. A different law can bind the same person role to a reviewer. Each local role must belong to the domain declared by the interface. Omit the substitution when the names already agree.
 
 [Resolution](Interfaces.lean) rejects unknown interfaces, incompatible roles and repeated bindings. [The source reader](Book/Source.lean) rejects collisions between imported and local finding names. The document retains the import in both print forms. Expanded calls show the local arguments. The checked inverse assumes the same [edition](Edition.lean) on reading and printing.
+
+Use `named` after role substitutions and before `providing` to bind independent instances. The Hebrew keyword is `בשם`.
+
+```text
+  import "History — effect until ended" named "grant"
+  import "History — effect until ended" named "office"
+```
+
+Use `"grant.begins"` and `"office.begins"` in evidence, and `"grant.effective"` and `"office.effective"` in rules. The qualifier cannot contain a dot or claim a reserved action header. The prefix applies to public predicates, action verbs and labels. Roles, units and literal values keep their names. A local provider must supply the qualified signature. Unnamed imports retain their existing vocabulary. See [two independent recursive definitions](../experiments/instances/groups.book).
 
 To add an interface, declare its roles and exported findings in a library module, register it in the catalog and rebuild `Law.Hebrew`. Only explicitly imported findings enter scope. An interface can also supply per-reading rules. Evidence stays with the case. The office example assumes a single relevant time and capacity per case. Questions about changing officeholders or authority for a particular matter would require extra arguments.
 

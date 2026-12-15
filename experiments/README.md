@@ -8,6 +8,7 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Question | Start here |
 |---|---|
+| How can two tests share an inference policy and keep separate evidence? | [Named imports and the rule inspector](instances/README.md) |
 | Which distinctions survive when legal terms become rules? | [Quantities, status and delivery](structure/README.md) and the [register and coverage regressions](composition/README.md) |
 | When is a missing result outside the rule’s scope? | [Applicability, counts and queries](applicability/README.md) |
 | How do recursive rules find a path without a fixed depth? | [Induction](induction/README.md), including commands for the separate trial 23 corpus and larger sweeps |

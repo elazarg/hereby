@@ -72,43 +72,74 @@ structure Dependency where
   computed : List Atom
   forms : List ActionForm := []
   coverage : List (String × String) := []
+  qualifier : Option String := none
   deriving Repr, DecidableEq
 
 def Dependency.text (d : Dependency) :=
   "  import " ++ d.request.text ++
+  (d.qualifier.map (fun n => " named " ++ quote n)).getD "" ++
   (if d.provided.isEmpty then "" else " providing " ++ namesText (d.provided.map Atom.name))
 
-private def rebindCall (f : String → String) (c : Call) : Call :=
-  let action := c.action.map fun a =>
-    {a with actor := f a.actor, target := a.target.map f, matter := f a.matter, time := a.time.map f}
-  {c with action, alreadyBy := c.alreadyBy.map f, changes := c.changes.map fun (x,y) => (f x,f y)}
+/-- An instance gives the public symbols and grounds a common name.
+    Role substitution is a separate operation. Literals, domain names and
+    evidence values never pass through either map. -/
+def qualify (scope : Option String) (key : String) : String :=
+  match scope with
+  | none => key
+  | some n => n ++ "." ++ key
 
-/-- Rename only role positions. Labels, literals and relation names are data. -/
-private def rebind (f : String → String) : Condition → Condition
-  | .test b c => .test b (rebindCall f c)
-  | .exactly n k c => .exactly n (f k) (rebindCall f c)
-  | .compare (.literal x v) => .compare (.literal (f x) v)
-  | .compare (.same b x y) => .compare (.same b (f x) (f y))
-  | .compare (.bound b x n d) => .compare (.bound b (f x) n d)
-  | .compare (.less x y) => .compare (.less (f x) (f y))
-  | .compare (.before b x y) => .compare (.before b (f x) (f y))
-  | .compare (.within n x y) => .compare (.within n (f x) (f y))
-  | .compare (.ask b a) => .compare (.ask b {a with args := a.args.map f})
-  | .compare (.exactly n k a) => .compare (.exactly n (f k) {a with args := a.args.map f})
+/-- Metadata and evaluator callbacks may refer to an action by its encoded
+    key without carrying a full signature. Preserve the status header. -/
+def qualifyKey (scope : Option String) (key : String) : String :=
+  if Action.reserved key then
+    let header := (key.splitOn "] ").headD "" ++ "] "
+    header ++ qualify scope (key.dropPrefix header).toString
+  else qualify scope key
 
-private def instantiate (i : Interface) (f : String → String) : Except String Block := do
+private structure Binding where
+  role : String → String
+  symbol : String → String
+
+private def Binding.action (b : Binding) (a : Action) : Action :=
+  {a with verb := b.symbol a.verb, actor := b.role a.actor, target := a.target.map b.role,
+          matter := b.role a.matter, time := a.time.map b.role}
+
+private def Binding.signature (b : Binding) (a : Atom) : Atom :=
+  match Action.ofAtom? a with
+  | some act => (b.action act).atom
+  | none => ⟨b.symbol a.name,a.args.map b.role⟩
+
+private def Binding.call (b : Binding) (c : Call) : Call :=
+  let action := c.action.map b.action
+  {c with action, relation := (action.map (·.atom.name)).getD (b.symbol c.relation),
+          alreadyBy := c.alreadyBy.map b.role,
+          changes := c.changes.map fun (x,y) => (b.role x,b.role y)}
+
+private def Binding.test (b : Binding) : Condition → Condition
+  | .test sign c => .test sign (b.call c)
+  | .exactly n k c => .exactly n (b.role k) (b.call c)
+  | .compare (.literal x v) => .compare (.literal (b.role x) v)
+  | .compare (.same sign x y) => .compare (.same sign (b.role x) (b.role y))
+  | .compare (.bound op x n d) => .compare (.bound op (b.role x) n d)
+  | .compare (.less x y) => .compare (.less (b.role x) (b.role y))
+  | .compare (.before sign x y) => .compare (.before sign (b.role x) (b.role y))
+  | .compare (.within n x y) => .compare (.within n (b.role x) (b.role y))
+  | .compare (.ask sign a) => .compare (.ask sign (b.signature a))
+  | .compare (.exactly n k a) => .compare (.exactly n (b.role k) (b.signature a))
+
+private def instantiate (i : Interface) (b : Binding) : Except String Block := do
   if i.rules.isEmpty then return []
   let ds ← parseBlock ((← unflow i.rules).splitOn "\n")
   -- Validate in isolation so an accidental reference cannot capture a client finding.
   let p ← lower i.roles (i.exports.map Fact.sig) (ds.flatMap Definition.expand)
   discard <| Layers.check .sorts p (allowSteps := true)
   let rename := fun (c : Clause) =>
-    {c with witnesses := c.witnesses.map f, tests := c.tests.map (rebind f)}
+    {label := b.symbol c.label, witnesses := c.witnesses.map b.role, tests := c.tests.map b.test : Clause}
   return ds.map fun d =>
-    { head := {d.head with args := d.head.args.map f}
+    { head := b.signature d.head
       clauses := d.clauses.map rename
-      gate := d.gate.map (rebindCall f)
-      performance := d.performance.map fun p => {p with routes := p.routes.map rename} }
+      gate := d.gate.map b.call
+      performance := d.performance.map fun p => ⟨b.symbol p.result,p.routes.map rename⟩ }
 
 def dependency (catalog : List Interface) (roles : Env) (line : String)
     (validate : Interface → Except String Unit := fun _ => pure ()) : Except String Dependency := do
@@ -116,6 +147,13 @@ def dependency (catalog : List Interface) (roles : Env) (line : String)
     | [x] => pure (x,[])
     | [x,ns] => pure (x,← needSome "expected provided names" (names? ns))
     | _ => throw "expected one list of provided definitions"
+  let (request,scope) ← match split request " named " with
+    | [x] => pure (x,none)
+    | [x,y] => do
+      let n ← name y
+      if n.contains '.' || Action.reserved n then throw "invalid import qualifier"
+      pure (x,some n)
+    | _ => throw "expected one import qualifier"
   let .test true c ← condition request
     | throw "expected an interface name and role bindings"
   unless c.scope.isNone && c.action.isNone do throw "an import cannot select readings"
@@ -128,10 +166,11 @@ def dependency (catalog : List Interface) (roles : Env) (line : String)
     unless roles.lookup actual == some domain do
       throw s!"{i.key} requires {actual} from {domain}"
   let bindRole := fun x => (c.changes.lookup x).getD x
+  let b : Binding := ⟨bindRole, qualify scope⟩
   let findings ← i.exports.mapM fun f => do
     unless f.sig.args.all (fun x => (i.roles.lookup x).isSome) do
       throw ("undeclared interface role in " ++ i.key)
-    return {f with sig := {f.sig with args := f.sig.args.map bindRole},
+    return {f with sig := b.signature f.sig,
                    single := f.single.map bindRole}
   unless unique provided do throw "duplicate provided definition"
   let supplied ← provided.mapM fun n => do
@@ -142,8 +181,9 @@ def dependency (catalog : List Interface) (roles : Env) (line : String)
   let forms ← i.forms.mapM fun form => do
     unless (form.actor :: form.target.toList).all (fun x => (i.roles.lookup x).isSome) do
       throw ("undeclared participant in " ++ i.key)
-    return {form with actor := bindRole form.actor, target := form.target.map bindRole}
-  return ⟨c,findings.filter (fun a => !provided.contains a.sig.name),← instantiate i bindRole,supplied,
-    i.computed.map (fun a => {a with args := a.args.map bindRole}), forms, i.coverage⟩
+    return {form with actor := bindRole form.actor, target := form.target.map bindRole,
+                      verb := b.symbol form.verb, phrase := b.symbol form.phrase}
+  return ⟨c,findings.filter (fun a => !provided.contains a.sig.name),← instantiate i b,supplied,
+    i.computed.map b.signature, forms, i.coverage.map (fun (x,y) => (qualifyKey scope x,qualifyKey scope y)), scope⟩
 
 end Law.Book

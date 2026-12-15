@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rule inspector · Law</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#182c38;background:#f6f6f1;font:16px/1.5 system-ui,sans-serif;--teal:#07665a;--muted:#516573;--line:#d9dfdb}
+main{margin:auto;width:min(1220px,94%);padding:1.4rem 0 4rem}
+header,.bar,.ground,.test,.controls,.legend{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;border-bottom:1px solid #bcc9c9;padding-bottom:1em}
+header strong{letter-spacing:.02em;font-size:1.2rem}
+header strong span{color:var(--teal)}
+h1{font:600 clamp(1.6rem,3.3vw,2.35rem)/1.2 Georgia,serif;overflow-wrap:anywhere;margin:0 0 10px}
+h2{margin:0;font-size:1.08em}
+p{margin:8px 0}
+button,select{font:inherit;color:inherit;cursor:pointer;padding:7px 12px;border:1px solid #b8c6c5;border-radius:7px;background:white;max-width:100%;min-width:0}
+button:hover,select:hover{background:#e7f2ee}
+.controls{display:grid;grid-template-columns:1fr 2fr 1.35fr;margin:1rem 0 1.5rem}
+label,section,article,aside,details,summary,.body{min-width:0}
+label{display:block;font-size:.85rem;color:var(--muted);font-weight:600}
+select{display:block;width:100%;margin-top:5px;color:#172d34;font-size:1rem;font-weight:400}
+.grid{display:grid;grid-template-columns:minmax(220px,27%) 1fr;gap:22px}
+aside{align-self:start;position:sticky;top:12px}
+aside p,small,.muted,footer{color:var(--muted);font-size:.89rem}
+#cases{display:grid;gap:6px;overflow:auto;max-height:65vh;margin-top:12px}
+#cases button{text-align:left;display:flex;align-items:center;gap:9px;padding:.7rem;font-size:.95rem;line-height:1.3}
+#cases button[aria-pressed=true]{box-shadow:inset 4px 0 var(--teal);background:#e0f1eb;border-color:var(--teal);font-weight:600}
+.marker{display:inline-grid;place-items:center;border-radius:50%;background:#f8e6df;color:#933d21;font:bold 17px/1 Arial;width:24px;height:24px;flex:none}
+.good{background:#dff2e9;color:#066248}
+.unknown{background:#fff0cf;color:#77530d}
+article,.result,details{background:white;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+.result{border-top:4px solid #9c513c}
+.result.yes{border-color:var(--line);border-top-color:var(--teal)}
+.result.unsure{border-top-color:#ac8019}
+.bar{justify-content:space-between;flex-wrap:wrap}
+.ground{gap:7px;flex-wrap:wrap;margin:10px 0}
+.slot{background:#f2ede4;color:#7a4517;border-radius:4px;padding:2px 8px;font-size:.91em}
+summary{cursor:pointer;overflow-wrap:anywhere;font-weight:600}
+summary .marker{margin:0 .5rem;vertical-align:middle}
+.test{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+.test:last-child{padding-bottom:0}
+.body{flex:1;overflow-wrap:anywhere}
+.body small{display:block;margin-top:4px}
+.code{font:16px/1.62 ui-monospace,monospace;overflow-wrap:anywhere;color:#72345e}
+[dir=rtl].code,[dir=rtl] .code{font:18px/1.55 Arial,sans-serif}
+.role{color:#904714}.rule{color:var(--teal);font-weight:600}.input{color:#175fa0}.calculation{color:#764db0}
+[data-info]{cursor:help}
+[data-info]:hover,[data-info]:focus{background:#fff0c3;outline:1px solid #d2a850;border-radius:3px}
+.test button{font-size:.86rem;color:var(--teal)}
+#tip{white-space:pre-wrap;position:fixed;pointer-events:none;background:#192f36;color:white;z-index:2;font-size:15px;max-width:min(410px,94vw);padding:12px 16px;overflow-wrap:anywhere;box-shadow:0 5px 15px #142a3a27;border-radius:7px}
+.legend{font-size:.88em;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+pre{font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{margin:24px 0}
+@media(max-width:790px){.grid,.controls{grid-template-columns:1fr}.grid{gap:12px}aside{position:static}#cases{display:flex;max-height:none;padding-bottom:8px}#cases button{min-width:145px;max-width:200px;flex:none}header{flex-wrap:wrap}.test{flex-wrap:wrap;gap:8px}.test button{margin-left:32px}.test .body{flex-basis:calc(100% - 36px)}.controls{gap:7px;margin:12px 0}article,.result,details{padding:11px}header strong{font-size:1rem}}
+</style>
+<main>
+<header><strong><span>Law</span> &nbsp;/&nbsp; Rule inspector</strong>
+<div class="bar"><button id="lang">עברית</button><button id="source">Book source</button></div></header>
+<div class="controls">
+<label>Book<select id="book"></select></label>
+<label>Conclusion<select id="result" dir="auto"></select></label>
+<label>Arguments<select id="args" dir="auto"></select></label>
+</div>
+<div class="grid">
+<aside><h2>Readings</h2><p>Choose a case to inspect the same question.</p><div id="cases"></div></aside>
+<section aria-live="polite">
+<div id="answer" class="result"></div>
+<div class="bar"><h2>Rule applications</h2><button id="all">Expand all</button></div>
+<p class="muted">Each card tests one assignment. Follow a premise to inspect its grounds. Use browser Back to return.</p>
+<div class="legend"><span class="rule">Derived</span> · <span class="input">Evidence</span> · <span class="role">Role</span> · <span class="code">Operator</span> · Hover or focus a token for its declaration.</div>
+<div id="why"></div>
+</section>
+</div>
+<details id="file"><summary>Source and evidence</summary><pre id="text"></pre></details>
+<footer>Experimental models · Initial per-reading stage only. An absent conclusion means that these clauses did not establish it. A failed test is local to one assignment. Later register, voting and settlement stages are outside this view. No legal advice.</footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+"use strict";
+const books=/*BOOKS*/;
+const $=id=>document.getElementById(id), tip=$("tip"), key=JSON.stringify;
+const codes={supported:"Supported",absent:"Absent within scope",uncovered:"Outside certified scope",pending:"Pending",
+ yes:"Explicit yes",no:"Explicit no",closed:"Absent from complete evidence",filtered:"Excluded by selection"};
+const item=(parent,tag,str,cls="")=>{
+ const e=document.createElement(tag);e.textContent=str;e.className=cls;parent.append(e);return e
+};
+const marker=(p,status)=>{
+ const ok=status==="supported", open=["pending","uncovered"].includes(status);
+ const e=item(p,"span",ok?"✓":open?"?":"×","marker "+(ok?"good":open?"unknown":""));
+ e.title=codes[status];e.setAttribute("aria-label",codes[status]);
+};
+let b,i,j,k,h,book,roles,sigs,rules,lookup,choices;
+const dir=()=>h?"rtl":"ltr";
+const fill=(box,options,value)=>{box.replaceChildren(...options.map(([n,x])=>new Option(x,n)));box.value=value};
+function go(b,i,j,h){
+ const next=[b+1,i+1,j+1,h].join("/");
+ if(location.hash==="#"+next) draw();else location.hash=next;
+}
+function format(sig,env){
+ return sig.roles.map(r=>r+" = "+env.get(r)).join(" · ");
+}
+function token(parent,text,cls,note){
+ const el=item(parent,"bdi",text,cls);el.tabIndex=0;el.dataset.info=note;
+}
+function syntax(parent,test,env,ground){
+ const s=sigs.get(test.key);
+ const e=item(parent,"div","","code");e.dir=dir();
+ let index=0;
+ for(const part of test.text[h].split(/("[^"]*")/)){
+  if(!part.startsWith('"')){e.append(part);continue}
+  const name=part.slice(1,-1),slot=test.slots[index++];
+  if(slot==="symbol"){
+   const binding=ground?format(s,new Map(s.roles.map((r,q)=>[r,ground[1][q]]))):"";
+   token(e,part,s.kind,[s.text[h].trim(),s.origin[h],binding].filter(Boolean).join("\n"));
+  }else if(slot==="role"||slot==="column"){
+   token(e,part,"role",name+" ∈ "+roles.get(name)+(env.has(name)?"\n"+name+" = "+env.get(name):""));
+  }else token(e,part,"role",(slot==="unit"?"Numeric domain · ":"Literal · ")+part);
+ }
+}
+function slots(p,pairs){
+ const g=item(p,"div","","ground");
+ for(const [x,y] of pairs){
+  const e=item(g,"bdi",x+" = "+y,"slot");e.dataset.info=x+" ∈ "+roles.get(x);e.tabIndex=0;
+ }
+}
+function reason(ans){
+ const [tag,detail]=ans;
+ if(tag==="uncovered")return codes[tag]+" · "+detail.map(x=>x??"projected key").join(", ");
+ return codes[tag];
+}
+function draw(){
+ tip.hidden=true;
+ const parts=location.hash.slice(1).split("/").map(Number);
+ b=books[parts[0]-1]?parts[0]-1:0;book=books[b];
+ i=book.rows[parts[1]-1]?parts[1]-1:0;
+ h=[0,1].includes(parts[3])?parts[3]:Number(book.hebrew);
+ roles=new Map(book.roles);
+ sigs=new Map(book.signatures.map(s=>[s.key,s]));
+ rules=new Map(book.rules.map(r=>[r.label,r]));
+ lookup=new Map(book.targets.map((t,n)=>[key(t),n]));
+ choices=[...new Set(book.targets.map(t=>t[0]))].reverse();
+ const interesting=book.targets.findIndex(([name],n)=>name===choices[0]&&book.rows.some(r=>r.answers[n][0]==="supported")&&book.rows.some(r=>r.answers[n][0]==="absent"));
+ j=book.targets[parts[2]-1]?parts[2]-1:interesting>=0?interesting:book.targets.findIndex(t=>t[0]===choices[0]);
+ const row=book.rows[i],target=book.targets[j],sig=sigs.get(target[0]);
+ $("lang").textContent=h?"English syntax":"תחביר עברי";
+ fill($("book"),books.map((m,n)=>[n,m.title]),b);
+ fill($("result"),choices.map(name=>[name,sigs.get(name).text[h]]),target[0]);
+ fill($("args"),book.targets.flatMap(([name,args],q)=>name===target[0]?[[q,args.join(" · ")]]:[]),j);
+ $("text").textContent=book.source[h];$("text").dir=dir();
+ const cases=$("cases");cases.replaceChildren();
+ book.rows.forEach((r,n)=>{
+  const button=item(cases,"button","");button.setAttribute("aria-pressed",i===n);
+  marker(button,r.answers[j][0]);item(button,"bdi",r.name);
+  button.onclick=()=>go(b,n,j,h);
+ });
+ const current=cases.children[i];
+ cases.scrollLeft=current.offsetLeft-cases.offsetLeft;
+ cases.scrollTop=current.offsetTop-cases.offsetTop;
+ const status=row.answers[j], answer=$("answer");
+ answer.replaceChildren();
+ answer.className="result "+(status[0]==="supported"?"yes":status[0]==="absent"?"":"unsure");
+ item(answer,"h1",sig.text[h]).dir=dir();
+ slots(answer,sig.roles.map((r,n)=>[r,target[1][n]]));
+ const summary=item(answer,"div","","ground");marker(summary,status[0]);
+ item(summary,"strong",reason(status));item(summary,"bdi",row.name,"muted");
+ if(sig.origin[h])item(answer,"div",sig.origin[h],"muted").dir=dir();
+ const why=$("why");why.replaceChildren();
+ const count=a=>a[4].filter(t=>!t[0]).length;
+ const attempts=row.attempts.filter(a=>key(a[0])===key(target)).sort((a,b)=>count(a)-count(b));
+ attempts.forEach(([,label,binding,ok,checks],n)=>{
+  const body=item(why,"details",""), head=item(body,"summary","");
+  const env=new Map(binding), rule=rules.get(label);
+  body.open=ok||!n;
+  marker(head,ok?"supported":"absent");item(head,"bdi",label);
+  const hidden=binding.filter(([r])=>!sig.roles.includes(r));
+  if(hidden.length) item(head,"small"," · "+hidden.map(([r,x])=>r+" = "+x).join(", "));
+  checks.forEach(([pass,a,source,amount],idx)=>{
+   const test=rule.tests[idx], line=item(body,"div","","test");
+   marker(line,source?.[0]==="uncovered"?"uncovered":pass?"supported":"absent");
+   const state=source?.[0]==="uncovered"?"Missing coverage":pass?"Condition passed":"Condition failed";
+   line.firstChild.title=state;line.firstChild.setAttribute("aria-label",state);
+   const group=item(line,"div","","body");
+   syntax(group,test,env,a);
+   const actual=[...new Set(test.roles)].map(r=>r+" = "+env.get(r));
+   if(amount!==null)actual.push("count = "+amount);
+   if(source)actual.push(reason(source));
+   item(group,"small",actual.join("  ·  ")).dir="auto";
+   if(a&&lookup.has(key(a))){
+    const target=lookup.get(key(a));
+    const link=item(line,"button",j===target?"Self reference":"Inspect →");
+    link.disabled=j===target;
+    link.onclick=()=>{go(b,i,target,h);$("answer").scrollIntoView({block:"nearest"})};
+   }
+  });
+ });
+ if(!attempts.length)item(why,"p","No assignments for this question.");
+ $("all").textContent="Expand all";
+}
+$("book").onchange=e=>go(+e.target.value,0,-1,Number(books[+e.target.value].hebrew));
+$("result").onchange=e=>{
+ const name=e.target.value, [old,args]=book.targets[j];
+ const sameRoles=key(sigs.get(old).roles)===key(sigs.get(name).roles);
+ const retained=sameRoles?lookup.get(key([name,args])):undefined;
+ go(b,i,retained??book.targets.findIndex(t=>t[0]===name),h);
+};
+$("args").onchange=e=>go(b,i,+e.target.value,h);
+$("lang").onclick=()=>go(b,i,j,1-h);
+$("source").onclick=()=>{$("file").open=true;$("file").scrollIntoView()};
+$("all").onclick=()=>{
+ const open=$("all").textContent==="Expand all";
+ for(const node of $("why").children)node.open=open;
+ $("all").textContent=open?"Collapse all":"Expand all";
+};
+function show(event){
+ const node=event.target.closest("[data-info]");
+ if(!node){tip.hidden=true;return}
+ tip.textContent=node.dataset.info;tip.hidden=false;tip.dir="auto";
+ const rect=node.getBoundingClientRect();
+ tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,rect.left))+"px";
+ tip.style.top=(rect.bottom+tip.offsetHeight+12<innerHeight?rect.bottom+6:Math.max(8,rect.top-tip.offsetHeight-6))+"px";
+}
+for(const event of ["focusin","pointerover","click"])document.addEventListener(event,show);
+for(const event of ["focusout","scroll"])document.addEventListener(event,()=>tip.hidden=true,true);
+document.addEventListener("keydown",event=>{if(event.key==="Escape")tip.hidden=true});
+addEventListener("hashchange",draw);draw();
+</script>
+</html>

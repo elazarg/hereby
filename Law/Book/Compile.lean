@@ -107,12 +107,31 @@ structure Calculation where
   outputs : List Atom
   evaluate : Library.Evaluator
 
+/-- Registered evaluators speak the original interface vocabulary. Supply
+    only this instance's inputs and translate its results back before validation. -/
+private def scopedEvaluator (i : Interface) (dep : Dependency) (run : Library.Evaluator) :
+    Library.Evaluator := fun record ask => do
+  let some n := dep.qualifier | return ← run record ask
+  let key := qualifyKey (some n)
+  let inputs := i.exports.map fun f => (key f.sig.name,f.sig.name)
+  let localRecord : Record := {
+    frame := record.frame
+    closed := record.closed.filterMap (fun k => inputs.lookup k)
+    fixed := record.fixed.filterMap fun (a,v) => do
+      return ({a with name := ← inputs.lookup a.name},v) }
+  let localAsk : Lookup := fun a => do
+    unless inputs.any (·.2 == a.name) do throw ("undeclared calculation input " ++ a.name)
+    ask {a with name := key a.name}
+  let hits ← run localRecord localAsk
+  return hits.map fun h =>
+    {h with label := qualify (some n) h.label, conclusion := {h.conclusion with name := key h.conclusion.name}}
+
 private def calculation (s : Source) (first : Layers.Checked .sorts) :
     Except String (Option Calculation × Layers.Checked .sorts) := do
   if s.computed.isEmpty then return (none,first)
   let [dep] := s.dependencies.filter (!·.computed.isEmpty)
     | throw "expected a single calculation"
-  let some (_,evaluate) := Library.calculations.find? (·.1.key == dep.request.relation)
+  let some (contract,evaluate) := Library.calculations.find? (·.1.key == dep.request.relation)
     | throw "unknown calculation"
   let mut n := 0
   for (d,j) in s.definitions.zipIdx do
@@ -121,7 +140,7 @@ private def calculation (s : Source) (first : Layers.Checked .sorts) :
   -- Lower without computed signatures to rule out direct and indirect cycles.
   discard <| lower s.roles s.inputs prior s.views
   let step : Calculation := ⟨⟨first.stages.take n⟩,prior.map (·.head.name),dep.computed,
-    evaluate⟩
+    scopedEvaluator contract dep evaluate⟩
   return (some step,⟨first.stages.drop n⟩)
 
 structure Plan where

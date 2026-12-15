@@ -262,7 +262,7 @@ private def modularity : IO Unit := do
     let xs := Law.Layers.tuples (r.results.getD [])
     let args := fun name => (xs.filter (·.name == name)).map Atom.args
     expect (args "controls" == args "also controls") "catalog specialization"
-  IO.println "Imports · role renaming works. Two instances collide. Fresh public names in a Lean catalog let the same two clients agree."
+  IO.println "Imports · role renaming works. Two unnamed instances collide. Fresh public names in a Lean catalog let the same two clients agree."
 
 def main : IO Unit := do
   extraRule

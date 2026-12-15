@@ -12,6 +12,8 @@ Language design review of `3edf611`, following the [semantic review](../../docs/
 | Specify | [Scope of evaluation](#scope-of-evaluation) | Missing evidence and late errors can abort unrelated queries. Empty rosters can satisfy unanimity. |
 | Improve reuse | [Module instances and views](#module-instances-and-views) | Authors can rebind roles, but cannot independently name two copies of the same exports or apply a view to an arbitrary result. |
 
+The [meaning of a legal term](meaning.md) explores a separate question raised by the penal book. A pair of readings tests when a helper removes a distinction a later rule needs.
+
 ## Register dependencies
 
 [Register.lean](Register.lean) feeds the same case to `Law.Register.study`, `Law.Handoff.study` and the book reader. Two periods open on day one, expire on days two and three, and receive no deliveries. The observation is complete through the day of the query. Both rules concern the absence established at expiry.

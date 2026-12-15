@@ -1,0 +1,50 @@
+Roles
+  "person" from "people"
+  "act" from "acts"
+  "detail" from "details"
+
+Findings
+  fixed "performed" for "person", "act"
+  fixed "required circumstance" for "act", "detail"
+  varying "actually aware" for "person", "act", "detail"
+  varying "suspected" for "person", "act", "detail"
+  varying "avoided inquiry" for "person", "act", "detail"
+
+In each reading
+  "suspected something" for "person", "act"
+    under "Forget object of suspicion" for some "detail" if "suspected"
+  "avoided some inquiry" for "person", "act"
+    under "Forget object of inquiry" for some "detail" if "avoided inquiry"
+  "both summaries hold" for "person", "act"
+    under "Join after projection" if "suspected something" and "avoided some inquiry"
+  "treated as aware" for "person", "act", "detail"
+    under "Direct" if "actually aware"
+    under "Attribution" if "suspected" and "avoided inquiry"
+  "uncovered circumstance" for "person", "act", "detail"
+    under "Check each required detail"
+      if "performed" and "required circumstance" and not "treated as aware"
+  "all circumstances covered" for "person", "act"
+    under "No missing detail" if "performed" and exactly 0 distinct "detail" in "uncovered circumstance"
+
+Evidence
+Domain "people" contains "A"
+Domain "acts" contains "X"
+Domain "details" contains "P", "Q"
+Complete "performed"
+Complete "required circumstance"
+Complete "actually aware"
+Complete "suspected"
+Complete "avoided inquiry"
+Yes "performed" for "A", "X"
+Yes "required circumstance" for "X", "P"
+Yes "required circumstance" for "X", "Q"
+
+Reading "Same detail"
+Yes "actually aware" for "A", "X", "Q"
+Yes "suspected" for "A", "X", "P"
+Yes "avoided inquiry" for "A", "X", "P"
+
+Reading "Different details"
+Yes "actually aware" for "A", "X", "Q"
+Yes "suspected" for "A", "X", "P"
+Yes "avoided inquiry" for "A", "X", "Q"

@@ -4,6 +4,8 @@
 
 **Can we state how a rule works while leaving the judgments it depends on open to challenge?**
 
+[Trial 22](../trials/22/RESULTS.md) evaluates 256 calendar property selections under a technical standard and optional client requirements.
+
 [Trial 21](../trials/21/RESULTS.md) separates direct conflicts from jointly impossible requirements and checks minimal explanations.
 
 [Trial 20](../trials/20/RESULTS.md) tests the same modules on costs in England and Wales. The general rule can point in the opposite direction from the order.
@@ -133,7 +135,7 @@ CISG 17. For each offer, it ends at the first event meeting all the conditions b
 
 The input fixes the classifications of the communications. The program matches the offer and recipient and identifies the first qualifying event. Evidence can be contested by changing its classification and running both readings. Order stays visible in the computation. The language cannot settle whether a particular ambiguous message counts as a rejection. See [the source and scope](../trials/01/CHECKLIST.md).
 
-This repository is a language lab. It contains competing small designs and twenty-one trials. There is no settled grammar, legal database, case-specific advice or audited translation of a body of law.
+This repository is a language lab. It contains competing small designs and twenty-two trials. There is no settled grammar, legal database, case-specific advice or audited translation of a body of law.
 
 ## Run it
 
@@ -202,7 +204,7 @@ The [named draft reader](../Law/Draft.lean) feeds the earlier conditional evalua
 
 The original CLI is still available with `lake build`, `lake exe law`, `lake exe law print` and `lake exe law read trials/01/development.law`. Its [demonstration rules](../trials/01/development.law) use the expanded format. [Development.lean](../Law/Development.lean) shows the adapters. `lake test` exercises the original development set.
 
-**`bash check.sh` replays all twenty-one trials.** Use `--history` for the archived runs or `--live` for the working library. The [guide](../trials/13/RESULTS.md#שחזור) describes preservation before edits. It verifies the manifests, reproduces the draws, compares saved scores and runs the separate revisions and explorer export checks. Git and a network connection are unnecessary for replay with the pinned toolchain installed.
+**`bash check.sh` replays all twenty-two trials.** Use `--history` for the archived runs or `--live` for the working library. The [guide](../trials/13/RESULTS.md#שחזור) describes preservation before edits. It verifies the manifests, reproduces the draws, compares saved scores and runs the separate revisions and explorer export checks. Git and a network connection are unnecessary for replay with the pinned toolchain installed.
 
 ## Findings
 

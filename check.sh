@@ -270,4 +270,5 @@ printf "Testing trial 21.\n"
 "$leanbin" --run trials/21/Occurrences.lean
 "$leanbin" --run trials/21/Priority.lean
 python3 -B trials/21/check.py "$leanbin" "$tmpdir/6.evidence"
-printf "All twenty-one trials passed.\n"
+"$leanbin" --run trials/22/Check.lean
+printf "All twenty-two trials passed.\n"

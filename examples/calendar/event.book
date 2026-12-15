@@ -1,0 +1,40 @@
+Roles
+  "writer" from "writers"
+  "property" from "properties"
+  "other property" from "properties"
+
+Findings
+  fixed "writer exports one event" for "writer"
+  fixed "calendar specifies METHOD" for "writer"
+  fixed "client requires property" for "writer", "property"
+  varying "writer" did "include" concerning "property"
+
+Articles
+  concerning "property"
+  writer must include
+    under event timestamp
+      if writer exports one event
+      and property has value DTSTAMP
+    under event identifier
+      if writer exports one event
+      and property has value UID
+    under start without a method
+      if writer exports one event
+      and property has value DTSTART
+      unless calendar specifies METHOD
+    under client requirements
+      if client requires property
+  writer must not include
+    under duration excluded by explicit end  [other property]
+      if writer did include concerning other property
+      and other property has value DTEND
+      and property has value DURATION
+
+Evidence
+Domain "writers" contains "exporter"
+Domain "properties" contains "DTSTAMP", "UID", "DTSTART", "DTEND", "DURATION"
+Yes "writer exports one event" for "exporter"
+No "calendar specifies METHOD" for "exporter"
+Complete "client requires property"
+Field "event properties" fills "property" in "writer" did "include" concerning "property" fixing "exporter"
+  choose any subset of "DTSTAMP", "UID", "DTSTART", "DTEND", "DURATION"

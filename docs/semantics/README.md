@@ -86,3 +86,5 @@ Open `/tmp/law-semantics/meaning.html` locally. Choose an observation and an inp
 ## Follow-up
 
 The [blinded waiver trial](../../experiments/trial/README.md) tested two frozen engines on an independently selected provision. Both lost the same distinction when a notice covered only one of two terms. The existing Law language handled the extension.
+
+[Conflicting evidence and norms](../../experiments/support/README.md) compares four treatments of testimony and two priority policies using one verified ground evaluator.

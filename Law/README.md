@@ -81,3 +81,7 @@ The evaluator is trusted Lean code. Adding a new calculation requires matching i
 For a change in wording, start with the phrase table and report vocabulary in [Hebrew.lean](Hebrew.lean). For a new condition, check parsing, role binding, witness origins and evaluation together. Add a case that distinguishes the change from an existing rule, and test the printed forms with [Surface.lean](../trials/13/Surface.lean).
 
 The original [Law.lean](../Law.lean) entry point, `lake exe law` and `lake test` cover the first prototype. Later modules also support [earlier experiments](../cli/README.md). See [how to preserve a replay](../history/README.md) before editing shared files.
+
+## Experimental support semantics
+
+[Support](Support.lean) checks finite derivations with explicit grounds. Its [testimony bridge](Support/Testimony.lean) compares competing procedures on the same reports. See the [worked comparison](../experiments/support/README.md) for replay and scope.

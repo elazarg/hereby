@@ -4,7 +4,7 @@
 
 **Can we state how a rule works while leaving the judgments it depends on open to challenge?**
 
-[Trial 23](../trials/23/RESULTS.md) freezes the checker and compares 73 questions across legal systems, religious texts, games, technical standards and fiction. [Browse the source index](../trials/23/CATALOG.md). Run `bash trials/23/check.sh /tmp/law-23` for the separate frozen replay.
+[Trial 23](../trials/23/RESULTS.md) freezes the checker and compares 73 questions across legal systems, religious texts, games, technical standards and fiction. [Browse the source index](../trials/23/CATALOG.md). Run `bash trials/23/check.sh /tmp/law-23` for the separate frozen replay. The [live follow-up](../experiments/induction/README.md) tests positive induction against both failures and checks input identities.
 
 [Trial 22](../trials/22/RESULTS.md) evaluates 256 calendar property selections under a technical standard and optional client requirements.
 

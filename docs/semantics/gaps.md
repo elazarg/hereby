@@ -8,7 +8,7 @@ Assessment of `main` at `c6dfb48`, 15 December 2026. The subject is the [book la
 
 The [two-actor follow-up](../../experiments/handoff/README.md) tests private observations, lost replies and a paid inquiry. The [shared operators](operators.md) recover the one-step strategy test and bounded procedure search under explicit assumptions. A client still has to justify who sees which facts and what the participants can assume about one another's choices.
 
-[Trial 23](../../trials/23/RESULTS.md) tests these distinctions on a wider collection. A reviewer caught a missing inequality between two people who had different roles. Two additional probes, descent and Go liberties, required following links beyond a chosen depth. Neither recursive attempt passed the frozen layer checker.
+[Trial 23](../../trials/23/RESULTS.md) tests these distinctions on a wider collection. A reviewer caught a missing inequality between two people who had different roles. Two additional probes, descent and Go liberties, required following links beyond a chosen depth. Neither recursive attempt passed the frozen layer checker. Both now run unchanged in the [live follow-up](../../experiments/induction/README.md), which also tests same-domain input pairs across the corpus.
 
 ## What counts as uniform handling?
 
@@ -58,7 +58,7 @@ The tests below call the installed book evaluator. They separate the information
 
 The test grounds the compiled positive clauses, keeps the clause label, assignment and conclusion as the source of each ground, then feeds the rules and true inputs to [Support.derive](../../Law/Support.lean) in both scan orders. **All 128 readings agree on the multiset of derived hits** with [Layers.run](../../Law/Layers.lean). Seven impose reimbursement. In one, two orders establish the obligation and the client derives one reimbursement hit.
 
-This supports sharing the meaning of positive application. The comparison shares parsing, binding and grounding. It tests neither those operations independently nor a general equivalence theorem. The adapter rejects negative tests, comparisons, views, calculations, registers, final rules and inputs lacking closure. The support engine also accepts positive cycles. Books require acyclic definitions.
+This supports sharing the meaning of positive application. The comparison shares parsing, binding and grounding. It tests neither those operations independently nor a general equivalence theorem. The adapter rejects negative tests, comparisons, views, calculations, registers, final rules and inputs lacking closure. The original comparison used acyclic definitions. The live reader now uses the same support engine within a positive inductive definition.
 
 [Law.Support.forward_iff](../../Law/Support/Ordered.lean) now gives set equality of applicable grounds for positive programs meeting the order condition. [Certificate.hit_iff](../../Law/BookSupport.lean) connects a successful per-reading replay of the book hits to finite support. Neither proves the translation into ground rules. Adding negative tests requires specifying which completed relation each negative premise observes.
 

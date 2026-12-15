@@ -18,7 +18,7 @@ Start with [the market rules](../trials/12/market.ruleset) and [two readings](..
 |---|---|---|
 | Read | [Hebrew](Hebrew.lean), [Projection](Projection.lean) | `Surface.read` detects the language. The English reader validates short or expanded calls. Quoted identifiers survive translation. |
 | Bind | [Clauses](Clauses.lean), [Relations](Relations.lean) | `Call.bind` applies explicit substitutions. `Clause.lower` checks that the author names exactly the witnesses omitted from the result. |
-| Check | [BookCore](BookCore.lean), [Layers](Layers.lean), [Anchors](Anchors.lean) | `Source.check` constructs a checked plan. Definitions can refer to earlier results. A helper only supplies a witness if every route supplies that role. |
+| Check | [BookCore](BookCore.lean), [Layers](Layers.lean), [Anchors](Anchors.lean) | `Source.check` constructs a checked plan. Definitions can refer to earlier results and extend their own positive cases. A helper only supplies a witness if every route supplies that role. |
 | Assemble evidence | [Alternatives](Alternatives.lean), [Fields](Fields.lean), [Columns](Columns.lean) | Fixed facts are shared. Named readings or field choices provide alternatives. Missing findings can be treated as false only under an explicit completeness declaration. |
 | Evaluate | [BookRun](BookRun.lean), [Relations](Relations.lean) | `Certified.run` keeps each matching clause and its bindings. A single result can have several supporting matches. |
 | Check a register | [Handoff](Handoff.lean), [Window](Window.lean), [Register](Register.lean) | The optional register separates observed events, certified absence and unsettled questions. See the [watch example](../trials/12/quay.ruleset). |
@@ -68,9 +68,28 @@ A client can supply an ordinary rule, a fulfillment result or another module’s
   import "History — effect until ended" using "statement" as "record" using "filing" as "stop" providing "ends"
 ```
 
-Here `ends` must be a result with the ordered roles `statement` and `filing`. The evidence cannot supply it directly. List multiple names separated by commas. The compiler inserts the imported clauses immediately after the last provider. Write consumers after that point. Imports without providers run before local definitions. Dependencies must be acyclic. Imported results and labels share the document namespace, so a second instance using the same result names is currently rejected.
+Here `ends` must be a result with the ordered roles `statement` and `filing`. The evidence cannot supply it directly. List multiple names separated by commas. The compiler inserts the imported clauses immediately after the last provider. Write consumers after that point. Imports without providers run before local definitions. Dependencies between different definitions must be acyclic. Imported results and labels share the document namespace, so a second instance using the same result names is currently rejected.
 
 For a negative history status, use the library's `inactive` result. See [trial 14](../trials/14/RESULTS.md) for the difference between incomplete evidence and an established ending.
+
+## Positive induction
+
+A per-reading definition can use its own result once, positively, in a clause. Give it at least one clause without that call. Ordinary role substitutions specify how to step from a previous tuple to the next one.
+
+```text
+  "living issue" for "ancestor", "descendant"
+    under "One generation" if "parent of" using "descendant" as "child" and "survives"
+    under "Deeper branch" for some "child"
+      if "parent of" and "living issue" using "child" as "ancestor"
+```
+
+This is the [original depth probe](../trials/23/limits/descent.attempt). Run it with `./lawbook run trials/23/limits/descent.attempt`. Only a chain ending in a surviving person can succeed. No depth is declared. A step can use negative facts about finished relations. It cannot negate itself, call ahead, depend on a conditionally covered relation or draw support from another reading. After the register and across readings the original ordering discipline still applies.
+
+The [path library](Library/Paths.lean) supplies the common binary case. Import `"Kinship — lineal descent"` with roles `parent`, `child` and `intermediate` from `people`. Supply `parent of` or define it locally with `providing "parent of"`. The result `ancestor of` has the same ordered endpoints. Paths have at least one edge, so a path back to oneself indicates a cycle. The [kinship](../examples/impediments.book) and [company](../examples/subsidiaries.book) books attach different consequences to that fact. Lean clients can instantiate `Library.Paths.relation` for another vocabulary.
+
+[Induction](Induction.lean) checks the step as a typed input under a fresh internal name. The ordinary evaluator checks every other guard and retains its bindings. Each candidate becomes a [ground rule](Support.lean) with zero or one pending premise. Finite support starts from the applicable base instances and fires each supported instance once. The [hit theorem](Induction.lean) characterizes membership for these grounded candidates. A downstream clause can observe absence only after the layer finishes. [Witness checking](Anchors.lean) follows which argument positions every base supplies and every step preserves. A bare comparison cannot become a positive source by circulating through a loop.
+
+For Lean clients that inspect compiled plans, `Layers.Checked.stages` now contains `Stage.plain` or `Stage.inductiveRule`. Ordinary clients can keep calling `Certified.run`. The lower-level `Layers.compile` still accepts only the original ordered fragment.
 
 ## Contracts for negative premises
 
@@ -120,8 +139,8 @@ The original [Law.lean](../Law.lean) entry point, `lake exe law` and `lake test`
 
 ### Positive books and provenance
 
-Import [Law.BookSupport](BookSupport.lean) and call `Law.Book.Positive.certify d` on a checked book. The adapter accepts complete inputs and local positive calls, including ordinary imported clauses. It rejects comparisons, negative guards, views, calculations, registers and final rules. This is an optional check that enumerates ground instances, best suited to small inputs.
+Import [Law.BookSupport](BookSupport.lean) and call `Law.Book.Positive.certify d` on a checked book. The adapter accepts complete inputs and local positive calls, including induction and ordinary imported clauses. It rejects comparisons, negative guards, views, calculations, registers and final rules. This is an optional check that enumerates ground instances, best suited to small inputs.
 
-Each successful certificate keeps the reading, raw positive tuples, grounded rules with ordered prerequisites and the exact hit list from normal execution. [`forward_iff`](Support/Ordered.lean) proves that the single pass and the general derivation procedure retain the same applicable grounds when no premise can be supplied by the current or a later ground. [`Certificate.hit_iff`](BookSupport.lean) connects each certified hit to a ground with finitely supported premises. Ordering and exact agreement with the ordinary trace are checked on each run. The translation from source text to ground rules remains outside that theorem.
+Each successful certificate keeps the reading, raw positive tuples, grounded rules and the exact hit list from normal execution. The replay uses a forward pass when the prerequisites are ordered and finite support otherwise. [`forward_iff`](Support/Ordered.lean) proves that the single pass and the general derivation procedure retain the same applicable grounds when no premise can be supplied by the current or a later ground. [`Certificate.hit_iff`](BookSupport.lean) connects each certified hit to a ground with finitely supported premises. The certificate checks exact agreement with the ordinary trace. Use `Law.Support.ordered c.rules` to inspect ordering. The former `c.acyclic` field could only describe the ordered fragment. The translation from source text to ground rules remains outside that theorem.
 
 [Compare.lean](../experiments/uniformity/Compare.lean) tests both scan orders on 128 panel readings and removes an independent source and a shared prerequisite in turn. Raw leaves identify input tuples. Two distinct witnesses to the same fact need separate identifiers if the client wants to withdraw one report.

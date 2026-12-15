@@ -78,12 +78,13 @@ Two **additional probes** deliberately remove a bound. Both attempted recursive 
 
 ## Replay
 
-Use Python 3.10 or newer and the pinned Lean toolchain. No live web access is required for case evaluation. The first command runs the complete frozen experiment and builds an offline explorer. The second runs just the original Jewish and Catholic books in their current corrected form.
+Use Python 3.10 or newer and the pinned Lean toolchain. No live web access is required for case evaluation. The first command runs the complete frozen experiment and builds an offline explorer. The second and third restore the same edition in a new directory and run just the Jewish and Catholic books. The last command uses the live reader.
 
 ```sh
 bash trials/23/check.sh /tmp/law-23
-python3 -B trials/23/check.py traditions
+python3 -B history/replay.py 23 --restore /tmp/law-23-source
+(cd /tmp/law-23-source && python3 -B trials/23/check.py traditions)
 ./lawbook run trials/23/fiction-classics/luggnagg.book
 ```
 
-Open `/tmp/law-23/law-trial-23.html` to compare cases. [Language hashes](language.sha256) and [corpus hashes](corpus.sha256) protect the tested files. The full run is separate from the live suite. If a later checkout changes the frozen language, use the trial archive or restore the listed files from the baseline in a separate ordinary source directory.
+Open `/tmp/law-23/law-trial-23.html` to compare cases. [Language hashes](language.sha256) and [corpus hashes](corpus.sha256) protect the tested files. The launcher reconstructs the original reader in an ordinary temporary directory. The [live follow-up](../../experiments/induction/README.md) runs the two rejected attempts unchanged and checks the original answers against the current language.

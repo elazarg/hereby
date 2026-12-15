@@ -10,7 +10,10 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 [Trial 23](trials/23/RESULTS.md) froze the language and tested [73 source questions](trials/23/CATALOG.md) across domestic law, treaties, four religious traditions, chess, Go, HTTP and fiction. In cross-review, a wage model incorrectly treated a referral back to the employer as a transfer of responsibility. Jewish inheritance and Go exposed a shared limit on following relationships through an unknown number of links.
 
+The [live follow-up](experiments/induction/README.md) traces descent and control through any number of links on a finite record. In the [inheritance example](examples/inheritance.book), the same rules compare children, grandchildren and a great-grandchild. The book also tells the reader when to check a contradictory pedigree or continue beyond its scope.
+
 ```sh
+./lawbook run examples/inheritance.book
 ./lawbook run trials/23/fiction-classics/luggnagg.book
 bash trials/23/check.sh /tmp/law-23  # Build the offline case explorer and replay the frozen trial
 ```
@@ -220,7 +223,8 @@ Run from the project root with Python 3 and standard GNU command-line tools avai
 
 ```sh
 bash check.sh --live       # Run trials 1–22 and the additional live checks below
-bash experiments/check.sh  # Coverage, provenance, strategies and multi-agent reasoning
+bash experiments/check.sh  # Coverage, provenance, strategies and induction
+python3 -B experiments/induction/regression.py corpus  # Trial 23 cases on the live edition
 bash check.sh --history    # Rebuild and replay the archived editions
 ```
 

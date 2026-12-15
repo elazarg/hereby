@@ -1,0 +1,39 @@
+Roles
+  "holding company" from "companies"
+  "subsidiary" from "companies"
+  "intermediate" from "companies"
+
+Findings
+  import "Companies — chain of control" providing "direct control"
+  varying "majority voting rights" for "holding company", "subsidiary"
+  varying "member with board majority appointment or removal rights" for "holding company", "subsidiary"
+  varying "member controlling majority by agreement" for "holding company", "subsidiary"
+
+In each reading
+  "direct control" for "holding company", "subsidiary"
+    under "Voting rights" if "majority voting rights"
+    under "Board rights" if "member with board majority appointment or removal rights"
+    under "Voting agreement" if "member controlling majority by agreement"
+  "subsidiary relationship" for "holding company", "subsidiary"
+    under "A different company" if "controls" and "holding company" differs from "subsidiary"
+
+Evidence
+Domain "companies" contains "A", "B", "C", "D"
+Complete "majority voting rights"
+Complete "member with board majority appointment or removal rights"
+Complete "member controlling majority by agreement"
+
+Reading "three different grounds"
+Yes "majority voting rights" for "A", "B"
+Yes "member with board majority appointment or removal rights" for "B", "C"
+Yes "member controlling majority by agreement" for "C", "D"
+
+Reading "missing middle link"
+Yes "majority voting rights" for "A", "B"
+Yes "member controlling majority by agreement" for "C", "D"
+
+Reading "two paths to D"
+Yes "majority voting rights" for "A", "B"
+Yes "majority voting rights" for "A", "C"
+Yes "majority voting rights" for "B", "D"
+Yes "majority voting rights" for "C", "D"

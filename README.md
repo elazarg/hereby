@@ -11,7 +11,8 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 Start with [§5 of Israel’s Gift Law in controlled Hebrew](examples/il/gift/withdrawal.ruleset#L24-L61). This excerpt is executable as part of that file.
 
 ```text
-  הנותן רשאי לחזור בו בעניין ההתחייבות
+  בעניין "ההתחייבות"
+  הנותן רשאי לחזור בו
     לפי סעיף 5(ב)  [המקבל]
       אם ההתחייבות בכתב עדיין עומדת בעינה
       אלא אם המקבל שינה את מצבו בהסתמך על ההתחייבות
@@ -27,7 +28,7 @@ d=examples/il/gift
 python3 -B trials/16/reader.py > /tmp/gift.html
 ```
 
-[The found watch](trials/17/RESULTS.md) tests the unchanged language on a second Israeli statute. Compare the [Hebrew clauses for permission and duty](examples/il/lost/lost.ruleset#L64-L71).
+[The found watch](trials/17/RESULTS.md) records the first transfer test. The revised [Hebrew clauses](examples/il/lost/lost.ruleset#L60-L82) give one duty two independent ways to fulfill it.
 
 ## Try it
 

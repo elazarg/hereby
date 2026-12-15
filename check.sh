@@ -258,5 +258,6 @@ python3 -B trials/15/score.py "$leanbin" | tee "$tmpdir/score15"
 diff -u trials/15/first.txt "$tmpdir/score15"
 printf "Testing trial 16.\n"
 "$leanbin" --run trials/16/Controls.lean
+"$leanbin" --run trials/17/Controls.lean
 python3 -B trials/17/show.py
 printf "All seventeen trials passed.\n"

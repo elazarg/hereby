@@ -25,3 +25,11 @@ Four readings and five targeted edits passed, along with recovery of the Hebrew 
 - The facts supply the relevant judgments about loss of control, abandonment because of low value and promptness. One finding and one relevant notice per person and object are assumed.
 - Section 3 uses the taking requirement from §2(a). It assumes one premises holder per object. The holder is a witness to the two duties. On receipt, the holder also qualifies as a finder. The model keeps the original finder in the record and cannot determine whether any outstanding duties survive handover. The two explicit role substitutions are particularly awkward to read.
 - Sections 4 onward, including acquisition of title, are outside this trial. This example does not advise on current legal obligations.
+
+## After the trial
+
+The original translation is in commit `31d91a6`. The live example now uses a shared article topic, simultaneous named role substitutions and a fulfillment block. The original findings above describe the first attempt.
+
+In each reading a duty can introduce one result with `fulfilled as "name"` (Hebrew `קיום החובה`). Its subsequent clauses are independent sufficient routes. Each inherits the entire duty tuple and has its own existential witnesses. The compiler conjoins the applicable duty to every route before ordinary rule checking. Two routes can both succeed. Silence proves neither breach nor an exclusive choice. The result is available to later rules. Permissions and prohibitions cannot take this block.
+
+A topic such as `בעניין "החפץ"` supplies the omitted matter of actions in the articles. Explicit matters still work. In a call, `[formal := actual, …]` changes all named arguments simultaneously. A comparison or action needs a declared role on its left. Use quotes for identifiers that really do resemble an expression. The renderer checks the inverse before dropping quotes.

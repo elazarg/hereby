@@ -140,13 +140,28 @@ def parseClause (line : String) : Except String Clause := do
   | .error e => throw ("Under " ++ quote label ++ " — " ++ e)
   | .ok tests => return ⟨label,ws,tests⟩
 
+structure Performance where
+  result : String
+  routes : List Clause
+  deriving Repr, DecidableEq
+
 structure Definition where
   head : Atom
   clauses : List Clause
+  performance : Option Performance := none
   deriving Repr, DecidableEq
 
 def Definition.text (d : Definition) :=
-  String.intercalate "\n" (("  " ++ signatureText d.head) :: d.clauses.map Clause.text)
+  String.intercalate "\n" (("  " ++ signatureText d.head) :: d.clauses.map Clause.text ++
+    d.performance.toList.flatMap fun p =>
+      ("    fulfilled as " ++ quote p.result) :: p.routes.map Clause.text)
+
+/-- Alternatives share the entire duty tuple, including target and time. -/
+def Definition.expand (d : Definition) : List Definition :=
+  {d with performance := none} :: d.performance.toList.map fun p =>
+    { head := ⟨p.result,d.head.args⟩
+      clauses := p.routes.map fun c =>
+        {c with tests := .test true {relation := d.head.name, action := Action.ofAtom? d.head} :: c.tests} }
 
 abbrev Block := List Definition
 
@@ -157,11 +172,22 @@ def parseBlock (lines : List String) : Except String Block := do
   for line in lines do
     if line.startsWith "    " then
       let d :: tail := defs | throw "clause before its result"
-      defs := {d with clauses := d.clauses ++ [← parseClause line]} :: tail
+      if line.startsWith "    fulfilled as " then
+        unless (Action.ofAtom? d.head).map (·.status) == some .must &&
+            !d.clauses.isEmpty && d.performance.isNone do
+          throw "expected one fulfillment block after the conditions of a duty"
+        let result ← name (line.dropPrefix "    fulfilled as ").toString
+        defs := {d with performance := some ⟨result,[]⟩} :: tail
+      else
+        let c ← parseClause line
+        match d.performance with
+        | none => defs := {d with clauses := d.clauses ++ [c]} :: tail
+        | some p => defs := {d with performance := some {p with routes := p.routes ++ [c]}} :: tail
     else
       let a ← needSome ("expected a result in " ++ line) (signature? (line.dropPrefix "  ").toString)
-      defs := ⟨a,[]⟩ :: defs
+      defs := ⟨a,[],none⟩ :: defs
   unless !defs.isEmpty && defs.all (!·.clauses.isEmpty) do throw "each result needs a clause"
+  if defs.any (fun d => d.performance.any (·.routes.isEmpty)) then throw "missing fulfillment route"
   return defs.reverse
 
 /-- One substitution does not affect any other substitution in the same call. -/
@@ -203,6 +229,7 @@ def lower (roles : Env) (inputs : List Atom) (defs : Block)
   let mut known := inputs
   let mut rules := []
   for d in defs do
+    if d.performance.isSome then throw "fulfillment requires a per-reading duty"
     let resolve : Resolve := fun c => do
       let ref ← match c.scope with
         | none => do

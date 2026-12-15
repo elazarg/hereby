@@ -32,7 +32,7 @@ def Source.definitions (d : Source) : Block := Id.run do
   let mut ready := []
   let mut pending := d.dependencies
   let mut out := []
-  for next in [none] ++ d.per.map some do
+  for next in [none] ++ (d.per.flatMap Definition.expand).map some do
     if let some defn := next then
       ready := defn.head :: ready
       out := out ++ [defn]

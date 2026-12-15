@@ -60,6 +60,7 @@ private def rebind (f : String → String) : Condition → Condition
 private def instantiate (i : Interface) (f : String → String) : Except String Block := do
   if i.rules.isEmpty then return []
   let ds ← parseBlock ((← unflow i.rules).splitOn "\n")
+  let ds := ds.flatMap Definition.expand
   -- Validate in isolation so an accidental reference cannot capture a client finding.
   let p ← lower i.roles (i.exports.map Fact.sig) ds
   discard <| Layers.check .sorts p

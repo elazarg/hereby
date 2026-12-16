@@ -8,6 +8,8 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 ## What rules can it express?
 
+[Which parcels need another courier?](experiments/engine/README.md) Find a route through a network, compare qualified couriers, and check receipts against deadlines. A ferry closes in one account. A receipt arrives at the wrong station in another. [Read the whole book](experiments/engine/relay.book).
+
 [Which findings actually matter?](experiments/impact/README.md) Ada can enter with a pass or an invitation. Remove either and the same decision has a different explanation. Remove both and the decision changes. Ask a focused question when another visitor's record is incomplete.
 
 [When can a rule use a partial answer?](experiments/calculations/README.md) Follow a crew decision from individual readings to launch, stand-down or a request for checks. Trace a computed balance to its receipts. [Replay an event](experiments/steps/README.md) in a game or a registry with the same interpreter.
@@ -124,7 +126,7 @@ python3 -B trials/16/reader.py > /tmp/gift.html
 
 ## Try it
 
-You need Bash and [Lean with Lake](https://lean-lang.org/install/). The project pins [Lean 4.37.0](lean-toolchain). The first run builds the interpreter. No Mathlib dependency is required.
+You need Bash and [Lean with Lake](https://lean-lang.org/install/). The project pins [Lean 4.37.0](lean-toolchain). The first run builds a native executable. Use `lake build` to build it separately and `lake test` to run the live checks. No Mathlib dependency is required.
 
 ```sh
 git clone https://github.com/elazarg/law.git
@@ -177,7 +179,7 @@ book="$(mktemp)"
 ./lawbook run "$book"
 ```
 
-The short form uses declared role names. The expanded form prints the arguments at every use, which makes changes to a declaration easier to review. Both forms are executable. [Lean proves](Law/Projection.lean) that identical text from two successfully printed documents determines the same structured source, even across display modes.
+The short form uses declared role names. The expanded form prints the arguments at every use, which makes changes to a declaration easier to review. Both forms are executable. Each printed document is parsed again and compared with the source. Given those successful checks, [Lean proves](Law/Projection.lean) that identical text determines the same structured source, even across display modes. The check can fail for an individual document.
 
 ## חוק המתנה · A complete Israeli statute in Hebrew
 
@@ -261,7 +263,7 @@ The current language handles finite domains, named findings, ordered rule defini
 Run from the project root with Python 3 and standard GNU command-line tools available.
 
 ```sh
-bash check.sh --live       # Run trials 1–22 and the additional live checks below
+lake test                  # Trials 1–22 and experiments, also available as bash check.sh --live
 bash experiments/check.sh  # Applicability, coverage, provenance, strategies and induction
 python3 -B experiments/induction/regression.py corpus  # Trial 23 cases on the live edition
 bash check.sh --history    # Rebuild and replay the archived editions

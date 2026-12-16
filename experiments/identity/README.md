@@ -61,7 +61,7 @@ A query selects two declared results at the same stage with identical ordered ro
 
 ## Evaluation and diagnostics
 
-[Indexed evaluation](../../Law/Indexed.lean) joins the positive premises of a plain rule on roles already bound. It handles repeated roles, deduplicates the input to each later layer and restores domain order before checking the original guards. It retains each successful assignment. It only uses complete tables and checks comparison domains up front. Partial inputs, views, induction, calculations, failed validation and oversized intermediate joins use the original path. That path can still return a resource error.
+[Indexed evaluation](../../Law/Indexed.lean) joins the positive premises of a plain rule on roles already bound. It handles repeated roles, deduplicates the input to each later layer and restores domain order before checking the original guards. It retains each successful assignment. It checks comparison domains up front. [The later engine experiment](../engine/README.md) extends this to explicit full Yes/No tables and linear induction. Reads of partially supplied open tables, views, calculations, failed validation and oversized intermediate joins use the original path. That path can still return a resource error.
 
 [Explanation.page](../../Law/Explanation.lean) takes a checked book, one-based reading, clause label, zero-based offset and page size. It returns the total number of assignments, that slice of attempts, and a continuation offset when more remain. Use the same book and reading for the next call. The page concerns a single clause and carries no negative verdict. The existing static inspector still exports exhaustive attempts and is intended for small books.
 

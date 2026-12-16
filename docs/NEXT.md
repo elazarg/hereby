@@ -119,6 +119,8 @@ Keep the unrestricted projection conservative. The new query must never make `no
 
 ## 4. Scale evaluation without changing meaning
 
+**Implementation update.** [The engine study](../experiments/engine/README.md) covers the native client, indexed linear induction, explicit full evidence tables, witness alternatives and the register boundary. The design below records the starting point and release criteria.
+
 [Rel.bind](../Law/Relations.lean) currently forms a Cartesian product. Each guard is checked eagerly, including on losing assignments. A fast join can hide a missing input, malformed number or unknown time that the current evaluator reports. [Soufflé's indexing work](https://www.vldb.org/pvldb/vol12/p141-subotic.pdf) and [query-directed evaluation](https://www.souffle-lang.com/magicset) address the search cost. They do not determine our error semantics.
 
 1. Keep the reference evaluator. Add a separate planner for complete, finite, nonrecursive components first. Certify input completeness, canonical numeric values, clock coverage, role anchoring and view dependencies before pruning. Fall back when an obligation cannot be checked cheaply. Validate every external calculation before consuming its output.

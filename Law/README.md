@@ -1,6 +1,6 @@
 # Inside the rule language
 
-[Book.lean](../Book.lean) is the command-line client. Run `lake build Law.AuditReport Law.Steps` to build its dependencies. For a Lean client, choose the entry point that covers the work you need.
+[Book.lean](../Book.lean) is the command-line client. Run `lake build` to compile the native executable. The `./lawbook` wrapper checks for changes before running it. For repeated runs of one build, use `.lake/build/bin/lawbook` directly. For a Lean client, choose the entry point that covers the work you need.
 
 | Import | What it provides |
 |---|---|
@@ -34,9 +34,17 @@ Start with [the market rules](../trials/12/market.ruleset) and [two readings](..
 | Compare and settle | [Across](Across.lean), [Balance](Balance.lean) | A reading casts at most one vote per tuple. A deduction is taken once per listed trigger. |
 | Present | [Hebrew](Hebrew.lean), [BookRun](BookRun.lean) | `Surface.print` produces a re-readable document. `Surface.explain` renders the decision trace for a person. Only the document has a checked inverse. |
 
+## Execution and the register
+
+[Indexed](Indexed.lean) joins known positive tables and orders candidate bindings by domain rank. It also schedules grounded recursive clauses. [Layers](Layers.lean) retains the exhaustive evaluator as a fallback and a reference for [differential tests](../experiments/engine/README.md). An open table can use the index when validated Yes and No rows cover its domain. Missing rows in an open table retain the original error behavior.
+
+Once the register settles, [the plan](Book/Compile.lean) carries earlier results into the later block and reading summaries. It excludes the register event relation and every result depending on that relation, including dependencies through coverage guards. A pending register still withholds the settled report. The cutoff applies to the register scan alone. An explicit read of an original finding can still see future data.
+
+The [coverage key theorem](Coverage/Keys.lean) connects the guard required on a call to the guard requested for its ground tuple. [Witness checking](Anchors.lean) retains alternative sets of positively supplied slots, so that two positions bound to the same role can justify a witness together. For clients inspecting compiled plans, `Window.carried` replaces `Window.certificates` and each entry in `Layers.Anchors` holds a list of minimal slot sets.
+
 ## Compatibility
 
-[Audit](Audit.lean) adds two independent queries to a certified book. `Certified.conflicts` groups direct oppositions by reading and typed action. `Planning.search` checks a product of hypothetical performance fields. [Compatibility](Compatibility.lean) certifies the finite explanations without depending on any legal vocabulary. See the [query contract and examples](../trials/21/RESULTS.md). Build `Law.AuditReport` and `Law.Steps` for the complete CLI.
+[Audit](Audit.lean) adds two independent queries to a certified book. `Certified.conflicts` groups direct oppositions by reading and typed action. `Planning.search` checks a product of hypothetical performance fields. [Compatibility](Compatibility.lean) certifies the finite explanations without depending on any legal vocabulary. See the [query contract and examples](../trials/21/RESULTS.md). A conflict is reported at the first stage where both actions are in scope.
 
 The [occurrence](Library/Occurrences.lean) and [priority](Library/Priority.lean) interfaces use ordinary rules. They preserve identity and select maximal candidates respectively. Neither assumes what counts as a legal conflict.
 

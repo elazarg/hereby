@@ -8,6 +8,7 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Question | Start here |
 |---|---|
+| Can an indexed evaluator preserve every ground and every evidence requirement? | [Courier routes, recursive graphs and witness analysis](engine/README.md) |
 | Which premises actually change a decision? | [Withdrawals, joint changes and focused queries](impact/README.md) |
 | Can a rule consume a partial decision or a computed balance? | [Flight and ledger](calculations/README.md) |
 | What follows when only some candidates have been checked? | [Roster bounds and quantification across readings](quantification/README.md) |

@@ -8,6 +8,8 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 ## What rules can it express?
 
+[What does the rule know?](experiments/depth/README.md) Explore 73 books and ten experiments that separate supplied judgments from executable reasoning. See why a promise and a performance can belong to different bargains, and how a shared identifier changes the answer.
+
 [Explore games and fiction](experiments/play/README.md) through seven archived rule systems and two follow-ups. Compare an offer of jam with a [promise to deliver it](experiments/promises/README.md). Then [play Lantern Paths](experiments/turns/README.md), a two-player game whose rules generate all 289 reachable positions.
 
 ```sh

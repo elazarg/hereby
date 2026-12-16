@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does the rule know? · Law</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f38;--soft:#50636b;--green:#036853;--red:#a33a20;--line:#cfd9d4;--paper:#f6f5ef;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
+body{margin:0}main{max-width:1140px;margin:auto;padding:25px 4% 60px}
+header,.row,nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}header strong{letter-spacing:.1em;font-size:.83rem}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:500;letter-spacing:-.027em;line-height:1.14}
+h1{font-size:clamp(2rem,4vw,3.45rem);margin:26px 0 8px}h2{font-size:clamp(1.55rem,3vw,2rem);margin:6px 0 9px}
+h3{font-size:1.07rem;margin-bottom:8px}p{margin:6px 0 12px}a{color:var(--green);font-weight:600}
+small,.muted,footer{color:var(--soft);font-size:.92rem}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
+button,select{font:inherit;color:inherit;border:1px solid var(--line);background:white;padding:8px 12px;border-radius:7px;max-width:100%;cursor:pointer}
+button:hover,select:hover{border-color:var(--green)}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+:focus-visible{outline:3px solid #cb8717;outline-offset:3px}label{display:block;margin:16px 0;font-size:.88rem;font-weight:600}
+label select{display:block;width:100%;margin-top:6px;font-size:1rem;font-weight:400}
+.stats,.split{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:21px 0}
+.stats div{border-left:3px solid var(--green);padding-left:13px;font-size:.86rem;color:var(--soft)}
+.stats b{font-size:1.52rem;display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+.split{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+article,details{border:1px solid var(--line);border-radius:11px;padding:18px 21px;background:white;margin:14px 0;overflow-wrap:anywhere}
+summary{font-weight:600;cursor:pointer}details[open] summary{margin-bottom:12px}
+.result{background:#e9f4ed;border-radius:8px;padding:13px 17px;line-height:1.65}
+.result.other{background:#fdf0e7}.yes{color:var(--green)}.no{color:var(--red)}
+pre,code{font: .92rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+pre{padding:13px 16px;background:#f2f5f5;border-radius:6px;margin:10px 0 14px}
+.chip{display:inline-block;border-radius:5px;color:var(--green);background:#e4f4ec;margin:2px 5px 2px 0;padding:3px 7px;font:.88rem/1.45 ui-monospace,monospace}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:12px 0;font-size:.94rem}
+td,th{text-align:right;padding:9px 5px;border-bottom:1px solid var(--line)}
+th{font-size:.82rem;font-weight:600;color:var(--soft)}td:first-child,th:first-child{text-align:left}tbody th{color:var(--ink);font-size:inherit}td{vertical-align:top}
+.rule{border-left:2px solid var(--line);margin:15px 0;padding-left:12px}.rule b{display:block;margin-bottom:5px}
+[data-note]{color:var(--green);text-decoration:underline dotted;cursor:help}#tip{position:fixed;z-index:2;pointer-events:none;max-width:min(360px,90vw);padding:10px 14px;border-radius:6px;background:var(--ink);color:white;overflow-wrap:anywhere}
+@media(max-width:640px){main{padding:15px 4% 40px}.stats{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}article,details{padding:13px 12px}table{font-size:.83rem}th{font-size:.72rem}td,th{padding:8px 3px}nav{gap:6px}button{font-size:.92rem}pre{padding:9px;font-size:.82rem}}
+</style>
+<main>
+<header><strong>LAW &nbsp; / &nbsp; EXPERIMENTS</strong><nav><button id="contrasts">10 contrasts</button><button id="books">73 books</button></nav></header>
+<h1>What does the rule know?</h1>
+<p class="muted">A test of which distinctions survive translation into rules, and which judgments the author still supplies.</p>
+<div id="stats" class="stats"></div>
+<label><span id="prompt"></span><select id="choose"></select></label>
+<section id="panel" aria-live="polite"></section>
+<footer>These comparisons test finite models under stated assumptions. They give no legal advice or independent interpretation of the source texts. <a href="https://github.com/elazarg/law/tree/main/experiments/depth">Method, results and code</a></footer>
+</main>
+<div id="tip" hidden role="tooltip"></div>
+<script>
+"use strict";
+const {books,probes}=/*RESULTS*/;
+const $=id=>document.getElementById(id),panel=$("panel"),choose=$("choose");
+const titles={
+ "games/chess":["Which touch carried the intent?","An offer stays open unless a touch and intent coincide on at least one of five occasions.","Touch IDs|Intent IDs"],
+ "fiction-tales/name-bargain":["Did the spinner perform the promised bargain?","The child is covered only if a promise and a performance refer to at least one common bargain. Both parties stay the same.","Promise IDs|Performance IDs"],
+ "traditions/ex-parte":["What if a party returns?","Test the bar on hearing Ada when she is present and Dan is absent at the last observation. Each digit gives presence at one of four successive observations. Both start outside.","Ada|Dan"],
+ "emea/rw-notification":["Which awareness starts the clock?","Measure a 48-hour window from the first recorded awareness. The original accepts any matching time. Selecting the earliest is already expressible.","Awareness hours|Notice hour"],
+ "standards/cache":["Who decided the response was stale?","Staleness begins when age reaches lifetime in this simplified model. Compare a supplied flag, its omission from a closed table, and a rule comparing measurements.","Age|Lifetime|Validated|Revalidation required"],
+ "pacific/finder":["Who calculated two thirds?","A toy equality test with all other sale conditions fixed. The author supplies the comparison. Removing that answer also removes all information about the amounts.","Value|Charges"],
+ "pacific/ballot":["What changes with turnout?","The book assumes 100 votes and compares Ada’s votes with 50. Here the total varies. The target requires strictly more than half of the actual total.","Ada|Bora|Cem"],
+ "traditions/wages":["Can the employer refer to themself?","The target requires an accepting third party to relieve Jo. The edited version deletes the identity check. The original examples never expose the difference.","Referred to|Accepted by"],
+ "emea/ew-witnesses":["Did two witnesses attend the same event?","Two qualifying witnesses must share one event. Each mask represents a subset of Wren, Kai and Jem. The book already tracks the event.","First session|Second session|Attesting"],
+ "fiction-robots/three-laws":["Who predicts harm?","A conflict requires opposed demands at the highest applicable rank. The book is given the predicted consequences of each choice. Human masks use 1 for A, 2 for B and 3 for both.","Harm if acting|Harm if idle|For action|Against action|Robot lost acting|Robot lost idle"]
+};
+const ids=[...new Set(probes.map(p=>p.book))];
+const total=k=>Object.values(books).reduce((s,b)=>s+Number(b.stats[k]),0);
+const fmt=n=>Number(n).toLocaleString("en-US");
+function add(p,tag,t="",cls=""){const e=document.createElement(tag);e.textContent=t;e.className=cls;p.append(e);return e}
+function card(){return add(panel,"article")}
+function detail(p,text){const e=add(p,"details");add(e,"summary",text);return e}
+function go(mode,id){location.hash=mode+"/"+id}
+function link(p,t,mode,id){const e=add(p,"a",t);e.href="#"+mode+"/"+id}
+function stats(values){$("stats").replaceChildren();for(const [n,t] of values){const e=add($("stats"),"div");add(e,"b",fmt(n));e.append(t)}}
+function tuple(a){return a[0]+" ("+a.slice(1).join(", ")+")"}
+function diff(p,lost,gained){for(const a of lost)add(p,"div","− "+tuple(a),"no");for(const a of gained)add(p,"div","+ "+tuple(a),"yes")}
+function describe(p,fields,world){
+ fields.split("|").forEach((label,i)=>{const x=world[i];add(p,"div",label+" · "+(Array.isArray(x)?x.join(", ")||"none":x))})
+}
+function contrast(id){
+ const cases=probes.filter(x=>x.book===id), [name,goal,fields]=titles[id],e=card();
+ add(e,"small",books[id].jurisdiction);add(e,"h2",name);add(e,"p",goal);
+ add(e,"code",tuple(cases[0].target),"chip");
+ const table=add(e,"table"),head=add(add(table,"thead"),"tr");
+ for(const label of ["Variant","Cases","Records","Min. errors","Errors"])add(head,"th",label);
+ const body=add(table,"tbody");
+ for(const {variant,counts:c} of cases){
+  const r=add(body,"tr");add(r,"th",variant);
+  for(const k of ["worlds","records","minimum_errors","errors"])add(r,"td",fmt(c[k]),k==="errors"?(c.errors?"no":"yes"):"");
+ }
+ add(e,"p","Cases are the scenarios we generated. Records are the distinct inputs the book received. Minimum errors count the unavoidable mistakes when identical inputs require opposite answers.","muted");
+ const example=cases.find(x=>x.samples.collision)??cases.find(x=>x.samples.miss);
+ if(example){
+  const {samples:s,counts:c,variant}=example;
+  const v=card();add(v,"small",variant);add(v,"h3",s.collision?"Same record, different answers":"The record contains enough information");
+  if(s.collision){
+   const group=add(v,"div","","split");
+   for(const [k,label,style] of [["yes","Target holds","result"],["no","Target fails","result other"]]){
+    const col=add(group,"div","",style);add(col,"b",label);describe(col,fields,s.collision[k]);
+   }
+   add(v,"p",fmt(c.ambiguous_worlds)+" cases fall into groups where the same input needs different answers.");
+  }else{
+   const col=add(v,"div","","result other");describe(col,fields,s.miss.world);
+   add(v,"p",s.miss.actual?"The model supports the target. The test requires it to fail.":"The model misses the target. The test requires it to hold.");
+  }
+  add(v,"b","Varying facts visible to the rule");
+  add(v,"pre",(s.collision??s.miss).record.join("\n")||"No positive facts");
+  add(v,"small",fmt(c.false_positive||0)+" extra positives · "+fmt(c.false_negative||0)+" missed positives · Fixed facts omitted");
+ }else add(e,"p","All cases matched the target. This is a positive control for event identity.","yes");
+ for(const c of cases){
+  if(!c.changes.length)continue;
+  const d=detail(panel,"Compare the rules · "+cases[0].variant+" → "+c.variant);
+  d.open=true;
+  const pre=add(d,"pre");
+  for(const line of c.changes){
+   if(line.startsWith("@@")){if(pre.childNodes.length)pre.append("\n");continue}
+   add(pre,"span",line+"\n",line.startsWith("+")?"yes":line.startsWith("-")?"no":"muted")
+  }
+ }
+ link(panel,"Inspect the original book and its evidence →","books",id);
+}
+function ruleText(p,b){
+ const pre=add(p,"pre");
+ for(const s of b.source.split(/("[^"]*")/)){
+  const n=s.slice(1,-1),x=b.inputs.find(a=>a.name===n),q=b.queries.find(a=>a.query===n);
+  if(s[0]!=='"'||(!x&&!q)){pre.append(s);continue}
+  const tag=add(pre,"span",s);tag.tabIndex=0;
+  tag.dataset.note=x?"Input · "+x.changed+" changes to requested results in "+x.accepted+" accepted edits":"Query · "+q.operations.replaceAll("|"," · ");
+ }
+}
+function book(id){
+ const b=books[id],s=b.stats,e=card();add(e,"small",b.jurisdiction);add(e,"h2",b.title);add(e,"p",b.question);
+ add(e,"p",s.readings+" readings · "+s.queries+" queries · "+fmt(s.changed)+" of "+fmt(s.accepted)+" accepted evidence edits changed support","muted");
+ if(+s.open_tuples)add(e,"p",s.open_tuples+" ground questions lack coverage after projection. An empty set of positive answers can hide these gaps.","no");
+ if(+s.rejected)add(e,"p",fmt(s.rejected)+" rejected edits are excluded from the support count, including inconsistent movements or balances.","no");
+ if(ids.includes(id))link(e,"See the contrast →","contrasts",id);
+ const meta=detail(panel,"Original scope and limitations");add(meta,"p",b.scope);add(meta,"p",b.limits);
+ const ops=detail(panel,"What the queries use");ops.open=true;
+ for(const q of b.queries){
+  const line=add(ops,"div","","rule");add(line,"b",q.query);
+  for(const op of q.operations.split("|"))add(line,"span",op,"chip");
+  if(q.exact_copy)add(line,"p","Single positive input with identical roles · "+q.exact_copy);
+  add(line,"div","Inputs that changed support · "+q.influential_inputs.join(", "),"muted");
+ }
+ const inputs=detail(panel,"Evidence edits · "+s.inputs+" inputs");inputs.open=true;
+ add(inputs,"p","Each count concerns one input. Choose it to see a concrete change to a requested result, when one was found.","muted");
+ for(const x of b.inputs){
+  const d=detail(inputs,x.name+" · "+fmt(x.changed)+" of "+fmt(x.accepted));
+  add(d,"p",(x.varying==="True"?"Varying":"Fixed")+" · "+x.internal+" changes confined to other results · "+x.grounds_only+" to grounds alone · "+x.rejected+" rejected","muted");
+  const w=x.witness;
+  if(w){add(d,"b",w.reading);if(w.removed)add(d,"p","Remove "+tuple(w.removed));if(w.added)add(d,"p","Add "+tuple(w.added));diff(d,w.lost,w.gained)}
+  else add(d,"p",x.reachable==="False"?"No dependency path from a requested result.":+x.accepted?"No tested edit changed a requested result.":"No tested edit was accepted.");
+ }
+ const mutations=detail(panel,"Removing one condition · "+s.mutants+" edits");
+ add(mutations,"p",s.invalid+" rejected · "+s.authored+" exposed by authored examples · "+s.deletion+" exposed by one more fact deletion · "+s.survives+" survived");
+ const outcomes={survives:"Survived both tests",deletion:"Exposed by deleting a fact",authored:"Exposed by authored readings",invalid:"Rejected by checker"};
+ for(const [status,label] of Object.entries(outcomes)){
+  for(const x of b.conditions.filter(r=>r.outcome===status)){
+   const d=add(mutations,"div","","rule");add(d,"small",label);add(d,"b",x.label);add(d,"code","Omit "+x.condition);
+   const w=x.witness;if(!w)continue;
+   if(typeof w==="string"){add(d,"div",w,"muted");continue}
+   add(d,"div",w.reading+(w.fact?" · Remove "+tuple(w.fact):""));diff(d,w.difference.lost,w.difference.gained);
+  }
+ }
+ const src=detail(panel,"Original rules and declarations");ruleText(src,b);
+}
+function draw(){
+ const [tab,...path]=location.hash.slice(1).split("/"),all=tab==="books",mode=all?"books":"contrasts";
+ const options=all?Object.keys(books):ids,id=options.includes(path.join("/"))?path.join("/"):options[0];
+ $("books").setAttribute("aria-pressed",all);$("contrasts").setAttribute("aria-pressed",!all);
+ $("prompt").textContent=all?"Choose a book":"Choose a question";
+ choose.replaceChildren(...options.map(k=>new Option(all?k+" · "+books[k].title:titles[k][0],k)));
+ choose.value=id;choose.onchange=()=>go(mode,choose.value);
+ $("books").onclick=()=>go("books",id);$("contrasts").onclick=()=>go("contrasts",ids.includes(id)?id:ids[0]);
+ stats(all?[[total("readings"),"Authored readings"],[total("inputs"),"Input relations"],[total("edits"),"Evidence edits"],[total("mutants"),"Rule edits"]]:
+ [[ids.reduce((n,x)=>n+probes.find(p=>p.book===x).counts.worlds,0),"Scenarios"],[probes.length,"Variants"],[probes.filter(x=>x.counts.minimum_errors).length,"Variants losing information"],[probes.filter(x=>!x.counts.errors).length,"Exact matches"]]);
+ panel.replaceChildren();$("tip").hidden=true;if(all)book(id);else contrast(id);
+}
+for(const event of ["focusin","pointerover","click"])document.addEventListener(event,e=>{
+ const tag=e.target.closest("[data-note]"),tip=$("tip");tip.hidden=!tag;if(!tag)return;
+ tip.textContent=tag.dataset.note;const rect=tag.getBoundingClientRect();
+ tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,rect.left))+"px";
+ tip.style.top=(rect.bottom+tip.offsetHeight+10<innerHeight?rect.bottom+5:Math.max(8,rect.top-tip.offsetHeight-5))+"px";
+});
+for(const e of ["scroll","focusout"])document.addEventListener(e,()=>$("tip").hidden=true,true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("tip").hidden=true});
+addEventListener("hashchange",()=>{draw();scrollTo(0,0)});draw();
+</script>
+</html>

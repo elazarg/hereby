@@ -1,0 +1,628 @@
+[
+  {
+    "book": "games/chess",
+    "variant": "summary",
+    "target": [
+      "offer open",
+      "A",
+      "G"
+    ],
+    "counts": {
+      "records": 4,
+      "worlds": 1024,
+      "positives": 243,
+      "minimum_errors": 180,
+      "mixed_records": 1,
+      "ambiguous_worlds": 961,
+      "false_negative": 180,
+      "errors": 180
+    },
+    "samples": {
+      "collision": {
+        "record": [
+          "Yes \"intends move or capture\" for \"B\", \"G\"",
+          "Yes \"offered\" for \"A\", \"G\", \"t1\"",
+          "Yes \"touches\" for \"B\", \"G\""
+        ],
+        "yes": [
+          [
+            "1"
+          ],
+          [
+            "2"
+          ]
+        ],
+        "no": [
+          [
+            "1"
+          ],
+          [
+            "1"
+          ]
+        ]
+      },
+      "miss": {
+        "world": [
+          [
+            "1"
+          ],
+          [
+            "2"
+          ]
+        ],
+        "record": [
+          "Yes \"intends move or capture\" for \"B\", \"G\"",
+          "Yes \"offered\" for \"A\", \"G\", \"t1\"",
+          "Yes \"touches\" for \"B\", \"G\""
+        ],
+        "actual": false
+      }
+    }
+  },
+  {
+    "book": "games/chess",
+    "variant": "shared ID",
+    "target": [
+      "offer open",
+      "A",
+      "G"
+    ],
+    "counts": {
+      "records": 1024,
+      "worlds": 1024,
+      "positives": 243,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "errors": 0
+    },
+    "samples": {}
+  },
+  {
+    "book": "fiction-tales/name-bargain",
+    "variant": "summary",
+    "target": [
+      "promise covers",
+      "Queen",
+      "Spinner",
+      "First"
+    ],
+    "counts": {
+      "records": 4,
+      "worlds": 1024,
+      "positives": 781,
+      "minimum_errors": 180,
+      "mixed_records": 1,
+      "ambiguous_worlds": 961,
+      "false_positive": 180,
+      "errors": 180
+    },
+    "samples": {
+      "collision": {
+        "record": [
+          "Yes \"performed\" for \"Spinner\"",
+          "Yes \"promised\" for \"Queen\", \"Spinner\""
+        ],
+        "yes": [
+          [
+            "1"
+          ],
+          [
+            "1"
+          ]
+        ],
+        "no": [
+          [
+            "1"
+          ],
+          [
+            "2"
+          ]
+        ]
+      },
+      "miss": {
+        "world": [
+          [
+            "1"
+          ],
+          [
+            "2"
+          ]
+        ],
+        "record": [
+          "Yes \"performed\" for \"Spinner\"",
+          "Yes \"promised\" for \"Queen\", \"Spinner\""
+        ],
+        "actual": true
+      }
+    }
+  },
+  {
+    "book": "fiction-tales/name-bargain",
+    "variant": "shared ID",
+    "target": [
+      "promise covers",
+      "Queen",
+      "Spinner",
+      "First"
+    ],
+    "counts": {
+      "records": 1024,
+      "worlds": 1024,
+      "positives": 781,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "errors": 0
+    },
+    "samples": {}
+  },
+  {
+    "book": "traditions/ex-parte",
+    "variant": "ever",
+    "target": [
+      "[must not →] hear",
+      "Jo",
+      "Ada",
+      "X"
+    ],
+    "counts": {
+      "records": 9,
+      "worlds": 256,
+      "positives": 64,
+      "minimum_errors": 48,
+      "mixed_records": 3,
+      "ambiguous_worlds": 176,
+      "false_positive": 16,
+      "false_negative": 32,
+      "errors": 48
+    },
+    "samples": {
+      "collision": {
+        "record": [
+          "Yes \"arrived\" for \"Ada\", \"X\"",
+          "Yes \"arrived\" for \"Dan\", \"X\"",
+          "Yes \"left\" for \"Dan\", \"X\""
+        ],
+        "yes": [
+          "0001",
+          "0010"
+        ],
+        "no": [
+          "0001",
+          "0101"
+        ]
+      },
+      "miss": {
+        "world": [
+          "0001",
+          "0101"
+        ],
+        "record": [
+          "Yes \"arrived\" for \"Ada\", \"X\"",
+          "Yes \"arrived\" for \"Dan\", \"X\"",
+          "Yes \"left\" for \"Dan\", \"X\""
+        ],
+        "actual": true
+      }
+    }
+  },
+  {
+    "book": "traditions/ex-parte",
+    "variant": "dated",
+    "target": [
+      "[must not →] hear",
+      "Jo",
+      "Ada",
+      "X"
+    ],
+    "counts": {
+      "records": 256,
+      "worlds": 256,
+      "positives": 64,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "errors": 0
+    },
+    "samples": {}
+  },
+  {
+    "book": "emea/rw-notification",
+    "variant": "any time",
+    "target": [
+      "timely notice",
+      "Host",
+      "Store",
+      "Leak"
+    ],
+    "counts": {
+      "records": 155,
+      "worlds": 155,
+      "positives": 97,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "false_positive": 29,
+      "errors": 29
+    },
+    "samples": {
+      "miss": {
+        "world": [
+          [
+            1,
+            4
+          ],
+          50
+        ],
+        "record": [
+          "Yes \"Host\" did \"notify\" towards \"Store\" concerning \"Leak\" at \"h50\"",
+          "Yes \"became aware\" for \"Host\", \"Leak\", \"h1\"",
+          "Yes \"became aware\" for \"Host\", \"Leak\", \"h4\""
+        ],
+        "actual": true
+      }
+    }
+  },
+  {
+    "book": "emea/rw-notification",
+    "variant": "first time",
+    "target": [
+      "timely notice",
+      "Host",
+      "Store",
+      "Leak"
+    ],
+    "counts": {
+      "records": 155,
+      "worlds": 155,
+      "positives": 97,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "errors": 0
+    },
+    "samples": {}
+  },
+  {
+    "book": "standards/cache",
+    "variant": "supplied stale",
+    "target": [
+      "[must not] reuse",
+      "Edge",
+      "A"
+    ],
+    "counts": {
+      "records": 8,
+      "worlds": 256,
+      "positives": 36,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "errors": 0
+    },
+    "samples": {}
+  },
+  {
+    "book": "standards/cache",
+    "variant": "withheld",
+    "target": [
+      "[must not] reuse",
+      "Edge",
+      "A"
+    ],
+    "counts": {
+      "records": 4,
+      "worlds": 256,
+      "positives": 36,
+      "minimum_errors": 28,
+      "mixed_records": 1,
+      "ambiguous_worlds": 64,
+      "false_negative": 36,
+      "errors": 36
+    },
+    "samples": {
+      "collision": {
+        "record": [
+          "Yes \"requires revalidation\" for \"A\""
+        ],
+        "yes": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "no": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "miss": {
+        "world": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "record": [
+          "Yes \"requires revalidation\" for \"A\""
+        ],
+        "actual": false
+      }
+    }
+  },
+  {
+    "book": "standards/cache",
+    "variant": "measured",
+    "target": [
+      "[must not] reuse",
+      "Edge",
+      "A"
+    ],
+    "counts": {
+      "records": 256,
+      "worlds": 256,
+      "positives": 36,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "errors": 0
+    },
+    "samples": {}
+  },
+  {
+    "book": "pacific/finder",
+    "variant": "supplied ratio",
+    "target": [
+      "[may] sell",
+      "Asha",
+      "tea"
+    ],
+    "counts": {
+      "records": 2,
+      "worlds": 216,
+      "positives": 8,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "errors": 0
+    },
+    "samples": {}
+  },
+  {
+    "book": "pacific/finder",
+    "variant": "withheld",
+    "target": [
+      "[may] sell",
+      "Asha",
+      "tea"
+    ],
+    "counts": {
+      "records": 1,
+      "worlds": 216,
+      "positives": 8,
+      "minimum_errors": 8,
+      "mixed_records": 1,
+      "ambiguous_worlds": 216,
+      "false_negative": 8,
+      "errors": 8
+    },
+    "samples": {
+      "collision": {
+        "record": [
+          "Yes \"commonly traded\" for \"tea\"",
+          "Yes \"owner unlocatable with reasonable diligence\" for \"Asha\", \"tea\""
+        ],
+        "yes": [
+          3,
+          2
+        ],
+        "no": [
+          1,
+          0
+        ]
+      },
+      "miss": {
+        "world": [
+          3,
+          2
+        ],
+        "record": [
+          "Yes \"commonly traded\" for \"tea\"",
+          "Yes \"owner unlocatable with reasonable diligence\" for \"Asha\", \"tea\""
+        ],
+        "actual": false
+      }
+    }
+  },
+  {
+    "book": "pacific/ballot",
+    "variant": "fixed half",
+    "target": [
+      "elected outright",
+      "P",
+      "Ada"
+    ],
+    "counts": {
+      "records": 210,
+      "worlds": 210,
+      "positives": 6,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "false_negative": 2,
+      "false_positive": 26,
+      "errors": 28
+    },
+    "samples": {
+      "miss": {
+        "world": [
+          50,
+          20,
+          29
+        ],
+        "record": [
+          "Yes \"received\" for \"P\", \"Ada\", \"50\"",
+          "Yes \"received\" for \"P\", \"Bora\", \"20\"",
+          "Yes \"received\" for \"P\", \"Cem\", \"29\""
+        ],
+        "actual": false
+      }
+    }
+  },
+  {
+    "book": "traditions/wages",
+    "variant": "authored",
+    "target": [
+      "violation",
+      "Jo",
+      "Dan",
+      "harvest",
+      "dawn"
+    ],
+    "counts": {
+      "records": 64,
+      "worlds": 64,
+      "positives": 36,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "errors": 0
+    },
+    "samples": {}
+  },
+  {
+    "book": "traditions/wages",
+    "variant": "inequality deleted",
+    "target": [
+      "violation",
+      "Jo",
+      "Dan",
+      "harvest",
+      "dawn"
+    ],
+    "counts": {
+      "records": 64,
+      "worlds": 64,
+      "positives": 36,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "false_negative": 9,
+      "errors": 9
+    },
+    "samples": {
+      "miss": {
+        "world": [
+          [
+            "Jo"
+          ],
+          [
+            "Jo"
+          ]
+        ],
+        "record": [
+          "Yes \"accepted\" for \"Jo\", \"Dan\", \"harvest\"",
+          "Yes \"demanded\" for \"Dan\", \"harvest\"",
+          "Yes \"full\" for \"harvest\", \"day\"",
+          "Yes \"money\" for \"Jo\", \"harvest\"",
+          "Yes \"observed\" for \"dawn\"",
+          "Yes \"referred\" for \"Jo\", \"Dan\", \"harvest\", \"Jo\""
+        ],
+        "actual": false
+      }
+    }
+  },
+  {
+    "book": "emea/ew-witnesses",
+    "variant": "authored",
+    "target": [
+      "witness formalities met",
+      "Elm"
+    ],
+    "counts": {
+      "records": 512,
+      "worlds": 512,
+      "positives": 132,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "errors": 0
+    },
+    "samples": {}
+  },
+  {
+    "book": "fiction-robots/three-laws",
+    "variant": "supplied harm",
+    "target": [
+      "incompatible directives",
+      "R",
+      "X"
+    ],
+    "counts": {
+      "records": 1024,
+      "worlds": 1024,
+      "positives": 612,
+      "minimum_errors": 0,
+      "mixed_records": 0,
+      "ambiguous_worlds": 0,
+      "errors": 0
+    },
+    "samples": {}
+  },
+  {
+    "book": "fiction-robots/three-laws",
+    "variant": "withheld",
+    "target": [
+      "incompatible directives",
+      "R",
+      "X"
+    ],
+    "counts": {
+      "records": 64,
+      "worlds": 1024,
+      "positives": 612,
+      "minimum_errors": 412,
+      "mixed_records": 64,
+      "ambiguous_worlds": 1024,
+      "false_negative": 252,
+      "false_positive": 216,
+      "errors": 468
+    },
+    "samples": {
+      "collision": {
+        "record": [],
+        "yes": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "no": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "miss": {
+        "world": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "record": [],
+        "actual": false
+      }
+    }
+  }
+]

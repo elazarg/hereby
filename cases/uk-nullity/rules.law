@@ -27,8 +27,12 @@ input present(Ground) closed
 # s.13(1): what the respondent has satisfied the court of
 input approbation() closed
 input unjust() closed
-# s.13(2)
+# s.13(2). A scenario can state the result or give the two dates.
+# Dates are written yyyymmdd, so three years later is the date plus 30000.
+type Date = 20190301, 20220228, 20220302
 input within_three_years() closed
+input wedding(Date) closed
+input instituted(Date) closed
 input leave() closed
 # s.13(3)
 input ignorant() closed
@@ -39,9 +43,12 @@ define void()
   under 11 Void ground for g:Ground if present(g) and voids(g)
 define voidable()
   under 12 Voidable ground for g:Ground if present(g) and not voids(g) and not void()
+define in_time()
+  under "13(2)(a) Period recorded" if within_three_years()
+  under "13(2)(a) Three years from the marriage" for m:Date, p:Date if wedding(m) and instituted(p) and p <= m + 30000
 define barred(g:Ground)
   under 13.1 Approbation if approbation() and unjust()
-  under 13.2 Three years if limited(g) and not within_three_years() and not leave()
+  under 13.2 Three years if limited(g) and not in_time() and not leave()
   under 13.3 Applicant knew if concealed(g) and not ignorant()
 define order()
   under 11 Declaration for g:Ground if present(g) and voids(g)

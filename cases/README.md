@@ -49,20 +49,20 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 **Correlated findings.** The [survivorship](survivorship/survivorship.cases) and [voting](us-tidewater/tidewater.cases) cases use assumptions. Each states independently which combinations of findings must remain possible. The checks cover mutual exclusion, exactly one vote, inconsistent evidence, and quantification over the admitted records.
 
-**Pending expectations (`~`, 16 lines).**
+**Pending expectations (`~`, 12 lines).**
 
 | Missing | Lines | Examples |
 | --- | --- | --- |
-| Arithmetic and dates | 8 | Three years from a date, fifteen working days, a share of a payment |
+| A product of two quantities | 1 | `de-appropriation`, a share in proportion to each debt |
+| Expressible now and not yet encoded | 4 | The remainder of a payment, a period counted from dispatch, fifteen working days with a table of open days, a count over a dated list that the source does not give |
 | A clause that quantifies over a finding or a reading | 2 | `us-preemption` (impossible whatever the agency does), `me-overtime` (exempt only if exempt on every reading) |
 | A burden of proof as a rule for facts left open | 1 | `eu-flight` |
 | Priority between clauses as part of the book | 1 | `colregs` |
-| An effect relative to a person that depends on the order of two events | 1 | `il-agency` |
 | An open standard that waits for whoever applies it | 1 | `cisg-formation` |
 | What an agent may learn before acting | 1 | `us-recusal` |
 | The text itself is silent | 1 | `us-contingent-election`, a tie for third place |
 
-**Friction in the notation.** Calendar order is still written as a table of pairs. Some older encodings use a sum over one row for a numeric comparison. Quoted labels now preserve keywords and citations such as `"5(1)(c) Packing for shipment"`. Labels must be unique, so one provision that needs two clauses cannot be repealed in one step.
+**Friction in the notation.** Dates are written as yyyymmdd numbers, so a period of years is an offset and needs no table (`uk-nullity`, `us-amendment`); days and months still need a calendar supplied as facts. A number that a rule computes must already be listed in its type, and if it is not, the result is silently `never`. Some older encodings use a sum over one row for a numeric comparison. Quoted labels preserve keywords and citations such as `"5(1)(c) Packing for shipment"`, and most cases do not use them yet. Labels must be unique, so one provision that needs two clauses cannot be repealed in one step.
 
 ## Format
 

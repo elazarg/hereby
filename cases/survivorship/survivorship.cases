@@ -41,5 +41,11 @@ yes established(husband, wife)
 assume not (established(@wife,@husband) and established(@husband,@wife))
 ? check = error no admissible world
 
-# 2-702(c): joint owners with no established order take half and half.
-~ ask share(wife's estate, joint account) = one half
+== 2-702(c): a joint account of 8000 passes half through each estate unless an order is established
+book massachusetts.law
+yes joint(8000)
+vary established(wife, husband) = hers
+? ask passes(wife, 4000) = not hers
+? ask passes(husband, 4000) = not hers
+? ask passes(wife, 8000) = hers
+? ask passes(husband, 8000) = never

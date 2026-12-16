@@ -45,5 +45,10 @@ yes unjust()
 ? why order() = 11 Declaration [g=age]!
 ? ask married(before) = never
 
-# 13(2)(a): "within the period of three years from the date of the marriage" is date arithmetic.
-~ ask order() from marriage on 1 March 2019 and proceedings on 2 March 2022 = never
+== 13(2)(a): married 1 March 2019; proceedings one day before, or one day after, the third anniversary
+yes present(consent)
+yes wedding(20190301)
+vary instituted(20220228) = february
+vary instituted(20220302) = not february
+? ask order() = february
+? why barred(consent) = 13.2 Three years

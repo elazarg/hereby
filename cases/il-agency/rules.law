@@ -23,6 +23,14 @@ input third_learned(Act) closed
 # the third party's own choice under s.6(b): hold the agent, or withdraw
 input declined(Act) closed
 
+# s.6(a) proviso: a right another person acquired in good faith and for value, and when
+type Person = buyer, heir
+type Time = 1, 2, 3
+input acquired(Person, Act, Time) closed
+input ratified_at(Act, Time) closed
+
+define protected(p:Person, a:Act)
+  under "6(a) Right acquired before the ratification" for t:Time, r:Time if acquired(p,a,t) and ratified_at(a,r) and t < r
 define scope(a:Act)
   under 5a Reasonably required if agency(a) and not reserved(a)
   under 5a Express authorization if agency(a) and reserved(a) and express(a)

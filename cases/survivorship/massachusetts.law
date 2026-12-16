@@ -7,3 +7,10 @@ define survived(x:Person, y:Person)
   under 2-702.a Established to have survived if established(x,y)
 define predeceased(x:Person, y:Person)
   under 2-702.a Deemed to have predeceased if not x = y and not established(x,y)
+
+# 2-702(c): a joint account, where neither co-owner is established to have survived the other
+type Amount = 4000, 5000, 8000
+input joint(Amount) closed
+define passes(x:Person, a:Amount)
+  under "2-702(c) Half as if each had survived" for w:Amount if joint(w) and not established(@husband,@wife) and not established(@wife,@husband) and 2 * a = w
+  under "Survivor takes the whole" for y:Person if not x = y and joint(a) and established(x,y)

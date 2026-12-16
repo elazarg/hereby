@@ -7,42 +7,35 @@
 # operative, and being operative includes not having been repealed.
 type Article = XVIII, XXI, Z
 type Mode = legislatures, conventions
-type Moment = dec1917, jan1919, jan1920, feb1933, dec1933
+# Dates are written yyyymmdd, so one year later is the date plus 10000.
+type Date = 19171218, 19190116, 19200116, 19200117, 19330220, 19331205
 type State = Delaware
-input before(Moment, Moment) closed
-yes before(dec1917,jan1919)
-yes before(dec1917,jan1920)
-yes before(dec1917,feb1933)
-yes before(dec1917,dec1933)
-yes before(jan1919,jan1920)
-yes before(jan1919,feb1933)
-yes before(jan1919,dec1933)
-yes before(jan1920,feb1933)
-yes before(jan1920,dec1933)
-yes before(feb1933,dec1933)
-input year_after(Moment, Moment) closed
-yes year_after(jan1919,jan1920)
 
 # "as the one or the other Mode of Ratification may be proposed by the Congress"
 input mode(Article, Mode) closed
 # the moment at which three fourths of the states had ratified in that mode
-input three_fourths(Article, Mode, Moment) closed
+input three_fourths(Article, Mode, Date) closed
 # section 3 of XVIII and of XXI
 input lapse_clause(Article) closed
 input within_seven_years(Article) closed
+# the date Congress submitted the article to the states
+input submitted(Article, Date) closed
 # Article V, last proviso
 input deprives(Article, State) closed
 input consents(Article, State) closed
 
 define entrenched(a:Article)
   under V Equal suffrage in the Senate for s:State if deprives(a,s) and not consents(a,s)
-define valid(a:Article, t:Moment)
-  under V Ratified in the proposed mode for m:Mode, r:Moment if mode(a,m) and three_fourths(a,m,r) and not before(t,r) and not entrenched(a)
+define valid(a:Article, t:Date)
+  under V Ratified in the proposed mode for m:Mode, r:Date if mode(a,m) and three_fourths(a,m,r) and not (t < r) and not entrenched(a)
 define inoperative(a:Article)
-  under Section 3 Seven years if lapse_clause(a) and not within_seven_years(a)
-define repealed(a:Article, t:Moment)
+  under Section 3 Seven years if lapse_clause(a) and not timely(a)
+define timely(a:Article)
+  under Section 3 Period recorded if within_seven_years(a)
+  under Section 3 Within seven years of submission for s:Date, m:Mode, r:Date if submitted(a,s) and mode(a,m) and three_fourths(a,m,r) and r <= s + 70000
+define repealed(a:Article, t:Date)
   under XXI.1 Repeal if a = @XVIII and operative(@XXI,t)
-define operative(a:Article, t:Moment)
+define operative(a:Article, t:Date)
   under V Part of this Constitution if valid(a,t) and not inoperative(a) and not repealed(a,t)
-define prohibition(t:Moment)
-  under XVIII.1 After one year for m:Mode, r:Moment, s:Moment if operative(@XVIII,t) and mode(@XVIII,m) and three_fourths(@XVIII,m,r) and year_after(r,s) and not before(t,s)
+define prohibition(t:Date)
+  under XVIII.1 After one year for m:Mode, r:Date if operative(@XVIII,t) and mode(@XVIII,m) and three_fourths(@XVIII,m,r) and t > r + 10000

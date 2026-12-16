@@ -4,7 +4,7 @@
 
 Write a rule, supply the findings it depends on, and see which conclusions follow. If the evidence admits several accounts, the same rule can run on each one. A decision can then depend on what holds in some, all, or a majority of the accounts. The output names the clauses and witnesses behind each result.
 
-[חוק המתנה בעברית](examples/il/gift/README.md) · [Writing guide](trials/12/GUIDE.md) · [Design notes](docs/DESIGN.md) · [Trial notebook](docs/TRIALS.md) · [Prior research](docs/FRAMEWORKS.md)
+[חוק המתנה בעברית](examples/il/gift/README.md) · [Writing guide](trials/12/GUIDE.md) · [Language limits and next design](docs/NEXT.md) · [Design notes](docs/DESIGN.md) · [Trial notebook](docs/TRIALS.md) · [Prior research](docs/FRAMEWORKS.md)
 
 ## What rules can it express?
 

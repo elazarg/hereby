@@ -1,5 +1,7 @@
 # What belongs in the language?
 
+For the current proposal, see [What should the language remember?](NEXT.md). It connects these early questions to new tests of identity, execution, history and evaluation cost.
+
 ## The question I would start with
 
 Suppose a representative files a correction. The office pays the right amount. Later the claimant disputes the representative's authority. What facts, decisions and opportunities for review must the office have preserved?

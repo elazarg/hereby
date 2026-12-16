@@ -23,6 +23,7 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Study | How to run it |
 |---|---|
+| [Language limits](limits/README.md) | `bash experiments/limits/check.sh` tests identity, the cost of binding roles, admission policies and history summaries |
 | [Games and fiction](play/README.md) | `python3 -B experiments/play/build.py /tmp/play.html` verifies 70 readings and generates the interactive tour |
 | [Clause composition and dependency checks](composition/README.md) | `bash experiments/composition/check.sh` runs the 89-book survey, dependency regressions and awareness example |
 | [Interpretations and amendments](../docs/semantics/README.md) | `bash experiments/semantics/check.sh` compares the recorded partitions and generates an explorer |

@@ -1,5 +1,7 @@
 # What does a law denote?
 
+The [execution proposal](steps.md) applies these distinctions to the filing office and a complete board game. It includes the design for repetition, draws and observation-dependent choices.
+
 Should we interpret possible histories? **Keep that as a candidate. First specify which questions two interpretations must agree on.** A chronological record works well for a notice taking effect on receipt. Reading the record cannot by itself tell us who could have acted differently, what they knew, or which reading of a disputed term must persist across hypothetical cases.
 
 The [assessment of semantic gaps](gaps.md) tests where the implementations agree, where they lose information and which differences need an explicit policy. The [operator guide](operators.md) describes the resulting Lean library for knowledge and sequential choice.

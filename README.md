@@ -8,7 +8,12 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 ## What rules can it express?
 
-[Explore games and fiction](experiments/play/README.md) through 61 readings of seven rule systems. Compare touching a chess piece with intending to move it, or follow a promise of jam as tomorrow becomes today.
+[Explore games and fiction](experiments/play/README.md) through seven archived rule systems and two follow-ups. Compare an offer of jam with a [promise to deliver it](experiments/promises/README.md). Then [play Lantern Paths](experiments/turns/README.md), a two-player game whose rules generate all 289 reachable positions.
+
+```sh
+python3 -B experiments/play/build.py /tmp/play.html
+python3 -B experiments/turns/build.py /tmp/lantern.html
+```
 
 What does “not yet performed” mean when the record ends yesterday? The [dated evidence experiment](experiments/evidence/README.md) starts with a written undertaking in Hebrew and reuses the same test for dispatch of an acceptance in international sales. Its inspector lets you change one fact and follow the consequences through a rule.
 

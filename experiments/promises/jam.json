@@ -1,0 +1,20 @@
+{
+  "jurisdiction": "Looking-Glass · promises",
+  "title": "Can the Queen owe jam while denying access?",
+  "question": "Ada asks about Tuesday. Did Monday’s answer create a duty? What happened when Tuesday came?",
+  "scope": "Compare the first two readings. Only the second treats the Queen’s assurance as an undertaking. Inspect the duty to deliver and follow it to the original statement. A later statement about yesterday cannot create this promise.",
+  "limits": "The dialogue gives terms of an offer. The promise, refusals and deliveries here are hypothetical variations. Unavailable means denied under the terms. Silence and conflicting reports leave access unresolved. Delivery is a separate act. A refusal alone establishes no breach.",
+  "citation": "Lewis Carroll, Through the Looking-Glass, chapter V, Wool and Water",
+  "url": "https://www.gutenberg.org/files/12/12-h/12-h.htm",
+  "queries": ["promised but unavailable", "conflicting access", "promise kept", "available", "unavailable"],
+  "cases": {
+    "Terms offered only": [["unavailable","Queen","Ada","jam","Tuesday"]],
+    "Promise on Monday, refusal on Tuesday": [["unavailable","Queen","Ada","jam","Tuesday"],["promised but unavailable","Queen","Ada","jam","Tuesday"]],
+    "No answer on Tuesday": [],
+    "Yesterday is too late": [["unavailable","Queen","Ada","jam","Tuesday"]],
+    "Access granted without delivery": [["available","Queen","Ada","jam","Tuesday"]],
+    "Delivery as promised": [["available","Queen","Ada","jam","Tuesday"],["promise kept","Queen","Ada","jam","Tuesday"]],
+    "Bread instead": [["unavailable","Queen","Ada","jam","Tuesday"],["promised but unavailable","Queen","Ada","jam","Tuesday"]],
+    "Contradictory access": [["conflicting access","Queen","Ada","jam","Tuesday"]]
+  }
+}

@@ -77,6 +77,8 @@ The [Israeli interface](Library/IL.lean) declares two fixed findings about a per
 
 An interface may list domain names in `Interface.parameters`. The resolver infers each from the client's role declarations after substitution. All occurrences of one parameter must agree, including units in numerical bounds. Distinct formal domains must remain distinct, even when only one is a parameter. The parameters must be unique and present among the declared role domains.
 
+The [promise and access interfaces](Library/Promises.lean) separate a prospective undertaking to deliver, actual delivery and access under a rule. Both work with a client's own people, item and time domains. Compare [an offer with a promise](../experiments/promises/README.md) and inspect the coverage of a refusal.
+
 The [event library](Library/Events.lean) uses this facility in three imports. `Events — by review` orders the event, review and certification limit on one scale. `Messages — delivery` links dispatch and arrival by message and addressee. `Evidence — written declaration` joins content, form and attribution on one document. See the [same observation policy](../experiments/evidence/README.md) applied to performance of an undertaking and dispatch of acceptance for an offer.
 
 [Resolution](Interfaces.lean) rejects unknown interfaces, incompatible roles and repeated bindings. [The source reader](Book/Source.lean) rejects collisions between imported and local finding names. The document retains the import in both print forms. Expanded calls show the local arguments. The checked inverse assumes the same [edition](Edition.lean) on reading and printing.

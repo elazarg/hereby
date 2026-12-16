@@ -1,0 +1,18 @@
+{
+  "jurisdiction": "Lantern Paths",
+  "title": "How does a move change the board?",
+  "question": "Sun starts on F. If Sun moves to B, which square goes dark, where is the lantern, and who plays next?",
+  "scope": "Compare next dark, next lantern and next turn for the same move. The turn runner collects all three sets of results and uses them as the facts for the following turn. Bridges work in either direction, arrows in just one.",
+  "limits": "The inspector shows the opening position. The separate playable board follows the complete graph. The rules specify a two-player game with perfect information and no draws.",
+  "citation": "Original game. The rulebook and starting board are under Book source.",
+  "url": "",
+  "queries": ["[may] play", "next dark", "next lantern", "next turn", "winner"],
+  "cases": {
+    "Opening": [
+      ["[may] play","Sun","B"], ["[may] play","Sun","E"], ["[may] play","Sun","G"], ["[may] play","Sun","J"],
+      ["next dark","B","F"], ["next dark","E","F"], ["next dark","G","F"], ["next dark","J","F"],
+      ["next lantern","B","B"], ["next lantern","E","E"], ["next lantern","G","G"], ["next lantern","J","J"],
+      ["next turn","B","Moon"], ["next turn","E","Moon"], ["next turn","G","Moon"], ["next turn","J","Moon"]
+    ]
+  }
+}

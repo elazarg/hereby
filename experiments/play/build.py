@@ -1,4 +1,4 @@
-"""Build a standalone reader and check its examples against the trial's expected results."""
+"""Build a standalone reader and check its examples against the expected results."""
 
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 # Select questions and readings by name so a changed order cannot change the tour.
-STOPS = [
+ARCHIVE = [
     ("games/chess", "touch alone", ["offer open", "A", "G"]),
     ("games/go", "black last and agreed", ["[must] pass again", "White", "G"]),
     ("fiction-classics/looking-glass", "same date three perspectives",
@@ -17,6 +17,11 @@ STOPS = [
     ("fiction-speculative/wall", "sheets still prohibited", ["[must not @] sleep in", "pig", "north", "VI"]),
     ("fiction-tales/council", "teacher with a pack speaker", ["two speakers", "Mowgli"]),
     ("fiction-classics/wonderland", "a yard over", ["[must] leave", "Witness", "Court"]),
+]
+STOPS = [(ROOT / "trials/23" / (s + ".book"), r, q) for s, r, q in ARCHIVE] + [
+    (ROOT / "experiments/promises/jam.book", "Promise on Monday, refusal on Tuesday",
+     ["promised but unavailable", "Queen", "Ada", "jam", "Tuesday"]),
+    (ROOT / "experiments/turns/lantern.book", "Opening", ["next dark", "B", "F"]),
 ]
 
 
@@ -40,7 +45,7 @@ def verify(book, path, reading, question):
 
 
 def build(output):
-    paths = [ROOT / "trials/23" / (s + ".book") for s, _, _ in STOPS]
+    paths = [path for path, _, _ in STOPS]
     subprocess.run(["lake", "build", "Law.AuditReport", "Law.Explanation"], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory() as tmp:
         draft = Path(tmp) / "reader.html"
@@ -48,7 +53,7 @@ def build(output):
                         draft, *paths], cwd=ROOT, check=True)
         header, data = draft.read_text().split("const books=", 1)
     books, end = json.JSONDecoder().raw_decode(data)
-    for n, (book, path, (_, reading, question)) in enumerate(zip(books, paths, STOPS, strict=True), 1):
+    for n, (book, (path, reading, question)) in enumerate(zip(books, STOPS, strict=True), 1):
         guide = book["guide"] = verify(book, path, reading, question)
         print(f"{path.stem}  #{n}/{guide['row']+1}/{guide['target']+1}/0")
     payload = json.dumps(books, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")

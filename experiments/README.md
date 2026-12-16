@@ -8,6 +8,8 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Question | Start here |
 |---|---|
+| Can one book describe an entire game? | [Lantern Paths and the turn runner](turns/README.md) |
+| What does a promise commit the speaker to? | [Delivery and availability](promises/README.md) |
 | When does the evidence establish “not yet”? | [Written undertakings, delivery, authority and repeated notices](evidence/README.md) |
 | How can two tests share an inference policy and keep separate evidence? | [Named imports and the rule inspector](instances/README.md) |
 | Which distinctions survive when legal terms become rules? | [Quantities, status and delivery](structure/README.md) and the [register and coverage regressions](composition/README.md) |
@@ -21,7 +23,7 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Study | How to run it |
 |---|---|
-| [Games and fiction](play/README.md) | `python3 -B experiments/play/build.py /tmp/play.html` verifies 61 archived readings and generates the interactive tour |
+| [Games and fiction](play/README.md) | `python3 -B experiments/play/build.py /tmp/play.html` verifies 70 readings and generates the interactive tour |
 | [Clause composition and dependency checks](composition/README.md) | `bash experiments/composition/check.sh` runs the 89-book survey, dependency regressions and awareness example |
 | [Interpretations and amendments](../docs/semantics/README.md) | `bash experiments/semantics/check.sh` compares the recorded partitions and generates an explorer |
 | [Finite support and testimony](support/README.md) | `bash experiments/support/check.sh` |

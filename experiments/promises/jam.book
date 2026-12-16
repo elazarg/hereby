@@ -1,0 +1,79 @@
+Roles
+  "provider" from "people"
+  "recipient" from "people"
+  "item" from "foods"
+  "said" from "days"
+  "due" from "days"
+
+Findings
+  import "Promises — dated delivery" providing "assurance"
+  import "Access — availability" providing "access denied"
+  fixed "terms" for "provider", "recipient", "item"
+  varying "answer about" for "provider", "recipient", "item", "due", "said"
+
+In each reading
+  "assurance" for "provider", "recipient", "item", "due", "said"
+    under "Tomorrow" if "terms" and "answer about" and "said" precedes "due"
+      and "due" is within 1 periods from "said"
+    under "Yesterday" if "terms" and "answer about" and "due" precedes "said"
+      and "said" is within 1 periods from "due"
+  "access denied" for "provider", "recipient", "item", "due"
+    under "Never today" if "terms" and "answer about" using "due" as "said"
+  "promised but unavailable" for "provider", "recipient", "item", "due"
+    under "The same performance" if "provider" must "deliver" towards "recipient" concerning "item" at "due"
+      and "unavailable"
+
+Evidence
+Domain "people" contains "Queen", "Ada"
+Domain "foods" contains "jam", "bread"
+Domain "days" contains "Monday", "Tuesday", "Wednesday"
+At 1 in "days" place "Monday"
+At 2 in "days" place "Tuesday"
+At 3 in "days" place "Wednesday"
+Complete "terms"
+Complete "answer about"
+Complete "undertaking"
+Complete "access granted"
+Complete "provider" did "deliver" towards "recipient" concerning "item" at "due"
+Yes "terms" for "Queen", "Ada", "jam"
+
+Reading "Terms offered only"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Tuesday"
+
+Reading "Promise on Monday, refusal on Tuesday"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "undertaking" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Tuesday"
+
+Reading "No answer on Tuesday"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "undertaking" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+
+Reading "Yesterday is too late"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Wednesday"
+Yes "undertaking" for "Queen", "Ada", "jam", "Tuesday", "Wednesday"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Tuesday"
+
+Reading "Access granted without delivery"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "undertaking" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "access granted" for "Queen", "Ada", "jam", "Tuesday"
+
+Reading "Delivery as promised"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "undertaking" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "access granted" for "Queen", "Ada", "jam", "Tuesday"
+Yes "Queen" did "deliver" towards "Ada" concerning "jam" at "Tuesday"
+
+Reading "Bread instead"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "undertaking" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Tuesday"
+Yes "Queen" did "deliver" towards "Ada" concerning "bread" at "Tuesday"
+
+Reading "Contradictory access"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "undertaking" for "Queen", "Ada", "jam", "Tuesday", "Monday"
+Yes "answer about" for "Queen", "Ada", "jam", "Tuesday", "Tuesday"
+Yes "access granted" for "Queen", "Ada", "jam", "Tuesday"

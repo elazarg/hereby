@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Paths · Law</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#a7babc;--gold:#ffd788;--mint:#92e5d5;--line:#334e54}
+body{background:radial-gradient(ellipse at 27% 32%,#143641,transparent 58%),#091920;color:#f6f1e3;margin:auto;font:16px/1.52 system-ui,sans-serif;max-width:1110px;padding:2.6rem 4% 5rem;min-height:100vh}
+header,.bar,.actions,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+.brand,.small{font-weight:600;color:var(--mint);letter-spacing:.14em;font-size:.76rem;text-transform:uppercase}
+.brand span{color:var(--muted);padding:0 8px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif;font-weight:400}
+h1{font-size:clamp(2.3rem,5vw,3.5rem);line-height:1.1;letter-spacing:-.03em;margin:28px 0 12px}
+h2{font-size:2rem;line-height:1.16;color:var(--gold);margin:6px 0 14px}
+h3{font-size:1.45rem;margin-bottom:8px}
+p,.legend,footer{color:var(--muted)}
+p.lead{max-width:670px;font-size:1.05rem}
+a{color:var(--mint);text-underline-offset:4px}
+button,select{cursor:pointer;background:#142e36;border:1px solid #43616a;border-radius:9px;color:inherit;font:inherit;padding:.5rem .8rem}
+button:hover:enabled,select:hover{border-color:var(--mint)}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(285px,1fr);gap:22px;margin:25px 0}
+section,aside,details{border:1px solid var(--line);border-radius:18px;background:#0a1c23a8;padding:22px;min-width:0}
+section{padding:8px 14px 17px;background:radial-gradient(ellipse at center,#173842,#0a2029);align-self:start}
+#board{position:relative;aspect-ratio:4/3}
+svg{width:100%;height:100%;display:block}
+.node{border-radius:100%;position:absolute;padding:0;display:grid;place-items:center;transform:translate(-50%,-50%);width:11%;aspect-ratio:1;font:clamp(16px,2.4vw,26px) Georgia,serif;transition:box-shadow .15s;background:#122d37;border:2px solid #55737b;color:#b2c1c2}
+.node:disabled{opacity:1}
+.node.dark{background:#0a1b22;color:#72888c;border:1px dashed #435b60;text-decoration:line-through}
+.node.lit{box-shadow:0 0 0 5px #f1af3a31,0 0 36px #ffb84396,inset 0 -5px 14px #ee9234;background:#ffe4a1;color:#4b2c10;border-color:#fff1c0;font-weight:bold}
+.node.legal{border-color:var(--mint);color:#bdffef;box-shadow:0 0 0 5px #4fd1b321;background:#12403f}
+.node.legal:hover,.node.legal.suggest{background:var(--mint);color:#0e3030;box-shadow:0 0 24px #5bdac06e}
+.legend{font-size:.85rem;justify-content:center;gap:9px 20px}
+.legend b{font-size:1.12em;color:var(--mint)}
+.legend .gold{color:var(--gold)}
+aside{display:flex;flex-direction:column;gap:16px}
+.actions{justify-content:start;gap:7px}
+#moves button{min-width:44px;color:var(--mint);border-color:#487d73}
+#turns{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:6px 0;font-variant-numeric:tabular-nums}
+#turns b{font-weight:400;color:var(--gold)}
+#hint{background:var(--gold);color:#2d2519;border-color:transparent}
+#tip{font-size:.94rem;color:var(--gold)}
+.foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.small{color:var(--muted)}
+#status.moon{color:var(--mint)}
+details{margin:14px 0;padding:15px 20px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:12px 0}
+pre{overflow-wrap:anywhere;white-space:pre-wrap;font:15px/1.7 ui-monospace,monospace;color:#b8e5df}
+footer{font-size:.85rem;margin-top:24px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ body{padding:18px 4% 3rem;font-size:15px}
+ main{grid-template-columns:1fr;gap:12px;margin:16px 0}
+ h1{margin:18px 0 8px}h2{font-size:1.55rem;margin:2px 0 9px}
+ p.lead{font-size:.96rem}
+ aside{gap:12px;padding:16px}
+ .legend{font-size:.78rem;gap:5px 12px}
+ section{padding:6px 9px 12px}
+ select{font-size:.9rem;padding:6px}
+ .node{width:13%;font-size:1.25rem}
+ .foot{padding-top:10px}
+ .brand{font-size:.7rem}
+}
+</style>
+<header><div class="brand">Law <span> / </span> Game 01</div>
+<label><select id="mode" aria-label="Players"><option value="cpu">Play against Moon</option><option value="pair">Two players</option></select></label></header>
+<h1>Lantern Paths</h1>
+<p class="lead">Move the lantern along one path. The square you leave goes dark for good. Leave your opponent without a move to win.</p>
+<main>
+<section aria-label="Board">
+<div id="board"><svg viewBox="0 0 400 300" aria-hidden="true"></svg></div>
+<div class="legend"><span><b class="gold">●</b> Lantern</span><span><b>○</b> Legal move</span><span>↔ Bridge</span><span>→ One way</span></div>
+</section>
+<aside>
+<div aria-live="polite"><div id="count" class="small"></div><h2 id="status"></h2><div id="moves" class="actions"></div></div>
+<div><div class="small">Path</div><div id="turns"></div></div>
+<p id="tip" hidden></p>
+<div class="actions foot"><button id="hint">Hint</button><button id="undo">Undo</button><button id="reset">Restart</button></div>
+</aside>
+</main>
+<details id="inspect"><summary>Inspect this position</summary>
+<p>These facts and successor positions come from the rule evaluator. Choose a legal move below to preview its effects.</p>
+<div class="bar"><h3 id="position"></h3><select id="preview" aria-label="Preview a move"></select></div>
+<pre id="changes"></pre>
+</details>
+<details><summary>Read the executable rulebook</summary>
+<p>Each “may play” result authorizes one move. All “next” facts for that move become the next position together. The board connections stay fixed.</p>
+<pre id="source"></pre></details>
+<footer id="stats"></footer>
+<script>
+"use strict";
+const {board,graph,source}=/*GAME*/;
+const $=id=>document.getElementById(id),svg=document.querySelector("svg");
+const path=[0], current=()=>graph[path.at(-1)];
+const find=(s,key)=>s.state.filter(([k])=>k===key).map(([,v])=>v[0]);
+const lit=s=>find(s,"lantern")[0];
+const pos=x=>{const k=board.letters.indexOf(x);return [50+100*(k%4),50+100*Math.floor(k/4)]};
+const nodes=new Map();
+for(const x of board.letters){
+ const b=document.createElement('button'),[u,v]=pos(x);
+ b.textContent=x;b.style.left=u/4+"%";b.style.top=v/3+"%";b.onclick=()=>play(x);
+ $("board").append(b);nodes.set(x,b);
+}
+function route(pair,arrow,state){
+ const [a,b]=pair,[x,y]=pos(a),[u,v]=pos(b),r=Math.hypot(x-u,y-v);
+ const dead=find(state,"dark").some(k=>pair.includes(k));
+ const active=!dead&&(a===lit(state)||(!arrow&&b===lit(state)));
+ const stroke=dead?"#2a444a":active?"#8ddbc9":"#628188";
+ const g=document.createElementNS(svg.namespaceURI,"g");
+ g.setAttribute("transform","translate("+x+" "+y+") rotate("+Math.atan2(v-y,u-x)*180/Math.PI+")");
+ const line=document.createElementNS(svg.namespaceURI,"path");
+ line.setAttribute("d","M0 0H"+r+(arrow?" M"+(r/2-4)+" -6l7 6 -7 6":""));
+ line.setAttribute("stroke",stroke);line.setAttribute("stroke-width",arrow?2.7:1.9);line.setAttribute("fill","none");
+ if(dead)line.setAttribute("stroke-dasharray","3 5");
+ g.append(line);svg.append(g);
+}
+let timer;
+const machine=()=>!current().winner&&$("mode").value==="cpu"&&current().turn==="Moon";
+function suggestion(){
+ const s=current(),edges=s.edges.slice();
+ return edges.sort((a,b)=>{
+  const score=([,i])=>graph[i].best===s.turn? -graph[i].distance: -100+graph[i].distance;
+  return score(b)-score(a);
+ })[0][0];
+}
+function play(x,automatic=false){
+ const e=current().edges.find(([key])=>key===x);
+ if(!e||machine()!==automatic)return;
+ path.push(e[1]);draw();
+}
+function inspect(){
+ const s=current(),move=$("preview").value;
+ const edge=s.edges.find(([k])=>k===move);
+ const before=s.state.map(([k,v])=>k+"("+v.join(", ")+")");
+ const lines=["Current facts",...before];
+ if(edge){
+  const t=graph[edge[1]];
+  lines.push("",s.turn+" may play "+move,"",...t.state.map(([k,v])=>"next "+k+"("+move+", "+v.join(", ")+")"));
+  if(t.winner)lines.push("",t.winner+" wins after this move.");
+ }else lines.push("winner("+s.winner+")");
+ $("changes").textContent=lines.join("\n");
+}
+function draw(){
+ clearTimeout(timer);
+ const s=current(),wait=machine(),dark=find(s,"dark");
+ $("count").textContent=s.winner?"After "+(path.length-1)+" moves":"Turn "+path.length;
+ $("status").textContent=s.winner?s.winner+" wins":wait?"Moon is thinking…":s.turn+" to move";
+ $("status").className=(s.winner||s.turn)==="Moon"?"moon":"";
+ $("moves").replaceChildren();$("turns").replaceChildren();
+ $("preview").replaceChildren();$("preview").hidden=!!s.winner;
+ $("position").textContent="Position "+(path.at(-1)+1);
+ $("tip").hidden=true;$("hint").disabled=wait||!!s.winner;$("undo").disabled=path.length===1;
+ svg.replaceChildren();
+ board.bridges.forEach(p=>route(p,false,s));board.arrows.forEach(p=>route(p,true,s));
+ for(const [x,b] of nodes){
+  const kind=x===lit(s)?"lit":dark.includes(x)?"dark":s.edges.some(([k])=>x===k)?"legal":"idle";
+  b.className="node "+kind;b.disabled=kind!=="legal"||wait;b.setAttribute("aria-label",x+" · "+kind);
+ }
+ for(const [x] of s.edges){
+  const b=document.createElement("button");b.textContent=x;b.disabled=wait;b.onclick=()=>play(x);$("moves").append(b);
+  $("preview").add(new Option("Preview "+x,x));
+ }
+ if(s.winner)$("moves").textContent=s.turn+" has no exit.";
+ path.forEach((i,n)=>{if(n)$("turns").append(" → ");const b=document.createElement("b");b.textContent=lit(graph[i]);$("turns").append(b)});
+ inspect();
+ if(wait)timer=setTimeout(()=>play(suggestion(),true),730);
+}
+$("preview").onchange=inspect;
+$("reset").onclick=()=>{path.length=1;draw()};
+$("mode").onchange=$("reset").onclick;
+$("undo").onclick=()=>{if(path.length>1)path.pop();if(machine()&&path.length>1)path.pop();draw()};
+$("hint").onclick=()=>{
+ const x=suggestion(),s=current();nodes.get(x).classList.add("suggest");
+ $("tip").textContent=s.best===s.turn?"Move to "+x+" to keep a forced win.":"Try "+x+" to hold out longest. Your opponent can force a win.";
+ $("tip").hidden=false;
+};
+$("source").textContent=source;
+$("stats").textContent="All "+graph.length+" reachable positions and "+graph.reduce((a,n)=>a+n.edges.length,0)+" moves were checked. Moon uses the solved game graph.";
+draw();
+</script>
+</html>

@@ -27,9 +27,21 @@ Keep the meaning of a checked book independently testable. The [exhaustive evalu
 
 * **Evidence.** A missing input is an error on a full run unless closure licenses absence. A missing applicability guard leaves a negative answer unresolved. An unsettled register can block a stage. Conflating these outcomes makes faster evaluation unsafe. A [focused question](../impact/README.md) explicitly checks a smaller dependency set.
 * **Plans.** [The compiler](../../Law/Book/Compile.lean) tracks dependencies of definitions and calculations. After settlement, independent earlier results retain their witnesses and coverage keys. The register event relation and its direct and indirect consumers stay private to the initial stage. This includes dependencies through coverage guards. The cutoff governs the register scan. An author reading original findings directly can still see future data. A global historical snapshot would require a time interpretation for each source.
-* **Search.** [The index](../../Law/Indexed.lean) admits closed relations and open relations whose explicit Yes and No cells cover the entire domain. Counting rows works only after checking arity, membership and uniqueness. Hash membership answers guards. Positive joins enumerate candidates and domain ranks restore witness order. [Grounding](../../Law/Induction.lean) is shared with the reference.
+* **Search.** [The index](../../Law/Indexed.lean) checks the possible reads of each call before joining. Signed evidence for an open relation must cover that set. Counting rows works only after checking arity, membership and uniqueness. Hash membership answers guards. Positive joins enumerate candidates and domain ranks restore witness order. [Grounding](../../Law/Induction.lean) is shared with the reference.
 * **Recursion.** A recursive candidate waits on one exact tuple. A ready queue chooses the earliest enabled instance, just as the reference scan does. A tuple releases waiting instances once. Every enabled proof still appears in the trace. A cycle without a base never enters the queue.
 * **Interface.** `lake build` builds the native client. The file reader normalizes CRLF, locates malformed whitespace and unpaired quotes, and maps uniquely identified clauses to their original headings. A heading can precede the offending term. The library still returns string errors. Full source spans need to survive translation, continuations, expansion and lowering.
+
+## Which cells must be known?
+
+Suppose the only records available are `edge(A,A) = Yes` and `edge(B,B) = No`. A rule asking `edge(x,x)` has both answers. A rule asking `edge(x,y)` is missing two. Declaring the whole relation complete to speed up the second rule would silently change the evidence.
+
+The index counts one dimension per distinct role in a call. It counts supplied rows that agree at repeated positions. These counts must match, unless a Complete declaration already covers the table. Three consequences matter.
+
+* A positive condition that happens to fail cannot hide an error in a different condition. This includes comparing two roles for equality in a separate test. Only binding the same role twice restricts that call.
+* An aggregate still reads its entire column, even after passing a threshold. An earliest view may inspect other dates at the same key. The index validates these extra lookups against the signed record.
+* A full run still checks every rule. A [focused question](../impact/README.md) explicitly restricts which result tuples are needed. Its enumerator follows the original domain order and discards incompatible prefixes. The limit on assignments then counts the requested results and their possible witnesses.
+
+[Execution](../../Law/BookRun.lean) passes completed layers into calculations, installs all their validated outputs, and starts separate environments for the settled register and final decision. A completed relation with no successful rows still has known membership. If a later layer cannot use the index, that layer uses the exhaustive evaluator with the results already computed. Focused runs never publish a selected subset as a complete index.
 
 ## A real loss of information
 
@@ -53,6 +65,10 @@ lake env python3 -B experiments/engine/cli.py "$(lake env which lean)"
 | Check | What it establishes |
 |---|---|
 | [Coverage key theorem](../../Law/Coverage/Keys.lean) | For any successfully grounded call, instantiating its guard before grounding agrees with instantiating the guard on the target tuple. This includes repeated and permuted arguments. |
+| [Binding theorems](../../Law/Relations/Bindings.lean) | With checked roles, arities and scope, restricting a product gives the same ordered list as filtering ground results. A row passes the repeated-role check exactly when some binding can produce it before domain checks. |
+| [Partial records](Check.lean) | Five programs on all 81 assignments of Yes, No and missing to four cells. Every success uses the index with identical hits. Each failure preserves the first reference error. |
+| [Focused routes](Check.lean) | A single endpoint pair on 80 places needs 80 witness assignments out of 512,000. Both ordered witnesses survive. Removing one required negative cell still fails. |
+| [Staged relay](Check.lean) | The eight-station version agrees with exhaustive checks at each stage. At 132 stations the same final grounds survive joins around a named count, the register and reading summaries. An added late missing finding reports the actual cell. |
 | [Graphs](Check.lean) | All 512 directed graphs on three vertices agree with the reference on ordered hits, including cyclic support and multiple grounds. Removing one explicit cell in each graph forces fallback and a missing-finding error. |
 | [Ring](Check.lean) | A cycle on 96 stations yields 9,216 reachable pairs, 192 extra direct grounds and every expected return. The full three-role product would contain 884,736 assignments. This check uses the known answer for the cycle. |
 | [Relay](Check.lean) | Three accounts agree with the reference on initial hits. Short, expanded and article forms round-trip in two languages. Mutations check hidden events, coverage, merged witnesses and conflicts across stages. |
@@ -62,7 +78,7 @@ For the broader regression, `python3 -B experiments/induction/regression.py corp
 
 ## Next design decisions
 
-1. Separate validation of the cells a rule can read from the search for supporting bindings. The current planner falls back for genuinely incomplete reads, views and calculation boundaries. Focus, later stages and many validation and reporting operations still use the reference machinery. The 65,536 bound on intermediate joins remains. A sparse input can still produce a large set of deferred instances.
+1. Reduce peak candidate counts and avoid recomputing earliest selections. The 65,536 bound on intermediate joins remains. A sparse input can still produce a large set of deferred instances. Calculations retain their own enumeration limits. A genuinely incomplete read falls back within its layer, so a large product in that same layer can still prevent a precise missing-cell report.
 2. Prove candidate completeness and order for one join, then prove that the ready queue refines finite support. The coverage theorem addresses key substitution. General correctness of the analysis, join and queue remains open.
 3. Give resolved predicates and argument positions typed internal identities, and attach source spans to the syntax that produced them. Keep action status as structured data through resolution. Preserve the current printers as compatibility tests. This removes reliance on display strings for relation identity and diagnostics.
 4. Evaluate richer rules against those contracts. Named counts, totals and roster decisions already supply useful computed values and bounded quantification. Inline disjunction must specify how overlapping branches affect grounds. Mutual positive recursion needs a shared least fixed point and a documented order for explanations. Domain concepts such as ferry direction, inspection policy and replacement eligibility belong in books or libraries.

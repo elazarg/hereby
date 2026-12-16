@@ -126,14 +126,18 @@ private structure Store where
   index : Std.HashMap String (Std.HashSet Names) := {}
   explicit : Std.HashMap String (Std.HashSet Names) := {}
 
-private def Store.add (s : Store) (name : String) (rows : List Names) : Store := Id.run do
+private def Store.add (s : Store) (name : String) (rows : List Names)
+    (supplied : Option (Std.HashSet Names) := none) : Store := Id.run do
   let mut keys : Std.HashSet Names := {}
   let mut ordered := #[]
   for row in rows do
     if keys.contains row then continue
     keys := keys.insert row
     ordered := ordered.push row
-  return {s with tables := (name,ordered.toList) :: s.tables, index := s.index.insert name keys}
+  let explicit := match supplied with
+    | none => s.explicit.erase name
+    | some cells => s.explicit.insert name cells
+  return ⟨(name,ordered.toList) :: s.tables,s.index.insert name keys,explicit⟩
 
 private def Store.lookup (s : Store) : Lookup := fun a => do
   let some rows := s.index[a.name]? | throw ("unknown table " ++ a.name)
@@ -147,10 +151,9 @@ private def inputs (p : Program) (r : Record) : Option Store := do
   let mut s : Store := {}
   for a in p.inputs do
     let facts := r.fixed.filter (·.1.name == a.name)
-    unless r.closed.contains a.name do
-      let cells := Std.HashSet.ofList (facts.map (·.1.args))
-      s := {s with explicit := s.explicit.insert a.name cells}
-    s := s.add a.name (facts.filterMap fun (x,b) => if b then some x.args else none)
+    let supplied := if r.closed.contains a.name then none
+      else some (Std.HashSet.ofList (facts.map (·.1.args)))
+    s := s.add a.name (facts.filterMap fun (x,b) => if b then some x.args else none) supplied
   return s
 
 /-- The eager evaluator reads each call at every assignment, including
@@ -179,34 +182,87 @@ private def Store.covers (s : Store) (p : Program) (f : Frame) (a : Atom) : Bool
         if (viewed p f s.lookup ⟨a.name,row⟩).toOption.isNone then return false
   return true
 
-/-- Use the same guard evaluator and induction grounder as ordinary runs.
-    Any incomplete read or failed precondition requests the reference path. -/
+private def Store.stage? (s : Store) (f : Frame) (stage : Layers.Stage .sorts) :
+    Option (List Hit) := do
+  let deferred := match stage with
+    | .plain _ => none
+    | .inductiveRule step => some step.premise
+  let select : Assignments := fun p frame rule => do
+    for g in rule.tests do
+      let some (_,a) := g.read? | continue
+      unless deferred == some a.name || s.covers p frame a do throw "incomplete read"
+    needSome "index unavailable" (candidates p frame s.tables rule deferred)
+  match stage with
+  | .plain doc => (Rel.runWith select doc f s.lookup).toOption
+  | .inductiveRule step => close (← (step.instancesWith select f s.lookup).toOption)
+
+/-- Keep completed layers if one stage needs the reference evaluator.
+    In particular an error in a late, incomplete input must not force a
+    successful sparse join back through an oversized product. -/
+private def Store.walk (s : Store) (f : Frame) (plan : Layers.Checked .sorts)
+    (fallback : Bool) : Except String (List Hit × Store) := do
+  let mut current := s
+  let mut hits := #[]
+  for stage in plan.stages do
+    let name ← match stage with
+      | .plain doc => do
+        let [out] := doc.body.outputs | throw "expected one output per layer"
+        pure out.name
+      | .inductiveRule step => pure step.result
+    let more ← match current.stage? f stage with
+      | some xs => pure xs
+      | none => do
+        unless fallback do throw "index unavailable"
+        let one : Layers.Checked .sorts := ⟨[stage]⟩
+        one.run f current.lookup
+    hits := hits ++ more.toArray
+    current := current.add name (more.map (·.conclusion.args))
+  return (hits.toList,current)
+
+/-- Strictly indexed execution for differential tests. -/
 def run? (plan : Layers.Checked .sorts) (r : Record) : Option (List Hit) := do
   let first ← plan.stages.head?
   let raw := match first with
     | .plain doc => doc.body
     | .inductiveRule step => {step.doc.body with
         inputs := step.doc.body.inputs.filter (·.name != step.premise)}
-  let mut store ← inputs raw r
-  let mut hits := #[]
-  for stage in plan.stages do
-    let deferred := match stage with
-      | .plain _ => none
-      | .inductiveRule step => some step.premise
-    let select : Assignments := fun p frame rule => do
-      for g in rule.tests do
-        let some (_,a) := g.read? | continue
-        unless deferred == some a.name || store.covers p frame a do throw "incomplete read"
-      needSome "index unavailable" (candidates p frame store.tables rule deferred)
-    let (name,more) ← match stage with
-      | .plain doc => do
-        let [out] := doc.body.outputs | none
-        pure (out.name,← (Rel.runWith select doc r.frame store.lookup).toOption)
-      | .inductiveRule step => do
-        let instances ← (step.instancesWith select r.frame store.lookup).toOption
-        pure (step.result,← close instances)
-    hits := hits ++ more.toArray
-    store := store.add name (more.map (·.conclusion.args))
-  return hits.toList
+  let store ← inputs raw r
+  return (← (store.walk r.frame plan false).toOption).1
+
+/-- A reading has a single membership environment as its layers run.
+    Focused evaluations keep the caller's assignment selection. A partial
+    set of focused hits must never be installed as a complete index. -/
+structure Context where
+  private mk ::
+  private frame : Frame
+  private store : Option Store
+  private selection : Layers.Selection
+  lookup : Lookup
+
+def Context.start (p : Program) (r : Record) (scope : Option Layers.Selection := none) : Context :=
+  let store := if scope.isSome then none else inputs p r
+  ⟨r.frame,store,scope.getD {},r.lookup []⟩
+
+/-- Install each named relation, even one with no successful rows.
+    The caller validates calculated rows before crossing this boundary. -/
+def Context.extend (ctx : Context) (names : Names) (rows : List Atom) : Context := Id.run do
+  if let some store := ctx.store then
+    let mut s := store
+    for name in names do
+      s := s.add name (rows.filterMap fun a => if a.name == name then some a.args else none)
+    return {ctx with store := some s, lookup := s.lookup}
+  return {ctx with lookup := fun a =>
+    if names.contains a.name then pure (rows.contains a) else ctx.lookup a}
+
+def Context.run (ctx : Context) (plan : Layers.Checked .sorts) :
+    Except String (List Hit × Context) := do
+  if let some s := ctx.store then
+    let (hits,next) ← s.walk ctx.frame plan true
+    return (hits,{ctx with store := some next, lookup := next.lookup})
+  let hits ← plan.runWith ctx.selection ctx.frame ctx.lookup
+  let names := plan.stages.flatMap fun
+    | .plain doc => doc.body.outputs.map Atom.name
+    | .inductiveRule step => [step.result]
+  return (hits,ctx.extend names (hits.map Hit.conclusion))
 
 end Law.Indexed

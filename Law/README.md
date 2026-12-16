@@ -36,7 +36,9 @@ Start with [the market rules](../trials/12/market.ruleset) and [two readings](..
 
 ## Execution and the register
 
-[Indexed](Indexed.lean) joins known positive tables and orders candidate bindings by domain rank. It also schedules grounded recursive clauses. [Layers](Layers.lean) retains the exhaustive evaluator as a fallback and a reference for [differential tests](../experiments/engine/README.md). An open table can use the index when validated Yes and No rows cover its domain. Missing rows in an open table retain the original error behavior.
+[Indexed](Indexed.lean) joins known positive tables and orders candidate bindings by domain rank. It also schedules grounded recursive clauses. [Layers](Layers.lean) retains the exhaustive evaluator as a fallback and a reference for [differential tests](../experiments/engine/README.md). Each call must have evidence for the cells it can read. For example, a call using the same role twice reads only the diagonal of a binary relation. An earliest view can additionally inspect dates outside that diagonal. If validation or indexing fails, just that layer falls back to exhaustive evaluation. The same engine runs on both sides of calculations and the register, then on the final reading summaries.
+
+[Role restrictions](Relations/Bindings.lean) let a focused query generate only the bindings of requested heads. The `restrict_heads` theorem proves equality with filtering the reference product on ground tuples, including the order of every witness. `fits_iff_ground` characterizes which rows are compatible with repeated arguments. The proofs cover those local operations. Dependency selection and the full engine still rely on [differential tests](../experiments/engine/README.md).
 
 Once the register settles, [the plan](Book/Compile.lean) carries earlier results into the later block and reading summaries. It excludes the register event relation and every result depending on that relation, including dependencies through coverage guards. A pending register still withholds the settled report. The cutoff applies to the register scan alone. An explicit read of an original finding can still see future data.
 

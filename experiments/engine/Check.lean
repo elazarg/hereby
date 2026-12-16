@@ -267,7 +267,78 @@ Domain "places" contains "# ++ String.intercalate ", " ((places.take 3).map quot
   expect (Law.Indexed.run? p.first short).isNone "early aggregate exit"
   IO.println "80 places · two ordered witnesses in 80 demanded assignments out of 512,000, counted diagonals checked"
 
+/-- Use unrestricted reference assignments for the initial layers and
+    ordinary list membership for both later boundaries. -/
+private def compareStages (d : Checked) : IO Unit := do
+  let p := d.plan
+  let some w := p.middle | throw (IO.userError "missing register")
+  let some last := p.last | throw (IO.userError "missing final block")
+  let trace ← get (d.run (some ⟨3,3⟩))
+  for row in p.rows, actual in trace.reports do
+    let r := {p.base with fixed := p.base.fixed ++ row.facts}
+    let (hits,_) ← get (p.initialWith r (some {}))
+    expect ((← get (p.initial r)).1 == hits) "calculation boundary"
+    let (checks,some facts) ← get (Law.Handoff.scan w.spec w.key p.program.roles r
+      (Law.Layers.tuples hits) 3 3) | throw (IO.userError "pending register")
+    let names := w.carried.map Atom.name
+    let prior := hits.filter (names.contains ·.conclusion.name)
+    let more ← get (w.plan.run r.frame fun a =>
+      if a.name == w.spec.effect.name then pure (facts.contains a)
+      else if names.contains a.name then pure (prior.any (·.conclusion == a))
+      else r.lookup [] a)
+    expect (checks == actual.checks && actual.results == some (prior ++ more)) "register boundary"
+  let summary ← get (Law.Across.carry last.links trace.reports)
+  let outcomes ← get (last.plan.run p.base.frame fun a =>
+    if last.links.any (·.name == a.name) then pure (summary.contains a) else p.base.lookup [] a)
+  expect (trace.shared == summary && trace.outcomes == some outcomes) "final boundary"
+
+/-- Extend the relay without changing its decisions. The same three-role
+    itinerary now exceeds the reference product limit in all blocks. -/
+private def stages : IO Unit := do
+  let raw ← IO.FS.readFile "experiments/engine/relay.book"
+  let extra := String.join ((List.range 124).map fun i => ", " ++ quote s!"spare {i}")
+  let enlarged := raw.replace "Domain \"stations\" contains \"A\"" ("Domain \"stations\" contains \"A\"" ++ extra)
+  let sized := ((enlarged.replace "Roles\n" "Roles\n  \"size\" from \"counts\"\n").replace
+    "Evidence\n" "Evidence\nDomain \"counts\" contains \"0\", \"1\", \"2\", \"3\", \"4\"\n").replace
+    "if at least 2 distinct \"courier\" in \"candidate\""
+    "for some \"size\" if \"crew size\" and \"size\" is at least 2 \"counts\""
+  let routed := (sized.replace "\n\nRegister" r#"
+  "approved route" for "parcel", "from", "to"
+    under "Crew available" if "shortlist" and "itinerary"
+
+Calculations
+  "crew size" for "parcel", "size" = count "courier" in "candidate"
+
+Register"#).replace "After the register" r#"After the register
+  "route to retry" for "parcel", "from", "to"
+    under "Trip without receipt" for some "start", "deadline" if "approved route" and "overdue""#
+  compareStages (← get (Surface.read (routed.replace extra "")))
+  let d ← get (Surface.read routed)
+  let cut := some (Cutoff.mk 3 3)
+  let baseline ← get ((Surface.read raw).bind (·.run cut))
+  let actual ← get (d.run cut)
+  expect (baseline.outcomes == actual.outcomes && actual.outcomes.any (!·.isEmpty)) "changed final grounds"
+  let expected := [["P","R","S"], [], ["P","Q","R","S"]]
+  expect (actual.reports.length == expected.length) "missing expanded reading"
+  for row in actual.reports, parcels in expected do
+    let some hits := row.results | throw (IO.userError "no settled trace")
+    let trips := hits.filter (·.conclusion.name == "route to retry")
+    expect (trips.map (·.conclusion.args.headD "") == parcels) "wrong late join"
+  -- A separate open finding fails after the wide joins. Replaying the
+  -- entire plan would give a resource error on an earlier clause.
+  let incomplete := (enlarged.replace "Findings\n" "Findings\n  fixed \"signed\" for \"parcel\"\n").replace
+    "\n\nRegister" r#"
+  "authorized" for "parcel"
+    under "Permission" if "signed"
+
+Register"#
+  let bad ← get (Surface.read incomplete)
+  let .error msg := bad.run cut | throw (IO.userError "lost late error")
+  expect (msg.contains "no finding for \"signed\" for \"P\"") msg
+  IO.println "132 stations · indexed joins around a calculation, register and summary, late error preserved"
+
 def main : IO Unit := do
+  stages
   footprints
   wide
   relay

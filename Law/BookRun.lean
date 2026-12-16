@@ -33,27 +33,25 @@ def Calculation.validateHits (outputs : List Atom) (p : Program) (frame : Frame)
         throw s!"calculation output {a.name} has {x} outside {domain}"
 
 private def Plan.evaluate (p : Plan) (r : Record) (scope : Option Layers.Selection) : Except String (List Hit × Lookup) := do
-  let base := r.lookup []
-  if scope.isNone && p.boundaries.isEmpty then
-    if let some hits := Indexed.run? p.first r then return (hits,base)
-    return (← p.first.run r.frame base,base)
-  let selection := scope.getD {}
+  let mut ctx := Indexed.Context.start p.program r scope
+  let mut inputs := ctx.lookup
   let mut hits := []
-  let mut ask := base
-  let mut inputs := base
   for boundary in p.boundaries do
-    let earlier ← boundary.prior.runWith selection r.frame ask
+    let (earlier,next) ← ctx.run boundary.prior
     hits := hits ++ earlier
-    ask := extend ask boundary.available earlier
+    ctx := next
     let producer := boundary.calculation
-    unless producer.outputs.any (selection.includes ·.name) do continue
-    let computed ← producer.evaluate r ask hits
+    unless producer.outputs.any ((scope.getD {}).includes ·.name) do continue
+    let computed ← producer.evaluate r ctx.lookup hits
     Calculation.validateHits producer.outputs p.program r.frame computed
     hits := hits ++ computed
     let names := producer.outputs.map Atom.name
+    -- The explanation reader replays ordinary definitions from scratch.
+    -- Only computed tuples belong in its separate input lookup.
     inputs := extend inputs names computed
-    ask := extend ask names computed
-  return (hits ++ (← p.first.runWith selection r.frame ask),inputs)
+    ctx := ctx.extend names (computed.map Hit.conclusion)
+  let (more,_) ← ctx.run p.first
+  return (hits ++ more,inputs)
 
 /-- Check dynamic inputs too. No consumer receives even a partial result
     when two different payloads share a declared identity. -/
@@ -78,10 +76,9 @@ def Plan.read (p : Plan) (cut : Option Cutoff) (row : Fields.Reading) :
   if !Law.Register.settled checks then return ⟨row,checks,none⟩
   let names := w.carried.map Atom.name
   let prior := hits.filter fun h => names.contains h.conclusion.name
-  let base := extend (r.lookup []) names prior
-  let lookup : Lookup := fun a =>
-    if a.name == w.spec.effect.name then pure (facts.contains a) else base a
-  let more ← w.plan.run r.frame lookup
+  let ctx := Indexed.Context.start p.program r
+  let settled := ctx.extend (w.spec.effect.name :: names) (facts ++ prior.map Hit.conclusion)
+  let (more,_) ← settled.run w.plan
   return ⟨row,checks,some (prior ++ more)⟩
 
 /-- Run through the last per-reading stage. Later rules and settlement
@@ -100,9 +97,9 @@ def Plan.conclusions (p : Plan) (rows : List Law.Register.Report) :
   let some last := p.last | return ([],none)
   if Law.Register.blocked rows then return ([],none)
   let summary ← Across.carry last.links rows
-  let lookup : Lookup := fun a =>
-    if last.links.any (·.name == a.name) then pure (summary.contains a) else p.base.lookup [] a
-  let hits ← last.plan.run p.base.frame lookup
+  let ctx := Indexed.Context.start p.program p.base
+  let final := ctx.extend (last.links.map (·.name)) summary
+  let (hits,_) ← final.run last.plan
   return (summary,some hits)
 
 def Certified.run {catalog} (d : Certified catalog) (cut : Option Cutoff := none) : Except String Trace := do

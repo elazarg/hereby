@@ -63,7 +63,7 @@ private def orders : IO Unit := do
     let r := {p.base with fixed := p.base.fixed ++ row.facts}
     let some clause := p.program.rules.find? (·.label == label) | throw (IO.userError "clause")
     let some joined := Law.Indexed.candidates p.program r.frame
-      [("credited to",[["R","A"]])] clause | throw (IO.userError "missing join")
+      (Std.HashMap.ofList [("credited to",Std.HashSet.ofList [["R","A"]])]) clause | throw (IO.userError "missing join")
     check (joined.length == 1) "expected one candidate before testing inequality"
     match p.first.run r.frame (r.lookup []) with
     | .error e => check (n == 182 && e.contains "too many assignments in One receipt") e

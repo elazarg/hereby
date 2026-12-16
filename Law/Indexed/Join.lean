@@ -41,6 +41,7 @@ private def append (limit : Nat) (partsFor : Env → List Env) (out : Array Env)
 
 def run (left : Array Env) (known args : Names) (rows : List Names) (limit := 65536) :
     Option (Array Env) :=
+  if left.isEmpty then some #[] else
   let shared := args.filter known.contains
   let buckets := index known args shared rows
   left.foldlM (append limit fun env => buckets.getD (key shared env) []) #[]
@@ -144,6 +145,8 @@ theorem run_eq_scan (left : Array Env) (known args : Names) (rows : List Names) 
       let result := left.toList.flatMap (scan known args rows)
       if result.length ≤ limit then some result.toArray else none := by
   unfold run
+  split
+  next empty => simp [Array.isEmpty_iff.mp empty]
   dsimp only
   rw [← Array.foldlM_toList,collect _ _ _ _ (by simp)]
   have same (xs : List Env) (good : ∀ env ∈ xs, Bound known env) :
@@ -174,7 +177,7 @@ private theorem required {env extra : Env} {call : Atom} {row : Names}
 
 /-- Conversely, retaining only the fresh positions produces a witness
     for the ordinary evaluator's own grounding operation. -/
-private theorem sufficient {env : Env} {known : Names} {call : Atom} {row : Names}
+theorem ground_extension {env : Env} {known : Names} {call : Atom} {row : Names}
     (bound : Bound known env)
     (fits : Bindings.fits call.args row) (agree : Bindings.agrees env (call.args.zip row)) :
     ground (env ++ fresh known (call.args.zip row)) call = .ok {call with args := row} := by
@@ -209,7 +212,7 @@ theorem compatible_iff_extension (known : Names) (call : Atom) (row : Names) (en
       ∃ extra, ground (env ++ extra) call = .ok {call with args := row} := by
   rw [Bool.and_eq_true]
   constructor
-  · exact fun ⟨fit,agree⟩ => ⟨_,sufficient bound fit agree⟩
+  · exact fun ⟨fit,agree⟩ => ⟨_,ground_extension bound fit agree⟩
   · exact fun ⟨_,hit⟩ => (Bool.and_eq_true _ _).mp (required hit)
 
 /-- Scanning compatible rows is equivalent to extending the binding
@@ -226,7 +229,7 @@ theorem scan_eq_ground (known : Names) (call : Atom) (rows : List Names) (env : 
   split
   next h =>
     obtain ⟨fit,agree⟩ := (Bool.and_eq_true _ _).mp h
-    simp [sufficient (call := call) bound fit agree,Except.toOption]
+    simp [ground_extension (call := call) bound fit agree,Except.toOption]
   next h =>
     cases e : ground (env ++ fresh known (call.args.zip row)) call with
     | error => simp [Except.toOption]

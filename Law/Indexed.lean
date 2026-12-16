@@ -1,5 +1,5 @@
 import Law.Layers
-import Law.Indexed.Join
+import Law.Indexed.Plan
 
 /-! Indexed evaluation of finite relations with known membership on each call. Fall back to
     Layers.Checked.run on any failed precondition, including resource bounds.
@@ -10,7 +10,7 @@ open Law.Rel
 
 /-- Positive rows for joins. Presence alone does not license a negative
     read. The store checks the footprint of each call before pruning. -/
-abbrev Tables := List (String × List Names)
+abbrev Tables := Std.HashMap String (Std.HashSet Names)
 
 private def domain (p : Program) (f : Frame) (x : String) : Option Names := do
   f.domains.lookup (← p.roles.lookup x)
@@ -23,11 +23,11 @@ private def total (p : Program) (f : Frame) (tables : Tables) (g : Guard) : Bool
     allValues x (fun v => (f.times.lookup (d,v)).isSome)
   let numeric := fun x => allValues x (fun v => (quantity v).toOption.isSome)
   match g with
-  | .ask _ a | .aggregate (.count ..) a => return (tables.lookup a.name).isSome
+  | .ask _ a | .aggregate (.count ..) a => return tables.contains a.name
   | .aggregate (.total _ _ w k) a =>
     let some weights := domain p f w | return false
     let some keys := domain p f k | return false
-    return (tables.lookup a.name).isSome && weights.length * keys.length ≤ 65536 &&
+    return tables.contains a.name && weights.length * keys.length ≤ 65536 &&
       g.quantities?.any (fun c => c.roles.all numeric)
   | .same .. => return true
   | .before _ x y | .within _ x y => return timed x && timed y
@@ -44,32 +44,12 @@ def candidates (p : Program) (f : Frame) (tables : Tables) (r : Rel.Rule)
     | .ask true a => deferred != some a.name
     | _ => true
   guard (tests.all (total p f tables))
-  let mut inputs := []
+  let mut inputs : List Plan.Input := []
   for g in tests do
     let .ask true a := g | continue
-    let rows ← tables.lookup a.name
-    inputs := (a.args,rows) :: inputs
-  let mut work := Join.start
-  for (args,rows) in inputs.mergeSort (fun a b => a.2.length <= b.2.length) do
-    work ← work.add args rows
-    if work.rows.isEmpty then return []
-  let mut columns := []
-  for x in r.vars do
-    let values ← domain p f x
-    if !work.known.contains x then
-      work ← work.add [x] (values.map fun v => [v])
-    let ranks := Std.HashMap.ofList values.zipIdx
-    columns := columns ++ [(x,values.length,ranks)]
-  let mut ordered := #[]
-  for env in work.rows do
-    let mut rank := 0
-    let mut binding := []
-    for (x,size,ranks) in columns do
-      let v ← env.lookup x
-      rank := rank * size + (← ranks[v]?)
-      binding := (x,v) :: binding
-    ordered := ordered.push (rank,binding.reverse)
-  return (ordered.toList.mergeSort (fun a b => a.1 <= b.1)).map Prod.snd
+    inputs := ⟨a,← tables[a.name]?⟩ :: inputs
+  let columns ← r.vars.mapM fun x => do return (x,← domain p f x)
+  Plan.candidates columns inputs
 
 /-- Preserve the reference scan's choice of the first ready instance.
     Each ground is queued once. A newly supported tuple releases all its
@@ -99,25 +79,18 @@ private def close (rules : List Induction.Instance) : Option (List Hit) := do
 /-- Keep both signs for open relations. The positive rows alone drive
     joins. Derived relations and closed inputs have total membership. -/
 private structure Store where
-  tables : Tables := []
-  index : Std.HashMap String (Std.HashSet Names) := {}
+  tables : Tables := {}
   explicit : Std.HashMap String (Std.HashSet Names) := {}
 
 private def Store.add (s : Store) (name : String) (rows : List Names)
-    (supplied : Option (Std.HashSet Names) := none) : Store := Id.run do
-  let mut keys : Std.HashSet Names := {}
-  let mut ordered := #[]
-  for row in rows do
-    if keys.contains row then continue
-    keys := keys.insert row
-    ordered := ordered.push row
+    (supplied : Option (Std.HashSet Names) := none) : Store :=
   let explicit := match supplied with
     | none => s.explicit.erase name
     | some cells => s.explicit.insert name cells
-  return ⟨(name,ordered.toList) :: s.tables,s.index.insert name keys,explicit⟩
+  ⟨s.tables.insert name (Std.HashSet.ofList rows),explicit⟩
 
 private def Store.lookup (s : Store) : Lookup := fun a => do
-  let some rows := s.index[a.name]? | throw ("unknown table " ++ a.name)
+  let some rows := s.tables[a.name]? | throw ("unknown table " ++ a.name)
   if let some cells := s.explicit[a.name]? then
     unless cells.contains a.args do throw s!"no finding for {a.text}"
   return rows.contains a.args
@@ -153,7 +126,7 @@ private def Store.covers (s : Store) (p : Program) (f : Frame) (a : Atom) : Bool
         if Bindings.fits a.args row then matched := matched + 1
       if matched != size then return false
   if p.views.any (·.relation == a.name) then
-    let some rows := s.tables.lookup a.name | return false
+    let some rows := s.tables[a.name]? | return false
     for row in rows do
       if Bindings.fits a.args row then
         if (viewed p f s.lookup ⟨a.name,row⟩).toOption.isNone then return false

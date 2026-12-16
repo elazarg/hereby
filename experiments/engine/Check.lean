@@ -356,8 +356,43 @@ private def joinBudget : IO Unit := do
   expect (joined.rows == expected && noRows.rows.isEmpty) "join chain"
   IO.println "Hash join · two shared roles, repeated slots, duplicate rows, exact limits and empty continuation"
 
+/-- Compare the actual planner with direct grounding in product order.
+    The two calls share x. The third column has no positive call. -/
+private def orderedCandidates : IO Unit := do
+  let values := ["c","a","b"]
+  let cs := [("z",["tail","head"]),("x",values),("free",["middle","first","last"]),("y",values)]
+  let all := product cs
+  let allowed := [["head","b"],["tail","a"],["head","c"],["tail","b"]]
+  let allow : Law.Indexed.Plan.Input :=
+    ⟨⟨"allow",["z","x"]⟩,Std.HashSet.ofList (allowed ++ allowed)⟩
+  let triples := values.flatMap fun y => values.map fun x => [y,x,y]
+  for mask in [:512] do
+    let rows := triples.zipIdx.filterMap fun (row,i) => if mask.testBit i then some row else none
+    let links := ["c","a","b"] :: rows.reverse
+    let link : Law.Indexed.Plan.Input :=
+      ⟨⟨"link",["y","x","y"]⟩,Std.HashSet.ofList links⟩
+    let expected ← get (all.filterM fun env => do
+      let a ← ground env allow.call
+      let b ← ground env link.call
+      return allowed.contains a.args && links.contains b.args)
+    for inputs in [[allow,link],[link,allow]] do
+      expect (Law.Indexed.Plan.candidates cs inputs == some expected) s!"planner disagreement at {mask}"
+  expect (Law.Indexed.Plan.candidates [] [] == some [[]]) "empty heading"
+  expect (Law.Indexed.Plan.candidates [("x",[])] [] == some []) "empty domain"
+  let twice := all.reverse.flatMap fun row => [row.reverse,row.reverse]
+  expect (Law.Indexed.Order.restore cs twice == some (all.flatMap fun row => [row,row])) "duplicate order"
+  for bad in [[],[("x","outside")]] do
+    expect (Law.Indexed.Order.restore [("x",values)] [bad] == none) "unrankable binding"
+  -- Only two bindings, separated by far more than a machine word of positions.
+  let wide := (List.range 96).map fun n => (toString n,["1","0"])
+  let first := wide.map fun c => (c.1,"1")
+  let later := ("0","0") :: first.tail
+  expect (Law.Indexed.Order.restore wide [later,first] == some [first,later]) "wide rank"
+  IO.println "512 tables · both call orders, repeated role, free column, duplicate bindings and wide ranks"
+
 def main : IO Unit := do
   joinBudget
+  orderedCandidates
   stages
   footprints
   wide

@@ -53,7 +53,17 @@ Consider two bindings, `(z=2, x=A)` and `(z=1, x=B)`. The next call asks for row
 2. `run_eq_scan` says the hash join produces the same list as trying each row for each incoming binding. This includes order, empty selections and duplicates. For any supplied limit it returns the whole list if it fits and requests fallback otherwise.
 3. `Work.add` preserves the role set required by those theorems. Starting with a single empty binding, each intermediate table carries a proof that the planner knows exactly which roles have values. The same operation handles a role introduced from its domain.
 
-This verifies one join on the given rows. A whole rule also depends on input coverage, choice of tables, restoration of domain order after several joins and evaluation of other guards. The engine still checks those together by comparison with the reference.
+## Can the planner change which witness comes first?
+
+Suppose a rule lists the domains `x = [c,a,b]` and `y = [tail,head]`. A small table on `y` might drive the join. Even if that table visits `head` first, the reference product puts `(c,tail)` before `(c,head)` before `(a,tail)`. The first surviving witness matters to explanations.
+
+[Order.lean](../../Law/Indexed/Order.lean) computes each surviving binding's position in that product. Here the position is twice the index of `x` plus the index of `y`, starting at zero. In general each step along a coordinate skips the whole product of the later domains. Lean proves that sorting by these natural numbers restores reference order. The implementation never has to construct the full product to find the positions.
+
+[Plan.lean](../../Law/Indexed/Plan.lean) proves `candidates_eq_filter` for the planner the engine runs. Column names must be distinct, each domain must have distinct values, and every role used in a call must have a column. Whenever the planner succeeds, its output equals the exhaustive product filtered by grounding each supplied positive call and checking membership. Equality includes the order of roles within bindings and the order and multiplicity of the witnesses.
+
+The proof counts how many partial bindings agree with each possible complete assignment. Starting from one empty binding, each call leaves that count unchanged if the tuple is present and drops it to zero otherwise. The guard evaluator and the join use the same hash set, so several proofs of one tuple cannot multiply later witnesses. Distinct assignments proving the same conclusion still give separate grounds. Sorting calls by table size and adding domain columns for roles absent from the positive calls preserve these counts.
+
+The theorem starts with the supplied calls and their tables. It does not establish which reads have enough evidence, how views restrict raw facts, how later guards evaluate or when recursive grounds become ready. The engine checks those steps together against the reference. A plan can still request fallback when an intermediate join exceeds the limit.
 
 ## A real loss of information
 
@@ -78,6 +88,7 @@ lake env python3 -B experiments/engine/cli.py "$(lake env which lean)"
 |---|---|
 | [Coverage key theorem](../../Law/Coverage/Keys.lean) | For any successfully grounded call, instantiating its guard before grounding agrees with instantiating the guard on the target tuple. This includes repeated and permuted arguments. |
 | [Binding theorems](../../Law/Relations/Bindings.lean) | With checked roles, arities and scope, restricting a product gives the same ordered list as filtering ground results. A row passes the repeated-role check exactly when some binding can produce it before domain checks. |
+| [Ordered candidates](Check.lean) | All 512 subsets of nine compatible rows in both call orders agree with direct grounding. Cases include a repeated role, an incompatible row, duplicate input facts and a free column. Separate checks cover empty domains, duplicate bindings, invalid values and positions beyond 64 bits. |
 | [Partial records](Check.lean) | Five programs on all 81 assignments of Yes, No and missing to four cells. Every success uses the index with identical hits. Each failure preserves the first reference error. |
 | [Focused routes](Check.lean) | A single endpoint pair on 80 places needs 80 witness assignments out of 512,000. Both ordered witnesses survive. Removing one required negative cell still fails. |
 | [Staged relay](Check.lean) | The eight-station version agrees with exhaustive checks at each stage. At 132 stations the same final grounds survive joins around a named count, the register and reading summaries. An added late missing finding reports the actual cell. |
@@ -91,6 +102,6 @@ For the broader regression, `python3 -B experiments/induction/regression.py corp
 ## Next design decisions
 
 1. Reduce peak candidate counts and avoid recomputing earliest selections. The 65,536 bound on intermediate joins remains. A sparse input can still produce a large set of deferred instances. Calculations retain their own enumeration limits. A genuinely incomplete read falls back within its layer, so a large product in that same layer can still prevent a precise missing-cell report.
-2. Extend the single-join proof through the planner and domain-order sort. Prove that the ready queue refines finite support. The coverage theorem currently addresses key substitution. Correctness of the full coverage analysis remains open.
+2. Connect the planner theorem to evidence validation and the remaining guards. Prove that the ready queue refines finite support. The coverage theorem currently addresses key substitution. Correctness of the full coverage analysis remains open.
 3. Give resolved predicates and argument positions typed internal identities, and attach source spans to the syntax that produced them. Keep action status as structured data through resolution. Preserve the current printers as compatibility tests. This removes reliance on display strings for relation identity and diagnostics.
 4. Evaluate richer rules against those contracts. Named counts, totals and roster decisions already supply useful computed values and bounded quantification. Inline disjunction must specify how overlapping branches affect grounds. Mutual positive recursion needs a shared least fixed point and a documented order for explanations. Domain concepts such as ferry direction, inspection policy and replacement eligibility belong in books or libraries.

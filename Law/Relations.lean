@@ -46,11 +46,10 @@ abbrev Lookup := Atom → Except String Bool
 /-- Fix every other argument. Query the whole column, even after exceeding
     a bound, so an undecided tuple can never be treated as absent. -/
 def countColumn (ask : Lookup) (values : Names) (env : Env) (role : String) (a : Atom) :
-    Except String Nat := do
-  let mut n := 0
-  for x in values.eraseDups do
-    if ← ask (← ground ((role,x) :: env) a) then n := n+1
-  return n
+    Except String Nat :=
+  values.eraseDups.foldlM (fun n x => do
+    if ← ask (← ground ((role,x) :: env) a) then return n+1
+    return n) 0
 
 def keep (t : Nat) (times : List Nat) := times.all (fun u => decide (t ≤ u))
 
@@ -85,26 +84,25 @@ def sumTerms (env : Env) (side : List Summand) : Except String Nat :=
 def Comparison.totals (c : Comparison) (env : Env) : Except String (Nat × Nat) := do
   return (← sumTerms env c.left, ← sumTerms env c.right)
 
+def column (p : Program) (f : Frame) (x : String) : Except String Names := do
+  let d ← p.domain x
+  needSome ("missing column domain " ++ d) (f.domains.lookup d)
+
 /-- Count distinct index values, optionally weighted by the amount column.
     Each supported tuple contributes once, regardless of proof multiplicity.
     Every lookup, even for zero weight, must succeed. -/
 def Reduction.observe (m : Reduction) (p : Program) (f : Frame) (ask : Lookup)
     (env : Env) (a : Atom) : Except String Nat := do
-  let column := fun x => do
-    let d ← p.domain x
-    needSome ("missing column domain " ++ d) (f.domains.lookup d)
   match m with
-  | .count k => countColumn ask (← column k) env k a
+  | .count k => countColumn ask (← column p f k) env k a
   | .total w k =>
-    let xs ← column k
-    let amounts ← column w
+    let xs ← column p f k
+    let amounts ← column p f w
     if xs.length * amounts.length > 65536 then throw "too many assignments for a total"
-    let mut result := 0
-    for item in amounts.eraseDups do
+    amounts.eraseDups.foldlM (fun result item => do
       let n ← quantity item
       let count ← countColumn ask xs ((w,item) :: env) k a
-      result := result + n * count
-    return result
+      return result + n * count) 0
 
 def Measure.observe (m : Measure) := m.reduction.observe
 

@@ -105,13 +105,20 @@ theorem record_injective {x y : PrintedRecord} (same : x.record.text = y.record.
 
 def readRecord (s : String) := (checkedRecord s).map PrintedRecord.record
 
-def Record.check (p : Program) (r : Record) : Except String Unit := do
+def Program.checkFact (p : Program) (f : Frame) (a : Atom) : Except String Unit := do
+  let some sig := p.inputs.find? (·.name == a.name) | throw s!"unknown finding {a.name}"
+  unless a.args.length == sig.args.length do throw s!"wrong arity of {a.name}"
+  (sig.args.zip a.args).forM fun (role,x) => do
+    let d ← p.domain role
+    unless ((f.domains.lookup d).getD []).contains x do throw s!"{x} outside {d}"
+
+def Program.checkDomain (p : Program) (entry : String × Names) : Except String Unit := do
+  let (d,xs) := entry
+  unless (p.roles.map Prod.snd).contains d && unique xs && !xs.isEmpty &&
+    xs.all validName do throw s!"invalid domain {d}"
+
+private def Record.checkReferences (p : Program) (r : Record) : Except String Unit := do
   let ds := r.frame.domains
-  unless unique (ds.map Prod.fst) && unique r.closed && unique r.labels &&
-    r.labels.all validName do throw "invalid or duplicate declaration"
-  for (d,xs) in ds do
-    unless (p.roles.map Prod.snd).contains d && unique xs && !xs.isEmpty &&
-      xs.all validName do throw s!"invalid domain {d}"
   for (_,d) in p.roles do
     unless (ds.lookup d).isSome do throw s!"missing domain {d}"
   let times := r.frame.times.map Prod.fst
@@ -120,14 +127,16 @@ def Record.check (p : Program) (r : Record) : Except String Unit := do
     unless ((ds.lookup d).getD []).contains x do throw s!"unknown timed value {x}"
   for key in r.closed do
     unless (p.inputs.map Atom.name).contains key do throw s!"unknown closure {key}"
+
+def Record.check (p : Program) (r : Record) : Except String Unit := do
+  let ds := r.frame.domains
+  unless unique (ds.map Prod.fst) && unique r.closed && unique r.labels &&
+    r.labels.all validName do throw "invalid or duplicate declaration"
+  ds.forM p.checkDomain
+  r.checkReferences p
   let atoms := r.fixed.map Prod.fst ++ r.disputed.map Prod.fst
   unless atoms.eraseDups == atoms do throw "duplicate finding"
-  for a in atoms do
-    let some sig := p.inputs.find? (·.name == a.name) | throw s!"unknown finding {a.name}"
-    unless a.args.length == sig.args.length do throw s!"wrong arity of {a.name}"
-    for (role,x) in sig.args.zip a.args do
-      let d ← p.domain role
-      unless ((ds.lookup d).getD []).contains x do throw s!"{x} outside {d}"
+  atoms.forM (p.checkFact r.frame)
   unless r.limits.eraseDups == r.limits do throw "duplicate constraint"
   for c in r.limits do
     unless unique c.labels && c.labels.all (r.labels.contains ·) do

@@ -1,29 +1,10 @@
 import Law.Indexed.Plan
-import Law.Indexed.Store
+import Law.Indexed.Validation
 
 /-! The ordinary evaluator consumes the same bindings, with the same
     guards, whether the planner prunes losing assignments or not. -/
 namespace Law.Indexed
 open Law.Rel
-
-/-- A pruned assignment must not be able to raise an eager validation error.
-    Validate comparison domains even when the first positive table is empty. -/
-private def total (p : Program) (f : Frame) (tables : Tables) (g : Guard) : Bool := Id.run do
-  let allValues := fun x test => (domain p f x).any (fun xs => xs.all test)
-  let timed := fun x => (p.roles.lookup x).any fun d =>
-    allValues x (fun v => (f.times.lookup (d,v)).isSome)
-  let numeric := fun x => allValues x (fun v => (quantity v).toOption.isSome)
-  match g with
-  | .ask _ a | .aggregate (.count ..) a => return tables.contains a.name
-  | .aggregate (.total _ _ w k) a =>
-    let some weights := domain p f w | return false
-    let some keys := domain p f k | return false
-    return tables.contains a.name && weights.length * keys.length ≤ 65536 &&
-      g.quantities?.any (fun c => c.roles.all numeric)
-  | .same .. => return true
-  | .before _ x y | .within _ x y => return timed x && timed y
-  | .literal x v => return (domain p f x).any (·.contains v)
-  | .numeric c => return c.roles.all numeric
 
 /-- Keep the tie order of the original planner. The totality check
     rejects missing tables before this selection. -/
@@ -47,6 +28,19 @@ def candidates (p : Program) (f : Frame) (tables : Tables) (r : Rel.Rule)
   let cs ← Order.columns (domain p f) r.vars
   Plan.candidates cs (positiveInputs tables tests)
 
+/-- The recursive premise is supplied by the closure step. Every other
+    call must be covered before any join can omit an assignment. -/
+def Store.select (s : Store) (p : Program) (f : Frame) (r : Rel.Rule)
+    (deferred : Option String := none) : Option (List Env) := do
+  let covered := match deferred with
+    | none => s.covered p f
+    | some key => fun g =>
+      match g.read? with
+      | some (_,a) => key == a.name || s.covers p f a
+      | none => true
+  guard (r.tests.all covered)
+  candidates p f s.tables r deferred
+
 private theorem selected {tables : Tables} {tests : List Guard} {i : Plan.Input}
     (mem : i ∈ positiveInputs tables tests) :
     Guard.ask true i.call ∈ tests ∧ tables[i.call.name]? = some i.table := by
@@ -58,17 +52,6 @@ private theorem selected {tables : Tables} {tests : List Guard} {i : Plan.Input}
     · contradiction
     · obtain ⟨rows,hit,rfl⟩ := Option.map_eq_some_iff.mp eq
       exact ⟨hg,hit⟩
-
-/-- For direct calls the premises are typing, grounding and the store's
-    executable coverage check. For other guards we still require that
-    the check returns a Boolean, including on a losing assignment. -/
-def SafeGuard (s : Store) (p : Program) (f : Frame) (env : Env) (g : Guard) : Prop :=
-  match g with
-  | .ask _ a => ∃ cs row,
-      Footprint.columns (domain p f) a = some cs ∧ Order.Distinct cs ∧
-      (∀ cells, s.explicit[a.name]? = some cells → ∀ r ∈ cells, Footprint.Typed cs a r) ∧
-      s.covers p f a ∧ ground env a = .ok {a with args := row} ∧ Footprint.Typed cs a row
-  | _ => ∃ b, checkGuard p f (viewed p f s.lookup) env g = .ok b
 
 private theorem test_safe {s : Store} {p : Program} {f : Frame} {env : Env} {g : Guard}
     (safe : SafeGuard s p f env g) :
@@ -165,5 +148,36 @@ theorem evaluate_candidates {p : Program} {f : Frame} {s : Store} {r : Rel.Rule}
     rw [accept] at no
     contradiction
   simp [Rel.Rule.visit,tests,reject,Bind.bind,Except.bind,pure,Except.pure]
+
+/-- Ordinary selection proves its own guard safety on validated data.
+    The reference product here is mathematical, without a resource cap. -/
+theorem evaluate_selected {doc : Document policy} {f : Frame} {s : Store} {r : Rel.Rule}
+    {out : List Env} (nd : DistinctDomains f) (valid : s.Valid doc.body f)
+    (hr : r ∈ doc.body.rules) (selected : s.select doc.body f r = some out) :
+    ∃ cs, Order.columns (domain doc.body f) r.vars = some cs ∧
+      ∀ hits, r.evaluate doc.body f (viewed doc.body f s.lookup) hits out =
+        r.evaluate doc.body f (viewed doc.body f s.lookup) hits (product cs) := by
+  unfold Store.select at selected
+  cases cov : r.tests.all (s.covered doc.body f) <;> simp [cov,guard,failure] at selected
+  have plan := selected
+  unfold candidates at plan
+  cases chk : r.tests.all (total doc.body f s.tables) <;> simp [chk,guard,failure] at plan
+  cases cols : Order.columns (domain doc.body f) r.vars with
+  | none => simp [cols] at plan
+  | some cs =>
+    refine ⟨cs,rfl,evaluate_candidates cols (nd.columns cols) selected ?_⟩
+    intro env mem _ g hg
+    exact guard_safe nd (valid.guard (test_valid doc.valid hr hg)) (bound_guard cols mem hg)
+      (List.all_eq_true.mp cov g hg) (List.all_eq_true.mp chk g hg)
+
+/-- No typing or guard assumptions remain when the program that
+    validated the input also owns the rule. -/
+theorem evaluate_initial {doc : Document policy} {record : Record} {s : Store}
+    {r : Rel.Rule} {out : List Env} (built : inputs doc.body record = some s)
+    (hr : r ∈ doc.body.rules) (selected : s.select doc.body record.frame r = some out) :
+    ∃ cs, Order.columns (domain doc.body record.frame) r.vars = some cs ∧
+      ∀ hits, r.evaluate doc.body record.frame (viewed doc.body record.frame s.lookup) hits out =
+        r.evaluate doc.body record.frame (viewed doc.body record.frame s.lookup) hits (product cs) :=
+  evaluate_selected (inputs_valid built).1 (inputs_valid built).2 hr selected
 
 end Law.Indexed

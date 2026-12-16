@@ -8,7 +8,7 @@ def Guard.args : Guard → Names
   | .ask _ a => a.args
   | .aggregate (.count _ _ k) a => a.args.erase k
   | .aggregate (.total lhs _ w k) a =>
-    (lhs.filterMap fun | .role _ x => some x | _ => none) ++ (a.args.erase w).erase k
+    termRoles lhs ++ (a.args.erase w).erase k
   | .literal x _ => [x]
   | .same _ x y | .before _ x y | .within _ x y => [x,y]
   | .numeric c => c.roles
@@ -62,13 +62,43 @@ def Program.accept (p : Program) (pol : Policy) (vocab : List Atom) (a : Atom) :
     Except String Unit := do
   let some sig := vocab.find? (·.name == a.name) | throw s!"unknown relation {a.name}"
   unless sig.args.length == a.args.length do throw s!"wrong arity of {a.name}"
-  for (expected,actual) in sig.args.zip a.args do
+  (sig.args.zip a.args).forM fun (expected,actual) => do
     unless (← p.domain actual) == (← p.domain expected) do
       throw s!"{a.name} expects {expected}, got {actual} of another sort"
     if pol == .roles && expected != actual then
       throw s!"{a.name} expects role {expected}, got {actual}"
 
-def Program.validate (p : Program) (policy := Policy.roles) : Except String Unit := do
+def Program.checkTest (p : Program) (policy : Policy) (g : Guard) : Except String Unit := do
+  if let some c := g.quantities? then discard <| p.quantityDomain c
+  match g with
+  | .ask _ a => p.accept policy p.inputs a
+  | .aggregate m a =>
+    p.accept policy p.inputs a
+    let some sig := p.inputs.find? (·.name == a.name) | throw "missing aggregate relation"
+    unless unique m.columns do throw "weight and index must be distinct columns"
+    for k in m.columns do
+      unless sig.args.count k == 1 && a.args.count k == 1 &&
+          sig.args.idxOf k == a.args.idxOf k do
+        let msg := match m with
+          | .count .. => "count one declared column"
+          | .total .. => "sum over two declared columns"
+        throw s!"{msg} of {a.name} without rebinding {k}"
+  | .same _ x y =>
+    unless (← p.domain x) == (← p.domain y) do throw "equality across sorts"
+  | .literal x _ => discard <| p.domain x
+  | .numeric _ => pure ()
+  | .before _ x y | .within _ x y =>
+    discard <| p.domain x
+    discard <| p.domain y
+
+def Program.checkRule (p : Program) (policy : Policy) (r : Rule) : Except String Unit := do
+  if r.tests.isEmpty then throw s!"empty premise list under {r.label}"
+  r.tests.forM (p.checkTest policy)
+  p.accept policy p.outputs r.result
+  for k in r.result.args do
+    unless r.vars.contains k do throw s!"unbound result role {k} under {r.label}"
+
+private def Program.checkHeader (p : Program) (policy : Policy) : Except String Unit := do
   if p.policy.any (· != policy) then throw "checking policy disagrees with the document"
   unless unique (p.views.map Selection.relation) do throw "duplicate view"
   for v in p.views do
@@ -81,33 +111,10 @@ def Program.validate (p : Program) (policy := Policy.roles) : Except String Unit
   for a in p.inputs ++ p.outputs do
     if a.args.isEmpty then throw "empty signature"
     for k in a.args do discard <| p.domain k
-  for r in p.rules do
-    if r.tests.isEmpty then throw s!"empty premise list under {r.label}"
-    for g in r.tests do
-      if let some c := g.quantities? then discard <| p.quantityDomain c
-      match g with
-      | .ask _ a => p.accept policy p.inputs a
-      | .aggregate m a =>
-        p.accept policy p.inputs a
-        let some sig := p.inputs.find? (·.name == a.name) | throw "missing aggregate relation"
-        unless unique m.columns do throw "weight and index must be distinct columns"
-        for k in m.columns do
-          unless sig.args.count k == 1 && a.args.count k == 1 &&
-              sig.args.idxOf k == a.args.idxOf k do
-            let msg := match m with
-              | .count .. => "count one declared column"
-              | .total .. => "sum over two declared columns"
-            throw s!"{msg} of {a.name} without rebinding {k}"
-      | .same _ x y =>
-        unless (← p.domain x) == (← p.domain y) do throw "equality across sorts"
-      | .literal x _ => discard <| p.domain x
-      | .numeric _ => pure ()
-      | .before _ x y | .within _ x y =>
-        discard <| p.domain x
-        discard <| p.domain y
-    p.accept policy p.outputs r.result
-    for k in r.result.args do
-      unless r.vars.contains k do throw s!"unbound result role {k} under {r.label}"
+
+def Program.validate (p : Program) (policy := Policy.roles) : Except String Unit := do
+  p.checkHeader policy
+  p.rules.forM (p.checkRule policy)
 
 /-- The input syntax records all role declarations, signatures, guards and
     conclusions. The edition of the parser and checking policy are fixed. -/

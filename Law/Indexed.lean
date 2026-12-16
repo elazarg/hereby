@@ -33,27 +33,13 @@ private def close (rules : List Induction.Instance) : Option (List Hit) := do
       for j in waiting do ready := ready.insert j
   return hits.toList
 
-private def inputs (p : Program) (r : Record) : Option Store := do
-  guard r.disputed.isEmpty
-  let () ← (r.check p).toOption
-  let mut s : Store := {}
-  for a in p.inputs do
-    let facts := r.fixed.filter (·.1.name == a.name)
-    let supplied := if r.closed.contains a.name then none
-      else some (Std.HashSet.ofList (facts.map (·.1.args)))
-    s := s.add a.name (facts.filterMap fun (x,b) => if b then some x.args else none) supplied
-  return s
-
 private def Store.stage? (s : Store) (f : Frame) (stage : Layers.Stage .sorts) :
     Option (List Hit) := do
   let deferred := match stage with
     | .plain _ => none
     | .inductiveRule step => some step.premise
-  let select : Assignments := fun p frame rule => do
-    for g in rule.tests do
-      let some (_,a) := g.read? | continue
-      unless deferred == some a.name || s.covers p frame a do throw "incomplete read"
-    needSome "index unavailable" (candidates p frame s.tables rule deferred)
+  let select : Assignments := fun p frame rule =>
+    needSome "index unavailable" (s.select p frame rule deferred)
   match stage with
   | .plain doc => (Rel.runWith select doc f s.lookup).toOption
   | .inductiveRule step => close (← (step.instancesWith select f s.lookup).toOption)

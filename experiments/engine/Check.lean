@@ -249,6 +249,59 @@ Complete "empty""#
     expect (ok == count) s!"footprint expected {count} successes, got {ok}"
   IO.println "405 partial records · positive, negative, earliest, ties, missing clocks and counted columns"
 
+/-- A sparse first test must not hide malformed data in any later
+    guard, including the zero-weight cells of a total. -/
+private def guardChecks : IO Unit := do
+  let enabled : Atom := ⟨"enabled",["day"]⟩
+  let blocked : Atom := ⟨"blocked",["day"]⟩
+  let count : Atom := ⟨"counted",["day","slot"]⟩
+  let amounts : Atom := ⟨"paid",["day","weight","slot"]⟩
+  let result : Atom := ⟨"eligible",["event","prior","n"]⟩
+  let guards : List Guard := [
+    .ask true ⟨enabled.name,["event"]⟩, .ask false ⟨blocked.name,["event"]⟩,
+    .same false "event" "prior", .literal "n" "1",
+    .before true "prior" "event", .within 1 "event" "prior",
+    .numeric ⟨[.role 2 "n"],.above,[.amount 1 "numbers"]⟩,
+    .aggregate (.count .equal 0 "slot") ⟨count.name,["event","slot"]⟩,
+    .aggregate (.total [.role 1 "n"] .atLeast "weight" "slot")
+      ⟨amounts.name,["event","weight","slot"]⟩]
+  let p : Program := {
+    roles := [("day","days"),("event","days"),("prior","days"),("n","numbers"),
+      ("weight","numbers"),("slot","slots")]
+    inputs := [enabled,blocked,count,amounts], outputs := [result], policy := some .sorts
+    rules := [⟨"check",guards,result⟩] }
+  let plan ← get (Law.Layers.check .sorts p)
+  let frame : Frame := {
+    domains := [("days",["B","A"]),("numbers",["0","1"]),("slots",["p","q"])]
+    times := [(("days","A"),1),(("days","B"),2)] }
+  let rows := ["B","A"].flatMap fun d => ["0","1"].flatMap fun w =>
+    ["p","q"].map fun k => Atom.mk "paid" [d,w,k]
+  let base : Record := {frame, closed := ["enabled","blocked","counted"]}
+  let check := fun (r : Record) (expected : Option Nat) => do
+    let indexed := Law.Indexed.run? plan r
+    match plan.run r.frame (r.lookup []) with
+    | .ok hits =>
+      expect (indexed == some hits && expected == some hits.length) "guard trace or unexpected fallback"
+    | .error e =>
+      expect (expected.isNone && indexed.isNone) s!"guard check masked {e}"
+      let .error actual := (Law.Indexed.Context.start p r).run plan
+        | throw (IO.userError "missing eager guard error")
+      expect (actual == e) s!"changed first guard error {e}"
+  for mask in [:256] do
+    let facts := rows.zipIdx.map fun (a,i) => (a,mask.testBit i)
+    let r := {base with fixed := facts}
+    check r (some 0)
+    check {r with fixed := (⟨"enabled",["B"]⟩,true)::facts}
+      (some (if mask.testBit 2 && mask.testBit 3 then 0 else 1))
+  let fixed := rows.map (·,false)
+  for row in rows do check {base with fixed := fixed.erase (row,false)} none
+  check {base with fixed, frame := {frame with times := frame.times.tail}} none
+  check {base with fixed, closed := ["enabled","blocked"]} none
+  for bad in [["0","01","1"],["0","2"]] do
+    let ds := frame.domains.map fun (d,xs) => (d,if d == "numbers" then bad else xs)
+    check {base with frame := {frame with domains := ds}, closed := "paid" :: base.closed} none
+  IO.println "524 guard cases · all comparisons, local counts and totals, zero weights and eager errors"
+
 private def wide : IO Unit := do
   let header := r#"Roles
   "from" from "places"
@@ -429,6 +482,7 @@ def main : IO Unit := do
   signedTriples
   stages
   footprints
+  guardChecks
   wide
   relay
   ring

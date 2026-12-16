@@ -62,8 +62,10 @@ structure Comparison where
 
 def Comparison.terms (c : Comparison) := c.left ++ c.right
 
-def Comparison.roles (c : Comparison) :=
-  c.terms.filterMap fun | .role _ x => some x | .amount .. => none
+def termRoles (terms : List Summand) :=
+  terms.filterMap fun | .role _ k => some k | .amount .. => none
+
+def Comparison.roles (c : Comparison) := termRoles c.terms
 
 def Comparison.map (c : Comparison) (f : Summand → Summand) : Comparison :=
   {c with left := c.left.map f, right := c.right.map f}

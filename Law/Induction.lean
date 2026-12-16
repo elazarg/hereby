@@ -50,14 +50,17 @@ def check (policy : Policy) (p : Program) (out : Atom) : Except String (Step pol
 /-- Enumerate candidates with all external guards checked eagerly, including
     missing evidence in unreachable branches. The recursive test is deferred
     as a ground premise with the *actual* arguments of this very binding. -/
-def Step.instances (s : Step policy) (frame : Frame) (base : Lookup) :
+def Step.instancesWith (s : Step policy) (assign : Assignments) (frame : Frame) (base : Lookup) :
     Except String (List Instance) := do
-  let candidates ← Rel.run s.doc frame fun a =>
+  let candidates ← Rel.runWith assign s.doc frame fun a =>
     if a.name == s.premise then pure true else base a
   let premises := s.doc.body.rules.map fun r => (r.label, calls s.premise r)
   candidates.mapM fun h => do
     let some cs := premises.lookup h.label | throw ("missing rule " ++ h.label)
     let needs ← cs.mapM fun (_,a) => ground h.binding {a with name := s.result}
     return ⟨h,needs,h.conclusion⟩
+
+def Step.instances (s : Step policy) (frame : Frame) (base : Lookup) :=
+  s.instancesWith Rel.bind frame base
 
 end Law.Induction

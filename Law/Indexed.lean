@@ -1,6 +1,6 @@
 import Law.Layers
 
-/-! Optional evaluation of complete finite record tables. Fall back to
+/-! Indexed evaluation of finite tables with known membership. Fall back to
     Layers.Checked.run on any failed precondition, including resource bounds.
     Only positive premises restrict the search. The ordinary guard evaluator
     checks every surviving binding, including exclusions. -/
@@ -56,10 +56,16 @@ private def join (left : Array Env) (known : Names) (args : Names) (rows : List 
 
 /-- Enumerate a subset of the reference product, in the same order.
     Domain rank restores witness order independently of join or input order. -/
-def candidates (p : Program) (f : Frame) (tables : Tables) (r : Rel.Rule) : Option (List Env) := do
-  guard (r.tests.all (total p f tables))
+def candidates (p : Program) (f : Frame) (tables : Tables) (r : Rel.Rule)
+    (deferred : Option String := none) : Option (List Env) := do
+  -- A checked induction step records the recursive cell as an obligation.
+  -- Its variables stay in r.vars, but the cell cannot prune this join.
+  let tests := r.tests.filter fun
+    | .ask true a => deferred != some a.name
+    | _ => true
+  guard (tests.all (total p f tables))
   let mut inputs := []
-  for g in r.tests do
+  for g in tests do
     let .ask true a := g | continue
     let rows ← tables.lookup a.name
     inputs := (a.args,rows) :: inputs
@@ -87,32 +93,91 @@ def candidates (p : Program) (f : Frame) (tables : Tables) (r : Rel.Rule) : Opti
     ordered := ordered.push (rank,binding.reverse)
   return (ordered.toList.mergeSort (fun a b => a.1 <= b.1)).map Prod.snd
 
-/-- Consume only raw, checked records and settled layers. No arbitrary
-    callbacks, selections, external calculations or recursive steps. -/
+/-- Preserve the reference scan's choice of the first ready instance.
+    Each ground is queued once. A newly supported tuple releases all its
+    dependants once, irrespective of how many grounds prove the tuple. -/
+private def close (rules : List Induction.Instance) : Option (List Hit) := do
+  let instances := rules.toArray
+  let mut ready : Std.TreeSet Nat := {}
+  let mut blocked : Std.HashMap Names (Array Nat) := {}
+  for (r,i) in rules.zipIdx do
+    match r.needs with
+    | [] => ready := ready.insert i
+    | [a] =>
+      guard (a.name == r.head.name)
+      blocked := blocked.insert a.args ((blocked.getD a.args #[]).push i)
+    | _ => return ← none
+  let mut hits := #[]
+  for _ in [:instances.size] do
+    let some i := ready.min? | break
+    ready := ready.erase i
+    let r ← instances[i]?
+    hits := hits.push r.source
+    if let some waiting := blocked[r.head.args]? then
+      blocked := blocked.erase r.head.args
+      for j in waiting do ready := ready.insert j
+  return hits.toList
+
+/-- Keep deterministic rows for joins and a membership index for guards.
+    A table may be available because it was declared Complete or because
+    every cell was explicitly supplied. The latter count relies on
+    Record.check having verified domains, arities and uniqueness. -/
+private structure Store where
+  tables : Tables := []
+  index : Std.HashMap String (Std.HashSet Names) := {}
+
+private def Store.add (s : Store) (name : String) (rows : List Names) : Store := Id.run do
+  let mut keys : Std.HashSet Names := {}
+  let mut ordered := #[]
+  for row in rows do
+    if keys.contains row then continue
+    keys := keys.insert row
+    ordered := ordered.push row
+  return ⟨(name,ordered.toList) :: s.tables,s.index.insert name keys⟩
+
+private def Store.lookup (s : Store) : Lookup := fun a => do
+  let some rows := s.index[a.name]? | throw ("incomplete table " ++ a.name)
+  return rows.contains a.args
+
+private def inputs (p : Program) (r : Record) : Option Store := do
+  guard (r.disputed.isEmpty && p.views.isEmpty)
+  let () ← (r.check p).toOption
+  let mut s : Store := {}
+  for a in p.inputs do
+    let facts := r.fixed.filter (·.1.name == a.name)
+    unless r.closed.contains a.name do
+      let sizes ← a.args.mapM fun role => (domain p r.frame role).map List.length
+      if facts.length != sizes.prod then continue
+    s := s.add a.name (facts.filterMap fun (x,b) => if b then some x.args else none)
+  return s
+
+/-- Use the same guard evaluator and induction grounder as ordinary runs.
+    Any incomplete read or failed precondition requests the reference path. -/
 def run? (plan : Layers.Checked .sorts) (r : Record) : Option (List Hit) := do
-  let .plain first ← plan.stages.head? | none
-  guard (r.disputed.isEmpty && first.body.views.isEmpty)
-  let () ← (r.check first.body).toOption
-  let mut tables : Tables := r.closed.map fun name =>
-    (name,r.fixed.filterMap fun (a,yes) => if yes && a.name == name then some a.args else none)
+  let first ← plan.stages.head?
+  let raw := match first with
+    | .plain doc => doc.body
+    | .inductiveRule step => {step.doc.body with
+        inputs := step.doc.body.inputs.filter (·.name != step.premise)}
+  let mut store ← inputs raw r
   let mut hits := #[]
   for stage in plan.stages do
-    let .plain doc := stage | none
-    let p := doc.body
-    guard (p.views.isEmpty && p.scoped r.frame)
-    let [out] := p.outputs | none
-    let ask : Lookup := fun a => do
-      let some rows := tables.lookup a.name | throw ("incomplete table " ++ a.name)
-      return rows.contains a.args
-    let mut rows := #[]
-    for rule in p.rules do
-      for env in ← candidates p r.frame tables rule do
-        let tests ← (rule.tests.mapM (checkGuard p r.frame ask env)).toOption
-        if tests.all id then
-          let fact ← (ground env rule.result).toOption
-          hits := hits.push ⟨rule.label,env,fact⟩
-          rows := rows.push fact.args
-    tables := (out.name,rows.toList.eraseDups) :: tables
+    let deferred := match stage with
+      | .plain _ => none
+      | .inductiveRule step => some step.premise
+    let select : Assignments := fun p frame rule =>
+      needSome "index unavailable" (candidates p frame store.tables rule deferred)
+    let (name,more) ← match stage with
+      | .plain doc => do
+        let [out] := doc.body.outputs | none
+        guard doc.body.views.isEmpty
+        pure (out.name,← (Rel.runWith select doc r.frame store.lookup).toOption)
+      | .inductiveRule step => do
+        guard step.doc.body.views.isEmpty
+        let instances ← (step.instancesWith select r.frame store.lookup).toOption
+        pure (step.result,← close instances)
+    hits := hits ++ more.toArray
+    store := store.add name (more.map (·.conclusion.args))
   return hits.toList
 
 end Law.Indexed

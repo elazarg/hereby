@@ -8,6 +8,42 @@ open Law.Rel
 
 abbrev Columns := List (String × Names)
 
+def columns (domain : String → Option Names) (roles : Names) : Option Columns :=
+  roles.mapM fun k => do return (k,← domain k)
+
+theorem nodup_eraseDups (xs : Names) : xs.eraseDups.Nodup := by
+  suffices ∀ (acc : Names), acc.Nodup → (List.eraseDupsBy.loop (· == ·) xs acc).Nodup from
+    this [] (by simp)
+  induction xs with
+  | nil =>
+    intro acc h
+    rw [List.eraseDupsBy.loop,List.Nodup,List.pairwise_reverse]
+    exact h.imp fun ne => Ne.symm ne
+  | cons x xs ih =>
+    intro acc h
+    rw [List.eraseDupsBy.loop]
+    cases e : acc.any (x == ·) with
+    | true => exact ih _ h
+    | false =>
+      apply ih
+      refine List.nodup_cons.mpr ⟨?_,h⟩
+      intro hx
+      have yes : acc.any (x == ·) := List.any_eq_true.mpr ⟨x,hx,by simp⟩
+      simp [yes] at e
+
+theorem column_keys {domain : String → Option Names} {cs : Columns} {roles : Names}
+    (ok : columns domain roles = some cs) : cs.map Prod.fst = roles := by
+  unfold columns at ok
+  induction roles generalizing cs with
+  | nil => simp at ok; simp [ok]
+  | cons x xs ih =>
+    rw [List.mapM_cons] at ok
+    cases h : domain x <;>
+      cases ht : xs.mapM (fun k => do return (k,← domain k)) <;>
+      simp only [ht,h] at ok <;> simp at ok
+    subst cs
+    simp [ih ht]
+
 private structure Column where
   role : String
   stride : Nat
@@ -62,18 +98,29 @@ private theorem positions (xs : Names) (nd : xs.Nodup) (v : String) :
     apply Std.HashMap.getElem?_ofList_of_contains_eq_false
     simpa using missing
 
-private theorem size_eq (columns : Columns) :
-    (compile columns).1 = (product columns).length := by
-  induction columns with
+/-- Cardinality of a product without enumerating the bindings. -/
+def width : Columns → Nat
+  | [] => 1
+  | c :: cs => c.2.length * width cs
+
+theorem width_eq (cs : Columns) : width cs = (product cs).length := by
+  induction cs with
   | nil => rfl
   | cons c cs ih =>
     obtain ⟨k,xs⟩ := c
-    simp only [compile,product,ih]
+    simp only [width,product,ih]
     induction xs with
     | nil => simp
     | cons x xs step =>
       rw [List.flatMap_cons,List.length_append,List.length_map,← step]
       simp [Nat.succ_mul,Nat.add_comm]
+
+private theorem size_eq (columns : Columns) :
+    (compile columns).1 = (product columns).length := by
+  rw [← width_eq]
+  induction columns with
+  | nil => rfl
+  | cons c cs ih => simp [compile,width,ih]
 
 theorem product_distinct (cs : Columns) (nd : Distinct cs) :
     (product cs).Nodup := by
@@ -160,6 +207,62 @@ private theorem score_spec (columns : Columns) (nd : Distinct columns) (env : En
 theorem normalize_mem {cs : Columns} (nd : Distinct cs) {env row : Env}
     (ok : normalize cs env = some row) : row ∈ product cs :=
   (score_spec cs nd env).2 _ ok
+
+/-- A partial binding can still lead to this complete assignment. -/
+def agrees (target : Env) (keys : Names) (env : Env) : Bool :=
+  keys.all fun k => env.lookup k == target.lookup k
+
+theorem normalized_iff {cs : Order.Columns} {target : Env}
+    (keys : (cs.map Prod.fst).Nodup) (mem : target ∈ product cs) (env : Env) :
+    normalize cs env = some target ↔ agrees target (cs.map Prod.fst) env := by
+  induction cs generalizing target with
+  | nil => simp [product] at mem; simp [mem,normalize,agrees]
+  | cons c cs ih =>
+    obtain ⟨k,xs⟩ := c
+    simp only [List.map_cons,List.nodup_cons] at keys
+    rw [product] at mem
+    obtain ⟨x,hx,hmem⟩ := List.mem_flatMap.mp mem
+    obtain ⟨tail,ht,rfl⟩ := List.mem_map.mp hmem
+    have tailEq : agrees ((k,x)::tail) (cs.map Prod.fst) env =
+        agrees tail (cs.map Prod.fst) env := by
+      rw [Bool.eq_iff_iff]
+      simp only [agrees,List.all_eq_true]
+      apply forall_congr'
+      intro y
+      apply forall_congr'
+      intro hy
+      have ne : y ≠ k := by rintro rfl; exact keys.1 hy
+      simp [List.lookup_cons,beq_eq_false_iff_ne.mpr ne]
+    have step : normalize ((k,xs)::cs) env = (do
+        let v ← env.lookup k
+        guard (xs.contains v)
+        return (k,v) :: (← normalize cs env)) := by
+      simp only [normalize,List.mapM_cons,bind_assoc,pure_bind]
+    rw [step,List.map_cons,agrees,List.all_cons]
+    change _ ↔ ((_ && agrees ((k,x)::tail) (cs.map Prod.fst) env) = true)
+    rw [tailEq,Bool.and_eq_true,← ih keys.2 ht]
+    cases h : env.lookup k with
+    | none => simp
+    | some v =>
+      by_cases e : v = x
+      · subst v; cases normalize cs env <;> simp [hx,guard]
+      · by_cases hv : v ∈ xs <;> cases normalize cs env <;> simp [hv,guard,failure,e]
+
+theorem product_value {cs : Columns} {env : Env}
+    (keys : (cs.map Prod.fst).Nodup) (mem : env ∈ product cs) (c) (hc : c ∈ cs) :
+    ∃ v ∈ c.2, env.lookup c.1 = some v := by
+  induction cs generalizing env with
+  | nil => simp at hc
+  | cons p cs ih =>
+    obtain ⟨k,xs⟩ := p
+    simp only [List.map_cons,List.nodup_cons] at keys
+    rw [product] at mem
+    obtain ⟨x,hx,h⟩ := List.mem_flatMap.mp mem
+    obtain ⟨tail,ht,rfl⟩ := List.mem_map.mp h
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ⟨x,hx,by simp⟩
+    · have ne : c.1 ≠ k := fun eq => keys.1 (List.mem_map.mpr ⟨c,hc,eq⟩)
+      simpa [List.lookup_cons,beq_eq_false_iff_ne.mpr ne] using ih keys.2 ht hc
 
 private def tag (cs : Columns) (row : Env) := ((product cs).idxOf row,row)
 

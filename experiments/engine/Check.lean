@@ -165,6 +165,39 @@ Register"#).replace "After the register" r#"After the register
     expect (!pairs.isEmpty && pairs.all (·.positive.verb == verb)) "wrong stage for conflict"
   IO.println "Relay · three readings, six round trips, register exports, witness and coverage checks"
 
+/-- All equality patterns on three slots. Determine the required rows by
+    grounding, without using the planner's compatibility test or width. -/
+private def signedTriples : IO Unit := do
+  let values := ["b","a"]
+  let slots := ["x","y","z"]
+  let p : Program := { roles := slots.map (·,"points"), inputs := [⟨"edge",slots⟩],
+                       outputs := [], rules := [] }
+  let f : Frame := { domains := [("points",values)] }
+  let triples := values.flatMap fun x => values.flatMap fun y => values.map fun z => [x,y,z]
+  for args in [slots,["x","x","y"],["x","y","x"],["x","y","y"],["x","x","x"]] do
+    let call : Atom := ⟨"edge",args⟩
+    let envs := product (slots.map (·,values))
+    let rows ← get (envs.mapM fun env => ground env call)
+    for mask in [:256] do
+      let supplied := triples.zipIdx.filterMap fun (t,i) => if mask.testBit i then some t else none
+      let complete := rows.all fun a => supplied.contains a.args
+      for yes in [false,true] do
+        let store := ({} : Law.Indexed.Store).add call.name
+          (if yes then supplied else []) (some (Std.HashSet.ofList supplied))
+        expect (store.covers p f call == complete) s!"coverage of {args} at {mask}"
+        if complete then
+          for sign in [true,false] do
+            let r : Rule := ⟨"test",[.ask sign call],⟨"found",args.eraseDups⟩⟩
+            let some out := Law.Indexed.candidates p f store.tables r
+              | throw (IO.userError "planner refused a covered call")
+            let full ← get (Law.Rel.bind p f r)
+            let run := r.evaluate p f (viewed p f store.lookup) #[]
+            let expected ← get (run full)
+            let actual ← get (run out)
+            expect (actual == expected && actual.size == if sign == yes then full.length else 0)
+              s!"grounded trace of {args} at {mask}"
+  IO.println "2,560 signed tables · all ternary role patterns, both signs and ordered clause traces"
+
 /-- Each of the four cells can be absent, explicitly No or explicitly Yes.
     Insist on the index for every successful run, and compare the original
     error when eager evaluation encounters a missing cell or time. -/
@@ -393,6 +426,7 @@ private def orderedCandidates : IO Unit := do
 def main : IO Unit := do
   joinBudget
   orderedCandidates
+  signedTriples
   stages
   footprints
   wide

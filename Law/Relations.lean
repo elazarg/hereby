@@ -144,13 +144,24 @@ structure Hit where
     finding, even on a path blocked by a different test. -/
 abbrev Assignments := Program → Frame → Rule → Except String (List Env)
 
+/-- A clause appends one ground for each successful binding. All guards
+    run before conjunction, even after a test has returned false. -/
+def Rule.visit (r : Rule) (p : Program) (f : Frame) (ask : Lookup)
+    (hits : Array Hit) (env : Env) : Except String (Array Hit) := do
+  let tests ← r.tests.mapM (checkGuard p f ask env)
+  if tests.all id then
+    return hits.push ⟨r.label,env,← ground env r.result⟩
+  return hits
+
+def Rule.evaluate (r : Rule) (p : Program) (f : Frame) (ask : Lookup)
+    (hits : Array Hit) (envs : List Env) :=
+  envs.foldlM (r.visit p f ask) hits
+
 private def runBindings (assign : Assignments) (doc : Document pol) (f : Frame) (ask : Lookup) : Except String (List Hit) := do
   let p := doc.body
   let mut hits := #[]
   for r in p.rules do
-    for env in ← assign p f r do
-      let tests ← r.tests.mapM (checkGuard p f ask env)
-      if tests.all id then hits := hits.push ⟨r.label,env,← ground env r.result⟩
+    hits ← r.evaluate p f ask hits (← assign p f r)
   return hits.toList
 
 /-- A witness chosen by a comparison or exclusion alone must either be

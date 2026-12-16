@@ -1,5 +1,5 @@
 import Law.Layers
-import Law.Indexed.Plan
+import Law.Indexed.Rule
 
 /-! Indexed evaluation of finite relations with known membership on each call. Fall back to
     Layers.Checked.run on any failed precondition, including resource bounds.
@@ -7,49 +7,6 @@ import Law.Indexed.Plan
     checks every surviving binding, including exclusions. -/
 namespace Law.Indexed
 open Law.Rel
-
-/-- Positive rows for joins. Presence alone does not license a negative
-    read. The store checks the footprint of each call before pruning. -/
-abbrev Tables := Std.HashMap String (Std.HashSet Names)
-
-private def domain (p : Program) (f : Frame) (x : String) : Option Names := do
-  f.domains.lookup (← p.roles.lookup x)
-
-/-- A pruned assignment must not be able to raise an eager validation error.
-    Validate comparison domains even when the first positive table is empty. -/
-private def total (p : Program) (f : Frame) (tables : Tables) (g : Guard) : Bool := Id.run do
-  let allValues := fun x test => (domain p f x).any (fun xs => xs.all test)
-  let timed := fun x => (p.roles.lookup x).any fun d =>
-    allValues x (fun v => (f.times.lookup (d,v)).isSome)
-  let numeric := fun x => allValues x (fun v => (quantity v).toOption.isSome)
-  match g with
-  | .ask _ a | .aggregate (.count ..) a => return tables.contains a.name
-  | .aggregate (.total _ _ w k) a =>
-    let some weights := domain p f w | return false
-    let some keys := domain p f k | return false
-    return tables.contains a.name && weights.length * keys.length ≤ 65536 &&
-      g.quantities?.any (fun c => c.roles.all numeric)
-  | .same .. => return true
-  | .before _ x y | .within _ x y => return timed x && timed y
-  | .literal x v => return (domain p f x).any (·.contains v)
-  | .numeric c => return c.roles.all numeric
-
-/-- Enumerate a subset of the reference product, in the same order.
-    Domain rank restores witness order independently of join or input order. -/
-def candidates (p : Program) (f : Frame) (tables : Tables) (r : Rel.Rule)
-    (deferred : Option String := none) : Option (List Env) := do
-  -- A checked induction step records the recursive cell as an obligation.
-  -- Its variables stay in r.vars, but the cell cannot prune this join.
-  let tests := r.tests.filter fun
-    | .ask true a => deferred != some a.name
-    | _ => true
-  guard (tests.all (total p f tables))
-  let mut inputs : List Plan.Input := []
-  for g in tests do
-    let .ask true a := g | continue
-    inputs := ⟨a,← tables[a.name]?⟩ :: inputs
-  let columns ← r.vars.mapM fun x => do return (x,← domain p f x)
-  Plan.candidates columns inputs
 
 /-- Preserve the reference scan's choice of the first ready instance.
     Each ground is queued once. A newly supported tuple releases all its
@@ -76,25 +33,6 @@ private def close (rules : List Induction.Instance) : Option (List Hit) := do
       for j in waiting do ready := ready.insert j
   return hits.toList
 
-/-- Keep both signs for open relations. The positive rows alone drive
-    joins. Derived relations and closed inputs have total membership. -/
-private structure Store where
-  tables : Tables := {}
-  explicit : Std.HashMap String (Std.HashSet Names) := {}
-
-private def Store.add (s : Store) (name : String) (rows : List Names)
-    (supplied : Option (Std.HashSet Names) := none) : Store :=
-  let explicit := match supplied with
-    | none => s.explicit.erase name
-    | some cells => s.explicit.insert name cells
-  ⟨s.tables.insert name (Std.HashSet.ofList rows),explicit⟩
-
-private def Store.lookup (s : Store) : Lookup := fun a => do
-  let some rows := s.tables[a.name]? | throw ("unknown table " ++ a.name)
-  if let some cells := s.explicit[a.name]? then
-    unless cells.contains a.args do throw s!"no finding for {a.text}"
-  return rows.contains a.args
-
 private def inputs (p : Program) (r : Record) : Option Store := do
   guard r.disputed.isEmpty
   let () ← (r.check p).toOption
@@ -105,32 +43,6 @@ private def inputs (p : Program) (r : Record) : Option Store := do
       else some (Std.HashSet.ofList (facts.map (·.1.args)))
     s := s.add a.name (facts.filterMap fun (x,b) => if b then some x.args else none) supplied
   return s
-
-/-- The eager evaluator reads each call at every assignment, including
-    losing branches and bound aggregate columns. Its footprint has one
-    coordinate per distinct actual role. Record.check ensures the supplied
-    rows are distinct and in-domain. Only rows fitting this call count.
-    A view may additionally inspect other clock values at a positive cell.
-    Validate those reads with the original view and the raw signed lookup. -/
-private def Store.covers (s : Store) (p : Program) (f : Frame) (a : Atom) : Bool := Id.run do
-  if let some cells := s.explicit[a.name]? then
-    let roles := a.args.eraseDups
-    let mut size := 1
-    for x in roles do
-      let some xs := domain p f x | return false
-      size := size * xs.length
-    if cells.size < size then return false
-    if roles.length != a.args.length then
-      let mut matched := 0
-      for row in cells do
-        if Bindings.fits a.args row then matched := matched + 1
-      if matched != size then return false
-  if p.views.any (·.relation == a.name) then
-    let some rows := s.tables[a.name]? | return false
-    for row in rows do
-      if Bindings.fits a.args row then
-        if (viewed p f s.lookup ⟨a.name,row⟩).toOption.isNone then return false
-  return true
 
 private def Store.stage? (s : Store) (f : Frame) (stage : Layers.Stage .sorts) :
     Option (List Hit) := do

@@ -110,7 +110,7 @@ theorem fits_iff_ground (call : Atom) (row : Names) :
   simp only [fits, Bool.and_eq_true, beq_iff_eq, consistent, ground_iff_lookup]
   grind
 
-private theorem key_lookup {env : Env} (keys : (env.map Prod.fst).Nodup)
+theorem key_lookup {env : Env} (keys : (env.map Prod.fst).Nodup)
     {k v : String} (mem : (k,v) ∈ env) : env.lookup k = some v := by
   induction env with
   | nil => simp at mem

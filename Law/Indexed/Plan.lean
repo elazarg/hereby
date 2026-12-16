@@ -6,6 +6,7 @@ import Std.Data.HashSet.Lemmas
     that the planner processes calls in the order written in the rule. -/
 namespace Law.Indexed.Plan
 open Law.Rel
+open Order (agrees)
 
 structure Input where
   call : Atom
@@ -18,10 +19,6 @@ def run : Join.Work → List Input → Option Join.Work
   | work, i :: rest => do
     let next ← work.add i.call.args i.rows
     run next rest
-
-/-- A partial binding can still lead to this complete assignment. -/
-private def agrees (target : Env) (keys : Names) (env : Env) : Bool :=
-  keys.all fun k => env.lookup k == target.lookup k
 
 private def reads (target : Env) (call : Atom) (row : Names) : Bool :=
   (ground target call).toOption == some {call with args := row}
@@ -157,42 +154,6 @@ private theorem run_count {work result : Join.Work} {inputs : List Input}
         reads_count]
       cases ha : i.accepts target <;> simp [ha]
 
-private theorem normalized {cs : Order.Columns} {target : Env}
-    (keys : (cs.map Prod.fst).Nodup) (mem : target ∈ product cs) (env : Env) :
-    Order.normalize cs env = some target ↔ agrees target (cs.map Prod.fst) env := by
-  induction cs generalizing target with
-  | nil => simp [product] at mem; simp [mem,Order.normalize,agrees]
-  | cons c cs ih =>
-    obtain ⟨k,xs⟩ := c
-    simp only [List.map_cons,List.nodup_cons] at keys
-    rw [product] at mem
-    obtain ⟨x,hx,hmem⟩ := List.mem_flatMap.mp mem
-    obtain ⟨tail,ht,rfl⟩ := List.mem_map.mp hmem
-    have tailEq : agrees ((k,x)::tail) (cs.map Prod.fst) env =
-        agrees tail (cs.map Prod.fst) env := by
-      rw [Bool.eq_iff_iff]
-      simp only [agrees,List.all_eq_true]
-      apply forall_congr'
-      intro y
-      apply forall_congr'
-      intro hy
-      have ne : y ≠ k := by rintro rfl; exact keys.1 hy
-      simp [List.lookup_cons,beq_eq_false_iff_ne.mpr ne]
-    have step : Order.normalize ((k,xs)::cs) env = (do
-        let v ← env.lookup k
-        guard (xs.contains v)
-        return (k,v) :: (← Order.normalize cs env)) := by
-      simp only [Order.normalize,List.mapM_cons,bind_assoc,pure_bind]
-    rw [step,List.map_cons,agrees,List.all_cons]
-    change _ ↔ ((_ && agrees ((k,x)::tail) (cs.map Prod.fst) env) = true)
-    rw [tailEq,Bool.and_eq_true,← ih keys.2 ht]
-    cases h : env.lookup k with
-    | none => simp
-    | some v =>
-      by_cases e : v = x
-      · subst v; cases Order.normalize cs env <;> simp [hx,guard]
-      · by_cases hv : v ∈ xs <;> cases Order.normalize cs env <;> simp [hv,guard,failure,e]
-
 private theorem projected_count {cs : Order.Columns} {rows picked : List Env}
     (valid : rows.mapM (Order.normalize cs) = some picked)
     (keys : (cs.map Prod.fst).Nodup) (nd : Order.Distinct cs) (target : Env) :
@@ -208,7 +169,7 @@ private theorem projected_count {cs : Order.Columns} {rows picked : List Env}
     rw [List.count_cons,List.countP_cons,ih ht]
     split
     next hm =>
-      simp [← normalized keys hm,h]
+      simp [← Order.normalized_iff keys hm,h]
     next hm =>
       have diff : ∀ row, Order.normalize cs env = some row → row ≠ target := by
         rintro _ ok rfl
@@ -281,20 +242,7 @@ def candidates (cs : Order.Columns) (inputs : List Input) :=
 private theorem supports_column {cs : Order.Columns} {env : Env}
     (keys : (cs.map Prod.fst).Nodup) (mem : env ∈ product cs) (c) (hc : c ∈ cs) :
     (column c).accepts env := by
-  have value : ∃ v ∈ c.2, env.lookup c.1 = some v := by
-    induction cs generalizing env with
-    | nil => simp at hc
-    | cons p cs ih =>
-      obtain ⟨k,xs⟩ := p
-      simp only [List.map_cons,List.nodup_cons] at keys
-      rw [product] at mem
-      obtain ⟨x,hx,h⟩ := List.mem_flatMap.mp mem
-      obtain ⟨tail,ht,rfl⟩ := List.mem_map.mp h
-      rcases List.mem_cons.mp hc with rfl | hc
-      · exact ⟨x,hx,by simp⟩
-      · have ne : c.1 ≠ k := fun eq => keys.1 (List.mem_map.mpr ⟨c,hc,eq⟩)
-        simpa [List.lookup_cons,beq_eq_false_iff_ne.mpr ne] using ih keys.2 ht hc
-  obtain ⟨v,hv,eq⟩ := value
+  obtain ⟨v,hv,eq⟩ := Order.product_value keys mem c hc
   have hit : ground env (column c).call = .ok {(column c).call with args := [v]} := by
     rw [Bindings.ground_iff_lookup]
     simp [column,eq]

@@ -1,0 +1,8 @@
+'Law.Draft.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Draft.same_book' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Delegation.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Law.Delegation.audit_gap' depends on axioms: [propext]
+All 256 Boolean functions on three disputes matched pairwise search.
+Checked 13824 three-event histories.
+Development controls passed.
+Agreement on 161 ECHR checks. Old 84 lines, 28 spaces. New 77 lines, 2 spaces.

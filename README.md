@@ -106,7 +106,7 @@ python3 -B trials/16/reader.py > /tmp/gift.html
 
 ## Try it
 
-You need Bash and [Lean with Lake](https://lean-lang.org/install/). The project pins [Lean 4.36.0](lean-toolchain). The first run builds the interpreter. No Mathlib dependency is required.
+You need Bash and [Lean with Lake](https://lean-lang.org/install/). The project pins [Lean 4.37.0](lean-toolchain). The first run builds the interpreter. No Mathlib dependency is required.
 
 ```sh
 git clone https://github.com/elazarg/law.git

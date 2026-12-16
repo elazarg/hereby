@@ -1,5 +1,5 @@
 'Law.Certification.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Law.Endpoints.certify' depends on axioms: [propext, Quot.sound]
+'Law.Endpoints.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
 Tal strict all	NNNNNNNNNNNYNNNNNNNNNNNY	[11, 17, 22]
 Tal inclusive all	NNNNNNNNNYYYNNNNNNNNNYYY	[9, 17, 20]
 Tal strict some	NNNNNNNNYNYYNNNNNNNNYNYY	[8, 17, 21]

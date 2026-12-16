@@ -1,4 +1,4 @@
-'Law.Across.every_iff' depends on axioms: [propext, Quot.sound]
+'Law.Across.every_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Law.Across.summary_suffices' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Law.Across.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Law.Across.attached_injective' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -246,7 +246,7 @@ private def projection (book detailed : Book) (supply : String) : IO Nat := do
   let expanded ← get detailed.build
   let names := book.inputs.map Input.name
   let external := detailed.evidence.filter fun row => names.contains row.1.name
-  let supplied := expanded.outputs.filter (·.name == supply)
+  let supplied := expanded.outputs.filter fun a => names.contains a.name
   expect (!supplied.isEmpty) s!"missing {supply}"
   let ps := expanded.parameters (expanded.outputs.map Wire.cell)
   expect (ps.length ≤ 16) "too many settings for projection"
@@ -270,17 +270,17 @@ private def parts : IO Unit := do
   let loadPart := fun (name : String) => Compose.load ("examples/parts/" ++ name ++ ".parts")
   let mut checks := 0
   for (name,folder,provided) in [("survival","survivorship","established"),
-      ("alternative","survivorship","established"),("gift","il-gift","דחה"),
+      ("alternative","survivorship","established"),("gift","il-gift","דחה"),("deadline","il-gift","דחה"),
       ("charges","uk-land-charges","registered_before_completion"),("flight","eu-flight","extraordinary")] do
     let path := "cases/" ++ folder ++ "/rules.law"
-    let book ← get (Text.read (← IO.FS.readFile path) (if name == "gift" then lex else {}))
+    let book ← get (Text.read (← IO.FS.readFile path) (if folder == "il-gift" then lex else {}))
     let assembly ← loadPart name
     checks := checks + (← projection book assembly.book provided)
     discard <| get (Text.write assembly.book)
     let rows ← get (assembly.trace provided)
     for kind in ["supplies input  ·  book","interpretation","library","record"] do
       expect (rows.any (·.contains (kind ++ " · "))) s!"missing {kind} for {name}"
-  expect (checks == 31) "changed number of example projections"
+  expect (checks == 39) "changed number of example projections"
   let m ← get (← loadPart "survival").book.build
   check m "actually_survived(wife,husband)" "?wife_later"
   check m "correct(HusbandLast)" "¬?wife_later"
@@ -302,6 +302,15 @@ private def parts : IO Unit := do
   check gift "presumed(Dan,טבעת)" "never"
   check gift "communicated(טבעת,reject,2)" "?notified"
   check gift "דחה(טבעת)" "(?notified ∧ ?reasonable)"
+  check gift "נמסר(טבעת)" "always"
+  check gift "due(טבעת,2)" "?reasonable"
+  let deadline ← get (← loadPart "deadline").book.build
+  check deadline "due(טבעת,1)" "never"
+  check deadline "due(טבעת,2)" "always"
+  check deadline "due(טבעת,3)" "never"
+  check deadline "due(דירה,3)" "always"
+  let changed ← get (gift.distinguish deadline ⟨"דחה",["טבעת"]⟩)
+  expect (changed.render == "(?notified ∧ ¬?reasonable)") "timing outside the rejection"
   let charges ← get (← loadPart "charges").book.build
   check charges "before(2,2)" "never"
   check charges "registered_at_completion(option)" "?simultaneous"
@@ -314,6 +323,8 @@ private def parts : IO Unit := do
     let .error e := Compose.assemble ps names | throw (IO.userError s!"expected {msg}")
     expect (e.contains msg) s!"expected {msg}, got {e}"
   fails (pair base provider) [] "explicit supply"
+  let named ← get (Text.read "input p(receiver:T) closed")
+  fails (pair named provider) ["p"] "role mismatch"
   fails (pair base (← get (Text.read "define p(x:U)\nunder r if x = @a"))) ["p"] "signature"
   fails (pair {base with evidence := [(⟨"p",["a"]⟩,.lit true)]} provider) ["p"] "recorded evidence"
   fails (pair {base with assumptions := [.call ⟨"p",[.value "a"]⟩]} provider) ["p"] "assumptions"
@@ -322,6 +333,99 @@ private def parts : IO Unit := do
   fails [⟨.library,"support",← get (Text.read "define r()\nunder X if hidden()")⟩] [] "explicit input"
   fails [⟨.library,"facts",← get (Text.read "input p()\nyes p()")⟩] [] "cannot supply facts"
   IO.println s!"parts · four books, two proof standards, {checks} projections including all original grounds"
+
+/-- Run the original book separately for every context. Extract its local
+    input tables from the expanded run and compare all heads and witnesses. -/
+private def checkContexts (original expanded : Book) (keys : List (List String))
+    (shared : List String := []) : IO Nat := do
+  let full ← get expanded.build
+  let params := full.parameters (full.outputs.map Wire.cell)
+  expect (params.length ≤ 16) "too many settings for context check"
+  let mut checks := 0
+  for bits in Decision.settings params do
+    let world := fun p => Law.Options.base {} p || bits.contains p
+    unless full.admissible.eval world do continue
+    let actual := full.run world
+    for key in keys do
+      let extend := fun (a : Atom) => if shared.contains a.name then a else {a with args := key ++ a.args}
+      let mut facts := #[]
+      for i in original.inputs do
+        let mut rows := [[]]
+        for s in i.sorts do
+          let some xs := original.domains.lookup s | throw (IO.userError "missing domain")
+          rows := rows.flatMap fun args => xs.map fun x => args ++ [x]
+        for args in rows do
+          let a := Atom.mk i.name args
+          facts := facts.push (a,Expr.lit (actual (.cell (extend a))))
+      let one ← get ({original with evidence := facts.toList} : Book).build
+      let old := one.run fun p => match p with
+        | .provider gate subject => world (.provider (extend gate) (extend subject))
+        | _ => world p
+      for a in one.outputs do
+        expect (old (.cell a) == actual (.cell (extend a))) s!"answer leaked across {key} for {a}"
+      for g in one.grounds do
+        expect (old (.ground g) == actual (.ground {g with head := extend g.head}))
+          s!"changed grounds in {key} for {g.label}"
+      checks := checks + 1
+  return checks
+
+private def contexts : IO Unit := do
+  let gift := (← Compose.load "examples/contexts/gifts.parts").book
+  let hearing := (← Compose.load "examples/contexts/hearings.parts").book
+  let lex ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
+  let g ← get (Text.read (← IO.FS.readFile "cases/il-gift/rules.law") lex)
+  let h ← get (Text.read (← IO.FS.readFile "cases/us-hearsay/rules.law"))
+  let people := (gift.domains.lookup "Person").getD []
+  let pairs := people.flatMap fun x => people.map fun y => [x,y]
+  let ng ← checkContexts g gift pairs ["בלי_דין_מיוחד"]
+  let nh ← checkContexts h hearing [["first"],["second"]]
+  expect (ng == 48 && nh > 0) "empty slice comparison"
+  let m ← get gift.build
+  check m "completed(טבעת)" "?ari_to_noa"
+  check m "handed_over(טבעת)" "always"
+  check m "הקניה(Ari,Dan,טבעת)" "?ari_to_dan"
+  check m "נגמרה(Ari,Dan,טבעת)" "never"
+  check m "נמסר(Bo,Noa,טבעת)" "never"
+  check m "due(Ari,Dan,טבעת,2)" "always"
+  check m "דחה(Ari,Dan,טבעת)" "always"
+  check m "דחה(Dan,Ari,טבעת)" "never"
+  check m "דחה(Ari,Noa,טבעת)" "never"
+  let cols := ["delivered.sender","delivered.receiver"]
+  for dropped in [cols,[cols.head!],[cols.getLast!]] do
+    let r ← get (Projection.check gift "completed" dropped)
+    expect (r.records == 3 && r.difference.isSome) "missed the participant"
+  let keep ← get (Projection.check gift "handed_over" cols)
+  expect (keep.records == 3 && keep.summaries == 1 && keep.difference.isNone) "lost a handover"
+  let request ← get (Projection.check hearing "instruct" ["timely_request.hearing"])
+  let some d := request.difference | throw (IO.userError "lost the hearing")
+  expect (d.summary == ["timely_request()"] && d.question == "instruct(first, warning)" &&
+    d.first.holds != d.second.holds) "bad hearing witness"
+  let safe ← get (Projection.check hearing "hearsay" ["timely_request.1"])
+  expect (safe.difference.isNone && safe.summaries == 1) "the request changed hearsay"
+  expect (Projection.check hearing "outside" ["timely_request.typo"]).toOption.isNone "unknown role"
+  let grammar ← IO.FS.readFile "views/grammar"
+  let terms ← ["parties","delivery","order","brief-gifts"].mapM fun f => IO.FS.readFile ("views/" ++ f : String)
+  for lang in ["en","he"] do
+    let v ← get (Prose.vocabularyFrom lang grammar terms)
+    let (page,blocks) ← get (v.inspect gift)
+    let full ← get (Prose.vocabularyFrom lang grammar (terms.take 3))
+    expect (page != (← get (full.publish gift))) "short wording had no effect"
+    let ps := blocks.flatMap (·.parts)
+    let some hand := ps.find? (·.code == "delivered(donor, donee, ד)") | throw (IO.userError "no handover")
+    let inherited := ps.filter fun p => p.node.startsWith (hand.node ++ ".") && p.kind == "implicit"
+    expect (inherited.map (·.slot) == [1,2] && inherited.all (·.target.contains ".head."))
+      "implicit arguments lost their binders"
+    let testBook ← get (Text.read "input delivered(sender:Person,receiver:Person,item:דבר) closed
+define completed(ד:דבר)
+under Witness for donor:Person,donee:Person if delivered(donor,donee,ד)
+define נמסר(donor:Person,donee:Person,ד:דבר)
+under Reversed if delivered(donee,donor,ד)")
+    let (_,explicit) ← get (v.inspect testBook)
+    expect (!(explicit.flatMap (·.parts)).any (·.kind == "implicit")) "captured a witness or reversed pair"
+  reject "type T = x\ninput r(a:T,a:T) closed" "duplicate role"
+  let localBook ← get (Text.read "type T = x\ninput r(T) closed\nyes r(x)")
+  expect (localBook.inContext [("who","T")]).toOption.isNone "silently copied evidence across contexts"
+  IO.println s!"contexts · {ng} gift and {nh} hearing slices, projections and both readings"
 
 private def inspectClaims : IO Unit := do
   let grammar ← IO.FS.readFile "views/grammar"
@@ -473,6 +577,7 @@ def main : IO Unit := do
   assumptions
   inspection
   inspectClaims
+  contexts
   parts
   publication
   validation

@@ -24,6 +24,8 @@ structure Vocabulary where
   sorts : Words
   predicates : Words
   mentions : List (String × Mention) := []
+  shortForms : List (String × List String × String) := []
+  headingRoles : List String := []
 
 private def column (lang table : String) : Except String Words := do
   let lines := (table.splitOn "\n").map (·.trimAscii.toString)
@@ -108,6 +110,7 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
   let mut sorts := []
   let mut patterns := []
   let mut claims := []
+  let mut shortForms := []
   let terms := (← tables.mapM (column lang)).flatten
   unless (terms.map Prod.fst).Nodup do throw "duplicate vocabulary key across tables"
   for (key,s) in terms do
@@ -115,6 +118,10 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
     | ["role",name,sort] => roles := ((name,sort),s) :: roles
     | ["type",srt] => sorts := (srt,s) :: sorts
     | ["value",v] => values := (v,s) :: values
+    | "short" :: name :: bound =>
+      if bound.isEmpty || !bound.Nodup || !hasLiteral s then throw s!"invalid short form {key}"
+      if (shortForms.lookup name).isSome then throw s!"repeated short form {name}"
+      shortForms := (name,bound,s) :: shortForms
     | "claim" :: name :: argTypes =>
       unless (← positions s).length == argTypes.length do throw s!"wrong number of slots for claim {name}"
       unless hasLiteral s do throw s!"missing words for claim {name}"
@@ -132,6 +139,13 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
     discard <| positions pattern
     if let some claim := m then mentions := (name,claim) :: mentions
     predicates := (name,pattern) :: predicates
+  for (name,bound,s) in shortForms do
+    let some full := predicates.lookup name | throw s!"missing full wording for {name}"
+    if (mentions.lookup name).isSome then throw s!"keep mentioned claim explicit in {name}"
+    unless (← positions full).length == bound.length + (← positions s).length do
+      throw s!"wrong number of slots in short form {name}"
+    for x in bound do
+      unless roles.any (·.1.1 == x) do throw s!"unknown heading role {x}"
   for (name,types,_) in claims do
     let some meaning := predicates.lookup name | throw s!"missing wording for {name}"
     unless (← positions meaning).length == types.length do throw s!"wrong arity for {name}"
@@ -139,11 +153,20 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
   unless (roles.map fun e => e.1.1).Nodup do throw "each role must have one sort in this vocabulary"
   unless (sorts.map Prod.snd).Nodup do throw "ambiguous type name"
   unless (predicates.map Prod.snd).Nodup do throw "ambiguous predicate in vocabulary"
-  return ⟨forms,roles,values,sorts,predicates,mentions⟩
+  return ⟨forms,roles,values,sorts,predicates,mentions,shortForms,[]⟩
 
 def vocabulary (lang grammar terms : String) := vocabularyFrom lang grammar [terms]
 
 namespace Vocabulary
+
+/-- Only a rule heading supplies omitted arguments. A nearby witness,
+    a default value or a matching type is insufficient. -/
+def underHeading (v : Vocabulary) (roles : Binding) :=
+  {v with headingRoles := roles.map Prod.fst}
+
+def abbreviations (v : Vocabulary) :=
+  v.shortForms.filterMap fun (name,bound,s) =>
+    if bound.all v.headingRoles.contains then some (name,bound.map Term.role,s) else none
 
 def word (v : Vocabulary) (k : String) := (v.grammar.lookup k).getD ""
 
@@ -191,9 +214,10 @@ def atom (v : Vocabulary) (s : String) : Except String Formula := do
   let parts := (s.splitOn "‹").drop 1
   let names := parts.map fun p => (p.takeWhile (· != '›')).toString
   let args ← names.mapM v.readTerm
-  let templates := [("", v.word "same"),("!", v.word "different")] ++ v.predicates
+  let full := [("", v.word "same"),("!", v.word "different")] ++ v.predicates
+  let templates := full.map (fun (k,p) => (k,[],p)) ++ v.abbreviations
   let mut candidates := []
-  for (key,pattern) in templates do
+  for (key,context,pattern) in templates do
     let order ← positions pattern
     if order.length != args.length then continue
     let ordered := ((order.zip args).mergeSort (fun x y => x.1 ≤ y.1)).map Prod.snd
@@ -203,7 +227,7 @@ def atom (v : Vocabulary) (s : String) : Except String Formula := do
     let q ← if name.isEmpty then do
         let [x,y] := ordered | throw "equality needs two terms"
         pure (Formula.equal x y)
-      else pure (.call ⟨name,ordered⟩)
+      else pure (.call ⟨name,context ++ ordered⟩)
     candidates := (if neg then .neg q else q) :: candidates
   match candidates with
   | [q] => return q

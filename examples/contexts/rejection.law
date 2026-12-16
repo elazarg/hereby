@@ -1,0 +1,9 @@
+# The notice runs in the opposite direction to the proposed transfer.
+input learned(recipient:Person,giver:Person,item:דבר,at:Time) closed
+input rejected(sender:Person,addressee:Person,item:דבר,at:Time) closed
+input reasonable(giver:Person,recipient:Person,item:דבר,start:Time,reply:Time) closed
+
+define due(donor:Person,donee:Person,ד:דבר,v:Time)
+  under "Time since learning of this gift" for u:Time if learned(donee,donor,ד,u) and before(u,v) and reasonable(donor,donee,ד,u,v)
+define דחה(donor:Person,donee:Person,ד:דבר)
+  under "Timely notice to this donor" for v:Time if rejected(donee,donor,ד,v) and due(donor,donee,ד,v)

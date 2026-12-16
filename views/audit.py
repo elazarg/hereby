@@ -8,9 +8,9 @@ LAW = ".lake/build/bin/law"
 BOOKS = [
     ("survivorship", "Survivorship", "Lean", "Try “survived” and “the evidence establishes that” separately. This short book takes the findings as given. The expanded example also models death times."),
     ("quorum", "Quorum", "Lean", "Change an inclusive threshold to a strict one."),
-    ("hearsay", "Hearsay", "cases/us-hearsay/rules.law", "Compare the two purposes in the last ground. The scope of the exclusion is narrower than the definition."),
+    ("hearsay", "Hearsay", None, None),
     ("charges", "Land charges", "cases/uk-land-charges/rules.law", "Read the conditions for each kind of purchaser separately."),
-    ("gift", "Gifts", "cases/il-gift/rules.law", "The original names and provision labels are in Hebrew. Look for the three ways to transfer a gift."),
+    ("gift", "Gifts", None, None),
     ("preemption", "Conflicting duties", "cases/us-preemption/rules.law", "The last ground asks whether any single action satisfies both duties."),
     ("overtime", "Overtime", "cases/me-overtime/rules.law", "The final ground for exemption depends on the reading of the list."),
     ("ledger", "Ledger", "books/ledger.law", "The total counts every payable item, even when two amounts depend on the same finding."),
@@ -60,6 +60,7 @@ def edition(folder, name, path, *flags, terms=None):
         if "\n".join(lines) + "\n" != source:
             raise ValueError("source locations disagree with the source printer")
         result["origins"] = origins
+        result["signatures"] = dict(doc["signatures"])
         parts = {}
         for key, origin in doc["origins"]:
             parts.setdefault(key, []).append(origin)
@@ -115,6 +116,8 @@ def compare(folder, name, original):
 
 
 def build(folder, name, title, path, note):
+    if name in CONTEXTS:
+        return contextual(folder, name, title)
     if path == "Lean":
         source = run("lake", "env", "lean", "--run", "views/Example.lean", name)
         path = write(folder, "lean.law", source)
@@ -122,8 +125,7 @@ def build(folder, name, title, path, note):
         result = compare(folder, name, original)
         path = "Law/Examples/" + name.title() + ".lean"
     else:
-        flags = ["--lexicon", "lexicons/he.txt"] if name == "gift" else []
-        result = {"editions": [edition(folder, name, path, *flags)]}
+        result = {"editions": [edition(folder, name, path)]}
     return dict(id=name, title=title, path=path, note=note, **result)
 
 
@@ -138,10 +140,14 @@ DEFINITIONS = [
       ("The law deems the wife to have survived", "survived(wife,husband)"),
       ("The claim that the husband survived is contested", "contested(HusbandLast)"),
       ("The evidence establishes the husband’s survival", "established(husband,wife)")]),
-    ("responses", "Consent to a gift", "gift", ["gift"], ["gift", "responses", "order"],
-     "Noa told Dan she rejected the ring. This interpretation requires notice to Ari, the donor. Whether the time taken was reasonable is a separate finding.",
-     [("The rejection reached the donor at time 2", "communicated(טבעת,reject,2)"),
-      ("The rejection was timely", "דחה(טבעת)"),
+    ("responses", "Consent and time", "gift", ["gift", "deadline"], ["gift", "responses", "order", "delivery"],
+     "Here each item identifies one donor and one donee. Noa learns of the ring at time 1 and the apartment at time 2. Compare a judgment of reasonableness with a hypothetical one-unit deadline.",
+     [("Ari handed the ring to its intended recipient", "נמסר(טבעת)"),
+      ("A reply about the ring at time 2 is in due time", "due(טבעת,2)"),
+      ("A reply about the ring at time 3 is in due time", "due(טבעת,3)"),
+      ("A reply about the apartment at time 3 is in due time", "due(דירה,3)"),
+      ("The rejection reached the donor at time 2", "communicated(טבעת,reject,2)"),
+      ("A timely rejection reached the donor", "דחה(טבעת)"),
       ("Noa expressly accepted", "expressed(Noa,טבעת)"),
       ("Noa is presumed to have accepted", "presumed(Noa,טבעת)")]),
     ("registration", "Time of registration", "charges", ["charges"], ["charges", "registration", "order"],
@@ -156,6 +162,35 @@ DEFINITIONS = [
       ("The carrier established the exception", "extraordinary(F)"),
       ("The book awards the passenger 250 euros", "compensation(F,250)")]),
 ]
+
+
+CONTEXTS = {
+    "gift": (
+        "gifts", ["parties", "delivery", "order"],
+        "Ari proposes giving the ring to Noa or Dan. Dan rejects it. In this example the giver must hand the ring to the intended recipient. Try hiding a participant.",
+        [("A gift is completed", "completed"), ("Someone hands over the item", "handed_over")],
+        [("Receiver", ["delivered.receiver"]), ("Sender", ["delivered.sender"]),
+         ("Both participants", ["delivered.sender", "delivered.receiver"])]),
+    "hearsay": (
+        "hearings", ["hearings"],
+        "The same warning is offered for two purposes at the first hearing and only one at the second. A timely request is made at exactly one hearing.",
+        [("An instruction is required", "instruct"), ("A statement is hearsay", "hearsay")],
+        [("Hearing of the request", ["timely_request.hearing"])]),
+}
+
+
+def contextual(folder, name, title):
+    manifest, tables, note, questions, omissions = CONTEXTS[name]
+    path = f"examples/contexts/{manifest}.parts"
+    terms = ",".join("views/" + table for table in tables)
+    item = edition(folder, name, path, terms=terms)
+    reports = [[json.loads(run(LAW, "forget", path, relation, *cols, "--json"))
+                for _, cols in omissions] for _, relation in questions]
+    brief = edition(folder, name, path, terms=terms + ",views/brief-" + manifest)
+    if item["source"] != brief["source"]:
+        raise ValueError(f"short wording changed {name}")
+    return dict(id=name, title=title, path=path, note=note, labels=["Explicit roles", "Short wording"],
+                audit=dict(questions=questions, omissions=omissions, reports=reports), editions=[item, brief])
 
 
 def expanded(folder, name, title, base, manifests, tables, note, questions):
@@ -175,7 +210,9 @@ def expanded(folder, name, title, base, manifests, tables, note, questions):
                 raise ValueError(f"expected one definition for {target}")
             item["answers"].append([question, target, answer, heads.pop()])
         editions.append(item)
-    return dict(id=name, title=title, path=editions[0]["path"], note=note, base=base, editions=editions)
+    labels = {"responses": ["Judgment", "One time unit"], "survival": ["Unopposed support", "Any support"]}
+    return dict(id=name, title=title, path=editions[0]["path"], note=note, base=base,
+                labels=labels.get(name), editions=editions)
 
 
 if __name__ == "__main__":

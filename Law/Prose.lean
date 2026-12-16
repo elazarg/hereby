@@ -114,6 +114,7 @@ private def addLine (v : Vocabulary) (rs : List Relation) (line : String) :
     Except String (List Relation) := do
   if line.startsWith "## " then return (← v.heading (line.drop 3).toString) :: rs
   let r :: prev := rs | throw "expected a heading"
+  let v := v.underHeading r.roles
   if line.startsWith "> " then
     unless r.coverage.isNone && r.clauses.isEmpty do throw "place one scope before the grounds"
     let gate ← v.conclusion "scope" (line.drop 2).toString

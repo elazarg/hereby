@@ -7,6 +7,7 @@ law publish BOOK LANGUAGE TERMS
 law inspect BOOK LANGUAGE TERMS
 law source BOOK
 law trace BOOK RELATION
+law forget BOOK RESULT INPUT.ROLE ... [--json]
 law transcribe BOOK LEXICON
 law check BOOK
 law possible BOOK
@@ -132,11 +133,19 @@ def main (args : List String) : IO UInt32 := do
         if cmd == "publish" then IO.print page
         else
           let source ← getResult (Text.sourceLines book)
+          let signatures := book.inputs.map (fun i => ("input." ++ i.name,i.roles)) ++
+            book.relations.zipIdx.map (fun (r,i) => (s!"r{i}.head",r.roles))
           IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
-            ("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
+            ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
         return 0
     if let ["source",file] := args then
       IO.print (← getResult (Text.write (← loadSource read file).book))
+      return 0
+    if let "forget" :: file :: result :: columns := args then
+      let json := columns.getLast? == some "--json"
+      let b := (← loadSource read file).book
+      let report ← getResult (Projection.check b result (if json then columns.dropLast else columns))
+      IO.println (if json then (Lean.toJson report).compress else report.render)
       return 0
     if let ["trace",file,name] := args then
       for line in ← getResult ((← loadSource read file).trace name) do IO.println line

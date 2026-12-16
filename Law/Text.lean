@@ -214,7 +214,12 @@ private def line (b : Book) : Parse Book := do
     let values ← commaList word
     return {b with domains := b.domains ++ [(name,values)]}
   if ← eat "input" then
-    let i : Input := ⟨← word, ← args word, ← eat "closed"⟩
+    let name ← word
+    let fields ← args do
+      let x ← word
+      if ← eat ":" then return (x,← word)
+      return ("",x)
+    let i := Input.ofRoles name fields (← eat "closed")
     return {b with inputs := b.inputs ++ [i]}
   if ← eat "assume" then
     return {b with assumptions := b.assumptions ++ [← formula]}

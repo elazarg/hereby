@@ -8,8 +8,8 @@ yes recipient(דירה,Noa)
 yes donor(מלגה,Ari)
 yes recipient(מלגה,Dan)
 yes בלי_דין_מיוחד(טבעת)
-yes נמסר(טבעת)
+yes delivered(Ari,Noa,טבעת)
 yes learned(Noa,טבעת,1)
+yes learned(Noa,דירה,2)
 yes response(Noa,Dan,טבעת,reject,2)
 vary response(Noa,Ari,טבעת,reject,2) = notified
-vary reasonable(טבעת,1,2) = reasonable

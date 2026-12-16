@@ -1,0 +1,9 @@
+language | en | he
+short out_of_court hearing | $1 was made outside the current testimony | $1 נאמרה מחוץ לעדות הנוכחית
+short offered hearing | $1 is offered for $2 | $1 מוגשת לשם $2
+short matter_asserted hearing | $2 is to prove the truth of what $1 asserts | $2 היא להוכיח את אמיתות תוכנה של $1
+short no_other_provision hearing | no other provision governs $1 | אין הוראה אחרת החלה על $1
+short timely_request hearing | a timely request was made | הוגשה בקשה במועד
+short hearsay hearing | $1 is hearsay for $2 | $1 היא עדות שמיעה לצורך $2
+short !hearsay hearing | $1 is not hearsay for $2 | $1 אינה עדות שמיעה לצורך $2
+short outside hearing | using $1 for $2 falls outside the hearsay rule | השימוש ב־$1 לשם $2 אינו בגדר עדות שמיעה

@@ -1,0 +1,3 @@
+# A hypothetical clock rule for comparison with an independent judgment.
+define due(ד:דבר,v:Time)
+  under "One time unit after learning" for p:Person,u:Time if recipient(ד,p) and learned(p,ד,u) and before(u,v) and v <= u + 1

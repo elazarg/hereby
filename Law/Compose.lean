@@ -1,4 +1,5 @@
 import Law.Publish
+import Law.Context
 
 /-! A manifest selects ordinary rule fragments and a record. A definition
     can discharge an input only at a named, signature-checked boundary.
@@ -97,6 +98,9 @@ def assemble (parts : List Part) (supply : List String) : Except String Assembly
     let some source := supplied.lookup name | throw s!"missing origin for {name}"
     origins := origins.push (s!"supply.r{index}",source)
     unless i.sorts == r.roles.map Prod.snd do throw s!"signature mismatch for {name}"
+    for ((field,_),(role,_)) in i.roles.zip r.roles do
+      unless field.isEmpty || field == role do
+        throw s!"role mismatch for {name}, expected {field}, got {role}"
     if b.evidence.any (·.1.name == name) then throw s!"cannot replace recorded evidence for {name}"
     if b.assumptions.any (·.references.contains name) then
       throw s!"assumptions on {name} must be restated on the underlying inputs"
@@ -118,6 +122,16 @@ private def checked (file : String) (result : Except String α) : IO α := do
   | .ok x => return x
   | .error e => throw (IO.userError s!"{file} — {e}")
 
+private def contextRoles (words : List String) : Except String Binding := do
+  if words.isEmpty then return []
+  let "within" :: args := words | throw "expected within followed by role:Type"
+  if args.isEmpty then throw "expected at least one context role"
+  args.mapM fun arg => do
+    let [x,t] := arg.splitOn ":" | throw s!"expected role:Type, got {arg}"
+    if x.isEmpty || t.isEmpty || arg.toList.any (fun c => "(),=<>+*@\"".contains c) then
+      throw s!"invalid context binding {arg}"
+    return (x,t)
+
 /-- Only the manifest loader reads files. Components themselves use the
     ordinary text reader, without nested imports or executable code. -/
 def load (path : System.FilePath) : IO Assembly := do
@@ -133,12 +147,20 @@ def load (path : System.FilePath) : IO Assembly := do
     | ["supply",name] => supply := supply.push name
     | kind :: file :: rest =>
       let category ← checked loc (layer kind)
-      let lex ← match rest with
-        | [] => pure ({} : Text.Lexicon)
-        | ["lexicon",f] => do checked f (Text.Lexicon.read (← IO.FS.readFile (dir / f)))
-        | _ => throw (IO.userError s!"{loc} — expected a part file and optional lexicon")
+      let (lex,tail) ← match rest with
+        | "lexicon" :: f :: more => do
+          let l ← checked f (Text.Lexicon.read (← IO.FS.readFile (dir / f)))
+          pure (l,more)
+        | _ => pure (({} : Text.Lexicon),rest)
+      let (bindings,rest) := tail.span (· != "sharing")
+      let key ← checked loc (contextRoles bindings)
+      let shared := rest.drop 1
+      if !rest.isEmpty && (key.isEmpty || shared.isEmpty) then
+        throw (IO.userError s!"{loc} — sharing requires a context and a list of input names")
+      if category == .record && !key.isEmpty then throw (IO.userError s!"{loc} — records use explicit keys")
       let body ← checked file (Text.read (← IO.FS.readFile (dir / file)) lex)
-      parts := parts.push ⟨category,file,body⟩
+      let origin := if key.isEmpty then file else file ++ " " ++ String.intercalate " " tail
+      parts := parts.push ⟨category,origin,← checked loc (body.inContext key shared)⟩
     | _ => throw (IO.userError s!"{loc} — expected a part file or supply name")
   if parts.isEmpty then throw (IO.userError s!"{path} — no parts")
   checked path.toString (assemble parts.toList supply.toList)
@@ -158,7 +180,7 @@ def Assembly.trace (a : Assembly) (root : String) : Except String (List String) 
       else do
         let some i := a.book.inputs.find? (·.name == name) | throw s!"undeclared relation {name}"
         let mode := if i.closed then "closed input" else "required input"
-        pure ("input." ++ name,s!"{name}({String.intercalate ", " i.sorts})  {mode}",[])
+        pure ("input." ++ name,s!"{Text.inputText i}  {mode}",[])
     let origin := (a.origins.lookup id).map ("  ·  " ++ ·) |>.getD ""
     let visited := seen.contains name
     let records := a.origins.filterMap fun (key,src) =>

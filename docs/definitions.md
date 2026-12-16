@@ -14,6 +14,41 @@ Ask **what would have to change for this definition to change?** Then ask for tw
 
 A legal definition can be shared across many books and still belong to one enactment. Include that enactment as a book so its grounds and authority remain identifiable. A proof standard explicitly stated by a provision likewise belongs there. The standards below are illustrative choices. Nothing in the shared evidence rules chooses one.
 
+## What can stay implicit?
+
+Take “the ring was delivered”. There are several ways to make that precise.
+
+| Situation | What the law can refer to |
+| --- | --- |
+| One donor and donee fixed for the whole case | A local fact about the ring |
+| Each item identifies a unique pair | Look up the two people, then check the actual handover |
+| A donor might give the same item to different people | Carry the parties and item together through the rules |
+| The same people might transact over the same item twice | Include an occasion or transaction identifier if the difference matters |
+
+The [single-pair-per-item example](../examples/parts/responses.law) enforces uniqueness and joins the designated people to the handover. The [multiple-pair example](../examples/contexts/gifts.parts) keeps the people as arguments. In the latter the record says who physically handed the item to whom, and separately who proposed a gift. This example requires a direct match. An intermediary would need another account of qualifying delivery.
+
+A namespace distinguishes two declarations. A context identifies which people, hearing or other values a rule is being applied to. The [context transformation](../Law/Context.lean) gives a local book explicit leading arguments. For example, `within donor:Person donee:Person` carries the same pair through local inputs, conclusions, coverage, recursive calls, quantifiers and aggregates. A rejection goes from the donee to the donor. It can only defeat the presumption for the matching pair. A local assumption must hold in every context.
+
+Append `sharing INPUT ...` to keep particular inputs common across contexts. The gift example assumes that special-law coverage depends on the item alone. External calls to other components retain their own signatures. Observations in a record use full arguments. The expansion takes the product of the context domains. Restrict a question to proposed transactions if other combinations have no significance. Use `source` to see the full law.
+
+The [hearing example](../examples/contexts/hearings.parts) puts the original rules under `within hearing:Hearing`. Even the zero-argument `timely_request()` now takes a hearing. A request in the second hearing cannot trigger an instruction at the first. Tests compare the full law with 48 individual gift cases and 64 individual hearing cases, including the clause applications and coverage choices.
+
+**Short wording** is a separate operation. It can omit the pair in one sentence when its heading supplies exactly those roles. Both readings recover the full book, including the argument order. See the [printer and reader example](../views/README.md#shorten-a-sentence).
+
+## Can a record discard a role?
+
+```sh
+law=.lake/build/bin/law
+g=examples/contexts/gifts.parts
+"$law" forget "$g" completed delivered.receiver
+"$law" forget "$g" handed_over delivered.sender delivered.receiver
+"$law" forget examples/contexts/hearings.parts instruct timely_request.hearing
+```
+
+The first command finds two handovers by Ari. The ring reaches Noa in one and Dan in the other. Dan rejected the proposed gift. The other recorded facts agree. Keeping only sender and item loses the answer about completion. For the second question, knowing that someone handed over the item suffices. The third command finds two timely requests made at different hearings.
+
+`forget` performs a read-only experiment. It projects each affected input table onto the remaining columns, merging identical rows. Dropping every column retains whether the relation has any rows. It keeps every other input and the relevant provider choices fixed, with provisions enabled. Within each group of identical summaries it compares **all tuples of the selected result relation**. A difference is a witness that no function of those summaries can recover that result. Agreement is relative to the admitted records and the question. A book with only one fixed record cannot reveal what would happen if an omitted role varied. The experiment cannot discover a role that was never represented.
+
 ## Follow one phrase
 
 The [short book](../cases/survivorship/rules.law) asks for `established(Person, Person)`. The [expanded book](../examples/parts/survival.parts) supplies a definition of that relation. The original clauses stay in their own file.
@@ -62,6 +97,8 @@ The [evidence library](../library/evidence.law) takes positions and admission as
 - In [registration](../examples/parts/charges.parts), a simultaneous entry and a later entry both fail the old test. A new question separates them. There is exactly one completion. If two purchasers can complete at different times, `registered_before_completion(c)` loses information needed by the original clause. Add a purchaser or transaction argument and revisit the clause.
 - In [gifts](../examples/parts/gift.parts), the recipient tells a third person she rejects the gift. The example requires a communication to the donor after learning of the gift. A separate judgment supplies reasonableness. The [original presumption](../cases/il-gift/rules.law) can hold even when the recipient never expressly accepts. The model makes no inference about her private intention.
 
+“In due time” can itself be a question. A common cutoff might take just `due(time)`. In the [timing example](../examples/parts/judgment.law), `due(item,time)` looks up when the recipient learned of the gift and uses a separate assessment of the interval. The [alternative](../examples/parts/deadline.law) allows one time unit after learning, an illustrative rule. At time 3 the apartment is still within that window and the ring is outside it. The [multiple-pair version](../examples/contexts/rejection.law) includes both parties in the timing question.
+
 A finer definition earns its place when a useful question separates two situations that previously looked the same. Stop at an input when a further distinction requires a new source of information. Declare the remaining boundary. For example, the gift record uses a closed list of intervals judged reasonable and varies the relevant entry. Omitting that entry would count against timeliness. Use an explicit open finding when the judgment is unsettled.
 
 ## How to assemble and test
@@ -69,14 +106,14 @@ A finer definition earns its place when a useful question separates two situatio
 A `.parts` file lists ordinary text fragments, one per line. Paths are relative to the manifest. Append `lexicon PATH` to a part to select its keyword spellings. Blank lines and `#` comments are allowed. Paths are whitespace-delimited. There are no nested imports.
 
 - A `book` can contain the full notation. A `library` declares each relation it uses and carries no evidence or assumptions. An `interpretation` may add rules and assumptions. A `record` supplies domains, evidence and assumptions. These labels document the author's allocation of responsibility. They cannot verify attribution.
-- Names share one namespace. Each domain, input, definition and clause label has a single declaration. An input and a definition may share a name only with an explicit `supply NAME` and identical ordered argument types. Supplying a definition replaces the whole input, including its omission policy. Existing evidence or assumptions on that input block replacement. There is no priority by file order.
+- Names share one namespace. Each domain, input, definition and clause label has a single declaration. An input and a definition may share a name only with an explicit `supply NAME` and identical ordered argument types. A named input column also requires the same role name at that position. Supplying a definition replaces the whole input, including its omission policy. Existing evidence or assumptions on that input block replacement. There is no priority by file order.
 - `trace` follows possible references through clauses, coverage and aggregates. A repeated relation is marked ↩. `why` follows live grounds for a tuple. `check` validates the assembled book, including missing rows and cycles. `source` and `publish` flatten it to a single book. Keep the manifest to recover the file boundaries. `inspect` includes the origins separately.
 
-[Test the handoff](../Tests.lean) by evaluating the detailed book, passing the supplied tuples as facts to the old book and comparing every old conclusion and clause application, witnesses included. The five examples exercise 31 admissible assignments, including provider answers. This checks preservation on the tested records. It does not show that every old record can arise, that the supplied definition is legally justified, or that arbitrary replacements preserve behavior. Test the new distinctions separately and swap a disputed definition with `distinguish`.
+[Test the handoff](../Tests.lean) by evaluating the detailed book, passing the supplied tuples as facts to the old book and comparing every old conclusion and clause application, witnesses included. The six assemblies under `examples/parts/` exercise 39 admissible assignments, including provider answers. This checks preservation on the tested records. It does not show that every old record can arise, that the supplied definition is legally justified, or that arbitrary replacements preserve behavior. Test the new distinctions separately and swap a disputed definition with `distinguish`.
 
 ## Where to look next
 
-The nineteen primary `cases/*/rules.law` files contain 133 input declarations and 104 defined relations, counting each book separately. This inventory suggests a question for each book. Only the four linked examples above have an assembly here.
+The nineteen primary `cases/*/rules.law` files contain 133 input declarations and 104 defined relations, counting each book separately. This inventory suggests a question for each book. The examples above expand selected boundaries.
 
 | Book | Question to uncover | Candidate location |
 | --- | --- | --- |

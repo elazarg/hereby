@@ -1,0 +1,17 @@
+type Person = Ari, Noa, Dan, Bo
+type Time = 1, 2
+yes בלי_דין_מיוחד(טבעת)
+yes בלי_דין_מיוחד(דירה)
+yes בלי_דין_מיוחד(מלגה)
+yes proposed(Ari,Noa,טבעת)
+yes proposed(Ari,Dan,טבעת)
+yes learned(Dan,Ari,טבעת,1)
+yes rejected(Dan,Ari,טבעת,2)
+yes reasonable(Ari,Dan,טבעת,1,2)
+
+# One ring, exactly one physical handover. All other facts stay fixed.
+vary delivered(Ari,Noa,טבעת) = ari_to_noa
+vary delivered(Ari,Dan,טבעת) = ari_to_dan
+vary delivered(Bo,Noa,טבעת) = bo_to_noa
+assume count a:Person (some b:Person (delivered(a,b,@טבעת))) = 1
+assume count b:Person (some a:Person (delivered(a,b,@טבעת))) = 1

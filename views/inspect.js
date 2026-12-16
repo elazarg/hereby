@@ -38,7 +38,9 @@ const popup=byId('popup'), reading=byId('text'), source=byId('source');
 const mobile=matchMedia('(max-width:740px)');
 let words=[], lines=[], active=null, pinned=false;
 const trail=[];
-let origins = {};
+let origins = {}, signatures = {};
+const implicit=new Map();
+const inherited=(id,lang)=>implicit.get(lang+'|'+id);
 function owner(key){
   const where=origins[key]||origins[key.split('.')[0]]||'';
   return where.replaceAll('../','');
@@ -64,6 +66,10 @@ function paragraph(pair,block,lang,other) {
   cell.lang=lang;cell.dir=lang==='he'?'rtl':'ltr';
   const seen=new Set();
   for(const p of block.parts){
+    if(p.kind==='implicit'){
+      implicit.set(lang+'|'+p.node,p);
+      continue;
+    }
     if(!p.node){
       if(p.text==='\n  ')cell.append(document.createElement('br'));
       else cell.append(p.text);
@@ -96,8 +102,9 @@ function showBook(book,edition) {
   trail.length=0;
   dismiss(); clearJump();
   reading.replaceChildren();source.replaceChildren();
-  words=[];lines=[];
+  words=[];lines=[];implicit.clear();
   origins=edition.parts;
+  signatures=edition.signatures;
   const other=book.diff && book.editions.find(e=>e!==edition);
   let previous='';
   edition.en.forEach((block,i)=>{
@@ -122,6 +129,8 @@ function showBook(book,edition) {
 function highlight(word){
   const p=word?.part;
   const args=p?.mention?.slots.map(i=>parentOf(p.node)+'.'+i);
+  const bindings=new Set();
+  if(p)for(const item of implicit.values())if(parentOf(item.node)===p.node)bindings.add(item.target);
   for(const {el,part:q} of words){
     const hot=p && p.node===q.node;
     const related=p?.target && p.target===q.target && !!p.mention===!!q.mention &&
@@ -129,7 +138,7 @@ function highlight(word){
     const operand=args?args.includes(q.node):p && q.node.startsWith(p.node+'.') && p.kind!=='heading';
     el.classList.toggle('hot',!!hot);
     el.classList.toggle('related',!!related&&!hot);
-    el.classList.toggle('operand',!!operand&&!hot&&!related);
+    el.classList.toggle('operand',(!!operand||bindings.has(q.node))&&!hot&&!related);
   }
 }
 // The quoted proposition shares arguments with the surrounding test, but
@@ -166,7 +175,8 @@ function describe(word){
   const parent=p.slot && findWord(parentOf(p.node),lang);
   const outer=showClaim(word);
   if(parent){
-    detail='Argument '+p.slot+' in '+parent.part.code+'. '+detail;
+    const field=signatures[parent.part.target]?.[p.slot-1]?.[0];
+    detail='Argument '+p.slot+(field?' ('+field+')':'')+' in '+parent.part.code+'. '+detail;
   }
   if(p.kind==='input'||p.kind==='rule'){
     if(p.code.startsWith('not ')){
@@ -189,7 +199,6 @@ function describe(word){
     detail+=' Unlisted rows are false.';
   if(p.kind==='role' && p.target===p.node)
     detail='This introduces the role. Its type lists the possible values. Highlighted uses share this binding.';
-  byId('kind').textContent=title;
   const location=p.mention && !p.target?'':owner(p.target||origin);
   if(p.kind==='rule'){
     const requested=owner('supply.'+p.target.split('.')[0]);
@@ -199,6 +208,11 @@ function describe(word){
     const record=owner('fact.'+p.target.slice(6));
     if(record)detail+=' Observations come from '+record+'.';
   }
+  if(inherited(p.node+'.1',lang)){
+    title+=' · short wording';
+    detail='The highlighted roles come from the heading. '+detail;
+  }
+  byId('kind').textContent=title;
   byId('owner').hidden=!location;
   byId('owner').textContent=location;
   byId('code').textContent=p.code;
@@ -224,14 +238,22 @@ function describe(word){
   const slots=byId('slots');
   slots.replaceChildren();
   if(!patterns.hidden){
+    const fields=signatures[(parent||word).part.target];
     for(let index=1; ;index++){
-      const arg=findWord(patternId+'.'+index,lang);
+      const node=patternId+'.'+index;
+      const hidden=inherited(node,lang);
+      const arg=findWord(hidden?hidden.target:node,lang);
       if(!arg)break;
       const row=add(slots,'div','');
       if(index===p.slot)row.className='current';
-      add(row,'bdi','$'+index);
+      const field=fields?.[index-1]?.[0];
+      add(row,'bdi','$'+index+(field?' · '+field:''));
       add(row,'bdi',arg.part.text);
-      add(row,'bdi',arg.part.code).dir='ltr';
+      if(hidden){
+        row.classList.add('inherited');
+        const button=add(row,'button','From heading ↗');
+        button.onclick=()=>navigate(word.el,arg);
+      }else add(row,'bdi',arg.part.code).dir='ltr';
     }
   }
   slots.hidden=!slots.childElementCount;

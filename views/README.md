@@ -27,7 +27,7 @@ The JSON contains the checked `page`, its ordered `blocks` and compact `source` 
 
 In **Survivorship**, “the evidence establishes that” asks for an input. The short book has no facts about the times of death. Choose **Explore definitions** to open a separate example record. “Survived” now leads to the comparison of death times. “The evidence establishes that” leads to a different rule. Follow the proof standard to the rule for admitted support, then a report to its record. Toggle **Unopposed support** and **Any support** to see which answers change. Each question at the top links to its definition.
 
-**Consent to a gift** and **Time of registration** use the same strict clock as **Evidence of survival**. **Evidence of a storm** shares its rules for admissible support. These are [illustrative interpretations](../docs/definitions.md) of the input relations in the short books. The original provisions remain unchanged.
+**Consent and time** and **Time of registration** use the same strict clock as **Evidence of survival**. **Evidence of a storm** shares its rules for admissible support. These are [illustrative interpretations](../docs/definitions.md) of the input relations in the short books. The original provisions remain unchanged.
 
 ```sh
 terms=views/survivorship,views/deaths,views/order,views/evidence,views/findings
@@ -35,6 +35,23 @@ terms=views/survivorship,views/deaths,views/order,views/evidence,views/findings
 ```
 
 A comma-separated list combines vocabulary tables. Each key must occur once. An assembled book's `inspect` output also includes `origins` linking declarations to component files. A key like `supply.r3` identifies the file that originally requested the input now defined by rule 3. The published page reads back as a single book. The manifest retains the division into parts.
+
+## Shorten a sentence
+
+In **Gifts** and **Hearsay**, switch between **Explicit roles** and **Short wording**. The heading stays explicit. In the short gift reading, select “was delivered as a gift” and follow **From heading** to either party. Switch the wording while comparing records. The comparison stays put.
+
+```sh
+law=.lake/build/bin/law
+book=examples/contexts/gifts.parts
+full=views/parties,views/delivery,views/order
+short=$full,views/brief-gifts
+"$law" publish "$book" en "$short" > /tmp/gifts.en
+"$law" --prose en "$short" publish /tmp/gifts.en he "$full"
+```
+
+The table entry `short delivered donor donee` permits a short form when the call starts with the heading's donor and donee in that order. The remaining slots in the shorter template start at `$1`. For `delivered(donor,donee,item)` the visible slot is the item. A reversed pair, literal participant or locally introduced witness uses the full wording. An ambiguous reading fails. Templates containing a mentioned claim keep their full form.
+
+The reader restores the arguments from the heading. The printer checks the resulting book including evidence, labels and argument order. The inspector receives both the full signature and the omitted role occurrences with links to their binders. The separate [projection experiment](../docs/definitions.md#can-a-record-discard-a-role) asks what would happen if someone discarded the corresponding input columns.
 
 ## Amend a sentence
 
@@ -110,6 +127,9 @@ This experiment uses a shared grammar with localized terms and argument order. A
 | Terms | Source |
 | --- | --- |
 | [survivorship](survivorship) | [Two people and an unknown order](../cases/survivorship/rules.law) |
+| [parties](parties), [delivery](delivery), [order](order), [brief-gifts](brief-gifts) | [Gifts with explicit parties](../examples/contexts/gifts.parts) |
+| [hearings](hearings), [brief-hearings](brief-hearings) | [Two hearings](../examples/contexts/hearings.parts) |
+| [gift](gift), [responses](responses), [order](order), [delivery](delivery) | [Consent and time](../examples/parts/gift.parts) |
 | [gift](gift) | [Hebrew source](../cases/il-gift/rules.law), read with `--lexicon lexicons/he.txt` |
 | [charges](charges) | [A charge relative to a purchaser](../cases/uk-land-charges/rules.law) |
 | [hearsay](hearsay) | [Two purposes and a scope condition](../cases/us-hearsay/rules.law) |

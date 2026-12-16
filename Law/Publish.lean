@@ -18,6 +18,10 @@ def callText (a : Call) :=
 def rolesText (xs : Binding) :=
   String.intercalate ", " (xs.map fun (x,s) => escape x ++ ":" ++ escape s)
 
+def inputText (i : Input) :=
+  let cols := i.roles.map fun (x,s) => if x.isEmpty then escape s else escape x ++ ":" ++ escape s
+  escape i.name ++ "(" ++ String.intercalate ", " cols ++ ")"
+
 def comparisonText : Comparison → String
   | .lt => "<"
   | .le => "<="
@@ -78,8 +82,7 @@ private def declarationLines (b : Book) : Except String (List (String × String)
   let types := b.domains.map fun (k,vs) =>
     ("type." ++ k, "type " ++ escape k ++ " = " ++ String.intercalate ", " (vs.map fun v => escape v))
   let inputs := b.inputs.map fun i =>
-    ("input." ++ i.name, "input " ++ escape i.name ++ "(" ++ String.intercalate ", " (i.sorts.map fun s => escape s) ++
-      ")" ++ if i.closed then " closed" else "")
+    ("input." ++ i.name, "input " ++ inputText i ++ if i.closed then " closed" else "")
   let evidence := (← facts b).reverse.map fun (a,yes,name) =>
     let key := escape a.name ++ "(" ++ String.intercalate ", " (a.args.map fun s => escape s) ++ ")"
     ("fact." ++ a.name, match name with

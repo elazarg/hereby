@@ -26,6 +26,7 @@ Each declaration or clause occupies one line. A `#` starts a comment. Whitespace
 | Form | Meaning |
 | --- | --- |
 | `type Person = Jo, Cy, Di` | Declare a finite, nonempty set of distinct values. |
+| `input delivered(sender:Person,receiver:Person,item:Thing) closed` | Name distinct roles even when two arguments have the same type. Calls still use position. |
 | `input paid(Person)` | Supply every tuple read by a grounded rule. An omission is an error. |
 | `input paid(Person) closed` | Omitted tuples are false. |
 | `yes paid(Jo)`, `no paid(Cy)` | Fix the tuple's value. |
@@ -120,6 +121,7 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 "$law" reports books/triple.law safe isA isB isC
 ```
 
+- `forget BOOK RESULT INPUT.ROLE ...` checks whether projection loses any answers to RESULT, returning an example pair when it does. Use a one-based position for an unnamed argument, such as `delivered.2`. Use `--json` last for structured output. The experiment enumerates up to 16 Boolean parameters including all varied input rows. See [context and projection](definitions.md#can-a-record-discard-a-role).
 - `trace BOOK RELATION` follows structural dependencies from a relation name, including all alternative clauses. In an assembly it also shows where each definition and its input rows come from.
 - `check` validates and builds the book. `run` lists conditions for all derived tuples.
 - `ask` gives `always`, `never`, or a condition. `?x` is an open finding. `§L` is the switch for clause L. A subject awaiting a coverage key names a provider dependency.

@@ -94,6 +94,14 @@ private def call (c : Context) (path : String) (a : Call) (neg := false) : Excep
     c.term s!"{path}.{i+1}" t (sorts[i]?.getD "") (i+1)
   let code := (if neg then "not " else "") ++ Text.callText a
   let outer := fun s => token path kind code s target pattern
+  if let some (bound,short) := c.v.abbreviations.lookup key then
+    let fromHead := bound.all fun t => match t with
+      | .role x => ((c.binders.lookup x).getD "").contains ".head."
+      | _ => false
+    if fromHead && a.args.take bound.length == bound then
+      let omitted := (args.take bound.length).flatten.map fun p =>
+        {p with text := "",kind := "implicit"}
+      return omitted ++ (← Vocabulary.fillWith outer short (args.drop bound.length))
   let some m := c.v.mentions.lookup key | return ← Vocabulary.fillWith outer pattern args
   -- A mention has its own occurrence. Its terms keep their original binders
   -- and slot numbers, even when the wording moves them into another order.
@@ -206,6 +214,7 @@ private def paragraph (c : Context) (id : String) (r : Relation) : Except String
   let signature := r.name ++ "(" ++ Text.rolesText r.roles ++ ")"
   let header ← c.box id "heading" ("define " ++ signature) (← inner.call (id ++ ".head") a)
   let mut blocks := #[Block.mk id "heading" header]
+  inner := {inner with v := c.v.underHeading r.roles}
   if let some gate := r.coverage then
     let parts ← c.box (id ++ ".scope") "scope" ("when " ++ Text.callText gate)
       (← inner.call (id ++ ".scope.test") gate)

@@ -55,6 +55,7 @@ The [publication experiment](../views/README.md) chooses `Book` as the object th
 | `Decision.tabulate_correct` | The reduced decision gives the original function with the listed parameters set by the reader and all others fixed at the base. |
 | `Model.residual_correct` | For given free and hidden parameters, the residual holds exactly when the compiled condition holds for every hidden assignment. |
 | `Decision.fit_correct`, `Decision.within_correct` | Reduction preserves each row of a consistent partial truth table. At every realizable setting the constrained answer holds exactly when every admissible extension passes. |
+| [`Projection.factors_iff`](../Law/Projection.lean) | An answer factors through a summary on the admitted worlds exactly when any two admitted worlds with the same summary give the same answer. This is the abstract criterion. Expansion and the grouping algorithm are tested separately. |
 | `Choice.eval_policy` | Given an accurate test of observation equality, the policy expression means one acceptable response per realized observation. |
 
 The component proof includes the finite iteration bound and the single-pass case. It takes the structural conditions as hypotheses. Parsing, grounding, graph construction, the ordering and composition of components, parameter collection and the optimized grouping and obstruction algorithms are tested. A proof relating these implementations end to end remains open. There is no formal dependence on the metatheory.

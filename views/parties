@@ -1,0 +1,34 @@
+language | en | he
+role donor Person | donor | נותן
+role donee Person | donee | מקבל
+role ד דבר | item | דבר המתנה
+role a Person | person A | אדם א
+role b Person | person B | אדם ב
+value טבעת | the ring | הטבעת
+נמסר | $1 delivered $3 to $2 as a gift | $1 מסר את $3 ל־$2 כמתנה
+נמסר_מסמך | $1 delivered a document conferring title to $3 on $2 | $1 מסר ל־$2 מסמך המקנה את $3
+ברשות_המקבל | $2 already possesses $3 offered by $1 | $3 שמציע $1 כבר ברשות $2
+הודעת_הנותן | $1 gave $2 notice of the gift of $3 | $1 הודיע ל־$2 על מתן $3
+בלי_דין_מיוחד | no special law governs the transfer of $1 | אין בדין אחר הוראות מיוחדות להקניית $1
+דחה | $2 notified $1 of rejection of $3 in due time | $2 הודיע ל־$1 על דחיית $3 בזמן סביר
+!דחה | $2 did not notify $1 of rejection of $3 in due time | $2 לא הודיע ל־$1 על דחיית $3 בזמן סביר
+הובטח | $1 promised $3 to $2 | $1 התחייב לתת את $3 ל־$2
+בכתב | the promise of $3 by $1 to $2 was in writing | ההתחייבות של $1 לתת את $3 ל־$2 נעשתה בכתב
+שינה_מצבו | $2 changed position in reliance on the promise of $3 by $1 | $2 שינה את מצבו בהסתמך על התחייבות $1 לתת את $3
+!שינה_מצבו | $2 has not changed position in reliance on the promise of $3 by $1 | $2 לא שינה את מצבו בהסתמך על התחייבות $1 לתת את $3
+ויתר_בכתב | $1 waived in writing the right to withdraw the promise of $3 to $2 | $1 ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $3 ל־$2
+!ויתר_בכתב | $1 has not waived in writing the right to withdraw the promise of $3 to $2 | $1 לא ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $3 ל־$2
+התנהגות_מחפירה | $2 engaged in disgraceful conduct relevant to the promise of $3 by $1 | התנהגות $2 מחפירה לעניין התחייבות $1 לתת את $3
+הרעה_ניכרת | the financial position of $1 deteriorated substantially in connection with the promise of $3 to $2 | חלה הרעה ניכרת במצבו הכלכלי של $1 לעניין ההתחייבות לתת את $3 ל־$2
+הסכמה | $2 is presumed to consent to the gift of $3 from $1 | חזקה על $2 שהסכים לקבל את $3 מ־$1 במתנה
+הקניה | title to $3 passes from $1 to $2 | הבעלות ב־$3 עוברת מ־$1 ל־$2
+נגמרה | the gift of $3 from $1 to $2 is complete | מתנת $3 מאת $1 ל־$2 נגמרה
+התחייבות | the undertaking by $1 to give $3 to $2 is established | נוצרה התחייבות של $1 לתת את $3 ל־$2
+רשאי_לחזור | $1 may withdraw the promise of $3 to $2 | $1 רשאי לחזור בו מההתחייבות לתת את $3 ל־$2
+proposed | $1 proposed giving $3 to $2 | $1 הציע לתת את $3 ל־$2
+handed_over | someone handed over $1 | $1 נמסר לידי אדם
+completed | a proposed gift of $1 is complete | מתנה מוצעת של $1 נגמרה
+learned | $1 learned at $4 that $2 proposed giving $3 | ל־$1 נודע ב־$4 על הצעת $2 לתת את $3
+rejected | $1 notified $2 at $4 of the rejection of $3 | $1 הודיע ל־$2 ב־$4 על דחיית $3
+reasonable | the interval from $4 to $5 is judged reasonable for the gift of $3 from $1 to $2 | פרק הזמן מ־$4 עד $5 נחשב סביר לגבי מתנת $3 מאת $1 ל־$2
+due | a reply at $4 from $2 to $1 about $3 would be in due time | תשובה ב־$4 מאת $2 ל־$1 על $3 תהיה במועד

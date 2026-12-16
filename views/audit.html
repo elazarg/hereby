@@ -99,6 +99,26 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 .owner{padding:7px 10px;margin-top:8px;background:#e5efe9;border-left:3px solid var(--teal)}
 #owner{font-size:12px;margin:2px 0}
 #more{white-space:nowrap;color:var(--teal);font-weight:550}
+#audit{padding:10px 0 18px;max-width:925px}
+#audit summary{font-size:15px;font-weight:550;color:var(--teal)}
+#slots .inherited{background:#f8f1e0}
+#slots button{padding:2px 5px;font-size:12px;color:#714512;background:transparent;border-color:#cab993}
+#slots .inherited bdi:nth-child(2){white-space:normal}
+#audit .filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:8px 0 12px}
+#audit select{margin:0 0 0 6px;max-width:100%}
+#audit p{margin:6px 0;font-size:14px}
+#audit table{table-layout:fixed}
+#audit th:first-child{width:58%}
+#audit code{display:inline-block}
+#audit td,#audit th{text-align:left;overflow-wrap:anywhere}
+#audit .same{display:inline-block;margin-left:6px;color:#29524d;background:#e4efeb}
+#slots bdi:first-child{overflow-wrap:anywhere}
+@media(max-width:580px){
+  #audit .filters{display:grid;grid-template-columns:minmax(0,1fr)}
+  #audit select{display:block;margin:3px 0;width:100%}
+  #audit code{font-size:12px}
+  #audit th,#audit td{padding:5px 2px}
+}
 #answers{padding:0 0 18px}
 #answers table{margin-top:6px;max-width:880px}
 #answers th:last-child,#answers td:last-child{text-align:left}
@@ -119,6 +139,12 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <div class="top"><h1 id="title"></h1><div class="buttons" id="buttons" role="group" aria-label="Edition">
 <button id="original">Original</button><button id="edited">Amendment</button></div></div>
 <p><span id="note"></span> <a id="more" hidden></a></p>
+<details id="audit" hidden>
+<summary>Which roles can the record leave out? Compare answers</summary>
+<div class="filters"><label>Question <select id="askRole"></select></label>
+<label>Leave out <select id="omit"></select></label></div>
+<div id="comparison" aria-live="polite"></div>
+</details>
 <section id="answers" hidden>
 <small>Answers from the example record</small>
 <table><thead><tr><th>Follow a question to its rule</th><th>Holds when</th></tr></thead><tbody id="queries"></tbody></table>
@@ -129,7 +155,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <span class="claim" id="claimKey" hidden>Claim mentioned</span><span class="role">‹Role›</span><span class="value">‹Value›</span><span class="logic">Logic</span>
 <span class="label">[Ground]</span></div>
 <label><input id="colors" type="checkbox" checked> Highlight syntax</label>
-<p><span id="claimGuide" hidden>Inspect the claim separately from the words that introduce it. </span> <strong>Hover or tap any phrase</strong> to inspect it. Click to pin. Ctrl or ⌘ + click goes to its definition.</p>
+<p><span id="compactGuide" hidden>Short wording carries roles from each heading. Inspect a shortened phrase to recover them. </span><span id="claimGuide" hidden>Inspect the claim separately from the words that introduce it. </span> <strong>Hover or tap any phrase</strong> to inspect it. Click to pin. Ctrl or ⌘ + click goes to its definition.</p>
 </section>
 <div class="columns kicker"><span>English</span><span lang="he" dir="rtl">עברית</span></div>
 <section id="text" aria-live="polite"></section>
@@ -158,20 +184,55 @@ const add = (parent, tag, text, cls='') => {
   const e=document.createElement(tag); e.className=cls; e.textContent=text; parent.append(e); return e;
 };
 /*INSPECTOR*/
+function showAudit(audit) {
+  const section=byId('audit');
+  if(section.data===audit)return;
+  section.data=audit;
+  section.open=false;
+  section.hidden=!audit;
+  const ask=byId('askRole'), omit=byId('omit');
+  ask.replaceChildren();omit.replaceChildren();
+  if(!audit)return;
+  for(const [q] of audit.questions)add(ask,'option',q);
+  for(const [q] of audit.omissions)add(omit,'option',q);
+  const compare=()=>{
+    const box=byId('comparison');box.replaceChildren();
+    const result=audit.reports[ask.selectedIndex][omit.selectedIndex], d=result.difference;
+    const count=result.records+' possible records give '+result.summaries+
+      (result.summaries===1?' summary. ':' summaries. ');
+    if(!d){
+      add(box,'p',count+(result.records===result.summaries?'No records merged.':'The answer is the same within each group.'));
+      return;
+    }
+    const line=add(box,'p',count+'These two look identical after the omission.');
+    add(line,'code',d.summary.join(', ')||'No matching rows','same').dir='ltr';
+    const table=add(box,'table',''), head=add(table,'tr','');
+    add(head,'th','Original record');add(add(head,'th',''),'code',d.question).dir='ltr';
+    for(const ex of [d.first,d.second]){
+      const row=add(table,'tr','');
+      add(add(row,'td',''),'code',ex.rows.join(', ')||'No matching rows').dir='ltr';
+      add(row,'td',ex.holds?'Yes':'No',ex.holds?'yes':'');
+    }
+    add(box,'p','All other input rows are the same in both records.');
+  };
+  ask.onchange=omit.onchange=compare;
+  compare();
+}
 function render(which=0) {
   const b=data.find(x=>'#'+x.id===location.hash)||data[0], e=b.editions[which]||b.editions[0];
   byId('pick').value=b.id;byId('title').textContent=b.title;byId('note').textContent=b.note;
-  const alt=b.editions.length>1 && !b.diff;
+  showAudit(b.audit);
+  byId('compactGuide').hidden=!b.audit||!which;
   byId('buttons').hidden=b.editions.length<2;
   byId('effects').hidden=!b.diff;
-  byId('original').textContent=alt?'Unopposed support':'Original';
-  byId('edited').textContent=alt?'Any support':'Amendment';
+  byId('original').textContent=b.labels?.[0]||'Original';
+  byId('edited').textContent=b.labels?.[1]||'Amendment';
   const related=data.find(other=>other.base===b.id||other.id===b.base);
   const more=byId('more');
   more.hidden=!related;
   if(related){
     more.href='#'+related.id;
-    more.textContent=b.base?'← Short book':'Explore definitions →';
+    more.textContent=b.id==='gift'?'See consent and timing →':b.id==='responses'?'← Gifts':b.base?'← Short book':'Explore definitions →';
   }
   byId('original').setAttribute('aria-pressed',which===0);byId('edited').setAttribute('aria-pressed',which===1);
   showBook(b,e);

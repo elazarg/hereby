@@ -1,0 +1,12 @@
+type Hearing = first, second
+yes out_of_court(first,warning)
+yes out_of_court(second,warning)
+yes matter_asserted(first,warning,defect)
+yes matter_asserted(second,warning,defect)
+yes offered(first,warning,defect)
+yes offered(first,warning,notice)
+yes offered(second,warning,defect)
+yes no_other_provision(first,warning)
+yes no_other_provision(second,warning)
+vary timely_request(first) = at_first
+vary timely_request(second) = not at_first

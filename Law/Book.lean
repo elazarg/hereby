@@ -51,10 +51,21 @@ structure Relation where
   deriving Repr, DecidableEq
 
 structure Input where
+  ofRoles ::
   name : String
-  sorts : List String
+  roles : Binding
   closed : Bool
   deriving Repr, DecidableEq
+
+/-- A bare sort leaves its column anonymous. -/
+def Input.mk (name : String) (sorts : List String) (closed : Bool) : Input :=
+  .ofRoles name (sorts.map fun s => ("",s)) closed
+
+def Input.sorts (i : Input) := i.roles.map Prod.snd
+
+def Input.checkRoles (i : Input) : Except String Unit := do
+  unless ((i.roles.map Prod.fst).filter (!·.isEmpty)).Nodup do
+    throw s!"duplicate role in input {i.name}"
 
 structure Book where
   domains : List (String × List String) := []
@@ -203,6 +214,7 @@ def build (b : Book) : Except String Model := do
     discard <| b.instantiate [] ⟨a.name,a.args.map Term.value⟩
   let mut inputs := #[]
   for i in b.inputs do
+    i.checkRoles
     let roles := i.sorts.zipIdx.map fun (s,n) => (toString n,s)
     for env in ← b.assign [] roles do
       let a := Atom.mk i.name (env.reverse.map fun (_,_,v) => v)

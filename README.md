@@ -68,6 +68,16 @@ The short book takes “the evidence establishes that” as an input. The expand
 
 [Where a definition belongs](docs/definitions.md) follows that chain from the provision through a chosen interpretation and shared rules to the record. It also covers consent, priority in time and proof of an exception.
 
+## Which roles matter?
+
+```sh
+g=examples/contexts/gifts.parts
+"$law" forget "$g" completed delivered.receiver
+"$law" forget "$g" handed_over delivered.sender delivered.receiver
+```
+
+Ari hands the ring to Noa in one record and Dan in another. Dan rejected the gift. Losing the receiver changes what we can tell about completion. Keeping just the item still suffices to tell whether anyone handed it over. Compare [omitting words in a sentence](views/README.md#shorten-a-sentence) with [discarding a role in a record](docs/definitions.md#can-a-record-discard-a-role).
+
 ## Restrict possible records
 
 ```sh

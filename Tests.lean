@@ -76,6 +76,7 @@ private def circuits : IO Unit := do
     let ports := m.outputs.map Wire.cell ++ m.grounds.map Wire.ground
     for on in Decision.settings ps do
       let w := fun p => Law.Options.base {} p || on.contains p
+      unless m.admissible.eval w do continue
       let direct := m.run w
       for k in ports do
         expect ((compiled k).eval w == direct k) s!"compiled condition disagrees on {repr k}"
@@ -193,7 +194,46 @@ under Unfounded if c()")
   expect (hits.length == 2 && hits.all (·.2.render == "?start")) "missing final-round grounds"
   IO.println "recursion · least solution and all grounds at convergence"
 
+private def assumptions : IO Unit := do
+  reject "input x()\nassume x()" "missing x()"
+  reject "input x() closed\ndefine y()\nunder a if x()\nassume y()" "undeclared relation"
+  reject "input x()\nvary x() = a\nassume x()\nassume not x()" "no admissible world"
+  let m ← load "dispatch"
+  check m "needed()" "always"
+  check m "deliver(West)" "?west"
+  check m "deliver(West)" "(¬?east ∧ ¬?north)" {hide := ["west"]}
+  check m "deliver(West)" "never" {hide := ["north","east","west"]}
+  let domain ← get m.possible
+  let names := ["northern","eastern","western"]
+  let p ← get (Choice.prepare m "deliver" names)
+  expect (p.cases.length == 3) "spurious observation"
+  let enough ← get (p.disclosures names)
+  for on in Decision.settings names do
+    expect (enough.eval on.contains == (on.length >= 2)) "two of three reports should suffice"
+  let ps := p.parameters
+  for hidden in Decision.settings ps do
+    let o : Law.Options := {hide := hidden.filterMap fun | .finding n => some n | _ => none}
+    let q ← answer m "deliver(North)" o
+    for on in Decision.settings ps do
+      expect (domain.eval on.contains == (on.length == 1)) "wrong domain"
+      if on.length != 1 then continue
+      let expected := p.cases.all fun c =>
+        !(ps.all fun k => hidden.contains k || on.contains k == c.facts.contains k) ||
+          c.facts.contains (.finding "north")
+      expect (q.eval on.contains == expected) "wrong universal over admissible completions"
+  let make := fun s => parse ("input x()\nvary x() = p\ndefine y()\nunder r if x()\n" ++ s)
+  let yes ← get (make "assume x()")
+  let no ← get (make "assume not x()")
+  let y : Atom := ⟨"y",[]⟩
+  expect (yes.distinguish no y).toOption.isNone "disjoint books compared"
+  let neither ← get (parse "input x() closed\ndefine y()\nunder r if x()")
+  expect ((← get (yes.distinguish neither y)).render == "?p") "impossible separating witness"
+  let grounds ← get (no.why y)
+  expect (grounds.map (·.2.render) == ["never"]) "excluded ground"
+  IO.println "assumptions · all projections, admissibility, grounds, policies and common worlds"
+
 def main : IO Unit := do
+  assumptions
   validation
   conditions
   arithmetic

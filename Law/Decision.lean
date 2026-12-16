@@ -79,6 +79,154 @@ theorem residual_correct (f : (X → Bool) → Bool) (kept hidden : List X) (bas
     exact ok
   · exact fun h on _ => h on.contains
 
+/-- The rows of a partial truth table are its realizable observations.
+    A branch can disappear if either child already agrees on *all* rows.
+    Off the table the resulting function makes no commitment. -/
+abbrev Row (X : Type) := (X → Bool) × Bool
+
+def fits (d : Decision X) (rows : List (Row X)) :=
+  rows.all fun (w,b) => d.eval w == b
+
+def fit : List X → List (Row X) → Decision X
+  | [], rows => .result (rows.all Prod.snd)
+  | x :: xs, rows =>
+    let l := fit xs (rows.filter fun r => !r.1 x)
+    let r := fit xs (rows.filter fun r => r.1 x)
+    if l.fits rows then l else if r.fits rows then r else .split x l r
+
+omit [DecidableEq X] in
+theorem fit_correct (xs : List X) (rows : List (Row X))
+    (consistent : ∀ r ∈ rows, ∀ t ∈ rows, (∀ x ∈ xs, r.1 x = t.1 x) → r.2 = t.2) :
+    ∀ r ∈ rows, (fit xs rows).eval r.1 = r.2 := by
+  induction xs generalizing rows with
+  | nil =>
+    intro r hr
+    rw [fit, eval, Bool.eq_iff_iff, List.all_eq_true]
+    exact ⟨fun h => h r hr, fun h t ht => (consistent t ht r hr (by simp)).trans h⟩
+  | cons x xs ih =>
+    intro r hr
+    simp only [fit]
+    split
+    · next h => exact beq_iff_eq.mp ((List.all_eq_true.mp h) r hr)
+    split
+    · next h => exact beq_iff_eq.mp ((List.all_eq_true.mp h) r hr)
+    have step (b : Bool) : ∀ t ∈ rows.filter (fun t => t.1 x == b),
+        (fit xs (rows.filter fun t => t.1 x == b)).eval t.1 = t.2 := by
+      apply ih
+      simp only [List.mem_filter, beq_iff_eq]
+      intro a ha c hc same
+      apply consistent a ha.1 c hc.1
+      simpa [ha.2, hc.2] using same
+    cases h : r.1 x
+    · simp only [eval, h, Bool.false_eq_true, ↓reduceIte]
+      simpa using step false r (by simp [hr,h])
+    · simp only [eval, h, ↓reduceIte]
+      simpa using step true r (by simp [hr,h])
+
+omit [DecidableEq X] in
+private theorem fit_congr (xs : List X) (rows : List (Row X)) (v w : X → Bool)
+    (h : ∀ x ∈ xs, v x = w x) : (fit xs rows).eval v = (fit xs rows).eval w := by
+  induction xs generalizing rows with
+  | nil => rfl
+  | cons x xs ih =>
+    have tail := fun y hy => h y (List.mem_cons_of_mem x hy)
+    simp only [fit]
+    split
+    · exact ih _ tail
+    split
+    · exact ih _ tail
+    simp only [eval, h x (by simp), ih _ tail]
+
+private def legal (allowed : (X → Bool) → Bool) (hidden : List X)
+    (choices : List (List X)) (w : X → Bool) :=
+  choices.filter fun on => allowed (overlay hidden on.contains w)
+
+private def rowsFor (allowed f : (X → Bool) → Bool) (kept hidden : List X) (base : X → Bool) :=
+  let choices := settings hidden
+  let free := (settings kept).map fun on => overlay kept on.contains base
+  free.filterMap fun w =>
+    let valid := legal allowed hidden choices w
+    if valid.isEmpty then none else some (w,valid.all fun bits => f (overlay hidden bits.contains w))
+
+/-- A free setting survives exactly when at least one hidden extension
+    is admissible. The result then requires all those extensions to pass. -/
+def within (allowed f : (X → Bool) → Bool) (kept hidden : List X) (base : X → Bool) :
+    Option (Decision X) :=
+  let rows := rowsFor allowed f kept hidden base
+  if rows.isEmpty then none else some (fit kept rows)
+
+private theorem overlay_filter (xs : List X) (w base : X → Bool) :
+    overlay xs (xs.filter w).contains base = overlay xs w base := by
+  funext k
+  by_cases hk : k ∈ xs <;> simp [overlay,hk]
+
+private theorem mem_rows (allowed f : (X → Bool) → Bool) (kept hidden : List X)
+    (base : X → Bool) (r : Row X) :
+    r ∈ rowsFor allowed f kept hidden base ↔
+      (∃ on ∈ settings kept, overlay kept on.contains base = r.1) ∧
+      (legal allowed hidden (settings hidden) r.1).isEmpty = false ∧
+      (legal allowed hidden (settings hidden) r.1).all
+        (fun bits => f (overlay hidden bits.contains r.1)) = r.2 := by
+  rcases r with ⟨w,b⟩
+  simp only [rowsFor, List.mem_filterMap, List.mem_map]
+  constructor
+  · rintro ⟨v,hv,h⟩
+    split at h
+    · contradiction
+    · simp only [Option.some.injEq, Prod.mk.injEq] at h
+      rcases h with ⟨rfl,rfl⟩
+      exact ⟨hv,by simp_all⟩
+  · rintro ⟨hv,h,e⟩
+    exact ⟨w,hv,by simp [h,e]⟩
+
+/-- On every realizable observation, the reduced answer is universal
+    over precisely its admissible completions, even for correlated inputs. -/
+theorem within_correct (allowed f : (X → Bool) → Bool) (kept hidden : List X)
+    (base w : X → Bool)
+    (possible : ∃ v, allowed (overlay hidden v (overlay kept w base)) = true) :
+    ∃ d, within allowed f kept hidden base = some d ∧
+      (d.eval w = true ↔ ∀ v, allowed (overlay hidden v (overlay kept w base)) = true →
+        f (overlay hidden v (overlay kept w base)) = true) := by
+  let rows := rowsFor allowed f kept hidden base
+  let u := overlay kept w base
+  let valid := legal allowed hidden (settings hidden) u
+  let b := valid.all fun on => f (overlay hidden on.contains u)
+  have witness (v : X → Bool) (h : allowed (overlay hidden v u) = true) :
+      hidden.filter v ∈ valid :=
+    List.mem_filter.mpr ⟨filter_mem_settings hidden v, by rw [overlay_filter]; exact h⟩
+  have hr : (u,b) ∈ rows := by
+    apply (mem_rows ..).mpr
+    obtain ⟨v,h⟩ := possible
+    refine ⟨⟨_,filter_mem_settings kept w,overlay_filter ..⟩,?_,rfl⟩
+    simpa [valid] using List.ne_nil_of_mem (witness v h)
+  have consistent : ∀ r ∈ rows, ∀ t ∈ rows, (∀ x ∈ kept, r.1 x = t.1 x) → r.2 = t.2 := by
+    intro r rmem t tmem same
+    obtain ⟨⟨a,_,ha⟩,_,ra⟩ := (mem_rows ..).mp rmem
+    obtain ⟨⟨c,_,hc⟩,_,tc⟩ := (mem_rows ..).mp tmem
+    have e : r.1 = t.1 := by
+      funext x
+      by_cases hx : x ∈ kept
+      · exact same x hx
+      · rw [← ha,← hc]; simp [overlay,hx]
+    rw [← ra,← tc,e]
+  refine ⟨fit kept rows,?_,?_⟩
+  · have h : rows.isEmpty = false := by simpa using List.ne_nil_of_mem hr
+    simp only [within,← show rows = rowsFor allowed f kept hidden base from rfl,h]
+    rfl
+  · have e : (fit kept rows).eval w = b :=
+      (fit_congr kept rows w u (by intro x hx; simp [u,overlay,hx])).trans
+        (fit_correct kept rows consistent _ hr)
+    rw [e]
+    change valid.all _ = true ↔ _
+    rw [List.all_eq_true]
+    constructor
+    · intro h v hv
+      have ok := h _ (witness v hv)
+      rw [overlay_filter] at ok
+      exact ok
+    · intro h on hon
+      exact h on.contains (List.mem_filter.mp hon).2
+
 /-- Return one complete path to a positive leaf. -/
 def witness : Decision X → Option (List (X × Bool))
   | .result b => if b then some [] else none
@@ -117,7 +265,11 @@ def Model.parameters (m : Model) (ports : List Wire) (o : Options := {}) : List 
     let .param p := k | none
     if let .provision l := p then guard (o.vary.contains l)
     return p
-  return xs.mergeSort (fun x y => toString x ≤ toString y)
+  -- Split on the direct inputs first. A finding that only appears in
+  -- an assumption need not displace a direct explanation.
+  let extra := m.admissible.vars.eraseDups.filter fun p => !xs.contains p
+  let order := fun (x y : Parameter) => decide (toString x ≤ toString y)
+  return xs.mergeSort order ++ extra.mergeSort order
 
 def Model.checkOptions (m : Model) (o : Options) : Except String Unit := do
   for name in o.vary ++ o.repeal do
@@ -128,12 +280,19 @@ def Model.checkOptions (m : Model) (o : Options) : Except String Unit := do
       throw s!"unknown finding {name}"
 
 /-- The evaluator reports a resource limit separately from a verdict. -/
-def decideOn (xs : List Parameter) (o : Options) (f : (Parameter → Bool) → Bool) :
-    Except String (Decision Parameter) := do
+def decideOn (xs : List Parameter) (o : Options) (f : (Parameter → Bool) → Bool)
+    (allowed : Expr Parameter := .lit true) : Except String (Decision Parameter) := do
   if xs.length > 16 then throw s!"query needs {xs.length} Boolean parameters, enumeration limit is 16"
   let (hidden,kept) := xs.partition fun x =>
     match x with | .finding n => o.hide.contains n | _ => false
-  return Decision.residual f kept hidden o.base
+  if let .lit true := allowed then return Decision.residual f kept hidden o.base
+  let some d := Decision.within (fun w => allowed.eval w) f kept hidden o.base
+    | throw "no admissible world"
+  return d
+
+/-- The domain on which a conditional answer or ground is meaningful. -/
+def Model.possible (m : Model) : Except String (Decision Parameter) :=
+  decideOn (m.parameters []) {} (fun w => m.admissible.eval w)
 
 /-- Apply the quantifier theorem to any ground result or application.
     The sets of free and hidden parameters are explicit in this statement. -/
@@ -151,8 +310,7 @@ def Model.ask (m : Model) (a : Atom) (o : Options := {}) : Except String (Decisi
   m.checkTarget a
   m.checkOptions o
   let q := Wire.cell a
-  decideOn (m.parameters [q] o) o (fun w => m.run w q)
-
+  decideOn (m.parameters [q] o) o (fun w => m.run w q) m.admissible
 
 def Model.why (m : Model) (a : Atom) (o : Options := {}) :
     Except String (List (Ground × Decision Parameter)) := do
@@ -160,7 +318,7 @@ def Model.why (m : Model) (a : Atom) (o : Options := {}) :
   m.checkOptions o
   (m.grounds.filter (·.head == a)).mapM fun g => do
     let q := Wire.ground g
-    return (g, ← decideOn (m.parameters [q] o) o (fun w => m.run w q))
+    return (g, ← decideOn (m.parameters [q] o) o (fun w => m.run w q) m.admissible)
 
 /-- Two books share equally named parameters. A path to a true leaf
     witnesses a disagreement on the nominated result. -/
@@ -169,6 +327,12 @@ def Model.distinguish (m n : Model) (a : Atom) : Except String (Decision Paramet
   n.checkTarget a
   let q := Wire.cell a
   let xs := (m.parameters [q] ++ n.parameters [q]).eraseDups
-  decideOn xs {} fun w => m.run w q != n.run w q
+  -- Keep the admissibility test in the answer so *every* completion
+  -- of a returned witness path is an actual common world.
+  let both := fun w => m.admissible.eval w && n.admissible.eval w
+  let domain := (m.admissible.vars ++ n.admissible.vars).eraseDups
+  let shared ← decideOn domain {} both
+  if shared == .result false then throw "no common admissible world"
+  decideOn xs {} fun w => both w && m.run w q != n.run w q
 
 end Law

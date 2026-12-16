@@ -21,7 +21,7 @@ law=.lake/build/bin/law
 
 ## Names and evidence
 
-Each declaration or clause occupies one line. A `#` starts a comment. Whitespace separates words. The punctuation `() , : = < > + *` delimits tokens. Identifiers can use Unicode. Use a leading backslash to escape a word that would be read as a keyword at that position. Reserve `@` at the start of a term for a literal value. Clause labels can contain spaces and must be unique within a book.
+Each declaration or clause occupies one line. A `#` starts a comment. Whitespace separates words. The punctuation `() , : = < > + *` delimits tokens. Identifiers can use Unicode. Use a leading backslash to escape a word that would be read as a keyword at that position. Reserve `@` at the start of a term for a literal value. Clause labels can contain spaces and must be unique within a book. Double quotes preserve exact spelling, punctuation, a literal `#` and keywords. Write a quote inside the label twice. For example, `under "5(1)(c) Packing for shipment" if packed()` has the label `5(1)(c) Packing for shipment`.
 
 | Form | Meaning |
 | --- | --- |
@@ -31,6 +31,7 @@ Each declaration or clause occupies one line. A `#` starts a comment. Whitespace
 | `yes paid(Jo)`, `no paid(Cy)` | Fix the tuple's value. |
 | `vary paid(Di) = transfer` | Leave a Boolean finding open. Reuse the same name to share it. |
 | `vary paid(Cy) = not transfer` | Use the complement of that same finding. |
+| `assume not (paid(@Cy) and paid(@Di))` | Exclude records in which both paid. |
 | `define due(p:Person)` | Define all the tuples of a relation. The following clauses give alternative grounds. |
 | `under Charge if not paid(p)` | Identify a provision and its condition. |
 | `under Receipt for i:Item if paidFor(p,i)` | Keep a separate application for each witness `i`. |
@@ -38,6 +39,21 @@ Each declaration or clause occupies one line. A `#` starts a comment. Whitespace
 Argument positions belong to a relation's signature. Role names belong to the clause and its enclosing definition. Reusing `p` in several calls joins them on that value. Reordering the arguments of a call changes the correspondence. The same spelling in two different types does not identify values across those types.
 
 Inside a clause, `paid(p)` reads a role and `paid(@Jo)` reads a constant. Evidence and command-line questions are ground, so use `paid(Jo)` there. Zero-argument predicates use `()`. All role bindings are explicit and a nested binder cannot shadow one already in scope. A `for` witness ranges over its entire declared domain, including members with no positive evidence. Include a positive membership test if the rule needs one.
+
+## Admissible records
+
+An `assume` line is a condition on input rows. It can bind roles, compare quantities and refer to shared findings through those rows. Several assumptions must hold together. An undeclared or missing input still fails validation. Derived conclusions, provision switches and provider answers cannot decide whether a record is admitted. A book admitting no record is rejected.
+
+```text
+type Depot = North, East, West
+input called(Depot)
+vary called(North) = north
+vary called(East) = east
+vary called(West) = west
+assume count d:Depot (called(d)) = 1
+```
+
+In [this book](../books/dispatch.law), `deliver(West)` gives `?west`. With `--all west` it gives `(¬?east ∧ ¬?north)`. Once East and North are both ruled out, the only permitted completion has West calling. No conclusion is offered about settings with no permitted completion. These answers can be simplified in different ways on the same domain. For example, a finding can be replaced by a correlated one. A name appearing in a reduced condition need not be the only way to establish the result.
 
 ## Conditions
 
@@ -106,11 +122,12 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 
 - `check` validates and builds the book. `run` lists conditions for all derived tuples.
 - `ask` gives `always`, `never`, or a condition. `?x` is an open finding. `§L` is the switch for clause L. A subject awaiting a coverage key names a provider dependency.
-- Provisions are enabled by default. `--without` disables a clause and `--vary` keeps its switch free. `--all` eliminates a finding by requiring the answer for both values. Repeat flags for multiple names.
+- Provisions are enabled by default. `--without` disables a clause and `--vary` keeps its switch free. `--all` eliminates a finding by requiring the answer in every admissible completion. Repeat flags for multiple names.
+- `possible BOOK` prints the condition defining the admitted records. Read `ask` and `why` relative to that domain.
 - `why` shows direct, potentially live applications before quantification. Look up an intermediate tuple to follow the chain. A provider answer alone has no clause application.
 - `plan BOOK ACTION REPORT...` treats every tuple of ACTION as a candidate. Each report reveals the set of true tuples in that relation. The result lists every safe action per observation or an inclusion-minimal group of cases with no common action.
 - `reports BOOK ACTION REPORT...` returns a condition on which of the listed reports suffice. It does not decide who may lawfully release a report. Supply the permitted menu.
-- `distinguish BOOK OTHER 'tuple(...)'` shares equally named findings, enables all clauses and gives a condition for disagreement plus one example when possible. Unmentioned parameters in the example are immaterial along that path.
+- `distinguish BOOK OTHER 'tuple(...)'` shares equally named findings, enables all clauses and gives a condition for disagreement plus one example when possible. Every completion of the example path is admitted by both books. Agreement concerns only shared records. An empty intersection gives an error.
 - `transcribe BOOK DICTIONARY` emits the book in another vocabulary. Use `--lexicon DICTIONARY` before the command to set the input vocabulary. Each dictionary line maps one default keyword to one token. Unmapped keywords retain their spelling. Duplicates and ambiguous spellings are rejected.
 
 For a new example, keep the source and interpretation separate. Record which clauses you selected, which alternatives are open, and one expected answer or distinguishing pair. To model different laws of effect, separate the filed act, permission, release, violation and resulting state. The [registry example](../books/registry.law) gives a small fictional instance.

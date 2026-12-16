@@ -10,7 +10,7 @@ A world gives a Boolean value to every parameter. There are three sources of par
 | Provision | Clause label shared across all its applications | What would repeal change? |
 | Provider | Coverage key and subject tuple | Which uncovered answer matters? |
 
-A condition is an expression in parameters. Substituting a condition for a parameter can correlate several cells or link two previously separate questions. The executable notation supplies fixed values, shared names and their complements. The Lean API accepts arbitrary input expressions. Distinct unfixed parameters vary independently.
+A condition is an expression in parameters. Substituting a condition for a parameter can correlate several cells or link two previously separate questions. The executable notation supplies fixed values, shared names and their complements. The Lean API accepts arbitrary input expressions. By default distinct unfixed parameters vary independently. An assumption restricts the record to assignments satisfying its condition on inputs. Every condition in the circuit continues to have an evaluation at any assignment. Queries and choices use only admissible assignments.
 
 In a given world, a ground application holds if its provision is on, its body holds, and its coverage key, if present, holds. A defined tuple holds if any of its applications holds. For an uncovered tuple, the provider answer supplies its value instead. If `g` is the guard, `q` the disjunction of enabled bodies, and `u` the provider answer, the condition is
 
@@ -35,7 +35,8 @@ This division of work lets a Lean library calculate constants, construct rules a
 3. [Model](../Law/Model.lean) gives each tuple and each application a separate wire. A positive recursive component begins with all its tuples false. If an iteration changes the extension, it adds at least one tuple. There are at most as many additions as possible tuples. One final pass records the applications supported at convergence. These can include circular grounds. They are local explanations of the fixed point, and do not constitute independent proofs from the inputs.
 4. [Program](../Law/Program.lean) can execute these assignments in a world or compile them into [expressions](../Law/Logic.lean) by substitution. The CLI evaluates the shared sequence in each required world to avoid repeatedly traversing an expanded expression.
 5. [Decision](../Law/Decision.lean) traces the reachable parameters backwards, eliminates the universally quantified ones, and tabulates the others in a fixed order. Removing equal branches can erase a dependency while preserving distinct grounds. An unconditional result can have no unconditional application.
-6. [Choice](../Law/Choice.lean) groups worlds by their visible tuples. The actions safe in a group are the intersection of its acceptable action sets. A group with no common action can be reduced to an inclusion-minimal obstruction. The report query repeats this test over subsets of a supplied menu.
+   When assumptions are present, omit free settings with no admissible extension. Each remaining setting receives the conjunction over its admissible extensions. A subtree may stand for both branches when it still fits every retained row. The output can be arbitrary outside this domain. For a distinguishing witness we instead require the conjunction of both domains and the disagreement, so an example path can always be completed.
+6. [Choice](../Law/Choice.lean) groups admissible worlds by their visible tuples. The actions safe in a group are the intersection of its acceptable action sets. A group with no common action can be reduced to an inclusion-minimal obstruction. The report query repeats this test over subsets of a supplied menu.
 
 ## What Lean establishes
 
@@ -49,6 +50,7 @@ This division of work lets a Lean library calculate constants, construct rules a
 | `Model.correct`, `Model.grounds_correct` | In every world each wire and the list of supported applications agree between compilation and execution. |
 | `Decision.tabulate_correct` | The reduced decision gives the original function with the listed parameters set by the reader and all others fixed at the base. |
 | `Model.residual_correct` | For given free and hidden parameters, the residual holds exactly when the compiled condition holds for every hidden assignment. |
+| `Decision.fit_correct`, `Decision.within_correct` | Reduction preserves each row of a consistent partial truth table. At every realizable setting the constrained answer holds exactly when every admissible extension passes. |
 | `Choice.eval_policy` | Given an accurate test of observation equality, the policy expression means one acceptable response per realized observation. |
 
 The component proof includes the finite iteration bound and the single-pass case. It takes the structural conditions as hypotheses. Parsing, grounding, graph construction, the ordering and composition of components, parameter collection and the optimized grouping and obstruction algorithms are tested. A proof relating these implementations end to end remains open. There is no formal dependence on the metatheory.
@@ -67,6 +69,6 @@ The [source cases](../cases/README.md) exercise the CLI against independent expe
 
 ## Limits and next experiments
 
-Exact enumeration is the reference backend. Queries allow up to 16 reachable Boolean parameters, including the report menu in a disclosure search. This is a resource limit. Grounding and recursion can become large before enumeration. Use small explicit domains.
+Exact enumeration is the reference backend. Queries allow up to 16 reachable Boolean parameters, including the parameters of the assumptions and the report menu in a disclosure search. Checking satisfiability of the assumptions at build time uses the same bound. This is a resource limit. Grounding and recursion can become large before enumeration. Use small explicit domains.
 
 The current planner makes one choice after a fixed observation. It grants access to the reports named by the caller. It assumes no cost or state change from requesting them. The next useful distinctions are adaptive requests, separate permissions for seeing and acting on a report, and summaries that must stay adequate after events. The [registry](../books/registry.law) already represents state at explicitly named times. A general strategy for several turns would require an additional account of permitted decisions and transitions.

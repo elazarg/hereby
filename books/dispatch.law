@@ -1,0 +1,18 @@
+# Exactly one depot placed the request. The courier must deliver there.
+type Depot = North, East, West
+input called(Depot)
+vary called(North) = north
+vary called(East) = east
+vary called(West) = west
+assume count d:Depot (called(d)) = 1
+
+define deliver(d:Depot)
+  under "Delivery for the requesting depot" if called(d)
+define needed()
+  under "1(a) Send a courier" for d:Depot if deliver(d)
+define northern()
+  under North if called(@North)
+define eastern()
+  under East if called(@East)
+define western()
+  under West if called(@West)

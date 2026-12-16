@@ -5,7 +5,7 @@ import Law.Book
 namespace Law.Text
 
 private def symbols := ["(",")",",",":","=","<",">","+","*"]
-private def keys := ["type","input","closed","yes","no","vary","define","when","under",
+private def keys := ["type","input","closed","assume","yes","no","vary","define","when","under",
   "for","if","and","or","not","some","every","count","sum","size"]
 
 structure Lexicon where
@@ -13,18 +13,47 @@ structure Lexicon where
 
 def Lexicon.spell (l : Lexicon) (key : String) := (l.words.lookup key).getD key
 
-private def tokens (line : String) : List String := Id.run do
-  let mut s := (line.splitOn "#").headD ""
-  for p in symbols do s := s.replace p (" " ++ p ++ " ")
-  return (s.splitToList Char.isWhitespace).filter (!·.isEmpty)
+/-- Capture the spaces before each token. Double quotes protect labels,
+    including embedded punctuation, keywords and comment marks. -/
+private def scan (line : String) : Except String (List (String × String) × String) := do
+  let mut tokens := #[]
+  let mut space := ""
+  let mut token := ""
+  let mut quoted := false
+  let mut comment := false
+  for c in line.toList do
+    if comment then
+      space := space.push c
+    else if c == '"' then
+      quoted := !quoted
+      token := token.push c
+    else if quoted then
+      token := token.push c
+    else if c.isWhitespace || c == '#' || symbols.contains (toString c) then
+      if !token.isEmpty then
+        tokens := tokens.push (space,token)
+        space := ""
+        token := ""
+      if c == '#' then comment := true
+      if comment || c.isWhitespace then space := space.push c
+      else
+        tokens := tokens.push (space,toString c)
+        space := ""
+    else token := token.push c
+  if quoted then throw "unterminated quoted label"
+  if !token.isEmpty then return ((tokens.push (space,token)).toList,"")
+  return (tokens.toList,space)
+
+private def tokens (s : String) : Except String (List String) := do
+  return (← scan s).1.map Prod.snd
 
 def Lexicon.read (src : String) : Except String Lexicon := do
   let mut words := []
   for line in src.splitOn "\n" do
-    let xs := tokens line
+    let xs ← tokens line
     if xs.isEmpty then continue
     let [key,w] := xs | throw s!"expected keyword and spelling in {line}"
-    if !keys.contains key || symbols.contains w || w.startsWith "\\" || w.startsWith "@" then
+    if w.contains '"' || !keys.contains key || symbols.contains w || w.startsWith "\\" || w.startsWith "@" then
       throw s!"invalid vocabulary entry {line}"
     if (words.lookup key).isSome then throw s!"repeated keyword {key}"
     words := (key,w) :: words
@@ -55,7 +84,7 @@ private def literal (reserved : List String) : Parse String := do
 
 private def nameIn (reserved : List String) : Parse String := do
   let s ← literal reserved
-  if s.isEmpty || symbols.contains s then throw s!"expected a name, found {s}"
+  if s.isEmpty || s.contains '"' || symbols.contains s then throw s!"expected a name, found {s}"
   return s
 
 private def word := nameIn []
@@ -140,6 +169,10 @@ private partial def quantity : Parse Quantity := do
   return q
 
 private partial def summand : Parse Quantity := do
+  if ← eat "(" then
+    let q ← quantity
+    need ")"
+    return q
   if ← eat "count" then
     let (r,d) ← role
     return .count r d (← parenthesized)
@@ -159,13 +192,20 @@ private partial def summand : Parse Quantity := do
 end
 
 private def clause : Parse Clause := do
-  let mut label := #[]
-  while !(← peek "if") && !(← peek "for") do
-    label := label.push (← literal ["if","for"])
+  let label ← if ((← get).rest.headD "").startsWith "\"" then do
+      let raw ← literal []
+      let name := ((raw.drop 1).dropEnd 1).toString.replace "\"\"" "\""
+      unless "\"" ++ name.replace "\"" "\"\"" ++ "\"" == raw do throw "malformed quoted label"
+      pure name
+    else do
+      let mut words := #[]
+      while !(← peek "if") && !(← peek "for") do
+        words := words.push (← literal ["if","for"])
+      pure (String.intercalate " " words.toList)
   if label.isEmpty then throw "missing clause label"
   let ws ← if ← eat "for" then commaList role else pure []
   need "if"
-  return ⟨String.intercalate " " label.toList,ws,← formula⟩
+  return ⟨label,ws,← formula⟩
 
 private def line (b : Book) : Parse Book := do
   if ← eat "type" then
@@ -176,6 +216,8 @@ private def line (b : Book) : Parse Book := do
   if ← eat "input" then
     let i : Input := ⟨← word, ← args word, ← eat "closed"⟩
     return {b with inputs := b.inputs ++ [i]}
+  if ← eat "assume" then
+    return {b with assumptions := b.assumptions ++ [← formula]}
   if ← eat "define" then
     let name ← word
     let roles ← args role
@@ -207,31 +249,14 @@ private def parse (p : Parse α) (xs : List String) (src dst : Lexicon) :
 
 def atom (s : String) : Except String Atom := do
   let p := do return Atom.mk (← word) (← args word)
-  return (← parse p (tokens s) {} {}).1
-
-/-- Reuse the author's spacing and comments. One replacement per token. -/
-private def render (raw : String) (words : List String) : String := Id.run do
-  let mut out := ""
-  let mut start := true
-  let mut rest := words
-  for c in raw.toList do
-    if c == '#' then return out ++ (raw.dropWhile (· != '#')).toString
-    if c.isWhitespace then
-      out := out.push c
-      start := true
-    else
-      let sym := symbols.contains (toString c)
-      if start || sym then
-        out := out ++ rest.headD ""
-        rest := rest.drop 1
-      start := sym
-  return out
+  return (← parse p (← tokens s) {} {}).1
 
 def transcribe (s : String) (src dst : Lexicon) : Except String (Book × String) := do
   let mut b : Book := {}
   let mut lines := #[]
   for (raw,i) in (s.splitOn "\n").zipIdx do
-    let xs := tokens raw
+    let (parts,tail) ← (scan raw).mapError fun msg => s!"line {i+1} — {msg}"
+    let xs := parts.map Prod.snd
     if xs.isEmpty then
       lines := lines.push raw
       continue
@@ -239,7 +264,8 @@ def transcribe (s : String) (src dst : Lexicon) : Except String (Book × String)
     | .error e => throw s!"line {i+1} — {e}"
     | .ok (next,ys) =>
       b := next
-      lines := lines.push (render raw ys)
+      let line := String.join (parts.zipWith (fun p y => p.1 ++ y) ys)
+      lines := lines.push (line ++ tail)
   return ({b with relations := b.relations.reverse}, String.intercalate "\n" lines.toList)
 
 def read (s : String) (src : Lexicon := {}) : Except String Book :=

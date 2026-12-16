@@ -56,7 +56,7 @@ private def book (x : Exchange.Example) : Except String Book := do
     let v := if rows.all (·.contains a) then Expr.lit true
              else Expr.var (Parameter.finding (Lean.toJson a).compress)
     (Atom.mk a.1 a.2,v)
-  return ⟨x.domains,inputs,relations,evidence⟩
+  return {domains := x.domains,inputs,relations,evidence}
 
 private def expected (hit : Exchange.Hit) (x : Exchange.Example) : Except String Ground := do
   let (label,(name,args),env) := hit

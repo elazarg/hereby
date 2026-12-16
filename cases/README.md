@@ -7,7 +7,7 @@ python3 -B cases/check.py                 # build, then run everything
 python3 -B cases/check.py uk-nullity --verbose
 ```
 
-All 276 executable checks pass. Another 18 expectations remain pending.
+All 290 executable checks pass. Another 16 expectations remain pending.
 
 ## What each source is here for
 
@@ -47,12 +47,13 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 **Repeal and recursion.** The two general repeal checks in [the amendment case](us-amendment/amendment.cases) are permanent regressions. In [general.law](us-amendment/general.law), the operative status of XVIII depends on XXI. The condition `a = @XVIII` rules out the reverse dependency. Scheduling each article at each moment separately also allows [state-dependent powers](../books/title.law).
 
-**Pending expectations (`~`, 18 lines).**
+**Correlated findings.** The [survivorship](survivorship/survivorship.cases) and [voting](us-tidewater/tidewater.cases) cases use assumptions. Each states independently which combinations of findings must remain possible. The checks cover mutual exclusion, exactly one vote, inconsistent evidence, and quantification over the admitted records.
+
+**Pending expectations (`~`, 16 lines).**
 
 | Missing | Lines | Examples |
 | --- | --- | --- |
 | Arithmetic and dates | 8 | Three years from a date, fifteen working days, a share of a payment |
-| An assumption that restricts the worlds, such as "exactly one of these" | 2 | `survivorship`, `us-tidewater` |
 | A clause that quantifies over a finding or a reading | 2 | `us-preemption` (impossible whatever the agency does), `me-overtime` (exempt only if exempt on every reading) |
 | A burden of proof as a rule for facts left open | 1 | `eu-flight` |
 | Priority between clauses as part of the book | 1 | `colregs` |
@@ -61,7 +62,7 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 | What an agent may learn before acting | 1 | `us-recusal` |
 | The text itself is silent | 1 | `us-contingent-election`, a tie for third place |
 
-**Friction in the notation.** Calendar order is still written as a table of pairs. Some older encodings use a sum over one row for a numeric comparison. A clause label that contains `for` or `if` is cut at that word, and statutory phrases often do ("packing for shipment"). A citation such as `5(1)(c)` is split at its brackets, so the label must be typed back as `5 ( 1 ) ( c )`. Labels must be unique, so one provision that needs two clauses cannot be repealed in one step.
+**Friction in the notation.** Calendar order is still written as a table of pairs. Some older encodings use a sum over one row for a numeric comparison. Quoted labels now preserve keywords and citations such as `"5(1)(c) Packing for shipment"`. Labels must be unique, so one provision that needs two clauses cannot be repealed in one step.
 
 ## Format
 
@@ -76,7 +77,8 @@ A scenario starts at `== title`. The lines that follow are facts in the book's o
 | Line | Meaning |
 | --- | --- |
 | `? ask r(a) [--all f] [--without label] [--vary label] = always` | The answer is exactly `always`, or `never`. |
-| `? ask r(a) = f and not g` | The answer is this condition on the scenario's findings. The runner closes the findings every possible way and compares each closed answer. A varied clause is written `[label]`. |
+| `? admissible = not (f and g)` | Check every complete record against this expected domain. Place this before conditional checks in the same scenario. |
+| `? ask r(a) = f and not g` | The answer is this condition on the scenario's findings. The runner closes the free findings every admissible way and compares each closed answer. A varied clause is written `[label]`. |
 | `? ask r(a) = awaiting key(a)` | The book is silent until the key is settled. |
 | `? ask r(a) = error text` | The book is rejected with this text. |
 | `? why r(a) = label [x=v]!; label` | Exactly these grounds can apply. `!` marks one that applies in every world. |

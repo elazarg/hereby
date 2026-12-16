@@ -5,6 +5,7 @@ open Law
 private def usage := "law [--lexicon FILE] COMMAND ...
 law transcribe BOOK LEXICON
 law check BOOK
+law possible BOOK
 law run BOOK
 law ask BOOK 'result(args)' [--all finding] [--vary label] [--without label]
 law why BOOK 'result(args)' [--vary label] [--without label]
@@ -35,6 +36,7 @@ private def binding (xs : List (String × String)) :=
 private def query (m : Model) (args : List String) : Except String (List String) := do
   match args with
   | ["check"] => return [s!"{m.outputs.length} tuples, {m.grounds.length} clause applications"]
+  | ["possible"] => return [(← m.possible).render]
   | ["run"] => m.outputs.mapM fun a => do
     return s!"{a}  {(← m.ask a).render}"
   | "ask" :: q :: flags => do

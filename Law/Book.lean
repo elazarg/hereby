@@ -1,4 +1,5 @@
 import Law.Link
+import Law.Decision
 
 /-! Finite typed roles and relational clauses. Roles are local to a
     definition, clause or quantifier. A typed binding enumerates its domain,
@@ -8,12 +9,12 @@ namespace Law
 inductive Term where
   | role (name : String)
   | value (name : String)
-  deriving Repr
+  deriving Repr, DecidableEq
 
 structure Call where
   name : String
   args : List Term
-  deriving Repr
+  deriving Repr, DecidableEq
 
 mutual
 inductive Formula where
@@ -24,7 +25,7 @@ inductive Formula where
   | or (p q : Formula)
   | quantify (all : Bool) (role domain : String) (q : Formula)
   | compare (op : Comparison) (left right : Quantity)
-  deriving Repr
+  deriving Repr, DecidableEq
 
 inductive Quantity where
   | scalar (t : Term)
@@ -33,33 +34,34 @@ inductive Quantity where
   | sum (index rows amount unit : String) (q : Formula)
   | scale (k : Nat) (q : Quantity)
   | add (p q : Quantity)
-  deriving Repr
+  deriving Repr, DecidableEq
 end
 
 structure Clause where
   label : String
   witnesses : Binding
   body : Formula
-  deriving Repr
+  deriving Repr, DecidableEq
 
 structure Relation where
   name : String
   roles : Binding
   clauses : List Clause
   coverage : Option Call := none
-  deriving Repr
+  deriving Repr, DecidableEq
 
 structure Input where
   name : String
   sorts : List String
   closed : Bool
-  deriving Repr
+  deriving Repr, DecidableEq
 
 structure Book where
   domains : List (String × List String) := []
   inputs : List Input := []
   relations : List Relation := []
   evidence : List (Atom × Expr Parameter) := []
+  assumptions : List Formula := []
 
 namespace Book
 
@@ -164,6 +166,26 @@ private def table (b : Book) (r : Relation) : Except String Table := do
     return Definition.mk head rules.toList coverage
   return ⟨r.name,cells⟩
 
+/-- Conditions on input rows constrain the possible records. Restrict
+    their vocabulary before grounding. Switching a clause cannot remove
+    a world from consideration. -/
+private def constraint (b : Book) (inputs : List (Atom × Expr Parameter)) :
+    Except String (Expr Parameter) := do
+  if b.assumptions.isEmpty then return .lit true
+  let facts := Std.HashMap.ofList inputs
+  let record := {b with relations := []}
+  let qs ← b.assumptions.mapM (record.ground [])
+  let q := Expr.all qs
+  for a in q.vars do
+    unless facts.contains a do throw s!"missing {a}"
+  let allowed := q.subst (fun a => facts.getD a (.lit false))
+  let ps := allowed.vars.eraseDups
+  for p in ps do
+    unless p matches .finding _ do throw "assumptions can depend only on findings"
+  let d ← decideOn ps {} (fun w => allowed.eval w)
+  if d == .result false then throw "no admissible world"
+  return if d == .result true then .lit true else allowed
+
 /-- Validate the complete input first. An omitted row only supplies a
     negative value for an explicitly closed relation. -/
 def build (b : Book) : Except String Model := do
@@ -186,7 +208,9 @@ def build (b : Book) : Except String Model := do
       let a := Atom.mk i.name (env.reverse.map fun (_,_,v) => v)
       if let some e := raw[a]? then inputs := inputs.push (a,e)
       else if i.closed then inputs := inputs.push (a,.lit false)
-  link inputs.toList (← b.relations.mapM b.table)
+  let m ← link inputs.toList (← b.relations.mapM b.table)
+  let admissible ← (b.constraint inputs.toList).mapError fun msg => s!"assumptions — {msg}"
+  return {m with admissible}
 
 end Book
 end Law

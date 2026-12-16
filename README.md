@@ -44,6 +44,16 @@ policy exists (visible)
 
 The third command returns `(visible ∨ letter)`. Either report suffices. The `cleared` report says one release occurred, which is already certain. The [three-action book](books/triple.law) shows why looking only for incompatible *pairs* of cases fails.
 
+## Restrict possible records
+
+```sh
+"$law" possible books/dispatch.law
+"$law" why books/dispatch.law 'needed()'
+"$law" reports books/dispatch.law deliver northern eastern western
+```
+
+[Dispatch](books/dispatch.law) gives each depot its own finding. The assumption `count d:Depot (called(d)) = 1` leaves three possible records. A courier is always needed. Any two of the three reports tell the courier where to go.
+
 ## Audit in another vocabulary
 
 ```sh

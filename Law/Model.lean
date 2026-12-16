@@ -84,6 +84,7 @@ structure Model where
   circuit : Circuit
   outputs : List Atom
   grounds : List Ground
+  admissible : Expr Parameter := .lit true
 
 namespace Model
 

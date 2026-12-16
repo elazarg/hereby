@@ -94,6 +94,6 @@ def link (facts : List (Atom × Expr Parameter)) (tables : List Table) :
     let .lit b := e | none
     return (a,b))
   let program ← schedule (ds.map (Definition.specialize (fun a => fixed[a]?)))
-  return ⟨initial ++ program, ds.map Definition.head, grounds⟩
+  return {circuit := initial ++ program, outputs := ds.map Definition.head, grounds}
 
 end Law

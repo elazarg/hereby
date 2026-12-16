@@ -54,10 +54,13 @@ def prepare (m : Model) (action : String) (reports : List String) : Except Strin
   let signals := (← reports.eraseDups.mapM (relation m)).flatten
   let ps := m.parameters ((menu ++ signals).map Wire.cell)
   if ps.length > 16 then throw s!"policy needs {ps.length} parameters, enumeration limit is 16"
-  let cases := (Decision.settings ps).map fun w =>
-    let run := m.run fun p => Options.base {} p || w.contains p
+  let cases := (Decision.settings ps).filterMap fun w => do
+    let env := fun p => Options.base {} p || w.contains p
+    guard (m.admissible.eval env)
+    let run := m.run env
     let holds := fun a => run (.cell a)
-    Case.mk w (signals.filter holds) (menu.filter holds)
+    return Case.mk w (signals.filter holds) (menu.filter holds)
+  if cases.isEmpty then throw "no admissible world"
   return ⟨ps,menu,cases⟩
 
 private def groups (p : Problem) (useReport : String → Bool) :=

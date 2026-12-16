@@ -25,8 +25,21 @@ vary established(husband, wife) = his
 ? distinguish massachusetts.law survived(wife, husband) = not hers and not his
 ? distinguish massachusetts.law survived(husband, wife) = false
 
-# The two findings exclude each other, and the books cannot say so. With
-# that assumption the English answer for the wife reduces to "not his".
-~ ask survived(wife, husband) assuming not (hers and his) = not his
+== only one order can be established
+vary established(wife, husband) = hers
+vary established(husband, wife) = his
+assume not (established(@wife,@husband) and established(@husband,@wife))
+? admissible = not (hers and his)
+? ask survived(wife, husband) = not his
+? ask survived(wife, husband) --all hers = not his
+? ask survived(wife, husband) --all his = hers
+? why survived(wife, husband) = Proof of the order; 184 Younger deemed to survive
+
+== contradictory findings give no answer
+yes established(wife, husband)
+yes established(husband, wife)
+assume not (established(@wife,@husband) and established(@husband,@wife))
+? check = error no admissible world
+
 # 2-702(c): joint owners with no established order take half and half.
 ~ ask share(wife's estate, joint account) = one half

@@ -86,6 +86,7 @@ class Scenario:
         self.case, self.name, self.base, self.lex = case, name, base, lex
         self.facts, self.checks, self.pending, self.gaps = [], [], [], []
         self.words = lexicon(lex)
+        self.admitted = None
 
     def write(self, tmp, lines, tag="book"):
         path = os.path.join(tmp, tag + ".law")
@@ -104,6 +105,28 @@ class Scenario:
         if code != 0:
             raise Failure(err or out)
         return out
+
+    def admissible(self, tmp, want):
+        """Check the expected domain independently, including every exclusion."""
+        lines = self.source(self.base)
+        names = findings(lines, self.words)
+        test = formula(want, names)
+        if len(names) > 10:
+            raise Failure("too many findings to tabulate")
+        admitted = []
+        for bits in itertools.product([False, True], repeat=len(names)):
+            values = dict(zip(names, bits))
+            path = self.write(tmp, close(lines, self.words, values))
+            code, out, err = law(["check", path], self.lex)
+            if code and "no admissible world" not in err:
+                raise Failure(err or out)
+            if test(values) != (code == 0):
+                raise Failure("unexpected admissibility for %s" % values)
+            if test(values):
+                admitted.append(values)
+        if not admitted:
+            raise Failure("use an explicit error check for contradictory assumptions")
+        self.admitted = admitted
 
     def ask(self, tmp, query, flags, want):
         lines = self.source(self.base)
@@ -138,6 +161,10 @@ class Scenario:
         seen = set()
         for bits in itertools.product([False, True], repeat=len(free)):
             values = dict(zip(free, bits))
+            if self.admitted is not None and not any(
+                    all(k not in values or values[k] == b for k, b in world.items())
+                    for world in self.admitted):
+                continue
             repeal = [x for c in clauses if not values[c] for x in ("--without", c[1:-1])]
             got = self.verdict(tmp, close(lines, self.words, values), query, fixed + repeal)
             target = "always" if test(values) else "never"
@@ -249,7 +276,9 @@ class Scenario:
         want = want.strip()
         kind, _, rest = command.strip().partition(" ")
         parts = rest.split()
-        if kind in ("ask", "why"):
+        if kind == "admissible":
+            self.admissible(tmp, want)
+        elif kind in ("ask", "why"):
             m = re.match(r"\s*(\S+\(.*?\))\s*(.*)$", rest)
             if not m:
                 raise Failure("expected a result such as name(args)")

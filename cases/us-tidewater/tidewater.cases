@@ -25,4 +25,20 @@ vary accepts(Reed, power) = reed
 
 # A count runs over the nine named Justices. It must not change when one
 # disputed vote is written as two cells that cannot both be true.
-~ ask judgment() with Jackson's vote given as two exclusive findings = the same condition
+== one vote with two possible grounds, or no vote to sustain
+vary accepts(Jackson, state) = state
+vary accepts(Jackson, power) = power
+assume count q:Question (accepts(@Jackson,q)) <= 1
+? admissible = not (state and power)
+? ask judgment() = state or power
+? ask reasoned() = never
+
+== if Jackson sustains on exactly one ground the judgment is fixed
+vary accepts(Jackson, state) = state
+vary accepts(Jackson, power) = power
+assume count q:Question (accepts(@Jackson,q)) = 1
+? admissible = (state or power) and not (state and power)
+? ask judgment() = always
+? ask judgment() --all state --all power = always
+? why judgment() = Majority on the result [n=5]!
+? ask reasoned() = never

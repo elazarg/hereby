@@ -63,6 +63,29 @@ def Plan.initialWith (p : Plan) (r : Record) (scope : Option Layers.Selection) :
     for k in p.resultKeys do k.check rows
   return (hits,base)
 
+/-- Without calculation boundaries, the successful initial trace is
+    exactly the trace returned by the relational context. Key checks
+    may reject that trace but cannot modify it. -/
+theorem Plan.initial_trace {p : Plan} {r : Record} {scope : Option Layers.Selection}
+    {hits : List Hit} {ask : Lookup} (plain : p.boundaries = [])
+    (ok : p.initialWith r scope = .ok (hits,ask)) :
+    ∃ next, (Indexed.Context.start p.program r scope).run p.first = .ok (hits,next) := by
+  unfold initialWith at ok
+  simp only [Indexed.bind_ok] at ok
+  obtain ⟨_,_,⟨hs,base⟩,eval,rest⟩ := ok
+  have eq : (hs,base) = (hits,ask) := by
+    split at rest
+    · rw [Indexed.bind_ok] at rest
+      obtain ⟨_,_,eq⟩ := rest
+      cases eq; rfl
+    · cases rest; rfl
+  cases eq
+  unfold evaluate at eval
+  simp only [plain,List.forIn_nil,Indexed.bind_ok] at eval
+  obtain ⟨_,init,⟨xs,next⟩,run,eq⟩ := eval
+  cases init; cases eq
+  exact ⟨next,run⟩
+
 def Plan.initial (p : Plan) (r : Record) := p.initialWith r none
 
 def Plan.read (p : Plan) (cut : Option Cutoff) (row : Fields.Reading) :

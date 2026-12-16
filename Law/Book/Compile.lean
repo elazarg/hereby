@@ -17,19 +17,23 @@ private def columns (s : Source) (p : Program) (r : Record) : Except String Unit
       let q : Columns.Single := ⟨role,f.sig.name,f.sig.args.erase role⟩
       q.check p r
 
+private def chooseReadings (s : Source) (allowed : Names) (generated : List Fields.Reading) :
+    Except String (List Fields.Reading) := do
+  if s.readings.isEmpty then do
+    if !allowed.isEmpty && s.evidence.fields.isEmpty then throw "list a reading or supply fields"
+    pure generated
+  else do
+    unless s.evidence.fields.isEmpty do throw "choose either fields or named readings"
+    unless unique (s.readings.map Across.Reading.name) do throw "duplicate reading"
+    pure (s.readings.map fun r => Fields.Reading.mk [(r.name,[])] r.facts)
+
 /-- Explicit rows, a field product, or one fixed record. No implicit
     cross-product between two representations of uncertainty. -/
 def accounts (s : Source) (p : Program) (keys : List Columns.Key := []) : Except String (Record × List Fields.Reading) := do
   let (base,generated) ← Fields.compile p s.evidence
   let allowed := (s.facts.filter Fact.varies).map (·.sig.name)
-  let rows ← if s.readings.isEmpty then do
-      if !allowed.isEmpty && s.evidence.fields.isEmpty then throw "list a reading or supply fields"
-      pure generated
-    else do
-      unless s.evidence.fields.isEmpty do throw "choose either fields or named readings"
-      unless unique (s.readings.map Across.Reading.name) do throw "duplicate reading"
-      pure (s.readings.map fun r => Fields.Reading.mk [(r.name,[])] r.facts)
-  for (row,i) in rows.zipIdx do
+  let rows ← chooseReadings s allowed generated
+  rows.zipIdx.forM fun (row,i) => do
     unless row.facts.all (fun (a,_) => allowed.contains a.name) do
       throw s!"Reading {i+1} changes a fixed finding"
     let r := {base with fixed := base.fixed ++ row.facts}
@@ -121,7 +125,7 @@ private def scopedEvaluator (i : Interface) (dep : Dependency) (run : Library.Ev
 /-- Insert a producer at the first boundary where all its inputs are
     available. Ordinary definitions retain their order. A forward read of
     a calculation is legal only once its dependencies have been evaluated. -/
-private def schedule (s : Source) (p : Program) (first : Layers.Checked .sorts)
+def schedule (s : Source) (p : Program) (first : Layers.Checked .sorts)
     (policy : Coverage.Policy) : Except String (List Boundary × Layers.Checked .sorts) := do
   if s.computed.isEmpty then return ([],first)
   let mut pending : List Calculation := []
@@ -227,7 +231,7 @@ def window (s : Source) (p : Program) (base : Record) (reg : Register)
   let coverage ← Coverage.check q initial (defs := reg.after) (earlier := carried)
   return ⟨w,key,q,← Layers.check .sorts q,coverage,carried⟩
 
-def compile (s : Source) : Except String Plan := do
+private def signatures (s : Source) : Except String (Block × List Atom) := do
   let (linked,pending) := s.link
   for dep in pending do
     for sig in dep.provided do
@@ -245,15 +249,11 @@ def compile (s : Source) : Except String Plan := do
       throw "cannot filter evidence used by imported rules"
   if s.views.any (fun v => s.computed.any (·.name == v.relation)) then
     throw "cannot filter computed tuples"
-  let p ← lower s.roles (s.inputs ++ s.computed) s.definitions s.views
-  let first ← Layers.check .sorts p (allowSteps := true)
-  let coverage ← Coverage.check p ((← Coverage.declarations s.dependencies) ++ s.calculationCoverage) (defs := linked)
-  let (boundaries,first) ← schedule s p first coverage
-  -- Computed relations are never writable evidence, even through generated fields.
-  let specs := (s.dependencies.flatMap Dependency.keys ++ s.localKeys).eraseDups
-  let keys ← specs.mapM (Columns.Key.resolve (p.inputs ++ p.outputs))
-  let (inputKeys,resultKeys) := keys.partition fun k => s.inputs.any (·.name == k.spec.name)
-  let (base,rows) ← accounts s {p with inputs := s.inputs} inputKeys
+  return (linked,sigs)
+
+private def laterStages (s : Source) (sigs : List Atom) (p : Program) (base : Record)
+    (boundaries : List Boundary) (coverage : Coverage.Policy) :
+    Except String (Option Window × Option Final) := do
   let middle ← s.register.mapM fun reg => window s p base reg (dependencyGraph p boundaries) coverage
   if let some w := middle then
     Coverage.requireTotal coverage w.spec.event "register absence"
@@ -298,6 +298,20 @@ def compile (s : Source) : Except String Plan := do
     let some values := base.frame.domains.lookup unit | throw ("missing domain " ++ unit)
     for x in values do
       if (quantity x).toOption.isNone then throw s!"expected a natural quantity in {unit}: {x}"
+  return (middle,last)
+
+def compile (s : Source) : Except String Plan := do
+  let (linked,sigs) ← signatures s
+  let p ← lower s.roles (s.inputs ++ s.computed) s.definitions s.views
+  let first ← Layers.check .sorts p (allowSteps := true)
+  let coverage ← Coverage.check p ((← Coverage.declarations s.dependencies) ++ s.calculationCoverage) (defs := linked)
+  let (boundaries,first) ← schedule s p first coverage
+  -- Computed relations are never writable evidence, even through generated fields.
+  let specs := (s.dependencies.flatMap Dependency.keys ++ s.localKeys).eraseDups
+  let keys ← specs.mapM (Columns.Key.resolve (p.inputs ++ p.outputs))
+  let (inputKeys,resultKeys) := keys.partition fun k => s.inputs.any (·.name == k.spec.name)
+  let (base,rows) ← accounts s {p with inputs := s.inputs} inputKeys
+  let (middle,last) ← laterStages s sigs p base boundaries coverage
   return ⟨p,first,boundaries,middle,last,base,rows,coverage,inputKeys,resultKeys⟩
 
 end Law.Book

@@ -18,18 +18,18 @@ def product : List (String × Names) → List Env
     let rest := product more
     xs.flatMap fun x => rest.map ((k,x) :: ·)
 
-def bindColumns (p : Program) (f : Frame) (label : String) :
+def bindColumns (p : Program) (f : Frame) (label : String) (fixed : Names) :
     Names → Nat → Except String (List (String × Names))
   | [], _ => .ok []
   | k :: roles, n => do
     let d ← p.domain k
     let some xs := f.domains.lookup d | throw s!"missing domain {d}"
-    let next := n * xs.length
+    let next := if fixed.contains k then n else n * xs.length
     if next > 65536 then throw s!"too many assignments in {label}"
-    return (k,xs) :: (← bindColumns p f label roles next)
+    return (k,xs) :: (← bindColumns p f label fixed roles next)
 
 def bindRoles (p : Program) (f : Frame) (roles : Names) (label : String) : Except String (List Env) :=
-  (bindColumns p f label roles 1).map product
+  (bindColumns p f label [] roles 1).map product
 
 def bind (p : Program) (f : Frame) (r : Rule) := bindRoles p f r.vars r.label
 
@@ -64,10 +64,10 @@ def viewed (p : Program) (frame : Frame) (raw : Lookup) (a : Atom) : Except Stri
   let dom ← p.domain v.clock
   let some xs := frame.domains.lookup dom | throw "missing clock domain"
   let now ← moment p frame [(v.clock,x)] v.clock
-  let mut times := []
-  for other in xs do
+  let times ← xs.foldlM (fun times other => do
     if ← raw {a with args := a.args.set i other} then
-      times := (← moment p frame [(v.clock,other)] v.clock) :: times
+      return (← moment p frame [(v.clock,other)] v.clock) :: times
+    return times) []
   return keep now times
 
 def quantity (s : String) : Except String Nat := do

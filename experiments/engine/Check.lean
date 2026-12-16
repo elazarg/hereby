@@ -45,6 +45,63 @@ private def scheduling : IO Unit := do
   expect (Law.Indexed.Queue.close [make "both" a [a,b]] == none) "accepted two premises"
   IO.println "3,125 recursive schedules · repeated grounds, competing seeds, early wakeups and cycles"
 
+/-- Deliberately omit prerequisites from low-level requests. A negative
+    premise must never turn an omitted cell into an absence. Split the
+    plan in two to exercise the continuation passed between consumers. -/
+private def partialSelections : IO Unit := do
+  let raw := r#"Roles
+  "x" from "points"
+  "y" from "points"
+
+Findings
+  fixed "edge" for "x", "y"
+
+In each reading
+  "link" for "x", "y"
+    under "Copy" if "edge"
+    under "Second witness" if "edge" and "x" equals "y"
+  "present" for "x"
+    under "Positive" if "link" using "x" as "y"
+  "missing" for "x"
+    under "Negative" if not "link" using "x" as "y"
+  "fork" for "x"
+    under "Count" if at least 2 distinct "y" in "link"
+
+Evidence
+Domain "points" contains "b", "a"
+Complete "edge""#
+  let p := (← get (Surface.read raw)).plan
+  let first := {p.first with stages := p.first.stages.take 1}
+  let rest := {p.first with stages := p.first.stages.drop 1}
+  let cells := [Atom.mk "link" ["a","a"],⟨"link",["a","b"]⟩,
+                ⟨"present",["a"]⟩,⟨"missing",["a"]⟩,⟨"fork",["a"]⟩]
+  let mut accepted := 0
+  for graph in [:16] do
+    let pairs := [["a","a"],["a","b"],["b","a"],["b","b"]]
+    let fixed := pairs.zipIdx.filterMap fun (pair,i) =>
+      if graph.testBit i then some (Atom.mk "edge" pair,true) else none
+    let r := {p.base with fixed}
+    let full ← get (p.first.run r.frame (r.lookup []))
+    for mask in [:32] do
+      let requested := cells.zipIdx.filterMap fun (a,i) => if mask.testBit i then some a else none
+      let d := Law.Layers.Selection.only (requested ++ requested)
+      let closed := (!(mask.testBit 2 || mask.testBit 3) || mask.testBit 0) &&
+        (!mask.testBit 4 || (mask.testBit 0 && mask.testBit 1))
+      let ctx := Law.Indexed.Context.start p.program r (some d)
+      let (prior,next) ← get (ctx.run first)
+      let selected := fun h : Hit => requested.contains h.conclusion
+      match next.run rest with
+      | .ok (later,final) =>
+        accepted := accepted + 1
+        expect (closed && prior ++ later == full.filter selected) s!"partial trace {graph}/{mask}"
+        for a in cells do
+          match final.lookup a with
+          | .ok b => expect (requested.contains a && b == full.any (·.conclusion == a)) "wrong cell"
+          | .error e => expect (!requested.contains a && e.contains "outside selection") e
+      | .error e => expect (!closed && e.contains "outside selection") s!"unexpected refusal {graph}/{mask} {e}"
+  expect (accepted == 224) s!"closed selections {accepted}"
+  IO.println "512 partial requests · exact ordered grounds and explicit refusals for missed dependencies"
+
 private def networks := r#"Roles
   "start" from "places"
   "mid" from "places"
@@ -523,6 +580,7 @@ private def orderedCandidates : IO Unit := do
 def main : IO Unit := do
   rawLookup
   scheduling
+  partialSelections
   joinBudget
   orderedCandidates
   signedTriples

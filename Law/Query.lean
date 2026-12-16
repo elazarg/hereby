@@ -97,14 +97,34 @@ private def Certified.evidence {catalog} (d : Certified catalog) (stage : Stage)
     return [⟨none,outcomes,shared⟩]
   return reports.zipIdx.map fun (row,i) => ⟨some (i+1),row.results,[]⟩
 
+/-- Per-reading questions for the initial stage share the same checks,
+    numbering and answer classification across execution strategies. -/
+def Plan.initialAnswers (p : Plan) (target : Atom) (scope : Option Layers.Selection) :
+    Except String (List (Option Nat × Answer)) :=
+  p.rows.zipIdx.mapM fun (row,i) => do
+    let r := {p.base with fixed := p.base.fixed ++ row.facts}
+    match p.initialWith r scope with
+    | .error msg => throw s!"Reading {i+1} — {msg}"
+    | .ok (hits,_) => return (some (i+1), Answer.classify p.coverage target hits)
+
 /-- The row number is one-based. A final answer has no row number. -/
 def Certified.query {catalog} (d : Certified catalog) (target : Atom) (cut : Option Cutoff := none) :
     Except String (List (Option Nat × Answer)) := do
   let (stage,sig) ← d.plan.result target.name
   d.plan.checkTarget sig target
+  if stage == .initial then
+    if d.plan.middle.isNone && cut.isSome then throw "this document has no register"
+    return ← d.plan.initialAnswers target none
   let policy := d.plan.policy stage
   return (← d.evidence stage cut).map fun row =>
     (row.index,(row.hits.map (Answer.classify policy target · row.shared)).getD .pending)
+
+theorem Certified.query_initial {catalog} (d : Certified catalog) {target sig : Atom}
+    (found : (d.plan.program.outputs ++ d.plan.boundaries.flatMap (·.calculation.outputs)).find?
+      (·.name == target.name) = some sig)
+    (checked : d.plan.checkTarget sig target = .ok ()) :
+    d.query target = d.plan.initialAnswers target none := by
+  simp [query,Plan.result,found,checked,Bind.bind,Except.bind,pure,Except.pure]
 
 def Certified.roster {catalog} (d : Certified catalog) (q : Search) (cut : Option Cutoff := none) :
     Except String (List SearchResult) := do

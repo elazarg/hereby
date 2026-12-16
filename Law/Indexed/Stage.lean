@@ -19,8 +19,8 @@ theorem exhaustive_complete (p : Program) (f : Frame) : Complete exhaustive p f 
   intro r _ cs cols
   simp [exhaustive,cols,needSome,Bind.bind,Except.bind,pure,Except.pure]
 
-private theorem bind_columns {p : Program} {f : Frame} {label : String} {roles : Names}
-    {n : Nat} {cs : Order.Columns} (ok : bindColumns p f label roles n = .ok cs) :
+theorem bind_columns {p : Program} {f : Frame} {label : String} {fixed roles : Names}
+    {n : Nat} {cs : Order.Columns} (ok : bindColumns p f label fixed roles n = .ok cs) :
     Order.columns (domain p f) roles = some cs := by
   induction roles generalizing n cs with
   | nil => simp [bindColumns] at ok; cases ok; rfl
@@ -30,6 +30,7 @@ private theorem bind_columns {p : Program} {f : Frame} {label : String} {roles :
     split at ok
     next xs lookup =>
       dsimp only at ok
+      generalize (if fixed.contains k then n else n * xs.length) = size at ok
       split at ok
       · contradiction
       · rw [bind_ok] at ok
@@ -53,7 +54,7 @@ theorem bind_complete {p : Program} {f : Frame} (small : WithinBudget p f) :
   intro r hr cs cols
   obtain ⟨xs,ok⟩ := small r hr
   unfold Rel.bind bindRoles at ok ⊢
-  cases h : bindColumns p f r.label r.vars 1 with
+  cases h : bindColumns p f r.label [] r.vars 1 with
   | error => simp [h,Except.map] at ok
   | ok ys =>
     have eq := Option.some.inj ((bind_columns h).symm.trans cols)
@@ -85,7 +86,7 @@ private theorem bind_sound (p : Program) (f : Frame) (ask : Lookup) (key : Optio
     Sound Rel.bind p f ask key := by
   intro r _ envs sel
   unfold Rel.bind bindRoles at sel
-  cases h : bindColumns p f r.label r.vars 1 with
+  cases h : bindColumns p f r.label [] r.vars 1 with
   | error => simp [h,Except.map] at sel
   | ok cs =>
     simp [h,Except.map] at sel

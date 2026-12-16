@@ -123,7 +123,7 @@ theorem key_lookup {env : Env} (keys : (env.map Prod.fst).Nodup)
     · have ne : k ≠ x := fun e => keys.1 (List.mem_map.mpr ⟨_,h,e⟩)
       simp [List.lookup_cons, beq_eq_false_iff_ne.mpr ne, ih keys.2 h]
 
-private theorem product_keys {columns : List (String × Names)} {env : Env}
+theorem product_keys {columns : List (String × Names)} {env : Env}
     (mem : env ∈ product columns) : env.map Prod.fst = columns.map Prod.fst := by
   induction columns generalizing env with
   | nil => simp [product] at mem; simp [mem]

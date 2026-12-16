@@ -115,7 +115,11 @@ Import [Law.Explanation](Explanation.lean) and call `Law.Book.Explanation.initia
 
 [Law.Impact](Impact.lean) withdraws explicit signed findings at their source locations and recertifies the book. A study records each successful answer, failed evaluation or rejected source. `Impact.study` uses the original question and cutoff. `Impact.focusedStudy` uses the narrower contract below. The [worked examples](../experiments/impact/README.md) cover redundant support, negative blockers, alternative readings, loss of coverage and joint changes.
 
-[Certified.focus](Focus.lean) accepts an initial ground result. It selects the required assignments and uses the ordinary guard evaluator. The normal `query` checks all assignments through the requested stage. Both check the complete source. The lower-level `Layers.Selection` interface assumes the caller has closed the selected assignments under their dependencies. Use `focus` for checked selection and `run` for complete execution.
+[Certified.focus](Focus.lean) accepts an initial ground result. It selects the required assignments and uses the ordinary guard evaluator. The normal `query` checks all assignments through the requested stage. Both check the complete source. For a certified book without computed outputs, `Certified.focus_eq_query` proves that whenever both calls succeed they return the same answers in every reading, including the ordered grounds and any missing coverage keys. See the [proof and its limits](../experiments/engine/README.md#when-can-a-focused-answer-be-trusted).
+
+Lean clients can use `Layers.Selection.only cells` for a list of ground cells. The default `{}` still selects everything. The previous `includes` and `assignments` callback fields have been replaced by `whole`, a predicate on relation names, and `cells`, a list of additional tuples. A read of an unselected derived tuple fails with `outside selection`, even if another tuple in that relation was computed. Use `focus` to collect dependencies automatically and `run` for complete execution.
+
+The low-level `Rel.bindColumns` helper takes a list of roles fixed by the selected head before the list of roles to enumerate. Pass `[]` for an unrestricted product. The usual `Rel.bind` and `Rel.bindRoles` interfaces keep their signatures.
 
 ## Shared findings
 

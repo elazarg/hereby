@@ -43,6 +43,8 @@ For custom edits use `Impact.experiment` with an observation on a certified book
 
 The ordinary interpreter evaluates all retained tests, even after another premise fails. An unrelated result-key failure can be skipped. A conflicting key elsewhere in a required table still invalidates the focused question. Use `run` to check all stages and settlement. The [binding enumerator](../../Law/Relations/Bindings.lean) restricts the product before generating witnesses. In a layer selected by tuple, the assignment limit applies to the requested heads times the number of witness combinations. The limit still applies to the full product for an atomic dependency. The `restrict_heads` theorem proves the restricted list is identical to the exhaustive list filtered on the requested results, given the checked role and arity conditions.
 
+[`Certified.focus_eq_query`](../../Law/Focus.lean) proves equality of all answers when both queries succeed on a certified book without computed outputs. This includes the ordered grounds and the exact missing coverage keys. A missed dependency in a partial table now causes an explicit refusal. The [proof guide](../engine/README.md#when-can-a-focused-answer-be-trusted) separates this guarantee from questions about planner completeness and calculations.
+
 ## Evidence and reproduction
 
 ```sh

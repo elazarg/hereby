@@ -1,5 +1,6 @@
 import Law.Framework
 import Law.Induction
+import Law.Relations.Bindings
 
 /-! Each declared result is a complete relation before later clauses can
     observe it. Induction is local to one explicitly enabled layer. -/
@@ -44,11 +45,30 @@ def check (policy : Policy) (p : Program) (allowSteps := false) : Except String 
 
 def compile (p : Program) := check .roles p
 
-/-- A caller restricting assignments must close its selection under every
-    read. Induction runs as a unit. Ordinary execution always uses all. -/
+/-- A focused run requests whole relations or individual ground cells.
+    The default request is unrestricted. -/
 structure Selection where
-  includes : String → Bool := fun _ => true
-  assignments : Assignments := bind
+  whole : String → Bool := fun _ => true
+  cells : List Atom := []
+
+def Selection.only (cells : List Atom) : Selection := ⟨fun _ => false,cells.eraseDups⟩
+
+def Selection.includes (d : Selection) (name : String) :=
+  d.whole name || d.cells.any (·.name == name)
+
+def Selection.allows (d : Selection) (a : Atom) :=
+  d.whole a.name || d.cells.contains a
+
+def Selection.choices (d : Selection) (head : Atom) :=
+  d.cells.filterMap fun cell =>
+    if cell.name == head.name && cell.args.length == head.args.length then
+      some (head.args.zip cell.args) else none
+
+def Selection.assign (d : Selection) : Assignments := fun p f r => do
+  if d.whole r.result.name then return ← Rel.bind p f r
+  let choices := d.choices r.result
+  let cs ← bindColumns p f r.label r.result.args r.vars choices.length
+  return Bindings.restrict cs choices
 
 def Stage.document : Stage policy → Document policy
   | .plain doc => doc
@@ -83,9 +103,28 @@ def runStages (plain recursive : Assignments) (f : Frame) (stages : List (Stage 
     (base : Lookup) (hits : Array Hit) :=
   (evaluateStages plain recursive f stages base hits).map Prod.fst
 
+/-- A skipped cell is unavailable, even in a relation for which some
+    other cells were computed. This also protects negative reads. -/
+def Selection.publish (d : Selection) (ask : Lookup) (names : Names) (hits : List Hit) : Lookup :=
+  let next := extend ask names hits
+  fun a => if names.contains a.name && !d.allows a then
+    .error ("outside selection " ++ a.text)
+  else next a
+
+def Selection.evaluate (d : Selection) (f : Frame) (ask : Lookup) (stage : Stage policy) :=
+  if stage.document.body.rules.any (fun r => d.includes r.result.name) then
+    stage.evaluate d.assign Rel.bind f ask
+  else .ok []
+
+def Selection.walk (d : Selection) (f : Frame) :
+    List (Stage policy) → Lookup → Array Hit → Except String (List Hit × Lookup)
+  | [], ask, hits => .ok (hits.toList,ask)
+  | stage :: rest, ask, hits => do
+    let more ← d.evaluate f ask stage
+    d.walk f rest (d.publish ask stage.outputs more) (hits ++ more.toArray)
+
 def Checked.runWith (selection : Selection) (plan : Checked policy) (frame : Frame) (base : Lookup) :=
-  runStages selection.assignments bind frame
-    (plan.stages.filter fun stage => stage.outputs.any selection.includes) base #[]
+  (selection.walk frame plan.stages base #[]).map Prod.fst
 
 def Checked.run (plan : Checked policy) (frame : Frame) (base : Lookup) :=
   runStages bind bind frame plan.stages base #[]

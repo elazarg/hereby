@@ -41,9 +41,8 @@ def Context.run (ctx : Context) (plan : Layers.Checked .sorts) :
   if let some s := ctx.store then
     let (hits,next) ← s.walk ctx.frame plan true
     return (hits,{ctx with store := some next, lookup := next.lookup})
-  let hits ← plan.runWith ctx.selection ctx.frame ctx.lookup
-  let names := plan.stages.flatMap Layers.Stage.outputs
-  return (hits,ctx.extend names (hits.map Hit.conclusion))
+  let (hits,next) ← ctx.selection.walk ctx.frame plan.stages ctx.lookup #[]
+  return (hits,{ctx with lookup := next})
 
 /-- Compare strict indexed execution with any assignment source that
     supplies complete products. This includes the uncapped specification. -/

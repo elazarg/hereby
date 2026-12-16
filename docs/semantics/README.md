@@ -8,6 +8,8 @@ Should we interpret possible histories? **Keep that as a candidate. First specif
 
 The [assessment of semantic gaps](gaps.md) tests where the implementations agree, where they lose information and which differences need an explicit policy. The [operator guide](operators.md) describes the resulting Lean library for knowledge and sequential choice.
 
+Can a reading carry a weight? [What a weight can decide](weights.md) reviews two experiments on shares of weighted readings, the earlier work they repeat and the objections courts have raised to numbers.
+
 ## Start with a separating question
 
 Suppose two enactments forbid Ada to sell to Ben. In one she promised Cy, in the other Di. Suppose only the promisee can release her, and even a prohibited sale transfers title. The enactments agree on compliant conduct before release and on the buyer's title. Ask whether Cy can release Ada and they differ. A history model can capture this by including attempted releases and their consequences. A directed claim and a rule about release can capture it without enumerating histories. Both need a reason to associate the power with Cy.

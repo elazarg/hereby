@@ -1,4 +1,5 @@
 import Law.Hebrew
+import Law.Quantification
 import Law.Weights.Judgments
 
 open Law.Book Law.Rel Law.Draft Law.Weights
@@ -40,6 +41,12 @@ private def reasons (n : Nat) (js : List Judgment) (h : Threshold) (event within
   get ((← get (h.problem n js event within)).reasons js)
 
 private def half : Threshold := ⟨.above,1,2⟩
+
+/-- Every condition the judgments speak of can carry weight. -/
+private def outright (n : Nat) (lists : List (List Judgment)) : IO Unit := do
+  for js in lists do
+    let found ← get (standing n js)
+    expect (found.layers.length == 1 && found.clash.isEmpty) "a list with a dead condition"
 
 private def release : IO Unit := do
   let d ← get (Surface.read (← IO.FS.readFile "experiments/confidence/release.book"))
@@ -91,7 +98,8 @@ private def release : IO Unit := do
   -- Judgments with no numbers at all.
   let rivals := [1,2,3].map fun r => Judgment.noLess "the claim is the likeliest account" "Judge" n
     liable (· == r)
-  let likeliest : Judgment := ⟨"the claim is the likeliest account","Judge",rivals.flatMap (·.forms)⟩
+  let likeliest : Judgment :=
+    ⟨"the claim is the likeliest account","Judge",rivals.flatMap (·.forms),[1,1,1,1]⟩
   let outweighs := Judgment.noLess "the claim is as likely as all else together" "Judge" n
     liable (fun r => !liable r)
   let ranked ← get (range n [likeliest] liable everywhere)
@@ -116,6 +124,50 @@ private def release : IO Unit := do
   let otherwise ← get (range n [ledger,clerk] released (fun r => !knew r))
   expect (span before == "3/5" && span after == "1/3 to 1" && span otherwise == "0 to 1") "dilation"
   IO.println (s!"Dilation · release is {span before} · {span after} if he knew · {span otherwise} if he did not")
+  -- "Whether he knew makes no difference" is two judgments once the share is stated.
+  let unaware : Event := fun r => !knew r
+  let same ← share "release three in five if he knew" "Ledger entry" released knew .equal 3 5
+  let either ← share "release three in five if he did not" "Ledger entry" released unaware .equal 3 5
+  let exact ← get (range n [clerk,same,either] liable everywhere)
+  expect (span exact == "9/25" && exact.1.attained == [9,6,6,4]) "no difference, with a number"
+  -- With a band in place of the number the claim keeps a band.
+  let band ← [(knew,"if he knew"),(unaware,"if he did not")].mapM fun (side,name) => do
+    return [← share s!"release at least half {name}" "Ledger entry" released side .atLeast 1 2,
+      ← share s!"release at most seven in ten {name}" "Ledger entry" released side .atMost 7 10]
+  let banded ← get (range n (clerk :: band.flatten) liable everywhere)
+  expect (span banded == "3/10 to 21/50") "no difference, with a band"
+  IO.println (s!"Unrelated · release 3/5 whether or not he knew gives the claim exactly {span exact}" ++
+    s!" · 1/2 to 7/10 either way gives {span banded}")
+  outright n [[ledger,clerk],[sure,known],[ledger,clerk,linked],[ledger,clerk,doubtful],[likeliest],
+    [outweighs],[capped,aside],[clerk,same,either],clerk :: band.flatten]
+  -- Two judgments that contradict each other about a keeper who released.
+  let likely ← share "knowledge given release at least three in five" "Clerk, on a keeper who released"
+    knew released .atLeast 3 5
+  let unlikely ← share "ignorance given release at least one in two" "Keeper's witness"
+    unaware released .atLeast 1 2
+  -- Both are allowed by a weighting with no release at all, and the claim then looks refuted.
+  expect ((← kind n [likely,unlikely,aside] half liable everywhere) == .never &&
+    span (← get (range n [likely,unlikely,aside] released everywhere)) == "0") "what the plain check says"
+  expect ((← get (standing n [likely,unlikely,aside])) == ⟨[[aside.label]],[likely.label,unlikely.label]⟩)
+    "the contradiction is found"
+  -- A finding in the alternative is not a contradiction.
+  let denied ← share "no release" "Ledger entry" released everywhere .atMost 0 1
+  expect ((← get (standing n [denied,linked])) == ⟨[[denied.label],[linked.label]],[]⟩) "two layers"
+  expect ((← kind n [denied,linked] ⟨.atLeast,1,2⟩ knew released) == .incoherent) "a supposition ruled out"
+  let supposed ← get (bearing n [denied,linked] released)
+  let alternative ← get (range n supposed knew released)
+  expect (supposed == [linked] && span alternative == "9/10 to 1" &&
+    (← kind n supposed ⟨.atLeast,1,2⟩ knew released) == .always) "the finding in the alternative answers"
+  expect ((← get (bearing n [denied,aside] released)).isEmpty &&
+    (← get (standing n [denied,aside])).layers.length == 1) "nothing speaks of a release"
+  -- A comparison binds the share between two accounts even where neither need have weight.
+  let ratio : Judgment :=
+    ⟨"the claim is nine times as likely as release without knowledge","Judge",[[1,-9,0,0]],[1,1,1,1]⟩
+  expect (span (← get (range n [ratio] released everywhere)) == "0 to 1" &&
+    span (← get (range n [ratio] knew released)) == "9/10 to 1") "weightings without the observation"
+  IO.println ("Conditions · two opposed judgments about a keeper who released pass the plain check and refute the claim" ++
+    " · the layered check names both" ++
+    s!" · with no release found, knowledge supposing one is still {span alternative}")
 
 private def passage : IO Unit := do
   let src ← IO.FS.readFile "experiments/reports/passage.book"
@@ -156,6 +208,7 @@ private def passage : IO Unit := do
   expect ((← reasons n (record ++ [often]) most deep said) == [right.label,wrong.label,often.label])
     "record and prior together"
   expect ((← kind n (record ++ [seldom]) most deep said) == .never) "prior below the line"
+  outright n [record,record ++ [floor,ceiling],record ++ [often],record ++ [seldom]]
   expect (span (← get (range n (record ++ [often]) deep said)) == "3/4 to 1" &&
     span (← get (range n (record ++ [seldom]) deep said)) == "0 to 8/11") "ranges on each side of the line"
   IO.println (s!"Passage · with Ira's record and no prior the gate is {span bare}" ++
@@ -188,6 +241,28 @@ private def placements : IO Unit := do
         compared := compared + 1
   IO.println s!"Agreement · forms and tallies give the same answer in {compared} comparisons"
 
+/-- With no judgment at all, every weighting is allowed. The two questions
+    a book can already ask across readings are then questions about shares. -/
+private def quantifiers : IO Unit := do
+  let d ← get (Surface.read (← IO.FS.readFile "experiments/confidence/release.book"))
+  let n := d.source.readings.length
+  let result ← events d
+  let all := fun (event : Event) => do return (← kind n [] ⟨.atLeast,1,1⟩ event everywhere) == .always
+  let any := fun (event : Event) => do return (← kind n [] ⟨.above,0,1⟩ event everywhere) != .never
+  let mut asked := 0
+  for name in ["release shown","knowledge shown","liable"] do
+    let target := Atom.mk name ["Bo"]
+    for (scope,derived) in [(Law.Across.Scope.every,← all (result target)),(.some,← any (result target))] do
+      let reply ← get (d.ask ⟨some scope,.ground target⟩)
+      let some (_,counted) := reply.across | throw (IO.userError "expected a count")
+      expect ((Quantifier.ofScope scope).evaluate counted == (if derived then .yes else .no)) name
+      asked := asked + 1
+  expect ((← all everywhere) && (← any everywhere)) "a result in every reading"
+  expect (!(← all fun _ => false) && !(← any fun _ => false)) "a result in no reading"
+  expect ((← kind n [] half (result ⟨"liable",["Bo"]⟩) everywhere) == .open) "no judgment, no share"
+  IO.println (s!"Quantifiers · with no judgment, every reading is share 1 always and some reading is share above 0 possible," ++
+    s!" as the book answers on {asked} questions")
+
 /-- How far separate shares for each element carry a claim that needs all
     of them, whatever the elements have to do with each other. -/
 private def conjunctions : IO Unit := do
@@ -217,7 +292,7 @@ private def conjunctions : IO Unit := do
 private def refusals : IO Unit := do
   rejects (Judgment.share "x" "Clerk" 4 everywhere everywhere .above 1 2) "at least, at most or exactly"
   rejects (Judgment.share "x" "Clerk" 4 everywhere everywhere .atLeast 1 0) "positive denominator"
-  let unsourced : Judgment := ⟨"hunch","",[[1,0,0,0]]⟩
+  let unsourced : Judgment := ⟨"hunch","",[[1,0,0,0]],[1,1,1,1]⟩
   rejects (half.problem 4 [unsourced] everywhere everywhere) "needs a source"
   rejects ((Threshold.mk .equal 1 2).problem 4 [] everywhere everywhere) "at least or at most"
   -- A certificate that does not add up is refused whoever proposes it.
@@ -241,6 +316,7 @@ private def sweep : IO Unit := do
   let mut seed := 20261216
   let mut seen := [0,0,0,0]
   let mut ranges := 0
+  let mut depths := [0,0,0]
   for round in [0:600] do
     let n := 3 + round % 3
     let mut statements := []
@@ -260,14 +336,29 @@ private def sweep : IO Unit := do
       let high ← get (p.limit event true)
       expect (low.num * high.den ≤ high.num * low.den) "a least share above the greatest"
       ranges := ranges + 1
-  expect (seen.all (· > 0)) "the sweep missed a kind of answer"
+    -- The same statements as judgments, each about some of the readings.
+    let mut js : List Judgment := []
+    for (form,i) in statements.zipIdx do
+      let (mask,s) := draw seed n 1
+      seed := s
+      let within := if mask.all (· ≤ 0) then List.replicate n 1 else mask.map fun x => if x > 0 then 1 else 0
+      js := js ++ [⟨toString i,"Generated",[form],within⟩]
+    let stand ← get (standing n js)
+    expect ((stand.layers.flatten ++ stand.clash).mergeSort == (js.map (·.label)).mergeSort)
+      "a judgment placed twice or not at all"
+    expect (found != .incoherent || !stand.clash.isEmpty || js.isEmpty) "a clash the layers missed"
+    let depth := if !stand.clash.isEmpty then 2 else if stand.layers.length > 1 then 1 else 0
+    depths := depths.zipIdx.map fun (c,i) => if i == depth then c + 1 else c
+  expect (seen.all (· > 0) && depths.all (· > 0)) "the sweep missed a kind of answer"
   IO.println (s!"Sweep · 600 generated problems answered and checked · always {seen.getD 0 0}," ++
-    s!" never {seen.getD 1 0}, open {seen.getD 2 0}, incoherent {seen.getD 3 0} · {ranges} ranges")
+    s!" never {seen.getD 1 0}, open {seen.getD 2 0}, incoherent {seen.getD 3 0} · {ranges} ranges" ++
+    s!" · conditions live outright {depths.getD 0 0}, in layers {depths.getD 1 0}, clashing {depths.getD 2 0}")
 
 def main : IO Unit := do
   release
   passage
   placements
+  quantifiers
   conjunctions
   refusals
   sweep

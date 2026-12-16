@@ -55,11 +55,13 @@ The three Release tables above each say exactly how knowledge goes with release.
 | Each at least 9/10 | 4/5 to 1 | Yes, and both judgments are needed |
 | 3/5 each, and knowledge given release at least 9/10 | 27/50 to 3/5 | Yes, and the separate assessment of knowledge is spare |
 | 3/5 each, and knowledge given release at most 4/5 | 1/5 to 12/25 | No |
+| Knowledge 3/5, and release 3/5 whether or not he knew | 9/25 | No |
+| Knowledge 3/5, and release between 1/2 and 7/10 whether or not he knew | 3/10 to 21/50 | No |
 | The claim is the likeliest of the four accounts | 1/4 to 1 | Open |
 | The claim is as likely as everything else together | at least 1/2 | Open, because a tie is allowed |
 | Release at most 3/5 and liability at least 7/10 | none | These two cannot both stand |
 
-In the first row the ends of the range are the “apart” and “together” tables from the section above. Saying nothing about dependence means allowing both. In the second row no judgment about dependence is needed. In the third a single conditional judgment replaces the table.
+In the first row the ends of the range are the “apart” and “together” tables from the section above. Saying nothing about dependence means allowing both. In the second row no judgment about dependence is needed. In the third a single conditional judgment replaces the table. The fifth row is the “unrelated” table, reached by two judgments and no multiplication.
 
 **The judge is asked only what the decision turns on.** With 3/5 each, the claim is more likely than not exactly when the share of knowledge among releases exceeds 5/6. One yes-or-no question about a single share replaces a table. The same calculation on Passage gives a prior. Ira's record alone leaves the gate anywhere from 0 to 1. A prior between 1/5 and 1/2 gives 1/2 to 4/5. The note is enough from a prior of 3 days in 7 and never enough at 2 in 5 or less.
 
@@ -88,11 +90,35 @@ Each element can fail in its own part of the weight. With nothing known about ho
 
 The third column asks whether the claim outweighs each rival account taken alone. It depends on how the accounts are divided. Tell the claim in the first row as two stories of weight 5 and 4 and it loses to a rival of weight 6. Merge the three rivals and it loses 9 to 16. A share of the total has no such dependence, by `split`.
 
-### Two things that surprised me
+### A judgment about a case that cannot arise
+
+“Of the readings where he released, he knew in at least 3/5.” “Of the readings where he released, he did not know in at least 1/2.” These contradict each other. The first version of this check allowed both, by giving every reading with a release no weight. It then reported the claim refuted. Both judgments hold for free where their condition never happens.
+
+Each judgment now records the readings it speaks of, and `standing` sorts a list into layers.
+
+| The judge says | Plain check | Layered check |
+|---|---|---|
+| The two judgments above, and knowledge at least 1/2 | Coherent, release has share 0, claim refuted | The two clash, and the third is not blamed |
+| No release. Supposing one, he knew in at least 9/10 | Coherent, and “did he know, supposing a release” cannot be asked | Two layers, and the question has the answer 9/10 to 1 |
+| No release, and knowledge at least 1/2 | The same | One layer, and nothing speaks of a release |
+
+The second row is a finding in the alternative, “he did not release it, and had he done so he would have known”. It is no contradiction, and it answers a question the first finding rules out. The method is the consistency algorithm of [Walley, Pelessoni and Vicig](https://sites.units.it/renatop/papers/NETecRep-2.pdf), whose §2.1 gives the first row as its example. Their multipliers are the certificates here.
+
+Requiring weight on every condition could have meant a new search for every question. It does not.
+
+| Statement | Theorem |
+|---|---|
+| Conditions that can each carry weight can all carry it at once | `live_together` |
+| A settled question that allows equality has the same answer with or without the requirement | `Question.settled_live` |
+| So does a refuted question that excludes equality | `Question.refuted_live` |
+
+### Three things that surprised me
 
 **Learning more can widen a range.** With release at 3/5 and knowledge at 3/5, release is exactly 3/5. Once the judge learns whether Bo knew, release is 1/3 to 1 if he did and 0 to 1 if he did not. Both ranges contain 3/5 and neither is narrower. This is correct. The shares never said how the two facts relate, and the question now depends on it. Further judgments only narrow a range. A further observation changes the question.
 
-**“Unrelated” is not one of these judgments.** Two tables in which release and knowledge are unrelated add up to a table in which they are related. Every judgment here survives adding tables. The [model tables](../../Law/Weights.lean) of the first experiment go the other way. A variable declared with no parent is unrelated to the earlier ones, and nothing asks the author to confirm that.
+**“Unrelated” needs a number.** Two tables in which release and knowledge are unrelated add up to a table in which they are related. Every judgment here survives adding tables, so “unrelated” alone is not one of them. “Release is 3/5 whether or not he knew” is two of them, and it gives the claim exactly 9/25. The [model tables](../../Law/Weights.lean) of the first experiment go the other way. A variable declared with no parent is unrelated to the earlier ones, and nothing asks the author to confirm that.
+
+**The book's own questions are the case of no judgment.** With nothing said, every table of weights is allowed. “Every reading supports” is then a share of 1 under all of them, and “some reading supports” is a share above 0 under one of them. The check compares both with the book's answers on six questions. A weight adds to the language's existing questions and replaces none of them.
 
 ## What a weight means
 
@@ -121,6 +147,8 @@ A [judgment](../../Law/Weights/Judgments.lean) is a linear form over the reading
 
 An exact simplex [search](../../Law/Weights/Search.lean) proposes these. Nothing it returns is relied on. The [checker](../../Law/Weights/Certificate.lean) accepts a proposal only by arithmetic, and `Certificate.sound` proves that an accepted certificate holds for every table of weights. A fault in the search could make a question go unanswered. It could not produce a wrong answer. `Question.settled_stays` shows that a settled answer survives any further judgment.
 
+A question asked after an observation counts only the tables that give the observation some weight. “The claim is nine times as likely as release without knowledge” puts knowledge given release at 9/10 to 1, although release itself may have any share from 0 to 1.
+
 A model is a list of named variables. Each has a source, optional parents and a table of weights. `check` refuses a table whose rows have different totals, because that table would shift an earlier share while appearing only to add a report. It also refuses a parent declared later, a missing row and a weight with no stated source. The theorem covers the combinator. The connection from `check` to its hypothesis is tested here and remains unproved.
 
 **The book decides what can be observed.** An observation in the Passage tests is a ground the book found, such as an admitted and unwithdrawn note N1 behind `affirmation`. Mo is posted at the West gate and Ira is not. The same note about West moves the share to 2/3 when Mo files it and cannot be observed when Ira does. An observation that no reading satisfies is an error. The same holds for a zero denominator. A pending reading blocks the family, as it does for a count.
@@ -135,16 +163,19 @@ lake env lean --run experiments/confidence/Bounds.lean
 
 [The check](Check.lean) compares each updated share in the first table with Bayes' rule computed separately in exact rationals. It verifies that adding Mo leaves the prior at 1/3 under both tables and that Mo's own record is the same in both. It checks all three Release tables for equal element shares. On ten questions about the listed readings of Passage and Release, unit weights give the same answer as `more than half of the listed readings support`.
 
-[The second check](Bounds.lean) asserts every cell of the tables in the second half of this page. It compares the linear forms with the tallies of the first check on 36 questions. It also generates 600 small problems and requires a checked answer for each. All four answers occur.
+[The second check](Bounds.lean) asserts every cell of the tables in the second half of this page. It compares the linear forms with the tallies of the first check on 36 questions. It also generates 600 small problems and requires a checked answer for each. All four answers occur. The same statements, each given a condition, must each land in exactly one layer or in the clash. Lists with one layer, with several and with a clash all occur.
 
 ## Limits
 
 * **No book syntax.** Models, judgments, observations and thresholds are Lean values in the checks. `lawbook` cannot ask a weighted question, and a book cannot state a weight or a judgment.
 * **The numbers are inputs.** Nothing here assesses whether four in five is right or whether two scouts looked independently. Rows three and four differ only in that assumption.
-* **Every combination is enumerated.** Three two-valued variables give eight readings, and the search has one unknown per reading. There is no compact inference, no sampling and no continuous quantity.
-* **Judgments are closed and linear.** “At least”, “at most”, “exactly” and “no less likely than” are available. “More than” is a question only. “Unrelated” and “four times as likely under one account as under the other” are products of weights and are outside this form.
+* **Every combination is enumerated.** Three two-valued variables give eight readings, and the search has one unknown per reading. A range over 64 readings took about two seconds here and one over 256 readings about a minute. There is no compact inference, no sampling and no continuous quantity.
+* **Judgments are closed and linear.** “At least”, “at most”, “exactly” and “no less likely than” are available. “More than” is a question only. “Unrelated” with no stated share is a product of weights and is outside this form. So is “the note is four times as likely from a deep gate as from a shallow one”, the form in which forensic reports are usually given.
+* **Layers are not yet applied for you.** `kind` and `range` use every judgment on the list. `standing` and `bearing` are separate calls, and a caller who skips them gets the plain check of the table above.
 * **Ranges assume a settled reading.** The bounds here use results that each reading supports or settles against. They are not yet combined with the range that an unsettled policy gives in the first half.
 * **A hand-written list needs care.** Generated readings are exclusive and cover the model. For readings an author lists and weights by name, nothing checks either property.
 * **Withdrawal is unmodeled.** The book gives a withdrawn note no position. Whether the withdrawal itself is informative would need its own variable.
 * **One kind of uncertainty.** Competing interpretations of a rule stay an unweighted list, and an actor's choice stays a choice. This experiment does not nest a share inside either.
+
+[What a weight can decide](../../docs/semantics/weights.md) places both experiments in the literature on proof and on imprecise probability, with the objections courts have raised.
 * **No legal standard is asserted.** The Release table shows that placement matters. Which placement a particular standard of proof requires is a question about that standard.

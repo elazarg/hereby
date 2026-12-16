@@ -1,14 +1,15 @@
 import Law.Layers
+import Law.Relations.Bindings
 
-/-! Indexed evaluation of finite tables with known membership. Fall back to
+/-! Indexed evaluation of finite relations with known membership on each call. Fall back to
     Layers.Checked.run on any failed precondition, including resource bounds.
     Only positive premises restrict the search. The ordinary guard evaluator
     checks every surviving binding, including exclusions. -/
 namespace Law.Indexed
 open Law.Rel
 
-/-- A successful lookup of a table means that *all* its rows are known.
-    A table with no tuples and a missing table are different. -/
+/-- Positive rows for joins. Presence alone does not license a negative
+    read. The store checks the footprint of each call before pruning. -/
 abbrev Tables := List (String × List Names)
 
 private def domain (p : Program) (f : Frame) (x : String) : Option Names := do
@@ -42,7 +43,7 @@ private def join (left : Array Env) (known : Names) (args : Names) (rows : List 
   let mut index : Std.HashMap Names (Array Env) := {}
   for row in rows do
     let env := args.zip row
-    unless env.all (fun (x,v) => env.lookup x == some v) do continue
+    unless Bindings.fits args row do continue
     let key ← shared.mapM (env.lookup ·)
     let part ← fresh.mapM fun x => do return (x,← env.lookup x)
     index := index.insert key ((index.getD key #[]).push part)
@@ -118,13 +119,12 @@ private def close (rules : List Induction.Instance) : Option (List Hit) := do
       for j in waiting do ready := ready.insert j
   return hits.toList
 
-/-- Keep deterministic rows for joins and a membership index for guards.
-    A table may be available because it was declared Complete or because
-    every cell was explicitly supplied. The latter count relies on
-    Record.check having verified domains, arities and uniqueness. -/
+/-- Keep both signs for open relations. The positive rows alone drive
+    joins. Derived relations and closed inputs have total membership. -/
 private structure Store where
   tables : Tables := []
   index : Std.HashMap String (Std.HashSet Names) := {}
+  explicit : Std.HashMap String (Std.HashSet Names) := {}
 
 private def Store.add (s : Store) (name : String) (rows : List Names) : Store := Id.run do
   let mut keys : Std.HashSet Names := {}
@@ -133,23 +133,51 @@ private def Store.add (s : Store) (name : String) (rows : List Names) : Store :=
     if keys.contains row then continue
     keys := keys.insert row
     ordered := ordered.push row
-  return ⟨(name,ordered.toList) :: s.tables,s.index.insert name keys⟩
+  return {s with tables := (name,ordered.toList) :: s.tables, index := s.index.insert name keys}
 
 private def Store.lookup (s : Store) : Lookup := fun a => do
-  let some rows := s.index[a.name]? | throw ("incomplete table " ++ a.name)
+  let some rows := s.index[a.name]? | throw ("unknown table " ++ a.name)
+  if let some cells := s.explicit[a.name]? then
+    unless cells.contains a.args do throw s!"no finding for {a.text}"
   return rows.contains a.args
 
 private def inputs (p : Program) (r : Record) : Option Store := do
-  guard (r.disputed.isEmpty && p.views.isEmpty)
+  guard r.disputed.isEmpty
   let () ← (r.check p).toOption
   let mut s : Store := {}
   for a in p.inputs do
     let facts := r.fixed.filter (·.1.name == a.name)
     unless r.closed.contains a.name do
-      let sizes ← a.args.mapM fun role => (domain p r.frame role).map List.length
-      if facts.length != sizes.prod then continue
+      let cells := Std.HashSet.ofList (facts.map (·.1.args))
+      s := {s with explicit := s.explicit.insert a.name cells}
     s := s.add a.name (facts.filterMap fun (x,b) => if b then some x.args else none)
   return s
+
+/-- The eager evaluator reads each call at every assignment, including
+    losing branches and bound aggregate columns. Its footprint has one
+    coordinate per distinct actual role. Record.check ensures the supplied
+    rows are distinct and in-domain. Only rows fitting this call count.
+    A view may additionally inspect other clock values at a positive cell.
+    Validate those reads with the original view and the raw signed lookup. -/
+private def Store.covers (s : Store) (p : Program) (f : Frame) (a : Atom) : Bool := Id.run do
+  if let some cells := s.explicit[a.name]? then
+    let roles := a.args.eraseDups
+    let mut size := 1
+    for x in roles do
+      let some xs := domain p f x | return false
+      size := size * xs.length
+    if cells.size < size then return false
+    if roles.length != a.args.length then
+      let mut matched := 0
+      for row in cells do
+        if Bindings.fits a.args row then matched := matched + 1
+      if matched != size then return false
+  if p.views.any (·.relation == a.name) then
+    let some rows := s.tables.lookup a.name | return false
+    for row in rows do
+      if Bindings.fits a.args row then
+        if (viewed p f s.lookup ⟨a.name,row⟩).toOption.isNone then return false
+  return true
 
 /-- Use the same guard evaluator and induction grounder as ordinary runs.
     Any incomplete read or failed precondition requests the reference path. -/
@@ -165,15 +193,16 @@ def run? (plan : Layers.Checked .sorts) (r : Record) : Option (List Hit) := do
     let deferred := match stage with
       | .plain _ => none
       | .inductiveRule step => some step.premise
-    let select : Assignments := fun p frame rule =>
+    let select : Assignments := fun p frame rule => do
+      for g in rule.tests do
+        let some (_,a) := g.read? | continue
+        unless deferred == some a.name || store.covers p frame a do throw "incomplete read"
       needSome "index unavailable" (candidates p frame store.tables rule deferred)
     let (name,more) ← match stage with
       | .plain doc => do
         let [out] := doc.body.outputs | none
-        guard doc.body.views.isEmpty
         pure (out.name,← (Rel.runWith select doc r.frame store.lookup).toOption)
       | .inductiveRule step => do
-        guard step.doc.body.views.isEmpty
         let instances ← (step.instancesWith select r.frame store.lookup).toOption
         pure (step.result,← close instances)
     hits := hits ++ more.toArray

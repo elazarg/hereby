@@ -165,7 +165,111 @@ Register"#).replace "After the register" r#"After the register
     expect (!pairs.isEmpty && pairs.all (·.positive.verb == verb)) "wrong stage for conflict"
   IO.println "Relay · three readings, six round trips, register exports, witness and coverage checks"
 
+/-- Each of the four cells can be absent, explicitly No or explicitly Yes.
+    Insist on the index for every successful run, and compare the original
+    error when eager evaluation encounters a missing cell or time. -/
+private def footprints : IO Unit := do
+  let base := r#"Roles
+  "x" from "points"
+  "y" from "points"
+
+Findings
+  fixed "edge" for "x", "y"
+  fixed "empty" for "x"
+
+In each reading
+  "blocked" for "x"
+    under "Blocked" if "empty" and "edge" using "x" as "y"
+  "loop" for "x"
+    under "Present" if "edge" using "x" as "y"
+  "missing" for "x"
+    under "Absent" if not "edge" using "x" as "y"
+
+Evidence
+Domain "points" contains "b", "a"
+At 1 in "points" place "a"
+At 2 in "points" place "b"
+Complete "empty""#
+  let view := base.replace "\n\nIn each reading" "\nIn \"edge\" keep earliest \"y\" per \"x\"\n\nIn each reading"
+  let tied := view.replace "At 2" "At 1"
+  let undated := view.replace "At 2 in \"points\" place \"b\"\n" ""
+  let mixed := base.replace "under \"Absent\" if not \"edge\" using \"x\" as \"y\""
+    "under \"Absent\" if exactly 0 distinct \"y\" in \"edge\""
+  for (raw,count) in [(base,36),(view,25),(tied,25),(undated,12),(mixed,16)] do
+    let p := (← get (Surface.read raw)).plan
+    let mut ok := 0
+    for mask in [:81] do
+      let mut fixed := []
+      for (pair,i) in [["a","a"],["a","b"],["b","a"],["b","b"]].zipIdx do
+        let cell := mask / (3^i) % 3
+        if cell != 0 then fixed := (Atom.mk "edge" pair,cell == 2) :: fixed
+      let r := {p.base with fixed}
+      let indexed := Law.Indexed.run? p.first r
+      match p.first.run r.frame (r.lookup []) with
+      | .ok hits =>
+        ok := ok + 1
+        expect (indexed == some hits) s!"wrong trace or fallback at {mask}"
+      | .error e =>
+        expect indexed.isNone s!"masked {e}"
+        let .error msg := p.initial r | throw (IO.userError "incomplete read accepted")
+        expect (msg == e) s!"changed first error {e}"
+    expect (ok == count) s!"footprint expected {count} successes, got {ok}"
+  IO.println "405 partial records · positive, negative, earliest, ties, missing clocks and counted columns"
+
+private def wide : IO Unit := do
+  let header := r#"Roles
+  "from" from "places"
+  "via" from "places"
+  "to" from "places"
+
+Findings
+  fixed "offer" for "from", "via", "to"
+
+In each reading
+  "route" for "from", "to"
+    under "Transfer" for some "via" if "offer"
+  "listed" for "from", "to"
+    under "Advertise" if "route"
+
+Evidence
+Domain "places" contains "#
+  let places := (List.range 80).map fun i => s!"s{i}"
+  let domain := header ++ String.intercalate ", " (places.map quote)
+  let offers := places.reverse.map fun x =>
+    (if ["s2","s10"].contains x then "Yes " else "No ") ++
+      (Atom.mk "offer" ["s1",x,"s5"]).text
+  let d ← get (Surface.read (String.intercalate "\n" (domain :: offers)))
+  let .error e := d.run | throw (IO.userError "unrestricted open record accepted")
+  expect (e.contains "too many assignments") e
+  let [(_, .supported hits)] ← get (d.focus ⟨"route",["s1","s5"]⟩)
+    | throw (IO.userError "focused transfer")
+  expect (hits.map (·.binding.lookup "via") == [some "s2",some "s10"]) "focused witness order"
+  let target := Atom.mk "listed" ["s1","s5"]
+  let [(_, .supported _)] ← get (d.focus target) | throw (IO.userError "focused helper")
+  let gap ← get (Surface.read (String.intercalate "\n" (domain :: offers.tail)))
+  let .error msg := gap.focus target | throw (IO.userError "missing failed alternative")
+  expect (msg.contains "no finding" && msg.contains "s79") msg
+  -- The diagonal is fully supplied. Counting an item scans all 'via'
+  -- values for that diagonal, even after seeing two positive cells.
+  let counted := (domain.splitOn "In each reading").headD "" ++ r#"In each reading
+  "options" for "from"
+    under "Enough" if at least 2 distinct "via" in "offer" using "from" as "to"
+
+Evidence
+Domain "places" contains "# ++ String.intercalate ", " ((places.take 3).map quote)
+  let rows := (places.take 3).flatMap fun x => (places.take 3).map fun v =>
+    "Yes " ++ (Atom.mk "offer" [x,v,x]).text
+  let small ← get (Surface.read (String.intercalate "\n" (counted :: rows)))
+  let p := small.plan
+  let reference ← get (p.first.run p.base.frame (p.base.lookup []))
+  expect (reference.length == 3 && Law.Indexed.run? p.first p.base == some reference) "counted diagonal"
+  let short := {p.base with fixed := p.base.fixed.dropLast}
+  expect (Law.Indexed.run? p.first short).isNone "early aggregate exit"
+  IO.println "80 places · two ordered witnesses in 80 demanded assignments out of 512,000, counted diagonals checked"
+
 def main : IO Unit := do
+  footprints
+  wide
   relay
   ring
   graphs

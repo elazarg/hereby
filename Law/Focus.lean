@@ -1,4 +1,5 @@
 import Law.Query
+import Law.Relations.Bindings
 
 /-! A separate question contract. Reuse the ordinary evaluator on a closed
     set of assignments. Certification still checks the entire source. -/
@@ -14,12 +15,23 @@ private structure Demand where
 private def Demand.needs (d : Demand) (name : String) :=
   d.whole.contains name || d.cells.any (·.name == name)
 
-/-- Keep all witnesses in reference order, including failed alternatives.
-    Both passes use the same head filter. -/
+/-- Compile the demanded heads into restrictions on the product. Each
+    checked head fixes all result roles. Only the projected witnesses
+    vary for a given head. Both passes keep their reference order. -/
 private def Demand.assign (d : Demand) : Assignments := fun p frame rule => do
-  let rows ← Law.Rel.bind p frame rule
-  if d.whole.contains rule.result.name then return rows
-  rows.filterM fun env => do return d.cells.contains (← ground env rule.result)
+  let head := rule.result
+  if d.whole.contains head.name then return ← Law.Rel.bind p frame rule
+  let choices := d.cells.filterMap fun cell =>
+    if cell.name == head.name then some (head.args.zip cell.args) else none
+  let mut size := choices.length
+  let mut columns := #[]
+  for k in rule.vars do
+    let domain ← p.domain k
+    let some xs := frame.domains.lookup domain | throw s!"missing domain {domain}"
+    if !head.args.contains k then size := size * xs.length
+    if size > 65536 then throw s!"too many assignments in {rule.label}"
+    columns := columns.push (k,xs)
+  return Bindings.restrict columns.toList choices
 
 /-- A negative premise reads the same cell as a positive one. A reduction
     needs the complete column for this group, even when the threshold is zero. -/
@@ -40,7 +52,7 @@ private def select (p : Plan) (target : Atom) : Except String Layers.Selection :
     | throw "focus requires a per-reading result before the register"
   p.checkTarget sig target
   let guards := (Coverage.required p.coverage target).filterMap id
-  let mut d : Demand := {cells := target :: guards}
+  let mut d : Demand := {cells := (target :: guards).eraseDups}
   for (name,reads) in p.dependencies.reverse do
     unless d.needs name do continue
     let atomic := reads.contains name || p.resultKeys.any (·.spec.name == name) ||

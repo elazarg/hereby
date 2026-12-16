@@ -1,14 +1,2 @@
 .lake/
 __pycache__/
-
-# Offline pages generated at the repository root by the trial guides.
-/explore.html
-/gift.html
-/handoff.html
-/law-04.html
-/law-05.html
-/law-06.html
-/market.html
-/radio.html
-/review.html
-/watches.html

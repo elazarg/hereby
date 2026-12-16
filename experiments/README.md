@@ -13,6 +13,7 @@ Run `bash experiments/check.sh` for this group alone.
 | Can a rule consume a partial decision or a computed balance? | [Flight and ledger](calculations/README.md) |
 | What follows when only some candidates have been checked? | [Roster bounds and quantification across readings](quantification/README.md) |
 | What if a report contradicts a measurement? | [Source attribution, withdrawal and competing policies](reports/README.md) |
+| How likely is an outcome, and how much does a second report add? | [Weighted readings, observations and shares](confidence/README.md) |
 | Can the rule compute a majority, a ratio or a player's remaining reserve? | [Exact quantities and grouped totals](quantities/README.md) |
 | Can one engine handle illegal moves and prohibited filings? | [Steps and event replay](steps/README.md) |
 | Can one book describe an entire game? | [Lantern Paths and the turn runner](turns/README.md) |

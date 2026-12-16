@@ -1,0 +1,31 @@
+Roles
+  "keeper" from "keepers"
+
+Findings
+  varying "released" for "keeper"
+  varying "knew" for "keeper"
+
+In each reading
+  "release shown" for "keeper"
+    under "4(a) Release" if "released"
+  "knowledge shown" for "keeper"
+    under "4(b) Knowledge" if "knew"
+  "liable" for "keeper"
+    under "4 Knowing release" if "released" and "knew"
+
+Evidence
+Domain "keepers" contains "Bo"
+Complete "released"
+Complete "knew"
+
+Reading "Both"
+Yes "released" for "Bo"
+Yes "knew" for "Bo"
+
+Reading "Release only"
+Yes "released" for "Bo"
+
+Reading "Knowledge only"
+Yes "knew" for "Bo"
+
+Reading "Neither"

@@ -1,0 +1,28 @@
+# Tidewater. The votes as cast, from the four opinions.
+yes accepts(Black, power)
+yes accepts(Burton, power)
+yes accepts(Rutledge, state)
+yes accepts(Murphy, state)
+
+== the judgment: five Justices sustain the Act, and neither ground has five
+yes accepts(Jackson, power)
+? ask judgment() = always
+? ask accepted(state) = never
+? ask accepted(power) = never
+? ask reasoned() = never
+? why judgment() = Majority on the result [n=5]!
+
+== one vote on one question carries the result
+vary accepts(Jackson, power) = jackson
+? ask judgment() = jackson
+? ask reasoned() = false
+
+== had one dissenter accepted either ground, a ground would still lack a majority
+yes accepts(Jackson, power)
+vary accepts(Reed, power) = reed
+? ask judgment() = true
+? ask accepted(power) = false
+
+# A count runs over the nine named Justices. It must not change when one
+# disputed vote is written as two cells that cannot both be true.
+~ ask judgment() with Jackson's vote given as two exclusive findings = the same condition

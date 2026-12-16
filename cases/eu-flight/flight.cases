@@ -1,0 +1,95 @@
+# Regulation 261/2004. Each scenario sits on one boundary of the text.
+
+== 5(1)(c)(i): informed twenty days ahead
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+yes informed(F,20)
+? ask nothing(F) = always
+? why excused(F) = 5.1.c.i Two weeks!
+
+== 5(1)(c)(i): exactly two weeks is "at least two weeks"
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+yes informed(F,14)
+? ask nothing(F) = always
+
+== 5(1)(c)(ii): ten days ahead; the offered flight must arrive "less than four hours" late
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+yes informed(F,10)
+yes rerouted(F)
+yes earlier(F,2)
+vary later(F,3) = three
+vary later(F,4) = not three
+? ask nothing(F) = three
+? ask compensation(F,250) = not three
+? ask compensation(F,125) = never
+
+== 5(1)(c)(iii) meets 7(2)(a): two hours late is not "less than two" yet does "not exceed two"
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+yes informed(F,3)
+yes rerouted(F)
+yes earlier(F,1)
+yes later(F,2)
+? ask compensation(F,125) = always
+? ask compensation(F,250) = never
+? why compensation(F,125) = 7.2 Reduced by half [b=250]!
+
+== 5(4): the carrier cannot show any notice, and offered nothing
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+? ask compensation(F,250) = always
+
+== 5(3): extraordinary circumstances are disputed
+no intra(F)
+yes distance(F,2800)
+yes cancelled(F)
+vary extraordinary(F) = shown
+? ask compensation(F,400) = not shown
+? ask nothing(F) = shown
+
+== 7(1)(a): 1500 km is "1500 kilometres or less"
+no intra(F)
+yes distance(F,1500)
+yes cancelled(F)
+? ask compensation(F,250) = always
+
+== 7(1)(b), (c): beyond 3500 km the amount depends on whether the flight is intra-Community
+vary intra(F) = within
+yes distance(F,5600)
+yes cancelled(F)
+? ask compensation(F,400) = within
+? ask compensation(F,600) = not within
+
+== a required fact is missing: nobody said whether the flight is intra-Community
+yes distance(F,5600)
+yes cancelled(F)
+? ask compensation(F,600) = error missing intra(F)
+
+== Sturgeon, ruling 2: three hours late on arrival, read with and without the ruling
+no intra(F)
+yes distance(F,1200)
+yes delay(F,3)
+? ask compensation(F,250) = always
+? ask compensation(F,250) --without Sturgeon Long delay = never
+? ask compensation(F,250) --vary Sturgeon Long delay = [Sturgeon Long delay]
+
+== Sturgeon, ruling 2: two hours late is not enough under either reading
+no intra(F)
+yes distance(F,1200)
+yes delay(F,2)
+? ask compensation(F,250) --vary Sturgeon Long delay = false
+
+# A burden of proof says who loses while a fact stays open. Here that is
+# written into the inputs. A kernel that knew the rule could take the fact
+# itself as disputed and still answer.
+~ ask compensation(F,250) with extraordinary(F) unresolved and the burden on the carrier = always
+# Amounts are tabulated. Half of an amount and a comparison with a constant
+# are both written with tables or one-row sums.
+~ ask compensation(F, bracket / 2) without the table half = always

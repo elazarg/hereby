@@ -1,0 +1,19 @@
+# Wyeth v. Levine, 555 U.S. 555 (2009); PLIVA, Inc. v. Mensing, 564 U.S. 604 (2011);
+# 21 CFR 314.70(c)(6)(iii)(A). Passages in SOURCE.md.
+# Two sources of duty and one actor. The question is what the actor can do
+# alone, whatever the agency and the brand-name maker do.
+type Action = keep, strengthen
+# the manufacturer makes a generic copy
+input generic() closed
+# the brand-name label carries the stronger warning. Not for a generic maker to decide.
+input brand_strengthened() closed
+
+define state_duty(a:Action)
+  under State law Adequate warning if a = @strengthen
+define federal(a:Action)
+  under CBE Change before approval if not generic()
+  under Sameness Same label as the brand if generic() and ((a = @strengthen and brand_strengthened()) or (a = @keep and not brand_strengthened()))
+define lawful(a:Action)
+  under Both duties if state_duty(a) and federal(a)
+define conflict()
+  under Impossibility if not some a:Action (lawful(a))

@@ -1,0 +1,52 @@
+# FIDE Laws of Chess (2023), Articles 3.8.2 and 9.2. Full text in SOURCE.md.
+# White's castling over a short game. A right once lost stays lost; a
+# prevention ends with its cause. Two positions that look alike on the board
+# are not "the same" if the rights differ.
+type Time = 1, 2, 3, 4, 5, 6
+type Wing = kingside, queenside
+type Piece = king, rook_a, rook_h
+type Square = b1, c1, d1, e1, f1, g1
+input next(Time, Time) closed
+yes next(1,2)
+yes next(2,3)
+yes next(3,4)
+yes next(4,5)
+yes next(5,6)
+input rook(Wing, Piece) closed
+yes rook(kingside, rook_h)
+yes rook(queenside, rook_a)
+# 3.8.2.2: the king's square, the square it must cross, the square it is to occupy
+input path(Wing, Square) closed
+yes path(kingside, e1)
+yes path(kingside, f1)
+yes path(kingside, g1)
+yes path(queenside, e1)
+yes path(queenside, d1)
+yes path(queenside, c1)
+
+# the piece moved on the move made at this time
+input moved(Piece, Time) closed
+input attacked(Square, Time) closed
+input between(Wing, Time) closed
+# 9.2.3: same player to move, same kinds and colours on the same squares
+input alike(Time, Time) closed
+input en_passant(Time) closed
+
+define right(w:Wing, t:Time)
+  under 3.8.2 Start of the game if t = @1
+  under 3.8.2.1 Not yet lost for e:Time if next(e,t) and right(w,e) and not moved(@king,e) and not some r:Piece (rook(w,r) and moved(r,e))
+define prevented(w:Wing, t:Time)
+  under 3.8.2.2 Attacked square for s:Square if path(w,s) and attacked(s,t)
+  under 3.8.2.2 Piece between if between(w,t)
+define may_castle(w:Wing, t:Time)
+  under 3.8.2 Castling if right(w,t) and not prevented(w,t)
+define differs(t:Time, u:Time)
+  under 9.2.3.2 Castling rights for w:Wing if (right(w,t) and not right(w,u)) or (right(w,u) and not right(w,t))
+  under 9.2.3.1 En passant if (en_passant(t) and not en_passant(u)) or (en_passant(u) and not en_passant(t))
+define same(t:Time, u:Time)
+  under 9.2.3 Same position if alike(t,u) and not differs(t,u)
+define earlier(e:Time, t:Time)
+  under Next move if next(e,t)
+  under Later moves for m:Time if next(e,m) and earlier(m,t)
+define claim(t:Time)
+  under 9.2 Third occurrence if count e:Time (same(e,t) and (e = t or earlier(e,t))) >= 3

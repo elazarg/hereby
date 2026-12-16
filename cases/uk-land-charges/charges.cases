@@ -1,0 +1,35 @@
+# Land Charges Act 1972. The same unregistered charge, asked person by person.
+# bank: buys a legal estate for money. daughter: takes a legal estate in consideration of marriage.
+# tenant: pays for an equitable interest only. donee: takes a legal estate as a gift.
+yes class_c(option, estate_contract)
+yes class_c(mortgage, puisne_mortgage)
+yes for_value(bank)
+yes for_money(bank)
+yes legal_estate(bank)
+yes for_value(daughter)
+yes legal_estate(daughter)
+yes for_value(tenant)
+yes for_money(tenant)
+yes legal_estate(donee)
+
+== 4(6): an unregistered estate contract fails only against a buyer of a legal estate for money
+? ask binds(option, bank) = never
+? ask binds(option, daughter) = always
+? ask binds(option, tenant) = always
+? ask binds(option, donee) = always
+
+== 4(5): an unregistered puisne mortgage fails against every purchaser for value
+? ask binds(mortgage, bank) = never
+? ask binds(mortgage, daughter) = never
+? ask binds(mortgage, tenant) = never
+? ask binds(mortgage, donee) = always
+
+== 4(5), 4(6): registration before completion saves both
+vary registered_before_completion(option) = entry
+yes registered_before_completion(mortgage)
+? ask binds(option, bank) = entry
+? ask binds(mortgage, tenant) = always
+
+# 11(5), (6): an entry made within fifteen working days after an official search
+# certificate does not affect a purchaser who completes within that time.
+~ ask binds(option, bank) with entry on day 3, certificate on day 1, completion on day 10 = never

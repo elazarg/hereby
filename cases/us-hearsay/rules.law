@@ -1,0 +1,23 @@
+# Federal Rules of Evidence 801(c), 802, 105. Full text in SOURCE.md.
+# One statement is hearsay for one purpose and not for another.
+type Statement = warning, testimony
+type Purpose = defect, notice
+# 801(c)(1): not made while testifying at the current trial or hearing
+input out_of_court(Statement) closed
+# 801(c)(2): this purpose is to prove the truth of the matter the statement asserts
+input matter_asserted(Statement, Purpose) closed
+input offered(Statement, Purpose) closed
+# 802: a federal statute, these rules or other Supreme Court rules provide otherwise.
+# Those provisions are outside this book.
+input no_other_provision(Statement) closed
+# 105
+input timely_request() closed
+
+define hearsay(s:Statement, p:Purpose)
+  under 801.c Hearsay if out_of_court(s) and offered(s,p) and matter_asserted(s,p)
+define excluded(s:Statement, p:Purpose) when no_other_provision(s)
+  under 802 Rule against hearsay if hearsay(s,p)
+define outside(s:Statement, p:Purpose)
+  under 801.c Not hearsay if offered(s,p) and not hearsay(s,p)
+define instruct(s:Statement)
+  under 105 Restrict to proper scope for p:Purpose, q:Purpose if outside(s,p) and hearsay(s,q) and timely_request()

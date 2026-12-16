@@ -1,0 +1,49 @@
+# Matrimonial Causes Act 1973. Void against voidable, and what an order does.
+
+== 11(b): a bigamous marriage never existed, whether or not any order is made
+yes present(bigamy)
+vary final() = order
+? ask married(before) = false
+? ask married(after) = false
+? ask order() = always
+
+== 12(c), 16(1): a voidable marriage exists until the order, and the order does not reach back
+yes present(consent)
+yes within_three_years()
+vary final() = order
+? ask married(before) = true
+? ask married(after) = not order
+? ask order() = always
+
+== 13(2): lack of consent, pleaded after three years; leave lifts the bar
+yes present(consent)
+vary leave() = granted
+? ask order() = granted
+
+== 12(b), 12(f), 13(2), 13(3): two grounds, one barred twice, the other not limited in time
+yes present(refusal)
+yes present(pregnancy)
+? ask order() = always
+? why order() = 12 Annulment [g=refusal]!
+? ask barred(pregnancy) = always
+? why barred(pregnancy) = 13.2 Three years!; 13.3 Applicant knew!
+
+== 13(1): approbation bars every voidable ground, but only together with injustice
+yes present(refusal)
+yes approbation()
+vary unjust() = unfair
+? ask order() = not unfair
+
+== 11(a)(ii), 12(c): a ground that voids leaves nothing to annul and knows no bar
+yes present(age)
+yes present(consent)
+yes approbation()
+yes unjust()
+? ask void() = always
+? ask voidable() = never
+? ask order() = always
+? why order() = 11 Declaration [g=age]!
+? ask married(before) = never
+
+# 13(2)(a): "within the period of three years from the date of the marriage" is date arithmetic.
+~ ask order() from marriage on 1 March 2019 and proceedings on 2 March 2022 = never

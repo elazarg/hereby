@@ -1,0 +1,30 @@
+# FRE 801(c), 802, 105. A mechanic told the driver "your brakes are bad".
+# Offered to prove the brakes were bad (defect), and to prove the driver had been told (notice).
+yes out_of_court(warning)
+yes matter_asserted(warning, defect)
+yes matter_asserted(testimony, defect)
+yes offered(warning, defect)
+yes offered(warning, notice)
+yes offered(testimony, defect)
+
+== 801(c): the same words are hearsay for one purpose and not for the other
+? ask hearsay(warning, defect) = always
+? ask hearsay(warning, notice) = never
+? ask outside(warning, notice) = always
+
+== 801(c)(1): the same assertion made on the stand is not hearsay for any purpose
+? ask hearsay(testimony, defect) = never
+
+== 105: admitted for one purpose only, the court must instruct on timely request
+vary timely_request() = asked
+? ask instruct(warning) = asked
+? ask instruct(testimony) = never
+
+== 802: whether another rule lets the hearsay in is not decided here
+? ask excluded(warning, defect) = awaiting no_other_provision(warning)
+? ask excluded(warning, notice) = awaiting no_other_provision(warning)
+
+== 802: once it is settled that no other provision applies, the hearsay use is excluded
+yes no_other_provision(warning)
+? ask excluded(warning, defect) = always
+? ask excluded(warning, notice) = never

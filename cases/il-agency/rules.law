@@ -1,0 +1,42 @@
+# Agency Law 1965 (Israel), ss. 2, 3, 5, 6, 14, 15. Full Hebrew text in SOURCE.md.
+# One act done by an agent in a principal's name towards a third party.
+type Act = sale, compromise, repair
+
+# s.3(a): an agency for this subject was conferred
+input agency(Act) closed
+# s.5(a): court proceedings, compromise, waiver and gratuitous acts need express authorization
+input reserved(Act) closed
+input express(Act) closed
+# s.5(b): urgent, unforeseen, reasonably required to safeguard the principal's affairs
+input urgent(Act) closed
+# s.14(a): revoked, or death, incapacity, bankruptcy or winding-up, before the act
+input ended(Act) closed
+# s.14(b): the authorization secures a right of the agent or of another
+input secures(Act) closed
+# what each of them knew at the time of the act
+input agent_knew_end(Act) closed
+input third_knew_end(Act) closed
+input third_knew_excess(Act) closed
+# s.6(a), (b)
+input ratified(Act) closed
+input third_learned(Act) closed
+# the third party's own choice under s.6(b): hold the agent, or withdraw
+input declined(Act) closed
+
+define scope(a:Act)
+  under 5a Reasonably required if agency(a) and not reserved(a)
+  under 5a Express authorization if agency(a) and reserved(a) and express(a)
+  under 5b Urgent action if agency(a) and urgent(a)
+define terminated(a:Act)
+  under 14a End of agency if ended(a) and not secures(a)
+define option(a:Act)
+  under 6b Unaware of excess if not scope(a) and not third_knew_excess(a) and not third_learned(a)
+  under 15b Agent knew of the end if scope(a) and terminated(a) and not third_knew_end(a) and agent_knew_end(a)
+define refused(a:Act)
+  under 6b Choice exercised if option(a) and declined(a)
+define bound(a:Act)
+  under 2 Act of the agent if scope(a) and not terminated(a)
+  under 6a Ratification if not scope(a) and ratified(a) and not refused(a)
+  under 15b Treated as continuing if scope(a) and terminated(a) and not third_knew_end(a) and not refused(a)
+define indemnity(a:Act)
+  under 15a Agent unaware of the end if scope(a) and terminated(a) and not agent_knew_end(a)

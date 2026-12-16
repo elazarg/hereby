@@ -1,0 +1,17 @@
+# National Mutual Insurance Co. v. Tidewater Transfer Co., 337 U.S. 582 (1949). Passages in SOURCE.md.
+# Nine votes on two questions. The statute stands if either answer is yes.
+type Justice = Jackson, Black, Burton, Rutledge, Murphy, Vinson, Douglas, Frankfurter, Reed
+# state: the District of Columbia is a "State" within Article III.
+# power: Congress may confer this jurisdiction under Article I.
+type Question = state, power
+type N = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+input accepts(Justice, Question) closed
+
+define sustains(j:Justice)
+  under Either ground for q:Question if accepts(j,q)
+define judgment()
+  under Majority on the result for n:N if count j:Justice (sustains(j)) = n and count j:Justice (not sustains(j)) < n
+define accepted(q:Question)
+  under Majority on the question for n:N if count j:Justice (accepts(j,q)) = n and count j:Justice (not accepts(j,q)) < n
+define reasoned()
+  under Some ground with a majority for q:Question if accepted(q)

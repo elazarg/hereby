@@ -1,0 +1,57 @@
+# Regulation (EC) No 261/2004, Articles 5(1)(c), 5(3), 5(4), 7(1), 7(2), and
+# the second ruling in Sturgeon (C-402/07). Full text in SOURCE.md.
+#
+# Article 5(4) puts on the carrier the burden of showing whether and when the
+# passenger was informed, and Article 5(3) of proving extraordinary
+# circumstances. The inputs below are therefore what the carrier has shown.
+type Flight = F
+type Km = 1200, 1500, 2800, 5600
+type Days = 3, 7, 10, 14, 20
+type Hours = 0, 1, 2, 3, 4, 5
+type Euro = 125, 200, 250, 300, 400, 600
+
+input distance(Flight, Km) closed
+input intra(Flight)
+input cancelled(Flight) closed
+input informed(Flight, Days) closed
+input rerouted(Flight) closed
+# hours by which the offered flight leaves earlier, and arrives later, than scheduled
+input earlier(Flight, Hours) closed
+input later(Flight, Hours) closed
+input extraordinary(Flight) closed
+# an operated flight: hours of delay on arrival at the final destination
+input delay(Flight, Hours) closed
+input half(Euro, Euro) closed
+yes half(250,125)
+yes half(400,200)
+yes half(600,300)
+
+define measured(f:Flight)
+  under 7.4 Great circle distance for k:Km if distance(f,k)
+define short(f:Flight)
+  under 7.1.a Up to 1500 km if measured(f) and sum g:Flight, k:Km (g = f and distance(g,k)) <= 1500
+define middle(f:Flight)
+  under 7.1.b Intra-Community over 1500 km if measured(f) and not short(f) and intra(f)
+  under 7.1.b Others up to 3500 km if measured(f) and not short(f) and sum g:Flight, k:Km (g = f and distance(g,k)) <= 3500
+define bracket(f:Flight, e:Euro)
+  under 7.1.a Short if short(f) and e = @250
+  under 7.1.b Middle if middle(f) and e = @400
+  under 7.1.c All other flights if measured(f) and not short(f) and not middle(f) and e = @600
+
+define excused(f:Flight)
+  under 5.1.c.i Two weeks if sum g:Flight, d:Days (g = f and informed(g,d)) >= 14
+  under 5.1.c.ii Two weeks to seven days if sum g:Flight, d:Days (g = f and informed(g,d)) < 14 and sum g:Flight, d:Days (g = f and informed(g,d)) >= 7 and rerouted(f) and sum g:Flight, h:Hours (g = f and earlier(g,h)) <= 2 and sum g:Flight, h:Hours (g = f and later(g,h)) < 4
+  under 5.1.c.iii Under seven days if sum g:Flight, d:Days (g = f and informed(g,d)) < 7 and rerouted(f) and sum g:Flight, h:Hours (g = f and earlier(g,h)) <= 1 and sum g:Flight, h:Hours (g = f and later(g,h)) < 2
+  under 5.3 Extraordinary circumstances if extraordinary(f)
+define entitled(f:Flight)
+  under 5.1.c Cancellation if cancelled(f) and not excused(f)
+  under Sturgeon Long delay if not cancelled(f) and sum g:Flight, h:Hours (g = f and delay(g,h)) >= 3 and not extraordinary(f)
+define reduced(f:Flight)
+  under 7.2.a Within two hours if rerouted(f) and short(f) and sum g:Flight, h:Hours (g = f and later(g,h)) <= 2
+  under 7.2.b Within three hours if rerouted(f) and middle(f) and sum g:Flight, h:Hours (g = f and later(g,h)) <= 3
+  under 7.2.c Within four hours if rerouted(f) and measured(f) and not short(f) and not middle(f) and sum g:Flight, h:Hours (g = f and later(g,h)) <= 4
+define compensation(f:Flight, e:Euro)
+  under 7.1 Full amount if entitled(f) and bracket(f,e) and not reduced(f)
+  under 7.2 Reduced by half for b:Euro if entitled(f) and bracket(f,b) and reduced(f) and half(b,e)
+define nothing(f:Flight)
+  under No right if not entitled(f)

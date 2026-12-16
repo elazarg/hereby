@@ -1,0 +1,48 @@
+# U.S. Constitution, Amendment XII. Full text in SOURCE.md, figures in DATA.md.
+# Three thresholds, each over a different whole: the electors appointed,
+# all the states, the whole number of Senators.
+type Body = for_president, for_vice, in_senate
+type Line = Jackson, Adams, Crawford, Clay, Johnson, Granger, Tyler, Smith, not_voting
+# V: numbers of votes that occur in the tallies. K: a number of states. Q: a quorum.
+type V = 3, 16, 23, 26, 33, 37, 41, 47, 77, 84, 99, 147
+type K = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
+type Q = 16, 35
+type State = AL, CT, DE, GA, IL, IN, KY, LA, ME, MD, MA, MS, MO, NH, NJ, NY, NC, OH, PA, RI, SC, TN, VT, VA
+input person(Line) closed
+yes person(Jackson)
+yes person(Adams)
+yes person(Crawford)
+yes person(Clay)
+yes person(Johnson)
+yes person(Granger)
+yes person(Tyler)
+yes person(Smith)
+
+# votes counted for each line; not_voting carries the rest of the whole number
+input tally(Body, Line, V) closed
+input absent(State) closed
+input ballot(State, Line) closed
+# two thirds of the states, and of the whole number of Senators
+input house_quorum(Q) closed
+input senate_quorum(Q) closed
+
+define majority(b:Body, c:Line)
+  under 12 Majority of the whole number for w:V if person(c) and tally(b,c,w) and sum x:Line, v:V (not x = c and tally(b,x,v)) < w
+define above(b:Body, d:Line, c:Line)
+  under 12 Greater number for w:V if person(d) and tally(b,c,w) and sum x:Line, v:V (x = d and tally(b,x,v)) > w
+define finalist(c:Line)
+  under 12 Highest numbers not exceeding three if person(c) and not some d:Line (majority(@for_president,d)) and some w:V (tally(@for_president,c,w)) and count d:Line (above(@for_president,d,c)) < 3
+define quorate()
+  under 12 Two thirds of the states for q:Q if house_quorum(q) and count s:State (not absent(s)) >= q
+define chosen(c:Line)
+  under 12 Majority of all the states for n:K if finalist(c) and quorate() and count s:State (ballot(s,c)) = n and count s:State (not ballot(s,c)) < n
+define president(c:Line)
+  under 12 Electors of the President if majority(@for_president,c)
+  under 12 House of Representatives if chosen(c)
+define runner(c:Line)
+  under 12 Two highest numbers if person(c) and not some d:Line (majority(@for_vice,d)) and some w:V (tally(@for_vice,c,w)) and count d:Line (above(@for_vice,d,c)) < 2
+define seated()
+  under 12 Two thirds of the Senators for q:Q if senate_quorum(q) and sum x:Line, v:V (person(x) and tally(@in_senate,x,v)) >= q
+define vice_president(c:Line)
+  under 12 Electors of the Vice-President if majority(@for_vice,c)
+  under 12 Senate if runner(c) and seated() and majority(@in_senate,c)

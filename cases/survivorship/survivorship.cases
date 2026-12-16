@@ -1,0 +1,32 @@
+# Two answers to one question: spouses die in one accident and nobody can say who died first.
+yes elder(husband, wife)
+
+== s.184: uncertain order, so the younger is deemed to have survived the elder
+? ask survived(wife, husband) = always
+? ask survived(husband, wife) = never
+? why survived(wife, husband) = 184 Younger deemed to survive!
+
+== s.184 applies only where the order is uncertain
+vary established(husband, wife) = proved
+? ask survived(husband, wife) = proved
+? ask survived(wife, husband) = not proved
+
+== 2-702(a): what is not established did not happen, for each of them
+book massachusetts.law
+? ask survived(wife, husband) = never
+? ask survived(husband, wife) = never
+? ask predeceased(wife, husband) = always
+? ask predeceased(husband, wife) = always
+
+== the two laws part exactly where the order is not established
+book rules.law
+vary established(wife, husband) = hers
+vary established(husband, wife) = his
+? distinguish massachusetts.law survived(wife, husband) = not hers and not his
+? distinguish massachusetts.law survived(husband, wife) = false
+
+# The two findings exclude each other, and the books cannot say so. With
+# that assumption the English answer for the wife reduces to "not his".
+~ ask survived(wife, husband) assuming not (hers and his) = not his
+# 2-702(c): joint owners with no established order take half and half.
+~ ask share(wife's estate, joint account) = one half

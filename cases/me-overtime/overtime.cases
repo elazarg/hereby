@@ -1,0 +1,30 @@
+# Exemption F. Drivers distribute perishable food and pack nothing.
+yes perishable()
+yes does(driver, distribution)
+yes does(packer, packing)
+yes does(canner, canning)
+
+== the dispute: the drivers' right to overtime turns on the reading and on nothing else
+vary distribution_separate() = oakhurst
+? ask overtime(driver) = not oakhurst
+? ask overtime(packer) = false
+? ask overtime(canner) = false
+
+== ambiguity: the drivers are not exempt on every reading; the packers are
+vary distribution_separate() = oakhurst
+? ask exempt(driver) --all oakhurst = never
+? ask exempt(packer) --all oakhurst = always
+
+== the holding: the narrow reading of the exemption
+no distribution_separate()
+? ask overtime(driver) = always
+
+== the two readings as clauses: striking the disputed clause gives the drivers' reading
+vary distribution_separate() = oakhurst
+? ask overtime(driver) --without F Distribution on its own = always
+? ask overtime(driver) --vary F Distribution on its own = not (oakhurst and [F Distribution on its own])
+
+# Cormier: an ambiguous exemption is construed narrowly, so a worker is
+# exempt only if exempt on every reading. That canon is a rule over readings.
+# It can be asked from outside with --all, and cannot be written in the book.
+~ ask overtime(driver) under "exempt only if exempt on every reading" = always

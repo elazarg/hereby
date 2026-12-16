@@ -1,0 +1,62 @@
+# Agency Law 1965 (Israel). Who is bound, and who holds which choice.
+
+== s.2, s.5(a): a sale within the agency binds the principal
+yes agency(sale)
+? ask bound(sale) = always
+? why bound(sale) = 2 Act of the agent!
+? ask option(sale) = never
+
+== s.5(a): a compromise needs express authorization; s.6: ratification and the third party's choice
+yes agency(compromise)
+yes reserved(compromise)
+vary ratified(compromise) = ratify
+vary third_learned(compromise) = learned
+vary declined(compromise) = decline
+# Not bound without ratification. After it, the third party can still escape
+# until the ratification comes to their knowledge.
+? ask bound(compromise) = ratify and (learned or not decline)
+? ask option(compromise) = not learned
+# What the principal can secure alone, whatever the third party chooses.
+? ask bound(compromise) --all decline = ratify and learned
+
+== s.6(b): a third party who knew of the excess has no choice to make
+yes agency(compromise)
+yes reserved(compromise)
+yes third_knew_excess(compromise)
+vary ratified(compromise) = ratify
+vary declined(compromise) = decline
+? ask option(compromise) = never
+? ask bound(compromise) = ratify
+
+== s.5(b): an urgent act binds although it exceeds the authorization
+yes agency(repair)
+yes reserved(repair)
+yes urgent(repair)
+? ask bound(repair) = always
+? why bound(repair) = 2 Act of the agent!
+? why scope(repair) = 5b Urgent action!
+
+== s.14(a), s.15: the agency ended before the sale; each party's knowledge has its own effect
+yes agency(sale)
+yes ended(sale)
+vary agent_knew_end(sale) = agent
+vary third_knew_end(sale) = third
+vary declined(sale) = decline
+? ask bound(sale) = not third and not (agent and decline)
+? ask option(sale) = agent and not third
+? ask indemnity(sale) = not agent
+# The third party's knowledge is the only thing the agent's protection ignores.
+? ask indemnity(sale) --all third = not agent
+
+== s.14(b): an authorization that secures the agent's own right does not end
+yes agency(sale)
+yes ended(sale)
+yes secures(sale)
+yes third_knew_end(sale)
+? ask bound(sale) = always
+? ask bound(sale) --without 14a End of agency = always
+
+# s.6(a) proviso: ratification does not prejudice a right another person
+# acquired in good faith and for value before it. This is an effect relative
+# to one person, and needs the order of two events.
+~ ask prevails(buyer, compromise) with acquired before ratified = always

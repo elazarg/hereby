@@ -1,0 +1,48 @@
+# Gift Law 1968 (Israel), in Hebrew. Expected answers are read off ss. 2, 3, 5, 6.
+lexicon ../../lexicons/he.txt
+
+== s.6, s.3, s.2: a ring is handed over and the recipient says nothing
+כן בלי_דין_מיוחד(טבעת)
+כן נמסר(טבעת)
+? ask נגמרה(טבעת) = always
+? why הקניה(טבעת) = 6 מסירה!
+? roundtrip = same
+
+== s.3: whether the recipient rejected in reasonable time is disputed
+כן בלי_דין_מיוחד(טבעת)
+כן נמסר(טבעת)
+משתנה דחה(טבעת) = דחייה
+? ask נגמרה(טבעת) = not דחייה
+
+== s.6: the ring is already with the recipient, so the giver's notice decides
+כן בלי_דין_מיוחד(טבעת)
+כן ברשות_המקבל(טבעת)
+משתנה הודעת_הנותן(טבעת) = הודעה
+? ask הקניה(טבעת) = הודעה
+? why הקניה(טבעת) = 6 הודעה למחזיק
+
+== s.6 last limb: another law has special provisions for land, so this Law is silent
+כן נמסר(דירה)
+? ask נגמרה(דירה) = awaiting בלי_דין_מיוחד(דירה)
+
+== s.5(a): an oral promise is no undertaking
+כן הובטח(מלגה)
+? ask התחייבות(מלגה) = never
+? ask רשאי_לחזור(מלגה) = never
+
+== s.5(b): written promise, reliance and written waiver both disputed
+כן הובטח(מלגה)
+כן בכתב(מלגה)
+משתנה שינה_מצבו(מלגה) = הסתמכות
+משתנה ויתר_בכתב(מלגה) = ויתור
+? ask רשאי_לחזור(מלגה) = not הסתמכות and not ויתור
+
+== s.5(c): disgraceful conduct reopens retraction after reliance and waiver
+כן הובטח(מלגה)
+כן בכתב(מלגה)
+כן שינה_מצבו(מלגה)
+כן ויתר_בכתב(מלגה)
+כן התנהגות_מחפירה(מלגה)
+? ask רשאי_לחזור(מלגה) = always
+? why רשאי_לחזור(מלגה) = 5ג התנהגות מחפירה!
+? ask רשאי_לחזור(מלגה) --without 5ג התנהגות מחפירה = never

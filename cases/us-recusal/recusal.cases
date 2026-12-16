@@ -1,0 +1,42 @@
+# 28 U.S.C. 455. Knowledge, waiver and cure.
+
+== (b)(4): the spouse owns one share; the duty depends on what the judge knows
+yes owns(spouse)
+vary knows(spouse) = aware
+? ask disqualified() = aware
+? why disqualified() = 455.b Enumerated ground
+
+== (d)(4)(i): a holding through a mutual fund counts only if the judge takes part in managing it
+yes owns(judge)
+yes knows(judge)
+yes through_fund(judge)
+vary manages_fund() = manages
+? ask disqualified() = manages
+
+== (e): an appearance of partiality can be waived, and only after full disclosure on the record
+yes questioned()
+vary waiver() = waive
+vary disclosure() = disclose
+? ask disqualified() = not (waive and disclose)
+
+== (e): no waiver of an enumerated ground, whatever the parties and the record say
+yes owns(child)
+yes knows(child)
+yes questioned()
+vary waiver() = waive
+vary disclosure() = disclose
+? ask disqualified() = true
+? ask disqualified() --without 455.b.4 Known financial interest = not (waive and disclose)
+
+== (f): a late discovery is cured by divestment, unless the outcome could substantially affect the interest
+yes owns(spouse)
+yes knows(spouse)
+yes late()
+vary divests(spouse) = sells
+vary affected() = stake
+? ask disqualified() = stake or not sells
+
+# (c): "should inform himself" is a separate duty to find out. Whether a judge
+# can comply with (b)(4) while ignoring (c) is a question about what an agent
+# knows and may learn, which the book cannot state.
+~ plan sit or step aside, observing only what a reasonable effort would reveal = policy

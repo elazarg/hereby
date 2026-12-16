@@ -1,0 +1,43 @@
+# BGB section 366. Loan, rent and tax are due; the invoice is not.
+yes due(loan)
+yes due(rent)
+yes due(tax)
+yes less_secure(rent, loan)
+yes less_secure(tax, loan)
+
+== (1): the debtor's determination prevails over the whole order, even for a debt not yet due
+yes designated(invoice)
+? ask redeemed_first(invoice) = always
+? ask redeemed_first(rent) = never
+? why redeemed_first(invoice) = 366.1 Debt the debtor determines!
+
+== (2): among equally secure debts the more onerous goes first, and age is not reached
+vary more_onerous(rent, tax) = interest
+vary more_onerous(tax, rent) = not interest
+yes older(tax, rent)
+? ask redeemed_first(rent) = interest
+? ask redeemed_first(tax) = not interest
+? ask redeemed_first(loan) = false
+? ask redeemed_first(invoice) = false
+
+== (2): equal in security and burden, the older debt goes first
+yes older(tax, rent)
+? ask redeemed_first(tax) = always
+? ask redeemed_first(rent) = never
+? why ahead(tax, rent) = 366.2 Older!
+
+== (2): equal on every criterion, each proportionally
+? ask proportional(rent, tax) = always
+? ask proportional(rent, loan) = never
+
+== which criterion decides depends on a disputed earlier one
+vary less_secure(rent, tax) = pledge_released
+yes older(tax, rent)
+? ask redeemed_first(rent) = pledge_released
+? ask redeemed_first(tax) = not pledge_released
+
+# The amounts. A payment of 500 on debts of 600 and 400 that are equal on
+# every criterion redeems 300 and 200. A payment exceeding the first debt
+# continues with the next. Both need division and subtraction.
+~ ask credited(rent, 300) from a payment of 500 on rent 600 and tax 400 = always
+~ ask credited(loan, 100) from a payment of 700 on rent 600 then loan 900 = always

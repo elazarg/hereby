@@ -1,0 +1,35 @@
+# RFC 9110, section 13.2.2, Precedence of Preconditions. Full text in SOURCE.md.
+# Six steps in a fixed order. An earlier field can make a later one irrelevant.
+type Field = if_match, if_unmodified_since, if_none_match, if_modified_since, if_range, range
+type Method = GET, HEAD, PUT
+type Response = 412, 304, 206, 200, perform
+input origin() closed
+input method(Method) closed
+input present(Field) closed
+# the precondition in this field evaluates to true
+input holds(Field) closed
+input range_applicable() closed
+# "it can be determined that the state-changing request has already succeeded"
+input already_succeeded() closed
+
+define reading()
+  under GET or HEAD if method(@GET) or method(@HEAD)
+define failed_lost_update()
+  under Step 1 If-Match false if origin() and present(@if_match) and not holds(@if_match)
+  under Step 2 If-Unmodified-Since false if origin() and not present(@if_match) and present(@if_unmodified_since) and not holds(@if_unmodified_since)
+define failed_validation()
+  under Step 3 If-None-Match false if present(@if_none_match) and not holds(@if_none_match)
+  under Step 4 If-Modified-Since false if reading() and not present(@if_none_match) and present(@if_modified_since) and not holds(@if_modified_since)
+define ranged()
+  under Step 5 Range with If-Range if method(@GET) and present(@range) and present(@if_range)
+define respond(r:Response)
+  under Steps 1 and 2 Precondition failed if r = @412 and failed_lost_update() and not already_succeeded()
+  under Step 3 Precondition failed if r = @412 and not failed_lost_update() and failed_validation() and not reading()
+  under Steps 3 and 4 Not modified if r = @304 and not failed_lost_update() and failed_validation() and reading()
+  under Step 5 Partial content if r = @206 and not failed_lost_update() and not failed_validation() and ranged() and holds(@if_range) and range_applicable()
+  under Step 5 Range ignored if r = @200 and not failed_lost_update() and not failed_validation() and ranged() and not (holds(@if_range) and range_applicable())
+  under Step 6 Perform the method if r = @perform and not failed_lost_update() and not failed_validation() and not ranged()
+define single()
+  under Exactly one response if count r:Response (respond(r)) = 1
+define undetermined()
+  under No response from this section if not some r:Response (respond(r))

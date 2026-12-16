@@ -1,0 +1,26 @@
+# The election of 1836 and the Senate vote of 8 February 1837. Figures in DATA.md.
+yes tally(for_vice, Johnson, 147)
+yes tally(for_vice, Granger, 77)
+yes tally(for_vice, Tyler, 47)
+yes tally(for_vice, Smith, 23)
+yes senate_quorum(35)
+
+== 1836: 147 of 294 is exactly half, so no majority; the Senate chooses between the two highest
+? ask majority(for_vice, Johnson) = never
+? ask runner(Johnson) = always
+? ask runner(Granger) = always
+? ask runner(Tyler) = never
+
+== 1837: thirty-three of fifty-two Senators
+yes tally(in_senate, Johnson, 33)
+yes tally(in_senate, Granger, 16)
+yes tally(in_senate, not_voting, 3)
+? ask vice_president(Johnson) = always
+? why vice_president(Johnson) = 12 Senate!
+
+== a majority of those voting that is not a majority of the whole number
+yes tally(in_senate, Johnson, 26)
+yes tally(in_senate, Granger, 23)
+yes tally(in_senate, not_voting, 3)
+? ask seated() = always
+? ask vice_president(Johnson) = never

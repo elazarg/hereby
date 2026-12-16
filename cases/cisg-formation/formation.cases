@@ -1,0 +1,105 @@
+# CISG Articles 15 to 23. The order of dispatch and receipt decides.
+
+== 16(1), 18(2), 23: a revocation that arrives after the acceptance was posted is too late
+yes reaches(offer,1)
+yes sent(acceptance,2)
+yes reaches(revocation,3)
+yes reaches(acceptance,4)
+? ask contract() = always
+? ask concluded(4) = always
+? ask concluded(2) = never
+
+== 16(1): the same revocation one day earlier, before the acceptance was posted
+yes reaches(offer,1)
+yes reaches(revocation,2)
+yes sent(acceptance,3)
+yes reaches(acceptance,4)
+? ask contract() = never
+
+== 16(1): when the revocation arrived is disputed, and it arrived exactly once
+yes reaches(offer,1)
+vary reaches(revocation,2) = early
+vary reaches(revocation,4) = not early
+yes sent(acceptance,3)
+yes reaches(acceptance,5)
+? ask contract() = not early
+
+== 16(2): an irrevocable offer survives a timely revocation
+yes reaches(offer,1)
+yes irrevocable()
+yes reaches(revocation,2)
+yes sent(acceptance,3)
+yes reaches(acceptance,4)
+? ask contract() = always
+
+== 15(2): even an irrevocable offer is withdrawn by a withdrawal that arrives with it
+yes irrevocable()
+yes reaches(offer,2)
+yes reaches(withdrawal,2)
+yes sent(acceptance,3)
+yes reaches(acceptance,4)
+? ask contract() = never
+? why withdrawn() = 15.2 Withdrawal no later than the offer [w=2, d=2]!
+
+== 15(2): a withdrawal one day after the offer does nothing
+yes reaches(offer,2)
+yes reaches(withdrawal,3)
+yes sent(acceptance,3)
+yes reaches(acceptance,4)
+? ask contract() = always
+
+== 22: an acceptance is withdrawn by a retraction that arrives with it, not by one a day later
+yes reaches(offer,1)
+yes sent(acceptance,2)
+yes reaches(acceptance,4)
+vary reaches(retraction,4) = together
+vary reaches(retraction,5) = not together
+? ask contract() = not together
+
+== 17: after a rejection has reached the offeror, a change of mind within the time fixed is no acceptance
+yes reaches(offer,1)
+yes fixed(6)
+yes reaches(rejection,2)
+yes sent(acceptance,3)
+yes reaches(acceptance,4)
+? ask contract() = never
+
+== 18(1): silence is no acceptance, whatever the offer says
+yes reaches(offer,1)
+yes fixed(3)
+? ask contract() = never
+
+== 20(2): the last day is a holiday at the offeror's place, so the next business day is in time
+yes reaches(offer,1)
+yes fixed(4)
+yes holiday(4)
+yes holiday(5)
+yes sent(acceptance,3)
+vary reaches(acceptance,6) = monday
+vary reaches(acceptance,7) = not monday
+vary confirms() = confirmed
+? ask contract() = monday or confirmed
+? why concluded(7) = 21.1 Late acceptance confirmed [o=1]
+
+== 20(2): a holiday inside the period, not on its last day, extends nothing
+yes reaches(offer,1)
+yes fixed(4)
+yes holiday(3)
+yes sent(acceptance,4)
+yes reaches(acceptance,5)
+? ask contract() = never
+
+== 19: a reply that changes the price is a counter-offer; a minor change stands unless the offeror objects
+yes reaches(offer,1)
+yes sent(acceptance,2)
+yes reaches(acceptance,3)
+yes alters()
+vary material() = price
+vary objects() = objection
+? ask contract() = not price and not objection
+
+# 18(2) without a fixed time: acceptance must arrive "within a reasonable time".
+# The standard is open; the answer should wait for whoever applies it.
+~ ask contract() with no fixed time = awaiting reasonable time
+# Days are a table of pairs. Periods counted from a date (Article 20(1)) need arithmetic on dates.
+~ ask running(day of dispatch + 10) = always

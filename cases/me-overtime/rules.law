@@ -1,0 +1,25 @@
+# O'Connor v. Oakhurst Dairy, 851 F.3d 69 (1st Cir. 2017); 26 M.R.S.A. section 664(3)(F). Passages in SOURCE.md.
+# One sentence, two readings. The reading is an open question of the same
+# kind as a disputed fact.
+type Worker = driver, packer, canner
+type Activity = canning, processing, preserving, freezing, drying, marketing, storing, packing, distribution
+input does(Worker, Activity) closed
+input perishable() closed
+# Oakhurst's reading: "distribution" is an exempt activity of its own
+input distribution_separate() closed
+# the activities named before "packing"
+input listed(Activity) closed
+yes listed(canning)
+yes listed(processing)
+yes listed(preserving)
+yes listed(freezing)
+yes listed(drying)
+yes listed(marketing)
+yes listed(storing)
+
+define exempt(w:Worker)
+  under F Named activity for a:Activity if perishable() and does(w,a) and listed(a)
+  under F Packing if perishable() and does(w,@packing)
+  under F Distribution on its own if perishable() and does(w,@distribution) and distribution_separate()
+define overtime(w:Worker)
+  under 664.3 Overtime protection if not exempt(w)

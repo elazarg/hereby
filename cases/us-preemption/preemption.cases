@@ -1,0 +1,34 @@
+# Impossibility pre-emption: can the manufacturer comply with both laws by its own act?
+
+== Wyeth: the brand-name maker can strengthen its warning unilaterally, so compliance is not impossible
+vary brand_strengthened() = agency
+? ask lawful(strengthen) = true
+? ask conflict() = false
+? plan lawful = policy
+
+== PLIVA: the generic maker's only lawful act depends on someone else
+yes generic()
+vary brand_strengthened() = agency
+? ask lawful(strengthen) = agency
+? ask lawful(keep) = false
+? ask conflict() = not agency
+# "whether the private party could independently do under federal law what state law requires of it"
+? ask lawful(strengthen) --all agency = never
+? plan lawful = none
+
+== PLIVA: knowing what the agency did does not help where nothing lawful remains
+yes generic()
+vary brand_strengthened() = agency
+? plan lawful conflict = none
+
+== the conflict comes from the federal duty of sameness, and from nothing else
+yes generic()
+vary brand_strengthened() = agency
+? ask conflict() --without Sameness Same label as the brand = always
+? ask conflict() --without State law Adequate warning = always
+? ask conflict() --vary CBE Change before approval = not agency
+
+# Supremacy Clause: where compliance with both is impossible, the state duty
+# gives way. That is a rule about what the actor can secure in every world,
+# stated inside the book. A clause cannot yet quantify over a finding.
+~ ask preempted() defined as "no action is lawful whatever the agency does" = always for the generic maker

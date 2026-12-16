@@ -1,0 +1,56 @@
+# Article V and the two prohibition amendments. Dates in SOURCE.md.
+yes mode(XVIII, legislatures)
+yes lapse_clause(XVIII)
+yes mode(XXI, conventions)
+yes lapse_clause(XXI)
+
+== the record: ratified January 1919, in force a year later, repealed December 1933
+yes three_fourths(XVIII, legislatures, jan1919)
+yes within_seven_years(XVIII)
+yes three_fourths(XXI, conventions, dec1933)
+yes within_seven_years(XXI)
+? ask operative(XVIII, jan1919) = always
+? ask prohibition(jan1919) = never
+? ask prohibition(jan1920) = always
+? ask prohibition(feb1933) = always
+? ask prohibition(dec1933) = never
+? why repealed(XVIII, dec1933) = XXI.1 Repeal!
+# Striking the repealing clause from the book and never ratifying it come to the same.
+? ask prohibition(dec1933) --without XXI.1 Repeal = always
+? ask prohibition(dec1933) --vary XXI.1 Repeal = not [XXI.1 Repeal]
+
+== Article V: three fourths in the mode Congress did not propose ratify nothing
+yes three_fourths(XVIII, legislatures, jan1919)
+yes within_seven_years(XVIII)
+yes three_fourths(XXI, legislatures, dec1933)
+yes within_seven_years(XXI)
+? ask operative(XXI, dec1933) = never
+? ask prohibition(dec1933) = always
+
+== section 3: ratified, but not within seven years of submission
+yes three_fourths(XVIII, legislatures, jan1919)
+vary within_seven_years(XVIII) = in_time
+? ask valid(XVIII, jan1920) = always
+? ask prohibition(jan1920) = in_time
+
+== Article V proviso: no number of ratifications replaces one state's consent
+yes mode(Z, legislatures)
+yes three_fourths(Z, legislatures, feb1933)
+yes deprives(Z, Delaware)
+vary consents(Z, Delaware) = consent
+? ask operative(Z, dec1933) = consent
+
+# "within seven years from the date of the submission" and "after one year from
+# the ratification" are date arithmetic. Here they are tables and inputs.
+~ ask prohibition(17 January 1920) from ratification on 16 January 1919 = always
+# The three-fourths count itself: thirty-six of forty-eight states, by name and date.
+~ ask valid(XVIII, 16 January 1919) from the dated list of ratifying legislatures = always
+
+== the same record with repeal stated generally: a repealing article is itself open to repeal
+book general.law
+yes three_fourths(XVIII, legislatures, jan1919)
+yes within_seven_years(XVIII)
+yes three_fourths(XXI, conventions, dec1933)
+yes within_seven_years(XXI)
+! ask prohibition(feb1933) = always
+! ask prohibition(dec1933) = never

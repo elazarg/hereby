@@ -1,0 +1,26 @@
+# Buergerliches Gesetzbuch, section 366. German text and translation in SOURCE.md.
+# One payment, several debts, too little for all. A cascade of four
+# criteria, each applied only among debts equal on all earlier ones.
+type Debt = loan, rent, tax, invoice
+# (1): the debtor determines the debt when performing
+input designated(Debt) closed
+# (2)
+input due(Debt) closed
+# the first offers the creditor less security than the second
+input less_secure(Debt, Debt) closed
+# the first is more onerous to the debtor than the second
+input more_onerous(Debt, Debt) closed
+input older(Debt, Debt) closed
+
+define determined()
+  under 366.1 Determination for d:Debt if designated(d)
+define ahead(d:Debt, e:Debt)
+  under 366.2 Due debt first if due(d) and not due(e)
+  under 366.2 Less security if due(d) and due(e) and less_secure(d,e)
+  under 366.2 More onerous if due(d) and due(e) and not less_secure(d,e) and not less_secure(e,d) and more_onerous(d,e)
+  under 366.2 Older if due(d) and due(e) and not less_secure(d,e) and not less_secure(e,d) and not more_onerous(d,e) and not more_onerous(e,d) and older(d,e)
+define redeemed_first(d:Debt)
+  under 366.1 Debt the debtor determines if designated(d)
+  under 366.2 Statutory order if not determined() and due(d) and not some e:Debt (ahead(e,d))
+define proportional(d:Debt, e:Debt)
+  under 366.2 Each proportionally if not d = e and not determined() and redeemed_first(d) and redeemed_first(e)

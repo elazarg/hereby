@@ -1,0 +1,19 @@
+# Land Charges Act 1972, sections 2(4), 4(5), 4(6), 17(1). Full text in SOURCE.md.
+# An unregistered charge is not void outright. It is void against some people.
+type Charge = option, mortgage
+type Person = bank, daughter, tenant, donee
+type Kind = estate_contract, puisne_mortgage
+
+input class_c(Charge, Kind) closed
+input registered_before_completion(Charge) closed
+# s.17(1): takes an interest in the land for valuable consideration
+input for_value(Person) closed
+# s.4(6): "for money or money's worth", "of a legal estate"
+input for_money(Person) closed
+input legal_estate(Person) closed
+
+define void_against(c:Charge, p:Person)
+  under 4.5 Purchaser of any interest if class_c(c,@puisne_mortgage) and not registered_before_completion(c) and for_value(p)
+  under 4.6 Purchaser of a legal estate if class_c(c,@estate_contract) and not registered_before_completion(c) and for_value(p) and for_money(p) and legal_estate(p)
+define binds(c:Charge, p:Person)
+  under 4 Not void against this person if not void_against(c,p)

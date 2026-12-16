@@ -1,0 +1,55 @@
+# International Regulations for Preventing Collisions at Sea, Rules 7(a), 13 to 18. Text in SOURCE.md.
+# Duties run from one vessel to another. Rule 13 applies "notwithstanding" Rules 15 and 18.
+type Vessel = A, B
+type Kind = power, sailing, fishing, restricted, adrift
+input kind(Vessel, Kind) closed
+# Rule 18(a) to (c): the first keeps out of the way of the second
+input yields(Kind, Kind) closed
+yes yields(power, adrift)
+yes yields(power, restricted)
+yes yields(power, fishing)
+yes yields(power, sailing)
+yes yields(sailing, adrift)
+yes yields(sailing, restricted)
+yes yields(sailing, fishing)
+yes yields(fishing, adrift)
+yes yields(fishing, restricted)
+
+# 13(b): coming up from more than 22.5 degrees abaft the other's beam; 13(c): in doubt whether she is
+input astern(Vessel, Vessel) closed
+input doubt_astern(Vessel, Vessel) closed
+# 14(b), (c)
+input reciprocal() closed
+input doubt_reciprocal() closed
+# 15: the first has the second on her own starboard side
+input to_starboard(Vessel, Vessel) closed
+# 7(a)
+input risk() closed
+input doubt_risk() closed
+# 17(a)(ii): it is apparent that this vessel is not taking appropriate action; 17(b)
+input idle(Vessel) closed
+input too_close() closed
+
+define danger()
+  under 7.a Risk of collision if risk()
+  under 7.a Doubt deemed risk if doubt_risk()
+define overtaking(x:Vessel, y:Vessel)
+  under 13.b Abaft the beam if astern(x,y)
+  under 13.c Doubt assumed if doubt_astern(x,y)
+define meeting()
+  under 14.b Head-on if reciprocal()
+  under 14.c Doubt assumed head-on if doubt_reciprocal()
+define starboard_turn(x:Vessel)
+  under 14.a Each alters to starboard if kind(x,@power) and every y:Vessel (kind(y,@power)) and meeting() and danger()
+define give_way(x:Vessel, y:Vessel)
+  under 13.a Overtaking vessel if not x = y and overtaking(x,y)
+  under 18 Responsibilities between vessels for k:Kind, l:Kind if not x = y and kind(x,k) and kind(y,l) and yields(k,l) and not overtaking(y,x)
+  under 15 Crossing if not x = y and kind(x,@power) and kind(y,@power) and to_starboard(x,y) and danger() and not meeting() and not overtaking(x,y) and not overtaking(y,x)
+define stand_on(y:Vessel)
+  under 17.a.i Keep course and speed for x:Vessel if give_way(x,y)
+define hold(y:Vessel)
+  under 17.a.i Duty to hold for x:Vessel if give_way(x,y) and not idle(x) and not too_close()
+define may_act(y:Vessel)
+  under 17.a.ii Give-way vessel not acting for x:Vessel if give_way(x,y) and idle(x)
+define must_act(y:Vessel)
+  under 17.b Collision not avoidable by the other alone if stand_on(y) and too_close()

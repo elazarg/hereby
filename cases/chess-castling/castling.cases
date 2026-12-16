@@ -1,0 +1,57 @@
+# FIDE Laws 3.8.2 and 9.2.3. What the board alone does not show.
+
+== 3.8.2.1 against 3.8.2.2: a king that stepped out and back has lost the right; a passing attack only delays
+vary moved(king, 2) = stepped
+yes moved(king, 3)
+yes attacked(f1, 4)
+? ask may_castle(kingside, 2) = always
+? ask may_castle(kingside, 4) = never
+? ask may_castle(kingside, 5) = false
+? ask right(queenside, 6) = false
+
+== 3.8.2.2: an attack that passes leaves the right intact
+yes attacked(f1, 3)
+? ask may_castle(kingside, 3) = never
+? ask may_castle(kingside, 4) = always
+? ask may_castle(queenside, 3) = always
+
+== 3.8.2.1: a rook's move costs only its own wing
+yes moved(rook_h, 2)
+? ask right(kingside, 3) = never
+? ask right(queenside, 6) = always
+
+== 3.8.2.2: b1 is neither crossed nor occupied by the king, so an attack on it does not prevent
+yes attacked(b1, 2)
+vary attacked(d1, 2) = bishop
+? ask may_castle(queenside, 2) = not bishop
+
+== 9.2.3.2: three times the same pieces on the same squares, once with castling rights
+yes alike(1,1)
+yes alike(4,4)
+yes alike(6,6)
+yes alike(1,4)
+yes alike(4,1)
+yes alike(1,6)
+yes alike(6,1)
+yes alike(4,6)
+yes alike(6,4)
+vary moved(king, 2) = stepped
+vary moved(rook_a, 2) = not stepped
+yes moved(rook_a, 3)
+? ask same(4, 6) = always
+? ask same(1, 4) = false
+? ask claim(6) = false
+? why differs(1, 4) = 9.2.3.2 Castling rights [w=kingside]; 9.2.3.2 Castling rights [w=queenside]!
+
+== 9.2: with no right ever lost, the third occurrence can be claimed
+yes alike(1,1)
+yes alike(4,4)
+yes alike(6,6)
+yes alike(1,4)
+yes alike(4,1)
+yes alike(1,6)
+yes alike(6,1)
+yes alike(4,6)
+yes alike(6,4)
+? ask claim(6) = always
+? ask claim(4) = never

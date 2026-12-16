@@ -1,0 +1,72 @@
+# The election of 1824 and the House vote of 9 February 1825. Figures in DATA.md.
+yes tally(for_president, Jackson, 99)
+yes tally(for_president, Adams, 84)
+yes tally(for_president, Crawford, 41)
+yes tally(for_president, Clay, 37)
+yes house_quorum(16)
+yes ballot(CT, Adams)
+yes ballot(IL, Adams)
+yes ballot(KY, Adams)
+yes ballot(LA, Adams)
+yes ballot(ME, Adams)
+yes ballot(MD, Adams)
+yes ballot(MA, Adams)
+yes ballot(MO, Adams)
+yes ballot(NH, Adams)
+yes ballot(OH, Adams)
+yes ballot(RI, Adams)
+yes ballot(VT, Adams)
+yes ballot(AL, Jackson)
+yes ballot(IN, Jackson)
+yes ballot(MS, Jackson)
+yes ballot(NJ, Jackson)
+yes ballot(PA, Jackson)
+yes ballot(SC, Jackson)
+yes ballot(TN, Jackson)
+yes ballot(DE, Crawford)
+yes ballot(GA, Crawford)
+yes ballot(NC, Crawford)
+yes ballot(VA, Crawford)
+
+== 1824: ninety-nine of 261 is the greatest number and no majority; the fourth name drops out
+? ask majority(for_president, Jackson) = never
+? ask finalist(Jackson) = always
+? ask finalist(Adams) = always
+? ask finalist(Crawford) = always
+? ask finalist(Clay) = never
+
+== 1825: New York makes thirteen of twenty-four states
+yes ballot(NY, Adams)
+? ask president(Adams) = always
+? why president(Adams) = 12 House of Representatives!
+? ask president(Jackson) = never
+
+== 1825: with New York's vote in doubt, twelve states are not "a majority of all the states"
+vary ballot(NY, Adams) = york
+? ask president(Adams) = york
+? ask chosen(Jackson) = never
+
+== a state that votes for a name outside the three does not help that name
+yes ballot(NY, Clay)
+? ask chosen(Clay) = never
+? ask president(Adams) = never
+
+== quorum: thirteen states suffice to choose only if members from sixteen are there
+yes ballot(NY, Adams)
+yes absent(AL)
+yes absent(IN)
+yes absent(MS)
+yes absent(NJ)
+yes absent(PA)
+yes absent(SC)
+yes absent(TN)
+yes absent(DE)
+vary absent(GA) = georgia_away
+? ask president(Adams) = not georgia_away
+
+# "A majority of the whole number" and "two thirds of the states" are computed
+# from totals. The majority is derived here by comparing a line with the sum of
+# the others; two thirds needs multiplication and is given as a number.
+~ ask quorate() from the number of states alone = always
+# The text does not say what happens when two names tie for the third place.
+~ ask finalist(Clay) with Clay and Crawford both at 41 = undetermined by the text

@@ -1,0 +1,31 @@
+# Companies Act 2006, section 1159(1), (2). Full text in SOURCE.md.
+# Both definitions refer to themselves. Subsection (2) does so under "no members except".
+type Party = H, S, T, U, C, D, N, M, X
+input company(Party) closed
+yes company(H)
+yes company(S)
+yes company(T)
+yes company(U)
+yes company(C)
+yes company(D)
+
+# holder, company
+input majority(Party, Party) closed
+input member(Party, Party) closed
+input appoints(Party, Party) closed
+input controls(Party, Party) closed
+# nominee, principal
+input behalf(Party, Party) closed
+
+define subsidiary(s:Party, h:Party)
+  under 1159.1.a Voting majority if not s = h and majority(h,s)
+  under 1159.1.b Board control if not s = h and member(h,s) and appoints(h,s)
+  under 1159.1.c Control by agreement if not s = h and member(h,s) and controls(h,s)
+  under 1159.1 Subsidiary of a subsidiary for m:Party if not s = h and subsidiary(s,m) and subsidiary(m,h)
+define permitted(m:Party, h:Party)
+  under 1159.2 That other if m = h
+  under 1159.2 Its wholly-owned subsidiary if wholly(m,h)
+  under 1159.2 On behalf of that other if behalf(m,h)
+  under 1159.2 On behalf of its wholly-owned subsidiary for w:Party if behalf(m,w) and wholly(w,h)
+define wholly(s:Party, h:Party)
+  under 1159.2 No members except if company(s) and company(h) and not s = h and every m:Party (not member(m,s) or permitted(m,h))

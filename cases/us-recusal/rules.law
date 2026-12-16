@@ -1,0 +1,32 @@
+# 28 U.S.C. section 455(a), (b)(4), (d)(4), (e), (f). Full text in SOURCE.md.
+# The duty in (b)(4) turns on what the judge knows, not on what is the case.
+type Holder = judge, spouse, child
+# (d)(4): ownership of a legal or equitable interest in a party, "however small"
+input owns(Holder) closed
+# (d)(4)(i): held only through a mutual or common investment fund
+input through_fund(Holder) closed
+input manages_fund() closed
+input knows(Holder) closed
+# (a): impartiality might reasonably be questioned
+input questioned() closed
+# (e)
+input waiver() closed
+input disclosure() closed
+# (f): the interest appeared or was discovered after assignment and after
+# substantial judicial time; it could not be substantially affected by the outcome
+input late() closed
+input affected() closed
+input divests(Holder) closed
+
+define interest(h:Holder)
+  under 455.d.4 However small if owns(h) and not through_fund(h)
+  under 455.d.4.i Fund the judge manages if owns(h) and through_fund(h) and manages_fund()
+define cured(h:Holder)
+  under 455.f Divestment if late() and not affected() and divests(h)
+define enumerated()
+  under 455.b.4 Known financial interest for h:Holder if interest(h) and knows(h) and not cured(h)
+define disqualified()
+  under 455.b Enumerated ground if enumerated()
+  under 455.a Appearance not waived if questioned() and not waived()
+define waived()
+  under 455.e Waiver after full disclosure if waiver() and disclosure() and not enumerated()

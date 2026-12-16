@@ -1,0 +1,52 @@
+# Matrimonial Causes Act 1973, sections 11, 12, 13(1) to (3), 16. Full text in SOURCE.md.
+# One marriage. A void marriage never existed, with or without an order.
+# A voidable marriage exists until an order is made final.
+type Ground = degrees, age, formalities, bigamy, incapacity, refusal, consent, disorder, disease, pregnancy, certificate, acquired
+type Time = before, after
+
+# s.11(a)(i) to (iii), (b)
+input voids(Ground) closed
+yes voids(degrees)
+yes voids(age)
+yes voids(formalities)
+yes voids(bigamy)
+# s.13(2): grounds (c), (d), (e), (f), (h) of s.12
+input limited(Ground) closed
+yes limited(consent)
+yes limited(disorder)
+yes limited(disease)
+yes limited(pregnancy)
+yes limited(acquired)
+# s.13(3): grounds (e), (f), (h)
+input concealed(Ground) closed
+yes concealed(disease)
+yes concealed(pregnancy)
+yes concealed(acquired)
+
+input present(Ground) closed
+# s.13(1): what the respondent has satisfied the court of
+input approbation() closed
+input unjust() closed
+# s.13(2)
+input within_three_years() closed
+input leave() closed
+# s.13(3)
+input ignorant() closed
+# s.16(1): an order has been made final
+input final() closed
+
+define void()
+  under 11 Void ground for g:Ground if present(g) and voids(g)
+define voidable()
+  under 12 Voidable ground for g:Ground if present(g) and not voids(g) and not void()
+define barred(g:Ground)
+  under 13.1 Approbation if approbation() and unjust()
+  under 13.2 Three years if limited(g) and not within_three_years() and not leave()
+  under 13.3 Applicant knew if concealed(g) and not ignorant()
+define order()
+  under 11 Declaration for g:Ground if present(g) and voids(g)
+  under 12 Annulment for g:Ground if voidable() and present(g) and not voids(g) and not barred(g)
+define married(t:Time)
+  under Valid marriage if not void() and not voidable()
+  under 16.1 Treated as existing until the order if voidable() and t = @before
+  under 16.1 No final order if voidable() and t = @after and not final()

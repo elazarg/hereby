@@ -1,0 +1,84 @@
+# RFC 9110 section 13.2.2. Which response, by the order of the steps.
+
+== step 1 before step 3: a failed If-Match answers 412 even where If-None-Match alone would answer 304
+yes origin()
+yes method(GET)
+yes present(if_match)
+yes present(if_none_match)
+? ask respond(412) = always
+? ask respond(304) = never
+? why respond(412) = Steps 1 and 2 Precondition failed!
+
+== step 2 is skipped when If-Match is present: a false If-Unmodified-Since then changes nothing
+yes origin()
+yes method(PUT)
+yes present(if_match)
+yes holds(if_match)
+yes present(if_unmodified_since)
+? ask respond(perform) = always
+? ask respond(412) = never
+
+== step 2 alone: the same false If-Unmodified-Since without If-Match
+yes origin()
+yes method(PUT)
+yes present(if_unmodified_since)
+? ask respond(412) = always
+
+== steps 1 and 2 are for the origin server: a cache goes straight to step 3
+yes method(GET)
+yes present(if_match)
+yes present(if_none_match)
+? ask respond(304) = always
+? ask respond(412) = never
+
+== step 3: a false If-None-Match answers 304 to GET and 412 to PUT
+yes origin()
+vary method(GET) = get
+vary method(PUT) = not get
+yes present(if_none_match)
+? ask respond(304) = get
+? ask respond(412) = not get
+
+== step 4 is skipped when If-None-Match is present
+yes origin()
+yes method(GET)
+yes present(if_none_match)
+yes holds(if_none_match)
+yes present(if_modified_since)
+? ask respond(perform) = always
+? ask respond(304) = never
+
+== step 5: Range with If-Range
+yes origin()
+yes method(GET)
+yes present(range)
+yes present(if_range)
+yes range_applicable()
+vary holds(if_range) = fresh
+? ask respond(206) = fresh
+? ask respond(200) = not fresh
+
+== the steps never give two responses, whatever is present and however each precondition comes out
+yes origin()
+yes method(GET)
+vary present(if_match) = p1
+vary present(if_unmodified_since) = p2
+vary present(if_none_match) = p3
+vary present(if_modified_since) = p4
+vary present(if_range) = p5
+vary present(range) = p6
+vary holds(if_match) = h1
+vary holds(if_unmodified_since) = h2
+vary holds(if_none_match) = h3
+vary holds(if_modified_since) = h4
+vary holds(if_range) = h5
+vary range_applicable() = h6
+? ask single() = always
+
+== the one case the section leaves open: the earlier attempt may already have succeeded
+yes origin()
+yes method(PUT)
+yes present(if_match)
+vary already_succeeded() = done
+? ask undetermined() = done
+? ask single() = not done

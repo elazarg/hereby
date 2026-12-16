@@ -1,0 +1,60 @@
+# Companies Act 2006 s.1159. Parties H, S, T, U, C, D are companies; N, M, X are people.
+
+== 1159(1): three different links make a chain
+yes majority(H,S)
+yes member(S,T)
+yes appoints(S,T)
+yes member(T,U)
+yes controls(T,U)
+? ask subsidiary(U,H) = always
+? ask subsidiary(H,U) = never
+? why subsidiary(T,H) = 1159.1 Subsidiary of a subsidiary [m=S]!
+
+== 1159(1)(b): the right to appoint the board counts only for a member
+yes appoints(H,S)
+vary member(H,S) = share
+? ask subsidiary(S,H) = share
+
+== 1159(1): one disputed link decides everything below it
+yes majority(H,S)
+vary majority(S,T) = link
+yes majority(T,U)
+? ask subsidiary(U,H) = link
+? ask subsidiary(U,T) = always
+? ask subsidiary(U,H) --all link = never
+
+== 1159(1): cross-holdings make each the other's subsidiary, and neither its own
+yes majority(C,D)
+yes majority(D,C)
+? ask subsidiary(C,D) = always
+? ask subsidiary(D,C) = always
+? ask subsidiary(C,C) = never
+
+== 1159(2): a nominee's share does not break whole ownership; a stranger's does
+yes member(H,S)
+yes member(N,S)
+vary behalf(N,H) = nominee
+? ask wholly(S,H) = nominee
+
+== 1159(2): two tiers, with a nominee of the middle company
+yes member(H,S)
+yes member(S,T)
+yes member(M,T)
+yes behalf(M,S)
+yes member(T,U)
+yes member(X,U)
+? ask wholly(T,H) = always
+? why permitted(M,H) = 1159.2 On behalf of its wholly-owned subsidiary [w=S]!
+? ask wholly(U,H) = never
+? ask wholly(U,H) --without 1159.2 No members except = never
+
+== 1159(2): two companies that own each other are not thereby wholly owned by a third
+yes member(C,D)
+yes member(D,C)
+? ask wholly(C,D) = always
+? ask wholly(C,H) = never
+? ask wholly(D,H) = never
+
+# 1159(1)(a): "a majority of the voting rights" is a sum of votes compared with
+# half of another sum. Here the result of that comparison is an input.
+~ ask subsidiary(S,H) from votes held 51 of 100 = always

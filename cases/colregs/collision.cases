@@ -1,0 +1,69 @@
+# COLREGs Rules 7, 13 to 18. Two vessels, A and B.
+
+== 13(a) against 18(a)(iv): a sailing vessel overtaking a power-driven vessel keeps clear
+yes kind(A, sailing)
+yes kind(B, power)
+yes astern(A, B)
+? ask give_way(A, B) = always
+? ask give_way(B, A) = never
+? why give_way(A, B) = 13.a Overtaking vessel!
+? ask stand_on(B) = always
+
+== 18(a)(iv): the same two vessels, not overtaking
+yes kind(A, sailing)
+yes kind(B, power)
+? ask give_way(B, A) = always
+? ask give_way(A, B) = never
+? why give_way(B, A) = 18 Responsibilities between vessels [k=power, l=sailing]!
+
+== 13(c), 13(d), 15: doubt about overtaking turns the crossing rule round
+yes kind(A, power)
+yes kind(B, power)
+yes risk()
+yes to_starboard(B, A)
+vary doubt_astern(A, B) = unsure
+? ask give_way(A, B) = unsure
+? ask give_way(B, A) = not unsure
+
+== 7(a), 15: the crossing rule needs risk of collision, and doubt about the risk is risk
+yes kind(A, power)
+yes kind(B, power)
+yes to_starboard(A, B)
+vary risk() = seen
+vary doubt_risk() = unsure
+? ask give_way(A, B) = seen or unsure
+
+== 17: the stand-on vessel must hold, then may act, then must act; the other's duty never lapses
+yes kind(A, power)
+yes kind(B, power)
+yes risk()
+yes to_starboard(A, B)
+vary idle(A) = idle
+vary too_close() = close
+? ask give_way(A, B) = true
+? ask hold(B) = not idle and not close
+? ask may_act(B) = idle
+? ask must_act(B) = close
+
+== 14: head-on, each turns to starboard and neither stands on
+yes kind(A, power)
+yes kind(B, power)
+yes risk()
+yes to_starboard(A, B)
+vary reciprocal() = ahead
+vary doubt_reciprocal() = unsure
+? ask starboard_turn(A) = ahead or unsure
+? ask starboard_turn(B) = ahead or unsure
+? ask stand_on(B) = not ahead and not unsure
+
+== 18(b), (c): a vessel engaged in fishing and a vessel restricted in her ability to maneuver
+yes kind(A, fishing)
+yes kind(B, restricted)
+? ask give_way(A, B) = always
+? ask give_way(B, A) = never
+
+# Rule 13 says "notwithstanding"; Rule 18 says "except where Rule 13 otherwise
+# requires". Here both are folded into the conditions of Rules 15 and 18, so
+# striking Rule 13(a) does not bring Rule 18 back. With priority between
+# clauses as part of the book it would.
+~ ask give_way(B, A) --without 13.a Overtaking vessel, B power-driven, A sailing and overtaking = always

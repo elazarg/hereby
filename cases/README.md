@@ -7,7 +7,7 @@ python3 -B cases/check.py                 # build, then run everything
 python3 -B cases/check.py uk-nullity --verbose
 ```
 
-All 290 executable checks pass. Another 16 expectations remain pending.
+All 303 executable checks pass. Another 12 expectations remain pending.
 
 ## What each source is here for
 

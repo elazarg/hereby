@@ -32,36 +32,40 @@ def Calculation.validateHits (outputs : List Atom) (p : Program) (frame : Frame)
       unless ((frame.domains.lookup domain).getD []).contains x do
         throw s!"calculation output {a.name} has {x} outside {domain}"
 
-private def Plan.evaluate (p : Plan) (r : Record) : Except String (List Hit × Lookup) := do
+private def Plan.evaluate (p : Plan) (r : Record) (scope : Option Layers.Selection) : Except String (List Hit × Lookup) := do
   let base := r.lookup []
-  if p.boundaries.isEmpty then
+  if scope.isNone && p.boundaries.isEmpty then
     if let some hits := Indexed.run? p.first r then return (hits,base)
     return (← p.first.run r.frame base,base)
+  let selection := scope.getD {}
   let mut hits := []
   let mut ask := base
   let mut inputs := base
   for boundary in p.boundaries do
-    let earlier ← boundary.prior.run r.frame ask
+    let earlier ← boundary.prior.runWith selection r.frame ask
     hits := hits ++ earlier
     ask := extend ask boundary.available earlier
     let producer := boundary.calculation
+    unless producer.outputs.any (selection.includes ·.name) do continue
     let computed ← producer.evaluate r ask hits
     Calculation.validateHits producer.outputs p.program r.frame computed
     hits := hits ++ computed
     let names := producer.outputs.map Atom.name
     inputs := extend inputs names computed
     ask := extend ask names computed
-  return (hits ++ (← p.first.run r.frame ask),inputs)
+  return (hits ++ (← p.first.runWith selection r.frame ask),inputs)
 
 /-- Check dynamic inputs too. No consumer receives even a partial result
     when two different payloads share a declared identity. -/
-def Plan.initial (p : Plan) (r : Record) : Except String (List Hit × Lookup) := do
+def Plan.initialWith (p : Plan) (r : Record) (scope : Option Layers.Selection) : Except String (List Hit × Lookup) := do
   checkKeys p.inputKeys r
-  let (hits,base) ← p.evaluate r
+  let (hits,base) ← p.evaluate r scope
   if !p.resultKeys.isEmpty then
     let rows := hits.map Hit.conclusion
     for k in p.resultKeys do k.check rows
   return (hits,base)
+
+def Plan.initial (p : Plan) (r : Record) := p.initialWith r none
 
 def Plan.read (p : Plan) (cut : Option Cutoff) (row : Fields.Reading) :
     Except String Law.Register.Report := do

@@ -8,6 +8,7 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Question | Start here |
 |---|---|
+| Which premises actually change a decision? | [Withdrawals, joint changes and focused queries](impact/README.md) |
 | Can a rule consume a partial decision or a computed balance? | [Flight and ledger](calculations/README.md) |
 | What follows when only some candidates have been checked? | [Roster bounds and quantification across readings](quantification/README.md) |
 | What if a report contradicts a measurement? | [Source attribution, withdrawal and competing policies](reports/README.md) |

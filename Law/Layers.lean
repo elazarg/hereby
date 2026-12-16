@@ -40,18 +40,31 @@ def check (policy : Policy) (p : Program) (allowSteps := false) : Except String 
 
 def compile (p : Program) := check .roles p
 
-def Checked.run (plan : Checked policy) (frame : Frame) (base : Lookup) : Except String (List Hit) := do
+/-- A caller restricting assignments must close its selection under every
+    read. Induction runs as a unit. Ordinary execution always uses all. -/
+structure Selection where
+  includes : String → Bool := fun _ => true
+  assignments : Assignments := bind
+
+def Checked.runWith (selection : Selection) (plan : Checked policy) (frame : Frame) (base : Lookup) : Except String (List Hit) := do
   let mut hits : List Hit := []
   let mut known : Names := []
   for stage in plan.stages do
+    let outputs := match stage with
+      | .plain doc => doc.body.outputs
+      | .inductiveRule s => s.doc.body.outputs
+    if !outputs.any (selection.includes ·.name) then continue
     let lookup : Lookup := fun a =>
       if known.contains a.name then pure (hits.any (·.conclusion == a)) else base a
-    let (doc,hs) ← match stage with
-      | .plain doc => pure (doc,← Law.Rel.run doc frame lookup)
-      | .inductiveRule s => pure (s.doc,Induction.close (← s.instances frame lookup))
+    let hs ← match stage with
+      | .plain doc => Law.Rel.runWith selection.assignments doc frame lookup
+      | .inductiveRule s => pure (Induction.close (← s.instances frame lookup))
     hits := hits ++ hs
-    known := known ++ doc.body.outputs.map Atom.name
+    known := known ++ outputs.map Atom.name
   return hits
+
+def Checked.run (plan : Checked policy) (frame : Frame) (base : Lookup) :=
+  plan.runWith {} frame base
 
 /-- The public interface for the next stage is a relation. Keep all the
     witnesses in the trace, but a repeated witness cannot multiply a fact. -/

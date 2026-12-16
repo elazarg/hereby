@@ -1,7 +1,7 @@
 import Law.Audit
 import Law.Hebrew
 import Law.Evidence
-import Law.Quantification
+import Law.Impact
 
 namespace Law.Book
 open Law.Rel Law.Draft
@@ -186,4 +186,54 @@ def Surface.planReport (lang : Language) (result : Planning.Search) : String × 
             " — " ++ w.action extra)
     return (String.intercalate "\n" out.toList,1)
 
+namespace Surface
+open Impact
+
+def premiseText (he : Bool) (x : Premise) : String :=
+  let whereFrom := match x.reading with
+    | none => if he then "משותף" else "Shared"
+    | some i => (if he then "גרסה " else "Reading ") ++ toString i
+  let raw := (if x.positive then "Yes " else "No ") ++ signatureText x.atom
+  whereFrom ++ " · " ++ (if he then (Hebrew.convert true raw).toOption.getD raw else raw)
+
+private def transitions (he : Bool) (before after : Response) : String := Id.run do
+  let votes := fun (r : Response) => r.answers.votes
+  let change := fun (a b : Verdict) => a.text he ++ " → " ++ b.text he
+  let mut parts := #[]
+  if before.across.isSome then
+    for (a,b) in (decision before).zip (decision after) do
+      parts := parts.push ((if he then "בכלל הגרסאות " else "Across readings ") ++ change a b)
+  for ((i,a),(_,b)) in (votes before).zip (votes after) do
+    if a != b then
+      let row := i.map (fun n => "#" ++ toString n ++ " ") |>.getD ""
+      parts := parts.push (row ++ change a b)
+  if (votes before) == (votes after) && !sameEvidence before after then
+    parts := parts.push (if he then "אותה תשובה, בסיס ישיר שונה" else "Same verdict, direct evidence changed")
+  if parts.isEmpty then return (if he then "ללא שינוי בתשובה" else "Same answer")
+  return String.intercalate " · " parts.toList
+
+def impactReport (lang : Language) (d : Checked) (s : Study Response) : String × UInt32 := Id.run do
+  let he := lang == .he
+  let (base,status) := responseReport lang d s.before
+  let mut lines := #[base,if he then "לאחר הסרת ממצאים" else "After withdrawing findings"]
+  let mut skipped := 0
+  for t in s.trials do
+    let note ← match t.after with
+      | .rejected msg => pure ((if he then "המקור נדחה" else "Source rejected") ++ " — " ++ msg)
+      | .failed msg => pure ((if he then "שגיאה בבדיקה" else "Evaluation failed") ++ " — " ++ msg)
+      | .evaluated result => do
+        if t.removed.length > 1 then
+          unless s.joint decision t do
+            skipped := skipped + 1
+            continue
+          pure ((if he then "שינוי משותף · " else "Joint change · ") ++ transitions he s.before result)
+        else pure (transitions he s.before result)
+    let label := String.intercalate " + " (t.removed.map (premiseText he))
+    lines := lines.push ("  " ++ label ++ " — " ++ note)
+  if skipped > 0 then lines := lines.push (toString skipped ++
+    (if he then " צירופים נוספים ללא שינוי משותף" else " other combinations without a verified joint change"))
+  if s.trials.isEmpty then lines := lines.push (if he then "אין ממצאים מפורשים" else "No explicit findings")
+  return (String.intercalate "\n" lines.toList,status)
+
+end Surface
 end Law.Book

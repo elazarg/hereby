@@ -2,7 +2,7 @@
 # Trials 12–13. Round trips and execution in English and Hebrew.
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
-setup Law.AuditReport
+setup Law.AuditReport Law.Steps
 
 printf 'Replaying trial 12.\n'
 d=trials/12

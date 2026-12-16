@@ -1,0 +1,26 @@
+Roles
+  "office" from "offices"
+  "person" from "people"
+
+Findings
+  fixed "appointed" for "person", "office"
+  fixed "filed" for "office"
+
+In each reading
+  "one holder" for "office"
+    under "Roster" if exactly 1 distinct "person" in "appointed"
+  "in scope" for "office"
+    under "Copy" if "one holder"
+  "valid" for "office"
+    only when "one holder"
+    under "Delivered" if "filed"
+  "missing" for "office"
+    only when "one holder"
+    under "Undelivered" if not "valid"
+
+Evidence
+Domain "offices" contains "A", "B"
+Domain "people" contains "Ada", "Bea"
+Complete "appointed"
+No "filed" for "A"
+Yes "appointed" for "Ada", "A"

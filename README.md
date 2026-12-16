@@ -8,6 +8,8 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 ## What rules can it express?
 
+[Which findings actually matter?](experiments/impact/README.md) Ada can enter with a pass or an invitation. Remove either and the same decision has a different explanation. Remove both and the decision changes. Ask a focused question when another visitor's record is incomplete.
+
 [When can a rule use a partial answer?](experiments/calculations/README.md) Follow a crew decision from individual readings to launch, stand-down or a request for checks. Trace a computed balance to its receipts. [Replay an event](experiments/steps/README.md) in a game or a registry with the same interpreter.
 
 [What can a partial count settle?](experiments/quantification/README.md) Two pilots are ready and a third is unchecked. Compare a minimum of two with exactly two. Then ask whether every possible assignment has one keeper on watch. The [semantic audit](docs/semantics/limits.md) tracks twelve questions and the remaining limits.

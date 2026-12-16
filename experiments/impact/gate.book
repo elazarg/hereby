@@ -1,0 +1,35 @@
+Roles
+  "visitor" from "visitors"
+  "keeper" from "keepers"
+
+Findings
+  fixed "on duty" for "keeper" with one "keeper"
+  fixed "pass" for "visitor"
+  fixed "invitation" for "visitor"
+  fixed "barred" for "visitor"
+  fixed "verified" for "visitor"
+
+In each reading
+  "admit" for "visitor"
+    under "Present a pass" for some "keeper"
+      if "on duty" and "verified" and "pass" and not "barred"
+    under "Show an invitation" for some "keeper"
+      if "on duty" and "verified" and "invitation" and not "barred"
+  "wait outside" for "visitor"
+    under "No admission" if not "admit"
+
+Evidence
+Domain "visitors" contains "Ada", "Bo", "Cy"
+Domain "keepers" contains "Sol", "Lin"
+Complete "on duty"
+Complete "pass"
+Complete "invitation"
+Complete "barred"
+Yes "on duty" for "Sol"
+Yes "pass" for "Ada"
+Yes "invitation" for "Ada"
+Yes "invitation" for "Bo"
+Yes "barred" for "Bo"
+Yes "verified" for "Ada"
+Yes "verified" for "Bo"
+No "verified" for "Cy"

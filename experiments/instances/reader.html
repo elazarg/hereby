@@ -70,6 +70,12 @@ footer{margin:24px 0}
 #searches article{border-inline-start:4px solid var(--teal);overflow-wrap:anywhere}
 #searches button{font-size:.91em;overflow-wrap:anywhere}
 #searches button:disabled{background:#e0f1eb;cursor:default}
+#withdrawals{border-inline-start:4px solid var(--teal);overflow-wrap:anywhere}
+#withdrawals details{margin:8px 0 0;padding:10px 14px;background:#f8faf9}
+#withdrawals details[open]{background:white}
+#withdrawals summary{font-size:.96em}
+#withdrawals .dep:last-child{border:0;padding-bottom:0}
+#withdrawals .ground{margin:5px 0}
 #definition{padding:12px 16px}
 #definition pre{margin:10px 0 0;tab-size:2}
 #definition .label{color:#3c4657;font-style:italic}
@@ -96,6 +102,7 @@ footer{margin:24px 0}
 <aside><h2>Readings</h2><p id="caseNote">Choose a case to inspect the same question.</p><div id="cases"></div></aside>
 <section aria-live="polite">
 <div id="answer" class="result"></div>
+<article id="withdrawals" hidden></article>
 <details id="grounds" open><summary>Evidence for this reading</summary>
 <div id="used"></div></details>
 <details id="definition"><summary>Rule text</summary>
@@ -342,6 +349,55 @@ function compareEvidence(){
  }
  item(panel,"small","Shared facts are omitted. Each line preserves its original polarity.");
 }
+// Lean certifies edits and outcomes. The browser only selects an export.
+function withdrawals(row){
+ const panel=$("withdrawals"),study=row.impact;
+ panel.replaceChildren();panel.hidden=!study;
+ if(!study)return;
+ panel.dir=dir();
+ const words=(en,he)=>h?he:en;
+ const data=study.data[j];
+ const pairs=data.filter(([ids])=>ids.length===2);
+ const singles=data.filter(([ids])=>ids.length===1);
+ const groups=[
+  [pairs,words("Only together","רק ביחד")],
+  [singles.filter(([,a])=>a[0]==="changed"),words("Answer changes","התשובה משתנה")],
+  [singles.filter(([,a])=>a[0]==="grounds"),words("Same verdict, different grounds","אותה הכרעה, בסיס שונה")],
+  [singles.filter(([,a])=>a[0]==="same"),words("Same answer","אותה תשובה")],
+  [singles.filter(([,a])=>["failed","rejected"].includes(a[0])),words("Could not evaluate","לא ניתן להכריע")]
+ ];
+ item(panel,"h2",words("Which findings matter?","אילו ממצאים משנים את התוצאה?"));
+ item(panel,"p",words("Each test withdraws the listed evidence and checks the reading again. A pair appears only if each withdrawal alone leaves the verdict intact.",
+ "בכל בדיקה מסירים את הממצאים המוצגים ובודקים את הגרסה מחדש. זוג מוצג רק כאשר הסרה של כל אחד בנפרד אינה משנה את ההכרעה."),"muted");
+ const count=singles.length;
+ item(panel,"small",words(count+" single withdrawals · "+count*(count-1)/2+" pairs tested",
+ count+" הסרות בודדות · "+count*(count-1)/2+" זוגות נבדקו"));
+ for(const [entries,title] of groups){
+  if(!entries.length)continue;
+  const group=item(panel,"details","");
+  group.open=["changed","grounds"].includes(entries[0][1][0]);
+  item(group,"summary",title+" · "+entries.length);
+  for(const [ids,[tag,value,focused]] of entries){
+   const block=item(group,"div","","dep");
+   for(const id of ids)item(block,"div",study.facts[id][h],"code");
+   if(tag==="failed"||tag==="rejected"){
+    const label=tag==="failed"?words("Evaluation failed","שגיאה בבדיקה"):words("Source rejected","המקור נדחה");
+    item(block,"strong",label+" · ");
+    item(block,"bdi",value,"muted");
+    if(focused){
+     const line=item(block,"div","","ground");
+     marker(line,focused[0]);
+     item(line,"span",words("Focused answer still available · ","עדיין יש תשובה בבדיקה ממוקדת · ")+reason(focused));
+    }
+    continue;
+   }
+   const result=item(block,"div","","ground");
+   marker(result,value[0]);
+   const describe=a=>a[0]==="supported"?words("Supported by ","נתמך לפי ")+[...new Set(a[1])].join(", "):reason(a);
+   item(result,"span",describe(value)).dir="auto";
+  }
+ }
+}
 function draw(){
  tip.hidden=true;
  const parts=location.hash.slice(1).split("/").map(Number);
@@ -389,7 +445,7 @@ function draw(){
   if(part.startsWith('"'))token(title,part.slice(1,-1),"",declaration(sig));
   else title.append(part);
  }
- searches();dependencies(target[0]);compareEvidence();supportingEvidence(row,target);
+ withdrawals(row);searches();dependencies(target[0]);compareEvidence();supportingEvidence(row,target);
  slots(answer,sig.roles.map((r,n)=>[r,target[1][n]]));
  const summary=item(answer,"div","","ground");marker(summary,status[0]);
  item(summary,"strong",reason(status));item(summary,"bdi",row.name,"muted");

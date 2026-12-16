@@ -2,7 +2,7 @@
 # Trials 14–22. History, property, articles, catalogs and compatibility.
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
-setup Law.AuditReport
+setup Law.AuditReport Law.Steps
 
 printf "Testing trial 14.\n"
 python3 -B trials/14/check.py "$leanbin"

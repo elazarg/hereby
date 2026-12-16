@@ -142,11 +142,13 @@ structure Hit where
 
 /-- Deliberately eager. A missing input cannot silently become a negative
     finding, even on a path blocked by a different test. -/
-private def runBindings (doc : Document pol) (f : Frame) (ask : Lookup) : Except String (List Hit) := do
+abbrev Assignments := Program → Frame → Rule → Except String (List Env)
+
+private def runBindings (assign : Assignments) (doc : Document pol) (f : Frame) (ask : Lookup) : Except String (List Hit) := do
   let p := doc.body
   let mut hits := #[]
   for r in p.rules do
-    for env in ← bind p f r do
+    for env in ← assign p f r do
       let tests ← r.tests.mapM (checkGuard p f ask env)
       if tests.all id then hits := hits.push ⟨r.label,env,← ground env r.result⟩
   return hits.toList
@@ -167,15 +169,17 @@ private def rangeError (p : Program) (f : Frame) := Id.run do
           " needs a singleton domain, a positive finding or a place in the result"
   return "invalid role scope"
 
-def run (doc : Document pol) (f : Frame) (ask : Lookup) : Except String (List Hit) :=
-  if doc.body.scoped f then runBindings doc f (viewed doc.body f ask)
+def runWith (assign : Assignments) (doc : Document pol) (f : Frame) (ask : Lookup) : Except String (List Hit) :=
+  if doc.body.scoped f then runBindings assign doc f (viewed doc.body f ask)
   else .error (rangeError doc.body f)
+
+def run (doc : Document pol) (f : Frame) (ask : Lookup) := runWith bind doc f ask
 
 theorem run_hidden_singleton {doc : Document pol} {f : Frame} {ask : Lookup} {hits : List Hit}
     (ok : run doc f ask = .ok hits) {r : Rule} (hr : r ∈ doc.body.rules)
     {k : String} (hk : k ∈ r.hidden) :
     ((doc.body.roles.lookup k).bind (fun d => f.domains.lookup d)).map List.length = some 1 := by
-  unfold run at ok
+  unfold run runWith at ok
   split at ok
   next h =>
     exact beq_iff_eq.mp (List.all_eq_true.mp (List.all_eq_true.mp h r hr) k hk)

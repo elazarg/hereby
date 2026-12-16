@@ -118,7 +118,47 @@ private def searchData (d : Checked) (raw : String) : IO Json := do
     return Json.mkObj [("decision",decision quantifier row.tally),("members",toJson members)]
   return Json.mkObj [("text",← bilingual raw),("rows",toJson answers),("across",toJson across)]
 
-private def encode (title raw : String) (queries : Names) : IO Json := do
+/-- Recheck one source per edit for all the questions in the selected
+    reading. Only the authored entries affecting this reading are varied.
+    Keep every singleton and the verified joint changes for each target. -/
+private def impactData (d : Checked) (i : Nat) (targets : List Atom) : IO Json := do
+  let inputs := (Impact.premises d).filter fun x => x.reading.isNone || x.reading == some (i+1)
+  let observe := fun (doc : Checked) => do
+    let p := doc.plan
+    let some row := p.rows[i]? | throw "missing reading"
+    let (hits,_) ← p.initial {p.base with fixed := p.base.fixed ++ row.facts}
+    return hits
+  let study ← get (Impact.experiment d observe (Impact.edits inputs 2))
+  -- A focused result can coexist with a failed reading. Never use it to
+  -- replace a failed trial or to certify a pair.
+  let failed := study.trials.filterMap fun t => do
+    guard (t.removed.length == 1)
+    let .failed _ := t.after | none
+    return (t.removed,← (Impact.withdraw d t.removed).toOption)
+  let data := targets.map fun a => Id.run do
+    let classify := fun hits => Answer.classify d.plan.coverage a hits
+    let before := classify study.before
+    let mut out := #[]
+    for t in study.trials do
+      if t.removed.length > 1 && !study.joint (fun hs => (classify hs).verdict) t then continue
+      let result := match t.after with
+        | .rejected why => toJson ["rejected",why]
+        | .failed why =>
+          let focused := (failed.lookup t.removed).bind fun doc => do
+            let rows ← (doc.focus a).toOption
+            return answer (← rows[i]?).2
+          Json.arr #[toJson "failed",toJson why,toJson focused]
+        | .evaluated hits =>
+          let after := classify hits
+          Json.arr #[toJson (if before == after then "same" else
+            if before.verdict == after.verdict then "grounds" else "changed"),answer after]
+      out := out.push (Json.arr #[toJson (t.removed.map inputs.idxOf),result])
+    return Json.arr out
+  let facts := inputs.map fun x =>
+    [Surface.premiseText false x,Surface.premiseText true x]
+  return Json.mkObj [("facts",toJson facts),("data",toJson data)]
+
+private def encode (title raw : String) (queries : Names) (impact : Bool) : IO Json := do
   let d ← get (Surface.read raw)
   let p := d.plan.program
   let rows ← get (Explanation.initial d)
@@ -157,7 +197,8 @@ private def encode (title raw : String) (queries : Names) : IO Json := do
     let answers := targets.map fun target => answer (Answer.classify d.plan.coverage target row.hits)
     let facts ← inputs.facts.mapM fun (a,yes) =>
       bilingual ((if yes then "Yes " else "No ") ++ signatureText a)
-    return Json.mkObj [("name",toJson title),("answers",toJson answers),("attempts",toJson attempts),
+    let changes ← if impact then impactData d i targets else pure Json.null
+    return Json.mkObj [("impact",changes),("name",toJson title),("answers",toJson answers),("attempts",toJson attempts),
       ("facts",toJson facts)]
   IO.println s!"{title} · {readings.length} readings · {targets.length} ground questions"
   return Json.mkObj [
@@ -170,7 +211,8 @@ private def encode (title raw : String) (queries : Names) : IO Json := do
     ("questions",toJson questions),("targets",toJson (targets.map atom)),("rows",toJson readings)]
 
 def main (args : List String) : IO Unit := do
-  let out :: files := args | throw (IO.userError "provide an output path and at least one book")
+  let impact := args.head? == some "--impact"
+  let out :: files := (if impact then args.drop 1 else args) | throw (IO.userError "provide an output path and at least one book")
   let mut books := #[]
   let mut rest := files
   for _ in [:files.length] do
@@ -187,7 +229,7 @@ def main (args : List String) : IO Unit := do
       if file.endsWith ".queries" then
         rest := more
         queries := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n"
-    books := books.push (← encode title raw queries)
+    books := books.push (← encode title raw queries impact)
   if books.isEmpty then throw (IO.userError "provide a book")
   let html ← IO.FS.readFile "experiments/instances/reader.html"
   IO.FS.writeFile out (html.replace "/*BOOKS*/" ((Json.arr books).compress.replace "<" "\\u003c"))

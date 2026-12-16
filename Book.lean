@@ -37,14 +37,20 @@ private def replay (file : String) (args : List String) (requested : Option Surf
   return 0
 
 private def execute (args : List String) : IO UInt32 := do
-  let usage := IO.userError "lawbook [--he|--en] check|run|query|inspect|conflicts|plans|articles|expand|shorten FILE [TARGET for query or inspect] [EVIDENCE] [at NOW THROUGH]\nlawbook replay BOOK CONTRACT READING [EVENT ...]"
+  let usage := IO.userError "lawbook [--he|--en] check|run|query|focus|impact|inspect|conflicts|plans|articles|expand|shorten FILE [TARGET for query, focus, impact or inspect] [EVIDENCE] [at NOW THROUGH]\nlawbook impact [--focus] [--pairs] FILE QUESTION [EVIDENCE] [at NOW THROUGH]\nlawbook replay BOOK CONTRACT READING [EVENT ...]"
   let (requested,args) : Option Surface.Language × List String := match args with
     | "--he" :: more => (some .he, more)
     | "--en" :: more => (some .en, more)
     | _ => (none,args)
+  let (args,focused) := match args with
+    | "impact" :: "--focus" :: xs => ("impact" :: xs,true)
+    | _ => (args,false)
+  let (args,depth) := match args with
+    | "impact" :: "--pairs" :: xs => ("impact" :: xs,2)
+    | _ => (args,1)
   let cmd :: file :: rest := args | throw usage
   if cmd == "replay" then return ← replay file rest requested
-  let (target,rest) ← if cmd == "query" || cmd == "inspect" then do
+  let (target,rest) ← if ["query","focus","impact","inspect"].contains cmd then do
       let t :: more := rest | throw usage
       pure (some ((Hebrew.convert false t).toOption.getD t),more)
     else pure (none,rest)
@@ -62,6 +68,15 @@ private def execute (args : List String) : IO UInt32 := do
   let d ← get (Surface.read src)
   let lang := requested.getD (Surface.detect src)
   if let some t := target then
+    if cmd == "focus" || focused then
+      if cut.isSome then throw (IO.userError "focus is limited to results before the register")
+      let some a := signature? t | throw (IO.userError "expected a ground result")
+      let (text,status) ← if focused then
+          pure (Surface.impactReport lang d (← get (Impact.focusedStudy d a depth)))
+        else pure (Surface.queryReport lang d (← get (d.focus a)))
+      IO.println (if lang == .he then "בדיקה ממוקדת בלבד" else "Focused answer · other assignments unchecked")
+      IO.println text
+      return status
     if cmd == "inspect" then
       let some a := signature? t
         | throw (IO.userError "expected an input or result with quoted values in signature order")
@@ -69,7 +84,9 @@ private def execute (args : List String) : IO UInt32 := do
       IO.println text
       return status
     let q ← get (Question.parse t)
-    let (text,status) := Surface.responseReport lang d (← get (d.ask q cut))
+    let (text,status) ← if cmd == "impact" then
+        pure (Surface.impactReport lang d (← get (Impact.study d q cut depth)))
+      else pure (Surface.responseReport lang d (← get (d.ask q cut)))
     IO.println text
     return status
   match cmd with

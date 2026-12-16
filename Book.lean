@@ -6,15 +6,60 @@ private def get (x : Except String α) : IO α := match x with
   | .ok a => pure a
   | .error e => throw (IO.userError e)
 
+/-- Keep physical positions before joining files, reflowing clauses or
+    translating the surface. Columns count Unicode characters from one. -/
+private def readInput (path : String) : IO String := do
+  let src := (← IO.FS.readFile path).replace "\r\n" "\n"
+  for (line,i) in (src.splitOn "\n").zipIdx do
+    let failAt := fun (col : Nat) (msg : String) =>
+      IO.userError s!"{path}:{i+1}:{col}: {msg}"
+    if line.contains '\t' || line.contains '\r' then
+      for (c,j) in line.toList.zipIdx do
+        if c == '\t' then throw (failAt (j+1) "use spaces instead of a tab")
+        if c == '\r' then throw (failAt (j+1) "unexpected carriage return")
+    if line.endsWith " " then
+      throw (failAt (line.trimAsciiEnd.toString.length + 1) "remove trailing spaces")
+    if (line.splitOn "\"").length % 2 == 0 then
+      throw (failAt (line.length+1) "missing closing quote")
+  return src
+
+/-- The checker identifies clauses by their unique labels. Locate a named
+    error in the original file only when precisely one heading matches.
+    A continuation or an article may put the bad term on a later line. -/
+private def headingLocation (src msg : String) : Option Nat := do
+  guard (msg.startsWith "Under ")
+  let he := Surface.detect src == .he
+  let under ← if he then (Hebrew.convert true "under").toOption else some "under"
+  let start := "    " ++ under ++ " "
+  let lines := (src.splitOn "\n").zipIdx.filterMap fun (line,i) => do
+    guard (line.startsWith start)
+    let title := (line.dropPrefix start).toString
+    let label ← if title.startsWith "\"" then (title.splitOn "\"")[1]?
+      else (title.splitOn "  [").head?
+    let quoted := "Under " ++ Law.Draft.quote label
+    guard (msg.startsWith (quoted ++ " — ") || msg.startsWith (quoted ++ ", ") ||
+      msg.startsWith ("Under " ++ label ++ ", "))
+    return i+1
+  let [i] := lines | none
+  return i
+
+private def readBook (file src : String) : IO Checked := do
+  match Surface.read src with
+  | .ok d => return d
+  | .error msg =>
+    if let some i := headingLocation src msg then
+      throw (IO.userError s!"{file}:{i}:5: {msg}")
+    throw (IO.userError msg)
+
 private def replay (file : String) (args : List String) (requested : Option Surface.Language) :
     IO UInt32 := do
   let contract :: row :: events := args |
     throw (IO.userError "lawbook replay BOOK CONTRACT READING [EVENT ...]")
   let some i := row.toNat? | throw (IO.userError "expected a reading number")
-  let src ← IO.FS.readFile file
-  let d ← get (Surface.read src)
+  let src ← readInput file
+  let d ← readBook file src
   let english := fun s => (Hebrew.convert false s).toOption.getD s
-  let c ← get (Steps.Contract.parse (english (← IO.FS.readFile contract)))
+  let c ← get (Steps.Contract.parse (english (← readInput contract)))
   let machine ← get (Steps.compile d c)
   let actions ← events.mapM fun s =>
     get (Law.Rel.needSome "expected a ground event" (signature? (english s)))
@@ -60,12 +105,12 @@ private def execute (args : List String) : IO UInt32 := do
       let some through := k.toNat? | throw usage
       pure (rest.dropLast.dropLast.dropLast,some (Cutoff.mk now through))
     | _ => pure (rest,none)
-  let rules ← IO.FS.readFile file
+  let rules ← readInput file
   let src ← match more with
     | [] => pure rules
-    | [e] => do pure ((rules.dropSuffix "\n").toString ++ "\n\n" ++ (← IO.FS.readFile e))
+    | [e] => do pure ((rules.dropSuffix "\n").toString ++ "\n\n" ++ (← readInput e))
     | _ => throw usage
-  let d ← get (Surface.read src)
+  let d ← readBook file src
   let lang := requested.getD (Surface.detect src)
   if let some t := target then
     if cmd == "focus" || focused then

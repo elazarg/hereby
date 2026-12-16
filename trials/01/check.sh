@@ -2,8 +2,8 @@
 # From any working directory, run the current comparison and the separate revision.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-lake build
-lake test
+lake build law tests
+.lake/build/bin/tests
 .lake/build/bin/law print | diff -u trials/01/development.law -
 .lake/build/bin/law read trials/01/development.law >/dev/null
 tmpdir="$(mktemp -d)"

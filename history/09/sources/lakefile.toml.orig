@@ -1,0 +1,15 @@
+name = "law"
+version = "0.0.1"
+defaultTargets = ["Law", "law"]
+testDriver = "tests"
+
+[[lean_lib]]
+name = "Law"
+
+[[lean_exe]]
+name = "law"
+root = "Main"
+
+[[lean_exe]]
+name = "tests"
+root = "Tests"

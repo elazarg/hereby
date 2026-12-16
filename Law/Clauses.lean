@@ -58,7 +58,11 @@ def lower (roles : Env) (inputs : List Atom) (defs : Block)
             | throw ("invalid reading scope on " ++ quote c.relation)
           pure l.name
       let some sig := (known ++ [d.head]).find? (·.name == ref) | throw ("unknown or unavailable " ++ quote c.relation)
-      c.bind sig
+      let bound ← c.bind sig
+      for role in bound.args do
+        unless (roles.lookup role).isSome do
+          throw ("undeclared role " ++ quote role ++ " in " ++ quote c.relation)
+      return bound
     let gate := d.gate.toList.map (Condition.test true)
     for clause in d.clauses do
       let guarded := {clause with tests := gate ++ clause.tests}

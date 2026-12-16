@@ -1,7 +1,7 @@
 name = "law"
 version = "0.0.1"
-defaultTargets = ["Law", "law"]
-testDriver = "tests"
+defaultTargets = ["lawbook"]
+testDriver = "live"
 
 [[lean_lib]]
 name = "Law"
@@ -13,3 +13,11 @@ root = "Main"
 [[lean_exe]]
 name = "tests"
 root = "Tests"
+
+[[lean_exe]]
+name = "lawbook"
+root = "Book"
+
+[[lean_exe]]
+name = "live"
+root = "Live"

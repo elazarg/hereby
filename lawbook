@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-from="$PWD"
-cd "$here"
-lake build Law.AuditReport Law.Steps >/dev/null
-export LEAN_PATH="$(lake env printenv LEAN_PATH)"
-leanbin="$(lake env which lean)"
-cd "$from"
-exec "$leanbin" --run "$here/Book.lean" "$@"
+(cd "$here" && lake build -q lawbook >&2)
+exec "$here/.lake/build/bin/lawbook" "$@"

@@ -90,6 +90,12 @@ yes delay(F,2)
 # written into the inputs. A kernel that knew the rule could take the fact
 # itself as disputed and still answer.
 ~ ask compensation(F,250) with extraordinary(F) unresolved and the burden on the carrier = always
-# Amounts are tabulated. Half of an amount and a comparison with a constant
-# are both written with tables or one-row sums.
-~ ask compensation(F, bracket / 2) without the table half = always
+
+== 7(2)(c) half of the long-distance bracket
+no intra(F)
+yes distance(F,5600)
+yes cancelled(F)
+yes rerouted(F)
+yes later(F,4)
+? ask compensation(F,300) = always
+? ask compensation(F,600) = never

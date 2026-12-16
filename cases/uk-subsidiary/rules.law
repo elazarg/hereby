@@ -17,8 +17,16 @@ input controls(Party, Party) closed
 # nominee, principal
 input behalf(Party, Party) closed
 
+# A scenario can state the majority directly or supply a tally.
+type Votes = 50, 51, 100
+input held(Party,Party,Votes) closed
+input electorate(Party,Votes) closed
+define voting(h:Party,s:Party)
+  under Majority recorded if majority(h,s)
+  under Majority measured if some n:Votes (electorate(s,n) and some v:Votes (held(h,s,v) and 2 * v > n))
+
 define subsidiary(s:Party, h:Party)
-  under 1159.1.a Voting majority if not s = h and majority(h,s)
+  under 1159.1.a Voting majority if not s = h and voting(h,s)
   under 1159.1.b Board control if not s = h and member(h,s) and appoints(h,s)
   under 1159.1.c Control by agreement if not s = h and member(h,s) and controls(h,s)
   under 1159.1 Subsidiary of a subsidiary for m:Party if not s = h and subsidiary(s,m) and subsidiary(m,h)

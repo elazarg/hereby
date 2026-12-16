@@ -11,7 +11,7 @@ inductive Comparison where
   | lt | le | eq | ge | gt
   deriving DecidableEq, Repr
 
-def Comparison.test (op : Comparison) (x y : Nat) : Bool :=
+def Comparison.test (op : Comparison) (x y : Int) : Bool :=
   match op with
   | .lt => x < y
   | .le => x ≤ y
@@ -19,19 +19,18 @@ def Comparison.test (op : Comparison) (x y : Nat) : Bool :=
   | .ge => x ≥ y
   | .gt => x > y
 
-/-- In a total the weights belong to the candidate rows, in the same order.
+/-- Signed weights allow quantities on both sides of a comparison.
     The smart constructor below supplies exactly one weight per candidate. -/
 inductive Test where
   | all | any
-  | count (op : Comparison) (threshold : Nat)
-  | total (op : Comparison) (threshold : Nat) (weights : List Nat)
+  | linear (op : Comparison) (threshold : Int) (weights : List Int)
   deriving Repr
 
 def Test.accepts (bs : List Bool) : Test → Bool
   | .all => bs.all id
   | .any => bs.any id
-  | .count op n => op.test (bs.count true) n
-  | .total op n ws => op.test ((bs.zip ws).foldl (fun k (b,w) => if b then k+w else k) 0) n
+  | .linear op n ws =>
+    op.test ((bs.zip ws).map fun (b,w) => if b then w else 0).sum n
 
 inductive Expr (X : Type) where
   | lit (b : Bool)
@@ -48,9 +47,14 @@ def fold (op : Test) (qs : List (Expr X)) : Expr X :=
 
 def all (qs : List (Expr X)) := fold .all qs
 def any (qs : List (Expr X)) := fold .any qs
-def count (op : Comparison) (n : Nat) (qs : List (Expr X)) := fold (.count op n) qs
+def linear (op : Comparison) (threshold : Int) (terms : List (Int × Expr X)) :=
+  fold (.linear op threshold (terms.map Prod.fst)) (terms.map Prod.snd)
+
+def count (op : Comparison) (n : Nat) (qs : List (Expr X)) :=
+  linear op n (qs.map fun q => (1,q))
+
 def total (op : Comparison) (n : Nat) (xs : List (Nat × Expr X)) :=
-  fold (.total op n (xs.map Prod.fst)) (xs.map Prod.snd)
+  linear op n (xs.map fun (k,q) => (k,q))
 
 def eval (env : X → Bool) : Expr X → Bool
   | .lit b => b
@@ -75,6 +79,16 @@ theorem eval_fold (qs : List (Expr X)) (op : Test) (env : X → Bool) :
   simp only [fold, eval]
   congr 1
   apply List.ext_getElem <;> simp
+
+theorem eval_linear (op : Comparison) (threshold : Int) (terms : List (Int × Expr X))
+    (env : X → Bool) :
+    (linear op threshold terms).eval env =
+      op.test (terms.map fun (w,q) => if q.eval env then w else 0).sum threshold := by
+  rw [linear, eval_fold, Test.accepts]
+  congr 2
+  induction terms with
+  | nil => rfl
+  | cons term terms ih => simp only [List.map_cons, List.zip_cons_cons, ih]
 
 theorem eval_subst (q : Expr X) (f : X → Expr Y) (env : Y → Bool) :
     (q.subst f).eval env = q.eval (fun x => (f x).eval env) := by
@@ -152,7 +166,7 @@ private theorem eval_reduceGroup (op : Test) (xs : List (Expr X)) (w : X → Boo
       simp [eval, Test.accepts]
       exact fun x hx => lit false x (List.all_eq_true.mp h x hx)
     exact eval_fold ..
-  | count | total => exact eval_fold ..
+  | linear => exact eval_fold ..
 
 private def reduceNeg : Expr X → Expr X
   | .lit b => .lit (!b)

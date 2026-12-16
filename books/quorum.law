@@ -1,0 +1,12 @@
+# Five seats require four members. Compare Law/Examples/Quorum.lean.
+type Seat = A, B, C, D, E
+input present(Seat)
+vary present(A) = a
+vary present(B) = b
+vary present(C) = c
+vary present(D) = d
+vary present(E) = e
+define quorate()
+  under Two thirds if 3 * count s:Seat (present(s)) >= 2 * size Seat
+define accounted()
+  under All seats if count s:Seat (present(s)) + count s:Seat (not present(s)) = size Seat

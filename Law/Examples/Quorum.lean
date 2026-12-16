@@ -1,0 +1,48 @@
+import Law.Logic
+
+/-!
+A threshold in ordinary Lean, a condition built with Lean arithmetic,
+and the signed comparison corresponding to the book notation.
+-/
+namespace Law.Examples.Quorum
+
+/-- The rule at a settled world. Both quantities are ordinary numbers. -/
+def enough (present seats : Nat) : Prop := 3 * present ≥ 2 * seats
+
+variable {X : Type}
+
+/-- The number of seats is fixed. Use Lean to calculate the least
+    acceptable attendance, leaving each attendance condition open. -/
+def byThreshold (roster : List (Expr X)) : Expr X :=
+  .count .ge ((2 * roster.length + 2) / 3) roster
+
+/-- The representation of 3 * count ... >= 2 * size ... -/
+def byWeights (roster : List (Expr X)) : Expr X :=
+  .linear .ge (2 * (roster.length : Int)) (roster.map fun p => (3,p))
+
+private theorem weighted (roster : List (Expr X)) (w : X → Bool) (k : Int) :
+    (roster.map (fun p => if p.eval w then k else 0)).sum =
+      k * ((roster.filter (Expr.eval w)).length : Int) := by
+  induction roster with
+  | nil => simp
+  | cons p ps ih =>
+    cases h : p.eval w <;> simp [h, ih, Int.mul_add, Int.add_comm]
+
+/-- Valid even when several entries share findings or negate one another. -/
+theorem threshold_correct (roster : List (Expr X)) (w : X → Bool) :
+    (byThreshold roster).eval w = true ↔
+      enough (roster.filter (Expr.eval w)).length roster.length := by
+  simp [byThreshold, Expr.count, Expr.eval_linear, Function.comp_def, weighted, Comparison.test, enough]
+  omega
+
+theorem weights_correct (roster : List (Expr X)) (w : X → Bool) :
+    (byWeights roster).eval w = true ↔
+      enough (roster.filter (Expr.eval w)).length roster.length := by
+  simp [byWeights, Expr.eval_linear, Function.comp_def, weighted, Comparison.test, enough]
+  omega
+
+theorem interchangeable (roster : List (Expr X)) (w : X → Bool) :
+    (byThreshold roster).eval w = (byWeights roster).eval w := by
+  exact Bool.eq_iff_iff.mpr ((threshold_correct roster w).trans (weights_correct roster w).symm)
+
+end Law.Examples.Quorum

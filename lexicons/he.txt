@@ -16,3 +16,4 @@ some קיים
 every כל
 count מספר
 sum סכום
+size גודל

@@ -55,6 +55,12 @@ yes member(D,C)
 ? ask wholly(C,H) = never
 ? ask wholly(D,H) = never
 
-# 1159(1)(a): "a majority of the voting rights" is a sum of votes compared with
-# half of another sum. Here the result of that comparison is an input.
-~ ask subsidiary(S,H) from votes held 51 of 100 = always
+== 1159(1)(a) a majority from the voting rights held
+yes electorate(S,100)
+yes held(H,S,51)
+? ask subsidiary(S,H) = always
+
+== 1159(1)(a) exactly half
+yes electorate(S,100)
+yes held(H,S,50)
+? ask subsidiary(S,H) = never

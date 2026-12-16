@@ -3,7 +3,6 @@ yes tally(for_vice, Johnson, 147)
 yes tally(for_vice, Granger, 77)
 yes tally(for_vice, Tyler, 47)
 yes tally(for_vice, Smith, 23)
-yes senate_quorum(35)
 
 == 1836: 147 of 294 is exactly half, so no majority; the Senate chooses between the two highest
 ? ask majority(for_vice, Johnson) = never

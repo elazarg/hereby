@@ -21,10 +21,6 @@ input later(Flight, Hours) closed
 input extraordinary(Flight) closed
 # an operated flight: hours of delay on arrival at the final destination
 input delay(Flight, Hours) closed
-input half(Euro, Euro) closed
-yes half(250,125)
-yes half(400,200)
-yes half(600,300)
 
 define measured(f:Flight)
   under 7.4 Great circle distance for k:Km if distance(f,k)
@@ -52,6 +48,6 @@ define reduced(f:Flight)
   under 7.2.c Within four hours if rerouted(f) and measured(f) and not short(f) and not middle(f) and sum g:Flight, h:Hours (g = f and later(g,h)) <= 4
 define compensation(f:Flight, e:Euro)
   under 7.1 Full amount if entitled(f) and bracket(f,e) and not reduced(f)
-  under 7.2 Reduced by half for b:Euro if entitled(f) and bracket(f,b) and reduced(f) and half(b,e)
+  under 7.2 Reduced by half for b:Euro if entitled(f) and bracket(f,b) and reduced(f) and 2 * e = b
 define nothing(f:Flight)
   under No right if not entitled(f)

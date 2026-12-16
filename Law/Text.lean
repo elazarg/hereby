@@ -4,9 +4,9 @@ import Law.Book
     in another vocabulary while it reads. Only grammar positions change. -/
 namespace Law.Text
 
-private def symbols := ["(",")",",",":","=","<",">"]
+private def symbols := ["(",")",",",":","=","<",">","+","*"]
 private def keys := ["type","input","closed","yes","no","vary","define","when","under",
-  "for","if","and","or","not","some","every","count","sum"]
+  "for","if","and","or","not","some","every","count","sum","size"]
 
 structure Lexicon where
   words : List (String × String) := []
@@ -92,15 +92,14 @@ private def term (x : String) : Term :=
 private def call (name : String) : Parse Call := do
   return ⟨name, (← args word).map term⟩
 
-private def comparison : Parse (Comparison × Term) := do
-  let op ← literal []
-  let op ← match op with
-    | "=" => pure Comparison.eq
-    | "<" => do pure (if ← eat "=" then .le else .lt)
-    | ">" => do pure (if ← eat "=" then .ge else .gt)
-    | _ => throw "expected a comparison"
-  let n ← word
-  return (op, if n.toNat?.isSome then .value n else .role n)
+private def comparison : Parse Comparison := do
+  match ← literal [] with
+  | "=" => return .eq
+  | "<" => return if ← eat "=" then .le else .lt
+  | ">" => return if ← eat "=" then .ge else .gt
+  | _ => throw "expected a comparison"
+
+private def reserved := ["not","every","some","count","sum","size"]
 
 mutual
 private partial def formula : Parse Formula := do
@@ -127,21 +126,36 @@ private partial def factor : Parse Formula := do
     unless all do need "some"
     let (r,d) ← role
     return .quantify all r d (← parenthesized)
+  if (← get).rest[1]? == some "(" then return .call (← call (← nameIn reserved))
+  let lhs ← quantity
+  let op ← comparison
+  let rhs ← quantity
+  match op, lhs, rhs with
+  | .eq, .scalar (.role x), .scalar (.role y) => return .equal (term x) (term y)
+  | _, _, _ => return .compare op lhs rhs
+
+private partial def quantity : Parse Quantity := do
+  let mut q ← summand
+  while ← eat "+" do q := .add q (← summand)
+  return q
+
+private partial def summand : Parse Quantity := do
   if ← eat "count" then
     let (r,d) ← role
-    let q ← parenthesized
-    let (op,n) ← comparison
-    return .count op n r d q
+    return .count r d (← parenthesized)
   if ← eat "sum" then
     let (i,rows) ← role
     need ","
     let (x,unit) ← role
-    let q ← parenthesized
-    let (op,n) ← comparison
-    return .sum op n i rows x unit q
-  let x ← nameIn ["not","every","some","count","sum"]
-  if ← eat "=" then return .equal (term x) (term (← word))
-  return .call (← call x)
+    return .sum i rows x unit (← parenthesized)
+  if ← eat "size" then return .size (← word)
+  let x ← nameIn reserved
+  if let some n := x.toNat? then
+    unless x == toString n do throw s!"noncanonical amount {x}"
+    if ← eat "*" then return .scale n (← summand)
+    return .scalar (.value x)
+  if ← peek "*" then throw "a scale must be a natural number"
+  return .scalar (.role x)
 end
 
 private def clause : Parse Clause := do

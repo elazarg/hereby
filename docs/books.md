@@ -21,7 +21,7 @@ law=.lake/build/bin/law
 
 ## Names and evidence
 
-Each declaration or clause occupies one line. A `#` starts a comment. Whitespace separates words. The punctuation `() , : = < >` delimits tokens. Identifiers can use Unicode. Use a leading backslash to escape a word that would be read as a keyword at that position. Reserve `@` at the start of a term for a literal value. Clause labels can contain spaces and must be unique within a book.
+Each declaration or clause occupies one line. A `#` starts a comment. Whitespace separates words. The punctuation `() , : = < > + *` delimits tokens. Identifiers can use Unicode. Use a leading backslash to escape a word that would be read as a keyword at that position. Reserve `@` at the start of a term for a literal value. Clause labels can contain spaces and must be unique within a book.
 
 | Form | Meaning |
 | --- | --- |
@@ -41,7 +41,7 @@ Inside a clause, `paid(p)` reads a role and `paid(@Jo)` reads a constant. Eviden
 
 ## Conditions
 
-Use parentheses to group conditions. `not` binds more tightly than `and`, which binds more tightly than `or`. Equality requires a role on at least one side. Negative tests and aggregates read already settled tuples. Positive recursion takes the least solution, including for mutually recursive definitions. Source order is immaterial except for associating clauses with definitions.
+Use parentheses to group conditions. `not` binds more tightly than `and`, which binds more tightly than `or`. Equality between named values requires a role on at least one side. Negative tests and aggregates read already settled tuples. Positive recursion takes the least solution, including for mutually recursive definitions. Source order is immaterial except for associating clauses with definitions.
 
 | Condition | What is counted or chosen |
 | --- | --- |
@@ -51,7 +51,20 @@ Use parentheses to group conditions. `not` binds more tightly than `and`, which 
 | `sum i:Item, a:Amount (payable(i,a)) > 8` | Each satisfying pair contributes its amount once. Two distinct amounts for an item both contribute. |
 | `count e:Expense (charged(b,e)) <= limit` | The threshold may be an enclosing role whose values are canonical natural numbers. |
 
-Both aggregates accept `<`, `<=`, `=`, `>=` and `>`. Amounts and fixed thresholds use canonical nonnegative decimal integers. See [ledger](../books/ledger.law) and [filing](../books/filing.law). For a majority over accounts, give accounts their own identities and count them explicitly. The number of Boolean assignments is irrelevant to that vote.
+## Exact arithmetic
+
+Either side of `<`, `<=`, `=`, `>=` or `>` may add quantities with `+`. Each quantity can have a fixed nonnegative integer coefficient on its left. Multiplication binds more tightly than addition. Quantities include numeric roles, constants, `count`, `sum` and the number of values in a domain (`size`). Write amounts as canonical nonnegative decimal integers. The author is responsible for compatible units. Use `x = @3` for a typed domain literal and `x = 3` for a numeric comparison.
+
+| Expression | Question |
+| --- | --- |
+| `3 * count s:Seat (present(s)) >= 2 * size Seat` | Are two thirds present, including equality? |
+| `2 * amount = full` | Is the amount exactly half of the full value? |
+| `day < start + 10` | Is the numeric day earlier than a fixed offset? |
+| `2 * w > sum i:Line, v:Votes (tally(i,v))` | Does the candidate have strictly more than half? |
+
+The engine compares integers directly. A date calendar, rounding rule or allocation convention must be supplied separately. See the [quorum book](../books/quorum.law) and the [corresponding Lean example](../Law/Examples/Quorum.lean).
+
+See [ledger](../books/ledger.law) and [filing](../books/filing.law). For a majority over accounts, give accounts their own identities and count them explicitly. The number of Boolean assignments is irrelevant to that vote.
 
 ## State and recursion
 

@@ -7,7 +7,7 @@ python3 -B cases/check.py                 # build, then run everything
 python3 -B cases/check.py uk-nullity --verbose
 ```
 
-All 270 executable checks pass. Another 21 expectations remain pending.
+All 276 executable checks pass. Another 18 expectations remain pending.
 
 ## What each source is here for
 
@@ -47,11 +47,11 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 **Repeal and recursion.** The two general repeal checks in [the amendment case](us-amendment/amendment.cases) are permanent regressions. In [general.law](us-amendment/general.law), the operative status of XVIII depends on XXI. The condition `a = @XVIII` rules out the reverse dependency. Scheduling each article at each moment separately also allows [state-dependent powers](../books/title.law).
 
-**Expectations the notation cannot state (`~`, 21 lines).**
+**Pending expectations (`~`, 18 lines).**
 
 | Missing | Lines | Examples |
 | --- | --- | --- |
-| Arithmetic and dates | 11 | Half of an amount, two thirds of a whole, three years from a date, fifteen working days, a share of a payment |
+| Arithmetic and dates | 8 | Three years from a date, fifteen working days, a share of a payment |
 | An assumption that restricts the worlds, such as "exactly one of these" | 2 | `survivorship`, `us-tidewater` |
 | A clause that quantifies over a finding or a reading | 2 | `us-preemption` (impossible whatever the agency does), `me-overtime` (exempt only if exempt on every reading) |
 | A burden of proof as a rule for facts left open | 1 | `eu-flight` |
@@ -61,7 +61,7 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 | What an agent may learn before acting | 1 | `us-recusal` |
 | The text itself is silent | 1 | `us-contingent-election`, a tie for third place |
 
-**Friction in the notation.** Order and arithmetic are written as tables of pairs or as sums over one row. A clause label that contains `for` or `if` is cut at that word, and statutory phrases often do ("packing for shipment"). A citation such as `5(1)(c)` is split at its brackets, so the label must be typed back as `5 ( 1 ) ( c )`. Labels must be unique, so one provision that needs two clauses cannot be repealed in one step.
+**Friction in the notation.** Calendar order is still written as a table of pairs. Some older encodings use a sum over one row for a numeric comparison. A clause label that contains `for` or `if` is cut at that word, and statutory phrases often do ("packing for shipment"). A citation such as `5(1)(c)` is split at its brackets, so the label must be typed back as `5 ( 1 ) ( c )`. Labels must be unique, so one provision that needs two clauses cannot be repealed in one step.
 
 ## Format
 

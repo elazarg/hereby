@@ -20,6 +20,14 @@ In a given world, a ground application holds if its provision is on, its body ho
 
 Negation, counting and summation interpret the entire expression in the same world. This matters when the same finding appears more than once. For example, exactly one of `p` and `¬p` holds even if neither entry has a settled value on its own.
 
+## Where Lean fits
+
+A rule has the same meaning whether a parser or a Lean definition built it. The important choice is what the rule exposes. A function from worlds to Booleans suffices to run a rule in a given world. It can also be enumerated over a supplied finite set of worlds. The function type alone does not identify its input cells, separate clause applications, or tell the scheduler which recursive references occur under negation.
+
+[Quorum](../Law/Examples/Quorum.lean) demonstrates three ways to work. The proposition `enough present seats` uses ordinary Lean arithmetic. The definition `byThreshold` uses Lean division to compute a fixed minimum from the roster, then builds a condition over attendance. The definition `byWeights` represents the inequality directly. Lean proves that all three agree for every roster and assignment. [The book](../books/quorum.law) uses the weighted form. A test compares the parsed book with the Lean threshold definition for every assignment to its five seats.
+
+This division of work lets a Lean library calculate constants, construct rules and prove properties about them. Authors of books can inspect the resulting rules in a controlled vocabulary. Running the text reader never requires evaluating user-supplied Lean code.
+
 ## How a book becomes executable
 
 1. [Text](../Law/Text.lean) reads a book and records grammar positions for transcription. [Book](../Law/Book.lean) assigns values from typed finite domains. The resulting clauses have ground heads, named witnesses and bodies over ground atoms.
@@ -33,6 +41,7 @@ Negation, counting and summation interpret the entire expression in the same wor
 
 | Theorem | Statement in brief |
 | --- | --- |
+| `Expr.eval_linear` | A signed comparison adds exactly the weights of the true entries before testing the threshold. |
 | `Expr.eval_subst` | Evaluation commutes with substitution for every condition, including counts and totals. |
 | `Expr.eval_specialize` | Simplification preserves evaluation in every world agreeing with the fixed inputs. |
 | [`Stratum.correct`](../Law/Stratum.lean) | A component with distinct heads, distinct application targets and the stated edge restriction computes the least solution of its rule equations. Every application wire reports exactly whether its clause holds at that solution. |

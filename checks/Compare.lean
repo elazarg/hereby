@@ -22,13 +22,6 @@ private def cmp : String → Except String Comparison
 
 private def call (a : Exchange.Cell) := Formula.call ⟨a.1,a.2.map Term.role⟩
 
-private def reverseCmp : Comparison → Comparison
-  | .lt => .gt
-  | .gt => .lt
-  | .le => .ge
-  | .ge => .le
-  | .eq => .eq
-
 -- Aggregate columns in v1 shadow surrounding roles. Use fresh binders.
 private def col (k : String) := "$column-" ++ k
 
@@ -37,12 +30,12 @@ private def rename (a : Exchange.Cell) (ks : List String) : Exchange.Cell :=
 
 private def test (x : Exchange.Example) : Exchange.Test → Except String Formula
   | .ask pos a => pure (if pos then call a else .neg (call a))
-  | .count op n k a => return .count (← cmp op) (.value (toString n)) (col k) (← sortOf x k) (call (rename a [k]))
+  | .count op n k a => do
+    return .compare (← cmp op) (.count (col k) (← sortOf x k) (call (rename a [k]))) (.scalar (.value (toString n)))
   | .total op targets w k a => do
-    -- The old surface puts the threshold on the left of the comparison.
-    let comparison := reverseCmp (← cmp op)
     let cases ← targets.mapM fun (env,n) => do
-      let body := Formula.sum comparison (.value (toString n)) (col k) (← sortOf x k) (col w) (← sortOf x w) (call (rename a [k,w]))
+      let body := Formula.compare (← cmp op) (.scalar (.value (toString n)))
+        (.sum (col k) (← sortOf x k) (col w) (← sortOf x w) (call (rename a [k,w])))
       return env.foldr (fun (r,v) t => .and (.equal (.role r) (.value v)) t) body
     let h :: t := cases | throw "empty target list"
     return t.foldl Formula.or h

@@ -15,6 +15,7 @@ structure Call where
   args : List Term
   deriving Repr
 
+mutual
 inductive Formula where
   | call (a : Call)
   | equal (x y : Term)
@@ -22,9 +23,18 @@ inductive Formula where
   | and (p q : Formula)
   | or (p q : Formula)
   | quantify (all : Bool) (role domain : String) (q : Formula)
-  | count (op : Comparison) (n : Term) (role domain : String) (q : Formula)
-  | sum (op : Comparison) (n : Term) (index rows amount unit : String) (q : Formula)
+  | compare (op : Comparison) (left right : Quantity)
   deriving Repr
+
+inductive Quantity where
+  | scalar (t : Term)
+  | size (domain : String)
+  | count (role domain : String) (q : Formula)
+  | sum (index rows amount unit : String) (q : Formula)
+  | scale (k : Nat) (q : Quantity)
+  | add (p q : Quantity)
+  deriving Repr
+end
 
 structure Clause where
   label : String
@@ -100,6 +110,11 @@ private def amount (env : Env) (t : Term) : Except String Nat := do
   unless toString n == v do throw s!"noncanonical amount {v}"
   return n
 
+/-- A constant and a list of signed contributions. Quantities use
+    mathematical integers internally, so comparisons never round. -/
+private abbrev Form := Int × List (Int × Expr Atom)
+
+mutual
 private def ground (b : Book) (env : Env) : Formula → Except String (Expr Atom)
   | .call a => return .var (← b.instantiate env a)
   | .equal x y => do
@@ -111,14 +126,28 @@ private def ground (b : Book) (env : Env) : Formula → Except String (Expr Atom
   | .quantify all x s q => do
     let xs ← b.extend env x s
     return .fold (if all then .all else .any) (← xs.mapM fun e => ground b e q)
-  | .count op n x s q => do
+  | .compare op lhs rhs => do
+    let (a,left) ← expand b env 1 lhs
+    let (z,right) ← expand b env (-1) rhs
+    if left.isEmpty && right.isEmpty then return .lit (op.test a (-z))
+    return .linear op (-(a+z)) (left ++ right)
+
+private def expand (b : Book) (env : Env) (scale : Int) : Quantity → Except String Form
+  | .scalar t => return (scale * (← amount env t),[])
+  | .size s => return (scale * (← b.domain s).length,[])
+  | .scale k q => expand b env (scale * k) q
+  | .add x y => do
+    let (a,left) ← expand b env scale x
+    let (z,right) ← expand b env scale y
+    return (a+z,left ++ right)
+  | .count x s q => do
     let xs ← b.extend env x s
-    return .count op (← amount env n) (← xs.mapM fun e => ground b e q)
-  | .sum op n i rows x unit q => do
+    return (0,← xs.mapM fun e => do return (scale,← ground b e q))
+  | .sum i rows x unit q => do
     let xs ← b.assign env [(i,rows),(x,unit)]
-    let terms ← xs.mapM fun e => do
-      return (← amount e (.role x),← ground b e q)
-    return .total op (← amount env n) terms
+    return (0,← xs.mapM fun e => do
+      return (scale * (← amount e (.role x)),← ground b e q))
+end
 
 private def table (b : Book) (r : Relation) : Except String Table := do
   if r.clauses.isEmpty then throw s!"no clauses for {r.name}"

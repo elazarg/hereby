@@ -3,7 +3,6 @@ yes tally(for_president, Jackson, 99)
 yes tally(for_president, Adams, 84)
 yes tally(for_president, Crawford, 41)
 yes tally(for_president, Clay, 37)
-yes house_quorum(16)
 yes ballot(CT, Adams)
 yes ballot(IL, Adams)
 yes ballot(KY, Adams)
@@ -64,9 +63,10 @@ yes absent(DE)
 vary absent(GA) = georgia_away
 ? ask president(Adams) = not georgia_away
 
-# "A majority of the whole number" and "two thirds of the states" are computed
-# from totals. The majority is derived here by comparing a line with the sum of
-# the others; two thirds needs multiplication and is given as a number.
-~ ask quorate() from the number of states alone = always
+? ask quorate() = not georgia_away
+
+== quorum from the roster of states alone
+? ask quorate() = always
+
 # The text does not say what happens when two names tie for the third place.
 ~ ask finalist(Clay) with Clay and Crawford both at 41 = undetermined by the text

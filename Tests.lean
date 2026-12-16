@@ -1,4 +1,5 @@
 import Law
+import Law.Examples.Quorum
 
 open Law
 
@@ -121,6 +122,24 @@ private def conditions : IO Unit := do
   check registry "clear(third)" "never"
   IO.println "conditions · quantification, grounds, repeal, dependence, counts, totals, events"
 
+private def arithmetic : IO Unit := do
+  let m ← load "quorum"
+  let q ← answer m "quorate()"
+  let roster := ["a","b","c","d","e"].map Parameter.finding
+  let spec := Examples.Quorum.byThreshold (roster.map Expr.var)
+  for present in Decision.settings roster do
+    expect (q.eval present.contains == spec.eval present.contains) s!"quorum disagrees for {present}"
+  check m "accounted()" "always"
+  let days ← get (parse "type Day = 1, 10, 11
+define later(t:Day)
+under Period if t = 1 + 10")
+  check days "later(10)" "never"
+  check days "later(11)" "always"
+  reject "type N = 2\ndefine q(x:N)\nunder Product if x * x >= 4" "scale"
+  reject "input p()\ndefine q()\nunder Missing if 0 * count x:U (p()) >= 0" "unknown domain"
+  reject "type U = a\ninput p()\ndefine q()\nunder Missing if 0 * count x:U (p()) >= 0" "missing p()"
+  IO.println "arithmetic · book and Lean quorum, complements, offsets and validation"
+
 private def choices : IO Unit := do
   let filing ← load "filing"
   let p ← get (Choice.prepare filing "feasible" ["visible","cleared","letter"])
@@ -177,6 +196,7 @@ under Unfounded if c()")
 def main : IO Unit := do
   validation
   conditions
+  arithmetic
   recursion
   choices
   circuits

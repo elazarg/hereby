@@ -24,9 +24,8 @@ private def check (t : Explanation.Test) : Json :=
   let item := t.premise.map fun (a,_) => atom a
   let label := t.premise.map fun (_,origin) => match origin with
     | .derived status => answer status
-    | .supplied (some value) => toJson [if value then "yes" else "no"]
-    | .supplied none => toJson ["closed"]
-    | .filtered => toJson ["filtered"]
+    | .calculated contract status => Json.arr #[toJson "calculated",toJson contract,answer status]
+    | .input entry => toJson ["entry",entry.describe false,entry.describe true]
   Json.arr #[toJson t.passed,toJson item,toJson label,toJson t.count,
     toJson (t.totals.map fun (l,r) => (toString l,toString r)),toJson (t.contributors.map atom)]
 
@@ -145,6 +144,7 @@ private def encode (title raw : String) (queries : Names) : IO Json := do
     ("source",← bilingual (flow d.source.text)),("signatures",toJson signatures),
     ("definitions",toJson (← d.source.definitions.mapM definitionData)),
     ("roles",toJson d.source.roles),("rules",toJson (← p.rules.mapM ruleData)),
+    ("coverage",toJson (targets.map fun a => (Coverage.required d.plan.coverage a).map (·.map atom))),
     ("questions",toJson questions),("targets",toJson (targets.map atom)),("rows",toJson readings)]
 
 def main (args : List String) : IO Unit := do

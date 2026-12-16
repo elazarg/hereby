@@ -1,4 +1,4 @@
-import Law.Interfaces
+import Law.Library.Evidence
 
 /-! A promise to deliver and access under a rule are independent.
 The client supplies the force of a statement and the evidence for access. -/
@@ -27,21 +27,10 @@ def promise : Interface where
 
 /-- Availability to this recipient from this provider on this date.
     Both silence and contradictory evidence leave the question unsettled. -/
-def access : Interface where
-  key := "Access — availability"
-  roles := parties
-  parameters := ["people","items","times"]
-  exports := [input "access granted" delivery, input "access denied" delivery]
-  rules := r#"  "conflicting access" for "provider", "recipient", "item", "due"
-    under "Opposed findings" if "access granted" and "access denied"
-  "access settled" for "provider", "recipient", "item", "due"
-    under "Unopposed grant" if "access granted" and not "access denied"
-    under "Unopposed refusal" if "access denied" and not "access granted"
-  "available" for "provider", "recipient", "item", "due"
-    only when "access settled"
-    under "Access established" if "access granted"
-  "unavailable" for "provider", "recipient", "item", "due"
-    only when "access settled"
-    under "Exclusion established" if "access denied""#
+def access : Interface := Evidence.unopposed "Access — availability" parties {
+  yes := "access granted", no := "access denied", conflict := "conflicting access"
+  settled := "access settled", positive := "available", negative := "unavailable"
+  clash := "Opposed findings", yesOnly := "Unopposed grant", noOnly := "Unopposed refusal"
+  accept := "Access established", reject := "Exclusion established" }
 
 end Law.Book.Library.Promises

@@ -6,13 +6,13 @@ private def get (x : Except String α) : IO α := match x with
   | .error e => throw (IO.userError e)
 
 private def execute (args : List String) : IO UInt32 := do
-  let usage := IO.userError "lawbook [--he|--en] check|run|query|conflicts|plans|articles|expand|shorten FILE [TARGET for query] [EVIDENCE] [at NOW THROUGH]"
+  let usage := IO.userError "lawbook [--he|--en] check|run|query|inspect|conflicts|plans|articles|expand|shorten FILE [TARGET for query or inspect] [EVIDENCE] [at NOW THROUGH]"
   let (requested,args) : Option Surface.Language × List String := match args with
     | "--he" :: more => (some .he, more)
     | "--en" :: more => (some .en, more)
     | _ => (none,args)
   let cmd :: file :: rest := args | throw usage
-  let (target,rest) ← if cmd == "query" then do
+  let (target,rest) ← if cmd == "query" || cmd == "inspect" then do
       let t :: more := rest | throw usage
       pure (some ((Hebrew.convert false t).toOption.getD t),more)
     else pure (none,rest)
@@ -30,6 +30,12 @@ private def execute (args : List String) : IO UInt32 := do
   let d ← get (Surface.read src)
   let lang := requested.getD (Surface.detect src)
   if let some t := target then
+    if cmd == "inspect" then
+      let some a := signature? t
+        | throw (IO.userError "expected an input or result with quoted values in signature order")
+      let (text,status) := Surface.inspectionReport lang d (← get (d.inspect a cut))
+      IO.println text
+      return status
     if t.startsWith "any " then
       let q ← get (Search.parse t)
       let (text,status) := Surface.searchReport lang d (← get (d.anyOn q cut))

@@ -96,6 +96,8 @@ footer{margin:24px 0}
 <aside><h2>Readings</h2><p>Choose a case to inspect the same question.</p><div id="cases"></div></aside>
 <section aria-live="polite">
 <div id="answer" class="result"></div>
+<details id="grounds" open><summary>Evidence for this reading</summary>
+<div id="used"></div></details>
 <details id="definition"><summary>Rule text</summary>
 <pre class="code" id="clause"></pre>
 <div class="legend"><span class="rule">Derived</span> · <span class="input">Evidence</span> · <span class="role">Role</span> · <span class="code">Operator</span> · Hover or focus a token for its declaration.</div>
@@ -246,8 +248,63 @@ function slots(p,pairs){
 }
 function reason(ans){
  const [tag,detail]=ans;
+ if(tag==="entry")return ans[h+1];
+ if(tag==="calculated")return (h?"חישוב · ":"Calculation · ")+detail+" · "+reason(ans[2]);
  if(tag==="uncovered")return codes[tag]+" · "+detail.map(x=>x??"projected key").join(", ");
  return codes[tag];
+}
+// Walk only successful ground applications from Lean. Stop at negative
+// results, external calculations and aggregates. Cycles are visited once.
+function supportingEvidence(row,root){
+ const panel=$("used");panel.replaceChildren();
+ const printed=new Set();
+ function line(a,info){
+  const id=key([a,info]);
+  if(printed.has(id))return;
+  printed.add(id);
+  const block=item(panel,"div","","dep"),s=sigs.get(a[0]);
+  token(block,a[0],s.kind,declaration(s));
+  item(block,"bdi"," ("+a[1].join(", ")+") · ");
+  item(block,"small",info).dir="auto";
+  const dest=lookup.get(key(a));
+  if(dest!==undefined&&dest!==j){
+   block.append(" ");
+   item(block,"button",h?"עיון":"Inspect →").onclick=()=>go(b,i,dest,h);
+  }
+ }
+ if(row.answers[j][0]!=="supported"){
+  for(const gate of book.coverage?.[j]??[]){
+   if(!gate)continue;
+   const status=row.answers[lookup.get(key(gate))];
+   line(gate,(h?"נדרש לכיסוי":"Required for coverage")+(status?" · "+reason(status):""));
+  }
+ }else{
+  const byHead=new Map();
+  for(const application of row.attempts){
+   if(!application[3])continue;
+   const id=key(application[0]);
+   if(!byHead.has(id))byHead.set(id,[]);
+   byHead.get(id).push(application);
+  }
+  const follow=new Set([key(root)]);
+  for(const id of follow){
+   for(const [head,label,binding,,checks] of byHead.get(id)??[]){
+    checks.forEach(([,a,source,count,totals],n)=>{
+     if(a){
+      if(source[0]==="supported")follow.add(key(a));
+      else line(a,reason(source));
+     }else if(count!==null||totals){
+      const test=rules.get(label).tests[n];
+      if(test.key===null)return; // arithmetic comparison
+      const value=count!==null?"count = "+count:"total = "+totals[1];
+      line(head,test.key+" · "+value+" · "+label+" · "+binding.map(pair=>pair.join(" = ")).join(", "));
+     }
+    });
+   }
+  }
+  if(printed.size)item(panel,"p",h?"כל היישומים התומכים נכללים.":"Includes all supporting applications. Inspect a result to see its rule tests.","muted");
+ }
+ $("grounds").hidden=!printed.size;
 }
 let comparison=null;
 function compareEvidence(){
@@ -311,7 +368,7 @@ function draw(){
   if(part.startsWith('"'))token(title,part.slice(1,-1),"",declaration(sig));
   else title.append(part);
  }
- searches();dependencies(target[0]);compareEvidence();
+ searches();dependencies(target[0]);compareEvidence();supportingEvidence(row,target);
  slots(answer,sig.roles.map((r,n)=>[r,target[1][n]]));
  const summary=item(answer,"div","","ground");marker(summary,status[0]);
  item(summary,"strong",reason(status));item(summary,"bdi",row.name,"muted");

@@ -1,15 +1,9 @@
-import Law.Query
+import Law.Evidence
 
 /-! Diagnostic replay of the per-reading rules. A failed guard describes one
     particular assignment. It is neither a repair nor a new source of law. -/
 namespace Law.Book.Explanation
 open Law.Rel
-
-inductive Origin where
-  | supplied (explicitValue : Option Bool)
-  | filtered
-  | derived (answer : Answer)
-  deriving Repr, DecidableEq
 
 structure Test where
   guard : Guard
@@ -58,7 +52,7 @@ private def aggregate (p : Program) (f : Frame) (ask : Lookup) (env : Env)
   | .count .. => return {result with count := some n}
   | .total lhs .. => return {result with totals := some (← sumTerms env lhs,n)}
 
-private def test (p : Plan) (r : Record) (hits : List Hit) (ask : Lookup)
+private def test (index : EvidenceIndex) (p : Plan) (r : Record) (hits : List Hit) (ask : Lookup)
     (env : Env) (g : Guard) : Except String Test := do
   if let .aggregate m a := g then return ← aggregate p.program r.frame ask env m a
   let passed ← checkGuard p.program r.frame ask env g
@@ -66,13 +60,12 @@ private def test (p : Plan) (r : Record) (hits : List Hit) (ask : Lookup)
   | .ask _ a =>
     let item ← ground env a
     let origin ← if p.program.outputs.any (·.name == a.name) ||
-        p.step.any (fun s => s.outputs.any (·.name == a.name)) then
-      pure (Origin.derived (Answer.classify p.coverage item hits))
+        (index.calculators.lookup a.name).isSome then
+      pure (index.result item (Answer.classify p.coverage item hits))
     else do
-      let raw ← r.lookup [] item
-      let actual ← ask item
-      if raw && !actual then pure Origin.filtered
-      else pure (Origin.supplied (r.fixed.lookup item))
+      let entry := index.input p r item
+      unless entry.value? == some (← ask item) do throw ("input replay disagrees on " ++ item.name)
+      pure (Origin.input entry)
     return {guard := g, passed, premise := some (item,origin)}
   | .numeric c => return {guard := g, passed, totals := some (← c.totals env)}
   | _ => return {guard := g, passed}
@@ -90,10 +83,10 @@ private def prepare (p : Plan) (row : Fields.Reading) : Except String Context :=
     else base a
   return ⟨r,hits,ask⟩
 
-private def explain (p : Plan) (c : Context) (rule : Rel.Rule) (env : Env) :
+private def explain (index : EvidenceIndex) (p : Plan) (c : Context) (rule : Rel.Rule) (env : Env) :
     Except String Attempt := do
   let hit := Hit.mk rule.label env (← ground env rule.result)
-  return ⟨hit,← rule.tests.mapM (test p c.record c.hits c.ask env)⟩
+  return ⟨hit,← rule.tests.mapM (test index p c.record c.hits c.ask env)⟩
 
 /-- Diagnostic attempts only. No answer can be inferred from a partial page. -/
 structure Page where
@@ -114,6 +107,7 @@ def page {catalog} (d : Certified catalog) (reading : Nat) (label : String)
   let some row := p.rows[reading-1]? | throw "unknown reading"
   let some rule := p.program.rules.find? (·.label == label) | throw ("unknown rule " ++ label)
   let c ← prepare p row
+  let index ← d.evidenceIndex
   let mut columns := []
   let mut total := 1
   for x in rule.vars do
@@ -131,19 +125,19 @@ def page {catalog} (d : Certified catalog) (reading : Nat) (label : String)
       let some v := xs[n % xs.size]? | throw "empty domain"
       env := (x,v) :: env
       n := n / xs.size
-    attempts := attempts.push (← explain p c rule env)
+    attempts := attempts.push (← explain index p c rule env)
   return ⟨total,attempts.toList,if stop < total then some stop else none⟩
 
 /-- Replay over the settled extension, including recursive edges. Cycles
     may explain other matches only after the normal evaluator found support.
     Keep the evaluator's original order and multiplicity authoritative. -/
-private def replay (p : Plan) (row : Fields.Reading) : Except String Reading := do
+private def replay (index : EvidenceIndex) (p : Plan) (row : Fields.Reading) : Except String Reading := do
   let c ← prepare p row
   let mut attempts := #[]
   let mut remaining := c.hits.filter fun h => p.program.outputs.any (·.name == h.conclusion.name)
   for rule in p.program.rules do
     for env in ← bind p.program c.record.frame rule do
-      let attempt ← explain p c rule env
+      let attempt ← explain index p c rule env
       let hit := attempt.hit
       if attempt.passed then
         unless remaining.contains hit do throw ("unexpected diagnostic support under " ++ rule.label)
@@ -154,7 +148,7 @@ private def replay (p : Plan) (row : Fields.Reading) : Except String Reading := 
 
 /-- Only the initial stage. Later register, vote and fund outcomes are outside
     this diagnostic query. Use Certified.run for the entire decision. -/
-def initial {catalog} (d : Certified catalog) : Except String (List Reading) :=
-  d.plan.rows.mapM (replay d.plan)
+def initial {catalog} (d : Certified catalog) : Except String (List Reading) := do
+  d.plan.rows.mapM (replay (← d.evidenceIndex) d.plan)
 
 end Law.Book.Explanation

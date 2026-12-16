@@ -8,6 +8,8 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 ## What rules can it express?
 
+[When should a report settle a question?](experiments/reports/README.md) A scout says a gate is clear. The water is too shallow. Compare two policies on the same evidence and trace each answer to its sources.
+
 [How many votes make a majority?](experiments/quantities/README.md) Compare a candidate’s actual tally with the total for that poll. Use the same operations for a two-thirds test and a game where two rules can unlock the same energy cell.
 
 ```text

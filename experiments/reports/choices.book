@@ -1,0 +1,16 @@
+Roles
+  "box" from "boxes"
+
+Findings
+  varying "sealed" for "box"
+
+In each reading
+  "can open" for "box"
+    under "Unsealed box" if not "sealed"
+
+Evidence
+Domain "boxes" contains "chosen", "listed", "omitted"
+Complete "sealed"
+No "sealed" for "listed"
+Field "seal alternatives" fills "box" in "sealed"
+  choose any subset of "chosen"

@@ -94,6 +94,10 @@ private def settlement : IO Unit := do
   for a in i.exports.map Fact.sig ++ i.computed do
     named := named.replace (quote a.name) (quote ("pool." ++ a.name))
   let qualifiedDoc ← read named
+  let classified ← get (qualifiedDoc.inspect ⟨"pool.executed",["gift"]⟩)
+  for (_,origin) in classified do
+    let .calculated contract _ := origin | throw (IO.userError "lost qualified calculator")
+    expect (contract == i.key) "wrong calculation contract"
   for (x,y) in (← get plain.run).reports.zip (← get qualifiedDoc.run).reports do
     let normalized := (y.results.getD []).map fun h =>
       {h with label := (h.label.dropPrefix "pool.").toString,
@@ -173,7 +177,8 @@ Yes "refused" for "Y""#
   let [row] ← get (Explanation.initial d) | throw (IO.userError "expected one row")
   let tests := row.attempts.flatMap Explanation.Attempt.tests
   let origins := tests.filterMap fun t => t.premise.map Prod.snd
-  for origin in [Explanation.Origin.filtered, .supplied none, .supplied (some true), .supplied (some false)] do
+  for origin in [Origin.input (.filtered .shared), .input .omitted,
+      .input (.recorded .shared true), .input (.recorded .shared false)] do
     expect (origins.contains origin) "incorrect origin"
   expect ((tests.filterMap (·.count)).mergeSort == [0,1]) "count before view"
   IO.println "Explanations · explicit yes and no, complete omission, excluded row, effective counts"

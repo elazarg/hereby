@@ -1,6 +1,6 @@
 import Law.Audit
 import Law.Hebrew
-import Law.Query
+import Law.Evidence
 
 namespace Law.Book
 open Law.Rel Law.Draft
@@ -31,6 +31,41 @@ private def answerText (he : Bool) (w : ReportWords) (links : List Law.Across.Li
   | .uncovered missing =>
     (if he then "מחוץ לתחום התחולה — נדרש " else "Outside scope — needs ") ++
       String.intercalate ", " (missing.map (describeKey he links))
+
+def Location.describe (he : Bool) : Location → String
+  | .shared => if he then "נתונים משותפים" else "Shared record"
+  | .reading => if he then "בגרסה זו" else "Listed reading"
+  | .field name => (if he then "חלופה שנוצרה משדה " else "Generated choice in ") ++ quote name
+
+def Entry.describe (he : Bool) : Entry → String
+  | .recorded loc b => loc.describe he ++ " · " ++
+    (if he then (if b then "כן" else "לא") else (if b then "Yes" else "No"))
+  | .omitted => if he then "אין רשומה ברשימה מלאה" else "Omitted from a complete table"
+  | .missing => if he then "אין רשומה והרשימה פתוחה" else "Unknown in an open table"
+  | .filtered loc => loc.describe he ++ (if he then " · כן, סונן בבחירת המועד המוקדם" else
+      " · Yes, excluded by earliest selection")
+  | .unresolved loc reason => loc.describe he ++
+    (if he then " · כן, הבחירה לא הוכרעה — " else " · Yes, selection unresolved — ") ++ reason
+
+def Surface.inspectionReport (lang : Language) (d : Checked)
+    (rows : List (Option Nat × Origin)) : String × UInt32 := Id.run do
+  let he := lang == .he
+  let w := if he then Hebrew.words else ({} : ReportWords)
+  let mut lines := #[]
+  let mut incomplete := false
+  for (index,origin) in rows do
+    let title := (index.map (readingTitle w d)).getD w.across
+    let links := if index.isNone then d.plan.last.toList.flatMap Final.links else []
+    let describe := answerText he w links
+    let (text,openQuestion) := match origin with
+      | .input e => (e.describe he,e.value?.isNone)
+      | .derived a => ((if he then "כלל" else "Rule") ++ " · " ++ describe a,
+                        a matches .pending | .uncovered _)
+      | .calculated key a => ((if he then "חישוב " else "Calculation ") ++ quote key ++
+          " · " ++ describe a,a matches .pending | .uncovered _)
+    if openQuestion then incomplete := true
+    lines := lines.push (title ++ " — " ++ text)
+  return (String.intercalate "\n" lines.toList, if incomplete then 2 else 0)
 
 private def reportAnswers (lang : Surface.Language) (d : Checked)
     (rows : List (Option Nat × Answer × Option SearchResult)) : String × UInt32 := Id.run do

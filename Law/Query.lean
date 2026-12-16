@@ -149,6 +149,11 @@ private def Plan.checkValues (p : Plan) (sig : Atom) (fixed : Env) : Except Stri
     unless ((p.base.frame.domains.lookup domain).getD []).contains x do
       throw s!"{x} outside {domain}"
 
+def Plan.checkTarget (p : Plan) (sig target : Atom) : Except String Unit := do
+  unless target.name == sig.name && target.args.length == sig.args.length do
+    throw ("wrong arity for " ++ target.name)
+  p.checkValues sig (sig.args.zip target.args)
+
 private structure EvidenceRow where
   index : Option Nat
   hits : Option (List Hit)
@@ -172,8 +177,7 @@ private def Certified.evidence {catalog} (d : Certified catalog) (stage : Stage)
 def Certified.query {catalog} (d : Certified catalog) (target : Atom) (cut : Option Cutoff := none) :
     Except String (List (Option Nat × Answer)) := do
   let (stage,sig) ← d.plan.result target.name
-  unless target.args.length == sig.args.length do throw ("wrong arity for " ++ target.name)
-  d.plan.checkValues sig (sig.args.zip target.args)
+  d.plan.checkTarget sig target
   let policy := d.plan.policy stage
   return (← d.evidence stage cut).map fun row =>
     (row.index,(row.hits.map (Answer.classify policy target · row.shared)).getD .pending)

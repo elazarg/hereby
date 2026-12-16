@@ -239,6 +239,39 @@ private def languages (terms : String) : IO (Prose.Vocabulary × Prose.Vocabular
   let words ← IO.FS.readFile ("views/" ++ terms)
   return (← get (Prose.vocabulary "en" grammar words),← get (Prose.vocabulary "he" grammar words))
 
+private def inspection : IO Unit := do
+  let (en,he) ← languages "survivorship"
+  let b := Examples.Survivorship.disputed
+  let (_,english) ← get (en.inspect b)
+  let (_,hebrew) ← get (he.inspect b)
+  let age := fun (blocks : List Prose.Block) =>
+    (blocks.flatMap (·.parts)).find? (·.code == "elder(y, x)")
+  let some a := age english | throw (IO.userError "missing age comparison")
+  let some z := age hebrew | throw (IO.userError "missing translated comparison")
+  expect (a.node == z.node && a.kind == "input" && z.target == "input.elder")
+    "age phrase lost its definition"
+  let args := fun (blocks : List Prose.Block) =>
+    (blocks.flatMap (·.parts)).filter (fun x => x.node.startsWith (a.node ++ "."))
+  expect ((args english).map (·.slot) == [1,2] && (args hebrew).map (·.slot) == [2,1])
+    "slots followed the printed order"
+  expect ((args english).map (·.target) == (args hebrew).reverse.map (·.target))
+    "binding changed in the translation"
+  let (v,_) ← languages "quorum"
+  let (_,qs) ← get (v.inspect Examples.Quorum.book)
+  let uses := (qs.flatMap (·.parts)).filter (·.kind == "role")
+  let binds := uses.filter (fun p => p.node == p.target)
+  expect (binds.length == 3 && (binds.map (·.node)).eraseDups.length == 3)
+    "the three independent seat counts must each have a binder"
+  for p in binds do
+    expect ((uses.filter (·.target == p.node)).length == 2) "seat role escaped its count"
+  let (charges,_) ← languages "charges"
+  let (_,cs) ← get (charges.inspect (← get (Text.read (← IO.FS.readFile "cases/uk-land-charges/rules.law"))))
+  let phrases := cs.flatMap (·.parts)
+  expect (phrases.any fun p => p.kind == "input" && p.text.contains "money or money’s worth")
+    "a quoted connective split a predicate"
+  expect (!phrases.any (·.kind == "or")) "a word inside an input became a logical alternative"
+  IO.println "inspector · paired predicates, argument permutations, lexical scope and quoted connectives"
+
 private def publication : IO Unit := do
   let gift ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
   let samples := [("survivorship","survivorship"),("us-hearsay","hearsay"),
@@ -311,6 +344,7 @@ under Vote if (present(@A) or present(@B)) and 2 * (1 + (2 + 3)) > 10")
 
 def main : IO Unit := do
   assumptions
+  inspection
   publication
   validation
   conditions

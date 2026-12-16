@@ -27,17 +27,41 @@ def write(folder, name, text):
     return path
 
 
+def occurrences(blocks, origins):
+    """Check both readers can navigate every annotation exposed by this edition."""
+    nodes = set()
+    for block in blocks:
+        if block["origin"] not in origins:
+            raise ValueError("paragraph has no compact source")
+        for piece in block["parts"]:
+            if piece["node"]:
+                nodes.add((piece["node"], piece["kind"], piece["code"], piece["target"], piece["slot"]))
+            elif piece["text"].strip(" (),.\n"):
+                raise ValueError(f"unmapped text {piece['text']!r}")
+    targets = set(origins) | {node for node, *_ in nodes}
+    for node, _, _, target, _ in nodes:
+        if target and target not in targets:
+            raise ValueError(f"{node} has no definition for {target}")
+    return nodes
+
+
 def edition(folder, name, path, *flags):
     terms = "views/" + name
     source = run(LAW, *flags, "source", path)
     result = {"source": source}
     for lang in ("en", "he"):
-        text = run(LAW, *flags, "publish", path, lang, terms)
-        page = write(folder, lang, text)
+        doc = json.loads(run(LAW, *flags, "inspect", path, lang, terms))
+        origins, lines = zip(*doc["source"])
+        if "\n".join(lines) + "\n" != source:
+            raise ValueError("source locations disagree with the source printer")
+        result["origins"] = origins
+        page = write(folder, lang, doc["page"])
         back = run(LAW, "--prose", lang, terms, "source", page)
         if back != source:
             raise ValueError(f"{name} changed in {lang}")
-        result[lang] = text.split("\n---\n")[0].strip()
+        result[lang] = doc["blocks"]
+    if occurrences(result["en"], origins) != occurrences(result["he"], origins):
+        raise ValueError(f"unpaired occurrence in {name}")
     return result
 
 
@@ -77,7 +101,7 @@ def compare(folder, name, original):
             if result not in {"always", "never"}:
                 raise ValueError("expected a settled answer")
             e["rows"].append([title, result == "always"])
-    return dict(editions=editions, diff=diff, before=before, after=after, lang=lang)
+    return dict(editions=editions, diff=diff)
 
 
 def build(folder, name, title, path, note):
@@ -98,7 +122,8 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         data = [build(Path(tmp), *book) for book in BOOKS]
     template = Path("views/audit.html").read_text(encoding="utf-8")
-    payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
+    template = template.replace("/*INSPECTOR*/", Path("views/inspect.js").read_text(encoding="utf-8"))
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     out = Path(".lake/audit/index.html")
     out.parent.mkdir(exist_ok=True)
     out.write_text(template.replace("/*BOOKS*/[]", payload), encoding="utf-8")

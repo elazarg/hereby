@@ -11,11 +11,11 @@ private def termText : Term → String
   | .role x => escape x ["some","every","count","sum","size","not"]
   | .value v => "@" ++ v
 
-private def callText (a : Call) :=
+def callText (a : Call) :=
   escape a.name ["some","every","count","sum","size","not"] ++
     "(" ++ String.intercalate ", " (a.args.map termText) ++ ")"
 
-private def rolesText (xs : Binding) :=
+def rolesText (xs : Binding) :=
   String.intercalate ", " (xs.map fun (x,s) => escape x ++ ":" ++ escape s)
 
 def comparisonText : Comparison → String
@@ -48,13 +48,13 @@ def quantityText (q : Quantity) (nested := false) : String := match q with
     if nested then "(" ++ sum ++ ")" else sum
 end
 
-private def relationText (r : Relation) : List String :=
+private def relationText (id : String) (r : Relation) : List (String × String) :=
   let gate := r.coverage.map (fun c => " when " ++ callText c) |>.getD ""
   let header := "define " ++ escape r.name ++ "(" ++ rolesText r.roles ++ ")" ++ gate
-  header :: r.clauses.map fun c =>
+  (id,header) :: r.clauses.zipIdx.map fun (c,i) =>
     let label := "\"" ++ c.label.replace "\"" "\"\"" ++ "\""
     let ws := if c.witnesses.isEmpty then "" else " for " ++ rolesText c.witnesses
-    "  under " ++ label ++ ws ++ " if " ++ formulaText c.body
+    (s!"{id}.c{i}", "  under " ++ label ++ ws ++ " if " ++ formulaText c.body)
 
 private def finding : Expr Parameter → Except String (Bool × Option String)
   | .lit b => return (b,none)
@@ -74,24 +74,32 @@ def checkRecovery (b recovered : Book) : Except String Unit := do
   unless b.relations == recovered.relations do throw "rules changed on publication"
   unless (← facts b) == (← facts recovered) do throw "evidence changed on publication"
 
-def declarations (b : Book) : Except String (List String) := do
+private def declarationLines (b : Book) : Except String (List (String × String)) := do
   let types := b.domains.map fun (k,vs) =>
-    "type " ++ escape k ++ " = " ++ String.intercalate ", " (vs.map fun v => escape v)
+    ("type." ++ k, "type " ++ escape k ++ " = " ++ String.intercalate ", " (vs.map fun v => escape v))
   let inputs := b.inputs.map fun i =>
-    "input " ++ escape i.name ++ "(" ++ String.intercalate ", " (i.sorts.map fun s => escape s) ++
-      ")" ++ if i.closed then " closed" else ""
+    ("input." ++ i.name, "input " ++ escape i.name ++ "(" ++ String.intercalate ", " (i.sorts.map fun s => escape s) ++
+      ")" ++ if i.closed then " closed" else "")
   let evidence := (← facts b).reverse.map fun (a,yes,name) =>
     let key := escape a.name ++ "(" ++ String.intercalate ", " (a.args.map fun s => escape s) ++ ")"
-    match name with
+    ("fact." ++ a.name, match name with
     | none => (if yes then "yes " else "no ") ++ key
-    | some n => "vary " ++ key ++ (if yes then " = " else " = not ") ++ escape n ["not"]
+    | some n => "vary " ++ key ++ (if yes then " = " else " = not ") ++ escape n ["not"])
   return types ++ inputs ++ evidence
+
+def declarations (b : Book) : Except String (List String) := do
+  return (← declarationLines b).map Prod.snd
+
+/-- Stable origins join the printed paragraphs to their compact source.
+    All observations about one input share its fact origin. -/
+def sourceLines (b : Book) : Except String (List (String × String)) := do
+  let assumptions := b.assumptions.zipIdx.map fun (q,i) => (s!"a{i}", "assume " ++ formulaText q)
+  return (← declarationLines b) ++ assumptions ++ b.relations.zipIdx.flatMap fun (r,i) =>
+    ("","") :: relationText s!"r{i}" r
 
 /-- Produce canonical notation without relying on original text. -/
 def write (b : Book) : Except String String := do
-  let assumptions := b.assumptions.map fun q => "assume " ++ formulaText q
-  let lines := (← declarations b) ++ assumptions ++ b.relations.flatMap fun r => "" :: relationText r
-  let result := String.intercalate "\n" lines ++ "\n"
+  let result := String.intercalate "\n" ((← sourceLines b).map Prod.snd) ++ "\n"
   checkRecovery b (← read result)
   return result
 

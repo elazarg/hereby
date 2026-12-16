@@ -4,6 +4,24 @@ The publication target is a [`Law.Book`](../Law/Book.lean). It retains the roles
 
 To compare eight examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
 
+## Inspect a phrase
+
+Hover, click or tap the words between the names. Both readings highlight the same part of the rule. Click to pin the explanation. Ctrl-click or ⌘-click follows a definition. With the keyboard, use Tab to reach a phrase, Enter to inspect, F12 or Ctrl-Enter to follow it and Escape to dismiss or return.
+
+- Blue phrases test input facts. In **Survivorship**, select “is older than”. The entire phrase with two slots denotes `elder(y, x)`. Hebrew presents the slots in reverse order. Follow the phrase to its input declaration and evidence.
+- Purple phrases name conclusions. In **Hearsay**, follow “is hearsay for” from the exclusion clause to the rule defining hearsay.
+- Green roles lead to the place where they are bound. Rose values lead to a type declaration. The three counts in **Quorum** each introduce their own seat variable.
+- Brown words and symbols express the grammar. Selecting a connective shows its operands and the formula they form. In **Land charges**, the “or” inside “money or money’s worth” belongs to the input phrase. It never becomes a logical alternative.
+- A bracketed label identifies the ground. Select **Source** in the inspector to see the compact line for any phrase.
+
+The mapping comes from the [Lean printer](../Law/Prose/Document.lean). It assigns identities before the vocabulary puts arguments in reading order. A phrase can therefore occupy several spans. The browser uses the identities to pair occurrences and follow bindings. The agreement check covers the rendered book. Human review is still necessary to judge the wording.
+
+```sh
+.lake/build/bin/law inspect cases/survivorship/rules.law he views/survivorship
+```
+
+The JSON contains the checked `page`, its ordered `blocks` and compact `source` lines. Each block has a source origin. A piece with a node identifies an occurrence, its kind and its expression. A target points to a declaration or binder. Predicate pieces carry their vocabulary pattern, and each argument carries its slot number. These locations describe this edition of the generated text. Whitespace and grouping punctuation can be plain text.
+
 ## Amend a sentence
 
 These commands work in Bash from the repository root. The [original](../Law/Examples/Survivorship.lean) is a Lean definition with two disputed findings, one settled fact and a restriction on the evidence.

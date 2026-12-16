@@ -1,0 +1,300 @@
+// A node can have several visible pieces around its arguments. The same
+// node occurs in both languages, even if the arguments trade places.
+const glossary = {
+  input: ['Input phrase', 'The record supplies this fact. All the words around the slots belong to one phrase.'],
+  rule: ['Defined rule', 'The whole phrase refers to a conclusion defined by the labeled grounds in this book.'],
+  heading: ['Conclusion', 'This introduces the rule and its roles. Any one applicable ground establishes the conclusion.'],
+  scope: ['Scope', 'Outside this condition the result awaits an answer from the provider.'],
+  assume: ['Assumption', 'Only records satisfying this condition are considered.'],
+  label: ['Ground label', 'This is the name of a clause. Its words identify the ground for explanations and repeal. The test follows the label.'],
+  witness: ['Witness', 'At least one assignment to these roles must work. Each working assignment can appear as a separate ground.'],
+  role: ['Role', 'All highlighted uses of this role refer to the same bound variable.'],
+  value: ['Fixed value', 'A named member of a finite domain.'],
+  type: ['Domain', 'The type declaration lists all its members.'],
+  and: ['Conjunction', 'Both sides must hold in the same record.'],
+  or: ['Alternative', 'At least one side must hold. Both may hold.'],
+  neg: ['Negation', 'The entire condition in parentheses must be false.'],
+  some: ['Existential test', 'At least one value of the role must satisfy the condition.'],
+  every: ['Universal test', 'Every value of the role must satisfy the condition.'],
+  none: ['Negated existential', 'No value of the role may satisfy the condition.'],
+  where: ['Binding scope', 'The condition in parentheses tests each assignment of the preceding roles.'],
+  same: ['Equality', 'Both terms must identify the same value.'],
+  different: ['Inequality', 'The terms must identify different values.'],
+  count: ['Count', 'Count each value meeting the condition once, regardless of how many grounds support it.'],
+  size: ['Domain size', 'Count all members of the named type.'],
+  sum: ['Sum', 'Add the amount once for each pair satisfying the condition.'],
+  over: ['Index of a sum', 'The sum ranges over this role and the amount role.'],
+  number: ['Number', 'A fixed nonnegative integer.'],
+  scale: ['Multiplication', 'Multiply the next quantity by this fixed factor.'],
+  add: ['Addition', 'Add the quantities on both sides.'],
+  eq: ['Numeric equality', 'The two quantities must be equal.'],
+  ge: ['Inclusive comparison', 'The left side must be greater than or equal to the right side.'],
+  gt: ['Strict comparison', 'The left side must be greater than the right side. Equality fails.'],
+  le: ['Inclusive comparison', 'The left side must be less than or equal to the right side.'],
+  lt: ['Strict comparison', 'The left side must be less than the right side. Equality fails.']
+};
+const popup=byId('popup'), reading=byId('text'), source=byId('source');
+const mobile=matchMedia('(max-width:740px)');
+let words=[], lines=[], active=null, pinned=false, returnTo=null;
+const parentOf = id => id.slice(0,id.lastIndexOf('.'));
+const category = k => ['input','rule','role','value','label'].includes(k)? k : k==='type'?'value':'logic';
+const findWord = (id,lang) => words.find(w=>w.part.node===id && w.lang===lang);
+const sourceFor = key => lines.find(line=>line.dataset.origin===key);
+const uses = word => {
+  const seen=new Set();
+  const {part:p,lang}=word;
+  return words.filter(w=>{
+    const q=w.part;
+    if(lang!==w.lang || !p.target || p.target!==q.target || seen.has(q.node))return false;
+    if(p.kind==='value' && (p.code!==q.code || q.kind!=='value'))return false;
+    seen.add(q.node);
+    return true;
+  });
+};
+function paragraph(pair,block,lang,other) {
+  const cell=add(pair,'div','',block.kind==='heading'?'headline':block.kind);
+  cell.lang=lang;cell.dir=lang==='he'?'rtl':'ltr';
+  const seen=new Set();
+  for(const p of block.parts){
+    if(!p.node){
+      if(p.text==='\n  ')cell.append(document.createElement('br'));
+      else cell.append(p.text);
+      continue;
+    }
+    const text=p.text.trim();
+    if(!text){cell.append(p.text);continue}
+    if(p.text.startsWith(' '))cell.append(' ');
+    const el=add(cell,'span',text,'word '+category(p.kind));
+    const word={el,part:p,lang,origin:block.origin};
+    if(p.kind==='label')el.dir='auto';
+    el.word=word; words.push(word);
+    el.dataset.node=p.node;el.dataset.kind=p.kind;
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label',text+' · '+glossary[p.kind][0]+' · '+p.code);
+    el.setAttribute('aria-haspopup','dialog');
+    const tabKey=p.node+'-'+p.kind;
+    el.tabIndex=seen.has(tabKey)||text==='.'?-1:0;
+    seen.add(tabKey);
+    if(other){
+      const old=other.find(q=>q.node===p.node);
+      if(!old || old.kind!==p.kind || (['input','rule','role','value'].includes(p.kind) && old.code!==p.code))
+        el.classList.add('edited');
+    }
+    if(p.kind==='label')cell.append(document.createElement('br'));
+    if(p.text.endsWith(' '))cell.append(' ');
+  }
+}
+function showBook(book,edition) {
+  dismiss(); clearJump();
+  reading.replaceChildren();source.replaceChildren();
+  words=[];lines=[];
+  const other=book.editions.find(e=>e!==edition);
+  edition.en.forEach((block,i)=>{
+    const pair=add(reading,'div','','pair');
+    for(const lang of ['en','he'])paragraph(pair,edition[lang][i],lang,other?.[lang][i].parts);
+  });
+  edition.source.split('\n').slice(0,-1).forEach((text,i)=>{
+    const line=add(source,'span',text,'src-line');
+    line.dataset.origin=edition.origins[i];
+    line.dataset.line=i+1;
+    line.tabIndex=-1;
+    lines.push(line);
+  });
+}
+function highlight(word){
+  const p=word?.part;
+  for(const {el,part:q} of words){
+    const hot=p && p.node===q.node;
+    const related=p?.target && p.target===q.target && (p.kind!=='value'||q.code===p.code);
+    const operand=p && q.node.startsWith(p.node+'.') && p.kind!=='heading';
+    el.classList.toggle('hot',!!hot);
+    el.classList.toggle('related',!!related&&!hot);
+    el.classList.toggle('operand',!!operand&&!hot&&!related);
+  }
+}
+function describe(word){
+  const {part:p,origin,lang}=word;
+  let [title,detail]=glossary[p.kind];
+  const parent=p.slot && findWord(parentOf(p.node),lang);
+  if(parent){
+    detail='Argument '+p.slot+' in '+parent.part.code+'. '+detail;
+  }
+  if(p.kind==='input'||p.kind==='rule'){
+    if(p.code.startsWith('not ')){
+      title+=' · negated';
+      detail='The vocabulary maps this whole phrase to a negated '+(p.kind==='input'?'input test.':'rule reference.');
+    }else if(p.target===p.node){
+      title='Rule definition';
+      detail='This phrase names the result. The labeled grounds below define when it holds.';
+    }
+  }
+  if(p.kind==='input' && sourceFor(p.target).textContent.endsWith(' closed'))
+    detail+=' Unlisted rows are false.';
+  if(p.kind==='role' && p.target===p.node)
+    detail='This introduces the role. Its type lists the possible values. Highlighted uses share this binding.';
+  byId('kind').textContent=title;
+  byId('code').textContent=p.code;
+  byId('explanation').textContent=detail;
+  const patterns=byId('patterns');
+  patterns.replaceChildren();
+  const patternId=parent?parent.part.node:p.node;
+  for(const language of ['en','he']){
+    const template=findWord(patternId,language)?.part.pattern;
+    if(!template)continue;
+    const row=add(patterns,'div','');
+    row.lang=language;row.dir=language==='he'?'rtl':'ltr';
+    for(const bit of template.split(/(\$\d+)/)){
+      if(!bit.startsWith('$'))row.append(bit);
+      else{
+        const slot=add(row,'bdi',bit,'role');
+        slot.dir='ltr';
+        if(Number(bit.slice(1))===p.slot)slot.style.background='#b7e6d9';
+      }
+    }
+  }
+  patterns.hidden=!patterns.childElementCount;
+  const slots=byId('slots');
+  slots.replaceChildren();
+  if(!patterns.hidden){
+    for(let index=1; ;index++){
+      const arg=findWord(patternId+'.'+index,lang);
+      if(!arg)break;
+      const row=add(slots,'div','');
+      if(index===p.slot)row.className='current';
+      add(row,'bdi','$'+index);
+      add(row,'bdi',arg.part.text);
+      add(row,'bdi',arg.part.code).dir='ltr';
+    }
+  }
+  slots.hidden=!slots.childElementCount;
+  const target=findWord(p.target,lang);
+  const jump=byId('jump');
+  jump.hidden=!p.target || target===word || p.node===p.target;
+  jump.textContent=target?(p.kind==='role'?'Go to binding':'Go to rule'):(p.kind==='input'?'Go to input':'Go to type');
+  byId('line').textContent='Source · '+sourceFor(origin).dataset.line;
+  const refs=uses(word);
+  byId('next').hidden=refs.length<2;
+  byId('next').textContent='Next use · '+refs.length;
+}
+function position(word,evt){
+  popup.style.top=popup.style.left='';
+  if(mobile.matches)return;
+  const rects=Array.from(word.el.getClientRects());
+  const box=rects.find(r=>evt && r.top<=evt.clientY && r.bottom>=evt.clientY) || rects[0];
+  if(!box)return;
+  const {offsetWidth:w,offsetHeight:h}=popup;
+  let left=Math.min(innerWidth-w-12,Math.max(12,box.left+(box.width-w)/2));
+  if(box.top<h+10 && box.bottom+h+20>innerHeight){
+    if(box.right+w+24<innerWidth)left=box.right+12;
+    else if(box.left>w+24)left=box.left-w-12;
+  }
+  const below=box.bottom+10;
+  const top=below+h<innerHeight-10 || (box.top<h+10 && below<innerHeight/2)
+    ?Math.min(innerHeight-h-10,below):Math.max(10,box.top-h-10);
+  popup.style.left=left+'px';popup.style.top=top+'px';
+}
+function inspect(word,lock,evt){
+  active=word; pinned=lock;
+  highlight(word);describe(word);
+  popup.classList.toggle('preview',!lock);
+  popup.hidden=false;
+  position(word,evt);
+  if(lock && mobile.matches && word.el.getBoundingClientRect().bottom>popup.getBoundingClientRect().top-12)
+    window.scrollBy(0,word.el.getBoundingClientRect().top-innerHeight*.2);
+}
+function dismiss(refocus=false){
+  const was=active;
+  active=null;pinned=false;popup.hidden=true;
+  highlight(null);
+  if(was && refocus)focusOn(was.el);
+}
+let navigating=false;
+function focusOn(el){
+  navigating=true;
+  el.focus({preventScroll:true});
+  navigating=false;
+}
+function clearJump(){
+  returnTo=null;byId('back').hidden=true;
+  for(const el of document.querySelectorAll('.jump,.src-line.related'))el.classList.remove('jump','related');
+}
+function follow(word,mode){
+  const {part:p,lang,origin}=word;
+  let dest=null;
+  if(mode==='next'){
+    const refs=uses(word);
+    const i=refs.findIndex(w=>w.part.node===p.node);
+    dest=refs[(i+1)%refs.length];
+  }else if(mode!=='source' && p.target!==p.node){
+    dest=findWord(p.target,lang);
+  }
+  const key=mode==='source'||!p.target||p.target===p.node?origin:p.target;
+  const el=dest?dest.el:sourceFor(key);
+  dismiss(); clearJump();
+  if(!el)return;
+  const details=byId('details');
+  returnTo={el:word.el,y:scrollY,open:details.open};
+  if(dest){
+    for(const w of words)if(w.part.node===dest.part.node)w.el.classList.add('jump');
+  }else{
+    details.open=true;
+    el.classList.add('jump');
+    if(key.startsWith('input.')){
+      const facts='fact.'+key.slice(6);
+      for(const line of lines)if(line.dataset.origin===facts)line.classList.add('related');
+    }
+  }
+  byId('back').hidden=false;
+  el.scrollIntoView({block:'center'});
+  focusOn(el);
+}
+byId('back').onclick=()=>{
+  const {el,y,open}=returnTo;
+  dismiss();clearJump();
+  byId('details').open=open;
+  window.scrollTo(0,y);
+  focusOn(el);
+};
+byId('colors').onchange=evt=>reading.classList.toggle('quiet',!evt.target.checked);
+byId('jump').onclick=()=>follow(active,'definition');
+byId('line').onclick=()=>follow(active,'source');
+byId('next').onclick=()=>follow(active,'next');
+byId('close').onclick=()=>dismiss(true);
+reading.addEventListener('pointerover',evt=>{
+  if(evt.pointerType==='touch'||pinned||mobile.matches)return;
+  if(evt.target.word && !evt.target.classList.contains('jump'))inspect(evt.target.word,false,evt);
+  else if(active)dismiss();
+});
+reading.addEventListener('pointerleave',()=>{if(!pinned && active)dismiss()});
+reading.addEventListener('focusin',evt=>{
+  if(!navigating && evt.target.word && evt.target.matches(':focus-visible') && !mobile.matches)
+    inspect(evt.target.word,false);
+});
+reading.addEventListener('click',evt=>{
+  const word=evt.target.word;
+  if(!word)return;
+  if(evt.ctrlKey||evt.metaKey)follow(word,'definition');
+  else if(active===word && pinned)dismiss();
+  else {clearJump();inspect(word,true,evt)}
+});
+document.addEventListener('pointerdown',evt=>{
+  if(!evt.target.word && !popup.contains(evt.target) && active)dismiss();
+});
+document.addEventListener('keydown',evt=>{
+  if(evt.key==='Escape'){
+    if(active)dismiss(true);
+    else if(returnTo)byId('back').click();
+  }
+  const word=evt.target.word;
+  if(!word)return;
+  if(evt.key==='F12'||(evt.key==='Enter'&&(evt.ctrlKey||evt.metaKey))){
+    evt.preventDefault();follow(word,'definition');
+  }else if(evt.key==='Enter'||evt.key===' '){
+    evt.preventDefault();clearJump();inspect(word,true);focusOn(byId('close'));
+  }
+});
+document.addEventListener('focusin',evt=>{
+  if(!navigating && active && !evt.target.word && !popup.contains(evt.target))dismiss();
+});
+window.addEventListener('scroll',()=>{if(!pinned && active)dismiss()},{passive:true});
+window.addEventListener('resize',()=>{if(active)position(active)});

@@ -1,72 +1,10 @@
-import Law.Prose.Vocabulary
+import Law.Prose.Document
 
 /-! Recoverable paragraph views. Each heading names the conclusion and
     binds its roles. Grounds are alternatives. The appendix is the finite
     signature and record, and may never carry a hidden rule. -/
 namespace Law.Prose
 namespace Vocabulary
-
-private def wrap (yes : Bool) (s : String) := if yes then "(" ++ s ++ ")" else s
-
-private def comparisons : List (String × Comparison) :=
-  [("lt",.lt),("le",.le),("eq",.eq),("ge",.ge),("gt",.gt)]
-
-mutual
-private def condition (v : Vocabulary) (level : Nat) : Formula → Except String String
-  | .call a => v.say a
-  | .equal a b => v.equality a b false
-  | .neg (.equal a b) => v.equality a b true
-  | .neg (.quantify false x d q) => do
-    return v.word "none" ++ " " ++ (← v.role (x,d)) ++ " " ++ v.word "where" ++ " (" ++
-      (← condition v 0 q) ++ ")"
-  | .neg q => do
-    if let .call a := q then
-      if (v.predicates.lookup ("!" ++ a.name)).isSome then return ← v.say a true
-    return v.word "neg" ++ " (" ++ (← condition v 0 q) ++ ")"
-  | .and x y => do
-    return wrap (level > 2) ((← condition v 2 x) ++ " " ++ v.word "and" ++ " " ++ (← condition v 3 y))
-  | .or x y => do
-    -- Put parentheses around mixed conjunctions and alternatives even
-    -- when precedence alone would suffice for the reader.
-    return wrap (level > 1) ((← condition v 3 x) ++ " " ++ v.word "or" ++ " " ++ (← condition v 3 y))
-  | .quantify all x d q => do
-    let prefixText := v.word (if all then "every" else "some")
-    return prefixText ++ " " ++ (← v.role (x,d)) ++ " " ++ v.word "where" ++ " (" ++
-      (← condition v 0 q) ++ ")"
-  | .compare op l r => do
-    let some (key,_) := comparisons.find? (·.2 == op) | throw "unknown comparison"
-    return (← quantity v 0 l) ++ " " ++ v.word key ++ " " ++ (← quantity v 0 r)
-
-private def quantity (v : Vocabulary) (level : Nat) : Quantity → Except String String
-  | .scalar (.value n) => return n
-  | .scalar t => v.term t
-  | .size d => do
-    let some s := v.sorts.lookup d | throw s!"missing type name {d}"
-    return v.word "size" ++ " ‹" ++ s ++ "›"
-  | .scale k q => do return s!"{k} × " ++ (← quantity v 1 q)
-  | .add p q => do return wrap (level > 0) ((← quantity v 0 p) ++ " + " ++ (← quantity v 1 q))
-  | .count x d q => do
-    return v.word "count" ++ " " ++ (← v.role (x,d)) ++ " " ++ v.word "where" ++
-      " (" ++ (← condition v 0 q) ++ ")"
-  | .sum i rows a unit q => do
-    return v.word "sum" ++ " " ++ (← v.role (a,unit)) ++ " " ++ v.word "over" ++
-      " " ++ (← v.role (i,rows)) ++ " " ++ v.word "where" ++ " (" ++ (← condition v 0 q) ++ ")"
-end
-
-private def linesOf (v : Vocabulary) : Formula → Except String String
-  | .and l r => do return (← linesOf v l) ++ "\n  " ++ v.word "and" ++ " " ++ (← v.condition 3 r)
-  | q => v.condition 2 q
-
-private def paragraph (v : Vocabulary) (r : Relation) : Except String (List String) := do
-  let head := Call.mk r.name (r.roles.map fun (x,_) => .role x)
-  let mut lines := #["## " ++ v.enclose "heading" (← v.say head)]
-  if let some c := r.coverage then
-    lines := lines.push ("> " ++ v.enclose "scope" (← v.say c))
-  for c in r.clauses do
-    let ws ← c.witnesses.mapM v.role
-    let intro := if ws.isEmpty then "" else v.word "witness" ++ " " ++ String.intercalate ", " ws ++ ", "
-    lines := lines.push ("[" ++ c.label ++ "] " ++ intro ++ (← v.linesOf c.body) ++ ".")
-  return lines.toList ++ [""]
 
 /-- Split at the last outer connective. Names and nested scopes are protected. -/
 private def splitAtWord (s key : String) : Option (String × String) := Id.run do
@@ -207,14 +145,20 @@ def read (v : Vocabulary) (page : String) : Except String Book := do
   return {b with relations := rs.reverse, assumptions := assumptions.toList}
 
 /-- Check the inverse on this publication, including its finite record. -/
-def publish (v : Vocabulary) (book : Book) : Except String String := do
-  let paragraphs ← book.relations.mapM v.paragraph
-  let assumptions ← book.assumptions.mapM fun q => do
-    return "! " ++ v.enclose "assume" (← v.condition 0 q)
-  let lines := assumptions ++ paragraphs.flatten ++ ["---"] ++ (← Text.declarations book)
-  let page := String.intercalate "\n" lines ++ "\n"
+def inspect (v : Vocabulary) (book : Book) : Except String (String × List Block) := do
+  let blocks ← v.blocks book
+  let mut lines := #[]
+  for block in blocks do
+    if block.kind == "heading" && lines.size > book.assumptions.length then
+      lines := lines.push ""
+    lines := lines.push block.text
+  let full := lines.toList ++ ["","---"] ++ (← Text.declarations book)
+  let page := String.intercalate "\n" full ++ "\n"
   Text.checkRecovery book (← v.read page)
-  return page
+  return (page,blocks)
+
+def publish (v : Vocabulary) (book : Book) : Except String String :=
+  (v.inspect book).map Prod.fst
 
 end Vocabulary
 end Law.Prose

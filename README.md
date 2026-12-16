@@ -54,7 +54,7 @@ The third command returns `(visible ∨ letter)`. Either report suffices. The `c
 
 The Hebrew page says that A is younger than B. The English page says that B is older than A. Reading either restores the same roles, clause label and rule. Edit the sentence to reverse the two people and `distinguish` can find a record where the result changes.
 
-The [publication experiment](views/README.md) covers six source cases, a quorum and a ledger. Two books also start in Lean. Run `python3 -B views/audit.py` to build a bilingual reading copy with two amendments in `.lake/audit/index.html`.
+The [publication experiment](views/README.md) covers six source cases, a quorum and a ledger. Two books also start in Lean. Run `python3 -B views/audit.py` to build a bilingual reading copy with two amendments in `.lake/audit/index.html`. Hover or tap a phrase to see the shared expression and its argument bindings. Ctrl-click or ⌘-click to follow a definition.
 
 ## Restrict possible records
 

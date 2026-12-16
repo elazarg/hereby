@@ -101,15 +101,20 @@ private def readTerm (v : Vocabulary) (s : String) : Except String Term := do
   if let some (a,_) := v.values.find? (·.2 == s) then return .value a
   return .role (← v.readRole ("‹" ++ s ++ "›")).1
 
-private def fill (pattern : String) (args : List String) : Except String String := do
+/-- Insertion order belongs to the vocabulary. Callers attach identities
+    to arguments before they move into their printed positions. -/
+def fillWith [Append α] (literal : String → α) (pattern : String) (args : List α) :
+    Except String α := do
   let first :: parts := pattern.splitOn "$" | throw "empty pattern"
   let order ← positions pattern
   unless order.length == args.length do throw s!"wrong arity for {pattern}"
-  let mut out := first
+  let mut out := literal first
   for (part,n) in parts.zip order do
     let some arg := args[n-1]? | throw "missing argument"
-    out := out ++ arg ++ (part.dropWhile Char.isDigit).toString
+    out := out ++ arg ++ literal (part.dropWhile Char.isDigit).toString
   return out
+
+private def fill := fillWith (α := String) id
 
 def say (v : Vocabulary) (a : Call) (negative := false) : Except String String := do
   let key := (if negative then "!" else "") ++ a.name

@@ -20,7 +20,7 @@ button:hover,select:hover{box-shadow:0 0 0 2px #09685950}
 .pair{padding:13px 0;border-bottom:1px solid var(--line);font:19px/1.47 Georgia,serif;overflow-wrap:anywhere}
 [lang=he]{text-align:right;font-family:Arial,sans-serif;line-height:1.5}
 .pair .headline{font-weight:bold}.pair small{display:block;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:.02em;font-size:13px;margin-bottom:4px}
-.term{color:var(--teal)}mark{padding:1px 2px;background:#ffe5a5;color:inherit}
+
 .assume,.scope{font-size:16px;color:var(--muted)}
 .comparison{padding:19px 0 10px;align-items:start}
 .comparison #condition{font-weight:600;color:var(--teal)}.comparison p{margin:4px 0 12px;font-size:15px}
@@ -33,12 +33,75 @@ details{margin-top:10px;border-top:1px solid var(--ink);padding:12px 0}
 summary{cursor:pointer;font-weight:500}pre{padding:16px;background:#f0f2ed}
 footer{color:var(--muted);font-size:13px}label{font-size:14px}select{margin-left:6px}
 @media(max-width:740px){.columns{display:none}.pair,.comparison{grid-template-columns:minmax(0,1fr);gap:10px}.pair{font-size:17px}.pair [lang=he]{padding-top:4px}.top{margin-top:16px}.comparison{gap:4px}button{padding:5px 11px}.pair [lang=he] small{display:none}header{gap:9px}}
+/* Semantic categories are shared by both readings. */
+.guide{border-block:1px solid var(--line);padding:10px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px}
+.guide p{font-size:14px;margin:1px 0 3px;flex-basis:100%}
+.guide strong{color:var(--ink)}
+.key{display:flex;gap:10px 17px;flex-wrap:wrap;font-size:14px;font-weight:540;align-items:center}
+.key span{white-space:nowrap}
+.input{color:#1d567c;text-decoration:underline dotted #7a9db6;text-underline-offset:4px}
+.rule{color:#543e88;text-decoration:underline solid #baaed0;text-underline-offset:4px}
+.role{color:#016253}
+.value{color:#8a365c}
+.logic{color:#8a460e}
+.word{cursor:help;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.word:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #096859;outline-offset:3px}
+.word.role,.word.value{white-space:nowrap}
+.word.related{background:#dfefe9}
+.word.operand{background:#eeeae0}
+.word.hot,.word.jump{color:#082e28;background:#b7e6d9;text-decoration-color:#096859}
+.word.jump{outline:2px solid var(--teal)}
+.word.label,.key .label{color:var(--muted);font:500 13px/1.5 system-ui,sans-serif;letter-spacing:.02em}
+.word.label{display:inline-block;margin-bottom:4px;cursor:help}
+.word.edited{background:#ffe5a5}
+.word.edited.hot,.word.edited.jump{background:#b7e6d9;box-shadow:0 2px 0 var(--teal)}
+.guide label{margin-left:auto;cursor:pointer;color:var(--muted)}
+input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;height:15px}
+.quiet .word{color:inherit;text-decoration:none}
+#popup{position:fixed;z-index:5;background:white;color:var(--ink);border:1px solid #94aea5;
+  border-radius:10px;box-shadow:0 9px 32px #0e373126;padding:14px 16px;width:min(395px,calc(100vw - 24px));
+  font-size:14px;max-height:calc(100dvh - 20px);overflow:auto;overflow-wrap:anywhere}
+#popup.preview{pointer-events:none}
+#popup.preview .tools,#popup.preview #close{display:none}
+#slots{display:grid;gap:3px;margin:8px 0}
+#slots div{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:10px;padding:2px 6px;font-size:13px;background:#f5f6f2}
+#slots bdi:first-child,#slots bdi:last-child{font:13px/1.5 ui-monospace,monospace;color:var(--teal)}
+#slots .current{background:#d9f0e6}
+#popup:not(.preview) #hint{display:none}
+#popup p{margin:7px 0;line-height:1.45}
+#popup #code{display:block;font-size:15px;margin:6px 0 9px;padding:5px 8px;max-height:18vh;overflow:auto}
+#close{position:absolute;top:5px;right:8px;font-size:20px;border:0;line-height:1;padding:6px;color:var(--muted)}
+#kind{display:block;padding-right:20px}
+#patterns{border-left:2px solid #91b4aa;padding-inline-start:10px;margin:10px 0;font-size:15px}
+#patterns [lang=he]{font-size:16px}
+#hint{display:block;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:8px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tools button,#back{font-size:13px;padding:6px 9px}
+#jump,#back{color:white;background:var(--teal);border-color:var(--teal)}
+#back{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:4;box-shadow:0 2px 9px #142f3340;max-width:90vw}
+#source{padding:10px 0;direction:ltr}
+.src-line{display:block;padding:3px 10px 3px 52px;position:relative;white-space:pre-wrap;min-height:1.4em;unicode-bidi:isolate}
+.src-line::before{content:attr(data-line);position:absolute;left:5px;width:32px;text-align:right;color:#687974}
+.src-line.jump{background:#b7e6d9;box-shadow:inset 3px 0 var(--teal)}
+.src-line.related{background:#e1ece6}
+@media(max-width:740px){
+  .guide{padding:8px 0}.guide p,.key,.guide label{font-size:13px}.key{gap:7px 13px}.guide label{margin-left:0}
+  #popup{width:calc(100vw - 16px);left:8px;bottom:8px;max-height:51dvh;padding:12px}
+  .tools button{padding:9px 10px}
+}
 </style>
 <main>
 <header><div class="eyebrow">Law &nbsp; / &nbsp; Parallel readings</div><label>Book <select id="pick"></select></label></header>
 <div class="top"><h1 id="title"></h1><div class="buttons" id="buttons" role="group" aria-label="Edition">
 <button id="original">Original</button><button id="edited">Amendment</button></div></div>
 <p id="note"></p>
+<section class="guide" aria-label="How to inspect the rules">
+<div class="key"><span class="input">Input phrase</span><span class="rule">Defined rule</span>
+<span class="role">‹Role›</span><span class="value">‹Value›</span><span class="logic">Logic</span>
+<span class="label">[Ground]</span></div>
+<label><input id="colors" type="checkbox" checked> Highlight syntax</label>
+<p>Each blue or purple phrase names one relation. <strong>Hover or tap any phrase</strong> to inspect it. Click to pin. Ctrl or ⌘ + click goes to its definition.</p>
+</section>
 <div class="columns kicker"><span>English</span><span lang="he" dir="rtl">עברית</span></div>
 <section id="text" aria-live="polite"></section>
 <section class="comparison" id="effects">
@@ -48,46 +111,30 @@ footer{color:var(--muted);font-size:13px}label{font-size:14px}select{margin-left
 <details id="details"><summary>Inspect the rules and evidence</summary><p id="path"></p><pre id="source"></pre></details>
 <footer>Each page was read back and checked against its source structure. The wording comes from the supplied vocabularies. The examples are finite models of selected provisions.</footer>
 </main>
+<aside id="popup" hidden role="dialog" aria-labelledby="kind">
+<button id="close" aria-label="Close inspector">×</button>
+<small id="kind"></small>
+<code id="code" dir="ltr"></code>
+<p id="explanation"></p>
+<div id="patterns"></div><div id="slots"></div>
+<span id="hint">Click to pin · Ctrl / ⌘ + click or F12 to follow</span>
+<div class="tools"><button id="jump">Definition</button><button id="line"></button><button id="next">Next use</button></div>
+</aside>
+<button id="back" hidden>↩ Back to reading</button>
 <script>
 const data = /*BOOKS*/[];
 const byId = id => document.getElementById(id);
 const add = (parent, tag, text, cls='') => {
   const e=document.createElement(tag); e.className=cls; e.textContent=text; parent.append(e); return e;
 };
-function paragraph(parent, line, lang, active) {
-  const cell=add(parent,'div','');
-  cell.lang=lang; cell.dir=lang==='he'?'rtl':'ltr';
-  const label=line.match(/^\[(.*?)\] /);
-  if(label) add(cell,'small',label[1]).dir='auto';
-  if(line.startsWith('## ')) cell.className='headline';
-  if(line.startsWith('! ')) cell.className='assume';
-  if(line.startsWith('> ')) cell.className='scope';
-  const body=line.replace(/^(## |! |> |\[.*?\] )/,'');
-  body.split('\n  ').forEach(s=>{
-    const row=add(cell,'div','');
-    if(active && s.includes(active)){
-      const [before,after]=s.split(active); row.append(before); add(row,'mark',active); row.append(after);
-    }else{
-      for(const part of s.split(/(‹[^›]+›)/)) {
-        if(part.startsWith('‹')) add(row,'span',part,'term');
-        else row.append(part);
-      }
-    }
-  });
-}
+/*INSPECTOR*/
 function render(which=0) {
   const b=data.find(x=>'#'+x.id===location.hash)||data[0], e=b.editions[which]||b.editions[0];
   byId('pick').value=b.id;byId('title').textContent=b.title;byId('note').textContent=b.note;
   byId('buttons').hidden=byId('effects').hidden=!b.diff;
   byId('original').setAttribute('aria-pressed',which===0);byId('edited').setAttribute('aria-pressed',which===1);
-  byId('text').replaceChildren();
-  const split=s=>s.split(/\n(?!  )/).filter(Boolean);
-  const left=split(e.en),right=split(e.he);
-  left.forEach((line,i)=>{
-    const pair=add(byId('text'),'div','','pair');
-    for(const lang of ['en','he']) paragraph(pair,lang==='en'?line:right[i],lang,b.lang===lang?(which?b.after:b.before):'');
-  });
-  byId('path').textContent=b.path;byId('source').textContent=e.source;
+  showBook(b,e);
+  byId('path').textContent=b.path;
   if(!b.diff) return;
   const survival=b.id==='survivorship';
   byId('question').textContent=survival?'Does the wife count as having survived?':'Is a quorum present?';

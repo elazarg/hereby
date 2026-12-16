@@ -4,6 +4,7 @@ open Law
 
 private def usage := "law [--lexicon FILE | --prose LANGUAGE TERMS] COMMAND ...
 law publish BOOK LANGUAGE TERMS
+law inspect BOOK LANGUAGE TERMS
 law source BOOK
 law transcribe BOOK LEXICON
 law check BOOK
@@ -114,10 +115,17 @@ def main (args : List String) : IO UInt32 := do
   try
     if args == ["--help"] then IO.println usage; return 0
     let (read,args) ← reader args
-    if let ["publish",file,lang,terms] := args then
-      let v ← language lang terms
-      IO.print (← getResult (v.publish (← loadSource read file)))
-      return 0
+    if let [cmd,file,lang,terms] := args then
+      if cmd == "publish" || cmd == "inspect" then
+        let v ← language lang terms
+        let book ← loadSource read file
+        let (page,blocks) ← getResult (v.inspect book)
+        if cmd == "publish" then IO.print page
+        else
+          let source ← getResult (Text.sourceLines book)
+          IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
+            ("source",Lean.toJson source)]).compress
+        return 0
     if let ["source",file] := args then
       IO.print (← getResult (Text.write (← loadSource read file)))
       return 0

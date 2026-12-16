@@ -6,6 +6,11 @@ import Lean.Data.Json
     Node paths follow the rule tree, independently of the language. -/
 namespace Law.Prose
 
+structure MentionInfo where
+  slots : List Nat
+  meaning : String
+  deriving Lean.ToJson
+
 structure Piece where
   text : String
   node : String := ""
@@ -14,6 +19,7 @@ structure Piece where
   target : String := ""
   pattern : String := ""
   slot : Nat := 0
+  mention : Option MentionInfo := none
   deriving Lean.ToJson
 
 abbrev Phrase := List Piece
@@ -40,9 +46,9 @@ private def plain (text : String) : Phrase := [{text}]
 private def wrap (yes : Bool) (s : Phrase) :=
   if yes then plain "(" ++ s ++ plain ")" else s
 
-private def token (node kind code text : String) (target := "") (pattern := "") (slot := 0) :
-    Phrase :=
-  if text.isEmpty then [] else [⟨text,node,kind,code,target,pattern,slot⟩]
+private def token (node kind code text : String) (target := "") (pattern := "") (slot := 0)
+    (mention : Option MentionInfo := none) : Phrase :=
+  if text.isEmpty then [] else [⟨text,node,kind,code,target,pattern,slot,mention⟩]
 
 /-- A local name points at its binder, even when an adjacent clause or
     count happens to use the same spelling. -/
@@ -74,20 +80,40 @@ private def term (c : Context) (path : String) (t : Term) (sort := "") (slot := 
 private def binder (c : Context) (path x d : String) : Except String Phrase := do
   return token path "role" (x ++ ":" ++ d) (← c.v.role (x,d)) path
 
+private def declaration (c : Context) (name : String) : Option (String × String × List String) := do
+  if let some i := c.book.inputs.find? (·.name == name) then
+    return ("input","input." ++ name,i.sorts)
+  let (r,i) ← c.book.relations.zipIdx.find? (·.1.name == name)
+  return ("rule",s!"r{i}.head",r.roles.map Prod.snd)
+
 private def call (c : Context) (path : String) (a : Call) (neg := false) : Except String Phrase := do
   let key := (if neg then "!" else "") ++ a.name
   let some pattern := c.v.predicates.lookup key | throw s!"missing predicate {key}"
-  let (kind,target,sorts) ←
-    if let some i := c.book.inputs.find? (·.name == a.name) then
-      pure ("input","input." ++ i.name,i.sorts)
-    else do
-      let some (r,i) := c.book.relations.zipIdx.find? (·.1.name == a.name)
-        | throw s!"unknown relation {a.name}"
-      pure ("rule",s!"r{i}.head",r.roles.map Prod.snd)
+  let some (kind,target,sorts) := c.declaration a.name | throw s!"unknown relation {a.name}"
   let args ← a.args.zipIdx.mapM fun (t,i) =>
     c.term s!"{path}.{i+1}" t (sorts[i]?.getD "") (i+1)
   let code := (if neg then "not " else "") ++ Text.callText a
-  Vocabulary.fillWith (fun s => token path kind code s target pattern) pattern args
+  let outer := fun s => token path kind code s target pattern
+  let some m := c.v.mentions.lookup key | return ← Vocabulary.fillWith outer pattern args
+  -- A mention has its own occurrence. Its terms keep their original binders
+  -- and slot numbers, even when the wording moves them into another order.
+  let mut innerTerms := #[]
+  let mut innerArgs := #[]
+  for (n,t) in m.slots.zip m.sorts do
+    unless sorts[n-1]? == some t do throw s!"{m.name} expects {t} at slot {n} of {key}"
+    let some term := a.args[n-1]? | throw s!"missing slot {n} of {key}"
+    let some wording := args[n-1]? | throw s!"missing slot {n} of {key}"
+    innerTerms := innerTerms.push term
+    innerArgs := innerArgs.push wording
+  let mut link := ""
+  if let some (_,dest,types) := c.declaration m.name then
+    unless types == m.sorts do throw s!"claim signature disagrees with {m.name}"
+    link := dest
+  let inner : Call := ⟨m.name,innerTerms.toList⟩
+  let info := MentionInfo.mk m.slots (← c.v.say inner)
+  let quoted := fun s => token (path ++ ".claim") "claim" (Text.callText inner) s link m.pattern 0 (some info)
+  return (← Vocabulary.fragment outer m.left args) ++
+    (← Vocabulary.fillWith quoted m.pattern innerArgs.toList) ++ (← Vocabulary.fragment outer m.right args)
 
 private def equality (c : Context) (path : String) (x y : Term) (neg : Bool) :
     Except String Phrase := do

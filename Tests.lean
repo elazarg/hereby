@@ -323,6 +323,49 @@ private def parts : IO Unit := do
   fails [⟨.library,"facts",← get (Text.read "input p()\nyes p()")⟩] [] "cannot supply facts"
   IO.println s!"parts · four books, two proof standards, {checks} projections including all original grounds"
 
+private def inspectClaims : IO Unit := do
+  let grammar ← IO.FS.readFile "views/grammar"
+  let terms ← IO.FS.readFile "views/survivorship"
+  let tables ← ["survivorship","deaths","order","evidence","findings"].mapM fun name =>
+    IO.FS.readFile ("views/" ++ name : String)
+  let short := Examples.Survivorship.disputed
+  let expanded := (← Compose.load "examples/parts/survival.parts").book
+  let piece := fun (ps : List Prose.Piece) (node : String) => do
+    let some p := ps.find? (·.node == node) | throw (IO.userError s!"missing {node}")
+    pure p
+  for lang in ["en","he"] do
+    for (book,files) in [(short,[terms]),(expanded,tables)] do
+      let v ← get (Prose.vocabularyFrom lang grammar files)
+      let (_,blocks) ← get (v.inspect book)
+      let ps := blocks.flatMap (·.parts)
+      let fact ← piece ps "r0.c0.body.claim"
+      let test ← piece ps "r0.c0.body"
+      expect (fact.kind == "claim" && fact.code == "actually_survived(x, y)" &&
+        test.code == "established(x, y)" && fact.target != test.target) "claim collapsed into test"
+      let some info := fact.mention | throw (IO.userError "missing claim wording")
+      expect (info.slots == [1,2] && info.meaning.contains (if lang == "en" then "died after" else "מת אחרי"))
+        "missing meaning of survival"
+      let some rev := ps.find? (·.code == "not established(y, x)") | throw (IO.userError "missing reversal")
+      let reverse ← piece ps (rev.node ++ ".claim")
+      expect (reverse.code == "actually_survived(y, x)" && reverse.target == fact.target)
+        "negation or argument reversal escaped the surrounding test"
+      if files.length == 1 then
+        expect (fact.target.isEmpty && test.target == "input.established") "invented a truth test"
+      else
+        let dest ← piece ps fact.target
+        expect (dest.kind == "rule" && dest.code == fact.code) "claim did not lead to its truth rule"
+        let some claim := ps.find? (·.code == "order_claim(i, x, y)") | throw (IO.userError "missing issue")
+        let inner ← piece ps (claim.node ++ ".claim")
+        expect (inner.code == fact.code && (inner.mention.map (·.slots)) == some [2,3])
+          "issue name was included in the proposition"
+  let wrong := terms.replace "claim actually_survived Person Person" "claim actually_survived Person Time"
+  let v ← get (Prose.vocabulary "en" grammar wrong)
+  expect (v.inspect short).toOption.isNone "claim accepted the wrong argument type"
+  for bad in ["unknown $1 $2","actually_survived $1","actually_survived $1 $1"] do
+    let changed := terms.replace "{actually_survived $1 $2}" ("{" ++ bad ++ "}")
+    expect (Prose.vocabulary "en" grammar changed).toOption.isNone "malformed claim"
+  IO.println "claims · separate truth and finding, both languages, negation, slots and signatures"
+
 private def inspection : IO Unit := do
   let (en,he) ← languages "survivorship"
   let b := Examples.Survivorship.disputed
@@ -429,6 +472,7 @@ under Vote if (present(@A) or present(@B)) and 2 * (1 + (2 + 3)) > 10")
 def main : IO Unit := do
   assumptions
   inspection
+  inspectClaims
   parts
   publication
   validation

@@ -49,6 +49,8 @@ The [log](../examples/parts/accident.law) supports the assertion that the husban
 | Is the wife's survival established? | never | never |
 | Does the wife count as having survived? | `?letter_admitted` | never |
 
+The [reading copy](../views/README.md) lets you select “survived” inside “the evidence establishes that A survived B”. This mentions the very same proposition tested by comparing death times. The evidence rule can discuss the proposition without testing its truth. The words “the law deems that” lead to a third relation, `survived`, which records the legal consequence.
+
 The last two rows differ through the original age-based ground. Changing the standard changes the last answer exactly when the letter is admitted. Changing the actual order alone has no effect on that answer in this model. The sources are held fixed.
 
 The [evidence library](../library/evidence.law) takes positions and admission as separate inputs. Affirming, denying, doing both and remaining silent are distinguishable. `Issue` is a finite set of names. A local relation gives each assertion its content. For survival it names an ordered pair of people. In the [flight example](../examples/parts/flight.parts) it concerns a flight. That example assumes proof of the named storm suffices for the exception. The same support rules work in both examples. They neither interpret arbitrary propositions nor infer that a report is true.

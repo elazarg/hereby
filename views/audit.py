@@ -6,7 +6,7 @@ import tempfile
 
 LAW = ".lake/build/bin/law"
 BOOKS = [
-    ("survivorship", "Survivorship", "Lean", "Change the order of two people in one Hebrew sentence."),
+    ("survivorship", "Survivorship", "Lean", "Try “survived” and “the evidence establishes that” separately. This short book takes the findings as given. The expanded example also models death times."),
     ("quorum", "Quorum", "Lean", "Change an inclusive threshold to a strict one."),
     ("hearsay", "Hearsay", "cases/us-hearsay/rules.law", "Compare the two purposes in the last ground. The scope of the exclusion is narrower than the definition."),
     ("charges", "Land charges", "cases/uk-land-charges/rules.law", "Read the conditions for each kind of purchaser separately."),
@@ -35,11 +35,16 @@ def occurrences(blocks, origins):
             raise ValueError("paragraph has no compact source")
         for piece in block["parts"]:
             if piece["node"]:
-                nodes.add((piece["node"], piece["kind"], piece["code"], piece["target"], piece["slot"]))
+                nodes.add((piece["node"], piece["kind"], piece["code"], piece["target"], piece["slot"],
+                           tuple(piece["mention"]["slots"]) if piece["mention"] else ()))
             elif piece["text"].strip(" (),.\n"):
                 raise ValueError(f"unmapped text {piece['text']!r}")
     targets = set(origins) | {node for node, *_ in nodes}
-    for node, _, _, target, _ in nodes:
+    for node, kind, _, target, _, slots in nodes:
+        if kind == "claim":
+            parent = node.removesuffix(".claim")
+            if parent not in targets or any(f"{parent}.{i}" not in targets for i in slots):
+                raise ValueError(f"unbound claim at {node}")
         if target and target not in targets:
             raise ValueError(f"{node} has no definition for {target}")
     return nodes
@@ -75,8 +80,8 @@ def compare(folder, name, original):
         lang, target = "he", "survived(wife, husband)"
         before, after = "‹אדם א› צעיר יותר מ־‹אדם ב›", "‹אדם ב› צעיר יותר מ־‹אדם א›"
         cases = [("Neither order established", False, False),
-                 ("Wife survived husband", True, False),
-                 ("Husband survived wife", False, True)]
+                 ("Wife’s survival established", True, False),
+                 ("Husband’s survival established", False, True)]
     else:
         lang, target = "en", "quorate()"
         before, after = "is at least", "exceeds"
@@ -128,10 +133,11 @@ DEFINITIONS = [
     ("survival", "Evidence of survival", "survivorship", ["survival", "alternative"],
      ["survivorship", "deaths", "order", "evidence", "findings"],
      "A log says the husband died last. A letter disputes it. Try two illustrative proof standards on the same evidence. The open questions are when the wife died and whether the letter is admitted.",
-     [("The wife actually survived", "actually_survived(wife,husband)"),
+     [("The wife died after the husband", "actually_survived(wife,husband)"),
+      ("The evidence establishes the wife’s survival", "established(wife,husband)"),
+      ("The law deems the wife to have survived", "survived(wife,husband)"),
       ("The claim that the husband survived is contested", "contested(HusbandLast)"),
-      ("The evidence establishes that the husband survived", "established(husband,wife)"),
-      ("The wife counts as having survived", "survived(wife,husband)")]),
+      ("The evidence establishes the husband’s survival", "established(husband,wife)")]),
     ("responses", "Consent to a gift", "gift", ["gift"], ["gift", "responses", "order"],
      "Noa told Dan she rejected the ring. This interpretation requires notice to Ari, the donor. Whether the time taken was reasonable is a separate finding.",
      [("The rejection reached the donor at time 2", "communicated(טבעת,reject,2)"),

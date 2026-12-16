@@ -1,7 +1,8 @@
 // A node can have several visible pieces around its arguments. The same
 // node occurs in both languages, even if the arguments trade places.
 const glossary = {
-  input: ['Input phrase', 'The record supplies this fact. All the words around the slots belong to one phrase.'],
+  claim: ['Mentioned claim', 'This is the proposition the surrounding phrase refers to.'],
+  input: ['Input phrase', 'The record supplies the answer to this test.'],
   rule: ['Defined rule', 'The whole phrase refers to a conclusion defined by the labeled grounds in this book.'],
   heading: ['Conclusion', 'This introduces the rule and its roles. Any one applicable ground establishes the conclusion.'],
   scope: ['Scope', 'Outside this condition the result awaits an answer from the provider.'],
@@ -43,7 +44,7 @@ function owner(key){
   return where.replaceAll('../','');
 }
 const parentOf = id => id.slice(0,id.lastIndexOf('.'));
-const category = k => ['input','rule','role','value','label'].includes(k)? k : k==='type'?'value':'logic';
+const category = k => ['input','rule','role','value','label','claim'].includes(k)? k : k==='type'?'value':'logic';
 const findWord = (id,lang) => words.find(w=>w.part.node===id && w.lang===lang);
 const sourceFor = key => lines.find(line=>line.dataset.origin===key);
 const uses = word => {
@@ -52,6 +53,7 @@ const uses = word => {
   return words.filter(w=>{
     const q=w.part;
     if(lang!==w.lang || !p.target || p.target!==q.target || seen.has(q.node))return false;
+    if(!!p.mention!==!!q.mention)return false;
     if(p.kind==='value' && (p.code!==q.code || q.kind!=='value'))return false;
     seen.add(q.node);
     return true;
@@ -107,6 +109,7 @@ function showBook(book,edition) {
     const pair=add(reading,'div','','pair');
     for(const lang of ['en','he'])paragraph(pair,edition[lang][i],lang,other?.[lang][i]?.parts);
   });
+  byId('claimKey').hidden=byId('claimGuide').hidden=!words.some(w=>w.part.mention);
   edition.source.split('\n').slice(0,-1).forEach((text,i)=>{
     const line=add(source,'span',text,'src-line');
     line.dataset.origin=edition.origins[i];
@@ -118,19 +121,50 @@ function showBook(book,edition) {
 }
 function highlight(word){
   const p=word?.part;
+  const args=p?.mention?.slots.map(i=>parentOf(p.node)+'.'+i);
   for(const {el,part:q} of words){
     const hot=p && p.node===q.node;
-    const related=p?.target && p.target===q.target && (p.kind!=='value'||q.code===p.code);
-    const operand=p && q.node.startsWith(p.node+'.') && p.kind!=='heading';
+    const related=p?.target && p.target===q.target && !!p.mention===!!q.mention &&
+      (p.kind!=='value'||q.code===p.code);
+    const operand=args?args.includes(q.node):p && q.node.startsWith(p.node+'.') && p.kind!=='heading';
     el.classList.toggle('hot',!!hot);
     el.classList.toggle('related',!!related&&!hot);
     el.classList.toggle('operand',!!operand&&!hot&&!related);
   }
 }
+// The quoted proposition shares arguments with the surrounding test, but
+// the two occurrences have separate destinations and different truth conditions.
+function showClaim(word){
+  const {part:p,lang}=word;
+  const claim=p.mention?word:findWord(p.node+'.claim',lang);
+  const panel=byId('claimView'), other=byId('otherPhrase');
+  panel.hidden=other.hidden=!claim;
+  panel.replaceChildren();
+  if(!claim)return;
+  const outer=findWord(parentOf(claim.part.node),lang);
+  const partner=p.mention?outer:claim;
+  add(panel,'small',p.mention?'Meaning of the claim':'Claim in this phrase');
+  if(!p.mention && claim.part.target)add(panel,'code',claim.part.code).dir='ltr';
+  for(const language of ['en','he']){
+    const row=add(panel,'div',findWord(claim.part.node,language).part.mention.meaning);
+    row.lang=language;row.dir=language==='he'?'rtl':'ltr';
+  }
+  if(p.mention){
+    add(panel,'small',outer.part.node===outer.part.target?'Conclusion':'Surrounding expression');
+    add(panel,'code',outer.part.code).dir='ltr';
+  }
+  other.textContent=p.mention?'Inspect outer phrase':'Inspect claim';
+  other.onclick=()=>{
+    inspect(partner,true);
+    focusOn(other);
+  };
+  return outer;
+}
 function describe(word){
   const {part:p,origin,lang}=word;
   let [title,detail]=glossary[p.kind];
   const parent=p.slot && findWord(parentOf(p.node),lang);
+  const outer=showClaim(word);
   if(parent){
     detail='Argument '+p.slot+' in '+parent.part.code+'. '+detail;
   }
@@ -143,12 +177,20 @@ function describe(word){
       detail='This phrase names the result. The labeled grounds below define when it holds.';
     }
   }
+  if(p.mention){
+    title+=p.target?' · separate fact':' · wording only';
+    detail=p.target?'The surrounding phrase mentions this claim. Its truth is a separate question.':'This book has no input or rule for the truth of this claim.';
+    if(outer.part.code.startsWith('not '))detail='Only the surrounding test is negated. '+detail;
+  }else if(outer){
+    if(p.code.startsWith('not '))detail='The negation applies to the surrounding test. The claim itself stays positive.';
+    else if(p.node!==p.target)detail=p.kind==='input'?'The record supplies the answer to this question about the claim.':'The grounds for this rule determine what is established about the claim.';
+  }
   if(p.kind==='input' && sourceFor(p.target).textContent.endsWith(' closed'))
     detail+=' Unlisted rows are false.';
   if(p.kind==='role' && p.target===p.node)
     detail='This introduces the role. Its type lists the possible values. Highlighted uses share this binding.';
   byId('kind').textContent=title;
-  const location=owner(p.target||origin);
+  const location=p.mention && !p.target?'':owner(p.target||origin);
   if(p.kind==='rule'){
     const requested=owner('supply.'+p.target.split('.')[0]);
     if(requested)detail+=' This definition supplies an input declared in '+requested+'.';
@@ -178,7 +220,7 @@ function describe(word){
       }
     }
   }
-  patterns.hidden=!patterns.childElementCount;
+  patterns.hidden=!!outer || !patterns.childElementCount;
   const slots=byId('slots');
   slots.replaceChildren();
   if(!patterns.hidden){
@@ -196,7 +238,8 @@ function describe(word){
   const target=findWord(p.target,lang);
   const jump=byId('jump');
   jump.hidden=!p.target || target===word || p.node===p.target;
-  jump.textContent=target?(p.kind==='role'?'Go to binding':'Go to rule'):(p.kind==='input'?'Go to input':'Go to type');
+  jump.textContent=p.mention?'Go to fact definition':target?(p.kind==='role'?'Go to binding':'Go to rule'):(p.kind==='input'?'Go to input':'Go to type');
+  byId('hint').textContent=jump.hidden?'Click to pin and inspect the source':'Click to pin · Ctrl / ⌘ + click or F12 to follow';
   byId('line').textContent='Source · '+sourceFor(origin).dataset.line;
   const refs=uses(word);
   byId('next').hidden=refs.length<2;
@@ -221,6 +264,7 @@ function position(word,evt){
 }
 function inspect(word,lock,evt){
   active=word; pinned=lock;
+  popup.scrollTop=0;
   highlight(word);describe(word);
   popup.classList.toggle('preview',!lock);
   popup.hidden=false;

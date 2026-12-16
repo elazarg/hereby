@@ -9,6 +9,7 @@ To compare twelve examples in English and Hebrew, run `python3 -B views/audit.py
 Hover, click or tap the words between the names. Both readings highlight the same part of the rule. Click to pin the explanation. Ctrl-click or ⌘-click follows a definition. With the keyboard, use Tab to reach a phrase, Enter to inspect, F12 or Ctrl-Enter to follow it and Escape to dismiss or return.
 
 - Blue phrases test input facts. In **Survivorship**, select “is older than”. The entire phrase with two slots denotes `elder(y, x)`. Hebrew presents the slots in reverse order. Follow the phrase to its input declaration and evidence.
+- A dashed underline marks a mentioned claim. In “the evidence establishes that A survived B”, select “survived” for the factual question and “the evidence establishes that” for the finding. Use **Inspect claim** and **Inspect outer phrase** to move between them. Negating the finding leaves the claim positive.
 - Purple phrases name conclusions. In **Hearsay**, follow “is hearsay for” from the exclusion clause to the rule defining hearsay.
 - Green roles lead to the place where they are bound. Rose values lead to a type declaration. The three counts in **Quorum** each introduce their own seat variable.
 - Brown words and symbols express the grammar. Selecting a connective shows its operands and the formula they form. In **Land charges**, the “or” inside “money or money’s worth” belongs to the input phrase. It never becomes a logical alternative.
@@ -24,7 +25,7 @@ The JSON contains the checked `page`, its ordered `blocks` and compact `source` 
 
 ## Follow a definition across files
 
-In **Survivorship**, “the evidence establishes that” asks for an input. Choose **Explore definitions** to open a separate example record. The same phrase now leads to a rule. Follow the proof standard to the rule for admitted support, then a report to its record. Toggle **Unopposed support** and **Any support** to see which answers change. Each question at the top links to its definition.
+In **Survivorship**, “the evidence establishes that” asks for an input. The short book has no facts about the times of death. Choose **Explore definitions** to open a separate example record. “Survived” now leads to the comparison of death times. “The evidence establishes that” leads to a different rule. Follow the proof standard to the rule for admitted support, then a report to its record. Toggle **Unopposed support** and **Any support** to see which answers change. Each question at the top links to its definition.
 
 **Consent to a gift** and **Time of registration** use the same strict clock as **Evidence of survival**. **Evidence of a storm** shares its rules for admissible support. These are [illustrative interpretations](../docs/definitions.md) of the input relations in the short books. The original provisions remain unchanged.
 
@@ -86,6 +87,19 @@ The two comparisons agree for all 32 records. Three times the attendance cannot 
 | `type Seat` | The type named by a size expression. |
 | `elder` | A phrase with one slot for each argument. The numbers in `$2` and `$1` specify positions in the relation. |
 | `!established` | An optional negative phrase for the same predicate. |
+| `claim actually_survived Person Person` | The wording and argument types of a claim when another expression mentions it. |
+
+For example, three rows from [survivorship](survivorship) distinguish an assertion from a mention.
+
+```text
+actually_survived | $1 died after $2 | $1 מת אחרי $2
+claim actually_survived Person Person | $1 survived $2 | $1 נותר בחיים אחרי $2
+established | the evidence establishes that {actually_survived $1 $2} | הוכח כי {actually_survived $1 $2}
+```
+
+The reader expands the braces into an ordinary template for `established`. The inspector also keeps a separate occurrence for the claim. The numbers in braces select arguments of the surrounding relation. In [deaths](deaths), `order_claim` uses slots 2 and 3 because the first slot names the assertion. The printer checks the types and links to the factual predicate when the book declares it. Otherwise it marks the claim as wording only.
+
+A mention introduces no additional premise. Reading the sentence still recovers `established(x,y)`. A book can explicitly require the truth of the claim too, as the definition of `correct` does in [order-of-death.law](../examples/parts/order-of-death.law). This vocabulary supports one mention per template. The wording and choice of factual predicate are subject to review.
 
 [Publication](../Law/Publish.lean) compares ordered declarations, labels, bindings, guards, formulas, assumptions and evidence including polarity and shared finding names. [The sentence reader](../Law/Prose.lean) uses only the page, grammar and [vocabulary](../Law/Prose/Vocabulary.lean). The check runs for each publication. There is no theorem for all grammars or guarantee that a phrase faithfully conveys its intended meaning. Keep the vocabulary with the text and review both. Two reviewers who disagree about a term may agree on the entire recovered tree.
 

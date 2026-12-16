@@ -7,12 +7,23 @@ namespace Law.Prose
 
 abbrev Words := List (String × String)
 
+/-- The words of a claim may occur inside a predicate without testing
+    that claim. Slots point into the surrounding predicate's arguments. -/
+structure Mention where
+  name : String
+  sorts : List String
+  pattern : String
+  slots : List Nat
+  left : String
+  right : String
+
 structure Vocabulary where
   grammar : Words
   roles : List ((String × String) × String)
   values : Words
   sorts : Words
   predicates : Words
+  mentions : List (String × Mention) := []
 
 private def column (lang table : String) : Except String Words := do
   let lines := (table.splitOn "\n").map (·.trimAscii.toString)
@@ -38,6 +49,49 @@ private def positions (pattern : String) : Except String (List Nat) := do
     throw s!"each argument must occur once in {pattern}"
   return slots
 
+namespace Vocabulary
+
+/-- A fragment can use a subset of the slots. The full pattern must still
+    use every argument exactly once. -/
+def fragment [Append α] (literal : String → α) (pattern : String) (args : List α) :
+    Except String α := do
+  let first :: parts := pattern.splitOn "$" | throw "empty pattern"
+  let mut out := literal first
+  for part in parts do
+    let some (n+1) := (part.takeWhile Char.isDigit).toString.toNat? | throw "bad slot"
+    let some arg := args[n]? | throw "missing argument"
+    out := out ++ arg ++ literal (part.dropWhile Char.isDigit).toString
+  return out
+
+/-- Insertion order belongs to the vocabulary. Callers attach identities
+    to arguments before they move into their printed positions. -/
+def fillWith [Append α] (literal : String → α) (pattern : String) (args : List α) :
+    Except String α := do
+  unless (← positions pattern).length == args.length do throw s!"wrong arity for {pattern}"
+  fragment literal pattern args
+
+end Vocabulary
+
+private def hasLiteral (s : String) : Bool :=
+  let parts := s.splitOn "$"
+  !(parts.headD "").trimAscii.isEmpty ||
+    (parts.drop 1).any fun p => !(p.dropWhile Char.isDigit).trimAscii.isEmpty
+
+private def expandMention (claims : List (String × List String × String)) (s : String) :
+    Except String (String × Option Mention) := do
+  if !s.contains '{' && !s.contains '}' then return (s,none)
+  let [l,rest] := s.splitOn "{" | throw s!"expected one claim in {s}"
+  let [body,r] := rest.splitOn "}" | throw s!"unclosed claim in {s}"
+  let name :: args := body.splitOn " " | throw "empty claim"
+  let some (sorts,pattern) := claims.lookup name | throw s!"unknown claim {name}"
+  let slots ← args.mapM fun arg => do
+    let some n := (arg.drop 1).toString.toNat? | throw s!"bad claim argument {arg}"
+    unless n > 0 && arg == "$" ++ toString n do throw s!"bad claim argument {arg}"
+    pure n
+  let inner ← Vocabulary.fillWith id pattern args
+  unless (hasLiteral l || hasLiteral r) && !l.contains '}' do throw s!"expected words around a claim in {s}"
+  return (l ++ inner ++ r,some ⟨name,sorts,pattern,slots,l,r⟩)
+
 def vocabularyFrom (lang grammar : String) (tables : List String) : Except String Vocabulary := do
   let forms ← column lang grammar
   for key in ["heading","scope","and","or","neg","some","every","witness","same","different",
@@ -52,7 +106,8 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
   let mut roles := []
   let mut values := []
   let mut sorts := []
-  let mut predicates := []
+  let mut patterns := []
+  let mut claims := []
   let terms := (← tables.mapM (column lang)).flatten
   unless (terms.map Prod.fst).Nodup do throw "duplicate vocabulary key across tables"
   for (key,s) in terms do
@@ -60,16 +115,31 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
     | ["role",name,sort] => roles := ((name,sort),s) :: roles
     | ["type",srt] => sorts := (srt,s) :: sorts
     | ["value",v] => values := (v,s) :: values
+    | "claim" :: name :: argTypes =>
+      unless (← positions s).length == argTypes.length do throw s!"wrong number of slots for claim {name}"
+      unless hasLiteral s do throw s!"missing words for claim {name}"
+      if s.contains '{' || s.contains '}' then throw "nested claim in vocabulary"
+      if (claims.lookup name).isSome then throw s!"duplicate claim {name}"
+      claims := (name,argTypes,s) :: claims
     | [pred] =>
       if pred == "!" || pred.isEmpty then throw "empty predicate name"
-      discard <| positions s
-      predicates := (pred,s) :: predicates
+      patterns := (pred,s) :: patterns
     | _ => throw s!"unrecognized entry {key}"
+  let mut predicates := []
+  let mut mentions := []
+  for (name,raw) in patterns do
+    let (pattern,m) ← expandMention claims raw
+    discard <| positions pattern
+    if let some claim := m then mentions := (name,claim) :: mentions
+    predicates := (name,pattern) :: predicates
+  for (name,types,_) in claims do
+    let some meaning := predicates.lookup name | throw s!"missing wording for {name}"
+    unless (← positions meaning).length == types.length do throw s!"wrong arity for {name}"
   unless ((roles.map Prod.snd) ++ values.map Prod.snd).Nodup do throw "ambiguous name in vocabulary"
   unless (roles.map fun e => e.1.1).Nodup do throw "each role must have one sort in this vocabulary"
   unless (sorts.map Prod.snd).Nodup do throw "ambiguous type name"
   unless (predicates.map Prod.snd).Nodup do throw "ambiguous predicate in vocabulary"
-  return ⟨forms,roles,values,sorts,predicates⟩
+  return ⟨forms,roles,values,sorts,predicates,mentions⟩
 
 def vocabulary (lang grammar terms : String) := vocabularyFrom lang grammar [terms]
 
@@ -104,19 +174,6 @@ def readRole (v : Vocabulary) (s : String) : Except String (String × String) :=
 private def readTerm (v : Vocabulary) (s : String) : Except String Term := do
   if let some (a,_) := v.values.find? (·.2 == s) then return .value a
   return .role (← v.readRole ("‹" ++ s ++ "›")).1
-
-/-- Insertion order belongs to the vocabulary. Callers attach identities
-    to arguments before they move into their printed positions. -/
-def fillWith [Append α] (literal : String → α) (pattern : String) (args : List α) :
-    Except String α := do
-  let first :: parts := pattern.splitOn "$" | throw "empty pattern"
-  let order ← positions pattern
-  unless order.length == args.length do throw s!"wrong arity for {pattern}"
-  let mut out := literal first
-  for (part,n) in parts.zip order do
-    let some arg := args[n-1]? | throw "missing argument"
-    out := out ++ arg ++ literal (part.dropWhile Char.isDigit).toString
-  return out
 
 private def fill := fillWith (α := String) id
 

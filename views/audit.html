@@ -41,6 +41,12 @@ footer{color:var(--muted);font-size:13px}label{font-size:14px}select{margin-left
 .key span{white-space:nowrap}
 .input{color:#1d567c;text-decoration:underline dotted #7a9db6;text-underline-offset:4px}
 .rule{color:#543e88;text-decoration:underline solid #baaed0;text-underline-offset:4px}
+.claim{color:#99375a;text-decoration:underline dashed #c67f99;text-underline-offset:4px}
+#claimView{padding:8px 10px;border-left:3px solid #b95c82;background:#fff4f7;margin:8px 0}
+#claimView small{color:#8a3354}
+#claimView code{display:block;font-size:13px;padding:0;background:transparent}
+#claimView [lang]{font-size:16px}
+#claimView [lang=en]{font-family:Georgia,serif}
 .role{color:#016253}
 .value{color:#8a365c}
 .logic{color:#8a460e}
@@ -120,10 +126,10 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 </section>
 <section class="guide" aria-label="How to inspect the rules">
 <div class="key"><span class="input">Input phrase</span><span class="rule">Defined rule</span>
-<span class="role">‹Role›</span><span class="value">‹Value›</span><span class="logic">Logic</span>
+<span class="claim" id="claimKey" hidden>Claim mentioned</span><span class="role">‹Role›</span><span class="value">‹Value›</span><span class="logic">Logic</span>
 <span class="label">[Ground]</span></div>
 <label><input id="colors" type="checkbox" checked> Highlight syntax</label>
-<p>Each blue or purple phrase names one relation. <strong>Hover or tap any phrase</strong> to inspect it. Click to pin. Ctrl or ⌘ + click goes to its definition.</p>
+<p><span id="claimGuide" hidden>Inspect the claim separately from the words that introduce it. </span> <strong>Hover or tap any phrase</strong> to inspect it. Click to pin. Ctrl or ⌘ + click goes to its definition.</p>
 </section>
 <div class="columns kicker"><span>English</span><span lang="he" dir="rtl">עברית</span></div>
 <section id="text" aria-live="polite"></section>
@@ -138,10 +144,11 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <button id="close" aria-label="Close inspector">×</button>
 <small id="kind"></small><div id="owner" hidden></div>
 <code id="code" dir="ltr"></code>
+<div id="claimView" hidden></div>
 <p id="explanation"></p>
 <div id="patterns"></div><div id="slots"></div>
 <span id="hint">Click to pin · Ctrl / ⌘ + click or F12 to follow</span>
-<div class="tools"><button id="jump">Definition</button><button id="line"></button><button id="next">Next use</button></div>
+<div class="tools"><button id="jump">Definition</button><button id="otherPhrase" hidden></button><button id="line"></button><button id="next">Next use</button></div>
 </aside>
 <button id="back" hidden>↩ Back to reading</button>
 <script>
@@ -186,7 +193,7 @@ function render(which=0) {
   const survival=b.id==='survivorship';
   byId('question').textContent=survival?'Does the wife count as having survived?':'Is a quorum present?';
   byId('meaning').textContent=survival?
-    'The husband is older. The amendment reverses the age test. The findings ?hers and ?his cannot both hold.':
+    'The husband is older. The amendment reverses the age test. The findings ?hers and ?his concern what the evidence establishes. They cannot both hold.':
     'Three times the attendance can never equal ten. A strict threshold therefore gives the same answer for five seats.';
   byId('condition').hidden=!survival;
   byId('condition').textContent=survival?'Original '+b.editions[0].answer+'   →   Amended '+b.editions[1].answer:'';

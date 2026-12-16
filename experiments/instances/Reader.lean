@@ -81,7 +81,25 @@ private def ruleData (r : Rule) : IO Json := do
       ("roles",toJson g.args)]
   return Json.mkObj [("label",toJson r.label),("head",atom r.result),("tests",toJson tests)]
 
-private def encode (title raw : String) : IO Json := do
+/-- Optional roster questions are executed by the certified query API.
+    The browser only navigates the resulting candidates. -/
+private def searchData (d : Checked) (raw : String) : IO Json := do
+  let q ← get (Search.parse raw)
+  let rows ← get (d.anyOn q)
+  unless rows.map SearchResult.index == (List.range d.plan.rows.length).map (fun i => some (i+1)) &&
+      d.plan.program.outputs.any (·.name == q.test) do
+    throw (IO.userError "the reader displays initial questions only")
+  let answers ← rows.mapM fun row => do
+    let some xs := row.members | throw (IO.userError "pending initial stage")
+    let members ← xs.mapM fun m => do
+      let required ← m.required.mapM fun gate => gate.mapM (bilingual ∘ signatureText)
+      return Json.mkObj [("target",atom m.target),("member",atom m.member),
+        ("grounds",toJson (m.membership.map Hit.label)),("required",toJson required),
+        ("answer",answer m.answer)]
+    return Json.mkObj [("answer",answer row.answer),("members",toJson members)]
+  return Json.mkObj [("text",← bilingual raw),("rows",toJson answers)]
+
+private def encode (title raw : String) (queries : Names) : IO Json := do
   let d ← get (Surface.read raw)
   let p := d.plan.program
   let rows ← get (Explanation.initial d)
@@ -94,7 +112,11 @@ private def encode (title raw : String) : IO Json := do
   let signatures ← (p.inputs ++ p.outputs).mapM fun a => do
     let fact := d.source.facts.find? (·.sig.name == a.name)
     let kind := if fact.isSome then "input" else if p.outputs.contains a then "rule" else "calculation"
-    return Json.mkObj [("key",toJson a.name),("kind",toJson kind),("roles",toJson a.args),
+    let keys := (d.plan.inputKeys ++ d.plan.resultKeys).filterMap fun k =>
+      if k.spec.name == a.name then some k.spec.args else none
+    let guards ← (d.plan.coverage.filter (·.subject.name == a.name)).mapM fun req =>
+      req.guard.mapM (bilingual ∘ signatureText)
+    return Json.mkObj [("keys",toJson keys),("guards",toJson guards),("key",toJson a.name),("kind",toJson kind),("roles",toJson a.args),
       ("text",← bilingual (fact.map Fact.text |>.getD (signatureText a))),
       ("origin",← bilingual ((origins.lookup a.name).getD ""))]
   let questions ← targets.mapM fun a => bilingual (signatureText a)
@@ -110,6 +132,7 @@ private def encode (title raw : String) : IO Json := do
       ("facts",toJson facts)]
   IO.println s!"{title} · {readings.length} readings · {targets.length} ground questions"
   return Json.mkObj [
+    ("searches",toJson (← queries.mapM (searchData d))),
     ("title",toJson title),("hebrew",toJson (Surface.detect raw == .he)),
     ("source",← bilingual (flow d.source.text)),("signatures",toJson signatures),
     ("definitions",toJson (← d.source.definitions.mapM definitionData)),
@@ -129,7 +152,12 @@ def main (args : List String) : IO Unit := do
       rest := more
       raw := raw.trimAsciiEnd.toString ++ "\n\n" ++ (← IO.FS.readFile cases)
     let title := (System.FilePath.mk file).fileStem.getD "Book"
-    books := books.push (← encode title raw)
+    let mut queries := []
+    if let file :: more := rest then
+      if file.endsWith ".queries" then
+        rest := more
+        queries := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n"
+    books := books.push (← encode title raw queries)
   if books.isEmpty then throw (IO.userError "provide a book")
   let html ← IO.FS.readFile "experiments/instances/reader.html"
   IO.FS.writeFile out (html.replace "/*BOOKS*/" ((Json.arr books).compress.replace "<" "\\u003c"))

@@ -1,4 +1,5 @@
 import Law.BookCore
+import Law.Indexed
 
 namespace Law.Book
 open Law.Rel Law.Draft
@@ -31,9 +32,11 @@ def Calculation.validateHits (outputs : List Atom) (p : Program) (frame : Frame)
       unless ((frame.domains.lookup domain).getD []).contains x do
         throw s!"calculation output {a.name} has {x} outside {domain}"
 
-def Plan.initial (p : Plan) (r : Record) : Except String (List Hit × Lookup) := do
+private def Plan.evaluate (p : Plan) (r : Record) : Except String (List Hit × Lookup) := do
   let base := r.lookup []
-  let some step := p.step | return (← p.first.run r.frame base, base)
+  let some step := p.step | do
+    if let some hits := Indexed.run? p.first r then return (hits,base)
+    return (← p.first.run r.frame base,base)
   let earlier ← step.prior.run r.frame base
   let prior := extend base step.available earlier
   let computed ← step.evaluate r prior
@@ -41,6 +44,16 @@ def Plan.initial (p : Plan) (r : Record) : Except String (List Hit × Lookup) :=
   let results := extend base (step.outputs.map Atom.name) computed
   let later ← p.first.run r.frame (extend results step.available earlier)
   return (earlier ++ computed ++ later,results)
+
+/-- Check dynamic inputs too. No consumer receives even a partial result
+    when two different payloads share a declared identity. -/
+def Plan.initial (p : Plan) (r : Record) : Except String (List Hit × Lookup) := do
+  checkKeys p.inputKeys r
+  let (hits,base) ← p.evaluate r
+  if !p.resultKeys.isEmpty then
+    let rows := hits.map Hit.conclusion
+    for k in p.resultKeys do k.check rows
+  return (hits,base)
 
 def Plan.read (p : Plan) (cut : Option Cutoff) (row : Fields.Reading) :
     Except String Law.Register.Report := do

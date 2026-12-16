@@ -1,3 +1,4 @@
+import Std.Data.HashMap.Basic
 import Law.Alternatives
 
 /-! Cardinality on complete input tables. A constraint fixes every other
@@ -40,5 +41,36 @@ def Single.check (q : Single) (p : Program) (record : Record) : Except String Un
     let n ← countColumn (record.lookup []) ((ds.lookup q.role).getD []) env q.role a
     if n != 1 then
       throw s!"{q.text}. Found {n} for {namesText (env.map Prod.snd)}"
+
+end Law.Columns
+
+namespace Law.Columns
+open Law.Rel Law.Draft
+
+/-- A functional dependency, scoped to the positive tuples of a single reading.
+    Unlike Single, it makes no demand on keys that never occur. -/
+structure Key where
+  spec : Atom
+  indices : List Nat
+  deriving Repr, DecidableEq
+
+def Key.resolve (signatures : List Atom) (spec : Atom) : Except String Key := do
+  let [sig] := signatures.filter (·.name == spec.name)
+    | throw ("unknown or ambiguous key relation " ++ quote spec.name)
+  unless !spec.args.isEmpty && unique spec.args && spec.args.all sig.args.contains do
+    throw ("expected distinct key roles from " ++ sig.text)
+  return ⟨spec,spec.args.map sig.args.idxOf⟩
+
+def Key.check (k : Key) (rows : List Atom) : Except String Unit := do
+  let mut seen : Std.HashMap Names Atom := {}
+  for a in rows do
+    if a.name != k.spec.name then continue
+    let some id := k.indices.mapM fun i => a.args[i]?
+      | throw ("missing key column in " ++ a.text)
+    if let some prior := seen[id]? then
+      unless prior == a do
+        throw ("conflicting payloads for " ++ k.spec.text ++ " = " ++ namesText id ++
+          " — " ++ prior.text ++ " / " ++ a.text)
+    else seen := seen.insert id a
 
 end Law.Columns

@@ -55,6 +55,8 @@ structure Interface where
   coverage : List (String × String) := []
   /-- Only these formal domains may be inferred from a client's role declarations. -/
   parameters : Names := []
+  /-- Each determinant names columns of an input or defined relation. -/
+  keys : List Atom := []
   deriving DecidableEq
 
 /-- A named individual is a derived unary relation over a typed domain.
@@ -75,6 +77,7 @@ structure Dependency where
   forms : List ActionForm := []
   coverage : List (String × String) := []
   qualifier : Option String := none
+  keys : List Atom := []
   deriving Repr, DecidableEq
 
 def Dependency.text (d : Dependency) :=
@@ -200,7 +203,16 @@ def dependency (catalog : List Interface) (roles : Env) (line : String)
       throw ("undeclared participant in " ++ i.key)
     return {form with actor := bindRole form.actor, target := form.target.map bindRole,
                       verb := b.symbol form.verb, phrase := b.symbol form.phrase}
-  return ⟨c,findings.filter (fun a => !provided.contains a.sig.name),← instantiate i b,supplied,
-    i.computed.map b.signature, forms, i.coverage.map (fun (x,y) => (qualifyKey scope x,qualifyKey scope y)), scope⟩
+  let definitions ← instantiate i b
+  let computed := i.computed.map b.signature
+  let signatures := findings.map Fact.sig ++ computed ++ (definitions.flatMap Definition.expand).map Definition.head
+  let keys ← i.keys.mapM fun k => do
+    -- A misspelt role must not become valid by colliding with a client role.
+    unless k.args.all (fun x => (i.roles.lookup x).isSome) do throw ("undeclared key role in " ++ i.key)
+    let spec : Atom := ⟨qualifyKey scope k.name,k.args.map bindRole⟩
+    discard <| Columns.Key.resolve signatures spec
+    return spec
+  return ⟨c,findings.filter (fun a => !provided.contains a.sig.name),definitions,supplied,
+    computed, forms, i.coverage.map (fun (x,y) => (qualifyKey scope x,qualifyKey scope y)), scope, keys⟩
 
 end Law.Book

@@ -1,0 +1,61 @@
+Roles
+  "mandate" from "records"
+  "issuer" from "people"
+  "holder" from "people"
+  "scope" from "offices"
+  "issued" from "times"
+  "stop" from "times"
+  "query" from "times"
+  "limit" from "times"
+  "notice" from "notices"
+
+Findings
+  import "Grants — issuance" using "mandate" as "grant" using "holder" as "delegate" named "council"
+  import "History — effect until ended" using "mandate" as "record" using "issued" as "start" providing "begins", "ends"
+  varying "revocation" for "notice", "mandate", "stop"
+  key "revocation" for "mandate", "notice"
+
+In each reading
+  "begins" for "mandate", "issued"
+    under "Authority starts upon valid issue" for some "holder", "scope" if "council.conferred"
+  "ends" for "mandate", "stop"
+    under "Revocation ends this mandate" for some "notice" if "revocation"
+  "candidate" for "holder", "scope", "mandate", "query"
+    under "Reviewed mandate" for some "issued" if "council.conferred" and "inspect"
+  "active grant" for "holder", "scope", "mandate", "query"
+    under "Surviving mandate" if "candidate" and "effective"
+
+Evidence
+Domain "records" contains "G", "H"
+Domain "people" contains "Kai", "Mae"
+Domain "offices" contains "archive"
+Domain "times" contains "open", "close"
+Domain "notices" contains "N"
+At 1 in "times" place "open"
+At 2 in "times" place "close"
+Complete "council.instrument"
+Complete "council.can confer"
+Complete "revocation"
+Complete "inspect"
+Complete "history certified through"
+Yes "council.can confer" for "Kai", "archive", "open"
+Yes "inspect" for "G", "close"
+Yes "inspect" for "H", "close"
+Yes "history certified through" for "G", "close"
+Yes "history certified through" for "H", "open"
+
+Reading "One active, one unresolved"
+Yes "council.instrument" for "G", "Kai", "Mae", "archive", "open"
+Yes "council.instrument" for "H", "Kai", "Mae", "archive", "open"
+
+Reading "Revoked G, unresolved H"
+Yes "council.instrument" for "G", "Kai", "Mae", "archive", "open"
+Yes "council.instrument" for "H", "Kai", "Mae", "archive", "open"
+Yes "revocation" for "N", "G", "close"
+
+Reading "Only G, revoked"
+Yes "council.instrument" for "G", "Kai", "Mae", "archive", "open"
+Yes "revocation" for "N", "G", "close"
+
+Reading "Issuer lacks authority"
+Yes "council.instrument" for "G", "Mae", "Kai", "archive", "open"

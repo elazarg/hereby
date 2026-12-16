@@ -1,0 +1,70 @@
+Roles
+  "provider" from "people"
+  "recipient" from "people"
+  "item" from "items"
+  "due" from "times"
+  "said" from "times"
+  "actual" from "times"
+  "statement ID" from "statements"
+  "order" from "orders"
+  "other order" from "orders"
+  "receipt" from "receipts"
+
+Findings
+  import "Commitments — identified orders"
+  import "Allocation — exclusive" using "receipt" as "unit" using "order" as "account" using "other order" as "other account"
+  import "Commitments — matching delivery" providing "claim", "credited", "timely"
+
+In each reading
+  "timely" for "actual", "due"
+    under "Early delivery accepted" if "actual" is no later than "due"
+  "identified order" for "order"
+    under "At least one undertaking" for some "provider", "recipient", "item", "due" if "claim"
+
+Evidence
+Domain "people" contains "Kim", "Jo"
+Domain "items" contains "crate"
+Domain "times" contains "Mon", "Tue", "Wed"
+Domain "statements" contains "P", "Q"
+Domain "orders" contains "A", "B"
+Domain "receipts" contains "R", "S"
+At 1 in "times" place "Mon"
+At 2 in "times" place "Tue"
+At 3 in "times" place "Wed"
+Complete "statement"
+Complete "undertakes"
+Complete "delivery"
+Complete "assigned"
+Yes "statement" for "P", "Kim", "Jo", "crate", "Tue", "Mon"
+Yes "statement" for "Q", "Kim", "Jo", "crate", "Tue", "Mon"
+Yes "undertakes" for "P", "A"
+Yes "delivery" for "R", "Kim", "Jo", "crate", "Tue"
+Yes "assigned" for "R", "A"
+
+Reading "Two statements supporting one order"
+Yes "undertakes" for "Q", "A"
+
+Reading "Identical terms, separate orders"
+Yes "undertakes" for "Q", "B"
+
+Reading "Second receipt, early"
+Yes "undertakes" for "Q", "B"
+Yes "delivery" for "S", "Kim", "Jo", "crate", "Mon"
+Yes "assigned" for "S", "B"
+
+Reading "One receipt assigned twice"
+Yes "undertakes" for "Q", "B"
+Yes "assigned" for "R", "B"
+
+Reading "Parties reversed"
+Yes "undertakes" for "Q", "B"
+Yes "delivery" for "S", "Jo", "Kim", "crate", "Tue"
+Yes "assigned" for "S", "B"
+
+Reading "Second receipt, late"
+Yes "undertakes" for "Q", "B"
+Yes "delivery" for "S", "Kim", "Jo", "crate", "Wed"
+Yes "assigned" for "S", "B"
+
+Reading "Second statement without an undertaking"
+No "undertakes" for "Q", "B"

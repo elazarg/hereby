@@ -6,6 +6,11 @@ import Law.Coverage
 namespace Law.Book
 open Law.Rel Law.Draft
 
+def checkKeys (keys : List Columns.Key) (r : Record) : Except String Unit := do
+  if keys.isEmpty then return
+  let positive := r.fixed.filterMap fun (a,yes) => if yes then some a else none
+  for k in keys do k.check positive
+
 private def columns (s : Source) (p : Program) (r : Record) : Except String Unit := do
   for f in s.facts do
     if let some role := f.single then
@@ -14,7 +19,7 @@ private def columns (s : Source) (p : Program) (r : Record) : Except String Unit
 
 /-- Explicit rows, a field product, or one fixed record. No implicit
     cross-product between two representations of uncertainty. -/
-def accounts (s : Source) (p : Program) : Except String (Record × List Fields.Reading) := do
+def accounts (s : Source) (p : Program) (keys : List Columns.Key := []) : Except String (Record × List Fields.Reading) := do
   let (base,generated) ← Fields.compile p s.evidence
   let allowed := (s.facts.filter Fact.varies).map (·.sig.name)
   let rows ← if s.readings.isEmpty then do
@@ -28,7 +33,7 @@ def accounts (s : Source) (p : Program) : Except String (Record × List Fields.R
     unless row.facts.all (fun (a,_) => allowed.contains a.name) do
       throw s!"Reading {i+1} changes a fixed finding"
     let r := {base with fixed := base.fixed ++ row.facts}
-    match r.check p *> columns s p r with
+    match r.check p *> columns s p r *> checkKeys keys r with
     | .error e => throw s!"Reading {i+1} — {e}"
     | .ok _ => pure ()
   return (base,rows)
@@ -152,6 +157,8 @@ structure Plan where
   base : Record
   rows : List Fields.Reading
   coverage : Coverage.Policy
+  inputKeys : List Columns.Key
+  resultKeys : List Columns.Key
 
 def compile (s : Source) : Except String Plan := do
   let (linked,pending) := s.link
@@ -178,7 +185,10 @@ def compile (s : Source) : Except String Plan := do
     for sig in dep.provided do Coverage.requireTotal coverage sig.name "calculation input"
   let (step,first) ← calculation s first
   -- Computed relations are never writable evidence, even through generated fields.
-  let (base,rows) ← accounts s {p with inputs := s.inputs}
+  let specs := (s.dependencies.flatMap Dependency.keys ++ s.localKeys).eraseDups
+  let keys ← specs.mapM (Columns.Key.resolve (p.inputs ++ p.outputs))
+  let (inputKeys,resultKeys) := keys.partition fun k => s.inputs.any (·.name == k.spec.name)
+  let (base,rows) ← accounts s {p with inputs := s.inputs} inputKeys
   let middle ← s.register.mapM (window s p base)
   if let some w := middle then
     Coverage.requireTotal coverage w.spec.event "register absence"
@@ -211,6 +221,6 @@ def compile (s : Source) : Except String Plan := do
     let some values := base.frame.domains.lookup unit | throw ("missing domain " ++ unit)
     for x in values do
       if (quantity x).toOption.isNone then throw s!"expected a natural quantity in {unit}: {x}"
-  return ⟨p,first,step,middle,last,base,rows,coverage⟩
+  return ⟨p,first,step,middle,last,base,rows,coverage,inputKeys,resultKeys⟩
 
 end Law.Book

@@ -52,28 +52,80 @@ private def test (p : Plan) (r : Record) (hits : List Hit) (ask : Lookup)
     return {guard := g, passed, count := some (← countColumn ask xs env k a)}
   | _ => return {guard := g, passed}
 
-/-- Replay over the settled extension, including recursive edges. Cycles
-    may explain other matches only after the normal evaluator found support.
-    Keep the evaluator's original order and multiplicity authoritative. -/
-private def replay (p : Plan) (row : Fields.Reading) : Except String Reading := do
+private structure Context where
+  record : Record
+  hits : List Hit
+  ask : Lookup
+
+private def prepare (p : Plan) (row : Fields.Reading) : Except String Context := do
   let r := {p.base with fixed := p.base.fixed ++ row.facts}
   let (hits,base) ← p.initial r
   let ask := viewed p.program r.frame fun a =>
     if p.program.outputs.any (·.name == a.name) then pure (hits.any (·.conclusion == a))
     else base a
+  return ⟨r,hits,ask⟩
+
+private def explain (p : Plan) (c : Context) (rule : Rel.Rule) (env : Env) :
+    Except String Attempt := do
+  let hit := Hit.mk rule.label env (← ground env rule.result)
+  return ⟨hit,← rule.tests.mapM (test p c.record c.hits c.ask env)⟩
+
+/-- Diagnostic attempts only. No answer can be inferred from a partial page. -/
+structure Page where
+  total : Nat
+  attempts : List Attempt
+  nextOffset : Option Nat
+  deriving Repr, DecidableEq
+
+def Page.truncated (page : Page) := page.nextOffset.isSome
+
+/-- One-based reading, zero-based offset into the rule's reference product.
+    The last role changes fastest. Jump straight to any page without materializing
+    the product or walking earlier failed assignments. -/
+def page {catalog} (d : Certified catalog) (reading : Nat) (label : String)
+    (offset limit : Nat) : Except String Page := do
+  let p := d.plan
+  unless reading > 0 && limit > 0 && limit ≤ 65536 do throw "invalid reading or page size"
+  let some row := p.rows[reading-1]? | throw "unknown reading"
+  let some rule := p.program.rules.find? (·.label == label) | throw ("unknown rule " ++ label)
+  let c ← prepare p row
+  let mut columns := []
+  let mut total := 1
+  for x in rule.vars do
+    let unit ← p.program.domain x
+    let some xs := c.record.frame.domains.lookup unit | throw ("missing domain " ++ unit)
+    columns := (x,xs.toArray) :: columns
+    total := total * xs.length
+  if offset > total then throw "offset outside assignments"
+  let stop := min (offset+limit) total
   let mut attempts := #[]
-  let mut remaining := hits.filter fun h => p.program.outputs.any (·.name == h.conclusion.name)
+  for i in [offset:stop] do
+    let mut n := i
+    let mut env := []
+    for (x,xs) in columns do
+      let some v := xs[n % xs.size]? | throw "empty domain"
+      env := (x,v) :: env
+      n := n / xs.size
+    attempts := attempts.push (← explain p c rule env)
+  return ⟨total,attempts.toList,if stop < total then some stop else none⟩
+
+/-- Replay over the settled extension, including recursive edges. Cycles
+    may explain other matches only after the normal evaluator found support.
+    Keep the evaluator's original order and multiplicity authoritative. -/
+private def replay (p : Plan) (row : Fields.Reading) : Except String Reading := do
+  let c ← prepare p row
+  let mut attempts := #[]
+  let mut remaining := c.hits.filter fun h => p.program.outputs.any (·.name == h.conclusion.name)
   for rule in p.program.rules do
-    for env in ← bind p.program r.frame rule do
-      let hit : Hit := ⟨rule.label,env,← ground env rule.result⟩
-      let labels ← rule.tests.mapM (test p r hits ask env)
-      let attempt := Attempt.mk hit labels
+    for env in ← bind p.program c.record.frame rule do
+      let attempt ← explain p c rule env
+      let hit := attempt.hit
       if attempt.passed then
         unless remaining.contains hit do throw ("unexpected diagnostic support under " ++ rule.label)
         remaining := remaining.erase hit
       attempts := attempts.push attempt
   unless remaining.isEmpty do throw "diagnostic replay missed a matching assignment"
-  return ⟨hits,attempts.toList⟩
+  return ⟨c.hits,attempts.toList⟩
 
 /-- Only the initial stage. Later register, vote and fund outcomes are outside
     this diagnostic query. Use Certified.run for the entire decision. -/

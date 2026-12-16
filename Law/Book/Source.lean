@@ -14,6 +14,7 @@ structure Source where
   roles : Env
   dependencies : List Dependency
   localFacts : List Fact
+  localKeys : List Atom
   views : List Selection
   per : Block
   register : Option Register
@@ -80,7 +81,7 @@ def Source.text (d : Source) := String.intercalate "\n\n" <|
   [String.intercalate "\n" ("Roles" :: d.roles.map (fun (r,t) => "  " ++ quote r ++ " from " ++ quote t)),
    String.intercalate "\n" (["Findings"] ++
      d.dependencies.map Dependency.text ++
-     d.localFacts.map Fact.text ++ d.views.map Selection.text),
+     d.localFacts.map Fact.text ++ d.localKeys.map (fun a => "  key " ++ a.text) ++ d.views.map Selection.text),
    "In each reading\n" ++ render d.per] ++
   d.register.toList.flatMap (fun r => ["Register\n" ++ r.spec.text,"After the register\n" ++ render r.after]) ++
   d.final.toList.map (fun ds => "Across readings\n" ++ render ds) ++
@@ -113,10 +114,12 @@ def declarationsWith (catalog : List Interface) (r f : String) : Except String (
 def decodeWith (catalog : List Interface) (s : String) : Except String Source := do
   let r :: f :: p :: more := s.splitOn "\n\n" | throw "need Roles, Findings and In each reading"
   let (roles,deps,lines) ← declarationsWith catalog r f
-  let fs ← (lines.takeWhile fun l => !l.startsWith "In ").mapM fact
+  let fs ← (lines.takeWhile fun l => !l.startsWith "In " && !l.startsWith "  key ").mapM fact
   unless unique ((deps.flatMap Dependency.findings ++ fs).map (·.sig.name)) do
     throw "duplicate finding in imports or local declarations"
-  let views ← (lines.drop fs.length).mapM (fun l => needSome "invalid earliest view" (selection? l))
+  let keys ← ((lines.drop fs.length).takeWhile (·.startsWith "  key ")).mapM fun l =>
+    needSome "expected a relation and its key roles" (atom? (l.dropPrefix "  key ").toString)
+  let views ← (lines.drop (fs.length + keys.length)).mapM (fun l => needSome "invalid earliest view" (selection? l))
   let per ← parseSection "In each reading" p
   let mut rest := more
   let mut reg := none
@@ -134,7 +137,7 @@ def decodeWith (catalog : List Interface) (s : String) : Except String Source :=
     rest := rest.drop 1
   let e :: rows := rest | throw "missing evidence"
   let file ← Fields.decode (actionRows false [] (← strip "Evidence" e))
-  let src := Source.mk roles deps fs views per reg last fund file (← rows.mapM (fun row => Across.parseReading (actionRows false [] row)))
+  let src := Source.mk roles deps fs keys views per reg last fund file (← rows.mapM (fun row => Across.parseReading (actionRows false [] row)))
   unless src.text == s do throw "use the canonical order, indentation and spacing"
   return src
 

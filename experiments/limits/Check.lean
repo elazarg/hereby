@@ -1,4 +1,5 @@
 import Law.AuditReport
+import Law.Explanation
 
 open Law.Book Law.Rel
 
@@ -49,13 +50,26 @@ private def orders : IO Unit := do
         ((List.range (n-2)).map fun i => ", \"unused" ++ toString i ++ "\""))
   for n in [181,182] do
     let sparse ← get (Surface.read (wider n))
-    match sparse.run with
-    | .error e =>
-      check (n == 182 && e.contains "too many assignments in One receipt") e
-      IO.println s!"{n} order identifiers · {e}"
-    | .ok result =>
-      check (result.reports == trace.reports.take 1) "unused orders changed results"
-      IO.println s!"{n} order identifiers · identical trace"
+    let result ← get sparse.run
+    check (result.reports == trace.reports.take 1) "unused orders changed results"
+    let label := "One receipt cannot cover two orders"
+    let page ← get (Explanation.page sparse 1 label 0 3)
+    check (page.total == 2*n*n && page.nextOffset == some 3 && page.truncated &&
+      page.attempts.length == 3) "first page"
+    let last ← get (Explanation.page sparse 1 label (page.total-1) 3)
+    check (!last.truncated && last.attempts.length == 1) "last page"
+    let p := sparse.plan
+    let some row := p.rows.head? | throw (IO.userError "reading")
+    let r := {p.base with fixed := p.base.fixed ++ row.facts}
+    let some clause := p.program.rules.find? (·.label == label) | throw (IO.userError "clause")
+    let some joined := Law.Indexed.candidates p.program r.frame
+      [("credited to",[["R","A"]])] clause | throw (IO.userError "missing join")
+    check (joined.length == 1) "expected one candidate before testing inequality"
+    match p.first.run r.frame (r.lookup []) with
+    | .error e => check (n == 182 && e.contains "too many assignments in One receipt") e
+    | .ok reference =>
+      check (n == 181 && result.reports.head?.bind (·.results) == some reference) "reference trace"
+    IO.println s!"{n} orders · {page.total} possible assignments, {joined.length} joined, identical trace"
 
 /-- Compare the recorded outcomes to a policy that suppresses every
     attempted filing containing a forbidden act. -/

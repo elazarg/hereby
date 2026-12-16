@@ -66,6 +66,10 @@ footer{margin:24px 0}
 #intro h2{font:600 clamp(1.35rem,3vw,1.9rem)/1.2 Georgia,serif}
 #intro details{padding:8px 0;border:0;background:none;margin:0}
 #intro summary,#intro a{color:var(--teal)}
+.dep{padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#searches article{border-inline-start:4px solid var(--teal);overflow-wrap:anywhere}
+#searches button{font-size:.91em;overflow-wrap:anywhere}
+#searches button:disabled{background:#e0f1eb;cursor:default}
 #definition{padding:12px 16px}
 #definition pre{margin:10px 0 0;tab-size:2}
 #definition .label{color:#3c4657;font-style:italic}
@@ -96,6 +100,10 @@ footer{margin:24px 0}
 <pre class="code" id="clause"></pre>
 <div class="legend"><span class="rule">Derived</span> · <span class="input">Evidence</span> · <span class="role">Role</span> · <span class="code">Operator</span> · Hover or focus a token for its declaration.</div>
 </details>
+<div id="searches"></div>
+<details id="sources"><summary>Where the rule gets its evidence</summary>
+<p class="muted">Each arrow lists what the rule reads across all its clauses. Follow the applications below for the grounds in this reading.</p>
+<div id="dependencies"></div></details>
 <details id="evidence"><summary>Compare evidence across readings</summary>
 <div id="contrast"></div></details>
 <div class="bar"><h2>Rule applications</h2><button id="all">Expand all</button></div>
@@ -134,6 +142,67 @@ function format(sig,env){
 function token(parent,text,cls,note){
  const el=item(parent,"bdi",text,cls);el.tabIndex=0;el.dataset.info=note;
 }
+function declaration(s,binding=""){
+ const keys=(s.keys??[]).map(k=>(h?"לכל היותר רשומה אחת לכל ":"At most one tuple per ")+k.join(" + "));
+ const guards=(s.guards??[]).map(g=>g?(h?"להסקת היעדר נדרש ":"Absence requires ")+g[h]:
+   (h?"מפתח הכיסוי אבד בהטלה":"Coverage key lost in projection"));
+ return [s.text[h].trim(),...keys,...guards,s.origin[h],binding].filter(Boolean).join("\n");
+}
+// Follow declared reads, including negative tests and counts. This is a
+// dependency graph, separate from the witnesses for one ground application.
+function dependencies(root){
+ const panel=$("dependencies");panel.replaceChildren();
+ const seen=new Set(),todo=[root];
+ while(todo.length){
+  const name=todo.shift();
+  if(seen.has(name))continue;
+  seen.add(name);
+  const s=sigs.get(name);
+  const uses=new Set();
+  for(const rule of book.rules)if(rule.head[0]===name){
+   for(const test of rule.tests)if(test.key!==null)uses.add(test.key);
+  }
+  const line=item(panel,"div","","dep");
+  token(line,name,s.kind,declaration(s));
+  if(!uses.size)line.append(s.kind==="input"?" · Supplied evidence":s.kind==="calculation"?" · External calculation":" · Comparisons only");
+  else{
+   line.append("  →  ");
+   [...uses].forEach((k,n)=>{
+    if(n)line.append(", ");
+    token(line,k,sigs.get(k).kind,declaration(sigs.get(k)));
+    if(k===name)line.append(" ↻");
+    todo.push(k);
+   });
+  }
+ }
+}
+// A different question from the selected tuple. Its answer and all of its
+// candidates come from Lean, including unresolved members after a success.
+function searches(){
+ const panel=$("searches");panel.replaceChildren();
+ for(const query of book.searches??[]){
+  const {answer,members}=query.rows[i];
+  const card=item(panel,"article","");
+  const title=item(card,"div","","ground");marker(title,answer[0]);
+  item(title,"strong","Roster query · "+reason(answer));
+  item(card,"div",query.text[h],"code").dir=dir();
+  if(!members.length)item(card,"p","Complete roster · no matching candidates","muted");
+  for(const m of members){
+   const line=item(card,"div","","ground");
+   marker(line,m.answer[0]);
+   for(const a of [m.member,m.target]){
+    const index=lookup.get(key(a));
+    const link=item(line,"button",a[0]+" ("+a[1].join(", ")+")");
+    link.disabled=index===undefined||index===j;
+    link.onclick=()=>go(b,i,index,h);
+    if(a===m.member)line.append("→");
+   }
+   const covered=m.answer[0]==="absent"?m.required.map(g=>g?.[h]).filter(Boolean):[];
+   item(card,"small",reason(m.answer)+" · Listed under "+[...new Set(m.grounds)].join(", ")+
+    (covered.length?" · Covered by "+covered.join(", "):""));
+  }
+ }
+}
 function syntax(e,test,env,ground){
  e.dir=dir();
  let index=0;
@@ -145,7 +214,7 @@ function syntax(e,test,env,ground){
   }else if(slot==="symbol"||slot.startsWith("symbol ")){
    const s=sigs.get(slot==="symbol"?test.key:slot.slice(7));
    const binding=ground?format(s,new Map(s.roles.map((r,q)=>[r,ground[1][q]]))):"";
-   token(e,part,s.kind,[s.text[h].trim(),s.origin[h],binding].filter(Boolean).join("\n"));
+   token(e,part,s.kind,declaration(s,binding));
   }else if(slot==="role"||slot==="column"){
    token(e,part,"role",name+" ∈ "+roles.get(name)+(env.has(name)?"\n"+name+" = "+env.get(name):""));
   }else token(e,part,"role",(slot==="unit"?"Numeric domain · ":"Literal · ")+part);
@@ -239,10 +308,10 @@ function draw(){
  answer.className="result "+(status[0]==="supported"?"yes":status[0]==="absent"?"":"unsure");
  const title=item(answer,"h1","");title.dir=dir();
  for(const part of book.questions[j][h].split(/("[^"]*")/)){
-  if(part.startsWith('"'))token(title,part.slice(1,-1),"",sig.text[h]);
+  if(part.startsWith('"'))token(title,part.slice(1,-1),"",declaration(sig));
   else title.append(part);
  }
- compareEvidence();
+ searches();dependencies(target[0]);compareEvidence();
  slots(answer,sig.roles.map((r,n)=>[r,target[1][n]]));
  const summary=item(answer,"div","","ground");marker(summary,status[0]);
  item(summary,"strong",reason(status));item(summary,"bdi",row.name,"muted");
@@ -309,7 +378,7 @@ function show(event){
 for(const event of ["focusin","pointerover","click"])document.addEventListener(event,show);
 for(const event of ["focusout","scroll"])document.addEventListener(event,()=>tip.hidden=true,true);
 document.addEventListener("keydown",event=>{if(event.key==="Escape")tip.hidden=true});
-$("definition").open=!!books[0].guide;
+$("definition").open=!!books[0].guide||!!books[0].searches?.length;
 addEventListener("hashchange",draw);draw();
 </script>
 </html>

@@ -14,9 +14,7 @@ private def execute (args : List String) : IO UInt32 := do
   let cmd :: file :: rest := args | throw usage
   let (target,rest) ← if cmd == "query" then do
       let t :: more := rest | throw usage
-      let some a := signature? t <|> ((Hebrew.convert false t).toOption.bind signature?)
-        | throw (IO.userError "expected a result with quoted values in signature order")
-      pure (some a,more)
+      pure (some ((Hebrew.convert false t).toOption.getD t),more)
     else pure (none,rest)
   let (more,cut) ← match rest with
     | ["at",n,k] | [_,"at",n,k] => do
@@ -31,7 +29,14 @@ private def execute (args : List String) : IO UInt32 := do
     | _ => throw usage
   let d ← get (Surface.read src)
   let lang := requested.getD (Surface.detect src)
-  if let some a := target then
+  if let some t := target then
+    if t.startsWith "any " then
+      let q ← get (Search.parse t)
+      let (text,status) := Surface.searchReport lang d (← get (d.anyOn q cut))
+      IO.println text
+      return status
+    let some a := signature? t
+      | throw (IO.userError "expected a result with quoted values in signature order")
     let (text,status) := Surface.queryReport lang d (← get (d.query a cut))
     IO.println text
     return status

@@ -1,6 +1,6 @@
 # What can a rule forget?
 
-These are design probes for the [proposed language changes](../../docs/NEXT.md). The first three use the live Lean evaluator. The fourth is a separate finite reference model. No production parser, solver or trial answer changed.
+These are design probes for the [proposed language changes](../../docs/NEXT.md). The first three use the live Lean evaluator. The fourth is a separate finite reference model. The table below keeps the original baseline alongside the [live implementation](../identity/README.md).
 
 ```sh
 bash experiments/limits/check.sh
@@ -34,7 +34,7 @@ This fixture assumes one statement per day, one crate per order, complete receip
 | 181 | 65,522 | Same trace |
 | 182 | 66,248 | Rejected by the 65,536 assignment limit |
 
-The failure occurs before testing inequality. The counts measure candidate assignments. We did not benchmark elapsed time. The check also accepts a future evaluator that returns the original trace in both cases.
+The exhaustive reference reaches the limit before testing inequality. The live evaluator now returns the same trace in both cases. Joining the single credit with itself produces **one** candidate before the inequality test. The check compares all grounds at 181, verifies the reference limit at 182, and inspects the first and last pages of both assignment spaces. The counts refer to this one clause. They do not measure elapsed time.
 
 ## What a permission filter erases
 

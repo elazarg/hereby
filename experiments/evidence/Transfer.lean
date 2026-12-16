@@ -1,6 +1,6 @@
 import Law.AuditReport
 
-/-! Compare support with the archived model. A separate experimental query
+/-! Compare support with the archived model. The checked roster query
     handles absence over a known set of opportunities, before dropping a key. -/
 open Law.Book Law.Rel Law.Draft
 
@@ -12,35 +12,8 @@ private def get (x : Except String α) : IO α := do
 private def expect (b : Bool) (why : String) : IO Unit :=
   unless b do throw (IO.userError why)
 
-/-- Is any enumerated opportunity supported? The roster must be total, with
-    exactly the same roles as the test. No general permission to negate. -/
-def anyOn (d : Checked) (roster test : String) (fixed : Env) : Except String (List Answer) := do
-  let p := d.plan
-  let some scope := p.program.outputs.find? (·.name == roster) | throw "unknown roster"
-  let some target := p.program.outputs.find? (·.name == test) | throw "unknown test"
-  unless scope.args == target.args do throw "different keys"
-  Coverage.requireTotal p.coverage roster "opportunity roster"
-  unless unique (fixed.map Prod.fst) do throw "duplicate key"
-  for (role,x) in fixed do
-    unless scope.args.contains role do throw ("unknown key " ++ role)
-    let dom ← p.program.domain role
-    unless (p.base.frame.domains.lookup dom).getD [] |>.contains x do throw ("outside " ++ dom)
-  p.rows.mapM fun row => do
-    let (hits,_) ← p.initial {p.base with fixed := p.base.fixed ++ row.facts}
-    let mut grounds := []
-    let mut missing := []
-    for item in Law.Layers.tuples hits do
-      if item.name != roster then continue
-      let env := scope.args.zip item.args
-      unless fixed.all env.contains do continue
-      match Answer.classify p.coverage {item with name := test} hits with
-      | .supported hs => grounds := grounds ++ hs
-      | .absent => pure ()
-      | .uncovered ms => missing := missing ++ ms
-      | .pending => throw "initial stage cannot be pending"
-    if !grounds.isEmpty then return .supported grounds
-    if !missing.isEmpty then return .uncovered missing.eraseDups
-    return .absent
+private def anyOn (d : Checked) (roster test : String) (fixed : Env) : Except String (List Answer) := do
+  return (← d.anyOn ⟨roster,test,fixed⟩).map SearchResult.answer
 
 private def results (d : Checked) : IO (List Names) := do
   return (← get d.run).reports.map fun row =>

@@ -18,32 +18,49 @@ private def readingTitle (w : ReportWords) (d : Checked) (n : Nat) : String :=
     | none => if xs.isEmpty then toString n else choicesText w xs
   w.reading ++ " " ++ which
 
-def Surface.queryReport (lang : Language) (d : Checked) (rows : List (Option Nat × Answer)) :
-    String × UInt32 := Id.run do
+private def describeKey (he : Bool) (links : List Law.Across.Link) : Option Atom → String
+  | none => if he then "חסר מפתח כיסוי" else "missing coverage key"
+  | some a =>
+    let s := Coverage.describe links a
+    if he then (Hebrew.convert true s).toOption.getD s else s
+
+private def answerText (he : Bool) (w : ReportWords) (links : List Law.Across.Link) : Answer → String
+  | .supported grounds => (if he then "נתמך לפי " else "Supported under ") ++ labels grounds
+  | .absent => if he then "לא נגזר בתחום התחולה" else "Absent within scope"
+  | .pending => w.waiting
+  | .uncovered missing =>
+    (if he then "מחוץ לתחום התחולה — נדרש " else "Outside scope — needs ") ++
+      String.intercalate ", " (missing.map (describeKey he links))
+
+private def reportAnswers (lang : Surface.Language) (d : Checked)
+    (rows : List (Option Nat × Answer × Option SearchResult)) : String × UInt32 := Id.run do
   let he := lang == .he
   let w := if he then Hebrew.words else ({} : ReportWords)
   let mut lines := #[]
   let mut incomplete := false
-  for (index,answer) in rows do
+  for (index,answer,search) in rows do
     let title := (index.map (readingTitle w d)).getD w.across
-    let line ← match answer with
-      | .supported grounds => pure ((if he then "נתמך לפי " else "Supported under ") ++ labels grounds)
-      | .absent => pure (if he then "לא נגזר בתחום התחולה" else "Absent within scope")
-      | .pending => do
-        incomplete := true
-        pure w.waiting
-      | .uncovered missing => do
-        incomplete := true
-        let links := if index.isNone then d.plan.last.toList.flatMap Final.links else []
-        let reasons := missing.map fun
-          | none => if he then "חסר מפתח כיסוי" else "missing coverage key"
-          | some a =>
-            let s := Coverage.describe links a
-            if he then (Hebrew.convert true s).toOption.getD s else s
-        pure ((if he then "מחוץ לתחום התחולה — נדרש " else "Outside scope — needs ") ++
-          String.intercalate ", " reasons)
-    lines := lines.push (title ++ " — " ++ line)
+    let links := if index.isNone then d.plan.last.toList.flatMap Final.links else []
+    if answer matches .pending | .uncovered _ then incomplete := true
+    lines := lines.push (title ++ " — " ++ answerText he w links answer)
+    let some result := search | continue
+    let some members := result.members | continue
+    let fixed := result.question.fixed.map fun (k,x) => quote k ++ " = " ++ quote x
+    lines := lines.push ("  " ++ (if he then "רשימה מלאה " else "Complete roster ") ++
+      quote result.question.roster ++ " · " ++ String.intercalate " · " (fixed ++ [toString members.length]))
+    for m in members do
+      lines := lines.push ("    " ++ describeKey he [] (some m.target) ++ " — " ++ answerText he w links m.answer)
+      lines := lines.push ("      " ++ (if he then "ברשימה לפי " else "Listed under ") ++ labels m.membership)
+      if m.answer == .absent && !m.required.isEmpty then
+        lines := lines.push ("      " ++ (if he then "כיסוי לפי " else "Covered by ") ++
+          String.intercalate ", " (m.required.map (describeKey he links)))
   return (String.intercalate "\n" lines.toList, if incomplete then 2 else 0)
+
+def Surface.queryReport (lang : Language) (d : Checked) (rows : List (Option Nat × Answer)) :=
+  reportAnswers lang d (rows.map fun (i,a) => (i,a,none))
+
+def Surface.searchReport (lang : Language) (d : Checked) (rows : List SearchResult) :=
+  reportAnswers lang d (rows.map fun r => (r.index,r.answer,some r))
 
 def Surface.conflictReport (lang : Language) (d : Checked) (rows : List AuditRow) :
     String × UInt32 := Id.run do

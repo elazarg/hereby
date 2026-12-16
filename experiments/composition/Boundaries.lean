@@ -76,9 +76,10 @@ private def prices : IO Unit := do
   discard <| get (Surface.read malformed)
   rejects (run malformed) "expected a natural quantity"
   let large ← change amount "\"9\", \"10\"" (namesText ((List.range 257).map toString))
-  discard <| get (Surface.read large)
-  rejects (run large) "too many assignments"
-  IO.println "Values · threshold must be in the domain. An unused nonnumber fails at execution. 257 prices exceed the two-role binding limit."
+  let p := (← get (Surface.read large)).plan
+  rejects (p.first.run p.base.frame (p.base.lookup [])) "too many assignments"
+  expect ((← get (run large)) == (← get (run amount))) "unused prices changed grounds"
+  IO.println "Values · invalid thresholds and nonnumbers still fail. Indexed results agree at 257 prices."
 
 private def active := r#"Roles
   "office" from "offices"

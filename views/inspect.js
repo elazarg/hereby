@@ -35,7 +35,13 @@ const glossary = {
 };
 const popup=byId('popup'), reading=byId('text'), source=byId('source');
 const mobile=matchMedia('(max-width:740px)');
-let words=[], lines=[], active=null, pinned=false, returnTo=null;
+let words=[], lines=[], active=null, pinned=false;
+const trail=[];
+let origins = {};
+function owner(key){
+  const where=origins[key]||origins[key.split('.')[0]]||'';
+  return where.replaceAll('../','');
+}
 const parentOf = id => id.slice(0,id.lastIndexOf('.'));
 const category = k => ['input','rule','role','value','label'].includes(k)? k : k==='type'?'value':'logic';
 const findWord = (id,lang) => words.find(w=>w.part.node===id && w.lang===lang);
@@ -85,18 +91,27 @@ function paragraph(pair,block,lang,other) {
   }
 }
 function showBook(book,edition) {
+  trail.length=0;
   dismiss(); clearJump();
   reading.replaceChildren();source.replaceChildren();
   words=[];lines=[];
-  const other=book.editions.find(e=>e!==edition);
+  origins=edition.parts;
+  const other=book.diff && book.editions.find(e=>e!==edition);
+  let previous='';
   edition.en.forEach((block,i)=>{
+    const origin=owner(block.origin);
+    if(origin && origin!==previous){
+      add(reading,'div',origin,'owner');
+      previous=origin;
+    }
     const pair=add(reading,'div','','pair');
-    for(const lang of ['en','he'])paragraph(pair,edition[lang][i],lang,other?.[lang][i].parts);
+    for(const lang of ['en','he'])paragraph(pair,edition[lang][i],lang,other?.[lang][i]?.parts);
   });
   edition.source.split('\n').slice(0,-1).forEach((text,i)=>{
     const line=add(source,'span',text,'src-line');
     line.dataset.origin=edition.origins[i];
     line.dataset.line=i+1;
+    line.title=owner(line.dataset.origin);
     line.tabIndex=-1;
     lines.push(line);
   });
@@ -133,6 +148,17 @@ function describe(word){
   if(p.kind==='role' && p.target===p.node)
     detail='This introduces the role. Its type lists the possible values. Highlighted uses share this binding.';
   byId('kind').textContent=title;
+  const location=owner(p.target||origin);
+  if(p.kind==='rule'){
+    const requested=owner('supply.'+p.target.split('.')[0]);
+    if(requested)detail+=' This definition supplies an input declared in '+requested+'.';
+  }
+  if(p.kind==='input'){
+    const record=owner('fact.'+p.target.slice(6));
+    if(record)detail+=' Observations come from '+record+'.';
+  }
+  byId('owner').hidden=!location;
+  byId('owner').textContent=location;
   byId('code').textContent=p.code;
   byId('explanation').textContent=detail;
   const patterns=byId('patterns');
@@ -215,7 +241,7 @@ function focusOn(el){
   navigating=false;
 }
 function clearJump(){
-  returnTo=null;byId('back').hidden=true;
+  byId('back').hidden=!trail.length;
   for(const el of document.querySelectorAll('.jump,.src-line.related'))el.classList.remove('jump','related');
 }
 function follow(word,mode){
@@ -229,11 +255,14 @@ function follow(word,mode){
     dest=findWord(p.target,lang);
   }
   const key=mode==='source'||!p.target||p.target===p.node?origin:p.target;
+  navigate(word.el,dest,key);
+}
+function navigate(from,dest,key){
   const el=dest?dest.el:sourceFor(key);
   dismiss(); clearJump();
   if(!el)return;
   const details=byId('details');
-  returnTo={el:word.el,y:scrollY,open:details.open};
+  trail.push({el:from,y:scrollY,open:details.open});
   if(dest){
     for(const w of words)if(w.part.node===dest.part.node)w.el.classList.add('jump');
   }else{
@@ -249,8 +278,11 @@ function follow(word,mode){
   focusOn(el);
 }
 byId('back').onclick=()=>{
-  const {el,y,open}=returnTo;
+  const {el,y,open}=trail.pop();
   dismiss();clearJump();
+  if(trail.length && el.word){
+    for(const w of words)if(w.part.node===el.word.part.node)w.el.classList.add('jump');
+  }
   byId('details').open=open;
   window.scrollTo(0,y);
   focusOn(el);
@@ -283,7 +315,7 @@ document.addEventListener('pointerdown',evt=>{
 document.addEventListener('keydown',evt=>{
   if(evt.key==='Escape'){
     if(active)dismiss(true);
-    else if(returnTo)byId('back').click();
+    else if(trail.length)byId('back').click();
   }
   const word=evt.target.word;
   if(!word)return;

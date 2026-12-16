@@ -1,0 +1,16 @@
+# A response is directed from one person to another about this gift.
+input recipient(דבר,Person) closed
+input donor(דבר,Person) closed
+input response(Person,Person,דבר,Reply,Time) closed
+input learned(Person,דבר,Time) closed
+input reasonable(דבר,Time,Time) closed
+assume every ד:דבר (count p:Person (recipient(ד,p)) = 1)
+assume every ד:דבר (count p:Person (donor(ד,p)) = 1)
+define communicated(ד:דבר,z:Reply,v:Time)
+  under "Recipient to donor" for p:Person,q:Person if recipient(ד,p) and donor(ד,q) and response(p,q,ד,z,v)
+define דחה(ד:דבר)
+  under "Timely rejection" for p:Person,u:Time,v:Time if recipient(ד,p) and learned(p,ד,u) and communicated(ד,@reject,v) and before(u,v) and reasonable(ד,u,v)
+define expressed(p:Person,ד:דבר)
+  under "Express acceptance" for v:Time if recipient(ד,p) and communicated(ד,@accept,v)
+define presumed(p:Person,ד:דבר)
+  under "Apply the presumption to the recipient" if recipient(ד,p) and הסכמה(ד)

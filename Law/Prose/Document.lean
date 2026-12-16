@@ -115,7 +115,8 @@ private def condition (c : Context) (path : String) (level : Nat) (q : Formula)
       | .quantify all .. => if all then "every" else "some"
       | _ => "none"
     let inner := c.bind x left
-    return op key ++ plain " " ++ (← c.binder left x d) ++ plain " " ++ op "where" ++
+    let scope := if key == "every" && c.v.word "holds" != "" then "holds" else "where"
+    return op key ++ plain " " ++ (← c.binder left x d) ++ plain " " ++ token path "where" (Text.formulaText q) (c.v.word scope) ++
       plain " (" ++ (← condition inner right 0 body) ++ plain ")"
   | .neg body =>
     if let .call a := body then

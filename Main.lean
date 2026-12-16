@@ -6,6 +6,7 @@ private def usage := "law [--lexicon FILE | --prose LANGUAGE TERMS] COMMAND ...
 law publish BOOK LANGUAGE TERMS
 law inspect BOOK LANGUAGE TERMS
 law source BOOK
+law trace BOOK RELATION
 law transcribe BOOK LEXICON
 law check BOOK
 law possible BOOK
@@ -86,7 +87,9 @@ private def vocabulary (file : String) : IO Text.Lexicon := do
   getResult (Text.Lexicon.read (← IO.FS.readFile file))
 
 private def language (lang terms : String) : IO Prose.Vocabulary := do
-  getResult (Prose.vocabulary lang (← IO.FS.readFile "views/grammar") (← IO.FS.readFile terms))
+  let paths := if ← System.FilePath.pathExists terms then [terms] else terms.splitOn ","
+  let tables ← paths.mapM fun (file : String) => IO.FS.readFile file
+  getResult (Prose.vocabularyFrom lang (← IO.FS.readFile "views/grammar") tables)
 
 private inductive Reader where
   | notationBook (v : Text.Lexicon)
@@ -97,11 +100,16 @@ private def Reader.parse (r : Reader) (s : String) : Except String Book :=
   | .notationBook l => Text.read s l
   | .paragraphs v => v.read s
 
-private def loadSource (read : Reader) (file : String) : IO Book := do
-  getResult ((read.parse (← IO.FS.readFile file)).mapError fun msg => s!"{file} — {msg}")
+private def loadSource (read : Reader) (file : String) : IO Compose.Assembly := do
+  if file.endsWith ".parts" then
+    let .notationBook l := read | throw (IO.userError "a manifest specifies its own readers")
+    unless l.words.isEmpty do throw (IO.userError "set the lexicon per part in the manifest")
+    return ← Compose.load file
+  let book ← getResult ((read.parse (← IO.FS.readFile file)).mapError fun msg => s!"{file} — {msg}")
+  return {book}
 
 private def loadBook (read : Reader) (file : String) : IO Model := do
-  let b ← loadSource read file
+  let b := (← loadSource read file).book
   getResult (b.build.mapError fun msg => s!"{file} — {msg}")
 
 private def reader (args : List String) : IO (Reader × List String) := do
@@ -118,18 +126,23 @@ def main (args : List String) : IO UInt32 := do
     if let [cmd,file,lang,terms] := args then
       if cmd == "publish" || cmd == "inspect" then
         let v ← language lang terms
-        let book ← loadSource read file
+        let assembly ← loadSource read file
+        let book := assembly.book
         let (page,blocks) ← getResult (v.inspect book)
         if cmd == "publish" then IO.print page
         else
           let source ← getResult (Text.sourceLines book)
           IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
-            ("source",Lean.toJson source)]).compress
+            ("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
         return 0
     if let ["source",file] := args then
-      IO.print (← getResult (Text.write (← loadSource read file)))
+      IO.print (← getResult (Text.write (← loadSource read file).book))
+      return 0
+    if let ["trace",file,name] := args then
+      for line in ← getResult ((← loadSource read file).trace name) do IO.println line
       return 0
     if let ["transcribe",file,dest] := args then
+      if file.endsWith ".parts" then throw (IO.userError "use source to expand a manifest first")
       let src ← IO.FS.readFile file
       let .notationBook l := read
         | throw (IO.userError "use source or publish for a prose document")

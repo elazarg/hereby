@@ -1,0 +1,10 @@
+# Each issue identifies a claim about the two people, independently of its truth.
+input order_claim(Issue,Person,Person) closed
+input died(Person,Time) closed
+assume every x:Person (count u:Time (died(x,u)) = 1)
+define actually_survived(x:Person,y:Person)
+  under "Death times" for u:Time,v:Time if died(y,u) and died(x,v) and before(u,v)
+define correct(i:Issue)
+  under "Content of a survival claim" for x:Person,y:Person if order_claim(i,x,y) and actually_survived(x,y)
+define established(x:Person,y:Person)
+  under "Finding about survival" for i:Issue if order_claim(i,x,y) and found(i)

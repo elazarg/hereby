@@ -28,7 +28,10 @@ private def takeRole (v : Vocabulary) (s : String) : Except String ((String × S
   let name := (s.takeWhile (· != '›')).toString ++ "›"
   return (← v.readRole name, (s.drop name.length).toString)
 
-private def scopeBody (v : Vocabulary) (s : String) : Except String String := do
+private def scopeBody (v : Vocabulary) (s : String) (all := false) : Except String String := do
+  let universal := " " ++ v.word "holds" ++ " "
+  if all && v.word "holds" != "" && s.startsWith universal then
+    return ← ungroup (s.drop universal.length).toString
   let marker := " " ++ v.word "where" ++ " "
   unless s.startsWith marker do throw s!"expected {marker} after a binding"
   ungroup (s.drop marker.length).toString
@@ -50,7 +53,7 @@ private partial def parseCondition (v : Vocabulary) (s : String) : Except String
     let marker := v.word key ++ " "
     if s.startsWith marker then
       let ((x,t),tail) ← v.takeRole (s.drop marker.length).toString
-      let q := Formula.quantify all x t (← parseCondition v (← v.scopeBody tail))
+      let q := Formula.quantify all x t (← parseCondition v (← v.scopeBody tail all))
       return if key == "none" then .neg q else q
   v.atom s
 

@@ -2,7 +2,7 @@
 
 The publication target is a [`Law.Book`](../Law/Book.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare eight examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
+To compare twelve examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
 
 ## Inspect a phrase
 
@@ -21,6 +21,19 @@ The mapping comes from the [Lean printer](../Law/Prose/Document.lean). It assign
 ```
 
 The JSON contains the checked `page`, its ordered `blocks` and compact `source` lines. Each block has a source origin. A piece with a node identifies an occurrence, its kind and its expression. A target points to a declaration or binder. Predicate pieces carry their vocabulary pattern, and each argument carries its slot number. These locations describe this edition of the generated text. Whitespace and grouping punctuation can be plain text.
+
+## Follow a definition across files
+
+In **Survivorship**, “the evidence establishes that” asks for an input. Choose **Explore definitions** to open a separate example record. The same phrase now leads to a rule. Follow the proof standard to the rule for admitted support, then a report to its record. Toggle **Unopposed support** and **Any support** to see which answers change. Each question at the top links to its definition.
+
+**Consent to a gift** and **Time of registration** use the same strict clock as **Evidence of survival**. **Evidence of a storm** shares its rules for admissible support. These are [illustrative interpretations](../docs/definitions.md) of the input relations in the short books. The original provisions remain unchanged.
+
+```sh
+terms=views/survivorship,views/deaths,views/order,views/evidence,views/findings
+.lake/build/bin/law publish examples/parts/survival.parts en "$terms"
+```
+
+A comma-separated list combines vocabulary tables. Each key must occur once. An assembled book's `inspect` output also includes `origins` linking declarations to component files. A key like `supply.r3` identifies the file that originally requested the input now defined by rule 3. The published page reads back as a single book. The manifest retains the division into parts.
 
 ## Amend a sentence
 

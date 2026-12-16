@@ -106,7 +106,7 @@ In [mandate](../books/mandate.law) either Route A or Route B supports review on 
 
 ## Asking questions
 
-Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refer to the book's own vocabulary.
+Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refer to the book's own vocabulary. A book can be a single file or a [manifest of definitions and evidence](definitions.md) ending in `.parts`. For `transcribe`, expand the manifest with `source` first.
 
 ```sh
 "$law" check books/registry.law
@@ -120,6 +120,7 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 "$law" reports books/triple.law safe isA isB isC
 ```
 
+- `trace BOOK RELATION` follows structural dependencies from a relation name, including all alternative clauses. In an assembly it also shows where each definition and its input rows come from.
 - `check` validates and builds the book. `run` lists conditions for all derived tuples.
 - `ask` gives `always`, `never`, or a condition. `?x` is an open finding. `§L` is the switch for clause L. A subject awaiting a coverage key names a provider dependency.
 - Provisions are enabled by default. `--without` disables a clause and `--vary` keeps its switch free. `--all` eliminates a finding by requiring the answer in every admissible completion. Repeat flags for multiple names.

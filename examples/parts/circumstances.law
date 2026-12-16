@@ -1,0 +1,7 @@
+# Separate the occurrence from the finding used in the compensation book.
+input issue_for(Issue,Flight) closed
+input occurred(Issue)
+define correct(i:Issue)
+  under "Occurrence" if occurred(i)
+define extraordinary(f:Flight)
+  under "Carrier establishes the exception" for i:Issue if issue_for(i,f) and found(i)

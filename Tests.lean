@@ -239,6 +239,90 @@ private def languages (terms : String) : IO (Prose.Vocabulary × Prose.Vocabular
   let words ← IO.FS.readFile ("views/" ++ terms)
   return (← get (Prose.vocabulary "en" grammar words),← get (Prose.vocabulary "he" grammar words))
 
+/-- Feed the old book just the answers to its original questions. Its
+    conclusions and its clause applications must still agree, including
+    their witnesses, for every admissible setting of this example. -/
+private def projection (book detailed : Book) (supply : String) : IO Nat := do
+  let expanded ← get detailed.build
+  let names := book.inputs.map Input.name
+  let external := detailed.evidence.filter fun row => names.contains row.1.name
+  let supplied := expanded.outputs.filter (·.name == supply)
+  expect (!supplied.isEmpty) s!"missing {supply}"
+  let ps := expanded.parameters (expanded.outputs.map Wire.cell)
+  expect (ps.length ≤ 16) "too many settings for projection"
+  let mut checked := 0
+  for bits in Decision.settings ps do
+    let w := fun p => Law.Options.base {} p || bits.contains p
+    unless expanded.admissible.eval w do continue
+    let actual := expanded.run w
+    let evidence := external ++ supplied.map fun a => (a,Expr.lit (actual (.cell a)))
+    let old ← get ({book with evidence} : Book).build
+    let expected := old.run w
+    let ports := old.outputs.map Wire.cell ++ old.grounds.map Wire.ground
+    for port in ports do
+      expect (actual port == expected port) s!"{supply} changed {repr port}"
+    checked := checked + 1
+  expect (checked > 0) s!"empty comparison for {supply}"
+  return checked
+
+private def parts : IO Unit := do
+  let lex ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
+  let loadPart := fun (name : String) => Compose.load ("examples/parts/" ++ name ++ ".parts")
+  let mut checks := 0
+  for (name,folder,provided) in [("survival","survivorship","established"),
+      ("alternative","survivorship","established"),("gift","il-gift","דחה"),
+      ("charges","uk-land-charges","registered_before_completion"),("flight","eu-flight","extraordinary")] do
+    let path := "cases/" ++ folder ++ "/rules.law"
+    let book ← get (Text.read (← IO.FS.readFile path) (if name == "gift" then lex else {}))
+    let assembly ← loadPart name
+    checks := checks + (← projection book assembly.book provided)
+    discard <| get (Text.write assembly.book)
+    let rows ← get (assembly.trace provided)
+    for kind in ["supplies input  ·  book","interpretation","library","record"] do
+      expect (rows.any (·.contains (kind ++ " · "))) s!"missing {kind} for {name}"
+  expect (checks == 31) "changed number of example projections"
+  let m ← get (← loadPart "survival").book.build
+  check m "actually_survived(wife,husband)" "?wife_later"
+  check m "correct(HusbandLast)" "¬?wife_later"
+  check m "contested(HusbandLast)" "?letter_admitted"
+  check m "found(HusbandLast)" "¬?letter_admitted"
+  check m "found(WifeLast)" "never"
+  check m "opposed(WifeLast)" "never"
+  check m "survived(wife,husband)" "?letter_admitted"
+  let alt ← get (← loadPart "alternative").book.build
+  let diff ← get (m.distinguish alt ⟨"survived",["wife","husband"]⟩)
+  expect (diff.render == "?letter_admitted") "standard should matter only on contested evidence"
+  let flight ← get (← loadPart "flight").book.build
+  check flight "correct(Storm)" "?storm"
+  check flight "extraordinary(F)" "?crew_admitted"
+  check flight "compensation(F,250)" "¬?crew_admitted" {hide := ["storm"]}
+  let gift ← get (← loadPart "gift").book.build
+  check gift "expressed(Noa,טבעת)" "never"
+  check gift "presumed(Noa,טבעת)" "(¬?notified ∨ ¬?reasonable)"
+  check gift "presumed(Dan,טבעת)" "never"
+  check gift "communicated(טבעת,reject,2)" "?notified"
+  check gift "דחה(טבעת)" "(?notified ∧ ?reasonable)"
+  let charges ← get (← loadPart "charges").book.build
+  check charges "before(2,2)" "never"
+  check charges "registered_at_completion(option)" "?simultaneous"
+  check charges "registered_before_completion(option)" "?early"
+  check charges "binds(option,bank)" "?early"
+  let base ← get (Text.read "type T = a\ninput p(T) closed")
+  let provider ← get (Text.read "define p(x:T)\nunder r if x = @a")
+  let pair := fun (a b : Book) => [Compose.Part.mk .book "book" a,⟨.interpretation,"provider",b⟩]
+  let fails := fun (ps : List Compose.Part) (names : List String) (msg : String) => do
+    let .error e := Compose.assemble ps names | throw (IO.userError s!"expected {msg}")
+    expect (e.contains msg) s!"expected {msg}, got {e}"
+  fails (pair base provider) [] "explicit supply"
+  fails (pair base (← get (Text.read "define p(x:U)\nunder r if x = @a"))) ["p"] "signature"
+  fails (pair {base with evidence := [(⟨"p",["a"]⟩,.lit true)]} provider) ["p"] "recorded evidence"
+  fails (pair {base with assumptions := [.call ⟨"p",[.value "a"]⟩]} provider) ["p"] "assumptions"
+  fails [⟨.record,"facts",provider⟩] [] "record"
+  fails [⟨.interpretation,"facts",← get (Text.read "yes p(a)")⟩] [] "in the record"
+  fails [⟨.library,"support",← get (Text.read "define r()\nunder X if hidden()")⟩] [] "explicit input"
+  fails [⟨.library,"facts",← get (Text.read "input p()\nyes p()")⟩] [] "cannot supply facts"
+  IO.println s!"parts · four books, two proof standards, {checks} projections including all original grounds"
+
 private def inspection : IO Unit := do
   let (en,he) ← languages "survivorship"
   let b := Examples.Survivorship.disputed
@@ -345,6 +429,7 @@ under Vote if (present(@A) or present(@B)) and 2 * (1 + (2 + 3)) > 10")
 def main : IO Unit := do
   assumptions
   inspection
+  parts
   publication
   validation
   conditions

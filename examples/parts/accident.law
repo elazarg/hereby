@@ -1,0 +1,19 @@
+type Time = 1, 2, 3
+type Issue = HusbandLast, WifeLast
+type Source = log, letter
+yes elder(husband,wife)
+yes order_claim(HusbandLast,husband,wife)
+yes order_claim(WifeLast,wife,husband)
+yes died(husband,2)
+vary died(wife,1) = not wife_later
+vary died(wife,3) = wife_later
+yes reports(log,HusbandLast)
+yes disputes(letter,HusbandLast)
+yes admitted(log)
+vary admitted(letter) = letter_admitted
+no reports(log,WifeLast)
+no reports(letter,HusbandLast)
+no reports(letter,WifeLast)
+no disputes(log,HusbandLast)
+no disputes(log,WifeLast)
+no disputes(letter,WifeLast)

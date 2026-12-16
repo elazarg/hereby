@@ -1,0 +1,3 @@
+# A deliberately different standard for comparison.
+define found(i:Issue)
+  under "Accept any support" if supported(i)

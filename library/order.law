@@ -1,0 +1,3 @@
+# Time is a finite set of canonical natural numbers on one clock.
+define before(u:Time,v:Time)
+  under "Strict order" if u < v

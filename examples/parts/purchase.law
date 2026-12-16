@@ -1,0 +1,12 @@
+type Time = 1, 2, 3
+yes completed(2)
+vary registered(option,1) = early
+vary registered(option,2) = simultaneous
+vary registered(option,3) = late
+assume count u:Time (registered(@option,u)) = 1
+yes registered(mortgage,3)
+yes class_c(option,estate_contract)
+yes class_c(mortgage,puisne_mortgage)
+yes for_value(bank)
+yes for_money(bank)
+yes legal_estate(bank)

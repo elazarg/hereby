@@ -1,0 +1,37 @@
+language | en | he
+role f Flight | flight F | טיסה א
+role g Flight | flight G | טיסה ב
+role k Km | distance K in km | מרחק בקילומטרים
+role d Days | number of days D | מספר ימים
+role h Hours | number of hours H | מספר שעות
+role e Euro | amount E in euros | סכום א באירו
+role b Euro | amount B in euros | סכום ב באירו
+value 250 | 250 euros | 250 אירו
+value 400 | 400 euros | 400 אירו
+value 600 | 600 euros | 600 אירו
+distance | the distance of $1 is $2 | אורכה של $1 הוא $2
+intra | $1 is an intra-Community flight | $1 היא טיסה בתוך הקהילה
+!intra | $1 is outside the intra-Community category | $1 אינה טיסה בתוך הקהילה
+cancelled | $1 was cancelled | $1 בוטלה
+!cancelled | $1 was not cancelled | $1 לא בוטלה
+informed | the notice period shown for $1 is $2 | תקופת ההודעה שהוכחה לגבי $1 היא $2
+rerouted | rerouting was offered for $1 | הוצעה טיסה חלופית במקום $1
+earlier | the advance in departure for $1 is $2 | הקדמת היציאה של $1 היא $2
+later | the additional delay on arrival for $1 is $2 | האיחור הנוסף בהגעה של $1 הוא $2
+extraordinary | the carrier has established extraordinary circumstances for $1 | המוביל הוכיח נסיבות חריגות לגבי $1
+!extraordinary | the carrier has not established extraordinary circumstances for $1 | המוביל לא הוכיח נסיבות חריגות לגבי $1
+delay | the arrival delay of $1 is $2 | האיחור בהגעה של $1 הוא $2
+measured | the distance of $1 is known | המרחק של $1 ידוע
+short | $1 falls in the short distance bracket | $1 נכללת במדרגת המרחק הקצר
+!short | $1 falls outside the short distance bracket | $1 מחוץ למדרגת המרחק הקצר
+middle | $1 falls in the middle bracket | $1 נכללת במדרגה האמצעית
+!middle | $1 falls outside the middle bracket | $1 מחוץ למדרגה האמצעית
+bracket | the full amount for $1 is $2 | הסכום המלא עבור $1 הוא $2
+excused | the carrier is excused from payment for $1 | המוביל פטור מתשלום עבור $1
+!excused | the carrier has no exemption for $1 | אין למוביל פטור לגבי $1
+entitled | the passenger is entitled to compensation for $1 | הנוסע זכאי לפיצוי עבור $1
+!entitled | the passenger has no entitlement to compensation for $1 | הנוסע אינו זכאי לפיצוי עבור $1
+reduced | the reduction applies to $1 | ההפחתה חלה על $1
+!reduced | the reduction does not apply to $1 | ההפחתה אינה חלה על $1
+compensation | the compensation for $1 is $2 | הפיצוי עבור $1 הוא $2
+nothing | no payment is due for $1 | אין לשלם פיצוי עבור $1

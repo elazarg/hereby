@@ -1,0 +1,5 @@
+book ../../cases/il-gift/rules.law lexicon ../../lexicons/he.txt
+interpretation responses.law
+library ../../library/order.law
+record ring.law
+supply דחה

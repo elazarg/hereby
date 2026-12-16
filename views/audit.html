@@ -89,12 +89,35 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
   #popup{width:calc(100vw - 16px);left:8px;bottom:8px;max-height:51dvh;padding:12px}
   .tools button{padding:9px 10px}
 }
+.owner,#owner{color:#315f5a;font:500 13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.owner{padding:7px 10px;margin-top:8px;background:#e5efe9;border-left:3px solid var(--teal)}
+#owner{font-size:12px;margin:2px 0}
+#more{white-space:nowrap;color:var(--teal);font-weight:550}
+#answers{padding:0 0 18px}
+#answers table{margin-top:6px;max-width:880px}
+#answers th:last-child,#answers td:last-child{text-align:left}
+#answers button{font-size:14px;color:#503981;border:0;padding:3px 0;background:none;text-align:left;text-decoration:underline;text-underline-offset:3px}
+#answers button:hover{box-shadow:none;color:var(--teal)}
+#answers code{display:inline-block;padding:3px 8px}
+#answers p{margin:6px 0;font-size:14px}
+@media(max-width:740px){
+  select{max-width:70vw}
+  #answers td{padding:5px 2px}
+  #answers button,#answers code{font-size:13px}
+  #answers th:first-child{width:54%}
+  .word.role,.word.value{white-space:normal}
+}
 </style>
 <main>
 <header><div class="eyebrow">Law &nbsp; / &nbsp; Parallel readings</div><label>Book <select id="pick"></select></label></header>
 <div class="top"><h1 id="title"></h1><div class="buttons" id="buttons" role="group" aria-label="Edition">
 <button id="original">Original</button><button id="edited">Amendment</button></div></div>
-<p id="note"></p>
+<p><span id="note"></span> <a id="more" hidden></a></p>
+<section id="answers" hidden>
+<small>Answers from the example record</small>
+<table><thead><tr><th>Follow a question to its rule</th><th>Holds when</th></tr></thead><tbody id="queries"></tbody></table>
+<p id="record"></p>
+</section>
 <section class="guide" aria-label="How to inspect the rules">
 <div class="key"><span class="input">Input phrase</span><span class="rule">Defined rule</span>
 <span class="role">‹Role›</span><span class="value">‹Value›</span><span class="logic">Logic</span>
@@ -113,7 +136,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 </main>
 <aside id="popup" hidden role="dialog" aria-labelledby="kind">
 <button id="close" aria-label="Close inspector">×</button>
-<small id="kind"></small>
+<small id="kind"></small><div id="owner" hidden></div>
 <code id="code" dir="ltr"></code>
 <p id="explanation"></p>
 <div id="patterns"></div><div id="slots"></div>
@@ -131,10 +154,34 @@ const add = (parent, tag, text, cls='') => {
 function render(which=0) {
   const b=data.find(x=>'#'+x.id===location.hash)||data[0], e=b.editions[which]||b.editions[0];
   byId('pick').value=b.id;byId('title').textContent=b.title;byId('note').textContent=b.note;
-  byId('buttons').hidden=byId('effects').hidden=!b.diff;
+  const alt=b.editions.length>1 && !b.diff;
+  byId('buttons').hidden=b.editions.length<2;
+  byId('effects').hidden=!b.diff;
+  byId('original').textContent=alt?'Unopposed support':'Original';
+  byId('edited').textContent=alt?'Any support':'Amendment';
+  const related=data.find(other=>other.base===b.id||other.id===b.base);
+  const more=byId('more');
+  more.hidden=!related;
+  if(related){
+    more.href='#'+related.id;
+    more.textContent=b.base?'← Short book':'Explore definitions →';
+  }
   byId('original').setAttribute('aria-pressed',which===0);byId('edited').setAttribute('aria-pressed',which===1);
   showBook(b,e);
-  byId('path').textContent=b.path;
+  byId('path').textContent=e.path||b.path;
+  byId('answers').hidden=!e.answers;
+  byId('queries').replaceChildren();
+  if(e.answers){
+    byId('record').textContent=[...e.records,'? marks an open finding'].join('  ·  ');
+    for(const [question,target,answer,node] of e.answers){
+      const row=add(byId('queries'),'tr','');
+      const link=add(add(row,'td',''),'button',question);
+      const dest=findWord(node,'en');
+      link.title=target;
+      link.onclick=()=>navigate(link,dest);
+      add(add(row,'td',''),'code',answer).dir='ltr';
+    }
+  }
   if(!b.diff) return;
   const survival=b.id==='survivorship';
   byId('question').textContent=survival?'Does the wife count as having survived?':'Is a quorum present?';
@@ -156,6 +203,6 @@ function render(which=0) {
 }
 for(const b of data) add(byId('pick'),'option',b.title).value=b.id;
 byId('pick').onchange=event=>location.hash=event.target.value;
-window.onhashchange=()=>{byId('details').open=false;render()};
+window.onhashchange=()=>{byId('details').open=false;render();window.scrollTo(0,0)};
 byId('original').onclick=()=>render();byId('edited').onclick=()=>render(1);render();
 </script></html>

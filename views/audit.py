@@ -45,8 +45,8 @@ def occurrences(blocks, origins):
     return nodes
 
 
-def edition(folder, name, path, *flags):
-    terms = "views/" + name
+def edition(folder, name, path, *flags, terms=None):
+    terms = terms or "views/" + name
     source = run(LAW, *flags, "source", path)
     result = {"source": source}
     for lang in ("en", "he"):
@@ -55,6 +55,11 @@ def edition(folder, name, path, *flags):
         if "\n".join(lines) + "\n" != source:
             raise ValueError("source locations disagree with the source printer")
         result["origins"] = origins
+        parts = {}
+        for key, origin in doc["origins"]:
+            parts.setdefault(key, []).append(origin)
+        result["parts"] = {key: " · ".join(src) for key, src in parts.items()}
+        result["records"] = sorted({s for _, s in doc["origins"] if s.startswith("record · ")})
         page = write(folder, lang, doc["page"])
         back = run(LAW, "--prose", lang, terms, "source", page)
         if back != source:
@@ -117,10 +122,61 @@ def build(folder, name, title, path, note):
     return dict(id=name, title=title, path=path, note=note, **result)
 
 
+# Each displayed answer is a query against an assembled book. The titles
+# are questions about these examples, not claims about a legal standard.
+DEFINITIONS = [
+    ("survival", "Evidence of survival", "survivorship", ["survival", "alternative"],
+     ["survivorship", "deaths", "order", "evidence", "findings"],
+     "A log says the husband died last. A letter disputes it. Try two illustrative proof standards on the same evidence. The open questions are when the wife died and whether the letter is admitted.",
+     [("The wife actually survived", "actually_survived(wife,husband)"),
+      ("The claim that the husband survived is contested", "contested(HusbandLast)"),
+      ("The evidence establishes that the husband survived", "established(husband,wife)"),
+      ("The wife counts as having survived", "survived(wife,husband)")]),
+    ("responses", "Consent to a gift", "gift", ["gift"], ["gift", "responses", "order"],
+     "Noa told Dan she rejected the ring. This interpretation requires notice to Ari, the donor. Whether the time taken was reasonable is a separate finding.",
+     [("The rejection reached the donor at time 2", "communicated(טבעת,reject,2)"),
+      ("The rejection was timely", "דחה(טבעת)"),
+      ("Noa expressly accepted", "expressed(Noa,טבעת)"),
+      ("Noa is presumed to have accepted", "presumed(Noa,טבעת)")]),
+    ("registration", "Time of registration", "charges", ["charges"], ["charges", "registration", "order"],
+     "The bank completes at time 2. The option was registered once. A simultaneous entry and a late entry have the same legal result in this book.",
+     [("Time 2 precedes itself", "before(2,2)"),
+      ("Registration was simultaneous", "registered_at_completion(option)"),
+      ("Registration came first", "registered_before_completion(option)"),
+      ("The option binds the bank", "binds(option,bank)")]),
+    ("flight", "Evidence of a storm", None, ["flight"], ["flight", "circumstances", "evidence", "findings"],
+     "The crew reports a storm. This example treats proof of the storm as sufficient for the exception. Whether the storm happened is a separate question.",
+     [("The storm occurred", "correct(Storm)"),
+      ("The carrier established the exception", "extraordinary(F)"),
+      ("The book awards the passenger 250 euros", "compensation(F,250)")]),
+]
+
+
+def expanded(folder, name, title, base, manifests, tables, note, questions):
+    editions = []
+    for manifest in manifests:
+        path = "examples/parts/" + manifest + ".parts"
+        terms = ",".join("views/" + table for table in tables)
+        item = edition(folder, name, path, terms=terms)
+        item["path"] = path
+        item["answers"] = []
+        for question, target in questions:
+            answer = run(LAW, "ask", path, target).strip()
+            relation = target.split("(")[0] + "("
+            heads = {p["node"] for block in item["en"] for p in block["parts"]
+                     if p["kind"] == "rule" and p["node"] == p["target"] and p["code"].startswith(relation)}
+            if len(heads) != 1:
+                raise ValueError(f"expected one definition for {target}")
+            item["answers"].append([question, target, answer, heads.pop()])
+        editions.append(item)
+    return dict(id=name, title=title, path=editions[0]["path"], note=note, base=base, editions=editions)
+
+
 if __name__ == "__main__":
     run("lake", "build", "law", "Law.Examples.Survivorship", "Law.Examples.Quorum")
     with tempfile.TemporaryDirectory() as tmp:
         data = [build(Path(tmp), *book) for book in BOOKS]
+        data.extend(expanded(Path(tmp), *example) for example in DEFINITIONS)
     template = Path("views/audit.html").read_text(encoding="utf-8")
     template = template.replace("/*INSPECTOR*/", Path("views/inspect.js").read_text(encoding="utf-8"))
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")

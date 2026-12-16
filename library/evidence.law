@@ -1,0 +1,11 @@
+# Issue identifies a proposition. Its content and truth are supplied separately.
+# Silence is possible in both directions. The record must say which positions each source takes.
+input reports(Source,Issue)
+input disputes(Source,Issue)
+input admitted(Source)
+define supported(i:Issue)
+  under "Admitted support" for s:Source if admitted(s) and reports(s,i)
+define opposed(i:Issue)
+  under "Admitted opposition" for s:Source if admitted(s) and disputes(s,i)
+define contested(i:Issue)
+  under "Both sides" if supported(i) and opposed(i)

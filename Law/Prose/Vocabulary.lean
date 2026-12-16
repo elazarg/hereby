@@ -38,7 +38,7 @@ private def positions (pattern : String) : Except String (List Nat) := do
     throw s!"each argument must occur once in {pattern}"
   return slots
 
-def vocabulary (lang grammar terms : String) : Except String Vocabulary := do
+def vocabularyFrom (lang grammar : String) (tables : List String) : Except String Vocabulary := do
   let forms ← column lang grammar
   for key in ["heading","scope","and","or","neg","some","every","witness","same","different",
       "over","none","size","count","sum","where","lt","le","eq","ge","gt","assume"] do
@@ -53,7 +53,9 @@ def vocabulary (lang grammar terms : String) : Except String Vocabulary := do
   let mut values := []
   let mut sorts := []
   let mut predicates := []
-  for (key,s) in ← column lang terms do
+  let terms := (← tables.mapM (column lang)).flatten
+  unless (terms.map Prod.fst).Nodup do throw "duplicate vocabulary key across tables"
+  for (key,s) in terms do
     match key.splitOn " " with
     | ["role",name,sort] => roles := ((name,sort),s) :: roles
     | ["type",srt] => sorts := (srt,s) :: sorts
@@ -68,6 +70,8 @@ def vocabulary (lang grammar terms : String) : Except String Vocabulary := do
   unless (sorts.map Prod.snd).Nodup do throw "ambiguous type name"
   unless (predicates.map Prod.snd).Nodup do throw "ambiguous predicate in vocabulary"
   return ⟨forms,roles,values,sorts,predicates⟩
+
+def vocabulary (lang grammar terms : String) := vocabularyFrom lang grammar [terms]
 
 namespace Vocabulary
 

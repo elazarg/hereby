@@ -1,0 +1,10 @@
+type Issue = Storm
+type Source = crew
+yes issue_for(Storm,F)
+vary occurred(Storm) = storm
+yes reports(crew,Storm)
+vary admitted(crew) = crew_admitted
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+no disputes(crew,Storm)

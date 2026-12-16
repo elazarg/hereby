@@ -1,0 +1,9 @@
+# The original question concerns a single completion. A second purchase
+# needs another argument on the public interface.
+input registered(Charge,Time) closed
+input completed(Time) closed
+assume count v:Time (completed(v)) = 1
+define registered_before_completion(c:Charge)
+  under "Compare entry and completion" for u:Time,v:Time if registered(c,u) and completed(v) and before(u,v)
+define registered_at_completion(c:Charge)
+  under "Simultaneous entry" for v:Time if registered(c,v) and completed(v)

@@ -1,0 +1,15 @@
+type Time = 1, 2, 3
+type Person = Ari, Noa, Dan
+type Reply = accept, reject
+yes donor(טבעת,Ari)
+yes recipient(טבעת,Noa)
+yes donor(דירה,Ari)
+yes recipient(דירה,Noa)
+yes donor(מלגה,Ari)
+yes recipient(מלגה,Dan)
+yes בלי_דין_מיוחד(טבעת)
+yes נמסר(טבעת)
+yes learned(Noa,טבעת,1)
+yes response(Noa,Dan,טבעת,reject,2)
+vary response(Noa,Ari,טבעת,reject,2) = notified
+vary reasonable(טבעת,1,2) = reasonable

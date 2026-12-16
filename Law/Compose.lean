@@ -1,0 +1,177 @@
+import Law.Publish
+
+/-! A manifest selects ordinary rule fragments and a record. A definition
+    can discharge an input only at a named, signature-checked boundary.
+    Evaluation and publication both use the resulting ordinary book. -/
+namespace Law
+
+mutual
+def Formula.references : Formula → List String
+  | .call a => [a.name]
+  | .equal .. => []
+  | .neg p | .quantify _ _ _ p => p.references
+  | .and p q | .or p q => p.references ++ q.references
+  | .compare _ p q => p.references ++ q.references
+
+def Quantity.references : Quantity → List String
+  | .scalar .. | .size .. => []
+  | .count _ _ p | .sum _ _ _ _ p => p.references
+  | .scale _ p => p.references
+  | .add p q => p.references ++ q.references
+end
+
+def Relation.references (r : Relation) :=
+  (r.coverage.toList.map Call.name ++ r.clauses.flatMap (·.body.references)).eraseDups
+
+namespace Compose
+
+inductive Layer where
+  | book | library | interpretation | record
+  deriving DecidableEq
+
+instance : ToString Layer where
+  toString
+    | .book => "book"
+    | .library => "library"
+    | .interpretation => "interpretation"
+    | .record => "record"
+
+structure Part where
+  layer : Layer
+  file : String
+  body : Book
+
+structure Assembly where
+  book : Book
+  -- Keys for relations, types and assumptions match the compact source printer.
+  origins : List (String × String) := []
+
+private def checkPart (part : Part) : Except String Unit := do
+  let b := part.body
+  let declared := b.relations.map Relation.name ++ b.inputs.map Input.name
+  unless declared.Nodup do throw "duplicate declaration in one part"
+  match part.layer with
+  | .record =>
+    unless declared.isEmpty do throw "a record may supply domains, evidence and assumptions only"
+  | .library =>
+    unless b.evidence.isEmpty && b.assumptions.isEmpty do
+      throw "a library cannot supply facts or restrict the record"
+    for r in b.relations do
+      for name in r.references do
+        unless declared.contains name do throw s!"{r.name} needs an explicit input for {name}"
+  | .interpretation =>
+    unless b.evidence.isEmpty do throw "put observations in the record"
+  | .book => pure ()
+
+/-- A single namespace and one explicit supply per refined input.
+    No file wins by load order. Local roles never cross a clause boundary. -/
+def assemble (parts : List Part) (supply : List String) : Except String Assembly := do
+  unless supply.Nodup do throw "repeated supply"
+  let mut b : Book := {}
+  let mut origins := #[]
+  let mut supplied := []
+  for part in parts do
+    checkPart part |>.mapError fun msg => s!"{part.file} — {msg}"
+    let origin := s!"{part.layer} · {part.file}"
+    let d := part.body
+    for (name,_) in d.domains do origins := origins.push ("type." ++ name,origin)
+    for i in d.inputs do
+      if supply.contains i.name then
+        supplied := (i.name,origin) :: supplied
+      else
+        origins := origins.push ("input." ++ i.name,origin)
+    for name in (d.evidence.map (·.1.name)).eraseDups do
+      origins := origins.push ("fact." ++ name,origin)
+    for i in [:d.relations.length] do origins := origins.push (s!"r{b.relations.length+i}",origin)
+    for i in [:d.assumptions.length] do origins := origins.push (s!"a{b.assumptions.length+i}",origin)
+    b := {domains := b.domains ++ d.domains, inputs := b.inputs ++ d.inputs,
+          relations := b.relations ++ d.relations, evidence := d.evidence ++ b.evidence,
+          assumptions := b.assumptions ++ d.assumptions}
+  unless (b.domains.map Prod.fst).Nodup do throw "duplicate domain in assembly"
+  unless (b.inputs.map Input.name).Nodup do throw "duplicate input in assembly"
+  unless (b.relations.map Relation.name).Nodup do throw "duplicate definition in assembly"
+  unless (b.relations.flatMap (·.clauses.map Clause.label)).Nodup do throw "duplicate clause label in assembly"
+  for name in supply do
+    let some i := b.inputs.find? (·.name == name) | throw s!"no input to supply for {name}"
+    let some (r,index) := b.relations.zipIdx.find? (·.1.name == name) | throw s!"missing definition for {name}"
+    let some source := supplied.lookup name | throw s!"missing origin for {name}"
+    origins := origins.push (s!"supply.r{index}",source)
+    unless i.sorts == r.roles.map Prod.snd do throw s!"signature mismatch for {name}"
+    if b.evidence.any (·.1.name == name) then throw s!"cannot replace recorded evidence for {name}"
+    if b.assumptions.any (·.references.contains name) then
+      throw s!"assumptions on {name} must be restated on the underlying inputs"
+  let remaining := b.inputs.filter fun i => !supply.contains i.name
+  for i in remaining do
+    if b.relations.any (·.name == i.name) then throw s!"explicit supply required for {i.name}"
+  return ⟨{b with inputs := remaining},origins.toList⟩
+
+private def layer (word : String) : Except String Layer := do
+  match word with
+  | "book" => return .book
+  | "library" => return .library
+  | "interpretation" => return .interpretation
+  | "record" => return .record
+  | _ => throw s!"unknown part kind {word}"
+
+private def checked (file : String) (result : Except String α) : IO α := do
+  match result with
+  | .ok x => return x
+  | .error e => throw (IO.userError s!"{file} — {e}")
+
+/-- Only the manifest loader reads files. Components themselves use the
+    ordinary text reader, without nested imports or executable code. -/
+def load (path : System.FilePath) : IO Assembly := do
+  let dir := path.parent.getD "."
+  let mut parts := #[]
+  let mut supply := #[]
+  for (raw,i) in (← IO.FS.readFile path).splitOn "\n" |>.zipIdx do
+    let src := (raw.takeWhile (· != '#')).toString
+    let words := (src.split Char.isWhitespace).toList.map (·.toString) |>.filter (!·.isEmpty)
+    let loc := s!"{path}:{i+1}"
+    match words with
+    | [] => continue
+    | ["supply",name] => supply := supply.push name
+    | kind :: file :: rest =>
+      let category ← checked loc (layer kind)
+      let lex ← match rest with
+        | [] => pure ({} : Text.Lexicon)
+        | ["lexicon",f] => do checked f (Text.Lexicon.read (← IO.FS.readFile (dir / f)))
+        | _ => throw (IO.userError s!"{loc} — expected a part file and optional lexicon")
+      let body ← checked file (Text.read (← IO.FS.readFile (dir / file)) lex)
+      parts := parts.push ⟨category,file,body⟩
+    | _ => throw (IO.userError s!"{loc} — expected a part file or supply name")
+  if parts.isEmpty then throw (IO.userError s!"{path} — no parts")
+  checked path.toString (assemble parts.toList supply.toList)
+
+/-- Report structural dependencies, including inactive alternatives and
+    coverage, without needing a complete scenario or grounding any tuple. -/
+def Assembly.trace (a : Assembly) (root : String) : Except String (List String) := do
+  let mut todo := [(root,"")]
+  let mut seen := []
+  let mut lines := #[]
+  repeat
+    let (name,indent) :: rest := todo | break
+    todo := rest
+    let (id,signature,refs) ←
+      if let some (r,i) := a.book.relations.zipIdx.find? (·.1.name == name) then
+        pure (s!"r{i}",s!"{r.name}({Text.rolesText r.roles})",r.references)
+      else do
+        let some i := a.book.inputs.find? (·.name == name) | throw s!"undeclared relation {name}"
+        let mode := if i.closed then "closed input" else "required input"
+        pure ("input." ++ name,s!"{name}({String.intercalate ", " i.sorts})  {mode}",[])
+    let origin := (a.origins.lookup id).map ("  ·  " ++ ·) |>.getD ""
+    let visited := seen.contains name
+    let records := a.origins.filterMap fun (key,src) =>
+      if key == "fact." ++ name then some src else none
+    let suffix := if visited then "  ↩" else ""
+    lines := lines.push (indent ++ signature ++ origin ++ suffix)
+    unless visited do
+      if let some src := a.origins.lookup ("supply." ++ id) then
+        lines := lines.push (indent ++ "  supplies input  ·  " ++ src)
+      for src in records do lines := lines.push (indent ++ "  rows  ·  " ++ src)
+      seen := name :: seen
+      todo := (refs.map fun x => (x,indent ++ "  ")) ++ todo
+  return lines.toList
+
+end Compose
+end Law

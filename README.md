@@ -54,7 +54,19 @@ The third command returns `(visible ∨ letter)`. Either report suffices. The `c
 
 The Hebrew page says that A is younger than B. The English page says that B is older than A. Reading either restores the same roles, clause label and rule. Edit the sentence to reverse the two people and `distinguish` can find a record where the result changes.
 
-The [publication experiment](views/README.md) covers six source cases, a quorum and a ledger. Two books also start in Lean. Run `python3 -B views/audit.py` to build a bilingual reading copy with two amendments in `.lake/audit/index.html`. Hover or tap a phrase to see the shared expression and its argument bindings. Ctrl-click or ⌘-click to follow a definition.
+The [publication experiment](views/README.md) includes source cases, books built in Lean and four examples with expanded definitions. Run `python3 -B views/audit.py` to build a bilingual reading copy with two amendments in `.lake/audit/index.html`. Hover or tap a phrase to see the shared expression and its argument bindings. Ctrl-click or ⌘-click to follow a definition.
+
+## Open up a definition
+
+```sh
+"$law" trace examples/parts/survival.parts survived
+"$law" why examples/parts/survival.parts 'supported(HusbandLast)'
+"$law" distinguish examples/parts/survival.parts examples/parts/alternative.parts 'survived(wife,husband)'
+```
+
+The short book takes “the evidence establishes that” as an input. The expanded book supplies a rule for it. A log supports one order of death and a letter disputes it. Two standards of proof change the legal result exactly when the letter is admitted. The actual order of death can vary independently.
+
+[Where a definition belongs](docs/definitions.md) follows that chain from the provision through a chosen interpretation and shared rules to the record. It also covers consent, priority in time and proof of an exception.
 
 ## Restrict possible records
 

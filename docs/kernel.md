@@ -23,7 +23,7 @@ Negation, counting and summation interpret the entire expression in the same wor
 ## How a book becomes executable
 
 1. [Text](../Law/Text.lean) reads a book and records grammar positions for transcription. [Book](../Law/Book.lean) assigns values from typed finite domains. The resulting clauses have ground heads, named witnesses and bodies over ground atoms.
-2. [Link](../Law/Link.lean) checks references, groups mutually dependent relations and schedules those groups. Negation, coverage and aggregates require completed relations. A missing required input fails here even if some other test will be false.
+2. [Link](../Law/Link.lean) checks every reference before simplifying any condition. It substitutes literal inputs, including the omitted cells of closed relations, and simplifies decisive conjunctions and disjunctions. It then builds a graph on ground tuples. Each strongly connected component runs after its prerequisites. An edge through negation, coverage or an aggregate must cross a component boundary. A shared unknown remains open even if one of its values would break a cycle.
 3. [Model](../Law/Model.lean) gives each tuple and each application a separate wire. A positive recursive component begins with all its tuples false. If an iteration changes the extension, it adds at least one tuple. There are at most as many additions as possible tuples. One final pass records the applications supported at convergence. These can include circular grounds. They are local explanations of the fixed point, and do not constitute independent proofs from the inputs.
 4. [Program](../Law/Program.lean) can execute these assignments in a world or compile them into [expressions](../Law/Logic.lean) by substitution. The CLI evaluates the shared sequence in each required world to avoid repeatedly traversing an expanded expression.
 5. [Decision](../Law/Decision.lean) traces the reachable parameters backwards, eliminates the universally quantified ones, and tabulates the others in a fixed order. Removing equal branches can erase a dependency while preserving distinct grounds. An unconditional result can have no unconditional application.
@@ -34,15 +34,19 @@ Negation, counting and summation interpret the entire expression in the same wor
 | Theorem | Statement in brief |
 | --- | --- |
 | `Expr.eval_subst` | Evaluation commutes with substitution for every condition, including counts and totals. |
+| `Expr.eval_specialize` | Simplification preserves evaluation in every world agreeing with the fixed inputs. |
+| [`Stratum.correct`](../Law/Stratum.lean) | A component with distinct heads, distinct application targets and the stated edge restriction computes the least solution of its rule equations. Every application wire reports exactly whether its clause holds at that solution. |
 | `Program.run_correct`, `Program.compile_correct` | The sparse evaluator and compiled expressions both agree with the functional assignment semantics. |
 | `Model.correct`, `Model.grounds_correct` | In every world each wire and the list of supported applications agree between compilation and execution. |
 | `Decision.tabulate_correct` | The reduced decision gives the original function with the listed parameters set by the reader and all others fixed at the base. |
 | `Model.residual_correct` | For given free and hidden parameters, the residual holds exactly when the compiled condition holds for every hidden assignment. |
 | `Choice.eval_policy` | Given an accurate test of observation equality, the policy expression means one acceptable response per realized observation. |
 
-The program proofs begin with a sequence of ground assignments. Parsing, grounding, scheduling, the recursion bound, parameter collection and the optimized grouping and obstruction algorithms are tested. A proof relating these implementations end to end remains open. There is no formal dependence on the metatheory.
+The component proof includes the finite iteration bound and the single-pass case. It takes the structural conditions as hypotheses. Parsing, grounding, graph construction, the ordering and composition of components, parameter collection and the optimized grouping and obstruction algorithms are tested. A proof relating these implementations end to end remains open. There is no formal dependence on the metatheory.
 
 ## What we compare
+
+The [source cases](../cases/README.md) exercise the CLI against independent expected answers. Run `python3 -B cases/check.py` for that suite.
 
 `lake test` checks the new examples, including agreement at all their application and result wires, invalid inputs, both vocabulary round trips, and the policy expression against grouping for every subset of two report menus.
 

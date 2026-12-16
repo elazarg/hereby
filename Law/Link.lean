@@ -1,28 +1,31 @@
 import Law.Model
+import Lean.Util.SCC
 
 /-!
 The linker checks a closed collection of grounded tables. No missing cell
 silently becomes false. Components are scheduled by dependency, independent
-of paragraph order. Negative and counting edges require a finished table.
+of paragraph order. Negative and counting edges require a settled cell.
 -/
 namespace Law
 
-/-- A strict edge needs the entire extension of the relation. -/
+/-- A strict edge cannot be internal to a recursive component. -/
 structure Read where
-  name : String
+  cell : Atom
   strict : Bool
   deriving DecidableEq, Hashable
 
-private def reads (strict : Bool) : Expr Atom → List Read
+def Test.strictBelow (op : Test) (strict : Bool) : Bool :=
+  match op with | .any | .all => strict | _ => true
+
+def reads (strict : Bool) : Expr Atom → List Read
   | .lit _ => []
-  | .var a => [⟨a.name,strict⟩]
+  | .var a => [⟨a,strict⟩]
   | .neg q => reads true q
   | .group op _ q =>
-    let later := match op with | .any | .all => strict | _ => true
-    (List.ofFn fun i => reads later (q i)).flatten
+    (List.ofFn fun i => reads (op.strictBelow strict) (q i)).flatten
 
-private def Definition.deps (d : Definition) : List Read :=
-  d.coverage.toList.map (fun a => ⟨a.name,true⟩) ++
+def Definition.deps (d : Definition) : List Read :=
+  d.coverage.toList.map (fun a => ⟨a,true⟩) ++
     d.rules.flatMap fun r => reads false r.body
 
 /-- All heads of one relation. Even the empty extension has a definition
@@ -31,40 +34,35 @@ structure Table where
   name : String
   cells : List Definition
 
-private def closure (graph : List (String × List Read)) (seed : String) := Id.run do
-  let mut seen := [seed]
-  for _ in [:graph.length] do
-    let old := seen
-    for n in old do
-      for r in (graph.lookup n).getD [] do
-        seen := seen.insert r.name
-    if seen.length == old.length then break
-  return seen
-
-/-- Select a component whose dependencies are all internal or complete. -/
-private def schedule (tables : List Table) : Except String Circuit := do
-  let graph := tables.map fun t =>
-    (t.name, (Std.HashSet.ofList (t.cells.flatMap Definition.deps)).toList)
-  let reach := graph.map fun (n,_) => (n, closure graph n)
-  let reaches := fun n m => ((reach.lookup n).getD []).contains m
-  let mut remaining := tables
+/-- Edges point to prerequisites. Tarjan's algorithm emits a component
+    after all its external dependencies. Input cells are already settled. -/
+private def schedule (ds : List Definition) : Except String Circuit := do
+  let cells := Std.HashMap.ofList (ds.map fun d => (d.head,d))
+  let graph := Std.HashMap.ofList (ds.map fun d =>
+    (d.head, d.deps.filter fun r => cells.contains r.cell))
+  let deps := fun a => graph.getD a []
+  let components := Lean.SCC.scc (ds.map Definition.head) (fun a => (deps a).map (·.cell))
   let mut code := #[]
-  for _ in [:tables.length] do
-    if remaining.isEmpty then break
-    let some root := remaining.find? fun t =>
-      remaining.all fun u => !reaches t.name u.name || reaches u.name t.name
-      | throw "cannot schedule definitions"
-    let (next,later) := remaining.partition fun t => reaches root.name t.name
-    let names := next.map Table.name
+  for component in components do
+    let internal := Std.HashSet.ofList component
     let mut recursive := false
-    for n in names do
-      for r in (graph.lookup n).getD [] do
-        unless names.contains r.name do continue
-        if r.strict then throw s!"cycle through negation, coverage or aggregate from {n} to {r.name}"
+    for a in component do
+      for r in deps a do
+        unless internal.contains r.cell do continue
+        if r.strict then
+          throw s!"cycle through negation, coverage or aggregate from {a} to {r.cell}"
         recursive := true
-    code := code ++ (stratum (next.flatMap Table.cells) recursive).toArray
-    remaining := later
+    let members ← component.mapM fun a => do
+      let some d := cells[a]? | throw s!"unknown component member {a}"
+      return d
+    code := code ++ (stratum members recursive).toArray
   return code.toList
+
+private def Definition.specialize (known : Atom → Option Bool) (d : Definition) : Definition :=
+  let guard := d.coverage.bind known
+  let rules := d.rules.map fun r =>
+    {r with body := if guard == some false then .lit false else r.body.specialize known}
+  {d with rules, coverage := if guard == some true then none else d.coverage}
 
 /-- Distinct input declarations and exhaustive output tables allow a check
     of every reference before any scenario is chosen. -/
@@ -92,13 +90,10 @@ def link (facts : List (Atom × Expr Parameter)) (tables : List Table) :
   unless (Std.HashSet.ofList grounds).size == grounds.length do throw "duplicate ground application"
   let initial := facts.map fun (a,e) =>
     Assignment.mk (Wire.cell a) (e.subst fun p => .var (.param p))
-  -- A fixed positive certificate rules out the provider branch in every
-  -- scenario. Drop it only after checking every key and clause above.
-  let certified := Std.HashSet.ofList (facts.filterMap fun (a,e) =>
-    if e matches .lit true then some a else none)
-  let specialize := fun (d : Definition) =>
-    {d with coverage := d.coverage.filter (!certified.contains ·)}
-  let tables := tables.map fun t => {t with cells := t.cells.map specialize}
-  return ⟨initial ++ (← schedule tables), ds.map Definition.head, grounds⟩
+  let fixed := Std.HashMap.ofList (facts.filterMap fun (a,e) => do
+    let .lit b := e | none
+    return (a,b))
+  let program ← schedule (ds.map (Definition.specialize (fun a => fixed[a]?)))
+  return ⟨initial ++ program, ds.map Definition.head, grounds⟩
 
 end Law

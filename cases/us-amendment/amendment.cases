@@ -52,5 +52,5 @@ yes three_fourths(XVIII, legislatures, jan1919)
 yes within_seven_years(XVIII)
 yes three_fourths(XXI, conventions, dec1933)
 yes within_seven_years(XXI)
-! ask prohibition(feb1933) = always
-! ask prohibition(dec1933) = never
+? ask prohibition(feb1933) = always
+? ask prohibition(dec1933) = never

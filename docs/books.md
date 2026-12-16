@@ -41,7 +41,7 @@ Inside a clause, `paid(p)` reads a role and `paid(@Jo)` reads a constant. Eviden
 
 ## Conditions
 
-Use parentheses to group conditions. `not` binds more tightly than `and`, which binds more tightly than `or`. Equality requires a role on at least one side. Negative tests and aggregates read finished relations. Positive recursion takes the least solution, including for mutually recursive definitions. Source order is immaterial except for associating clauses with definitions.
+Use parentheses to group conditions. `not` binds more tightly than `and`, which binds more tightly than `or`. Equality requires a role on at least one side. Negative tests and aggregates read already settled tuples. Positive recursion takes the least solution, including for mutually recursive definitions. Source order is immaterial except for associating clauses with definitions.
 
 | Condition | What is counted or chosen |
 | --- | --- |
@@ -52,6 +52,17 @@ Use parentheses to group conditions. `not` binds more tightly than `and`, which 
 | `count e:Expense (charged(b,e)) <= limit` | The threshold may be an enclosing role whose values are canonical natural numbers. |
 
 Both aggregates accept `<`, `<=`, `=`, `>=` and `>`. Amounts and fixed thresholds use canonical nonnegative decimal integers. See [ledger](../books/ledger.law) and [filing](../books/filing.law). For a majority over accounts, give accounts their own identities and count them explicitly. The number of Boolean assignments is irrelevant to that vote.
+
+## State and recursion
+
+A dependency belongs to a particular tuple. In [title](../books/title.law), ownership at noon depends on the absence of a transfer at opening. That transfer requires ownership at opening. The fixed `next` facts determine which steps can connect. The same definition works at every time.
+
+```sh
+.lake/build/bin/law ask books/title.law 'owns(Cy,close)'
+.lake/build/bin/law why books/title.law 'transfers(Bo,Cy,noon)'
+```
+
+Both depend on `?first`. If the first transfer never occurred, Bo's later filing cannot convey title. Adding a return edge from closing back to opening introduces a dependency cycle through negation and the book is rejected. The linker also rejects cycles that could arise under an open finding. It checks dependencies after simplifying fixed facts, without trying every possible assignment to break a cycle.
 
 ## Coverage
 

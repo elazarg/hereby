@@ -148,6 +148,16 @@ private def choices : IO Unit := do
   IO.println "choice · safe policies, minimal obstruction, every subset of two report menus"
 
 private def recursion : IO Unit := do
+  let title ← load "title"
+  check title "owns(Ada,close)" "¬?first"
+  check title "owns(Cy,close)" "?first"
+  check title "owns(Bo,close)" "never"
+  check title "owns(Cy,close)" "never" {repeal := ["Power"]}
+  let src ← IO.FS.readFile "books/title.law"
+  reject (src ++ "\nyes next(close,open)") "cycle"
+  reject "type T = a, b\ndefine p(x:T)\nunder Bad if x = @a and not p(@a)" "p(a)"
+  reject "input loop()\nvary loop() = edge\ndefine p()\nunder Open if loop() and not p()" "cycle"
+  reject "input required()\ntype T = a, b\ndefine p(x:T)\nunder Bad if x = @a and required()" "missing required"
   let m ← get (parse "input seed()
 vary seed() = start
 define a()

@@ -1,0 +1,16 @@
+# A transfer takes effect one step later. Only the current holder has power.
+type Person = Ada, Bo, Cy
+type Time = open, noon, close
+input next(Time,Time) closed
+yes next(open,noon)
+yes next(noon,close)
+input filed(Person,Person,Time) closed
+vary filed(Ada,Bo,open) = first
+yes filed(Bo,Cy,noon)
+
+define owns(p:Person,t:Time)
+  under Opening if t = @open and p = @Ada
+  under Acquisition for s:Time, q:Person if next(s,t) and transfers(q,p,s)
+  under Continuity for s:Time if next(s,t) and owns(p,s) and not some q:Person (transfers(p,q,s))
+define transfers(p:Person,q:Person,t:Time)
+  under Power if owns(p,t) and filed(p,q,t)

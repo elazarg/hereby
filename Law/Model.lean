@@ -53,12 +53,13 @@ abbrev Circuit := Program Wire
 
 namespace Definition
 
-def applications (d : Definition) : List (Assignment Wire) :=
-  d.rules.map fun r =>
-    let guard := d.coverage.toList.map fun k => Expr.var (Wire.cell k)
-    let body := r.body.subst fun k => .var (.cell k)
-    let on := Expr.var (Wire.param (.provision r.origin.label))
-    ⟨.ground r.origin, .all (on :: body :: guard)⟩
+def application (d : Definition) (r : Rule) : Assignment Wire :=
+  let guard := d.coverage.toList.map fun k => Expr.var (Wire.cell k)
+  let body := r.body.subst fun k => .var (.cell k)
+  let on := Expr.var (Wire.param (.provision r.origin.label))
+  ⟨.ground r.origin, .all (on :: body :: guard)⟩
+
+def applications (d : Definition) := d.rules.map d.application
 
 def publish (d : Definition) : Assignment Wire :=
   let hits := d.rules.map fun r => Expr.var (Wire.ground r.origin)

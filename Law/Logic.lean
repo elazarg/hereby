@@ -107,5 +107,77 @@ theorem eval_every (q : Expr X) (first : X → Expr Y) (rest : List (X → Expr 
       ∀ f ∈ first :: rest, q.eval (fun x => (f x).eval w) = true := by
   simp only [every, eval_all, List.forall_mem_map, eval_subst]
 
+/-! Simplify only what follows from literal inputs. A false conjunct or a
+    true disjunct can remove a dependency entirely. This pass runs after
+    validation, so a discarded branch cannot hide a missing reference. -/
+
+private def isLit (v : Bool) : Expr X → Bool
+  | .lit b => b == v
+  | _ => false
+
+private def reduceGroup (op : Test) (xs : List (Expr X)) : Expr X :=
+  match op with
+  | .all => if xs.any (isLit false) then .lit false
+            else if xs.all (isLit true) then .lit true else all xs
+  | .any => if xs.any (isLit true) then .lit true
+            else if xs.all (isLit false) then .lit false else any xs
+  | op => fold op xs
+
+private theorem eval_reduceGroup (op : Test) (xs : List (Expr X)) (w : X → Bool) :
+    (reduceGroup op xs).eval w = op.accepts (xs.map (eval w)) := by
+  have lit (b : Bool) (q : Expr X) (h : isLit b q = true) : q.eval w = b := by
+    cases q <;> simp_all [isLit, eval]
+  cases op with
+  | all =>
+    simp only [reduceGroup]
+    split
+    · next h =>
+      obtain ⟨x,hx,h⟩ := List.any_eq_true.mp h
+      simp [eval, Test.accepts]
+      exact ⟨x,hx,lit false x h⟩
+    split
+    · next h =>
+      simp [eval, Test.accepts, List.all_eq_true]
+      exact fun x hx => lit true x (List.all_eq_true.mp h x hx)
+    exact eval_fold ..
+  | any =>
+    simp only [reduceGroup]
+    split
+    · next h =>
+      obtain ⟨x,hx,h⟩ := List.any_eq_true.mp h
+      simp [eval, Test.accepts, List.any_eq_true]
+      exact ⟨x,hx,lit true x h⟩
+    split
+    · next h =>
+      simp [eval, Test.accepts]
+      exact fun x hx => lit false x (List.all_eq_true.mp h x hx)
+    exact eval_fold ..
+  | count | total => exact eval_fold ..
+
+private def reduceNeg : Expr X → Expr X
+  | .lit b => .lit (!b)
+  | q => .neg q
+
+def specialize (known : X → Option Bool) : Expr X → Expr X
+  | .lit b => .lit b
+  | .var x => match known x with | some b => .lit b | none => .var x
+  | .neg q => reduceNeg (specialize known q)
+  | .group op _ q => reduceGroup op (List.ofFn fun i => specialize known (q i))
+
+theorem eval_specialize (q : Expr X) (known : X → Option Bool) (w : X → Bool)
+    (agrees : ∀ x b, known x = some b → w x = b) :
+    (q.specialize known).eval w = q.eval w := by
+  induction q with
+  | lit => rfl
+  | var x =>
+    cases h : known x with
+    | none => simp [specialize, h, eval]
+    | some b => simp [specialize, h, eval, agrees x b h]
+  | neg q ih =>
+    simp only [specialize, eval, ← ih]
+    cases specialize known q <;> simp [reduceNeg, eval]
+  | group op n q ih =>
+    simp [specialize, eval_reduceGroup, eval, List.map_ofFn, Function.comp_def, ih]
+
 end Expr
 end Law

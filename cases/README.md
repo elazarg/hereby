@@ -7,7 +7,7 @@ python3 -B cases/check.py                 # build, then run everything
 python3 -B cases/check.py uk-nullity --verbose
 ```
 
-Current state: 268 checks pass, 2 known gaps, 21 expectations the notation cannot state yet. The whole run takes a little over a minute.
+All 270 executable checks pass. Another 21 expectations remain pending.
 
 ## What each source is here for
 
@@ -45,9 +45,7 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 ## What the cases found
 
-**Known gaps (`!`, executed and expected to fail today).**
-
-- `us-amendment/general.law`. An article repeals another while it is itself operative, and operative includes not having been repealed. The engine rejects this as a cycle through negation between relations, although no article at any moment depends on itself. The same shape blocks any state in which a power depends on that state, for example title that only the current holder can pass.
+**Repeal and recursion.** The two general repeal checks in [the amendment case](us-amendment/amendment.cases) are permanent regressions. In [general.law](us-amendment/general.law), the operative status of XVIII depends on XXI. The condition `a = @XVIII` rules out the reverse dependency. Scheduling each article at each moment separately also allows [state-dependent powers](../books/title.law).
 
 **Expectations the notation cannot state (`~`, 21 lines).**
 

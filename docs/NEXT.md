@@ -4,7 +4,7 @@ Design proposal, 16 December 2026. The baseline is `a6fdb2f`. [Reproduce the fou
 
 **Keep the checked relational language. Add explicit identities and evidence requirements at its boundaries. Give actions a separate, optional interpretation as state changes.** The first implementation should let us trace which order a delivery satisfies, which missing receipt prevents a negative answer and which fact changes after an event. All three should be visible in the reader.
 
-The [earlier agenda](DESIGN.md) asked which distinctions deserve language support. The following recommendations draw on working books and new probes. The proposed APIs and syntax are still design sketches.
+The [earlier agenda](DESIGN.md) asked which distinctions deserve language support. The following recommendations draw on working books and new probes. The [implementation report](../experiments/identity/README.md) covers the first two stages below. Keys, identified orders, grant IDs, roster questions, indexed evaluation and paged diagnostics are available. The static reader still uses exhaustive replay. An [experimental Lean execution contract](../experiments/steps/README.md) now drives both Lantern Paths and a filing registry. The text syntax, versioned replay and later stages remain proposals.
 
 | If you want to… | Start with |
 |---|---|

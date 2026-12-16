@@ -15,6 +15,8 @@ python3 -B experiments/play/build.py /tmp/play.html
 python3 -B experiments/turns/build.py /tmp/lantern.html
 ```
 
+[Which order did one delivery settle?](experiments/identity/README.md) Explore separate statement, order and receipt IDs, then apply the same key and evidence checks to grants of authority. Ask about a roster with `./lawbook query experiments/identity/grants.book 'any "active grant" over "candidate" holding "holder" = "Mae"'`.
+
 What does “not yet performed” mean when the record ends yesterday? The [dated evidence experiment](experiments/evidence/README.md) starts with a written undertaking in Hebrew and reuses the same test for dispatch of an acceptance in international sales. Its inspector lets you change one fact and follow the consequences through a rule.
 
 [Trial 23](trials/23/RESULTS.md) froze the language and tested [73 source questions](trials/23/CATALOG.md) across domestic law, treaties, four religious traditions, chess, Go, HTTP and fiction. In cross-review, a wage model incorrectly treated a referral back to the employer as a transfer of responsibility. Jewish inheritance and Go exposed a shared limit on following relationships through an unknown number of links.

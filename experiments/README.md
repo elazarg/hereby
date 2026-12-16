@@ -8,7 +8,9 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Question | Start here |
 |---|---|
+| Can one engine handle illegal moves and prohibited filings? | [Steps and event replay](steps/README.md) |
 | Can one book describe an entire game? | [Lantern Paths and the turn runner](turns/README.md) |
+| Which order did one act settle? | [Identity, allocation, roster evidence and indexed evaluation](identity/README.md) |
 | What does a promise commit the speaker to? | [Delivery and availability](promises/README.md) |
 | When does the evidence establish “not yet”? | [Written undertakings, delivery, authority and repeated notices](evidence/README.md) |
 | How can two tests share an inference policy and keep separate evidence? | [Named imports and the rule inspector](instances/README.md) |

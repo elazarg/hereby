@@ -79,17 +79,17 @@ def check_boundaries(folder):
     """Probe runner errors with books that still pass ordinary rule checking."""
     original = BOOK.read_text()
     cases = [
-        ('"next dark" for', '"other dark" for', "missing next dark"),
+        ('"next dark" for', '"other dark" for', "missing or incompatible result"),
         ('if "turn" and "reachable"', 'if "opponents" and "reachable"', "out of turn"),
         ('"move" equals "square"', '"move" differs from "square"', "Require exactly one"),
-        ('and not "can play" using', 'and "can play" using', "premature winner"),
-        ('if "reachable" and "lantern"', 'if "route" and "lantern"', "update for illegal play"),
+        ('and not "can play" using', 'and "can play" using', "premature terminal"),
+        ('if "reachable" and "lantern"', 'if "route" and "lantern"', "update for illegal choice"),
     ]
     for old, new, reason in cases:
         bad = original.replace(old, new)
         if reason == "out of turn":
             bad = bad.replace('under "Take a turn"', 'under "Take a turn" for some "rival"')
-        if reason == "update for illegal play":
+        if reason == "update for illegal choice":
             bad += 'Yes "dark" for "B"\n'
         book = folder / "invalid.book"
         book.write_text(bad)
@@ -101,7 +101,7 @@ def check_boundaries(folder):
 
 
 def build(output):
-    subprocess.run(["lake", "build", "Law.AuditReport"], cwd=ROOT, check=True)
+    subprocess.run(["lake", "build", "Law.AuditReport", "Law.Steps"], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "graph.json"
         subprocess.run(["lake", "env", "lean", "--run", HERE / "Explore.lean", BOOK, path],

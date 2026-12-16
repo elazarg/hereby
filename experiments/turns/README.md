@@ -13,11 +13,11 @@ Sun and Moon share a lantern on F. Follow a bridge in either direction or an arr
 
 The game is one ordinary book. The initial reading supplies the lantern and turn. The board and opponents are fixed evidence. Its clauses determine reachability, permission to play, persistence, the next player and the winner. For example, the move to B derives `next lantern(B,B)`, `next dark(B,F)` and `next turn(B,Moon)`. If a later rule forgets to preserve old darkness, the board really does change.
 
-A single evaluation of a book returns findings. The [experimental runner](Explore.lean) gives those findings a transition semantics. This separation of legal actions, updates and terminal results follows the game description language approach discussed in [Repairing General Game Descriptions](https://proceedings.kr.org/2025/38/kr2025-0038-he-et-al.pdf).
+A single evaluation of a book returns findings. The [adapter](Explore.lean) binds the findings to a [checked execution contract](../steps/README.md) shared with a filing office. This separation of legal actions, updates and terminal results follows the game description language approach discussed in [Repairing General Game Descriptions](https://proceedings.kr.org/2025/38/kr2025-0038-he-et-al.pdf).
 
 1. Start at one complete reading with two players. Each varying relation is part of the state. Each position must have exactly one `turn`.
 2. Ask the existing evaluator for all `player may play concerning move` results. Each distinct move is an alternative. An active position must have no winner. A position without moves must name exactly one winner.
-3. For every varying relation R, require an output `next R` with the move prepended to its argument list. Collect all tuples for the chosen move simultaneously. These replace the entire state. The explorer checks the new record and declared cardinalities and reuses equal positions.
+3. For every varying relation, declare a replacement output with the move prepended to its argument list. Collect all tuples for the chosen move simultaneously. These replace the entire state. The explorer checks the new record and declared cardinalities and reuses equal positions.
 4. Reject incomplete exploration. The runtime limit is 4,096 distinct positions. The [solver](build.py) separately rejects cycles, then computes optimal play backwards from the winners. The browser follows exported edges.
 
 ## What the checks establish
@@ -26,6 +26,6 @@ Every move and successor in **289 positions** was compared with an independent d
 
 ## Where the experiment stops
 
-The runner interprets specific typed relation names by convention. The standard CLI evaluates one position. It has no built-in turn loop. This experiment requires complete, deterministic information, a single actor per turn, one stage, ordinary rules and an explicit winner. The drawing and the independent verifier are specific to Lantern Paths. The runner has no knowledge of squares or paths.
+The adapter explicitly supplies the game signatures. The engine checks their roles and makes no assumptions about names. The standard CLI evaluates one position. It has no built-in turn loop. This experiment requires complete, deterministic information, a single actor per turn, one stage, ordinary rules and an explicit winner. The drawing and the independent verifier are specific to Lantern Paths. The runner has no knowledge of squares or paths.
 
-The next useful test is a game with repeatable positions, a draw rule and history that affects legality. That needs an explicit account of which past events distinguish otherwise identical positions. Larger boards also need evaluation of a requested successor on demand, without requiring a full solution before play. Hidden moves and chance require their own semantics.
+The next useful test is a game with repeatable positions, a draw rule and history that affects legality. That needs an explicit account of which past events distinguish otherwise identical positions. The step API can play without solving the game. It still evaluates all possible replacement facts for each position. Hidden moves and chance require their own semantics.

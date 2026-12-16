@@ -1,6 +1,6 @@
 # A rulebook that can take a step
 
-Proposal for [the next language revision](../NEXT.md). [Lantern Paths](../../experiments/turns/README.md) runs now. The interfaces and notation below are design sketches. An ordinary book keeps its current semantics.
+Proposal for [the next language revision](../NEXT.md). [Lantern Paths](../../experiments/turns/README.md) runs now. The [first implementation](../../experiments/steps/README.md) uses a Lean contract with checked signatures, single steps and in-memory replay. The notation below and broader interfaces are design sketches. An ordinary book keeps its current semantics.
 
 ## Why separate evaluation from execution?
 
@@ -11,7 +11,7 @@ The evaluator already keeps all successful grounds. A firewall analogy captures 
 | Alternative | Strength | Why choose a narrower starting point? |
 |---|---|---|
 | Encode a whole trace as ordinary facts | Good for retrospective review and comparing uncertain accounts | The author must supply or generate hypothetical events to ask what can happen next. |
-| Infer actions and updates from names | Minimal first demo. The [current runner](../../experiments/turns/Explore.lean) can read an ordinary book. | It reserves `turn`, `winner` and a `next ` prefix. A change of wording can break execution. |
+| Infer actions and updates from names | Minimal first demo. The original Lantern Paths runner could read an ordinary book. | It reserved `turn`, `winner` and a `next ` prefix. A change of wording can break execution. |
 | Replace the language with a state machine | Every question has an execution context | Pure definitions and historical findings acquire artificial initialization and persistence choices. |
 | **Bind checked relations to an optional execution contract** | Rules remain inspectable. Different policies can use the same findings. | Requires explicit checks on the contract, transition outputs and any information that leaves the engine. |
 

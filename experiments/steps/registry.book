@@ -1,0 +1,41 @@
+Roles
+  "clerk" from "staff"
+  "holder" from "people"
+  "case" from "files"
+
+Findings
+  fixed "claim" for "clerk", "holder", "case"
+  fixed "released" for "holder", "case"
+  varying "clerk" did "file" towards "holder" concerning "case"
+  varying "on record" for "holder", "case"
+
+In each reading
+  "clerk" must "file" towards "holder" concerning "case"
+    under "Outstanding claim" if "claim" and not "released"
+  "clerk" must not "file" towards "holder" concerning "case"
+    under "Privacy after release" if "claim" and "released"
+  "violation" for "clerk", "holder", "case"
+    under "Filed despite prohibition"
+      if "clerk" did "file" towards "holder" concerning "case"
+      and "clerk" must not "file" towards "holder" concerning "case"
+  "registered" for "holder", "case"
+    under "Registry accepts defective filings" for some "clerk"
+      if "clerk" did "file" towards "holder" concerning "case"
+  "ledger" for "holder", "case"
+    under "Keep existing entries" if "on record"
+    under "Add registered filings" if "registered"
+
+Evidence
+Domain "staff" contains "Jo"
+Domain "people" contains "Cy", "Di"
+Domain "files" contains "F"
+Complete "claim"
+Complete "released"
+Complete "on record"
+Complete "clerk" did "file" towards "holder" concerning "case"
+Yes "claim" for "Jo", "Cy", "F"
+Yes "claim" for "Jo", "Di", "F"
+Yes "released" for "Cy", "F"
+
+Reading "Empty registry"
+No "on record" for "Cy", "F"

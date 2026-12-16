@@ -18,16 +18,18 @@ def product : List (String × Names) → List Env
     let rest := product more
     xs.flatMap fun x => rest.map ((k,x) :: ·)
 
-def bindRoles (p : Program) (f : Frame) (roles : Names) (label : String) : Except String (List Env) := do
-  let mut n := 1
-  let mut columns := []
-  for k in roles do
+def bindColumns (p : Program) (f : Frame) (label : String) :
+    Names → Nat → Except String (List (String × Names))
+  | [], _ => .ok []
+  | k :: roles, n => do
     let d ← p.domain k
     let some xs := f.domains.lookup d | throw s!"missing domain {d}"
-    n := n * xs.length
-    if n > 65536 then throw s!"too many assignments in {label}"
-    columns := columns ++ [(k,xs)]
-  return product columns
+    let next := n * xs.length
+    if next > 65536 then throw s!"too many assignments in {label}"
+    return (k,xs) :: (← bindColumns p f label roles next)
+
+def bindRoles (p : Program) (f : Frame) (roles : Names) (label : String) : Except String (List Env) :=
+  (bindColumns p f label roles 1).map product
 
 def bind (p : Program) (f : Frame) (r : Rule) := bindRoles p f r.vars r.label
 
@@ -155,12 +157,24 @@ def Rule.evaluate (r : Rule) (p : Program) (f : Frame) (ask : Lookup)
     (hits : Array Hit) (envs : List Env) :=
   envs.foldlM (r.visit p f ask) hits
 
-private def runBindings (assign : Assignments) (doc : Document pol) (f : Frame) (ask : Lookup) : Except String (List Hit) := do
-  let p := doc.body
-  let mut hits := #[]
-  for r in p.rules do
-    hits ← r.evaluate p f ask hits (← assign p f r)
-  return hits.toList
+/-- Defer the recursive premise as an obligation. Keep the original
+    rule for binding so variables used only by this premise still range. -/
+def Rule.active (r : Rule) : Option String → Rule
+  | none => r
+  | some key => {r with tests := r.tests.filter fun
+      | .ask true a => key != a.name
+      | _ => true}
+
+theorem Rule.active_subset (r : Rule) (key : Option String) :
+    (r.active key).tests ⊆ r.tests := by
+  cases key
+  · exact fun _ h => h
+  · exact fun _ h => (List.mem_filter.mp h).1
+
+def runRules (assign : Assignments) (p : Program) (f : Frame) (ask : Lookup)
+    (key : Option String) (rules : List Rule) (start : Array Hit) :=
+  rules.foldlM (fun hits r => do
+    (r.active key).evaluate p f ask hits (← assign p f r)) start
 
 /-- A witness chosen by a comparison or exclusion alone must either be
     visible in the conclusion or come from a singleton parameter domain. -/
@@ -178,9 +192,14 @@ private def rangeError (p : Program) (f : Frame) := Id.run do
           " needs a singleton domain, a positive finding or a place in the result"
   return "invalid role scope"
 
-def runWith (assign : Assignments) (doc : Document pol) (f : Frame) (ask : Lookup) : Except String (List Hit) :=
-  if doc.body.scoped f then runBindings assign doc f (viewed doc.body f ask)
+def runDeferring (key : Option String) (assign : Assignments) (doc : Document pol)
+    (f : Frame) (ask : Lookup) : Except String (List Hit) :=
+  if doc.body.scoped f then
+    (runRules assign doc.body f (viewed doc.body f ask) key doc.body.rules #[]).map Array.toList
   else .error (rangeError doc.body f)
+
+def runWith (assign : Assignments) (doc : Document pol) (f : Frame) (ask : Lookup) :=
+  runDeferring none assign doc f ask
 
 def run (doc : Document pol) (f : Frame) (ask : Lookup) := runWith bind doc f ask
 
@@ -188,7 +207,7 @@ theorem run_hidden_singleton {doc : Document pol} {f : Frame} {ask : Lookup} {hi
     (ok : run doc f ask = .ok hits) {r : Rule} (hr : r ∈ doc.body.rules)
     {k : String} (hk : k ∈ r.hidden) :
     ((doc.body.roles.lookup k).bind (fun d => f.domains.lookup d)).map List.length = some 1 := by
-  unfold run runWith at ok
+  unfold run runWith runDeferring at ok
   split at ok
   next h =>
     exact beq_iff_eq.mp (List.all_eq_true.mp (List.all_eq_true.mp h r hr) k hk)

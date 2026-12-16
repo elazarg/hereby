@@ -117,7 +117,7 @@ def Program.checkDomain (p : Program) (entry : String × Names) : Except String 
   unless (p.roles.map Prod.snd).contains d && unique xs && !xs.isEmpty &&
     xs.all validName do throw s!"invalid domain {d}"
 
-private def Record.checkReferences (p : Program) (r : Record) : Except String Unit := do
+def Record.checkReferences (p : Program) (r : Record) : Except String Unit := do
   let ds := r.frame.domains
   for (_,d) in p.roles do
     unless (ds.lookup d).isSome do throw s!"missing domain {d}"
@@ -125,7 +125,7 @@ private def Record.checkReferences (p : Program) (r : Record) : Except String Un
   unless times.eraseDups == times do throw "duplicate time"
   for (d,x) in times do
     unless ((ds.lookup d).getD []).contains x do throw s!"unknown timed value {x}"
-  for key in r.closed do
+  r.closed.forM fun key => do
     unless (p.inputs.map Atom.name).contains key do throw s!"unknown closure {key}"
 
 def Record.check (p : Program) (r : Record) : Except String Unit := do

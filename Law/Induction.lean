@@ -30,7 +30,7 @@ def calls (name : String) (r : Rel.Rule) : List (Bool × Atom) :=
     | .ask sign a => if a.name == name then some (sign,a) else none
     | _ => none
 
-def check (policy : Policy) (p : Program) (out : Atom) : Except String (Step policy) := do
+def premiseName (p : Program) (out : Atom) : Except String String := do
   let needs := p.rules.map (calls out.name)
   unless needs.any List.isEmpty do throw ("need a nonrecursive base clause for " ++ out.name)
   for (r,cs) in p.rules.zip needs do
@@ -40,10 +40,14 @@ def check (policy : Policy) (p : Program) (out : Atom) : Except String (Step pol
     r.tests.filterMap fun g => g.read?.map (·.2.name)
   let some key := (List.range (used.length+1)).map (fun i => s!"induction {i}") |>.find? (!used.contains ·)
     | throw "cannot allocate an induction premise"
+  return key
+
+def check (policy : Policy) (p : Program) (out : Atom) : Except String (Step policy) := do
+  let key ← premiseName p out
   let rename := fun (r : Rel.Rule) => {r with tests := r.tests.map fun
     | .ask b a => .ask b (if a.name == out.name then {a with name := key} else a)
     | g => g}
-  let doc ← publish policy {p with inputs := {out with name := key} :: p.inputs,
+  let doc ← publish policy {p with inputs := p.inputs ++ [{out with name := key}],
                                     rules := p.rules.map rename}
   return ⟨doc,key,out.name⟩
 
@@ -52,8 +56,7 @@ def check (policy : Policy) (p : Program) (out : Atom) : Except String (Step pol
     as a ground premise with the *actual* arguments of this very binding. -/
 def Step.instancesWith (s : Step policy) (assign : Assignments) (frame : Frame) (base : Lookup) :
     Except String (List Instance) := do
-  let candidates ← Rel.runWith assign s.doc frame fun a =>
-    if a.name == s.premise then pure true else base a
+  let candidates ← Rel.runDeferring (some s.premise) assign s.doc frame base
   let premises := s.doc.body.rules.map fun r => (r.label, calls s.premise r)
   candidates.mapM fun h => do
     let some cs := premises.lookup h.label | throw ("missing rule " ++ h.label)

@@ -85,7 +85,25 @@ Consider a total of amounts indexed by receipt. A weight of zero contributes not
 
 [`evaluate_selected`](../../Law/Indexed/Rule.lean) also works with a previously populated store given distinct domains and valid signed data. `Store.Valid.add` and `Store.Valid.advance` preserve that invariant when installing a closed result and when extending input signatures without changing role declarations.
 
-Both sides use the same store lookup. The reference side uses the mathematical product even when the exhaustive client would hit a resource limit. The theorem covers a single ordinary clause. Equivalence to the original record lookup, composition across the entire execution plan, and the order of recursive grounds remain separate questions.
+## From signed records to recursive layers
+
+Suppose a recursive path clause precedes two direct edges. Firing the first edge may enable the earlier clause. The reference scan goes back to the beginning, so the newly enabled path can appear **before** the second edge. A FIFO queue can produce the right reachable pairs in the wrong order. Even two identical grounds at different positions must both appear.
+
+The proof follows the actual evaluator through four steps.
+
+1. [`inputs_lookup`](../../Law/Indexed/Lookup.lean) proves equality of lookup functions for every successfully indexed record. This includes explicit No, omissions under Complete and the exact error on an open cell. Even a raw lookup of an undeclared name now gives the record's `no finding for …` error. The source checker still rejects undeclared calls.
+2. [`evaluate_selection`](../../Law/Indexed/Rule.lean) extends clause selection to recursive steps. Both evaluators bind the original variables, check external guards eagerly and keep the grounded positive self-call as a premise. A variable used only by that premise still ranges over its domain.
+3. [`Queue.close_linear`](../../Law/Indexed/Queue.lean) proves the queue succeeds and returns the exact [finite support](../../Law/Induction.lean) trace when each ground has at most one premise. Ready positions are exactly the unfired grounds whose premises hold. Waiting positions are indexed by the full missing atom. Taking the least ready position simulates the first enabled occurrence in the reference scan. `close_eq` gives the trace equality for any successful queue run.
+4. [`stage_eq` and `replay_eq`](../../Law/Indexed/Stage.lean) handle indexed evaluation and successful fallback. [`checked`](../../Law/Indexed/Compiler.lean) shows that compiled layers retain the original role declarations and input signatures. [`walk_eq`](../../Law/Indexed/Execution.lean) composes the layers. Each publishes its completed relations, including empty ones. Later membership sees a tuple once while the trace retains every witness.
+
+The [public results](../../Law/Indexed.lean) concern a plan produced by `Layers.check .sorts`. Production comparisons start with an undisputed record that passes input validation, using the default, unfocused context.
+
+| Question | Lean result |
+|---|---|
+| What if the reference product is too large to run? | `context_exhaustive` proves that a successful production run gives exactly the ordered hits and final lookup of the mathematical full product, including runs that fall back within a layer. `run_exhaustive` covers hits from the strict indexed runner. |
+| What if evaluation fails? | If `Rel.bind` can enumerate every clause, `context_eq` gives equality including the first error or the entire trace and final lookup. `context_run` compares directly with `plan.run`. `run_reference` gives that comparison for a successful strict run. |
+
+These theorems compare execution strategies on the same checked relational plan. They leave the interpretation of source text, focus, applicability, external calculations and orchestration across register and reading boundaries to separate checks. The uncapped product removes the assignment budget for comparison. Other guard and calculation limits still apply.
 
 ## A real loss of information
 
@@ -114,9 +132,10 @@ lake env python3 -B experiments/engine/cli.py "$(lake env which lean)"
 | [Signed triples](Check.lean) | All five ways to share roles across three slots, all 256 subsets of eight tuples and both uniform signs give 2,560 tables. Coverage agrees with exhaustive grounding. For covered calls, positive and negative clause traces agree with the reference. |
 | [Guard safety](Check.lean) | Two choices for an enabling fact across all 256 assignments of eight payment cells give 512 ordered trace comparisons. Twelve failure controls remove signed cells, clocks or count coverage, introduce a malformed number or omit a required literal. The first error agrees even when the enabling table is empty. |
 | [Partial records](Check.lean) | Five programs on all 81 assignments of Yes, No and missing to four cells. Every success uses the index with identical hits. Each failure preserves the first reference error. |
+| [Raw lookup and scheduling](Check.lean) | Eighteen lookups include undeclared names and malformed arguments. All 3,125 length-five lists of two seeds and three recursive steps agree with the reference scan. Additional controls exercise the empty queue and refusal of a two-premise ground. |
 | [Focused routes](Check.lean) | A single endpoint pair on 80 places needs 80 witness assignments out of 512,000. Both ordered witnesses survive. Removing one required negative cell still fails. |
 | [Staged relay](Check.lean) | The eight-station version agrees with exhaustive checks at each stage. At 132 stations the same final grounds survive joins around a named count, the register and reading summaries. An added late missing finding reports the actual cell. |
-| [Graphs](Check.lean) | All 512 directed graphs on three vertices agree with the reference on ordered hits, including cyclic support and multiple grounds. Removing one explicit cell in each graph forces fallback and a missing-finding error. |
+| [Graphs](Check.lean) | All 512 directed graphs on three vertices agree on ordered hits, including cyclic support and multiple grounds. After execution, every edge, path, cycle and branching lookup agrees with the input or reference hits. Removing one explicit cell in each graph forces fallback and a missing-finding error. |
 | [Ring](Check.lean) | A cycle on 96 stations yields 9,216 reachable pairs, 192 extra direct grounds and every expected return. The full three-role product would contain 884,736 assignments. This check uses the known answer for the cycle. |
 | [Relay](Check.lean) | Three accounts agree with the reference on initial hits. Short, expanded and article forms round-trip in two languages. Mutations check hidden events, coverage, merged witnesses and conflicts across stages. |
 | [CLI](cli.py) | Native and interpreted check output agrees on this book. Physical locations survive separate evidence, CRLF and bilingual clause headings. |
@@ -126,6 +145,6 @@ For the broader regression, `python3 -B experiments/induction/regression.py corp
 ## Next design decisions
 
 1. Reduce peak candidate counts and avoid recomputing earliest selections. The 65,536 bound on intermediate joins remains. A sparse input can still produce a large set of deferred instances. Calculations retain their own enumeration limits. A genuinely incomplete read falls back within its layer, so a large product in that same layer can still prevent a precise missing-cell report.
-2. Relate the indexed store to the original record lookup and compose the clause theorem through layers. Prove that the ready queue refines finite support. Applicability has a separate [coverage key theorem](../../Law/Coverage/Keys.lean). Correctness of the full applicability analysis remains open.
+2. Extend the comparison to focused execution by proving that the selected assignments cover every dependency of the requested result. Applicability has a separate [coverage key theorem](../../Law/Coverage/Keys.lean). Correctness of the full applicability analysis remains open.
 3. Give resolved predicates and argument positions typed internal identities, and attach source spans to the syntax that produced them. Keep action status as structured data through resolution. Preserve the current printers as compatibility tests. This removes reliance on display strings for relation identity and diagnostics.
 4. Evaluate richer rules against those contracts. Named counts, totals and roster decisions already supply useful computed values and bounded quantification. Inline disjunction must specify how overlapping branches affect grounds. Mutual positive recursion needs a shared least fixed point and a documented order for explanations. Domain concepts such as ferry direction, inspection policy and replacement eligibility belong in books or libraries.

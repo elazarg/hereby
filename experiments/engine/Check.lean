@@ -12,6 +12,39 @@ private def get (x : Except String α) : IO α := do
 private def expect (b : Bool) (msg : String) : IO Unit :=
   unless b do throw (IO.userError msg)
 
+private def sameAnswer (a b : Except String Bool) : Bool :=
+  match a,b with
+  | .ok x,.ok y => x == y
+  | .error x,.error y => x == y
+  | _,_ => false
+
+private def rawLookup : IO Unit := do
+  let p : Program := { roles := [("x","things")], inputs := [⟨"open",["x"]⟩,⟨"complete",["x"]⟩],
+                       outputs := [], rules := [] }
+  let r : Record := { frame := {domains := [("things",["b","a","c"])]}, closed := ["complete"],
+                      fixed := [(⟨"open",["b"]⟩,true),(⟨"open",["c"]⟩,false),(⟨"complete",["a"]⟩,true)] }
+  let some s := Law.Indexed.inputs p r | throw (IO.userError "index rejected signed record")
+  for name in ["open","complete","unknown"] do
+    for args in [[],["a"],["b"],["c"],["outside"],["a","b"]] do
+      let a := Atom.mk name args
+      expect (sameAnswer (s.lookup a) (r.lookup [] a)) s!"lookup mismatch on {a.text}"
+  IO.println "18 raw lookups · explicit signs, open and closed gaps, malformed and undeclared calls"
+
+private def scheduling : IO Unit := do
+  -- Same arguments on different predicates catch an index keyed by arguments alone.
+  let a := Atom.mk "one" ["x"]
+  let b := Atom.mk "two" ["x"]
+  let make := fun (label : String) (head : Atom) (needs : List Atom) =>
+    (⟨⟨label,[],head⟩,needs,head⟩ : Law.Induction.Instance)
+  let seed := make "seed A" a []
+  let choices := [seed,make "seed B" b [],make "from A" b [a],make "from B" a [b],make "self" a [a]]
+  for mask in [:3125] do
+    let rules := (List.range 5).map fun i => choices.getD ((mask / (5^i)) % 5) seed
+    expect (Law.Indexed.Queue.close rules == some (Law.Induction.close rules)) s!"schedule {mask}"
+  expect (Law.Indexed.Queue.close [] == some []) "empty queue"
+  expect (Law.Indexed.Queue.close [make "both" a [a,b]] == none) "accepted two premises"
+  IO.println "3,125 recursive schedules · repeated grounds, competing seeds, early wakeups and cycles"
+
 private def networks := r#"Roles
   "start" from "places"
   "mid" from "places"
@@ -51,6 +84,17 @@ private def graphs : IO Unit := do
     let expected ← get (p.first.run r.frame (r.lookup []))
     let some actual := Law.Indexed.run? p.first r | throw (IO.userError s!"fallback at graph {i}")
     expect (actual == expected) s!"trace mismatch on graph {i}"
+    let (trace,next) ← get ((Law.Indexed.Context.start p.program r).run p.first)
+    expect (trace == expected) s!"production trace on graph {i}"
+    for x in cities do
+      for y in cities do
+        let edge := Atom.mk "edge" [x,y]
+        expect (sameAnswer (next.lookup edge) (r.lookup [] edge)) "lost input"
+        let path := Atom.mk "path" [x,y]
+        expect ((← get (next.lookup path)) == expected.any (·.conclusion == path)) "path publication"
+      for name in ["cycle","branching"] do
+        let a := Atom.mk name [x]
+        expect ((← get (next.lookup a)) == expected.any (·.conclusion == a)) s!"publication of {name}"
     let incomplete := {r with fixed := r.fixed.tail}
     expect (Law.Indexed.run? p.first incomplete |>.isNone) "index inferred a missing cell"
     let .error msg := p.initial incomplete | throw (IO.userError "missing edge silently accepted")
@@ -477,6 +521,8 @@ private def orderedCandidates : IO Unit := do
   IO.println "512 tables · both call orders, repeated role, free column, duplicate bindings and wide ranks"
 
 def main : IO Unit := do
+  rawLookup
+  scheduling
   joinBudget
   orderedCandidates
   signedTriples

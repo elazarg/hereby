@@ -11,8 +11,8 @@ abbrev Columns := List (String × Names)
 def columns (domain : String → Option Names) (roles : Names) : Option Columns :=
   roles.mapM fun k => do return (k,← domain k)
 
-theorem nodup_eraseDups (xs : Names) : xs.eraseDups.Nodup := by
-  suffices ∀ (acc : Names), acc.Nodup → (List.eraseDupsBy.loop (· == ·) xs acc).Nodup from
+theorem nodup_eraseDups [BEq α] [LawfulBEq α] (xs : List α) : xs.eraseDups.Nodup := by
+  suffices ∀ (acc : List α), acc.Nodup → (List.eraseDupsBy.loop (· == ·) xs acc).Nodup from
     this [] (by simp)
   induction xs with
   | nil =>

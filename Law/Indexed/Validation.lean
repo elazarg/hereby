@@ -6,11 +6,11 @@ import Law.Indexed.Guards
 namespace Law.Indexed
 open Law.Rel
 
-private theorem bind_ok (m : Except String α) (k : α → Except String β) (b : β) :
+theorem bind_ok (m : Except String α) (k : α → Except String β) (b : β) :
     (m >>= k) = .ok b ↔ ∃ a, m = .ok a ∧ k a = .ok b := by
   cases m <;> simp [Bind.bind,Except.bind]
 
-private theorem each_ok {xs : List α} {test : α → Except String Unit}
+theorem each_ok {xs : List α} {test : α → Except String Unit}
     (ok : xs.forM test = .ok ()) : ∀ x ∈ xs, test x = .ok () := by
   induction xs with
   | nil => simp
@@ -170,7 +170,7 @@ theorem Store.Valid.advance {s : Store} {p q : Program} {f : Frame} (valid : s.V
   next sig found => simpa only [found,Option.some_or] using ok
   · contradiction
 
-private def install (r : Record) (s : Store) (a : Atom) : Store :=
+def install (r : Record) (s : Store) (a : Atom) : Store :=
   let facts := r.fixed.filter (·.1.name == a.name)
   let supplied := if r.closed.contains a.name then none
     else some (Std.HashSet.ofList (facts.map (·.1.args)))

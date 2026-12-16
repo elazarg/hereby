@@ -15,6 +15,21 @@ structure Checked (policy : Policy) where
 
 abbrev Plan := Checked .roles
 
+def compileStage (policy : Policy) (stage : Program) (out : Atom) (allowSteps : Bool) :=
+  if allowSteps && stage.rules.any (fun r => !(Induction.calls out.name r).isEmpty) then
+    (Induction.check policy stage out).map Stage.inductiveRule
+  else (publish policy stage).map Stage.plain
+
+def buildStages (policy : Policy) (p : Program) (allowSteps : Bool) :
+    List Atom → List Atom → Except String (List (Stage policy))
+  | _, [] => .ok []
+  | inputs, out :: more => do
+    let rs := p.rules.filter (·.result.name == out.name)
+    if rs.isEmpty then throw ("no producer for " ++ out.name)
+    let stage := { p with inputs, outputs := [out], rules := rs }
+    let current ← compileStage policy stage out allowSteps
+    return current :: (← buildStages policy p allowSteps (inputs ++ [out]) more)
+
 /-- The order is the order of declarations. Later results are unavailable.
     Only the per-reading book compiler opts into positive induction. -/
 def check (policy : Policy) (p : Program) (allowSteps := false) : Except String (Checked policy) := do
@@ -25,18 +40,7 @@ def check (policy : Policy) (p : Program) (allowSteps := false) : Except String 
   unless p.rules.all (fun r => p.outputs.contains r.result) do throw "undeclared result or wrong roles"
   unless p.views.all (fun v => p.inputs.any (·.name == v.relation)) do
     throw "select among original findings only"
-  let mut inputs := p.inputs
-  let mut stages := []
-  for out in p.outputs do
-    let rs := p.rules.filter (·.result.name == out.name)
-    if rs.isEmpty then throw ("no producer for " ++ out.name)
-    let stage := { p with inputs, outputs := [out], rules := rs }
-    if allowSteps && rs.any (fun r => !(Induction.calls out.name r).isEmpty) then
-      stages := stages ++ [.inductiveRule (← Induction.check policy stage out)]
-    else
-      stages := stages ++ [.plain (← publish policy stage)]
-    inputs := inputs ++ [out]
-  return ⟨stages⟩
+  return ⟨← buildStages policy p allowSteps p.inputs p.outputs⟩
 
 def compile (p : Program) := check .roles p
 
@@ -46,25 +50,45 @@ structure Selection where
   includes : String → Bool := fun _ => true
   assignments : Assignments := bind
 
-def Checked.runWith (selection : Selection) (plan : Checked policy) (frame : Frame) (base : Lookup) : Except String (List Hit) := do
-  let mut hits : List Hit := []
-  let mut known : Names := []
-  for stage in plan.stages do
-    let outputs := match stage with
-      | .plain doc => doc.body.outputs
-      | .inductiveRule s => s.doc.body.outputs
-    if !outputs.any (selection.includes ·.name) then continue
-    let lookup : Lookup := fun a =>
-      if known.contains a.name then pure (hits.any (·.conclusion == a)) else base a
-    let hs ← match stage with
-      | .plain doc => Law.Rel.runWith selection.assignments doc frame lookup
-      | .inductiveRule s => pure (Induction.close (← s.instances frame lookup))
-    hits := hits ++ hs
-    known := known ++ outputs.map Atom.name
-  return hits
+def Stage.document : Stage policy → Document policy
+  | .plain doc => doc
+  | .inductiveRule step => step.doc
+
+def Stage.outputs (stage : Stage policy) := stage.document.body.outputs.map Atom.name
+
+def Stage.evaluate (plain recursive : Assignments) (frame : Frame) (base : Lookup) :
+    Stage policy → Except String (List Hit)
+  | .plain doc => Rel.runWith plain doc frame base
+  | .inductiveRule step => (step.instancesWith recursive frame base).map Induction.close
+
+/-- Publish the completed relation, including the empty relation. Repeated
+    grounds stay in the trace and supply a single membership answer. -/
+def rows (hits : List Hit) (name : String) : List Names :=
+  hits.filterMap fun h => if h.conclusion.name == name then some h.conclusion.args else none
+
+def extend (base : Lookup) (names : Names) (hits : List Hit) : Lookup :=
+  names.foldl (fun ask name =>
+    let facts := rows hits name
+    fun a =>
+      if name == a.name then .ok (facts.contains a.args) else ask a) base
+
+def evaluateStages (plain recursive : Assignments) (f : Frame) :
+    List (Stage policy) → Lookup → Array Hit → Except String (List Hit × Lookup)
+  | [], ask, hits => .ok (hits.toList,ask)
+  | stage :: rest, ask, hits => do
+    let more ← stage.evaluate plain recursive f ask
+    evaluateStages plain recursive f rest (extend ask stage.outputs more) (hits ++ more.toArray)
+
+def runStages (plain recursive : Assignments) (f : Frame) (stages : List (Stage policy))
+    (base : Lookup) (hits : Array Hit) :=
+  (evaluateStages plain recursive f stages base hits).map Prod.fst
+
+def Checked.runWith (selection : Selection) (plan : Checked policy) (frame : Frame) (base : Lookup) :=
+  runStages selection.assignments bind frame
+    (plan.stages.filter fun stage => stage.outputs.any selection.includes) base #[]
 
 def Checked.run (plan : Checked policy) (frame : Frame) (base : Lookup) :=
-  plan.runWith {} frame base
+  runStages bind bind frame plan.stages base #[]
 
 /-- The public interface for the next stage is a relation. Keep all the
     witnesses in the trace, but a repeated witness cannot multiply a fact. -/

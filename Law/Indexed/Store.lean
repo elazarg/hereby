@@ -26,7 +26,7 @@ def Store.add (s : Store) (name : String) (rows : List Names)
   ⟨s.tables.insert name (Std.HashSet.ofList rows),explicit⟩
 
 def Store.lookup (s : Store) : Lookup := fun a => do
-  let some rows := s.tables[a.name]? | throw ("unknown table " ++ a.name)
+  let some rows := s.tables[a.name]? | throw s!"no finding for {a.text}"
   if let some cells := s.explicit[a.name]? then
     unless cells.contains a.args do throw s!"no finding for {a.text}"
   return rows.contains a.args

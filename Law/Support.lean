@@ -56,7 +56,7 @@ abbrev Holds (done : List (Ground A S)) (x : A) := x ∈ done.map Ground.head
 def ready (done : List (Ground A S)) (r : Ground A S) : Bool :=
   r.needs.all fun x => decide (Holds done x)
 
-private def scan : Nat → List (Ground A S) → List (Ground A S) → List (Ground A S)
+def scan : Nat → List (Ground A S) → List (Ground A S) → List (Ground A S)
   | 0, _, done => done
   | n+1, todo, done =>
     match todo.find? (ready done) with

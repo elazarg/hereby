@@ -1,80 +1,14 @@
-import Law.Layers
-import Law.Indexed.Rule
+import Law.Indexed.Compiler
 
-/-! Indexed evaluation of finite relations with known membership on each call. Fall back to
-    Layers.Checked.run on any failed precondition, including resource bounds.
-    Only positive premises restrict the search. The ordinary guard evaluator
-    checks every surviving binding, including exclusions. -/
+/-! Indexed evaluation with per-layer fallback. Both paths publish the
+    completed tables, keeping all occurrences in the ordered trace. -/
 namespace Law.Indexed
 open Law.Rel
-
-/-- Preserve the reference scan's choice of the first ready instance.
-    Each ground is queued once. A newly supported tuple releases all its
-    dependants once, irrespective of how many grounds prove the tuple. -/
-private def close (rules : List Induction.Instance) : Option (List Hit) := do
-  let instances := rules.toArray
-  let mut ready : Std.TreeSet Nat := {}
-  let mut blocked : Std.HashMap Names (Array Nat) := {}
-  for (r,i) in rules.zipIdx do
-    match r.needs with
-    | [] => ready := ready.insert i
-    | [a] =>
-      guard (a.name == r.head.name)
-      blocked := blocked.insert a.args ((blocked.getD a.args #[]).push i)
-    | _ => return ← none
-  let mut hits := #[]
-  for _ in [:instances.size] do
-    let some i := ready.min? | break
-    ready := ready.erase i
-    let r ← instances[i]?
-    hits := hits.push r.source
-    if let some waiting := blocked[r.head.args]? then
-      blocked := blocked.erase r.head.args
-      for j in waiting do ready := ready.insert j
-  return hits.toList
-
-private def Store.stage? (s : Store) (f : Frame) (stage : Layers.Stage .sorts) :
-    Option (List Hit) := do
-  let deferred := match stage with
-    | .plain _ => none
-    | .inductiveRule step => some step.premise
-  let select : Assignments := fun p frame rule =>
-    needSome "index unavailable" (s.select p frame rule deferred)
-  match stage with
-  | .plain doc => (Rel.runWith select doc f s.lookup).toOption
-  | .inductiveRule step => close (← (step.instancesWith select f s.lookup).toOption)
-
-/-- Keep completed layers if one stage needs the reference evaluator.
-    In particular an error in a late, incomplete input must not force a
-    successful sparse join back through an oversized product. -/
-private def Store.walk (s : Store) (f : Frame) (plan : Layers.Checked .sorts)
-    (fallback : Bool) : Except String (List Hit × Store) := do
-  let mut current := s
-  let mut hits := #[]
-  for stage in plan.stages do
-    let name ← match stage with
-      | .plain doc => do
-        let [out] := doc.body.outputs | throw "expected one output per layer"
-        pure out.name
-      | .inductiveRule step => pure step.result
-    let more ← match current.stage? f stage with
-      | some xs => pure xs
-      | none => do
-        unless fallback do throw "index unavailable"
-        let one : Layers.Checked .sorts := ⟨[stage]⟩
-        one.run f current.lookup
-    hits := hits ++ more.toArray
-    current := current.add name (more.map (·.conclusion.args))
-  return (hits.toList,current)
 
 /-- Strictly indexed execution for differential tests. -/
 def run? (plan : Layers.Checked .sorts) (r : Record) : Option (List Hit) := do
   let first ← plan.stages.head?
-  let raw := match first with
-    | .plain doc => doc.body
-    | .inductiveRule step => {step.doc.body with
-        inputs := step.doc.body.inputs.filter (·.name != step.premise)}
-  let store ← inputs raw r
+  let store ← inputs (original first) r
   return (← (store.walk r.frame plan false).toOption).1
 
 /-- A reading has a single membership environment as its layers run.
@@ -108,9 +42,105 @@ def Context.run (ctx : Context) (plan : Layers.Checked .sorts) :
     let (hits,next) ← s.walk ctx.frame plan true
     return (hits,{ctx with store := some next, lookup := next.lookup})
   let hits ← plan.runWith ctx.selection ctx.frame ctx.lookup
-  let names := plan.stages.flatMap fun
-    | .plain doc => doc.body.outputs.map Atom.name
-    | .inductiveRule step => [step.result]
+  let names := plan.stages.flatMap Layers.Stage.outputs
   return (hits,ctx.extend names (hits.map Hit.conclusion))
+
+/-- Compare strict indexed execution with any assignment source that
+    supplies complete products. This includes the uncapped specification. -/
+theorem run_strict {plan : Layers.Checked .sorts} {p : Program} {steps : Bool}
+    {r : Record} {hits : List Hit} {assign : Assignments}
+    (compiled : Layers.check .sorts p steps = .ok plan)
+    (complete : ∀ st ∈ plan.stages, Complete assign st.document.body r.frame)
+    (ran : run? plan r = some hits) :
+    Layers.runStages assign assign r.frame plan.stages (r.lookup []) #[] = .ok hits := by
+  unfold run? at ran
+  cases h : plan.stages.head? with
+  | none => simp [h] at ran
+  | some first =>
+    cases built : inputs (original first) r with
+    | none => simp [h,built] at ran
+    | some s =>
+      obtain ⟨nd,valid⟩ := inputs_valid built
+      obtain ⟨stages,head⟩ := checked compiled
+      obtain ⟨roles,decls⟩ := head first h
+      have correct (st) (hs : st ∈ plan.stages) : s.Valid st.document.body r.frame :=
+        valid.advance ((stages st hs).1.trans roles.symm) (by rw [decls]; exact (stages st hs).2)
+      cases walk : s.walk r.frame plan false with
+      | error => simp [h,built,walk,Except.toOption] at ran
+      | ok result =>
+        have eq := walk_eq nd correct complete (fallback := false) #[]
+          (.inr ⟨result,walk⟩)
+        unfold Store.walk at walk
+        rw [walk,inputs_lookup built] at eq
+        simp [h,built,walk,Store.walk,Except.toOption] at ran
+        rw [Layers.runStages,← eq,← ran]
+        rfl
+
+theorem run_exhaustive {plan : Layers.Checked .sorts} {p : Program} {steps : Bool}
+    {r : Record} {hits : List Hit} (compiled : Layers.check .sorts p steps = .ok plan)
+    (ran : run? plan r = some hits) :
+    Layers.runStages exhaustive exhaustive r.frame plan.stages (r.lookup []) #[] = .ok hits :=
+  run_strict compiled (fun _ _ => exhaustive_complete _ _) ran
+
+def Fits (plan : Layers.Checked .sorts) (f : Frame) :=
+  ∀ st ∈ plan.stages, WithinBudget st.document.body f
+
+theorem run_reference {plan : Layers.Checked .sorts} {p : Program} {steps : Bool}
+    {r : Record} {hits : List Hit} (compiled : Layers.check .sorts p steps = .ok plan)
+    (fits : Fits plan r.frame) (ran : run? plan r = some hits) :
+    plan.run r.frame (r.lookup []) = .ok hits :=
+  run_strict compiled (fun st hs => bind_complete (fits st hs)) ran
+
+/-- The production runner may mix indexed and reference stages. Compare
+    both hits and the continuation lookup, or the exact failure. -/
+theorem context_eq {plan : Layers.Checked .sorts} {p : Program} {steps : Bool}
+    {r : Record} {s : Store} (compiled : Layers.check .sorts p steps = .ok plan)
+    (built : inputs p r = some s) (fits : Fits plan r.frame) :
+    ((Context.start p r).run plan).map (fun (hits,next) => (hits,next.lookup)) =
+      Layers.evaluateStages Rel.bind Rel.bind r.frame plan.stages (r.lookup []) #[] := by
+  obtain ⟨nd,valid⟩ := inputs_valid built
+  have correct (st) (hs : st ∈ plan.stages) : s.Valid st.document.body r.frame :=
+    valid.advance ((checked compiled).1 st hs).1 ((checked compiled).1 st hs).2
+  have eq := walk_eq nd correct (fun st hs => bind_complete (fits st hs))
+    (fallback := true) #[] (.inl ⟨rfl,rfl⟩)
+  rw [inputs_lookup built] at eq
+  rw [← eq]
+  simp only [Context.start,Option.isSome_none,Bool.false_eq_true,↓reduceIte,built,Context.run]
+  unfold Store.walk
+  cases Store.walkFrom r.frame true plan.stages s #[] with
+  | error => rfl
+  | ok result => cases result; rfl
+
+theorem context_run {plan : Layers.Checked .sorts} {p : Program} {steps : Bool}
+    {r : Record} {s : Store} (compiled : Layers.check .sorts p steps = .ok plan)
+    (built : inputs p r = some s) (fits : Fits plan r.frame) :
+    ((Context.start p r).run plan).map Prod.fst = plan.run r.frame (r.lookup []) := by
+  unfold Layers.Checked.run Layers.runStages
+  rw [← context_eq compiled built fits]
+  cases (Context.start p r).run plan with
+  | error => rfl
+  | ok result => cases result; rfl
+
+/-- Even when earlier clauses exceed the reference budget, a successful
+    production run agrees with exhaustive evaluation, including the lookup
+    handed to the next consumer. -/
+theorem context_exhaustive {plan : Layers.Checked .sorts} {p : Program} {steps : Bool}
+    {r : Record} {s : Store} {hits : List Hit} {next : Context}
+    (compiled : Layers.check .sorts p steps = .ok plan) (built : inputs p r = some s)
+    (ran : (Context.start p r).run plan = .ok (hits,next)) :
+    Layers.evaluateStages exhaustive exhaustive r.frame plan.stages (r.lookup []) #[] =
+      .ok (hits,next.lookup) := by
+  obtain ⟨nd,valid⟩ := inputs_valid built
+  have correct (st) (hs : st ∈ plan.stages) : s.Valid st.document.body r.frame :=
+    valid.advance ((checked compiled).1 st hs).1 ((checked compiled).1 st hs).2
+  simp only [Context.start,Option.isSome_none,Bool.false_eq_true,↓reduceIte,built,Context.run] at ran
+  rw [bind_ok] at ran
+  obtain ⟨⟨xs,t⟩,run,eq⟩ := ran
+  cases eq
+  have eq := walk_eq nd correct (fun _ _ => exhaustive_complete _ _)
+    (fallback := true) #[] (.inr ⟨_,run⟩)
+  unfold Store.walk at run
+  rw [inputs_lookup built,run] at eq
+  exact eq.symm
 
 end Law.Indexed

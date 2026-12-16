@@ -1,0 +1,27 @@
+Roles
+  "item" from "goods"
+  "fee" from "credits"
+  "value" from "credits"
+
+Findings
+  varying "assessed" for "item", "fee" with one "fee"
+  varying "valued" for "item", "value" with one "value"
+
+In each reading
+  "exactly two thirds" for "item"
+    under "Compare without rounding" for some "fee", "value"
+      if "assessed" and "valued" and 3 × "fee" = 2 × "value"
+
+Evidence
+Domain "goods" contains "tea"
+Domain "credits" contains "4", "5", "6", "7"
+Complete "assessed"
+Complete "valued"
+
+Reading "Exact"
+Yes "assessed" for "tea", "4"
+Yes "valued" for "tea", "6"
+
+Reading "Rounding down would be wrong"
+Yes "assessed" for "tea", "4"
+Yes "valued" for "tea", "7"

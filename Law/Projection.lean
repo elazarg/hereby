@@ -12,7 +12,7 @@ def Source.signatures (s : Source) :=
 
 private def annotate (s : Source) (test : String) : Except String String := do
   let c ← match ← condition test with
-    | .test _ c | .exactly _ _ c => pure c
+    | .test _ c | .aggregate _ c => pure c
     | .compare _ => return test
   let some a := s.signatures.find? (·.name == c.relation) | throw "missing signature"
   return test ++ " for " ++ namesText (← c.bind a).args

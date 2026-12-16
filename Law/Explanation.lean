@@ -17,6 +17,9 @@ structure Test where
   /-- Effective column size for a count. A count has no single ground premise. -/
   count : Option Nat := none
   premise : Option (Atom × Origin) := none
+  /-- Exact numeric totals on both sides, including failed comparisons. -/
+  totals : Option (Nat × Nat) := none
+  contributors : List Atom := []
   deriving Repr, DecidableEq
 
 structure Attempt where
@@ -31,8 +34,33 @@ structure Reading where
   attempts : List Attempt
   deriving Repr, DecidableEq
 
+/- Diagnostic replay lists individual rows. Check their sum against the
+   evaluator's grouped counts before exposing any of them as evidence. -/
+private def aggregate (p : Program) (f : Frame) (ask : Lookup) (env : Env)
+    (m : Measure) (a : Atom) : Except String Test := do
+  let n ← m.observe p f ask env a
+  let columns ← m.columns.mapM fun k => do
+    let d ← p.domain k
+    let xs ← needSome ("missing column domain " ++ d) (f.domains.lookup d)
+    return (k,xs.eraseDups)
+  let mut rows := #[]
+  let mut sum := 0
+  for binding in product columns do
+    let row ← ground (binding ++ env) a
+    if ← ask row then
+      rows := rows.push row
+      match m with
+      | .count .. => sum := sum + 1
+      | .total _ _ w _ => sum := sum + (← quantity (← value binding w))
+  unless sum == n do throw ("aggregate replay disagrees on " ++ a.name)
+  let result : Test := {guard := .aggregate m a, passed := ← m.test env n, contributors := rows.toList}
+  match m with
+  | .count .. => return {result with count := some n}
+  | .total lhs .. => return {result with totals := some (← sumTerms env lhs,n)}
+
 private def test (p : Plan) (r : Record) (hits : List Hit) (ask : Lookup)
     (env : Env) (g : Guard) : Except String Test := do
+  if let .aggregate m a := g then return ← aggregate p.program r.frame ask env m a
   let passed ← checkGuard p.program r.frame ask env g
   match g with
   | .ask _ a =>
@@ -46,10 +74,7 @@ private def test (p : Plan) (r : Record) (hits : List Hit) (ask : Lookup)
       if raw && !actual then pure Origin.filtered
       else pure (Origin.supplied (r.fixed.lookup item))
     return {guard := g, passed, premise := some (item,origin)}
-  | .exactly _ k a =>
-    let unit ← p.program.domain k
-    let some xs := r.frame.domains.lookup unit | throw ("missing domain " ++ unit)
-    return {guard := g, passed, count := some (← countColumn ask xs env k a)}
+  | .numeric c => return {guard := g, passed, totals := some (← c.totals env)}
   | _ => return {guard := g, passed}
 
 private structure Context where

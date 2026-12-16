@@ -123,15 +123,14 @@ private def Binding.call (b : Binding) (c : Call) : Call :=
 
 private def Binding.test (b : Binding) : Condition → Condition
   | .test sign c => .test sign (b.call c)
-  | .exactly n k c => .exactly n (b.role k) (b.call c)
+  | .aggregate m c => .aggregate (m.rename b.role b.domain) (b.call c)
   | .compare (.literal x v) => .compare (.literal (b.role x) v)
   | .compare (.same sign x y) => .compare (.same sign (b.role x) (b.role y))
-  | .compare (.bound op x n d) => .compare (.bound op (b.role x) n (b.domain d))
-  | .compare (.less x y) => .compare (.less (b.role x) (b.role y))
+  | .compare (.numeric c) => .compare (.numeric (c.map (Summand.rename b.role b.domain)))
   | .compare (.before sign x y) => .compare (.before sign (b.role x) (b.role y))
   | .compare (.within n x y) => .compare (.within n (b.role x) (b.role y))
   | .compare (.ask sign a) => .compare (.ask sign (b.signature a))
-  | .compare (.exactly n k a) => .compare (.exactly n (b.role k) (b.signature a))
+  | .compare (.aggregate m a) => .compare (.aggregate (m.rename b.role b.domain) (b.signature a))
 
 private def instantiate (i : Interface) (b : Binding) : Except String Block := do
   if i.rules.isEmpty then return []

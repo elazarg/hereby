@@ -1,0 +1,48 @@
+Roles
+  "pilot" from "players"
+  "cell" from "cells"
+  "charge" from "energy"
+  "cost" from "energy"
+
+Findings
+  fixed "jump costs" for "pilot", "cost" with one "cost"
+  varying "stored" for "pilot", "cell", "charge" with one "charge"
+  varying "locked" for "pilot", "cell"
+  varying "override" for "pilot", "cell"
+
+In each reading
+  "available" for "pilot", "cell", "charge"
+    under "Unlocked" if "stored" and not "locked"
+    under "Override token" if "stored" and "override"
+  "jump allowed" for "pilot"
+    under "Leave one unit in reserve" for some "cost"
+      if "jump costs" and "cost" + 1 "energy" is at most total "charge" over "cell" in "available"
+
+Evidence
+Domain "players" contains "Sol", "Mira"
+Domain "cells" contains "A", "B"
+Domain "energy" contains "2", "3", "4"
+Complete "jump costs"
+Complete "stored"
+Complete "locked"
+Complete "override"
+Yes "jump costs" for "Sol", "4"
+Yes "jump costs" for "Mira", "3"
+
+Reading "Two reasons to use the same cell"
+Yes "stored" for "Sol", "A", "3"
+Yes "stored" for "Sol", "B", "2"
+Yes "stored" for "Mira", "A", "2"
+Yes "stored" for "Mira", "B", "2"
+Yes "override" for "Sol", "A"
+Yes "locked" for "Sol", "B"
+
+Reading "Override the locked cell"
+Yes "stored" for "Sol", "A", "3"
+Yes "stored" for "Sol", "B", "2"
+Yes "stored" for "Mira", "A", "2"
+Yes "stored" for "Mira", "B", "2"
+Yes "override" for "Sol", "B"
+Yes "locked" for "Sol", "B"
+Yes "locked" for "Mira", "A"
+Yes "locked" for "Mira", "B"

@@ -1,0 +1,138 @@
+import Law.Draft
+
+/-! A comparison of finite sums. Scales are dimensionless, every role and
+    constant has the same unit. The operands preserve order and multiplicity
+    for explanations and renaming. Only roles participate in binding. -/
+namespace Law.Rel
+open Draft
+
+inductive Bound where
+  | below | atMost | above | atLeast | equal
+  deriving DecidableEq, Repr
+
+def Bound.phrase : Bound → String
+  | .below => "is below"
+  | .atMost => "is at most"
+  | .above => "exceeds"
+  | .atLeast => "is at least"
+  | .equal => "="
+
+def Bound.test (op : Bound) (v n : Nat) : Bool :=
+  match op with
+  | .below => v < n
+  | .atMost => v ≤ n
+  | .above => v > n
+  | .atLeast => v ≥ n
+  | .equal => v == n
+
+inductive Summand where
+  | role (scale : Nat) (name : String)
+  | amount (value : Nat) (unit : String)
+  deriving DecidableEq, Repr
+
+def Summand.text : Summand → String
+  | .role 1 x => quote x
+  | .role n x => s!"{n} × {quote x}"
+  | .amount n d => s!"{n} {quote d}"
+
+def Summand.rename (role unit : String → String) : Summand → Summand
+  | .role n x => .role n (role x)
+  | .amount n d => .amount n (unit d)
+
+structure Comparison where
+  left : List Summand
+  op : Bound
+  right : List Summand
+  deriving DecidableEq, Repr
+
+def Comparison.terms (c : Comparison) := c.left ++ c.right
+
+def Comparison.roles (c : Comparison) :=
+  c.terms.filterMap fun | .role _ x => some x | .amount .. => none
+
+def Comparison.map (c : Comparison) (f : Summand → Summand) : Comparison :=
+  {c with left := c.left.map f, right := c.right.map f}
+
+def Summand.sumText (xs : List Summand) := String.intercalate " + " (xs.map Summand.text)
+
+def Comparison.text (c : Comparison) : String :=
+  let op := match c.op, c.right with
+    | .below, [.amount ..] => c.op.phrase
+    | .below, _ => "is less than"
+    | _, _ => c.op.phrase
+  Summand.sumText c.left ++ " " ++ op ++ " " ++ Summand.sumText c.right
+
+private def summand? (head name : String) : Option Summand := do
+  guard (validName name)
+  match head.splitOn " " with
+  | [""] => return .role 1 name
+  | [n,"×",""] => return .role (← n.toNat?) name
+  | [n,""] => return .amount (← n.toNat?) name
+  | _ => none
+
+/-- A term ends in a quoted name. Only the gaps can contain operators. -/
+private def side? (s : String) : Option (List Summand × String) := do
+  let parts := (s.splitOn "\"").toArray
+  let mut terms := #[]
+  let mut head ← parts[0]?
+  for i in [:parts.size / 2] do
+    terms := terms.push (← summand? head (← parts[2*i+1]?))
+    let gap ← parts[2*i+2]?
+    if !gap.startsWith " + " then
+      let text := Summand.sumText terms.toList
+      guard (s.startsWith text)
+      return (terms.toList,(s.dropPrefix text).toString)
+    head := (gap.drop 3).toString
+  none
+
+def Comparison.split? (s : String) : Option (List Summand × Bound × String) := do
+  let (lhs,rest) ← side? s
+  let ops := [Bound.below,.atMost,.above,.atLeast,.equal]
+  let labels := (" is less than ", Bound.below) :: ops.map fun b => (" " ++ b.phrase ++ " ", b)
+  let (marker,b) ← labels.find? (fun pair => rest.startsWith pair.1)
+  return (lhs,b,(rest.dropPrefix marker).toString)
+
+def Comparison.parse? (s : String) : Option Comparison := do
+  let (lhs,op,rest) ← Comparison.split? s
+  let (rhs,"") ← side? rest | none
+  let c : Comparison := ⟨lhs,op,rhs⟩
+  guard (c.text == s)
+  return c
+
+/-- A whole-column read. The index and optional weight are bound only in
+    the input relation. The other columns retain their enclosing bindings. -/
+inductive Measure where
+  | count (target : Nat) (index : String)
+  | total (lhs : List Summand) (op : Bound) (weight index : String)
+  deriving DecidableEq, Repr
+
+def Measure.columns : Measure → List String
+  | .count _ k => [k]
+  | .total _ _ w k => [w,k]
+
+def Measure.rename (role unit : String → String) : Measure → Measure
+  | .count n k => .count n (role k)
+  | .total xs op w k => .total (xs.map (Summand.rename role unit)) op (role w) (role k)
+
+def Measure.text : Measure → String
+  | .count n k => s!"exactly {n} distinct " ++ quote k ++ " in "
+  | .total lhs op w k =>
+    let cmp := if op == .below then "is less than" else op.phrase
+    Summand.sumText lhs ++ " " ++ cmp ++ " total " ++ quote w ++ " over " ++ quote k ++ " in "
+
+def Measure.parse? (s : String) : Option (Measure × String) := do
+  let m ← if s.startsWith "exactly " then do
+    let head :: k :: " in " :: _ := s.splitOn "\"" | none
+    let ["exactly",n,"distinct",""] := head.splitOn " " | none
+    guard (validName k)
+    pure (Measure.count (← n.toNat?) k)
+  else do
+    guard (s.contains " total ")
+    let (lhs,op,rest) ← Comparison.split? s
+    let "total " :: w :: " over " :: k :: " in " :: _ := rest.splitOn "\"" | none
+    guard (validName w && validName k)
+    pure (Measure.total lhs op w k)
+  guard (s.startsWith m.text)
+  return (m,(s.dropPrefix m.text).toString)
+
+end Law.Rel

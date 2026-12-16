@@ -77,15 +77,18 @@ def Call.text (c : Call) :=
 
 inductive Condition where
   | test (positive : Bool) (call : Call)
-  | exactly (size : Nat) (role : String) (call : Call)
+  | aggregate (measure : Measure) (call : Call)
   | compare (guard : Guard)
   deriving Repr, DecidableEq
+
+@[match_pattern] def Condition.exactly (n : Nat) (k : String) (a : Call) : Condition :=
+  .aggregate (.count n k) a
 
 def Condition.text : Condition → String
   | .test b c =>
     if !b && c.scope == some .some then "no reading supports " ++ {c with scope := none}.text
     else (if b then "" else "not ") ++ c.text
-  | .exactly n k c => s!"exactly {n} distinct " ++ quote k ++ " in " ++ c.text
+  | .aggregate m a => m.text ++ a.text
   | .compare g => g.text
 
 private def namedCall (term : String) : Except String Call := do
@@ -96,9 +99,8 @@ private def namedCall (term : String) : Except String Call := do
   return {relation := ← name head, changes}
 
 def condition (s : String) : Except String Condition := do
-  if s.startsWith "exactly " then
-    let some (n,k,t) := countParts? s | throw "expected a column and a named relation"
-    return .exactly n k (← namedCall t)
+  if let some (m,t) := Measure.parse? s then
+    return .aggregate m (← namedCall t)
   if let some g := guard? ("  " ++ s) then
     if let .ask .. := g then throw "use the declared finding name"
     return .compare g

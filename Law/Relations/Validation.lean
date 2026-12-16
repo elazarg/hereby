@@ -6,9 +6,19 @@ open Draft
 
 def Guard.args : Guard → Names
   | .ask _ a => a.args
-  | .exactly _ k a => a.args.erase k
-  | .literal x _ | .bound _ x .. => [x]
-  | .same _ x y | .before _ x y | .less x y | .within _ x y => [x,y]
+  | .aggregate (.count _ k) a => a.args.erase k
+  | .aggregate (.total lhs _ w k) a =>
+    (lhs.filterMap fun | .role _ x => some x | _ => none) ++ (a.args.erase w).erase k
+  | .literal x _ => [x]
+  | .same _ x y | .before _ x y | .within _ x y => [x,y]
+  | .numeric c => c.roles
+
+/-- For unit checking, the sum of a column has the unit of one entry.
+    This is not a binding of that column in the surrounding rule. -/
+def Guard.quantities? : Guard → Option Comparison
+  | .numeric c => some c
+  | .aggregate (.total lhs op w _) _ => some ⟨lhs,op,[.role 1 w]⟩
+  | _ => none
 
 def Rule.vars (r : Rule) := (r.tests.flatMap Guard.args).eraseDups
 
@@ -32,6 +42,21 @@ def unique (xs : Names) := xs.eraseDups == xs
 
 def Program.domain (p : Program) (r : String) : Except String String :=
   needSome s!"unknown role {quote r}" (p.roles.lookup r)
+
+/-- Constants name their unit. A comparison cannot create a witness or
+    disguise a role of another sort by multiplying it by zero. -/
+def Program.quantityDomain (p : Program) (c : Comparison) : Except String String := do
+  if c.left.isEmpty || c.right.isEmpty then throw "empty quantity expression"
+  let x :: _ := c.roles | throw "quantity comparison requires a role"
+  let d ← p.domain x
+  for term in c.terms do
+    match term with
+    | .role scale y =>
+      if scale == 0 then throw "quantity scale must be positive"
+      unless (← p.domain y) == d do throw "quantity comparison across domains"
+    | .amount _ unit =>
+      unless unit == d do throw ("quantity bound requires domain " ++ unit)
+  return d
 
 def Program.accept (p : Program) (pol : Policy) (vocab : List Atom) (a : Atom) :
     Except String Unit := do
@@ -59,21 +84,24 @@ def Program.validate (p : Program) (policy := Policy.roles) : Except String Unit
   for r in p.rules do
     if r.tests.isEmpty then throw s!"empty premise list under {r.label}"
     for g in r.tests do
+      if let some c := g.quantities? then discard <| p.quantityDomain c
       match g with
       | .ask _ a => p.accept policy p.inputs a
-      | .exactly _ k a =>
+      | .aggregate m a =>
         p.accept policy p.inputs a
-        let some sig := p.inputs.find? (·.name == a.name) | throw "missing count relation"
-        unless sig.args.count k == 1 && a.args.count k == 1 &&
-            sig.args.idxOf k == a.args.idxOf k do
-          throw s!"count one declared column of {a.name} without rebinding {k}"
+        let some sig := p.inputs.find? (·.name == a.name) | throw "missing aggregate relation"
+        unless unique m.columns do throw "weight and index must be distinct columns"
+        for k in m.columns do
+          unless sig.args.count k == 1 && a.args.count k == 1 &&
+              sig.args.idxOf k == a.args.idxOf k do
+            let msg := match m with
+              | .count .. => "count one declared column"
+              | .total .. => "sum over two declared columns"
+            throw s!"{msg} of {a.name} without rebinding {k}"
       | .same _ x y =>
         unless (← p.domain x) == (← p.domain y) do throw "equality across sorts"
       | .literal x _ => discard <| p.domain x
-      | .bound _ x _ d =>
-        unless (← p.domain x) == d do throw ("quantity bound requires domain " ++ d)
-      | .less x y =>
-        unless (← p.domain x) == (← p.domain y) do throw "quantity comparison across domains"
+      | .numeric _ => pure ()
       | .before _ x y | .within _ x y =>
         discard <| p.domain x
         discard <| p.domain y

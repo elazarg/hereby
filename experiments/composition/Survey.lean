@@ -52,14 +52,18 @@ private def inspectBook (d : Checked) : Except String Lean.Json := do
   let rules := d.plan.program.rules
   let comparisons := rules.flatMap fun r =>
     r.tests.filterMap fun
-    | .less x y => some (r.tests.any fun | .literal k _ => k == x || k == y | _ => false)
+    | .numeric c =>
+      if c.op != .below then none else
+        some (c.terms.any (fun | .amount .. => true | _ => false) ||
+          r.tests.any (fun | .literal k _ => c.roles.contains k | _ => false))
     | _ => none
   let tests := rules.flatMap Rule.tests
   let rows : List (String × Nat) := [
     ("readings", a.reports.length), ("extracted", names.length), ("grounds", grounds),
     ("compiled", rules.length), ("imports", s.dependencies.length),
     ("gates", s.definitions.countP (·.gate.isSome)),
-    ("counts", tests.countP fun | .exactly .. => true | _ => false),
+    ("counts", tests.countP fun | .aggregate (.count ..) _ => true | _ => false),
+    ("totals", tests.countP fun | .aggregate (.total ..) _ => true | _ => false),
     ("literalBounds", comparisons.count true), ("less", comparisons.length),
     ("durations", tests.countP fun | .within .. => true | _ => false),
     ("dates", tests.countP fun | .before .. => true | _ => false),

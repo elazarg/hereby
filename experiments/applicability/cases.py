@@ -90,15 +90,15 @@ def election():
 
 
 def recount():
-    for totals, gaps in product(subsets([6000, 10000]), subsets([0, 8, 10, 12])):
+    for totals, gaps in product(subsets([0, 8, 6000, 10000]), subsets([0, 8, 10, 12])):
         facts = [("votes cast", "West", "10000"), ("vote gap", "West", "Max", "Lee", "10"),
                  ("vote gap", "East", "Lee", "Lee", "0"), ("request made", "RO", "Judge", "East", "four")]
         facts += [("votes cast", "East", str(n)) for n in sorted(totals)]
         facts += [("vote gap", "East", "Lee", "Max", str(n)) for n in sorted(gaps)]
         expected = []
-        if totals != {10000} or len(gaps) != 1:
+        if len(totals) != 1 or len(gaps) != 1 or not min(totals) or min(gaps) > min(totals):
             expected.append(["review district", "East"])
-        elif min(gaps) * 1000 < 10000:
+        elif min(gaps) <= (min(totals) - 1) // 1000:
             expected.extend([[REQUEST, "RO", "Judge", "East"], ["timely request", "RO", "Judge", "East", "four"]])
         yield facts, expected
 
@@ -158,7 +158,7 @@ expected = {
     "recount": ({
         "same margin at two turnout levels": [[REQUEST, "RO", "Judge", "East"], west, timely],
         "missing and contradictory margins": [west]}, {
-        "same margin at two turnout levels": [["review district", "East"], west, timely],
+        "same margin at two turnout levels": [west, timely],
         "missing and contradictory margins": [["review district", "East"], ["review district", "West"]]})
 }
 
@@ -172,7 +172,7 @@ def main(tmp):
         target.write_text(src)
         jobs[target] = unit, dict(spec, queries=spec["queries"] + [review])
     require(sum(len(s["cases"]) for _, s in jobs.values()) == 34, "changed source cases")
-    for generate, n in [(finder, 64), (adoption, 32), (election, 64), (recount, 64)]:
+    for generate, n in [(finder, 64), (adoption, 32), (election, 64), (recount, 256)]:
         name = generate.__name__
         src = (LIVE / (name + ".book")).read_text()
         if name == "election":

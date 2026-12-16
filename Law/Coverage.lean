@@ -68,8 +68,9 @@ def check (p : Program) (initial : Policy) (links : List Law.Across.Link := []) 
       for test in r.tests do
         let some (mode,a) := test.read? | continue
         for req in known.filter (·.subject.name == a.name) do
-          if mode == .count then
-            throw s!"Under {r.label}, counting requires unconditional coverage of {a.name}"
+          if mode == .aggregate then
+            let action := match test with | .aggregate (.count ..) _ => "counting" | _ => "summing"
+            throw s!"Under {r.label}, {action} requires unconditional coverage of {a.name}"
           let gate := req.instantiate a
           if mode == .negative then
             let some g := gate

@@ -22,12 +22,16 @@ private def total (p : Program) (f : Frame) (tables : Tables) (g : Guard) : Bool
     allValues x (fun v => (f.times.lookup (d,v)).isSome)
   let numeric := fun x => allValues x (fun v => (quantity v).toOption.isSome)
   match g with
-  | .ask _ a | .exactly _ _ a => return (tables.lookup a.name).isSome
+  | .ask _ a | .aggregate (.count ..) a => return (tables.lookup a.name).isSome
+  | .aggregate (.total _ _ w k) a =>
+    let some weights := domain p f w | return false
+    let some keys := domain p f k | return false
+    return (tables.lookup a.name).isSome && weights.length * keys.length ≤ 65536 &&
+      g.quantities?.any (fun c => c.roles.all numeric)
   | .same .. => return true
   | .before _ x y | .within _ x y => return timed x && timed y
   | .literal x v => return (domain p f x).any (·.contains v)
-  | .less x y => return numeric x && numeric y
-  | .bound _ x .. => return numeric x
+  | .numeric c => return c.roles.all numeric
 
 /-- Index the next relation by the roles already bound. Repeated roles
     inside a single call are equated before forming the index. -/

@@ -30,10 +30,10 @@ def Clause.lower (c : Clause) (head : Atom) (resolve : Resolve) : Except String 
         let some time := call.action.bind (·.time) | throw "missing event time"
         return [ask,Guard.before true time limit]
       return [ask]
-    | .exactly n k call =>
+    | .aggregate m call =>
       let a ← resolve call
-      if a.name == head.name then throw "cannot count a relation while defining it"
-      return [.exactly n k a]
+      if a.name == head.name then throw "cannot aggregate a relation while defining it"
+      return [.aggregate m a]
     | .compare g => return [g]
   let r := Rel.Rule.mk c.label tests.flatten head
   unless unique (head.args ++ c.witnesses) do throw "repeated or shadowed role"

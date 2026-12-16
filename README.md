@@ -8,6 +8,14 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 ## What rules can it express?
 
+[How many votes make a majority?](experiments/quantities/README.md) Compare a candidate’s actual tally with the total for that poll. Use the same operations for a two-thirds test and a game where two rules can unlock the same energy cell.
+
+```text
+  "elected outright" for "poll", "candidate"
+    under "More than half of all votes" for some "votes"
+      if "received" and 2 × "votes" exceeds total "votes" over "candidate" in "received"
+```
+
 [What does the rule know?](experiments/depth/README.md) Explore 73 books and ten experiments that separate supplied judgments from executable reasoning. See why a promise and a performance can belong to different bargains, and how a shared identifier changes the answer.
 
 [Explore games and fiction](experiments/play/README.md) through seven archived rule systems and two follow-ups. Compare an offer of jam with a [promise to deliver it](experiments/promises/README.md). Then [play Lantern Paths](experiments/turns/README.md), a two-player game whose rules generate all 289 reachable positions.

@@ -11,7 +11,7 @@ This is a follow-up to the [identity audit](../induction/README.md#identity-and-
 | Inez finds two objects. The previous possessor of the bag is Inez herself. The possessor of the case is unknown. | Restore the bag to Inez and deposit the case with the mayor | Review the bag. Deposit the case with the mayor |
 | A court has made the understanding finding, but the child's age is missing | Consider the child's views. No explanation of the missing age-dependent result | Keep the independent duty and flag the age for review |
 | Two members were overlooked in each of two colleges, one with three and one with six members. Both were absent. | Nullity in both elections | Nullity for the smaller college. Review the larger college |
-| Both districts report an eight-vote margin. Turnout is 6,000 in East and 10,000 in West | The fixed threshold triggers a recount request for both | Review East. Require the request in West and recognize its timely filing |
+| Both districts report an eight-vote margin. Turnout is 6,000 in East and 10,000 in West | The fixed threshold triggers a recount request for both | No request in East. Require the request in West and recognize its timely filing |
 
 [Spain, Civil Code article 615](https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763#a615). The [finder book](../../examples/applicability/finder.book) distinguishes a genuinely unknown possessor from a known identity that the model does not handle. Treating Inez's own name as missing could send the bag to the mayor. The model instead requests review. It also expects one location and at most one known possessor per ordinary find. The text does not establish the status of finding one's own property. No global inequality between people is assumed.
 
@@ -19,7 +19,7 @@ This is a follow-up to the [identity audit](../induction/README.md#identity-and-
 
 [Code of Canon Law, canon 166 §§2–3](https://www.vatican.va/archive/cod-iuris-canonici/eng/documents/cic_lib1-cann145-196_en.html). Two omissions exceed a third of three and equal a third of six. The [election book](../../examples/applicability/election.book) counts members per election, even when the same people belong to both colleges. The original three-member interpretation is retained. Its scope condition also protects the personal recourse clause, which depends on the absence of automatic nullity. A larger college needs the general fractional test.
 
-[Canada Elections Act section 300(1)](https://laws-lois.justice.gc.ca/eng/acts/E-2.01/section-300.html). A margin of eight is below one thousandth of 10,000 and above one thousandth of 6,000. The [recount book](../../examples/applicability/recount.book) now requires the size assumptions that made the original threshold of ten meaningful. It checks two candidates, one validated leader, one validation date, one comparison margin between different candidates and one total of 10,000. The identification of the responsible officer and judge and the underlying vote counts remain outside the calculation. A recorded tie between different candidates is a real zero margin. A comparison of a candidate with herself supplies no margin.
+[Canada Elections Act section 300(1)](https://laws-lois.justice.gc.ca/eng/acts/E-2.01/section-300.html). A margin of eight is below one thousandth of 10,000 and above one thousandth of 6,000. The [recount book](../../examples/applicability/recount.book) originally sent districts with turnout other than 10,000 to review. The [quantity comparison](../quantities/README.md) now checks `1000 × "gap" is less than "total"`. The book requires two candidates, one validated leader, one validation date, one comparison margin between different candidates and one positive turnout at least as large as the margin. The identification of the responsible officer and judge and the underlying vote counts remain outside the calculation. A recorded tie between different candidates is a real zero margin. A comparison of a candidate with herself supplies no margin.
 
 ## Try a query
 
@@ -55,9 +55,9 @@ The [case comparison](cases.py) repeats **30 authored cases and four reviewer ch
 | Finds | 64 | Subsets of two locations and three prior possessors, treasure status, a second ordinary find held fixed |
 | Adoption | 32 | Subsets of three ages, the understanding finding and inability to express wishes |
 | Elections | 64 | Every subset of six people as members of one college, a second college held fixed |
-| Recounts | 64 | Subsets of two turnout figures and four margins, a self-comparison and a separate district held fixed |
+| Recounts | 256 | Subsets of four turnout figures (including zero) and four margins, a self-comparison and a separate district held fixed |
 
-All **224** combinations matched the expected query sets. These are tests designed alongside the changes. They cover finite variations of the assumptions, with some overlap between tests. The [Lean checks](Check.lean) also cover duplicate grounds, imported and renamed keys, lost keys, count and declaration errors, negative premises, summaries, registers, and English and Hebrew recovery in three presentations.
+All **416** combinations matched the expected query sets. These are tests designed alongside the changes. They cover finite variations of the assumptions, with some overlap between tests. The [Lean checks](Check.lean) also cover duplicate grounds, imported and renamed keys, lost keys, count and declaration errors, negative premises, summaries, registers, and English and Hebrew recovery in three presentations.
 
 ```sh
 bash experiments/check.sh
@@ -67,4 +67,4 @@ bash trials/23/check.sh /tmp/law-23
 
 The first command includes these development checks. The second runs the current reader against all 73 books, the 46 reviewer challenges and the 1,088 original generated cases. The last restores the original reader and runs the frozen trial separately.
 
-**Scope of the change.** Authors still choose which assumptions should limit a result. An omitted condition in prose has no automatic effect on execution. A count examines the supplied finite relation. It cannot establish the completeness of a real-world roster. Official tallies and fact-finder judgments remain inputs. The four revised examples preserve their stated boundaries. No general voting formula, identity policy or new logic was needed to check those boundaries.
+**Scope of the change.** Authors still choose which assumptions should limit a result. An omitted condition in prose has no automatic effect on execution. A count examines the supplied finite relation. It cannot establish the completeness of a real-world roster. Official tallies and fact-finder judgments remain inputs. The recount rule now varies turnout. The college example still limits the number of electors.

@@ -212,11 +212,13 @@ def compile (s : Source) : Except String Plan := do
   if let some fund := s.fund then
     let some step := last | throw "a single fund requires final results across readings"
     fund.validate step.program base.frame
-  -- A domain used with a numeric bound is a column of natural quantities.
+  -- Every domain used in arithmetic is a column of natural quantities.
   -- Validate it once, including unused entries and stages behind a register.
   let programs := [p] ++ middle.toList.map Window.program ++ last.toList.map Final.program
-  let units := programs.flatMap fun program => program.rules.flatMap fun r =>
-    r.tests.filterMap fun | .bound _ _ _ d => some d | _ => none
+  let mut units := []
+  for program in programs do
+    for test in program.rules.flatMap Rule.tests do
+      if let some c := test.quantities? then units := (← program.quantityDomain c) :: units
   for unit in units.eraseDups do
     let some values := base.frame.domains.lookup unit | throw ("missing domain " ++ unit)
     for x in values do

@@ -14,7 +14,7 @@ def phrases : List (String × String) := [
   ("at","במועד"), ("had already performed","כבר ביצע"), ("before","לפני"),
   ("Roles","תפקידים"), ("Findings","ממצאים"),
   ("import","ייבוא"), ("named","בשם"), ("providing","עם הגדרה של"), ("fixed","ממצא קבוע"), ("varying","ממצא משתנה"),
-  ("any","קיים"), ("over","מתוך הרשימה"), ("holding","בקיבוע"), ("=","="),
+  ("any","קיים"), ("over","מתוך הרשימה"), ("total","סכום"), ("holding","בקיבוע"), ("=","="), ("×","×"), ("+","+"),
   ("key","מפתח"), ("with one","עם ערך יחיד עבור"),
   ("In each reading","בכל גרסה בנפרד"), ("Across readings","הכרעה על סמך הגרסאות"),
   ("After the register","לאחר בדיקת המרשם"), ("Register","מרשם"),

@@ -8,6 +8,7 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Question | Start here |
 |---|---|
+| Can the rule compute a majority, a ratio or a player's remaining reserve? | [Exact quantities and grouped totals](quantities/README.md) |
 | Can one engine handle illegal moves and prohibited filings? | [Steps and event replay](steps/README.md) |
 | Can one book describe an entire game? | [Lantern Paths and the turn runner](turns/README.md) |
 | Which order did one act settle? | [Identity, allocation, roster evidence and indexed evaluation](identity/README.md) |

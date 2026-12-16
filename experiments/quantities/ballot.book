@@ -1,0 +1,33 @@
+Roles
+  "poll" from "polls"
+  "candidate" from "people"
+  "votes" from "votes"
+
+Findings
+  varying "received" for "poll", "candidate", "votes" with one "votes"
+
+In each reading
+  "elected outright" for "poll", "candidate"
+    under "More than half of all votes" for some "votes"
+      if "received" and 2 × "votes" exceeds total "votes" over "candidate" in "received"
+
+Evidence
+Domain "polls" contains "P"
+Domain "people" contains "Ada", "Bora", "Cem"
+Domain "votes" contains "20", "25", "45", "50", "51"
+Complete "received"
+
+Reading "Majority with fewer than fifty votes"
+Yes "received" for "P", "Ada", "45"
+Yes "received" for "P", "Bora", "20"
+Yes "received" for "P", "Cem", "20"
+
+Reading "Exactly half"
+Yes "received" for "P", "Ada", "45"
+Yes "received" for "P", "Bora", "25"
+Yes "received" for "P", "Cem", "20"
+
+Reading "Fifty one falls short"
+Yes "received" for "P", "Ada", "51"
+Yes "received" for "P", "Bora", "50"
+Yes "received" for "P", "Cem", "25"

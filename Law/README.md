@@ -54,15 +54,29 @@ The `articles` command prints the per-reading block with one condition per line.
 
 ## Quantity bounds
 
-A value supplied by evidence can be compared directly with a natural number. For example, the condition `"months" exceeds 6 "months of imprisonment"` checks that the role belongs to the named domain. The four operators are `is below`, `is at most`, `exceeds` and `is at least`. Use `is less than` between two roles when the second value comes from a schedule or other finding. See the [two alternatives](../experiments/structure/limits.book) in one book.
+A value supplied by evidence can be compared directly with a natural number. For example, the condition `"months" exceeds 6 "months of imprisonment"` checks that the role belongs to the named domain. Use `is below` for a strict comparison against one literal and `is less than` against another expression. The other operators are `is at most`, `exceeds`, `is at least` and `=`. Numeric equality requires natural quantities. The existing `equals` compares identities in any one domain. See the [two alternatives](../experiments/structure/limits.book) in one book.
 
-A literal bound costs no binding and need not appear in the evidence. Its role still needs an independent source if it is a hidden witness. Each domain used in a bound must contain only canonical decimal natural numbers. The book compiler checks even unused entries. The domain name supplies the unit, so an amount in months cannot be tested against a bound in years. The author chooses the units and supplies any conversions. Role substitutions leave the unit unchanged.
+A literal bound costs no binding and need not appear in the evidence. Its role still needs an independent source if it is a hidden witness. Each domain used in arithmetic must contain only canonical decimal natural numbers. The book compiler checks even unused entries. The domain name supplies the unit, so an amount in months cannot be tested against a bound in years. The author chooses the units and supplies any conversions. Role substitutions leave the unit unchanged.
 
-[Guard.read?](Relations/Syntax.lean) records direct reads, negative reads and counts. Counts and negatives over register effects require settlement. Across readings the compiler retains every-reading coverage for a requested relation whenever the guard key survives. A projected-away key still gives an uncovered answer. This does not authorize a negative premise without its explicit guard.
+### Exact expressions and grouped totals
+
+```text
+3 × "fee" = 2 × "value"
+1000 × "gap" is less than "total"
+"cost" + 1 "energy" is at most total "charge" over "cell" in "available"
+```
+
+Write sums on either side. Each term is a role, a positive integer multiple of a role, or a natural number followed by a quoted unit. Omit a multiplier of one. All terms must have the same unit. The comparison needs at least one numeric role. Intermediate results have arbitrary precision and stay outside the domain. Write exact proportions by cross multiplication and check any required denominator conditions separately.
+
+The right side can also be a grouped total. The last example ranges over the charge and cell columns of `available`, keeping every other argument fixed, including the pilot. Each distinct supported tuple contributes once. Use an input key to reject conflicting amounts for the same cell, or `with one` to require exactly one. Filtering and exceptions belong in the relation being totaled. The empty complete group sums to zero. As with an exact count, the grouping arguments can be renamed with `using`, the local columns cannot be rebound, and the relation must have unconditional coverage. See [worked examples and limits](../experiments/quantities/README.md).
+
+Lean clients can keep constructing `Guard.bound`, `Guard.less`, `Guard.exactly` and `Condition.exactly`. Exhaustive matches should use `.numeric` and `.aggregate` on guards, `.aggregate` on conditions and the corresponding `ReadMode.aggregate`. The [quantity syntax](Relations/Quantities.lean) distinguishes measured roles from constants and local columns. Books using the old role comparison now reject nonnumeric entries during checking even when an earlier premise would fail.
+
+[Guard.read?](Relations/Syntax.lean) records direct reads, negative reads and aggregates. Aggregates and negatives over register effects require settlement. Across readings the compiler retains every-reading coverage for a requested relation whenever the guard key survives. A projected-away key still gives an uncovered answer. This does not authorize a negative premise without its explicit guard.
 
 ## Inspecting a result
 
-Import [Law.Explanation](Explanation.lean) and call `Law.Book.Explanation.initial d` to inspect all bindings of the per-reading rules in a checked book. Each test records its Boolean result and any ground premise or observed column count. An explicit no, an omission under completeness, a filtered input and missing coverage have distinct representations. Successful matches are checked against the evaluator. See the [HTML inspector](../experiments/instances/README.md#inspect-any-small-book) for a client. This diagnostic enumerates unsuccessful assignments too. It covers only the initial stage, and can cost much more memory than a normal run.
+Import [Law.Explanation](Explanation.lean) and call `Law.Book.Explanation.initial d` to inspect all bindings of the per-reading rules in a checked book. Each test records its Boolean result and any ground premise, numeric operands, observed column count or contributing tuples. An explicit no, an omission under completeness, a filtered input and missing coverage have distinct representations. Successful matches are checked against the evaluator. See the [HTML inspector](../experiments/instances/README.md#inspect-any-small-book) for a client. This diagnostic enumerates unsuccessful assignments too. It covers only the initial stage, and can cost much more memory than a normal run.
 
 ## Shared findings
 
@@ -156,7 +170,7 @@ A single `only when` call applies to every clause of the definition. It names an
 
 The [query](Query.lean) answers each reading separately, or once for a result across readings. It distinguishes support, absence within scope, missing coverage and an unsettled register. The second example identifies the missing certification for Thursday. The first command exits 0. The second exits 2 because a required condition is missing. Invalid queries exit 3. Use `import Law.Query` and `d.query target` for the Lean API. [More cases and limits](../experiments/applicability/README.md) include directed actions and decisions on either side of a register.
 
-Lean clients that match on `Law.Book.Condition` or `Law.Rel.Guard` need to handle the new `.exactly` case. If you construct a `Definition` directly, its new `gate` field defaults to `none` in record syntax. Compiled `Window` and `Final` values now carry their own `coverage` policies. To inspect all requirements, read the compiled policy for the relevant stage. The history library now declares its conditions in the rules themselves, so inspecting `Interface.coverage` alone would miss them.
+Lean clients that match on `Law.Book.Condition` or `Law.Rel.Guard` should handle the `.aggregate` case for counts and totals. If you construct a `Definition` directly, its new `gate` field defaults to `none` in record syntax. Compiled `Window` and `Final` values now carry their own `coverage` policies. To inspect all requirements, read the compiled policy for the relevant stage. The history library now declares its conditions in the rules themselves, so inspecting `Interface.coverage` alone would miss them.
 
 ## Contracts for negative premises
 

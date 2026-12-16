@@ -27,15 +27,23 @@ private def check (t : Explanation.Test) : Json :=
     | .supplied (some value) => toJson [if value then "yes" else "no"]
     | .supplied none => toJson ["closed"]
     | .filtered => toJson ["filtered"]
-  Json.arr #[toJson t.passed,toJson item,toJson label,toJson t.count]
+  Json.arr #[toJson t.passed,toJson item,toJson label,toJson t.count,
+    toJson (t.totals.map fun (l,r) => (toString l,toString r)),toJson (t.contributors.map atom)]
 
 private def bilingual (text : String) : IO Json := do
   return toJson [text,← get (Hebrew.convert true text)]
 
+private def termSlots (xs : List Summand) : Names :=
+  xs.map fun | .role .. => "role" | .amount .. => "unit"
+
+private def measureSlots : Measure → Names
+  | .count .. => ["column"]
+  | .total lhs .. => termSlots lhs ++ ["column","column"]
+
 private def comparisonSlots : Guard → Names
-  | .bound .. => ["role","unit"]
+  | .numeric c => termSlots c.terms
   | .literal .. => ["role","literal"]
-  | .same .. | .less .. | .within .. | .before .. => ["role","role"]
+  | .same .. | .within .. | .before .. => ["role","role"]
   | _ => []
 
 private def signatureSlots (a : Atom) : Names :=
@@ -57,7 +65,7 @@ private def definitionData (d : Law.Book.Definition) : IO Json := do
   let slots := head ++ d.gate.toList.flatMap callSlots ++ d.clauses.flatMap fun cl =>
     ["label"] ++ List.replicate cl.witnesses.length "role" ++ cl.tests.flatMap fun
       | .test _ c => callSlots c
-      | .exactly _ _ c => "role" :: callSlots c
+      | .aggregate m c => measureSlots m ++ callSlots c
       | .compare g => comparisonSlots g
   let text := flow d.text
   unless (text.splitOn "\"").length == 2 * slots.length + 1 do
@@ -73,7 +81,7 @@ private def ruleData (r : Rule) : IO Json := do
     -- predicate share exactly the same spelling.
     let slots : List String := match g with
       | .ask _ a => signatureSlots a
-      | .exactly _ _ a => ["column","symbol"] ++ List.replicate a.args.length "role"
+      | .aggregate m a => measureSlots m ++ ["symbol"] ++ a.args.map fun x => if m.columns.contains x then "column" else "role"
       | _ => comparisonSlots g
     unless (text.splitOn "\"").length == 2 * slots.length + 1 do
       throw (IO.userError ("unexpected guard layout under " ++ r.label))

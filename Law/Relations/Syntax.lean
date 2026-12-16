@@ -1,4 +1,4 @@
-import Law.Draft
+import Law.Relations.Quantities
 
 /-! Finite nonrecursive rules. Names of roles, names of domains and values
     inside domains are separate. Rule variables are bound per rule. -/
@@ -11,46 +11,35 @@ structure Atom where
   args : Names
   deriving DecidableEq, Repr
 
-/-- Compare a role against a natural constant in its declared domain.
-    The constant is syntax and does not participate in binding enumeration. -/
-inductive Bound where
-  | below | atMost | above | atLeast
-  deriving DecidableEq, Repr
-
-def Bound.phrase : Bound → String
-  | .below => "is below"
-  | .atMost => "is at most"
-  | .above => "exceeds"
-  | .atLeast => "is at least"
-
-def Bound.test (op : Bound) (v n : Nat) : Bool :=
-  match op with
-  | .below => v < n
-  | .atMost => v ≤ n
-  | .above => v > n
-  | .atLeast => v ≥ n
-
 inductive Guard where
   | ask (positive : Bool) (atom : Atom)
-  | exactly (size : Nat) (role : String) (atom : Atom)
+  | aggregate (measure : Measure) (atom : Atom)
   | same (positive : Bool) (x y : String)
   | literal (role item : String)
-  | less (x y : String)
-  | bound (op : Bound) (role : String) (limit : Nat) (domain : String)
+  | numeric (comparison : Comparison)
   | before (strict : Bool) (x y : String)
   | within (periods : Nat) (event start : String)
   deriving DecidableEq, Repr
 
-/-- An exact count reads the entire column, even for a positive target.
+/-- Old construction and pattern syntax, with a single numeric semantics. -/
+@[match_pattern] def Guard.less (x y : String) : Guard :=
+  .numeric ⟨[.role 1 x],.below,[.role 1 y]⟩
+
+@[match_pattern] def Guard.bound (op : Bound) (x : String) (n : Nat) (d : String) : Guard :=
+  .numeric ⟨[.role 1 x],op,[.amount n d]⟩
+
+/-- An aggregate reads the entire column, even for a positive target.
     Keep the actual argument positions for dependency and coverage checks. -/
 inductive ReadMode where
-  | positive | negative | count
+  | positive | negative | aggregate
   deriving DecidableEq, Repr
+
+@[match_pattern] def ReadMode.count := ReadMode.aggregate
 
 def Guard.read? : Guard → Option (ReadMode × Atom)
   | .ask b a => some (if b then .positive else .negative, a)
-  | .exactly _ _ a => some (.count,a)
-  | .same .. | .literal .. | .less .. | .bound .. | .before .. | .within .. => none
+  | .aggregate _ a => some (.aggregate,a)
+  | .same .. | .literal .. | .numeric .. | .before .. | .within .. => none
 
 structure Rule where
   label : String
@@ -85,13 +74,15 @@ structure Program where
 def namesText (xs : Names) := String.intercalate ", " (xs.map quote)
 def Atom.text (a : Atom) := quote a.name ++ " for " ++ namesText a.args
 
+@[match_pattern] def Guard.exactly (n : Nat) (k : String) (a : Atom) : Guard :=
+  .aggregate (.count n k) a
+
 def Guard.text : Guard → String
   | .ask sign a => (if sign then "require " else "exclude ") ++ a.text
-  | .exactly n k a => s!"exactly {n} distinct " ++ quote k ++ " in " ++ a.text
+  | .aggregate m a => m.text ++ a.text
   | .same sign x y => quote x ++ (if sign then " equals " else " differs from ") ++ quote y
   | .literal x v => quote x ++ " has value " ++ quote v
-  | .bound op x n d => s!"{quote x} {op.phrase} {n} {quote d}"
-  | .less x y => quote x ++ " is less than " ++ quote y
+  | .numeric c => c.text
   | .within n x y => quote x ++ s!" is within {n} periods from " ++ quote y
   | .before s x y => quote x ++ (if s then " precedes " else " is no later than ") ++ quote y
 
@@ -127,33 +118,22 @@ def atom? (s : String) : Option Atom := do
   guard (validName n && a.text == s)
   return a
 
-def countParts? (s : String) : Option (Nat × String × String) := do
-  let head :: k :: " in " :: _ := s.splitOn "\"" | none
-  let ["exactly",n,"distinct",""] := head.splitOn " " | none
-  guard (validName k)
-  return (← n.toNat?,k,(s.dropPrefix (head ++ quote k ++ " in ")).toString)
-
 def guard? (s : String) : Option Guard := do
-  if s.startsWith "  exactly " then
-    let (n,k,t) ← countParts? (s.drop 2).toString
-    return .exactly n k (← atom? t)
+  guard (s.startsWith "  ")
+  let body := (s.drop 2).toString
+  if let some (m,t) := Measure.parse? body then
+    return .aggregate m (← atom? t)
   for (pre,sign) in [("  require ", true),("  exclude ",false)] do
     if s.startsWith pre then return .ask sign (← atom? (s.dropPrefix pre).toString)
+  if let some c := Comparison.parse? body then return .numeric c
   let ["  ",x,op,y,""] := s.splitOn "\"" | none
   guard (validName x && validName y)
-  for cmp in [Bound.below,.atMost,.above,.atLeast] do
-    let marker := " " ++ cmp.phrase ++ " "
-    if op.startsWith marker then
-      let tail := (op.dropPrefix marker).toString
-      if tail.endsWith " " then
-        return .bound cmp x (← (tail.dropEnd 1).toString.toNat?) y
   if let ["","is","within",n,"periods","from",""] := op.splitOn " " then
     return .within (← n.toNat?) x y
   match op with
   | " equals " => return .same true x y
   | " differs from " => return .same false x y
   | " has value " => return .literal x y
-  | " is less than " => return .less x y
   | " precedes " => return .before true x y
   | " is no later than " => return .before false x y
   | _ => none

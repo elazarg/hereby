@@ -68,13 +68,18 @@ Domain "points" contains "1", "bad"
 At 1 in "points" place "1"
 Complete "edge"
 Complete "listed""#
-  for (raw,why) in [(base,"missing time"),(base.replace "precedes" "is less than","natural quantity"),
-      ((base.replace "precedes" "differs from").replace "\nComplete \"listed\"" "","no finding")] do
+  -- Numeric domains are checked at load. Inject the bad value into a
+  -- fresh runtime record to exercise the independent index precondition.
+  let malformed := (← get (Surface.read base)).plan.base
+  for (raw,record,why) in [(base,none,"missing time"),
+      ((base.replace "precedes" "is less than").replace "bad" "2",some malformed,"natural quantity"),
+      ((base.replace "precedes" "differs from").replace "\nComplete \"listed\"" "",none,"no finding")] do
     let d ← get (Surface.read raw)
     let p := d.plan
-    check (Law.Indexed.run? p.first p.base).isNone "pruned error"
-    let .error msg := p.first.run p.base.frame (p.base.lookup []) | throw (IO.userError "missing error")
-    let .error actual := p.initial p.base | throw (IO.userError "hidden error")
+    let r := record.getD p.base
+    check (Law.Indexed.run? p.first r).isNone "pruned error"
+    let .error msg := p.first.run r.frame (r.lookup []) | throw (IO.userError "missing error")
+    let .error actual := p.initial r | throw (IO.userError "hidden error")
     check (actual == msg && actual.contains why) actual
 
 private def pages : IO Unit := do

@@ -72,20 +72,55 @@ def quantity (s : String) : Except String Nat := do
   unless toString n == s do throw "use canonical decimal quantities"
   return n
 
+/-- Evaluate the authored expressions without rounding or bounded arithmetic.
+    No intermediate total needs to be a member of the evidence domain. -/
+def sumTerms (env : Env) (side : List Summand) : Except String Nat :=
+  side.foldlM (fun total term => do
+    match term with
+    | .role n x => return total + n * (← quantity (← value env x))
+    | .amount n _ => return total + n) 0
+
+def Comparison.totals (c : Comparison) (env : Env) : Except String (Nat × Nat) := do
+  return (← sumTerms env c.left, ← sumTerms env c.right)
+
+/-- Count distinct index values, optionally weighted by the amount column.
+    Each supported tuple contributes once, regardless of proof multiplicity.
+    Every lookup, even for zero weight, must succeed. -/
+def Measure.observe (m : Measure) (p : Program) (f : Frame) (ask : Lookup)
+    (env : Env) (a : Atom) : Except String Nat := do
+  let column := fun x => do
+    let d ← p.domain x
+    needSome ("missing column domain " ++ d) (f.domains.lookup d)
+  match m with
+  | .count _ k => countColumn ask (← column k) env k a
+  | .total _ _ w k =>
+    let xs ← column k
+    let amounts ← column w
+    if xs.length * amounts.length > 65536 then throw "too many assignments for a total"
+    let mut result := 0
+    for item in amounts.eraseDups do
+      let n ← quantity item
+      let count ← countColumn ask xs ((w,item) :: env) k a
+      result := result + n * count
+    return result
+
+def Measure.test (m : Measure) (env : Env) (observed : Nat) : Except String Bool := do
+  match m with
+  | .count target _ => return observed == target
+  | .total lhs op .. => return op.test (← sumTerms env lhs) observed
+
 def checkGuard (p : Program) (f : Frame) (ask : Lookup) (env : Env) :
     Guard → Except String Bool
   | .ask sign a => do return (← ask (← ground env a)) == sign
-  | .exactly n k a => do
-    let domain ← p.domain k
-    let xs ← needSome ("missing column domain " ++ domain) (f.domains.lookup domain)
-    return (← countColumn ask xs env k a) == n
+  | .aggregate m a => do m.test env (← m.observe p f ask env a)
   | .same sign x y => do return ((← value env x) == (← value env y)) == sign
   | .literal x v => do
     let d ← p.domain x
     unless ((f.domains.lookup d).getD []).contains v do throw s!"{v} outside {d}"
     return (← value env x) == v
-  | .bound op x n _ => do return op.test (← quantity (← value env x)) n
-  | .less x y => do return (← quantity (← value env x)) < (← quantity (← value env y))
+  | .numeric c => do
+    let (lhs,rhs) ← c.totals env
+    return c.op.test lhs rhs
   | .within n event start => do
     let t ← moment p f env event
     let a ← moment p f env start

@@ -21,9 +21,10 @@ private def inspect (d : Checked) : Json := Id.run do
       for g in r.tests do
         match g with
         | .ask .. => pure ()
-        | .exactly .. => ops := ops.push "count"
+        | .aggregate (.count ..) _ => ops := ops.push "count"
+        | .aggregate (.total ..) _ => ops := ops.push "total"
         | .before .. | .within .. => ops := ops.push "clock"
-        | .less .. | .bound .. => ops := ops.push "quantity"
+        | .numeric .. => ops := ops.push "quantity"
         | .same .. | .literal .. => ops := ops.push "equality"
     entries := entries.push (sig.name,Json.mkObj [("copy",toJson copy),("ops",toJson ops.toList.eraseDups)])
   return Json.mkObj entries.toList

@@ -216,7 +216,7 @@ function syntax(e,test,env,ground){
    const binding=ground?format(s,new Map(s.roles.map((r,q)=>[r,ground[1][q]]))):"";
    token(e,part,s.kind,declaration(s,binding));
   }else if(slot==="role"||slot==="column"){
-   token(e,part,"role",name+" ∈ "+roles.get(name)+(env.has(name)?"\n"+name+" = "+env.get(name):""));
+   token(e,part,"role",name+" ∈ "+roles.get(name)+(slot==="column"?"\n"+(h?"עמודה מקומית":"Local aggregate column"):env.has(name)?"\n"+name+" = "+env.get(name):""));
   }else token(e,part,"role",(slot==="unit"?"Numeric domain · ":"Literal · ")+part);
  }
 }
@@ -326,7 +326,7 @@ function draw(){
   marker(head,ok?"supported":"absent");item(head,"bdi",label);
   const hidden=binding.filter(([r])=>!sig.roles.includes(r));
   if(hidden.length) item(head,"small"," · "+hidden.map(([r,x])=>r+" = "+x).join(", "));
-  checks.forEach(([pass,a,source,amount],idx)=>{
+  checks.forEach(([pass,a,source,amount,totals,contributors],idx)=>{
    const test=rule.tests[idx], line=item(body,"div","","test");
    marker(line,source?.[0]==="uncovered"?"uncovered":pass?"supported":"absent");
    const state=source?.[0]==="uncovered"?"Missing coverage":pass?"Condition passed":"Condition failed";
@@ -335,8 +335,18 @@ function draw(){
    syntax(item(group,"div","","code"),test,env,a);
    const actual=[...new Set(test.roles)].map(r=>r+" = "+env.get(r));
    if(amount!==null)actual.push("count = "+amount);
+   if(totals)actual.push("left = "+totals[0],"right = "+totals[1]);
    if(source)actual.push(reason(source));
    item(group,"small",actual.join("  ·  ")).dir="auto";
+   if(contributors?.length){
+    const rows=item(group,"details","");
+    item(rows,"summary",(h?"רשומות בחישוב":"Contributing rows")+" · "+contributors.length);
+    for(const row of contributors){
+     const target=lookup.get(key(row)), text=row[0]+" ("+row[1].join(", ")+")";
+     if(target===undefined)item(rows,"div",text);
+     else item(rows,"button",text).onclick=()=>go(b,i,target,h);
+    }
+   }
    if(a&&lookup.has(key(a))){
     const target=lookup.get(key(a));
     const link=item(line,"button",j===target?"Self reference":"Inspect →");

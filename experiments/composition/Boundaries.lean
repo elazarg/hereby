@@ -73,7 +73,7 @@ private def prices : IO Unit := do
   let smaller ← change amount "\"9\", \"10\"" "\"9\""
   rejects (run smaller) "outside units"
   let malformed ← change amount "\"9\", \"10\"" "\"9\", \"10\", \"unpriced\""
-  discard <| get (Surface.read malformed)
+  rejects (Surface.read malformed) "expected a natural quantity"
   rejects (run malformed) "expected a natural quantity"
   let large ← change amount "\"9\", \"10\"" (namesText ((List.range 257).map toString))
   let p := (← get (Surface.read large)).plan

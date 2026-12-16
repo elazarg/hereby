@@ -176,6 +176,10 @@ structure Variable where
   name : String
   source : String
   parents : List String := []
+  /-- Earlier variables this one is judged unrelated to once its parents
+      are known, each with the source of that judgment. The table
+      multiplies, and a multiplication nobody vouched for is refused. -/
+  apart : List (String × String) := []
   /-- The parents' values in order, then the weight of each value. -/
   table : List (List String × List (String × Nat))
   deriving Repr, DecidableEq
@@ -204,6 +208,16 @@ def check (model : List Variable) : Except String Unit := do
       let some earlier := seen.find? (·.name == parent)
         | throw s!"{v.name} — depends on {parent}, which is not declared earlier"
       domains := domains ++ [earlier.values]
+    for (other,_) in v.apart do
+      if v.parents.contains other then throw s!"{v.name} — {other} is both a parent and unrelated"
+      unless seen.any (·.name == other) do
+        throw s!"{v.name} — unrelated to {other}, which is not declared earlier"
+    for earlier in seen do
+      unless v.parents.contains earlier.name do
+        match v.apart.lookup earlier.name with
+        | some source =>
+          if source.isEmpty then throw s!"{v.name} — being unrelated to {earlier.name} needs a source"
+        | none => throw s!"{v.name} — say whether it depends on {earlier.name}"
     let keys := v.table.map Prod.fst
     unless distinct keys && keys.all (products domains).contains &&
         keys.length == (products domains).length do

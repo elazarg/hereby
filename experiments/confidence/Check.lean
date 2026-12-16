@@ -61,13 +61,14 @@ private def tide : Variable :=
   { name := "depth", source := "Tide table, deep one day in three", table := [([],[("3",1),("2",2)])] }
 
 /-- A scout who reports the true state `right` times in `outOf`. -/
-private def scout (name : String) (right outOf : Nat) : Variable :=
-  { name, source := s!"{name}'s record, {right} of {outOf} notes confirmed", parents := ["depth"],
+private def scout (name : String) (right outOf : Nat) (apart : List (String × String) := []) : Variable :=
+  { name, source := s!"{name}'s record, {right} of {outOf} notes confirmed", parents := ["depth"], apart,
     table := [(["3"],[("affirms",right),("denies",outOf - right)]),
               (["2"],[("affirms",outOf - right),("denies",right)])] }
 
 private def echo : Variable :=
   { name := "Mo", source := "Mo copies Ira's note", parents := ["Ira"],
+    apart := [("depth","Mo copies without looking at the gate")],
     table := [(["affirms"],[("affirms",5)]),(["denies"],[("denies",5)])] }
 
 private def notes := [("Ira","N1"),("Mo","N2")]
@@ -126,7 +127,7 @@ private def updating : IO Unit := do
   expect ((← one.decide half [ira] (east "available")) == .yes) "lower bound suffices"
   expect ((← one.decide most [ira] (east "priority.accepted")) == .no) "one note falls short"
   -- A second note counts only as far as it is independent of the first.
-  let (two,_) ← passage header [tide,scout "Ira" 4 5,scout "Mo" 4 5]
+  let (two,_) ← passage header [tide,scout "Ira" 4 5,scout "Mo" 4 5 [("Ira","Separate watches")]]
   let (copy,_) ← passage header [tide,scout "Ira" 4 5,echo]
   let both := fun (s : Study) => [s.said "N1" "affirms",s.said "N2" "affirms"]
   let agree ← two.tally (both two) (east "deep enough")
@@ -173,13 +174,14 @@ private def release : IO Unit := do
   let act : Variable :=
     { name := "released", source := "Ledger entry, three chances in five",
       table := [([],[("yes",3),("no",2)])] }
-  let mind := fun (source : String) (parents : List String) table =>
-    ({ name := "knew", source, parents, table } : Variable)
+  let mind := fun (source : String) (parents : List String) (apart : List (String × String)) table =>
+    ({ name := "knew", source, parents, apart, table } : Variable)
   let tables := [
-    ("independent",mind "Clerk's assessment, unrelated to the ledger" [] [([],[("yes",3),("no",2)])]),
-    ("together",mind "Only a keeper who knew would release" ["released"]
+    ("independent",mind "Clerk's assessment" [] [("released","The clerk never saw the ledger")]
+      [([],[("yes",3),("no",2)])]),
+    ("together",mind "Only a keeper who knew would release" ["released"] []
       [(["yes"],[("yes",5)]),(["no"],[("no",5)])]),
-    ("apart",mind "A keeper who knew would mostly refuse" ["released"]
+    ("apart",mind "A keeper who knew would mostly refuse" ["released"] []
       [(["yes"],[("yes",1),("no",2)]),(["no"],[("yes",3)])])]
   let listed := (← get (Surface.read src)).source.readings.map (·.name)
   let half : Threshold := ⟨.above,1,2⟩
@@ -226,6 +228,11 @@ private def refusals : IO Unit := do
   rejects (worlds [tide,short]) "each combination of parent values"
   rejects (worlds [{ tide with source := "" }]) "needs a source"
   rejects (worlds [tide,tide]) "declared twice"
+  -- A second scout with no word on the first would be multiplied in as unrelated.
+  rejects (worlds [tide,scout "Ira" 4 5,scout "Mo" 4 5]) "say whether it depends on Ira"
+  rejects (worlds [tide,scout "Ira" 4 5,scout "Mo" 4 5 [("Ira","")]]) "being unrelated to Ira needs a source"
+  rejects (worlds [tide,scout "Ira" 4 5 [("depth","A hunch")]]) "both a parent and unrelated"
+  rejects (worlds [tide,scout "Ira" 4 5 [("Mo","A hunch")]]) "not declared earlier"
   let half : Threshold := ⟨.above,1,2⟩
   rejects (half.evaluate []) "no reading with positive weight"
   rejects ((Threshold.mk .above 1 0).evaluate [(1,.yes)]) "positive denominator"
@@ -242,8 +249,8 @@ private def refusals : IO Unit := do
                   ira.decide half [ira.said "N1" "affirms" "West"] deep] do
     let .error e ← attempt.toBaseIO | throw (IO.userError "accepted an observation with no weight")
     expect (toString e == "no reading with positive weight") (toString e)
-  IO.println ("Refused · uneven table, late parent, missing row, unsourced weight, empty observation," ++
-    " note from an unadmitted scout, zero denominator")
+  IO.println ("Refused · uneven table, late parent, missing row, unsourced weight, unstated independence," ++
+    " empty observation, note from an unadmitted scout, zero denominator")
 
 def main : IO Unit := do
   updating

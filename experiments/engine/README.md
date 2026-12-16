@@ -43,6 +43,18 @@ The index counts one dimension per distinct role in a call. It counts supplied r
 
 [Execution](../../Law/BookRun.lean) passes completed layers into calculations, installs all their validated outputs, and starts separate environments for the settled register and final decision. A completed relation with no successful rows still has known membership. If a later layer cannot use the index, that layer uses the exhaustive evaluator with the results already computed. Focused runs never publish a selected subset as a complete index.
 
+## What does the hash join prove?
+
+Consider two bindings, `(z=2, x=A)` and `(z=1, x=B)`. The next call asks for rows at `(x,y,y,z)`. A row `(A,c,c,2)` extends the first binding with `y=c`. A row `(A,c,b,2)` would give the same role two different values. A row `(A,d,d,1)` would change the bound value of `z`. Both fail. If the first row appears twice, the join retains both occurrences. A completed relation separately decides which tuples are distinct.
+
+[Join.lean](../../Law/Indexed/Join.lean) checks three properties of the code that actually enumerates bindings.
+
+1. `compatible_iff_extension` says a row passes the compatibility test exactly when some extension of the current binding grounds the call to that row. `scan_eq_ground` shows that the selected extension works with the ordinary evaluator's `ground` function.
+2. `run_eq_scan` says the hash join produces the same list as trying each row for each incoming binding. This includes order, empty selections and duplicates. For any supplied limit it returns the whole list if it fits and requests fallback otherwise.
+3. `Work.add` preserves the role set required by those theorems. Starting with a single empty binding, each intermediate table carries a proof that the planner knows exactly which roles have values. The same operation handles a role introduced from its domain.
+
+This verifies one join on the given rows. A whole rule also depends on input coverage, choice of tables, restoration of domain order after several joins and evaluation of other guards. The engine still checks those together by comparison with the reference.
+
 ## A real loss of information
 
 Suppose one alternative supplies evidence for slots `x,y` and another for `x,z`. Intersecting them leaves only `x`. Now bind `y` and `z` to the same witness. **Both alternatives supply that witness.** Intersecting before substitution loses the reason why.
@@ -79,6 +91,6 @@ For the broader regression, `python3 -B experiments/induction/regression.py corp
 ## Next design decisions
 
 1. Reduce peak candidate counts and avoid recomputing earliest selections. The 65,536 bound on intermediate joins remains. A sparse input can still produce a large set of deferred instances. Calculations retain their own enumeration limits. A genuinely incomplete read falls back within its layer, so a large product in that same layer can still prevent a precise missing-cell report.
-2. Prove candidate completeness and order for one join, then prove that the ready queue refines finite support. The coverage theorem addresses key substitution. General correctness of the analysis, join and queue remains open.
+2. Extend the single-join proof through the planner and domain-order sort. Prove that the ready queue refines finite support. The coverage theorem currently addresses key substitution. Correctness of the full coverage analysis remains open.
 3. Give resolved predicates and argument positions typed internal identities, and attach source spans to the syntax that produced them. Keep action status as structured data through resolution. Preserve the current printers as compatibility tests. This removes reliance on display strings for relation identity and diagnostics.
 4. Evaluate richer rules against those contracts. Named counts, totals and roster decisions already supply useful computed values and bounded quantification. Inline disjunction must specify how overlapping branches affect grounds. Mutual positive recursion needs a shared least fixed point and a documented order for explanations. Domain concepts such as ferry direction, inspection policy and replacement eligibility belong in books or libraries.

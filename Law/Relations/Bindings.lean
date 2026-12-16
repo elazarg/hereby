@@ -94,19 +94,21 @@ private theorem read_args (env : Env) (args row : Names) :
         simp [value,needSome,h,Bind.bind,Except.bind,pure,Except.pure] <;>
         specialize ih xs <;> rw [ht] at ih <;> grind
 
-private theorem ground_eq (call : Atom) (row : Names) (env : Env) :
-      ground env call = .ok {call with args := row} ↔
-      call.args.mapM (value env) = .ok row := by
-    unfold ground
-    cases h : call.args.mapM (value env) <;> simp [Bind.bind,Except.bind,pure,Except.pure]
+/-- Grounding requires the supplied value at each argument position.
+    The same slot may occur in more than one position. -/
+theorem ground_iff_lookup (call : Atom) (row : Names) (env : Env) :
+    ground env call = .ok {call with args := row} ↔
+      call.args.length = row.length ∧ ∀ p ∈ call.args.zip row, env.lookup p.1 = some p.2 := by
+  rw [← read_args]
+  unfold ground
+  cases h : call.args.mapM (value env) <;> simp [Bind.bind,Except.bind,pure,Except.pure]
 
 /-- The index discards a row at this check exactly when no binding can
     read it through the call, even before imposing the role domains. -/
 theorem fits_iff_ground (call : Atom) (row : Names) :
     fits call.args row = true ↔ ∃ env, ground env call = .ok {call with args := row} := by
-  simp only [fits, Bool.and_eq_true, beq_iff_eq, consistent, ground_eq, read_args]
+  simp only [fits, Bool.and_eq_true, beq_iff_eq, consistent, ground_iff_lookup]
   grind
-
 
 private theorem key_lookup {env : Env} (keys : (env.map Prod.fst).Nodup)
     {k v : String} (mem : (k,v) ∈ env) : env.lookup k = some v := by
@@ -136,7 +138,7 @@ private theorem agrees_head {env : Env} {head : Atom} {row : Names}
     (keys : (env.map Prod.fst).Nodup) (slots : head.args.Nodup)
     (scope : ∀ k ∈ head.args, k ∈ env.map Prod.fst) (arity : head.args.length = row.length) :
     agrees (head.args.zip row) env = true ↔ ground env head = .ok {head with args := row} := by
-  rw [agrees, List.all_eq_true, ground_eq, read_args]
+  rw [agrees, List.all_eq_true, ground_iff_lookup]
   constructor
   · intro h
     refine ⟨arity,?_⟩

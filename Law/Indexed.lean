@@ -1,5 +1,5 @@
 import Law.Layers
-import Law.Relations.Bindings
+import Law.Indexed.Join
 
 /-! Indexed evaluation of finite relations with known membership on each call. Fall back to
     Layers.Checked.run on any failed precondition, including resource bounds.
@@ -34,27 +34,6 @@ private def total (p : Program) (f : Frame) (tables : Tables) (g : Guard) : Bool
   | .literal x v => return (domain p f x).any (·.contains v)
   | .numeric c => return c.roles.all numeric
 
-/-- Index the next relation by the roles already bound. Repeated roles
-    inside a single call are equated before forming the index. -/
-private def join (left : Array Env) (known : Names) (args : Names) (rows : List Names) :
-    Option (Array Env) := do
-  let shared := args.filter known.contains
-  let fresh := args.eraseDups.filter (!known.contains ·)
-  let mut index : Std.HashMap Names (Array Env) := {}
-  for row in rows do
-    let env := args.zip row
-    unless Bindings.fits args row do continue
-    let key ← shared.mapM (env.lookup ·)
-    let part ← fresh.mapM fun x => do return (x,← env.lookup x)
-    index := index.insert key ((index.getD key #[]).push part)
-  let mut out := #[]
-  for env in left do
-    let key ← shared.mapM (env.lookup ·)
-    for part in index.getD key #[] do
-      if out.size >= 65536 then return ← none
-      out := out.push (env ++ part)
-  return out
-
 /-- Enumerate a subset of the reference product, in the same order.
     Domain rank restores witness order independently of join or input order. -/
 def candidates (p : Program) (f : Frame) (tables : Tables) (r : Rel.Rule)
@@ -70,21 +49,19 @@ def candidates (p : Program) (f : Frame) (tables : Tables) (r : Rel.Rule)
     let .ask true a := g | continue
     let rows ← tables.lookup a.name
     inputs := (a.args,rows) :: inputs
-  let mut known := []
-  let mut work := #[[]]
+  let mut work := Join.start
   for (args,rows) in inputs.mergeSort (fun a b => a.2.length <= b.2.length) do
-    work ← join work known args rows
-    if work.isEmpty then return []
-    known := args ++ known
+    work ← work.add args rows
+    if work.rows.isEmpty then return []
   let mut columns := []
   for x in r.vars do
     let values ← domain p f x
-    if !known.contains x then
-      work ← join work known [x] (values.map fun v => [v])
+    if !work.known.contains x then
+      work ← work.add [x] (values.map fun v => [v])
     let ranks := Std.HashMap.ofList values.zipIdx
     columns := columns ++ [(x,values.length,ranks)]
   let mut ordered := #[]
-  for env in work do
+  for env in work.rows do
     let mut rank := 0
     let mut binding := []
     for (x,size,ranks) in columns do

@@ -337,7 +337,27 @@ Register"#
   expect (msg.contains "no finding for \"signed\" for \"P\"") msg
   IO.println "132 stations · indexed joins around a calculation, register and summary, late error preserved"
 
+/-- Hand-written expected rows exercise the common scan and join semantics.
+    Neither sorting by key nor treating proofs as a set would give this list. -/
+private def joinBudget : IO Unit := do
+  let some first := Law.Indexed.Join.start.add ["z","x"] [["2","A"],["1","B"]]
+    | throw (IO.userError "seed join")
+  let args := ["x","y","y","z"]
+  let rows := [["B","t","t","1"], ["A","c","c","2"], ["A","c","b","2"],
+               ["A","d","d","1"], ["A","b","b","2"], ["A","c","c","2"]]
+  let expected : Array Env := #[
+    [("z","2"),("x","A"),("y","c")], [("z","2"),("x","A"),("y","b")],
+    [("z","2"),("x","A"),("y","c")], [("z","1"),("x","B"),("y","t")]]
+  for limit in [:6] do
+    let result := Law.Indexed.Join.run first.rows first.known args rows limit
+    expect (result == if limit < 4 then none else some expected) "join order, multiplicity or bound"
+  let some joined := first.add args rows | throw (IO.userError "join refused")
+  let some noRows := joined.add ["x"] [["other"]] | throw (IO.userError "empty selection refused")
+  expect (joined.rows == expected && noRows.rows.isEmpty) "join chain"
+  IO.println "Hash join · two shared roles, repeated slots, duplicate rows, exact limits and empty continuation"
+
 def main : IO Unit := do
+  joinBudget
   stages
   footprints
   wide

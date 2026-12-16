@@ -82,7 +82,7 @@ inductive Condition where
   deriving Repr, DecidableEq
 
 @[match_pattern] def Condition.exactly (n : Nat) (k : String) (a : Call) : Condition :=
-  .aggregate (.count n k) a
+  .aggregate (.count .equal n k) a
 
 def Condition.text : Condition → String
   | .test b c =>

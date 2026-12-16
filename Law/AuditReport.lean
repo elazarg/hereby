@@ -1,6 +1,7 @@
 import Law.Audit
 import Law.Hebrew
 import Law.Evidence
+import Law.Quantification
 
 namespace Law.Book
 open Law.Rel Law.Draft
@@ -67,35 +68,63 @@ def Surface.inspectionReport (lang : Language) (d : Checked)
     lines := lines.push (title ++ " — " ++ text)
   return (String.intercalate "\n" lines.toList, if incomplete then 2 else 0)
 
-private def reportAnswers (lang : Surface.Language) (d : Checked)
-    (rows : List (Option Nat × Answer × Option SearchResult)) : String × UInt32 := Id.run do
+def Verdict.text (he : Bool) : Verdict → String
+  | .yes => if he then "כן" else "Yes"
+  | .no => if he then "לא" else "No"
+  | .unresolved => if he then "אין די כיסוי" else "Unresolved"
+  | .pending => if he then "ממתינים להשלמת הבדיקה במרשם" else "Pending"
+
+def Verdict.incomplete (v : Verdict) := v == .pending || v == .unresolved
+
+def Quantifier.report (he : Bool) (q : Quantifier) (t : Option Tally) : String := Id.run do
+  let status := (q.evaluate t).text he
+  let some counts := t | return status
+  let bounds := if counts.lower == counts.upper then toString counts.lower
+    else s!"{counts.lower}–{counts.upper}"
+  return status ++ (if he then " · מספר התומכים " else " · Support count ") ++ bounds ++
+    (if he then " מתוך " else " of ") ++ toString counts.total
+
+def Surface.responseReport (lang : Language) (d : Checked) (r : Response) : String × UInt32 := Id.run do
   let he := lang == .he
   let w := if he then Hebrew.words else ({} : ReportWords)
   let mut lines := #[]
   let mut incomplete := false
-  for (index,answer,search) in rows do
-    let title := (index.map (readingTitle w d)).getD w.across
-    let links := if index.isNone then d.plan.last.toList.flatMap Final.links else []
-    if answer matches .pending | .uncovered _ then incomplete := true
-    lines := lines.push (title ++ " — " ++ answerText he w links answer)
-    let some result := search | continue
-    let some members := result.members | continue
-    let fixed := result.question.fixed.map fun (k,x) => quote k ++ " = " ++ quote x
-    lines := lines.push ("  " ++ (if he then "רשימה מלאה " else "Complete roster ") ++
-      quote result.question.roster ++ " · " ++ String.intercalate " · " (fixed ++ [toString members.length]))
-    for m in members do
-      lines := lines.push ("    " ++ describeKey he [] (some m.target) ++ " — " ++ answerText he w links m.answer)
-      lines := lines.push ("      " ++ (if he then "ברשימה לפי " else "Listed under ") ++ labels m.membership)
-      if m.answer == .absent && !m.required.isEmpty then
-        lines := lines.push ("      " ++ (if he then "כיסוי לפי " else "Covered by ") ++
-          String.intercalate ", " (m.required.map (describeKey he links)))
+  let title := fun (index : Option Nat) => (index.map (readingTitle w d)).getD w.across
+  let links := fun (index : Option Nat) => if index.isNone then d.plan.last.toList.flatMap Final.links else []
+  match r.answers with
+  | .ground rows =>
+    for (index,answer) in rows do
+      if answer.verdict.incomplete then incomplete := true
+      lines := lines.push (title index ++ " — " ++ answerText he w (links index) answer)
+  | .roster q rows =>
+    for result in rows do
+      let index := result.index
+      let links := links index
+      let t := result.tally
+      if (q.evaluate t).incomplete then incomplete := true
+      let detail := if q == .any then answerText he w links result.answer else q.report he t
+      lines := lines.push (title index ++ " — " ++ detail)
+      let some members := result.members | continue
+      let fixed := result.question.fixed.map fun (k,x) => quote k ++ " = " ++ quote x
+      lines := lines.push ("  " ++ (if he then "רשימה מלאה " else "Complete roster ") ++
+        quote result.question.roster ++ " · " ++ String.intercalate " · " (fixed ++ [toString members.length]))
+      for m in members do
+        lines := lines.push ("    " ++ describeKey he [] (some m.target) ++ " — " ++ answerText he w links m.answer)
+        lines := lines.push ("      " ++ (if he then "ברשימה לפי " else "Listed under ") ++ labels m.membership)
+        if m.answer == .absent && !m.required.isEmpty then
+          lines := lines.push ("      " ++ (if he then "כיסוי לפי " else "Covered by ") ++
+            String.intercalate ", " (m.required.map (describeKey he links)))
+  if let some (scope,t) := r.across then
+    let q := Quantifier.ofScope scope
+    lines := lines.push (w.across ++ " — " ++ q.report he t)
+    incomplete := (q.evaluate t).incomplete
   return (String.intercalate "\n" lines.toList, if incomplete then 2 else 0)
 
 def Surface.queryReport (lang : Language) (d : Checked) (rows : List (Option Nat × Answer)) :=
-  reportAnswers lang d (rows.map fun (i,a) => (i,a,none))
+  responseReport lang d ⟨.ground rows,none⟩
 
 def Surface.searchReport (lang : Language) (d : Checked) (rows : List SearchResult) :=
-  reportAnswers lang d (rows.map fun r => (r.index,r.answer,some r))
+  responseReport lang d ⟨.roster .any rows,none⟩
 
 def Surface.conflictReport (lang : Language) (d : Checked) (rows : List AuditRow) :
     String × UInt32 := Id.run do

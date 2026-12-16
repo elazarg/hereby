@@ -93,7 +93,7 @@ footer{margin:24px 0}
 <label>Arguments<select id="args" dir="auto"></select></label>
 </div>
 <div class="grid">
-<aside><h2>Readings</h2><p>Choose a case to inspect the same question.</p><div id="cases"></div></aside>
+<aside><h2>Readings</h2><p id="caseNote">Choose a case to inspect the same question.</p><div id="cases"></div></aside>
 <section aria-live="polite">
 <div id="answer" class="result"></div>
 <details id="grounds" open><summary>Evidence for this reading</summary>
@@ -134,8 +134,8 @@ const marker=(p,status)=>{
 let b,i,j,k,h,book,roles,sigs,rules,lookup,choices;
 const dir=()=>h?"rtl":"ltr";
 const fill=(box,options,value)=>{box.replaceChildren(...options.map(([n,x])=>new Option(x,n)));box.value=value};
-function go(b,i,j,h){
- const next=[b+1,i+1,j+1,h].join("/");
+function go(b,i,j,h,question=books[b]===book?k:0){
+ const next=[b+1,i+1,j+1,h,...(question?[question+1]:[])].join("/");
  if(location.hash==="#"+next) draw();else location.hash=next;
 }
 function format(sig,env){
@@ -182,27 +182,44 @@ function dependencies(root){
 // candidates come from Lean, including unresolved members after a success.
 function searches(){
  const panel=$("searches");panel.replaceChildren();
- for(const query of book.searches??[]){
-  const {answer,members}=query.rows[i];
-  const card=item(panel,"article","");
-  const title=item(card,"div","","ground");marker(title,answer[0]);
-  item(title,"strong","Roster query · "+reason(answer));
+ const query=book.searches?.[k];
+ if(!query)return;
+ if(book.searches.length>1)$("answer").before(panel);
+ else $("definition").after(panel);
+ const {decision,members}=query.rows[i];
+ const card=item(panel,"article","");
+ if(book.searches.length>1){
+  const select=item(item(card,"label",h?"שאלה על הרשימה":"Roster question"),"select","");
+  select.dir=dir();
+  fill(select,book.searches.map((q,n)=>[n,q.text[h]]),k);
+  select.onchange=()=>go(b,i,j,h,+select.value);
+ }
+ if(book.searches.length===1||matchMedia("(max-width:790px)").matches)
   item(card,"div",query.text[h],"code").dir=dir();
-  if(!members.length)item(card,"p","Complete roster · no matching candidates","muted");
-  for(const m of members){
-   const line=item(card,"div","","ground");
-   marker(line,m.answer[0]);
-   for(const a of [m.member,m.target]){
-    const index=lookup.get(key(a));
-    const link=item(line,"button",a[0]+" ("+a[1].join(", ")+")");
-    link.disabled=index===undefined||index===j;
-    link.onclick=()=>go(b,i,index,h);
-    if(a===m.member)line.append("→");
-   }
-   const covered=m.answer[0]==="absent"?m.required.map(g=>g?.[h]).filter(Boolean):[];
-   item(card,"small",reason(m.answer)+" · Listed under "+[...new Set(m.grounds)].join(", ")+
-    (covered.length?" · Covered by "+covered.join(", "):""));
+ const result=(label,value)=>{
+  const line=item(card,"div","","ground");line.dir=dir();
+  marker(line,value[0]);line.firstChild.title=line.firstChild.ariaLabel=value[h+1];
+  item(line,"strong",label+" · "+value[h+1]);
+ };
+ if(query.across)result(h?"בכלל הגרסאות":"Across readings",query.across);
+ result(h?"בגרסה זו":"This reading",decision);
+ if(!members.length)item(card,"p","Complete roster · no matching candidates","muted");
+ for(const m of members){
+  const line=item(card,"div","","ground");
+  marker(line,m.answer[0]);
+  for(const a of [m.member,m.target]){
+   const index=lookup.get(key(a));
+   const link=item(line,"button",a[0]+" ("+a[1].join(", ")+")");
+   link.disabled=index===undefined||index===j;
+   link.onclick=()=>{
+    addEventListener("hashchange",()=>$("answer").scrollIntoView({block:"nearest"}),{once:true});
+    go(b,i,index,h);
+   };
+   if(a===m.member)line.append("→");
   }
+  const covered=m.answer[0]==="absent"?m.required.map(g=>g?.[h]).filter(Boolean):[];
+  item(card,"small",reason(m.answer)+" · Listed under "+[...new Set(m.grounds)].join(", ")+
+   (covered.length?" · Covered by "+covered.join(", "):""));
  }
 }
 function syntax(e,test,env,ground){
@@ -333,6 +350,7 @@ function draw(){
  b=books[parts[0]-1]?parts[0]-1:0;book=books[b];
  i=book.rows[parts[1]-1]?parts[1]-1:book.guide?.row??0;
  guide();
+ k=book.searches?.[parts[4]-1]?parts[4]-1:0;
  h=[0,1].includes(parts[3])?parts[3]:Number(book.hebrew);
  roles=new Map(book.roles);
  sigs=new Map(book.signatures.map(s=>[s.key,s]));
@@ -347,10 +365,15 @@ function draw(){
  fill($("result"),choices.map(name=>[name,sigs.get(name).text[h]]),target[0]);
  fill($("args"),book.targets.flatMap(([name,args],q)=>name===target[0]?[[q,args.join(" · ")]]:[]),j);
  $("text").textContent=book.source[h];$("text").dir=dir();
+ const roster=book.searches?.length>1?book.searches[k]:null;
+ $("caseNote").textContent=roster?"Symbols show the roster answer in each reading.":"Choose a case to inspect the same question.";
  const cases=$("cases");cases.replaceChildren();
  book.rows.forEach((r,n)=>{
   const button=item(cases,"button","");button.setAttribute("aria-pressed",i===n);
-  marker(button,r.answers[j][0]);item(button,"bdi",r.name);
+  const decision=roster?.rows[n].decision;
+  marker(button,decision?.[0]??r.answers[j][0]);
+  if(decision)button.firstChild.title=button.firstChild.ariaLabel=decision[h+1];
+  item(button,"bdi",r.name);
   button.onclick=()=>go(b,n,j,h);
  });
  const current=cases.children[i];

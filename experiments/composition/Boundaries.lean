@@ -146,12 +146,16 @@ private def referendum : IO Unit := do
     return t.reports.map fun r => r.results.getD []
   let raw ← get (run d.source)
   let counted ← get (run small)
+  let minimum : Condition := .aggregate (.count .atLeast 4 "state") {relation := "state approves"}
+  let threshold := {first with clauses := [{label := "Four or more", witnesses := [], tests := [minimum]}]}
+  let direct ← get (run {d.source with per := threshold :: d.source.per.drop 1})
   let answers := fun (xs : List Hit) => (Law.Layers.tuples xs).mergeSort fun a b => a.text ≤ b.text
-  expect (raw.map answers == counted.map answers) "bounded reformulation changed decisions"
+  expect (raw.map answers == counted.map answers && counted.map answers == direct.map answers) "bounded reformulation changed decisions"
   let grounds := fun (xs : List (List Hit)) =>
     xs.map fun hs => hs.countP (·.conclusion.name == first.head.name)
   expect (grounds raw == [0,360,24,24,120,24] && grounds counted == [0,1,1,1,1,1]) "permutations"
-  IO.println "Referendum · the six-state count expansion preserves every tuple. Six approvals give 360 ordered grounds or one count ground."
+  expect (grounds counted == grounds direct) "direct threshold changed multiplicity"
+  IO.println "Referendum · a single minimum preserves every tuple. Six approvals give 360 ordered grounds or one count ground."
 
 private def funds : IO Unit := do
   let text := (← IO.FS.readFile "trials/12/market.ruleset").trimAsciiEnd.toString ++
@@ -163,8 +167,14 @@ private def funds : IO Unit := do
   let bad ← get (Surface.read (← change text "deduct 1 once if \"retain\" for \"stall\", \"D\""
     "deduct 4 once if \"effective\" for \"stall\""))
   expect (good.plan.program == bad.plan.program && good.plan.rows == bad.plan.rows) "different fee rules"
-  rejects (bad.query target) "deductions exceed the fund"
-  IO.println "Market · an overdraft in final settlement also blocks a query about earlier per-reading fees."
+  rejects bad.run "deductions exceed the fund"
+  for a in [target,⟨"effective",["stall"]⟩] do
+    expect ((← get (good.inspect a)) == (← get (bad.inspect a))) "settlement affected inspection"
+    let q := Search.mk a.name a.name []
+    expect ((← get (good.anyOn q)).map SearchResult.answer ==
+      (← get (bad.anyOn q)).map SearchResult.answer) "settlement affected roster"
+  rejects (good.query target (some ⟨1,1⟩)) "no register"
+  IO.println "Market · per-reading and final queries survive an overdraft. Settlement still fails."
 
 private def appointments := r#"Roles
   "person" from "people"

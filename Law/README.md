@@ -167,6 +167,8 @@ Use an ordinary result to say when a decision can be made. Put `only when` immed
       and "elector" differs from "other"
 ```
 
+The count comparison can be `fewer than`, `at most`, `exactly`, `at least` or `more than`. For example, `at least 4 distinct "state" in "state approves"` needs no upper limit on the number of states. Lean clients constructing or matching `Measure.count` directly now supply a `Bound` before the threshold. Use `.count .equal n k` for the old exact count. The `Guard.exactly` and `Condition.exactly` forms are unchanged.
+
 The count varies a single declared column with **all other arguments fixed**. Here it counts electors separately for each election. Several grounds for the same tuple count once. Zero is a valid count. Write `exactly 1 distinct "person" in "holder" using "post" as "office"` to change a grouping key. The counted role itself stays fixed in the signature and is bound locally by the count. It supplies no witness to the enclosing clause.
 
 Count a finding or an earlier named result with unconditional coverage. The [column lookup](Relations.lean) checks every value, including after the threshold is exceeded. A missing answer on an open input is an error. A count cannot refer to the result under construction. Use `with one` on an input when a missing or duplicate value should invalidate the entire record. Use an exact count inside an applicability condition when other decisions can still be made, as in the [age example](../examples/applicability/adoption.book).
@@ -183,6 +185,19 @@ A single `only when` call applies to every clause of the definition. It names an
 The [query](Query.lean) answers each reading separately, or once for a result across readings. It distinguishes support, absence within scope, missing coverage and an unsettled register. The second example identifies the missing certification for Thursday. The first command exits 0. The second exits 2 because a required condition is missing. Invalid queries exit 3. Use `import Law.Query` and `d.query target` for the Lean API. [More cases and limits](../experiments/applicability/README.md) include directed actions and decisions on either side of a register.
 
 Lean clients that match on `Law.Book.Condition` or `Law.Rel.Guard` should handle the `.aggregate` case for counts and totals. If you construct a `Definition` directly, its new `gate` field defaults to `none` in record syntax. Compiled `Window` and `Final` values now carry their own `coverage` policies. To inspect all requirements, read the compiled policy for the relevant stage. The history library now declares its conditions in the rules themselves, so inspecting `Interface.coverage` alone would miss them.
+
+### Ask about a group or a family of readings
+
+```sh
+./lawbook query experiments/quantification/crew.book 'at least 2 "ready" over "crew"'
+./lawbook query experiments/quantification/watch.book 'every reading supports exactly 1 "on watch" over "roster"'
+```
+
+Import [Law.Quantification](Quantification.lean) and use `Question.parse` and `Certified.ask`. A roster question accepts `any`, `every`, `nonempty and every`, `majority` or one of the five count comparisons. Each distinct matching tuple counts once. Restrict the roster with `holding "role" = "value"`. The test and roster must have the same ordered roles in the same stage. The roster requires unconditional coverage. Uncovered tests widen the count bounds. A complete empty roster satisfies `every` and fails `nonempty and every`.
+
+Prefix a ground or roster question with `some reading supports`, `every reading supports` or `more than half of the listed readings support`. A majority requires named readings. The outer verdict controls exit status when present. A pending register blocks the outer question. A decisive answer never changes a rule's permission to negate. See [examples and checks](../experiments/quantification/README.md).
+
+Queries evaluate through the requested stage. Per-reading questions skip later rules. Even a final result can be queried without settling a fund. Use `run` to validate the entire execution including settlement. Compilation and dynamic checks within each evaluated stage remain strict.
 
 ## Contracts for negative premises
 

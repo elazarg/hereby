@@ -69,21 +69,31 @@ def Plan.read (p : Plan) (cut : Option Cutoff) (row : Fields.Reading) :
   let more ← w.plan.run r.frame lookup
   return ⟨row,checks,some more⟩
 
-/-- Fixed inputs are queried from the shared record. No account's varying
-    facts are read by the final rules, even in a single-account file. -/
-def Certified.run {catalog} (d : Certified catalog) (cut : Option Cutoff := none) : Except String Trace := do
-  let p := d.plan
+/-- Run through the last per-reading stage. Later rules and settlement
+    cannot invalidate an answer already available at this boundary. -/
+def Plan.reports (p : Plan) (cut : Option Cutoff) : Except String (List Law.Register.Report) := do
   if p.middle.isNone && cut.isSome then throw "this document has no register"
-  let rows ← p.rows.zipIdx.mapM fun (row,i) => do
+  p.rows.zipIdx.mapM fun (row,i) => do
     match p.read cut row with
     | .error msg => throw s!"Reading {i+1} — {msg}"
     | .ok v => return v
-  let some last := p.last | return ⟨rows,[],none,none⟩
-  if Law.Register.blocked rows then return ⟨rows,[],none,none⟩
+
+/-- Fixed inputs are queried from the shared record. No account's varying
+    facts are read by the final rules, even in a single-account file. -/
+def Plan.conclusions (p : Plan) (rows : List Law.Register.Report) :
+    Except String (List Atom × Option (List Hit)) := do
+  let some last := p.last | return ([],none)
+  if Law.Register.blocked rows then return ([],none)
   let summary ← Across.carry last.links rows
   let lookup : Lookup := fun a =>
     if last.links.any (·.name == a.name) then pure (summary.contains a) else p.base.lookup [] a
   let hits ← last.plan.run p.base.frame lookup
+  return (summary,some hits)
+
+def Certified.run {catalog} (d : Certified catalog) (cut : Option Cutoff := none) : Except String Trace := do
+  let rows ← d.plan.reports cut
+  let (summary,outcomes) ← d.plan.conclusions rows
+  let some hits := outcomes | return ⟨rows,summary,none,none⟩
   let statement ← d.source.fund.mapM (Balance.settle · (Layers.tuples hits))
   return ⟨rows,summary,some hits,statement⟩
 

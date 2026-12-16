@@ -36,14 +36,8 @@ private def execute (args : List String) : IO UInt32 := do
       let (text,status) := Surface.inspectionReport lang d (← get (d.inspect a cut))
       IO.println text
       return status
-    if t.startsWith "any " then
-      let q ← get (Search.parse t)
-      let (text,status) := Surface.searchReport lang d (← get (d.anyOn q cut))
-      IO.println text
-      return status
-    let some a := signature? t
-      | throw (IO.userError "expected a result with quoted values in signature order")
-    let (text,status) := Surface.queryReport lang d (← get (d.query a cut))
+    let q ← get (Question.parse t)
+    let (text,status) := Surface.responseReport lang d (← get (d.ask q cut))
     IO.println text
     return status
   match cmd with

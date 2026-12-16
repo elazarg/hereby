@@ -6,7 +6,7 @@ open Draft
 
 def Guard.args : Guard → Names
   | .ask _ a => a.args
-  | .aggregate (.count _ k) a => a.args.erase k
+  | .aggregate (.count _ _ k) a => a.args.erase k
   | .aggregate (.total lhs _ w k) a =>
     (lhs.filterMap fun | .role _ x => some x | _ => none) ++ (a.args.erase w).erase k
   | .literal x _ => [x]

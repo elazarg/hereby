@@ -1,0 +1,25 @@
+Roles
+  "keeper" from "people"
+
+Findings
+  fixed "stationed" for "keeper"
+  varying "assigned" for "keeper"
+
+In each reading
+  "roster" for "keeper"
+    under "At the lighthouse" if "stationed"
+  "on watch" for "keeper"
+    under "Tonight's shift" if "stationed" and "assigned"
+
+Across readings
+  "always on watch" for "keeper"
+    under "The same person in all accounts" if every reading supports "on watch"
+
+Evidence
+Domain "people" contains "Ada", "Bo"
+Complete "stationed"
+Complete "assigned"
+Yes "stationed" for "Ada"
+Yes "stationed" for "Bo"
+Field "night shift" fills "keeper" in "assigned"
+  choose one of "Ada", "Bo"

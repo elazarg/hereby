@@ -88,11 +88,22 @@ private def ruleData (r : Rule) : IO Json := do
       ("roles",toJson g.args)]
   return Json.mkObj [("label",toJson r.label),("head",atom r.result),("tests",toJson tests)]
 
+private def decision (q : Quantifier) (t : Option Tally) : Json :=
+  let status := match q.evaluate t with
+    | .yes => "supported"
+    | .no => "absent"
+    | .unresolved => "uncovered"
+    | .pending => "pending"
+  toJson [status,q.report false t,q.report true t]
+
 /-- Optional roster questions are executed by the certified query API.
     The browser only navigates the resulting candidates. -/
 private def searchData (d : Checked) (raw : String) : IO Json := do
-  let q ← get (Search.parse raw)
-  let rows ← get (d.anyOn q)
+  let question ← get (Question.parse raw)
+  let .roster quantifier q := question.probe | throw (IO.userError "expected a roster query")
+  let response ← get (d.ask question)
+  let .roster _ rows := response.answers | throw (IO.userError "missing roster")
+  let across := response.across.map fun (scope,t) => decision (.ofScope scope) t
   unless rows.map SearchResult.index == (List.range d.plan.rows.length).map (fun i => some (i+1)) &&
       d.plan.program.outputs.any (·.name == q.test) do
     throw (IO.userError "the reader displays initial questions only")
@@ -103,8 +114,8 @@ private def searchData (d : Checked) (raw : String) : IO Json := do
       return Json.mkObj [("target",atom m.target),("member",atom m.member),
         ("grounds",toJson (m.membership.map Hit.label)),("required",toJson required),
         ("answer",answer m.answer)]
-    return Json.mkObj [("answer",answer row.answer),("members",toJson members)]
-  return Json.mkObj [("text",← bilingual raw),("rows",toJson answers)]
+    return Json.mkObj [("decision",decision quantifier row.tally),("members",toJson members)]
+  return Json.mkObj [("text",← bilingual raw),("rows",toJson answers),("across",toJson across)]
 
 private def encode (title raw : String) (queries : Names) : IO Json := do
   let d ← get (Surface.read raw)

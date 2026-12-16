@@ -75,7 +75,7 @@ def namesText (xs : Names) := String.intercalate ", " (xs.map quote)
 def Atom.text (a : Atom) := quote a.name ++ " for " ++ namesText a.args
 
 @[match_pattern] def Guard.exactly (n : Nat) (k : String) (a : Atom) : Guard :=
-  .aggregate (.count n k) a
+  .aggregate (.count .equal n k) a
 
 def Guard.text : Guard → String
   | .ask sign a => (if sign then "require " else "exclude ") ++ a.text

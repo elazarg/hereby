@@ -1,5 +1,7 @@
 # What should the language remember?
 
+See the [current semantic audit](semantics/limits.md) for the implementation status and [quantified questions](../experiments/quantification/README.md) for evidence bounds, explicit nonemptiness, nested reading questions and stage isolation.
+
 Design proposal, 16 December 2026. The baseline is `a6fdb2f`. [Reproduce the four probes](../experiments/limits/README.md) · [Execution and game design](semantics/steps.md) · [Existing semantic studies](semantics/README.md)
 
 **Keep the checked relational language. Add explicit identities and evidence requirements at its boundaries. Give actions a separate, optional interpretation as state changes.** The first implementation should let us trace which order a delivery satisfies, which missing receipt prevents a negative answer and which fact changes after an event. All three should be visible in the reader.

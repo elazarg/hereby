@@ -95,15 +95,19 @@ structure Search where
   fixed : Env := []
   deriving Repr, DecidableEq
 
-def Search.parse (s : String) : Except String Search := do
-  unless s.startsWith "any " && (s.splitOn "\"").length % 2 == 1 do throw "expected any over a roster"
-  let head :: bindings := split (s.dropPrefix "any ").toString " holding "
+def Search.body (s : String) : Except String Search := do
+  unless (s.splitOn "\"").length % 2 == 1 do throw "unclosed name in roster"
+  let head :: bindings := split s " holding "
     | throw "missing roster"
   let [test,roster] := split head " over " | throw "expected a test over a roster"
   let fixed ← bindings.mapM fun b => do
     let [role,x] := split b " = " | throw "expected a fixed role and value"
     return (← name role, ← name x)
   return ⟨← name roster,← name test,fixed⟩
+
+def Search.parse (s : String) : Except String Search := do
+  unless s.startsWith "any " do throw "expected any over a roster"
+  body (s.dropPrefix "any ").toString
 
 structure SearchResult where
   question : Search
@@ -169,9 +173,11 @@ private def Certified.evidence {catalog} (d : Certified catalog) (stage : Stage)
       match p.initial {p.base with fixed := p.base.fixed ++ row.facts} with
       | .error msg => throw s!"Reading {i+1} — {msg}"
       | .ok (hits,_) => return ⟨some (i+1),some hits,[]⟩
-  let trace ← d.run cut
-  if stage == .final then return [⟨none,trace.outcomes,trace.shared⟩]
-  return trace.reports.zipIdx.map fun (row,i) => ⟨some (i+1),row.results,[]⟩
+  let reports ← p.reports cut
+  if stage == .final then
+    let (shared,outcomes) ← p.conclusions reports
+    return [⟨none,outcomes,shared⟩]
+  return reports.zipIdx.map fun (row,i) => ⟨some (i+1),row.results,[]⟩
 
 /-- The row number is one-based. A final answer has no row number. -/
 def Certified.query {catalog} (d : Certified catalog) (target : Atom) (cut : Option Cutoff := none) :
@@ -182,7 +188,7 @@ def Certified.query {catalog} (d : Certified catalog) (target : Atom) (cut : Opt
   return (← d.evidence stage cut).map fun row =>
     (row.index,(row.hits.map (Answer.classify policy target · row.shared)).getD .pending)
 
-def Certified.anyOn {catalog} (d : Certified catalog) (q : Search) (cut : Option Cutoff := none) :
+def Certified.roster {catalog} (d : Certified catalog) (q : Search) (cut : Option Cutoff := none) :
     Except String (List SearchResult) := do
   let (stage,scope) ← d.plan.result q.roster
   let (testStage,target) ← d.plan.result q.test
@@ -201,5 +207,9 @@ def Certified.anyOn {catalog} (d : Certified catalog) (q : Search) (cut : Option
           return Candidate.mk item (hits.filter (·.conclusion == item)) test
             (Coverage.required policy test) (Answer.classify policy test hits row.shared)
       ⟨q,row.index,policy,h,members⟩
+
+/-- Compatibility entry point for existential questions. -/
+abbrev Certified.anyOn {catalog} (d : Certified catalog) (q : Search) (cut : Option Cutoff := none) :=
+  d.roster q cut
 
 end Law.Book

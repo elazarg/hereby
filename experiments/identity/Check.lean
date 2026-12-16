@@ -137,6 +137,11 @@ No "receipt" for "A", "now""#))
     let [done] ← get (d.anyOn q (some ⟨3,3⟩)) | throw (IO.userError "settled")
     check (waiting.members.isNone && waiting.answer == .pending && done.index.isNone == (name == "review") &&
       (done.answer matches .supported [_])) "stage or cutoff"
+  let nested ← get (Question.parse r#"every reading supports every "route for review" over "route for review""#)
+  let waiting ← get (d.ask nested (some ⟨1,1⟩))
+  let done ← get (d.ask nested (some ⟨3,3⟩))
+  check (waiting.across == some (.every,none) && (Surface.responseReport .en d waiting).2 == 2 &&
+    done.across == some (.every,some ⟨1,1,1⟩)) "pending treated as empty or settled"
   IO.println "Registers · unfinished stages stay pending, final answers retain their scope"
 
 def main : IO Unit := do

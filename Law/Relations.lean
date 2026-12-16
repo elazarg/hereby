@@ -92,7 +92,7 @@ def Measure.observe (m : Measure) (p : Program) (f : Frame) (ask : Lookup)
     let d ← p.domain x
     needSome ("missing column domain " ++ d) (f.domains.lookup d)
   match m with
-  | .count _ k => countColumn ask (← column k) env k a
+  | .count _ _ k => countColumn ask (← column k) env k a
   | .total _ _ w k =>
     let xs ← column k
     let amounts ← column w
@@ -106,7 +106,7 @@ def Measure.observe (m : Measure) (p : Program) (f : Frame) (ask : Lookup)
 
 def Measure.test (m : Measure) (env : Env) (observed : Nat) : Except String Bool := do
   match m with
-  | .count target _ => return observed == target
+  | .count op target _ => return op.test observed target
   | .total lhs op .. => return op.test (← sumTerms env lhs) observed
 
 def checkGuard (p : Program) (f : Frame) (ask : Lookup) (env : Env) :

@@ -1,0 +1,66 @@
+Roles
+  "ship" from "ships"
+  "pilot" from "pilots"
+  "charge" from "units"
+
+Findings
+  varying "assigned" for "ship", "pilot"
+  varying "volunteered" for "ship", "pilot"
+  varying "reading" for "ship", "pilot", "charge"
+  key "reading" for "ship", "pilot"
+
+In each reading
+  "crew" for "ship", "pilot"
+    under "On duty" if "assigned"
+    under "Joined the flight" if "volunteered"
+  "flight roster" for "ship"
+    under "Two or three pilots"
+      if at least 2 distinct "pilot" in "crew"
+      and at most 3 distinct "pilot" in "crew"
+  "checked" for "ship", "pilot"
+    under "Charge recorded" for some "charge" if "reading"
+  "ready" for "ship", "pilot"
+    only when "checked"
+    under "Suit powered" for some "charge" if "reading" and "charge" is at least 5 "units"
+
+Evidence
+Domain "ships" contains "Kite"
+Domain "pilots" contains "Ada", "Bo", "Cy", "Dee"
+Domain "units" contains "2", "5"
+Complete "assigned"
+Complete "volunteered"
+Complete "reading"
+
+Reading "Two ready, one unchecked"
+Yes "assigned" for "Kite", "Ada"
+Yes "volunteered" for "Kite", "Ada"
+Yes "assigned" for "Kite", "Bo"
+Yes "volunteered" for "Kite", "Cy"
+Yes "reading" for "Kite", "Ada", "5"
+Yes "reading" for "Kite", "Bo", "5"
+
+Reading "One ready, one below threshold, one unchecked"
+Yes "assigned" for "Kite", "Ada"
+Yes "assigned" for "Kite", "Bo"
+Yes "volunteered" for "Kite", "Cy"
+Yes "reading" for "Kite", "Ada", "5"
+Yes "reading" for "Kite", "Bo", "2"
+
+Reading "Two below threshold, one unchecked"
+Yes "assigned" for "Kite", "Ada"
+Yes "assigned" for "Kite", "Bo"
+Yes "volunteered" for "Kite", "Cy"
+Yes "reading" for "Kite", "Ada", "2"
+Yes "reading" for "Kite", "Bo", "2"
+
+Reading "No crew"
+
+Reading "Four ready, only three seats"
+Yes "assigned" for "Kite", "Ada"
+Yes "assigned" for "Kite", "Bo"
+Yes "volunteered" for "Kite", "Cy"
+Yes "volunteered" for "Kite", "Dee"
+Yes "reading" for "Kite", "Ada", "5"
+Yes "reading" for "Kite", "Bo", "5"
+Yes "reading" for "Kite", "Cy", "5"
+Yes "reading" for "Kite", "Dee", "5"

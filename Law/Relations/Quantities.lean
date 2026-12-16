@@ -25,6 +25,21 @@ def Bound.test (op : Bound) (v n : Nat) : Bool :=
   | .atLeast => v ≥ n
   | .equal => v == n
 
+/-- Count guards and roster questions share comparisons and spellings. -/
+def Bound.countText (op : Bound) (n : Nat) : String :=
+  let word := match op with
+    | .below => "fewer than"
+    | .atMost => "at most"
+    | .equal => "exactly"
+    | .atLeast => "at least"
+    | .above => "more than"
+  word ++ " " ++ toString n
+
+def Bound.parseCount? (s : String) : Option (Bound × Nat) := do
+  let n ← (← (s.splitOn " ").getLast?).toNat?
+  let ops : List Bound := [.below,.atMost,.equal,.atLeast,.above]
+  return (← ops.find? (fun op => op.countText n == s),n)
+
 inductive Summand where
   | role (scale : Nat) (name : String)
   | amount (value : Nat) (unit : String)
@@ -102,30 +117,30 @@ def Comparison.parse? (s : String) : Option Comparison := do
 /-- A whole-column read. The index and optional weight are bound only in
     the input relation. The other columns retain their enclosing bindings. -/
 inductive Measure where
-  | count (target : Nat) (index : String)
+  | count (op : Bound) (target : Nat) (index : String)
   | total (lhs : List Summand) (op : Bound) (weight index : String)
   deriving DecidableEq, Repr
 
 def Measure.columns : Measure → List String
-  | .count _ k => [k]
+  | .count _ _ k => [k]
   | .total _ _ w k => [w,k]
 
 def Measure.rename (role unit : String → String) : Measure → Measure
-  | .count n k => .count n (role k)
+  | .count op n k => .count op n (role k)
   | .total xs op w k => .total (xs.map (Summand.rename role unit)) op (role w) (role k)
 
 def Measure.text : Measure → String
-  | .count n k => s!"exactly {n} distinct " ++ quote k ++ " in "
+  | .count op n k => op.countText n ++ " distinct " ++ quote k ++ " in "
   | .total lhs op w k =>
     let cmp := if op == .below then "is less than" else op.phrase
     Summand.sumText lhs ++ " " ++ cmp ++ " total " ++ quote w ++ " over " ++ quote k ++ " in "
 
 def Measure.parse? (s : String) : Option (Measure × String) := do
-  let m ← if s.startsWith "exactly " then do
+  let m ← if ((s.splitOn "\"").headD "").endsWith " distinct " then do
     let head :: k :: " in " :: _ := s.splitOn "\"" | none
-    let ["exactly",n,"distinct",""] := head.splitOn " " | none
+    let (op,n) ← Bound.parseCount? (head.dropSuffix " distinct ").toString
     guard (validName k)
-    pure (Measure.count (← n.toNat?) k)
+    pure (Measure.count op n k)
   else do
     guard (s.contains " total ")
     let (lhs,op,rest) ← Comparison.split? s

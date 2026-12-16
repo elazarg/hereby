@@ -8,6 +8,7 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Question | Start here |
 |---|---|
+| What follows when only some candidates have been checked? | [Roster bounds and quantification across readings](quantification/README.md) |
 | What if a report contradicts a measurement? | [Source attribution, withdrawal and competing policies](reports/README.md) |
 | Can the rule compute a majority, a ratio or a player's remaining reserve? | [Exact quantities and grouped totals](quantities/README.md) |
 | Can one engine handle illegal moves and prohibited filings? | [Steps and event replay](steps/README.md) |

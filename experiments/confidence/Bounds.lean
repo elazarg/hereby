@@ -146,18 +146,27 @@ private def release : IO Unit := do
   let unlikely ← share "ignorance given release at least one in two" "Keeper's witness"
     unaware released .atLeast 1 2
   -- Both are allowed by a weighting with no release at all, and the claim then looks refuted.
-  expect ((← kind n [likely,unlikely,aside] half liable everywhere) == .never &&
-    span (← get (range n [likely,unlikely,aside] released everywhere)) == "0") "what the plain check says"
+  expect ((← kind n [likely,unlikely,aside] half liable everywhere) == .never) "what the plain check says"
+  rejects (range n [likely,unlikely,aside] released everywhere) "cannot all stand"
+  expect ((← get (half.ask n [likely,unlikely,aside] liable everywhere)) ==
+    ⟨.incoherent,[likely.label,unlikely.label],[]⟩) "the question reports the clash"
   expect ((← get (standing n [likely,unlikely,aside])) == ⟨[[aside.label]],[likely.label,unlikely.label]⟩)
     "the contradiction is found"
   -- A finding in the alternative is not a contradiction.
   let denied ← share "no release" "Ledger entry" released everywhere .atMost 0 1
   expect ((← get (standing n [denied,linked])) == ⟨[[denied.label],[linked.label]],[]⟩) "two layers"
   expect ((← kind n [denied,linked] ⟨.atLeast,1,2⟩ knew released) == .incoherent) "a supposition ruled out"
-  let supposed ← get (bearing n [denied,linked] released)
-  let alternative ← get (range n supposed knew released)
-  expect (supposed == [linked] && span alternative == "9/10 to 1" &&
-    (← kind n supposed ⟨.atLeast,1,2⟩ knew released) == .always) "the finding in the alternative answers"
+  let alternative ← get (range n [denied,linked] knew released)
+  expect ((← get (bearing n [denied,linked] released)) == [linked] && span alternative == "9/10 to 1")
+    "the finding in the alternative answers"
+  expect ((← get ((Threshold.mk .atLeast 1 2).ask n [denied,linked] knew released)) ==
+    ⟨.always,[linked.label],[denied.label]⟩) "the first finding is set aside and named"
+  -- The layered question changes nothing where every condition carries weight.
+  expect ((← get (half.ask n [ledger,clerk,linked] liable everywhere)) ==
+    ⟨.always,[ledger.label,linked.label],[]⟩) "an ordinary question"
+  expect ((← get (half.ask n [capped,aside,claimed] liable everywhere)) ==
+    ⟨.incoherent,[capped.label,claimed.label],[]⟩) "an ordinary clash"
+  rejects (half.ask n [ledger] liable fun _ => false) "no reading satisfies"
   expect ((← get (bearing n [denied,aside] released)).isEmpty &&
     (← get (standing n [denied,aside])).layers.length == 1) "nothing speaks of a release"
   -- A comparison binds the share between two accounts even where neither need have weight.

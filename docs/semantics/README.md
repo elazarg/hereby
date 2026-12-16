@@ -8,7 +8,7 @@ Should we interpret possible histories? **Keep that as a candidate. First specif
 
 The [assessment of semantic gaps](gaps.md) tests where the implementations agree, where they lose information and which differences need an explicit policy. The [operator guide](operators.md) describes the resulting Lean library for knowledge and sequential choice.
 
-Can a reading carry a weight? [What a weight can decide](weights.md) reviews two experiments on shares of weighted readings, the earlier work they repeat and the objections courts have raised to numbers.
+Can a reading carry a weight? [What a weight can decide](weights.md) reviews the experiment on shares of weighted readings, the earlier work they repeat and the objections courts have raised to numbers.
 
 ## Start with a separating question
 

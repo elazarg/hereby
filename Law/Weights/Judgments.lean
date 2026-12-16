@@ -50,7 +50,9 @@ private def labelled (js : List Judgment) : List (String × List Int) :=
   js.flatMap fun j => j.forms.map fun f => (j.label,f)
 
 /-- Does `event` have the stated share of `within` under every weighting
-    the judgments allow? -/
+    the judgments allow? This is the plain question. It uses every judgment
+    and accepts a weighting that gives a judgment's condition no weight.
+    `Threshold.ask` applies the layers first. -/
 def Threshold.problem (h : Threshold) (n : Nat) (js : List Judgment) (event within : Event) :
     Except String Problem := do
   if h.den == 0 then throw "a share needs a positive denominator"
@@ -68,12 +70,6 @@ def Threshold.problem (h : Threshold) (n : Nat) (js : List Judgment) (event with
 def Problem.reasons (p : Problem) (js : List Judgment) : Except String (List String) := do
   let labels := (labelled js).map Prod.fst
   return ((← p.core).map fun i => labels.getD i "").eraseDups
-
-/-- The least and the greatest share of `event` within `within`. -/
-def range (n : Nat) (js : List Judgment) (event within : Event) : Except String (Limit × Limit) := do
-  let p ← (Threshold.mk .atLeast 0 1).problem n js event within
-  let inside := (List.range n).map fun r => if within r && event r then (1 : Int) else 0
-  return (← p.limit inside false,← p.limit inside true)
 
 /-- Can the readings in `support` carry weight under the judgments? A yes
     comes with a weighting and a no with a certificate, both checked. -/
@@ -125,5 +121,40 @@ def bearing (n : Nat) (js : List Judgment) (within : Event) : Except String (Lis
     if dead.length == rest.length then return []
     rest := dead
   return rest
+
+/-- An answer, the judgments it cannot spare, and the judgments set aside
+    because the question supposes what they rule out. -/
+structure Reply where
+  kind : Kind
+  reasons : List String
+  aside : List String
+  deriving Repr, DecidableEq
+
+private def clashing (n : Nat) (js : List Judgment) : Except String (Option (List String)) := do
+  let whole : Problem := ⟨n,js.flatMap (·.forms),mark n fun _ => true,mark n fun _ => true,false⟩
+  if (← whole.kind) == .incoherent then return some (← whole.reasons js)
+  let found ← standing n js
+  return if found.clash.isEmpty then none else some found.clash
+
+/-- The question with the layers applied. Judgments that clash are
+    reported whatever is asked. Otherwise the answer uses the judgments
+    that bear on the readings in `within`. -/
+def Threshold.ask (h : Threshold) (n : Nat) (js : List Judgment) (event within : Event) :
+    Except String Reply := do
+  if (mark n within).all (· == 0) then throw "no reading satisfies the observation"
+  if let some clash ← clashing n js then return ⟨.incoherent,clash,[]⟩
+  let used ← bearing n js within
+  let p ← h.problem n used event within
+  return ⟨← p.kind,← p.reasons used,(js.filter (!used.contains ·)).map (·.label)⟩
+
+/-- The least and the greatest share of `event` within `within`, with the
+    layers applied. -/
+def range (n : Nat) (js : List Judgment) (event within : Event) : Except String (Limit × Limit) := do
+  if (mark n within).all (· == 0) then throw "no reading satisfies the observation"
+  if let some clash ← clashing n js then
+    throw s!"these judgments cannot all stand — {String.intercalate ", " clash}"
+  let p ← (Threshold.mk .atLeast 0 1).problem n (← bearing n js within) event within
+  let inside := (List.range n).map fun r => if within r && event r then (1 : Int) else 0
+  return (← p.limit inside false,← p.limit inside true)
 
 end Law.Weights

@@ -94,12 +94,12 @@ The third column asks whether the claim outweighs each rival account taken alone
 
 “Of the readings where he released, he knew in at least 3/5.” “Of the readings where he released, he did not know in at least 1/2.” These contradict each other. The first version of this check allowed both, by giving every reading with a release no weight. It then reported the claim refuted. Both judgments hold for free where their condition never happens.
 
-Each judgment now records the readings it speaks of, and `standing` sorts a list into layers.
+Each judgment now records the readings it speaks of, and `standing` sorts a list into layers. `Threshold.ask` and `range` apply the layers. An answer names the judgments it rests on and the judgments set aside because the question supposes what they rule out.
 
 | The judge says | Plain check | Layered check |
 |---|---|---|
 | The two judgments above, and knowledge at least 1/2 | Coherent, release has share 0, claim refuted | The two clash, and the third is not blamed |
-| No release. Supposing one, he knew in at least 9/10 | Coherent, and “did he know, supposing a release” cannot be asked | Two layers, and the question has the answer 9/10 to 1 |
+| No release. Supposing one, he knew in at least 9/10 | Coherent, and “did he know, supposing a release” cannot be asked | Two layers. The answer is 9/10 to 1, with “no release” set aside by name |
 | No release, and knowledge at least 1/2 | The same | One layer, and nothing speaks of a release |
 
 The second row is a finding in the alternative, “he did not release it, and had he done so he would have known”. It is no contradiction, and it answers a question the first finding rules out. The method is the consistency algorithm of [Walley, Pelessoni and Vicig](https://sites.units.it/renatop/papers/NETecRep-2.pdf), whose §2.1 gives the first row as its example. Their multipliers are the certificates here.
@@ -119,6 +119,24 @@ Requiring weight on every condition could have meant a new search for every ques
 **“Unrelated” needs a number.** Two tables in which release and knowledge are unrelated add up to a table in which they are related. Every judgment here survives adding tables, so “unrelated” alone is not one of them. “Release is 3/5 whether or not he knew” is two of them, and it gives the claim exactly 9/25. The [model tables](../../Law/Weights.lean) of the first experiment go the other way. A variable declared with no parent is unrelated to the earlier ones, and nothing asks the author to confirm that.
 
 **The book's own questions are the case of no judgment.** With nothing said, every table of weights is allowed. “Every reading supports” is then a share of 1 under all of them, and “some reading supports” is a share above 0 under one of them. The check compares both with the book's answers on six questions. A weight adds to the language's existing questions and replaces none of them.
+
+## A reading that leaves the result unsettled
+
+The range in the first half came from a tally. The bounds above assumed that every reading settles every result. [The third check](Unsettled.lean) joins the two. A reading that leaves a result unsettled is [divided](../../Law/Weights/Divide.lean) into complete parts, and nothing is assumed about how its weight falls among them. The search then runs as before.
+
+| Question, with the weights of the first table | Share |
+|---|---:|
+| `available` after Ira's note | 2/3 to 1 |
+| The same, given “available in at most one conflict in ten” | 2/3 to 43/60 |
+| `deep enough`, given that the gate is `available` | 2/3 to 1 |
+| `available` and `unavailable` together | 0 to 1/5 |
+| The same, given “never both” | 0 |
+
+The first row is the tally's answer. The second is beyond a tally. It takes a judgment about how the unsettled policy usually comes out, and “at least 3/4” moves from open to No. The judgment covers conflicts after either note, so its whole allowance may fall on this one.
+
+**No rule for an unsettled observation has to be chosen.** In the third row the observation is itself unsettled in two readings. [Fagin and Halpern](https://arxiv.org/abs/1304.1119) compare two rules for this case. Division gives their envelope, which the check confirms from its formula on 30 pairs of results. The other rule intersects with the observation and renormalizes. It counts every unsettled reading as observed and returns 5/7, one number inside the range.
+
+**Division treats two unsettled results as unrelated.** The book knows that `available` and `unavailable` are outcomes of one policy. The parts do not, until a judgment says so.
 
 ## What a weight means
 
@@ -156,14 +174,17 @@ A model is a list of named variables. Each has a source, optional parents and a 
 ## Replay
 
 ```sh
-lake build Law.Weights.Judgments Law.Hebrew Law.Quantification
+lake build Law.Weights.Divide Law.Hebrew Law.Quantification
 lake env lean --run experiments/confidence/Check.lean
 lake env lean --run experiments/confidence/Bounds.lean
+lake env lean --run experiments/confidence/Unsettled.lean
 ```
 
 [The check](Check.lean) compares each updated share in the first table with Bayes' rule computed separately in exact rationals. It verifies that adding Mo leaves the prior at 1/3 under both tables and that Mo's own record is the same in both. It checks all three Release tables for equal element shares. On ten questions about the listed readings of Passage and Release, unit weights give the same answer as `more than half of the listed readings support`.
 
 [The second check](Bounds.lean) asserts every cell of the tables in the second half of this page. It compares the linear forms with the tallies of the first check on 36 questions. It also generates 600 small problems and requires a checked answer for each. All four answers occur. The same statements, each given a condition, must each land in exactly one layer or in the clash. Lists with one layer, with several and with a clash all occur.
+
+[The third check](Unsettled.lean) compares the search on divided readings with the first check's tally on 24 ranges and with the envelope formula on 30 pairs.
 
 ## Limits
 
@@ -171,11 +192,11 @@ lake env lean --run experiments/confidence/Bounds.lean
 * **The numbers are inputs.** Nothing here assesses whether four in five is right or whether two scouts looked independently. Rows three and four differ only in that assumption.
 * **Every combination is enumerated.** Three two-valued variables give eight readings, and the search has one unknown per reading. A range over 64 readings took about two seconds here and one over 256 readings about a minute. There is no compact inference, no sampling and no continuous quantity.
 * **Judgments are closed and linear.** “At least”, “at most”, “exactly” and “no less likely than” are available. “More than” is a question only. “Unrelated” with no stated share is a product of weights and is outside this form. So is “the note is four times as likely from a deep gate as from a shallow one”, the form in which forensic reports are usually given.
-* **Layers are not yet applied for you.** `kind` and `range` use every judgment on the list. `standing` and `bearing` are separate calls, and a caller who skips them gets the plain check of the table above.
-* **Ranges assume a settled reading.** The bounds here use results that each reading supports or settles against. They are not yet combined with the range that an unsettled policy gives in the first half.
+* **The plain question is still there.** `Threshold.problem` uses every judgment on the list and gives the plain check of the table above. `Threshold.ask` and `range` apply the layers.
+* **Each unsettled result doubles its reading.** A reading that leaves three results unsettled becomes eight parts. Relations among them have to be stated.
 * **A hand-written list needs care.** Generated readings are exclusive and cover the model. For readings an author lists and weights by name, nothing checks either property.
 * **Withdrawal is unmodeled.** The book gives a withdrawn note no position. Whether the withdrawal itself is informative would need its own variable.
 * **One kind of uncertainty.** Competing interpretations of a rule stay an unweighted list, and an actor's choice stays a choice. This experiment does not nest a share inside either.
 
-[What a weight can decide](../../docs/semantics/weights.md) places both experiments in the literature on proof and on imprecise probability, with the objections courts have raised.
+[What a weight can decide](../../docs/semantics/weights.md) places these checks in the literature on proof and on imprecise probability, with the objections courts have raised.
 * **No legal standard is asserted.** The Release table shows that placement matters. Which placement a particular standard of proof requires is a question about that standard.

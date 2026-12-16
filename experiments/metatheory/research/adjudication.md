@@ -44,7 +44,7 @@ $$
 
 An item is a candidate input to the record. If uses are restricted, take the view to record pairs of items and permitted purposes. Admission for $q$ means adding that item–purpose pair. An evidential update $s\xrightarrow e t$ preserves $w(s)=w(t)$ but can change $i$. A correction can restore possibilities, and even an admitted item can be redundant.
 
-The [case model](bridge.md) uses selected signs from a record to determine warrant. The following standards can instead use possibilities or weights.
+The [case model](../theory/cases.md) uses selected signs from a record to determine warrant. The following standards can instead use possibilities or weights.
 
 A **standard of proof** assigns each record a set of warranted findings. On a fixed binary issue use menu $\mathcal X=\lbrace+,-,?\rbrace$ for affirm, deny and leave open. Specify when $+$ or $-$ is warranted, and return $\lbrace?\rbrace$ if neither is. Two examples on realized records are
 

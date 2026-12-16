@@ -61,13 +61,13 @@ $$
 \mathcal Q:\quad x\in C(s,a,\mathcal X)\Rightarrow T(s,e)\ne\varnothing .
 $$
 
-Neither implies the other when an underlying successor exists and force is free. Take force constant. Permit an ineffective act, or recognize a forbidden one. Their conjunction equates permission with efficacy on the chosen labels. To formalize the stronger power to secure a condition $Y\subseteq S$, require $\varnothing\ne T(s,e)\subseteq Y$.
+Neither implies the other when an underlying successor exists and force is free. Take force constant. Permit an ineffective act, or recognize a forbidden one. Their conjunction equates permission with efficacy on the chosen labels. The test $\varnothing\ne T(s,e)\subseteq Y$ ensures a target $Y\subseteq S$ conditional on recognition. An attempt that guarantees the target requires $\varnothing\ne U(s,e)\subseteq Y$. If recognition is itself required, demand $\varnothing\ne U(s,e)=T(s,e)\subseteq Y$. See the [separating example](../theory/systems.md#power-and-outcome).
 
 On the projection to $T,C$ the first theory is a family of implications from each recognition bit to a guidance bit. Every such pair extends by constant force. For at most one underlying successor, the second is also an implication or a prohibition. For two possible successors, permit the act and recognize just one successor in each of two models. Their intersection violates $\mathcal Q$. Hence $\mathcal Q$ lies outside the [single-premise fragment](information.md#removing-duplicate-descriptions) in general.
 
 ## Finality and fallibility
 
-Fix one issue with distinct answer tokens $n_x$ for answers $x\in \mathcal X$. In the [worked case](bridge.md) these tokens are separate from the claims a ruling may create. A ruling event by judge $a$ labeled with $x$ is warranted if $x\in C(s,a,\mathcal X)$. Record dependence is the [view restriction](models.md#information-restriction) for $v_a$. Let $J$ denote the events that count as review of this issue.
+Fix one issue with distinct answer tokens $n_x$ for answers $x\in \mathcal X$. In the [worked case](../theory/cases.md) these tokens are separate from the claims a ruling may create. A ruling event by judge $a$ labeled with $x$ is warranted if $x\in C(s,a,\mathcal X)$. Record dependence is the [view restriction](models.md#information-restriction) for $v_a$. Let $J$ denote the events that count as review of this issue.
 
 For an effective ruling, let $Z$ be its successor set. It **settles** the issue when $V(t)$ contains exactly $n_x$ among the answer tokens for every $t\in Z$. It is **final** when the same holds throughout the closure of $Z$ under recognized $J$-edges, including zero steps. Finality implies settlement. A single reversal shows the converse fails.
 

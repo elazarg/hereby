@@ -20,7 +20,7 @@ The following conclusions use different parts of the same table.
 - **Control.** In those two remaining cases the unit has to go to $c$ and $d$ respectively. No [advance assignment](readings.md#one-reading-or-several) works in both. A policy assigning it to $c$ if $j$ is admitted and to $d$ otherwise works if the actor can observe admission in time.
 - **Weight.** Instead assign equal weight to the two remaining cases, or equal weight to the opposite two. Both distributions give each reading and each record probability $1/2$. The chance that a unit suffices is respectively $1$ and $1/2$.
 
-The [case model](bridge.md) derives this table for live claims when positive support warrants affirmation, the judge follows that guidance and a recognized ruling creates the corresponding claims. Under a declaratory rule the table alone cannot determine which obligations are in force.
+The [case model](../theory/cases.md) derives this table for live claims when positive support warrants affirmation, the judge follows that guidance and a recognized ruling creates the corresponding claims. Under a declaratory rule the table alone cannot determine which obligations are in force.
 
 ## The objects being compared
 

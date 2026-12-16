@@ -76,7 +76,7 @@ where $r(s)$ is the strict part of $R(s)$. Exchange the two universal quantifier
 
 ## Can these standards generate the observed guidance?
 
-Fix the [individual constraint bridge](README.md#from-force-to-guidance) and a force theory $\mathcal B(L,H,R)$, for example one combining mandatory sources, a moral limit and authorizations. Use the force theory after including inertial equalities if recognition is fixed. This test prescribes full compliance and leaves value free. Given $C$, first check the [constraint test](models.md#canonical-representatives) at every $(s,a)$. Write $Q(s,a)=C(s,a,X_a)$ for the recovered sets.
+Fix the [individual constraint bridge](../theory/systems.md#from-force-to-guidance) and a force theory $\mathcal B(L,H,R)$, for example one combining mandatory sources, a moral limit and authorizations. Use the force theory after including inertial equalities if recognition is fixed. This test prescribes full compliance and leaves value free. Given $C$, first check the [constraint test](models.md#canonical-representatives) at every $(s,a)$. Write $Q(s,a)=C(s,a,X_a)$ for the recovered sets.
 
 Tighten the upper bound to
 

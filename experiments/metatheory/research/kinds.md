@@ -1,6 +1,6 @@
 # Which normative systems arise from standards?
 
-The [account of conduct](README.md#conduct-now) asks which distinctions must be kept to determine conduct now and after later events. Here we ask which standards and institutions can generate those distinctions. These are different identification problems.
+The [account of conduct](../theory/systems.md#conduct-now) distinguishes a ranking from what it permits. The [state comparison](interfaces.md#smallest-state-preserving-future-possibilities) asks what must be kept to determine conduct after later events. Here we ask which standards and institutions can generate those distinctions. These are different identification problems.
 
 ## Normative systems generated from force
 
@@ -160,7 +160,7 @@ $$
 
 ## Shared notation
 
-These are the quantities passed between [normative systems](README.md) and [cases](bridge.md). A claim identifier is kept fixed when comparing support, adjudication and performance. Equal terms do not identify two claims. Suppress $k$ only when the system being evaluated is clear.
+These are the quantities passed between [normative systems](../README.md) and [cases](../theory/cases.md). A claim identifier is kept fixed when comparing support, adjudication and performance. Equal terms do not identify two claims. Suppress $k$ only when the system being evaluated is clear.
 
 | Symbols | Meaning |
 |---|---|
@@ -180,24 +180,4 @@ When the scenario space serves as the situation space, a fact map can be $\omega
 
 Other letters in individual proofs are local. In particular a bare pair of sets in a statement about arbitrary relations carries no interpretation as a record or a stock. For a relation $K:X\rightrightarrows Y$ write $K(x)\subseteq Y$ for the possible results. An empty set means no result.
 
-## Reading map
-
-The core comparisons use [standards and rankings](violations.md), [choices on menus](models.md), [practice and acceptance](practice.md), [coordination](comparison.md), [institutional change](institutions.md), [legal origins](law.md) and [adjudication](adjudication.md). The [construction index](constructions.md) lists the shared results. The [projection table](expressiveness.md#what-survives-projection) applies to arbitrary projections. The [order-theoretic appendix](information.md) treats a restricted fragment.
-
-### Optional models
-
-Follow a row when the proposed explanation needs its extra data. No row is a prerequisite for the definition of a normative system.
-
-| Question | Extra model |
-|---|---|
-| What gets from an event to an observer, a witness to a judge, or a past self to a future self? | [Communication and side information](communication.md) |
-| What is known, believed, pooled or public? | [Belief, revision and common knowledge](belief.md) |
-| Can a person use the information in time? | [Memory, retrieval and decision capacity](capacity.md) |
-| Which facts can be investigated, which risks anticipated? | [Inquiry and foresight](inquiry.md) |
-| What justifies or motivates obedience? | [Grounds, commands, authority and obligation](authority.md) |
-| What does a moral theory evaluate? | [Welfare, duties, objections and character](ethics.md) · [plans and rule governance](plans.md) |
-| Who holds a right or acts for whom? | [Persons and offices](roles.md) · [overlap and disqualification](participation.md) · [collective decisions](organizations.md) |
-| What does a document accomplish? | [Meaning, execution, evidence, registration and control](documents.md) |
-| How does an institution actually perform? | [Functions, errors and repair](implementation.md) · [causes and social reproduction](causes.md) |
-
-The [research trail](sources.md) and links within the notes identify the motivations. Each proof concerns the mathematical assumptions given here.
+The [research index](README.md) groups the models by the extra observations they require. The [current account](../theory/systems.md) gives the definitions used across all three chapters.

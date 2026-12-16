@@ -158,3 +158,44 @@ $$
 Necessity follows by composing direct images. For sufficiency use the construction with $g$ alone for $A_\varnothing$. For each $p\in P$ use a separate copy of the free construction for $A_{\lbrace p\rbrace}$, with $p$ as its initial continuation standard. Share only the visible duties, which transmit nothing, and keep the grant $g$ in the first construction. The outputs are the union of the base response and the individual responses. The displayed law makes this exactly $A_L$, including for $L=\varnothing$.
 
 Thus a duty appearing only when two founding grants are present together refutes independent transmission at **every** memory budget. In the [joint authority example](force.md#does-joint-authority-require-a-new-standard) the two inputs arrive as successive events, so the first can change how the second acts. A [gate](force.md#when-recognition-is-hidden) can also produce joint dependence. If grant $p$ is needed for recognition and only $q$ transmits $d$, that duty requires both. This last case drops universal authorization.
+
+## When authorized histories differ
+
+What if the same act counts under one founding basis and fails under another? In the example just above, $q$ alone never gets a chance to transmit. Recording “no duty after the attempt” as the effect of an **authorized** act would exclude a valid explanation.
+
+Keep the finite alphabet $E$, duties $D$, permanent token $g$ and optional founding grants $P$. All acts can be attempted. Each label $e$ now has its own set of alternative grants $G_e$ and relation $H_e$. With incoming force $F$, the act counts iff $F\cap G_e\ne\varnothing$. It then transmits $H_e[F]$, with $(g,g)\in H_e$. Otherwise it leaves the stock unchanged. The sets of grants and relations are unknown and fixed across bases. We allow any finite number of silent standards, including grants.
+
+Record only the word $v$ of acts that counted. At each such word observe both the duties and the labels that would count next, as one set $Y_L(v)\subseteq D\sqcup E$ from initial stock $\lbrace g\rbrace\cup L$. Let $K_L$ be the observed words. Require $\epsilon\in K_L$, no initial duties, and
+
+$$
+ve\in K_L\iff v\in K_L\ \text{and}\ e\in Y_L(v).
+$$
+
+The experiment supplies all these observations for every $L\subseteq P$. If starting with logs of attempts, first require that deleting rejected attempts preserves every subsequent observation. In this model rejection cannot affect the next grant test.
+
+**What can a founding token contribute?** Use the full output set for an empty intersection. For $p\in P$ define
+
+$$
+Q_p(v)=\bigcap_{L:\ p\in L,\ v\in K_L}Y_L(v),\qquad
+Q_g(v)=\bigcap_{L,u:\ uv\in K_L}Y_L(uv).
+$$
+
+The first intersection tests the **same word** wherever $p$ was present initially. The second tests **all occurrences as a suffix**, since the permanent token is present at every point where the suffix can start.
+
+**Theorem.** A common model exists iff the partial observation maps have finite memory and, for every $L$ and $v\in K_L$,
+
+$$
+Y_L(v)=Q_g(v)\cup\bigcup_{p\in L}Q_p(v).
+$$
+
+For finite memory, complete each map with a distinct failure value off its domain and require finitely many continuations of each completed map.
+
+**Necessity.** The current stock and a failure state suffice to read a word and reject invalid continuations. On a valid word, compose the direct images ignoring the gate. Reading out duties and enabled labels also preserves unions. The descendants of each $p$ can therefore contribute only outputs in $Q_p(v)$. Descendants of $g$ give outputs in $Q_g(v)$, since every valid prefix leaves $g$ present. Together these contributions account for all outputs. Conversely each intersection on the right is contained in the observed set on the left.
+
+**Sufficiency.** Each $Q_p$ has finite memory by running the finitely many completed maps together, ignoring failures in the intersection. For $Q_g$ start from every reachable continuation of each map, again finitely many. Also $Q_g(v)\subseteq Q_g(uv)$ since the latter intersection imposes fewer tests.
+
+For each founding token use a separate copy of the [continuation construction](force.md#basis-and-persistence) for its $Q$. Let the token itself be the initial state of the copy. For each state give it precisely the grants in its current output. On a counted act it transmits the next state and the duties of that next state. Duties have no outgoing pairs and grant nothing. At the root every copy has empty duty output. Keep $g$ as well on every transition from $g$.
+
+After a valid word $v$, each chosen optional copy supplies $Q_p(v)$. The permanent copy supplies the union of $Q_g$ over suffixes of $v$, which is exactly $Q_g(v)$ by the inclusion above. The equation thus gives the right duties and next grants at the root and after each counted step. Induction gives exactly the required domains $K_L$, including all rejections. This proves sufficiency.
+
+**Two consequences.** If all acts always count, the equation reduces to [additivity across bases and left closure for the permanent basis](force.md#can-different-founding-grants-act-jointly). In general, if the same word counts throughout from two bases, it also counts from their union, with the union of their outputs. A whole stock at the union is then the union of the two stocks by induction. This last check alone misses the effect of persistence. With no optional grants, an initially enabled act cannot disable itself, since its initial grant must be $g$.

@@ -1,6 +1,6 @@
 # Research trail
 
-The [mathematical notes](README.md) compare model classes. The following sources motivate the choices of observations. The links below give background on the four observations. The other models cite their sources at the point of use.
+These sources motivate the observations used in the [current account](../README.md) and the alternatives in the [research notes](README.md). The results are conditional on the definitions in the notes. For the mathematics of recovering claim identity, see the [comparison with existing results](identification.md#mathematical-antecedents).
 
 ## Guidance
 

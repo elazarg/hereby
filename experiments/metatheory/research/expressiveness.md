@@ -4,7 +4,7 @@ Fix a frame and the observations to keep. A theory $H$ of richer systems permits
 
 ## What survives projection
 
-Each row holds the other hypotheses fixed. An unrestricted moral witness may vary across legal candidates. A result for one frame or pair of witnesses is marked as such. Each row names its projection. To pass to the [behavioral system](README.md), retain the specified event labels and identify states with the same current and future behavior. A claim about designated events needs those designations to remain visible.
+Each row holds the other hypotheses fixed. An unrestricted moral witness may vary across legal candidates. A result for one frame or pair of witnesses is marked as such. Each row names its projection. To pass to the [behavioral system](interfaces.md#smallest-state-preserving-future-possibilities), retain the specified event labels and identify states with the same current and future behavior. A claim about designated events needs those designations to remain visible.
 
 | Thesis | Hidden | What remains |
 |---|---|---|
@@ -17,8 +17,10 @@ Each row holds the other hypotheses fixed. An unrestricted moral witness may var
 | [Dependence of force on $u$](kinds.md#what-can-determine-force) | Force | Each class of equal inputs needs one stock that accounts for all its observed answers, subject to inertia as below. |
 | [Transmission, all events authorized](force.md#basis-and-persistence) | Arbitrary finite silent stock and free basis, observing duties after every word | Exactly finite memory, assuming no duties initially. With only a permanent grant initially, preceding a sequence with other events must also preserve its positive results. |
 | [One transmission rule across bases](force.md#can-different-founding-grants-act-jointly) | All finite hidden memory except the choice of founding grants | In addition to finite memory and the condition for the permanent grant alone, combining grants must union their observed duties after every word. |
+| [Variable authorization across bases](force.md#when-authorized-histories-differ) | Hidden standards and grant rules, retaining duties and recognition | Finite memory and a common explanation by contributions of the founding tokens on recognized words. The permanent token must work on every occurrence of a suffix. |
 | [Conflict resolution by priority](support.md#when-can-priorities-ignore-the-identity-of-grounds) | Identity of active grounds, retaining the signs on each side | With free activation the signs suffice exactly when all opposing pairs have the same priority comparison. |
 | [Exclusive performance](performance.md#what-can-be-recovered-from-withdrawals) | Claim identities, retaining all withdrawal and unit sufficiency tests | For individually sufficient grounds and full eligibility, total demand per nonempty set of alternative grounds. |
+| [Exclusive performance with release](../theory/recovery.md#what-releases-identify) | Live claims, retaining release and sufficiency tests | Total demand per release profile at each tested record. For positive conjunctive grounds and unit claims the [chain criterion](../theory/recovery.md#when-is-identity-determined) determines when these totals also identify the claims. |
 | [Reading shared across questions](readings.md#the-finest-independent-partition) | Which answers occurred together | All combinations of the retained answers within separate blocks. Exact recovery holds iff each minimal forbidden assignment lies in one block. |
 | [Exclusion versus weight](authority.md#authority-as-a-reason-and-as-a-service) | Deliberation | The two bounded-cost examples agree on all four maps. Wider cost variation can separate them. |
 | [Partial preference with maximal guidance](models.md#canonical-representatives) | Weak preference | Exactly the strict comparisons survive. Ties and incomparability can coincide in conduct. |

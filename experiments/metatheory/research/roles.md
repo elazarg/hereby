@@ -18,7 +18,7 @@ $$
 \varnothing\ne T(s,e)\subseteq z_b^{-1}(Y).
 $$
 
-This version asks for the power to secure a change. Switching the parties gives $b$'s liability to that exercise. Negation gives $a$'s disability and, on reversing, $b$'s immunity with respect to that power. A possible change on only some successors gives a weaker power. Neither definition asks whether the act was [permitted](institutions.md#permission-and-power).
+This version asks for the power to secure a change conditional on recognition. To guarantee both recognition and the change by attempting the act, require also $T(s,e)=U(s,e)$. Switching the parties gives $b$'s liability to that exercise. Negation gives $a$'s disability and, on reversing, $b$'s immunity with respect to that power. A possible change on only some successors gives a weaker power. Neither definition asks whether the act was [permitted](institutions.md#permission-and-power).
 
 **Standing** in a simple procedural model is power, via a filing on issue $q$, to put a specified decision maker under a new duty to answer $q$. A claimant may have this power without a claim on the merits. Someone else may have it for a claim belonging to an incapable party. Formally vary the filing edges while keeping $\mathcal D_s$ fixed, or vary the underlying duty while fixing the filing edges and response duty. Access to the filing channel is another question.
 

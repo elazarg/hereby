@@ -48,7 +48,7 @@ S_q(B) & \text{if exactly one sign survives},\\
 \end{cases}
 ```
 
-With only positive grounds, this warrants $+$ exactly when $+\in P_q(B)$. With both signs available, priority can defeat a supported sign. Silence and unresolved conflict both warrant $?$ under this policy. The [case model](bridge.md) takes $D_q(B)$ as the judge's guidance. Whether issuing $x$ actually settles the issue depends on the recognized successors of $e_x$.
+With only positive grounds, this warrants $+$ exactly when $+\in P_q(B)$. With both signs available, priority can defeat a supported sign. Silence and unresolved conflict both warrant $?$ under this policy. The [case model](../theory/cases.md) takes $D_q(B)$ as the judge's guidance. Whether issuing $x$ actually settles the issue depends on the recognized successors of $e_x$.
 
 ## When is absence established?
 
@@ -87,6 +87,6 @@ Indeed the sign is absent after an edit precisely when every sufficient ground i
 
 **Sharp bound.** Given at most $m$ minimal grounds, withdrawals of size at most $m$ suffice. Each member of a minimal withdrawal must hit a ground missed by every other member, requiring distinct grounds. For $m\ge1$, two different collections of $m$ singleton alternatives from $m+1$ items both survive every smaller withdrawal and differ on a withdrawal of size $m$.
 
-If either of two statements supports a claim, withdrawing one changes the active grounds while preserving support. Withdrawing both removes it. In the [case model](bridge.md), observing the warranted finding after each edit gives the same recovery when only positive grounds exist. Observing an issued ruling alone supplies no such guarantee. Edits invalidating the record or changing coverage require separate tests.
+If either of two statements supports a claim, withdrawing one changes the active grounds while preserving support. Withdrawing both removes it. In the [case model](../theory/cases.md), observing the warranted finding after each edit gives the same recovery when only positive grounds exist. Observing an issued ruling alone supplies no such guarantee. Edits invalidating the record or changing coverage require separate tests.
 
 **Which claim survives?** For [claims supported by individual statements](performance.md#what-can-be-recovered-from-withdrawals), the minimal grounds of claim $c$ are the singletons of its supporting statements. Asking whether **any** claim survives recovers only the union of these statements. Counting the units needed under exclusive credit can recover their grouping into claims, up to renaming, for unit claims with full eligibility and arbitrary withdrawals. Allowing joint grounds can defeat this stronger recovery while the theorem for a single sign still holds.

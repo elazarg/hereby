@@ -1,0 +1,30 @@
+# Trial 12. A stall, a payment of one crown, a disputed pass.
+type Ground = D, S
+type Crown = 0, 1, 2
+input reserved()
+input late()
+input pass()
+input paid(Crown) closed
+input less(Crown, Crown) closed
+input named(Ground)
+
+yes reserved()
+yes late()
+yes paid(1)
+yes less(0,1)
+yes less(0,2)
+yes less(1,2)
+vary pass() = pass
+vary named(D) = d
+vary named(S) = s
+
+define fee(f:Crown)
+  under 8.2 Ordinary fee if reserved() and not pass() and f = @1
+  under 8.2 Pass fee if pass() and f = @2
+define incurred(g:Ground)
+  under 8.2 Delay if late() and not pass() and g = @D
+  under 8.2 Shortfall for p:Crown, f:Crown if paid(p) and fee(f) and less(p,f) and g = @S
+define eligible(g:Ground)
+  under 8.4 Within the notice if named(g) and incurred(g)
+define covered()
+  under 8.4 At least one for g:Ground if eligible(g)

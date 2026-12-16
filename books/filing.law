@@ -1,0 +1,54 @@
+# Jo may file any bundle. Exactly one holder released the claim.
+type Holder = Cy, Di
+type Bundle = neither, Cy, Di, both
+input released(Holder)
+vary released(Cy) = CyReleased
+vary released(Di) = not CyReleased
+input includes(Bundle, Holder) closed
+yes includes(Cy,Cy)
+yes includes(Di,Di)
+yes includes(both,Cy)
+yes includes(both,Di)
+
+define registered(b:Bundle,h:Holder)
+  under Accept even defective filings if includes(b,h)
+define breach(b:Bundle,h:Holder)
+  under Privacy after release if released(h) and registered(b,h)
+  under Outstanding claim if not released(h) and not registered(b,h)
+define compliant(b:Bundle)
+  under Timely filing if not some h:Holder (breach(b,h))
+define receipt(h:Holder)
+  under Register entry if released(h)
+define cleared()
+  under One release if count h:Holder (released(h)) = 1
+define letter()
+  under Confirmation if released(@Di)
+
+# Day of action, arrival of the permitted report, and deadline are separate.
+type Day = today, tomorrow, later
+input decision(Day) closed
+input arrival(Day) closed
+input deadline(Day) closed
+input before(Day,Day) closed
+yes decision(tomorrow)
+yes arrival(tomorrow)
+yes deadline(tomorrow)
+yes before(today,tomorrow)
+yes before(today,later)
+yes before(tomorrow,later)
+define visible(h:Holder)
+  under Report available for d:Day, a:Day if receipt(h) and decision(d) and arrival(a) and not before(d,a)
+define timely()
+  under Due date for d:Day, t:Day if decision(d) and deadline(t) and not before(t,d)
+
+# Each letter costs one unit. Waiting until tomorrow costs one more.
+type Expense = Cy, Di, wait
+type Budget = 0, 1, 2, 3
+input available(Budget) closed
+yes available(2)
+define charged(b:Bundle,e:Expense)
+  under Postage Cy if e = @Cy and includes(b,@Cy)
+  under Postage Di if e = @Di and includes(b,@Di)
+  under Waiting if e = @wait and decision(@tomorrow)
+define feasible(b:Bundle)
+  under Office mandate for limit:Budget if compliant(b) and timely() and available(limit) and count e:Expense (charged(b,e)) <= limit

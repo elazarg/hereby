@@ -1,0 +1,112 @@
+import Law
+
+open Law
+
+private def usage := "law [--lexicon FILE] COMMAND ...
+law transcribe BOOK LEXICON
+law check BOOK
+law run BOOK
+law ask BOOK 'result(args)' [--all finding] [--vary label] [--without label]
+law why BOOK 'result(args)' [--vary label] [--without label]
+law plan BOOK actions [report ...]
+law reports BOOK actions [report ...]
+law distinguish BOOK OTHER 'result(args)'"
+
+private def options : List String → Except String Law.Options
+  | [] => return {}
+  | flag :: name :: rest => do
+    let o ← options rest
+    match flag with
+    | "--all" => return {o with hide := name :: o.hide}
+    | "--vary" => return {o with vary := name :: o.vary}
+    | "--without" => return {o with repeal := name :: o.repeal}
+    | _ => throw usage
+  | _ => throw usage
+
+private def loadBook (l : Text.Lexicon) (file : String) : IO Model := do
+  let src ← IO.FS.readFile file
+  match (Text.read src l).bind Book.build with
+  | .ok m => return m
+  | .error e => throw <| IO.userError s!"{file} — {e}"
+
+private def binding (xs : List (String × String)) :=
+  String.intercalate ", " (xs.map fun (k,v) => k ++ "=" ++ v)
+
+private def query (m : Model) (args : List String) : Except String (List String) := do
+  match args with
+  | ["check"] => return [s!"{m.outputs.length} tuples, {m.grounds.length} clause applications"]
+  | ["run"] => m.outputs.mapM fun a => do
+    return s!"{a}  {(← m.ask a).render}"
+  | "ask" :: q :: flags => do
+    return [(← m.ask (← Text.atom q) (← options flags)).render]
+  | "why" :: q :: flags => do
+    let a ← Text.atom q
+    let o ← options flags
+    unless o.hide.isEmpty do throw "why shows the grounds before quantification"
+    let answer ← m.ask a o
+    let hits ← m.why a o
+    let rows := hits.filterMap fun (g,d) =>
+      if d == .result false then none else
+        let extra := if g.witnesses.isEmpty then "" else " [" ++ binding g.witnesses ++ "]"
+        some s!"  {g.label}{extra}  {d.render}"
+    return s!"{a}  {answer.render}" :: rows
+  | "plan" :: action :: reports => do
+    let p ← Choice.prepare m action reports
+    let rows := p.plan
+    let ok := rows.all (!·.actions.isEmpty)
+    let header := if ok then "policy exists" else "no policy"
+    let fields := if reports.isEmpty then "no reports" else String.intercalate ", " reports
+    let body := rows.flatMap fun row =>
+      let signal := if reports.isEmpty then "all cases" else s!"true tuples {row.signal}"
+      if row.actions.isEmpty then
+        s!"  {signal} → blocked" :: row.obstruction.map fun c =>
+          let facts := binding (p.parameters.map fun k => (toString k,toString (c.facts.contains k)))
+          s!"    [{facts}] allows {c.good}"
+      else [s!"  {signal} → {row.actions}"]
+    return s!"{header} ({fields})" :: body
+  | "reports" :: action :: names => do
+    let p ← Choice.prepare m action names
+    return [(← p.disclosures names).render]
+  | _ => throw usage
+
+private def compareBooks (m n : Model) (q : String) : Except String (List String) := do
+  let a ← Text.atom q
+  let d ← m.distinguish n a
+  let some path := d.witness | return ["agree on " ++ toString a]
+  let w := fun k => (path.lookup k).getD (Law.Options.base {} k)
+  let setup := binding (path.map fun (k,v) => (toString k, toString v))
+  return [s!"disagree when {d.render}", s!"[{setup}] gives {m.run w (.cell a)} vs {n.run w (.cell a)}"]
+
+private def getResult (r : Except String α) : IO α :=
+  match r with
+  | .ok v => pure v
+  | .error e => throw (IO.userError e)
+
+private def vocabulary (file : String) : IO Text.Lexicon := do
+  if file == "-" then return {}
+  getResult (Text.Lexicon.read (← IO.FS.readFile file))
+
+def main (args : List String) : IO UInt32 := do
+  try
+    if args == ["--help"] then IO.println usage; return 0
+    let (l,args) ← match args with
+      | "--lexicon" :: file :: rest => do pure (← vocabulary file, rest)
+      | _ => pure (({} : Text.Lexicon),args)
+    if let ["transcribe",file,dest] := args then
+      let src ← IO.FS.readFile file
+      let (b,s) ← getResult (Text.transcribe src l (← vocabulary dest))
+      discard <| getResult b.build
+      IO.print s
+      return 0
+    let cmd :: file :: rest := args | throw (IO.userError usage)
+    let m ← loadBook l file
+    let result ← match cmd :: rest with
+      | ["distinguish",other,q] => do pure (compareBooks m (← loadBook l other) q)
+      | _ => pure (query m (cmd :: rest))
+    match result with
+    | .ok rows => for row in rows do IO.println row
+    | .error e => throw (IO.userError e)
+    return 0
+  catch e =>
+    IO.eprintln e
+    return 1

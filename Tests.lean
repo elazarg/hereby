@@ -1,0 +1,172 @@
+import Law
+
+open Law
+
+private def expect (ok : Bool) (what : String) : IO Unit := do
+  unless ok do throw (IO.userError what)
+
+private def get (r : Except String α) : IO α :=
+  match r with
+  | .ok a => pure a
+  | .error e => throw (IO.userError e)
+
+private def parse (src : String) := (Text.read src).bind Book.build
+
+private def load (name : String) : IO Model := do
+  get (parse (← IO.FS.readFile ("books/" ++ name ++ ".law")))
+
+private def answer (m : Model) (target : String) (o : Law.Options := {}) : IO (Decision Parameter) := do
+  get (m.ask (← get (Text.atom target)) o)
+
+private def check (m : Model) (target result : String) (o : Law.Options := {}) : IO Unit := do
+  let d ← answer m target o
+  expect (d.render == result) s!"{target} expected {result}, received {d.render}"
+
+private def reject (src msg : String) : IO Unit := do
+  match parse src with
+  | .ok _ => throw (IO.userError s!"expected rejection for {msg}")
+  | .error e => expect (e.contains msg) s!"expected {msg}, received {e}"
+
+private def validation : IO Unit := do
+  -- The uncovered B in v1's impact/office example still requires an input.
+  reject "type Office = A, B
+input filed(Office)
+input one(Office) closed
+yes one(A)
+no filed(A)
+define valid(o:Office) when one(o)
+under Delivered if filed(o)" "missing filed(B)"
+  reject "input p()\ninput q() closed\ndefine a()\nunder r if q() and p()" "missing p()"
+  reject "input p() closed\nno p()\nyes p()" "duplicate evidence"
+  reject "type T = x\ninput p(T) closed\nyes p(y)" "outside T"
+  reject "type T = x\ninput p(T) closed\ndefine q()\nunder r if p(z)" "unbound role"
+  reject "type A = x\ntype B = x\ninput p(A) closed\ndefine q(b:B)\nunder r if p(b)" "expected A"
+  reject "define a()\nunder r if not b()\ndefine b()\nunder s if a()" "cycle"
+  reject "type T = x\ndefine t(r:T)\nunder loop if count i:T (t(i)) > 0" "cycle"
+  reject "input p() closed\ndefine q() when q()\nunder r if p()" "cycle"
+  reject "define a()\nunder r if b()\ndefine b()\nunder r if a()" "unique"
+  reject "type T = x\ndefine q(x:T)\nunder t for x:T if x = @x" "already bound"
+  reject "type T = 03\ninput p(T) closed\ndefine q()\nunder t if sum i:T, x:T (p(x)) > 1" "noncanonical"
+  reject "type T = x\ninput p(T) closed\nyes p(x) trailing" "line 3"
+  let large := (List.range 17).map fun i => Parameter.finding (toString i)
+  expect (decideOn large {} (fun _ => true)).toOption.isNone "resource error became a verdict"
+  IO.println "validation · coverage, missing inputs, scope, sorts, cycles, totals and limits"
+
+private def circuits : IO Unit := do
+  let he ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
+  let other ← get (Text.Lexicon.read "type classe\ninput donnée\nif si\nand et\nunder règle")
+  expect (Text.Lexicon.read "yes no").toOption.isNone "ambiguous dictionary"
+  let files ← System.FilePath.readDir "books"
+  for file in files do
+    unless file.fileName.endsWith ".law" do continue
+    let src ← IO.FS.readFile file.path
+    let m ← get (parse src)
+    for dict in [he,other] do
+      let (_,s) ← get (Text.transcribe src {} dict)
+      let (b,back) ← get (Text.transcribe s dict {})
+      expect (src == back) s!"{file.fileName} changed on vocabulary round trip"
+      let n ← get b.build
+      expect (m.outputs == n.outputs && m.grounds == n.grounds) "changed ground identities"
+      for a in m.outputs do
+        expect ((← get (m.ask a)) == (← get (n.ask a))) s!"vocabulary changed {a}"
+    let ps := m.parameters (m.outputs.map Wire.cell)
+    let decisions ← m.outputs.mapM fun a => do pure (a, ← get (m.ask a))
+    let compiled := m.compile
+    let ports := m.outputs.map Wire.cell ++ m.grounds.map Wire.ground
+    for on in Decision.settings ps do
+      let w := fun p => Law.Options.base {} p || on.contains p
+      let direct := m.run w
+      for k in ports do
+        expect ((compiled k).eval w == direct k) s!"compiled condition disagrees on {repr k}"
+      for (a,q) in decisions do
+        expect (q.eval w == direct (.cell a)) s!"answer disagrees on {a}"
+  let src := "input si() closed\ndefine p()\nunder si if si()"
+  let (_,s) ← get (Text.transcribe src {} other)
+  let (_,back) ← get (Text.transcribe s other {})
+  expect (back == src) "identifier colliding with target vocabulary"
+  IO.println "books · every output and ground, all settings, two vocabulary round trips"
+
+private def conditions : IO Unit := do
+  let market ← load "market"
+  check market "covered()" "(?d ∧ ?s)" {hide := ["pass"]}
+  check market "eligible(D)" "never" {hide := ["pass"]}
+  check market "eligible(S)" "never" {hide := ["pass"]}
+  check market "incurred(D)" "never" {repeal := ["8.2 Delay"]}
+  check market "incurred(S)" "(?pass ∧ §8.2 Shortfall)" {vary := ["8.2 Shortfall"]}
+  let hits ← get (market.why ⟨"incurred",["S"]⟩)
+  let active := hits.filter (·.2 != .result false)
+  expect (active.map (·.1.witnesses) == [[("p","1"),("f","2")]]) "wrong shortfall witness"
+  let mandate ← load "mandate"
+  check mandate "review(Wed)" "always"
+  check mandate "review(Wed)" "¬?reinstated" {repeal := ["Route A"]}
+  let thu ← answer mandate "review(Thu)"
+  let key : Atom := ⟨"covered",["Thu"]⟩
+  expect (thu.reads == ["effective","inactive"].map (fun s => .provider key ⟨s,["Thu"]⟩))
+    "Thursday must depend only on two provider cells with the same missing key"
+  let watch ← load "watch"
+  check watch "staffed()" "always"
+  let different ← get (parse ((← IO.FS.readFile "books/watch.law").replace "not shift" "backup"))
+  let a := Atom.mk "staffed" []
+  let diff ← get (watch.distinguish different a)
+  let some path := diff.witness | throw (IO.userError "expected a separating world")
+  let w := fun p => (path.lookup p).getD (Law.Options.base {} p)
+  expect (watch.run w (.cell a) != different.run w (.cell a)) "incorrect distinguishing witness"
+  expect ((← get (watch.distinguish watch a)).witness == none) "spurious disagreement"
+  check (← load "ledger") "over()" "?journey"
+  let registry ← load "registry"
+  check registry "violation(Ada,rent,first)" "always"
+  check registry "live(rent,third)" "¬?signature"
+  check registry "violation(Ada,repairs,second)" "never"
+  check registry "live(repairs,third)" "always"
+  check registry "clear(third)" "never"
+  IO.println "conditions · quantification, grounds, repeal, dependence, counts, totals, events"
+
+private def choices : IO Unit := do
+  let filing ← load "filing"
+  let p ← get (Choice.prepare filing "feasible" ["visible","cleared","letter"])
+  let q ← get (p.disclosures ["visible","cleared","letter"])
+  expect (q.render == "(visible ∨ letter)") "expected either informative report"
+  let triple ← load "triple"
+  let p ← get (Choice.prepare triple "safe" [])
+  let [blocked] := p.plan | throw (IO.userError "one signal expected")
+  expect (blocked.actions.isEmpty && blocked.obstruction.length == 3) "missed three-way obstruction"
+  for c in blocked.obstruction do
+    expect (p.menu.any fun a => (blocked.obstruction.erase c).all (·.good.contains a)) "nonminimal core"
+  for (m,a,names) in [(filing,"feasible",["visible","cleared","letter"]),
+                       (triple,"safe",["isA","isB","isC"])] do
+    let problem ← get (Choice.prepare m a names)
+    let disclosure ← get (problem.disclosures names)
+    let good := fun (r : Choice.Case) (act : Atom) => Expr.lit (X := String) (r.good.contains act)
+    for selected in Decision.settings names do
+      let signal := fun (r : Choice.Case) => r.reports.filter (selected.contains ·.name)
+      let same := fun r s => Expr.lit (X := String) (signal r == signal s)
+      let reference := Choice.policy problem.cases problem.menu same good
+      let rows := (← get (Choice.prepare m a selected)).plan
+      let ok := rows.all (!·.actions.isEmpty)
+      expect (ok == disclosure.eval selected.contains && ok == reference.eval selected.contains)
+        s!"policy or disclosure conflict on {selected}"
+  IO.println "choice · safe policies, minimal obstruction, every subset of two report menus"
+
+private def recursion : IO Unit := do
+  let m ← get (parse "input seed()
+vary seed() = start
+define a()
+under Back if b()
+under Seed if seed()
+define b()
+under Across if a()
+define c()
+under Unfounded if c()")
+  check m "a()" "?start"
+  check m "b()" "?start"
+  check m "c()" "never"
+  let hits ← get (m.why ⟨"a",[]⟩)
+  expect (hits.length == 2 && hits.all (·.2.render == "?start")) "missing final-round grounds"
+  IO.println "recursion · least solution and all grounds at convergence"
+
+def main : IO Unit := do
+  validation
+  conditions
+  recursion
+  choices
+  circuits

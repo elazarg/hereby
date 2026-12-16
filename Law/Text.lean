@@ -1,0 +1,234 @@
+import Law.Book
+
+/-! Vocabulary lives at the boundary. The same parser can emit the book
+    in another vocabulary while it reads. Only grammar positions change. -/
+namespace Law.Text
+
+private def symbols := ["(",")",",",":","=","<",">"]
+private def keys := ["type","input","closed","yes","no","vary","define","when","under",
+  "for","if","and","or","not","some","every","count","sum"]
+
+structure Lexicon where
+  words : List (String × String) := []
+
+def Lexicon.spell (l : Lexicon) (key : String) := (l.words.lookup key).getD key
+
+private def tokens (line : String) : List String := Id.run do
+  let mut s := (line.splitOn "#").headD ""
+  for p in symbols do s := s.replace p (" " ++ p ++ " ")
+  return (s.splitToList Char.isWhitespace).filter (!·.isEmpty)
+
+def Lexicon.read (src : String) : Except String Lexicon := do
+  let mut words := []
+  for line in src.splitOn "\n" do
+    let xs := tokens line
+    if xs.isEmpty then continue
+    let [key,w] := xs | throw s!"expected keyword and spelling in {line}"
+    if !keys.contains key || symbols.contains w || w.startsWith "\\" || w.startsWith "@" then
+      throw s!"invalid vocabulary entry {line}"
+    if (words.lookup key).isSome then throw s!"repeated keyword {key}"
+    words := (key,w) :: words
+  let l : Lexicon := ⟨words⟩
+  unless (keys.map l.spell).Nodup do throw "ambiguous vocabulary"
+  return l
+
+private structure Cursor where
+  rest : List String
+  src : Lexicon
+  dst : Lexicon
+  out : List String := []
+
+private abbrev Parse := StateT Cursor (Except String)
+
+private def peek (key : String) : Parse Bool := do
+  let st ← get
+  return st.rest.head? == some (st.src.spell key)
+
+private def literal (reserved : List String) : Parse String := do
+  let st ← get
+  let x :: xs := st.rest | throw "unexpected end of line"
+  let v := if x.startsWith "\\" then (x.drop 1).toString else x
+  let escaped := v.startsWith "\\" || reserved.any (fun k => st.dst.spell k == v)
+  let out := if escaped then "\\" ++ v else v
+  set {st with rest := xs, out := out :: st.out}
+  return v
+
+private def nameIn (reserved : List String) : Parse String := do
+  let s ← literal reserved
+  if s.isEmpty || symbols.contains s then throw s!"expected a name, found {s}"
+  return s
+
+private def word := nameIn []
+
+private def eat (key : String) : Parse Bool := do
+  unless ← peek key do return false
+  let st ← get
+  set {st with rest := st.rest.drop 1, out := st.dst.spell key :: st.out}
+  return true
+
+private def need (key : String) : Parse Unit := do
+  unless ← eat key do throw s!"expected {(← get).src.spell key}"
+
+private def commaList (part : Parse α) : Parse (List α) := do
+  let mut xs := [← part]
+  while ← eat "," do xs := (← part) :: xs
+  return xs.reverse
+
+private def args (part : Parse α) : Parse (List α) := do
+  need "("
+  if ← eat ")" then return []
+  let xs ← commaList part
+  need ")"
+  return xs
+
+private def role : Parse (String × String) := do
+  let x ← word
+  need ":"
+  return (x,← word)
+
+private def term (x : String) : Term :=
+  if x.startsWith "@" then .value (x.drop 1).toString else .role x
+
+private def call (name : String) : Parse Call := do
+  return ⟨name, (← args word).map term⟩
+
+private def comparison : Parse (Comparison × Term) := do
+  let op ← literal []
+  let op ← match op with
+    | "=" => pure Comparison.eq
+    | "<" => do pure (if ← eat "=" then .le else .lt)
+    | ">" => do pure (if ← eat "=" then .ge else .gt)
+    | _ => throw "expected a comparison"
+  let n ← word
+  return (op, if n.toNat?.isSome then .value n else .role n)
+
+mutual
+private partial def formula : Parse Formula := do
+  let mut x ← conjunction
+  while ← eat "or" do x := .or x (← conjunction)
+  return x
+
+private partial def conjunction : Parse Formula := do
+  let mut x ← factor
+  while ← eat "and" do x := .and x (← factor)
+  return x
+
+private partial def parenthesized : Parse Formula := do
+  need "("
+  let x ← formula
+  need ")"
+  return x
+
+private partial def factor : Parse Formula := do
+  if ← eat "not" then return .neg (← factor)
+  if ← peek "(" then return ← parenthesized
+  if (← peek "every") || (← peek "some") then
+    let all ← eat "every"
+    unless all do need "some"
+    let (r,d) ← role
+    return .quantify all r d (← parenthesized)
+  if ← eat "count" then
+    let (r,d) ← role
+    let q ← parenthesized
+    let (op,n) ← comparison
+    return .count op n r d q
+  if ← eat "sum" then
+    let (i,rows) ← role
+    need ","
+    let (x,unit) ← role
+    let q ← parenthesized
+    let (op,n) ← comparison
+    return .sum op n i rows x unit q
+  let x ← nameIn ["not","every","some","count","sum"]
+  if ← eat "=" then return .equal (term x) (term (← word))
+  return .call (← call x)
+end
+
+private def clause : Parse Clause := do
+  let mut label := #[]
+  while !(← peek "if") && !(← peek "for") do
+    label := label.push (← literal ["if","for"])
+  if label.isEmpty then throw "missing clause label"
+  let ws ← if ← eat "for" then commaList role else pure []
+  need "if"
+  return ⟨String.intercalate " " label.toList,ws,← formula⟩
+
+private def line (b : Book) : Parse Book := do
+  if ← eat "type" then
+    let name ← word
+    need "="
+    let values ← commaList word
+    return {b with domains := b.domains ++ [(name,values)]}
+  if ← eat "input" then
+    let i : Input := ⟨← word, ← args word, ← eat "closed"⟩
+    return {b with inputs := b.inputs ++ [i]}
+  if ← eat "define" then
+    let name ← word
+    let roles ← args role
+    let gate ← if ← eat "when" then do pure (some (← call (← word))) else pure none
+    return {b with relations := ⟨name,roles,[],gate⟩ :: b.relations}
+  if ← eat "under" then
+    let r :: rs := b.relations | throw "expected a definition before the clause"
+    let c ← clause
+    return {b with relations := {r with clauses := r.clauses ++ [c]} :: rs}
+  let yes ← eat "yes"
+  let vary ← if yes then pure false else eat "vary"
+  let valid ← if yes || vary then pure true else eat "no"
+  if valid then
+    let a := Atom.mk (← word) (← args word)
+    let v ← if vary then do
+        need "="
+        let neg ← eat "not"
+        let p := Expr.var (Parameter.finding (← nameIn (if neg then [] else ["not"])))
+        pure (if neg then .neg p else p)
+      else pure (.lit yes)
+    return {b with evidence := (a,v) :: b.evidence}
+  throw s!"unexpected keyword {← literal []}"
+
+private def parse (p : Parse α) (xs : List String) (src dst : Lexicon) :
+    Except String (α × List String) := do
+  let (x,st) ← p.run ⟨xs,src,dst,[]⟩
+  unless st.rest.isEmpty do throw ("trailing text " ++ String.intercalate " " st.rest)
+  return (x,st.out.reverse)
+
+def atom (s : String) : Except String Atom := do
+  let p := do return Atom.mk (← word) (← args word)
+  return (← parse p (tokens s) {} {}).1
+
+/-- Reuse the author's spacing and comments. One replacement per token. -/
+private def render (raw : String) (words : List String) : String := Id.run do
+  let mut out := ""
+  let mut start := true
+  let mut rest := words
+  for c in raw.toList do
+    if c == '#' then return out ++ (raw.dropWhile (· != '#')).toString
+    if c.isWhitespace then
+      out := out.push c
+      start := true
+    else
+      let sym := symbols.contains (toString c)
+      if start || sym then
+        out := out ++ rest.headD ""
+        rest := rest.drop 1
+      start := sym
+  return out
+
+def transcribe (s : String) (src dst : Lexicon) : Except String (Book × String) := do
+  let mut b : Book := {}
+  let mut lines := #[]
+  for (raw,i) in (s.splitOn "\n").zipIdx do
+    let xs := tokens raw
+    if xs.isEmpty then
+      lines := lines.push raw
+      continue
+    match parse (line b) xs src dst with
+    | .error e => throw s!"line {i+1} — {e}"
+    | .ok (next,ys) =>
+      b := next
+      lines := lines.push (render raw ys)
+  return ({b with relations := b.relations.reverse}, String.intercalate "\n" lines.toList)
+
+def read (s : String) (src : Lexicon := {}) : Except String Book :=
+  (transcribe s src src).map Prod.fst
+
+end Law.Text

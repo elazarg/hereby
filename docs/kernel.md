@@ -1,0 +1,59 @@
+# Meaning and verification
+
+## A world and a condition
+
+A world gives a Boolean value to every parameter. There are three sources of parameters.
+
+| Parameter | Identity | Typical query |
+| --- | --- | --- |
+| Finding | Name shared across input cells | What must we learn? |
+| Provision | Clause label shared across all its applications | What would repeal change? |
+| Provider | Coverage key and subject tuple | Which uncovered answer matters? |
+
+A condition is an expression in parameters. Substituting a condition for a parameter can correlate several cells or link two previously separate questions. The executable notation supplies fixed values, shared names and their complements. The Lean API accepts arbitrary input expressions. Distinct unfixed parameters vary independently.
+
+In a given world, a ground application holds if its provision is on, its body holds, and its coverage key, if present, holds. A defined tuple holds if any of its applications holds. For an uncovered tuple, the provider answer supplies its value instead. If `g` is the guard, `q` the disjunction of enabled bodies, and `u` the provider answer, the condition is
+
+```text
+(g ∧ q) ∨ (¬g ∧ u)
+```
+
+Negation, counting and summation interpret the entire expression in the same world. This matters when the same finding appears more than once. For example, exactly one of `p` and `¬p` holds even if neither entry has a settled value on its own.
+
+## How a book becomes executable
+
+1. [Text](../Law/Text.lean) reads a book and records grammar positions for transcription. [Book](../Law/Book.lean) assigns values from typed finite domains. The resulting clauses have ground heads, named witnesses and bodies over ground atoms.
+2. [Link](../Law/Link.lean) checks references, groups mutually dependent relations and schedules those groups. Negation, coverage and aggregates require completed relations. A missing required input fails here even if some other test will be false.
+3. [Model](../Law/Model.lean) gives each tuple and each application a separate wire. A positive recursive component begins with all its tuples false. If an iteration changes the extension, it adds at least one tuple. There are at most as many additions as possible tuples. One final pass records the applications supported at convergence. These can include circular grounds. They are local explanations of the fixed point, and do not constitute independent proofs from the inputs.
+4. [Program](../Law/Program.lean) can execute these assignments in a world or compile them into [expressions](../Law/Logic.lean) by substitution. The CLI evaluates the shared sequence in each required world to avoid repeatedly traversing an expanded expression.
+5. [Decision](../Law/Decision.lean) traces the reachable parameters backwards, eliminates the universally quantified ones, and tabulates the others in a fixed order. Removing equal branches can erase a dependency while preserving distinct grounds. An unconditional result can have no unconditional application.
+6. [Choice](../Law/Choice.lean) groups worlds by their visible tuples. The actions safe in a group are the intersection of its acceptable action sets. A group with no common action can be reduced to an inclusion-minimal obstruction. The report query repeats this test over subsets of a supplied menu.
+
+## What Lean establishes
+
+| Theorem | Statement in brief |
+| --- | --- |
+| `Expr.eval_subst` | Evaluation commutes with substitution for every condition, including counts and totals. |
+| `Program.run_correct`, `Program.compile_correct` | The sparse evaluator and compiled expressions both agree with the functional assignment semantics. |
+| `Model.correct`, `Model.grounds_correct` | In every world each wire and the list of supported applications agree between compilation and execution. |
+| `Decision.tabulate_correct` | The reduced decision gives the original function with the listed parameters set by the reader and all others fixed at the base. |
+| `Model.residual_correct` | For given free and hidden parameters, the residual holds exactly when the compiled condition holds for every hidden assignment. |
+| `Choice.eval_policy` | Given an accurate test of observation equality, the policy expression means one acceptable response per realized observation. |
+
+The program proofs begin with a sequence of ground assignments. Parsing, grounding, scheduling, the recursion bound, parameter collection and the optimized grouping and obstruction algorithms are tested. A proof relating these implementations end to end remains open. There is no formal dependence on the metatheory.
+
+## What we compare
+
+`lake test` checks the new examples, including agreement at all their application and result wires, invalid inputs, both vocabulary round trips, and the policy expression against grouping for every subset of two report menus.
+
+`bash checks/compare.sh` builds two processes so that the old and new libraries can keep the same namespace. [Export](../checks/Export.lean) reads the archived books. It sends roles, domains, clauses and readings through the [exchange format](../checks/Exchange.lean). [Compare](../checks/Compare.lean) builds a typed book, grounds it once, and executes it in each recorded reading. Reference hits enter only the comparison. The test checks the result, label, head and hidden bindings, ignoring hit order.
+
+- The corpus includes 121 successfully evaluated books, including all 73 from trial 23. It covers 791 readings, 49,068 tuples and 469,822 applications, of which 4,681 hold. The remaining book is a deliberate missing-input failure. The native tests reproduce that omission separately.
+- This checks the local relational stage. Static guards such as calendar and arithmetic comparisons are supplied as finite tables. The old engine supplies earliest views and external calculation results. Coverage at this boundary is compared as posted support. Later register stages, cross-reading summaries and settlements are outside the general comparison.
+- Separate comparisons use the new source books for four market notices, four mandate readings with grounds and missing keys, and 48 filing policy decisions including 384 bundle checks. The old filing reference applies a budget filter. The new book defines its own budget rule.
+
+## Limits and next experiments
+
+Exact enumeration is the reference backend. Queries allow up to 16 reachable Boolean parameters, including the report menu in a disclosure search. This is a resource limit. Grounding and recursion can become large before enumeration. Use small explicit domains.
+
+The current planner makes one choice after a fixed observation. It grants access to the reports named by the caller. It assumes no cost or state change from requesting them. The next useful distinctions are adaptive requests, separate permissions for seeing and acting on a report, and summaries that must stay adequate after events. The [registry](../books/registry.law) already represents state at explicitly named times. A general strategy for several turns would require an additional account of permitted decisions and transitions.

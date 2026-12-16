@@ -1,0 +1,6 @@
+type Keeper = Ada, Bo
+input assigned(Keeper)
+vary assigned(Ada) = shift
+vary assigned(Bo) = not shift
+define staffed()
+  under Night duty if count k:Keeper (assigned(k)) = 1

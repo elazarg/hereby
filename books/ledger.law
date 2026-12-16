@@ -1,0 +1,11 @@
+type Item = rent, fuel, meals
+type Amount = 2, 5
+input owed(Item,Amount) closed
+yes owed(rent,5)
+vary owed(fuel,2) = journey
+vary owed(meals,2) = journey
+define payable(i:Item,a:Amount)
+  under Invoice if owed(i,a)
+  under Lease if i = @rent and a = @5
+define over()
+  under Threshold if sum i:Item, a:Amount (payable(i,a)) > 8

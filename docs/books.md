@@ -1,0 +1,117 @@
+# Writing a book
+
+Start with one question and two situations in which the answer should differ. Decide which facts are settled, which remain open, and which would have to come from someone else. Use a new relation for each distinction the rule actually makes.
+
+```text
+type Keeper = Ada, Bo
+input assigned(Keeper)
+vary assigned(Ada) = shift
+vary assigned(Bo) = not shift
+
+define staffed()
+  under Night duty if count k:Keeper (assigned(k)) = 1
+```
+
+This is [watch.law](../books/watch.law). It always has one keeper. Giving Bo an independent variable changes the answer. The following Bash command finds a separating assignment.
+
+```sh
+law=.lake/build/bin/law
+"$law" distinguish books/watch.law <(sed 's/not shift/backup/' books/watch.law) 'staffed()'
+```
+
+## Names and evidence
+
+Each declaration or clause occupies one line. A `#` starts a comment. Whitespace separates words. The punctuation `() , : = < >` delimits tokens. Identifiers can use Unicode. Use a leading backslash to escape a word that would be read as a keyword at that position. Reserve `@` at the start of a term for a literal value. Clause labels can contain spaces and must be unique within a book.
+
+| Form | Meaning |
+| --- | --- |
+| `type Person = Jo, Cy, Di` | Declare a finite, nonempty set of distinct values. |
+| `input paid(Person)` | Supply every tuple read by a grounded rule. An omission is an error. |
+| `input paid(Person) closed` | Omitted tuples are false. |
+| `yes paid(Jo)`, `no paid(Cy)` | Fix the tuple's value. |
+| `vary paid(Di) = transfer` | Leave a Boolean finding open. Reuse the same name to share it. |
+| `vary paid(Cy) = not transfer` | Use the complement of that same finding. |
+| `define due(p:Person)` | Define all the tuples of a relation. The following clauses give alternative grounds. |
+| `under Charge if not paid(p)` | Identify a provision and its condition. |
+| `under Receipt for i:Item if paidFor(p,i)` | Keep a separate application for each witness `i`. |
+
+Argument positions belong to a relation's signature. Role names belong to the clause and its enclosing definition. Reusing `p` in several calls joins them on that value. Reordering the arguments of a call changes the correspondence. The same spelling in two different types does not identify values across those types.
+
+Inside a clause, `paid(p)` reads a role and `paid(@Jo)` reads a constant. Evidence and command-line questions are ground, so use `paid(Jo)` there. Zero-argument predicates use `()`. All role bindings are explicit and a nested binder cannot shadow one already in scope. A `for` witness ranges over its entire declared domain, including members with no positive evidence. Include a positive membership test if the rule needs one.
+
+## Conditions
+
+Use parentheses to group conditions. `not` binds more tightly than `and`, which binds more tightly than `or`. Equality requires a role on at least one side. Negative tests and aggregates read finished relations. Positive recursion takes the least solution, including for mutually recursive definitions. Source order is immaterial except for associating clauses with definitions.
+
+| Condition | What is counted or chosen |
+| --- | --- |
+| `some h:Holder (released(h))` | At least one domain value. Use a clause witness if its identity should appear in `why`. |
+| `every h:Holder (released(h) or filed(h))` | Each value must satisfy the body. |
+| `count h:Holder (released(h)) = 1` | Each satisfying holder counts once, regardless of how many grounds support it. |
+| `sum i:Item, a:Amount (payable(i,a)) > 8` | Each satisfying pair contributes its amount once. Two distinct amounts for an item both contribute. |
+| `count e:Expense (charged(b,e)) <= limit` | The threshold may be an enclosing role whose values are canonical natural numbers. |
+
+Both aggregates accept `<`, `<=`, `=`, `>=` and `>`. Amounts and fixed thresholds use canonical nonnegative decimal integers. See [ledger](../books/ledger.law) and [filing](../books/filing.law). For a majority over accounts, give accounts their own identities and count them explicitly. The number of Boolean assignments is irrelevant to that vote.
+
+## Coverage
+
+```text
+define effective(d:Day) when covered(d)
+  under Valid if live(d)
+```
+
+When the key is true the definition applies as usual. When false, the tuple depends on a provider answer identified by the key **and** the subject. Repeated references to the same tuple share that answer. Two different subjects guarded by the same key may have different answers. An omitted mandatory input still fails validation, even behind a false guard.
+
+In [mandate](../books/mandate.law) either Route A or Route B supports review on Wednesday. Thursday lies beyond certification. The provider has made no promise that the two answers are complementary there. To model that stronger promise, define `inactive(d)` directly as `not effective(d)` without a separate guard.
+
+## Asking questions
+
+Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refer to the book's own vocabulary.
+
+```sh
+"$law" check books/registry.law
+"$law" run books/watch.law
+"$law" ask books/market.law 'covered()' --all pass
+"$law" why books/market.law 'incurred(S)'
+"$law" why books/mandate.law 'review(Wed)' --without 'Route A'
+"$law" ask books/mandate.law 'review(Thu)'
+"$law" ask books/mandate.law 'review(Wed)' --vary 'Route B'
+"$law" plan books/triple.law safe
+"$law" reports books/triple.law safe isA isB isC
+```
+
+- `check` validates and builds the book. `run` lists conditions for all derived tuples.
+- `ask` gives `always`, `never`, or a condition. `?x` is an open finding. `§L` is the switch for clause L. A subject awaiting a coverage key names a provider dependency.
+- Provisions are enabled by default. `--without` disables a clause and `--vary` keeps its switch free. `--all` eliminates a finding by requiring the answer for both values. Repeat flags for multiple names.
+- `why` shows direct, potentially live applications before quantification. Look up an intermediate tuple to follow the chain. A provider answer alone has no clause application.
+- `plan BOOK ACTION REPORT...` treats every tuple of ACTION as a candidate. Each report reveals the set of true tuples in that relation. The result lists every safe action per observation or an inclusion-minimal group of cases with no common action.
+- `reports BOOK ACTION REPORT...` returns a condition on which of the listed reports suffice. It does not decide who may lawfully release a report. Supply the permitted menu.
+- `distinguish BOOK OTHER 'tuple(...)'` shares equally named findings, enables all clauses and gives a condition for disagreement plus one example when possible. Unmentioned parameters in the example are immaterial along that path.
+- `transcribe BOOK DICTIONARY` emits the book in another vocabulary. Use `--lexicon DICTIONARY` before the command to set the input vocabulary. Each dictionary line maps one default keyword to one token. Unmapped keywords retain their spelling. Duplicates and ambiguous spellings are rejected.
+
+For a new example, keep the source and interpretation separate. Record which clauses you selected, which alternatives are open, and one expected answer or distinguishing pair. To model different laws of effect, separate the filed act, permission, release, violation and resulting state. The [registry example](../books/registry.law) gives a small fictional instance.
+
+## A pattern for priority in time
+
+Give an event its own identity and a clock value. State the ordering explicitly. Use a strict relation if ties should fail. A rule can then refer to a particular person's position at an earlier point.
+
+```text
+type Person = Jo, Ali
+type Time = morning, noon, evening
+input next(Time,Time) closed
+yes next(morning,noon)
+yes next(noon,evening)
+input registered(Person,Time) closed
+input decision(Time) closed
+yes registered(Jo,morning)
+yes registered(Ali,evening)
+yes decision(evening)
+
+define before(a:Time,b:Time)
+  under Adjacent if next(a,b)
+  under Earlier for t:Time if next(a,t) and before(t,b)
+define prior(p:Person)
+  under Prior entry for a:Time, b:Time if registered(p,a) and decision(b) and before(a,b)
+```
+
+Here Jo has a prior entry and Ali does not. The order of the `yes` lines never determines priority. A general relation can also represent a partial order. Check the supplied edges for cycles if your use requires a strict order.

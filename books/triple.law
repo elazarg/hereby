@@ -1,0 +1,19 @@
+# Three situations, each ruling out one action. Any two share an action.
+type Action = A, B, C
+input first()
+input second()
+vary first() = x
+vary second() = y
+
+define excluded(a:Action)
+  under First if a = @A and first()
+  under Second if a = @B and not first() and second()
+  under Third if a = @C and not first() and not second()
+define safe(a:Action)
+  under Allowed if not excluded(a)
+define isA()
+  under Reveal A if excluded(@A)
+define isB()
+  under Reveal B if excluded(@B)
+define isC()
+  under Reveal C if excluded(@C)

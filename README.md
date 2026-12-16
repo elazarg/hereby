@@ -1,0 +1,64 @@
+# Law
+
+Write a finite set of rules. Ask what follows, which facts or provisions the answer turns on, and what someone can do with the information available to them.
+
+The starting point is an ordinary question about a tuple. The answer is a condition. A clause application has its own condition, so the reason can change even when the answer stays the same.
+
+## Try it
+
+Use the Lean version in `lean-toolchain`. The main package has no external library dependencies.
+
+```sh
+lake build
+lake test
+law=.lake/build/bin/law
+"$law" why books/market.law 'covered()'
+"$law" ask books/market.law 'covered()' --all pass
+```
+
+A trader arrived late and paid one crown. Without a pass the delay counts against her. With a pass she owed two crowns, so the shortfall counts instead. A notice must name a ground that actually applies. The author chooses whether to name delay (`d`) and shortfall (`s`). The pass is disputed.
+
+```text
+covered()  (if ?d then (¬?pass ∨ ?s) else (?pass ∧ ?s))
+  8.4 At least one [g=D]  (?d ∧ ¬?pass)
+  8.4 At least one [g=S]  (?pass ∧ ?s)
+```
+
+Quantifying over the pass gives **`?d ∧ ?s`**. A notice naming both works in either reading. Asking about either *particular* ground with the same quantifier gives `never`. The difference comes from where the witness is chosen. See the complete [market book](books/market.law).
+
+## What can the clerk do?
+
+```sh
+"$law" plan books/filing.law feasible
+"$law" plan books/filing.law feasible visible
+"$law" reports books/filing.law feasible visible cleared letter
+```
+
+Exactly one of Cy and Di released a claim. Jo must file for the other person and respect both the budget and the deadline. Without a report, the first command shows the two cases that rule out a common filing. With the visible release, the second gives an action for each observation.
+
+```text
+policy exists (visible)
+  true tuples [visible(Cy)] → [feasible(Di)]
+  true tuples [visible(Di)] → [feasible(Cy)]
+```
+
+The third command returns `(visible ∨ letter)`. Either report suffices. The `cleared` report says one release occurred, which is already certain. The [three-action book](books/triple.law) shows why looking only for incompatible *pairs* of cases fails.
+
+## Audit in another vocabulary
+
+```sh
+"$law" transcribe books/market.law lexicons/he.txt > market.he.law
+"$law" --lexicon lexicons/he.txt why market.he.law 'covered()'
+"$law" --lexicon lexicons/he.txt transcribe market.he.law -
+```
+
+The parser accepts a dictionary of keyword spellings. Identifiers, provisions, comments and evidence keep their author's words. A dash selects the default vocabulary. [Hebrew](lexicons/he.txt) is one data file. A new dictionary needs no Lean changes. This is controlled notation with shared syntax. A different grammar can construct the same `Law.Book` directly.
+
+## Where to look
+
+- [Writing books and running queries](docs/books.md) covers evidence, witnesses, recursion, aggregates, coverage and the command line.
+- [Meaning and verification](docs/kernel.md) gives the proof boundary, the comparison with the first generation and the limits of this implementation.
+- [Metatheory](experiments/metatheory/README.md) continues as independent research. The executable has no dependency on it.
+- [The previous generation](archive/v1/README.md) is a separate Lake project. The tag `v1` preserves its original layout. The [conditional experiment](archive/v1/experiments/conditional/README.md) and [Bayesian evidence experiments](archive/v1/experiments/confidence/README.md) live with the code they use.
+
+Run `bash checks/compare.sh` for the differential suite. A normal build and `lake test` need only the new implementation and its examples.

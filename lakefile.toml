@@ -1,0 +1,25 @@
+name = "law"
+version = "0.2.0"
+defaultTargets = ["Law", "law"]
+testDriver = "tests"
+
+[[lean_lib]]
+name = "Law"
+
+[[lean_exe]]
+name = "law"
+root = "Main"
+
+[[lean_exe]]
+name = "tests"
+root = "Tests"
+
+# The bridge is built only for differential testing.
+[[lean_lib]]
+name = "Exchange"
+srcDir = "checks"
+
+[[lean_exe]]
+name = "compare"
+root = "Compare"
+srcDir = "checks"

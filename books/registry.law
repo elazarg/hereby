@@ -1,0 +1,32 @@
+# A clerk records each attempted release. Anyone may present a signed form.
+# Only a holder can release a claim. Filing without leave is a violation
+# even when the filing takes effect.
+type Person = Ada, Bea
+type Claim = rent, repairs
+type Day = first, second, third
+input next(Day,Day) closed
+yes next(first,second)
+yes next(second,third)
+input holder(Claim,Person) closed
+yes holder(rent,Ada)
+yes holder(repairs,Bea)
+input signed(Person,Claim,Day) closed
+yes signed(Ada,rent,first)
+yes signed(Ada,repairs,second)
+input leave(Person,Day) closed
+yes leave(Ada,second)
+input authentic(Claim) closed
+vary authentic(rent) = signature
+yes authentic(repairs)
+
+define recorded(p:Person,c:Claim,t:Day)
+  under Entry if signed(p,c,t)
+define violation(p:Person,c:Claim,t:Day)
+  under Filing rule if recorded(p,c,t) and not leave(p,t)
+define release(c:Claim,t:Day)
+  under Holder consent for p:Person if recorded(p,c,t) and holder(c,p) and authentic(c)
+define live(c:Claim,t:Day)
+  under Opening ledger if t = @first and some p:Person (holder(c,p))
+  under Carry forward for d:Day if next(d,t) and live(c,d) and not release(c,d)
+define clear(t:Day)
+  under Close when settled if every c:Claim (not live(c,t))

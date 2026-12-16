@@ -1,0 +1,26 @@
+# A complete event log has a limited certification horizon.
+type Day = Mon, Tue, Wed, Thu
+input begins(Day) closed
+input ends(Day) closed
+input next(Day, Day) closed
+input covered(Day) closed
+yes begins(Mon)
+yes ends(Tue)
+vary begins(Wed) = reinstated
+yes next(Mon,Tue)
+yes next(Tue,Wed)
+yes next(Wed,Thu)
+yes covered(Mon)
+yes covered(Tue)
+yes covered(Wed)
+
+define live(d:Day)
+  under Grant if begins(d)
+  under Continuation for prior:Day if next(prior,d) and live(prior) and not ends(d)
+define effective(d:Day) when covered(d)
+  under Valid if live(d)
+define inactive(d:Day) when covered(d)
+  under Lapsed if not live(d)
+define review(d:Day)
+  under Route A if effective(d)
+  under Route B if inactive(d)

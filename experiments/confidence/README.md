@@ -45,6 +45,55 @@ Each element is more likely than not in every row. A standard applied to the ele
 ./lawbook run experiments/confidence/release.book
 ```
 
+## What if the judge will not give a table?
+
+The three Release tables above each say exactly how knowledge goes with release. A judge may be willing to say much less. [Bounds](Bounds.lean) takes whatever is said and asks what holds under **every** table of weights consistent with it.
+
+| What the judge says | Share for the claim | More likely than not |
+|---|---:|---|
+| Release 3/5 and knowledge 3/5 | 1/5 to 3/5 | Open |
+| Each at least 9/10 | 4/5 to 1 | Yes, and both judgments are needed |
+| 3/5 each, and knowledge given release at least 9/10 | 27/50 to 3/5 | Yes, and the separate assessment of knowledge is spare |
+| 3/5 each, and knowledge given release at most 4/5 | 1/5 to 12/25 | No |
+| The claim is the likeliest of the four accounts | 1/4 to 1 | Open |
+| The claim is as likely as everything else together | at least 1/2 | Open, because a tie is allowed |
+| Release at most 3/5 and liability at least 7/10 | none | These two cannot both stand |
+
+In the first row the ends of the range are the “apart” and “together” tables from the section above. Saying nothing about dependence means allowing both. In the second row no judgment about dependence is needed. In the third a single conditional judgment replaces the table.
+
+**The judge is asked only what the decision turns on.** With 3/5 each, the claim is more likely than not exactly when the share of knowledge among releases exceeds 5/6. One yes-or-no question about a single share replaces a table. The same calculation on Passage gives a prior. Ira's record alone leaves the gate anywhere from 0 to 1. A prior between 1/5 and 1/2 gives 1/2 to 4/5. The note is enough from a prior of 3 days in 7 and never enough at 2 in 5 or less.
+
+**Two of the judgments above contain no number.** “Likeliest account” and “as likely as the rest” compare whole readings. They still bound the claim.
+
+**A clash names its members.** In the last row a third judgment, that knowledge is at least 1/2, is on the list and is not blamed. A settled answer likewise reports the judgments it cannot spare.
+
+### How many elements?
+
+Each element can fail in its own part of the weight. With nothing known about how the elements relate, a claim that needs all of them is guaranteed only what is left.
+
+| Elements | Each at least | Guaranteed for the claim | Each needed to guarantee half |
+|---:|---:|---:|---:|
+| 2 | 3/5 | 1/5 | 3/4 |
+| 3 | 4/5 | 2/5 | 5/6 |
+| 4 | 4/5 | 1/5 | 7/8 |
+| 4 | 9/10 | 3/5 | 7/8 |
+
+### Where the standard sits, again
+
+| Table for knowledge | Each element | Whole claim | Likeliest single account |
+|---|---|---|---|
+| Unrelated | Yes | No | Yes |
+| Only a keeper who knew would release | Yes | Yes | Yes |
+| A keeper who knew would mostly refuse | Yes | No | No |
+
+The third column asks whether the claim outweighs each rival account taken alone. It depends on how the accounts are divided. Tell the claim in the first row as two stories of weight 5 and 4 and it loses to a rival of weight 6. Merge the three rivals and it loses 9 to 16. A share of the total has no such dependence, by `split`.
+
+### Two things that surprised me
+
+**Learning more can widen a range.** With release at 3/5 and knowledge at 3/5, release is exactly 3/5. Once the judge learns whether Bo knew, release is 1/3 to 1 if he did and 0 to 1 if he did not. Both ranges contain 3/5 and neither is narrower. This is correct. The shares never said how the two facts relate, and the question now depends on it. Further judgments only narrow a range. A further observation changes the question.
+
+**“Unrelated” is not one of these judgments.** Two tables in which release and knowledge are unrelated add up to a table in which they are related. Every judgment here survives adding tables. The [model tables](../../Law/Weights.lean) of the first experiment go the other way. A variable declared with no parent is unrelated to the earlier ones, and nothing asks the author to confirm that.
+
 ## What a weight means
 
 A [weight](../../Law/Weights.lean) is a repeat count for a reading. Weights are natural numbers and only their proportions matter. Learning something removes the readings where it fails. A threshold compares two products. Nothing is normalized or divided.
@@ -61,6 +110,17 @@ A [weight](../../Law/Weights.lean) is a repeat count for a reading. Weights are 
 
 A [majority over listed readings](../../docs/DESIGN.md#what-trial-11-changed) changes when an account is listed twice. With weights the author states the unit of counting, and `split` shows that listing and adding agree.
 
+A [judgment](../../Law/Weights/Judgments.lean) is a linear form over the readings that may not be negative. A share, a share within some readings and a comparison of accounts all take that form, because weights are never normalized. Four answers are possible, and each carries its reason.
+
+| Answer | What is shown | Checked by |
+|---|---|---|
+| Always | Whole multiples of the judgments that add up to the conclusion | `Question.always?` |
+| Never | The same for the opposite conclusion | `Question.never?` |
+| Open | One allowed table on each side | `Question.open?` |
+| Cannot all stand | Whole multiples of the judgments that add up to a loss on every reading | `Question.incoherent?` |
+
+An exact simplex [search](../../Law/Weights/Search.lean) proposes these. Nothing it returns is relied on. The [checker](../../Law/Weights/Certificate.lean) accepts a proposal only by arithmetic, and `Certificate.sound` proves that an accepted certificate holds for every table of weights. A fault in the search could make a question go unanswered. It could not produce a wrong answer. `Question.settled_stays` shows that a settled answer survives any further judgment.
+
 A model is a list of named variables. Each has a source, optional parents and a table of weights. `check` refuses a table whose rows have different totals, because that table would shift an earlier share while appearing only to add a report. It also refuses a parent declared later, a missing row and a weight with no stated source. The theorem covers the combinator. The connection from `check` to its hypothesis is tested here and remains unproved.
 
 **The book decides what can be observed.** An observation in the Passage tests is a ground the book found, such as an admitted and unwithdrawn note N1 behind `affirmation`. Mo is posted at the West gate and Ira is not. The same note about West moves the share to 2/3 when Mo files it and cannot be observed when Ira does. An observation that no reading satisfies is an error. The same holds for a zero denominator. A pending reading blocks the family, as it does for a count.
@@ -68,17 +128,22 @@ A model is a list of named variables. Each has a source, optional parents and a 
 ## Replay
 
 ```sh
-lake build Law.Weights Law.Hebrew Law.Quantification
+lake build Law.Weights.Judgments Law.Hebrew Law.Quantification
 lake env lean --run experiments/confidence/Check.lean
+lake env lean --run experiments/confidence/Bounds.lean
 ```
 
 [The check](Check.lean) compares each updated share in the first table with Bayes' rule computed separately in exact rationals. It verifies that adding Mo leaves the prior at 1/3 under both tables and that Mo's own record is the same in both. It checks all three Release tables for equal element shares. On ten questions about the listed readings of Passage and Release, unit weights give the same answer as `more than half of the listed readings support`.
 
+[The second check](Bounds.lean) asserts every cell of the tables in the second half of this page. It compares the linear forms with the tallies of the first check on 36 questions. It also generates 600 small problems and requires a checked answer for each. All four answers occur.
+
 ## Limits
 
-* **No book syntax.** Models, observations and thresholds are Lean values in the check. `lawbook` cannot ask a weighted question, and a book cannot state a weight.
+* **No book syntax.** Models, judgments, observations and thresholds are Lean values in the checks. `lawbook` cannot ask a weighted question, and a book cannot state a weight or a judgment.
 * **The numbers are inputs.** Nothing here assesses whether four in five is right or whether two scouts looked independently. Rows three and four differ only in that assumption.
-* **Every combination is enumerated.** Three two-valued variables give eight readings. There is no compact inference, no sampling and no continuous quantity.
+* **Every combination is enumerated.** Three two-valued variables give eight readings, and the search has one unknown per reading. There is no compact inference, no sampling and no continuous quantity.
+* **Judgments are closed and linear.** “At least”, “at most”, “exactly” and “no less likely than” are available. “More than” is a question only. “Unrelated” and “four times as likely under one account as under the other” are products of weights and are outside this form.
+* **Ranges assume a settled reading.** The bounds here use results that each reading supports or settles against. They are not yet combined with the range that an unsettled policy gives in the first half.
 * **A hand-written list needs care.** Generated readings are exclusive and cover the model. For readings an author lists and weights by name, nothing checks either property.
 * **Withdrawal is unmodeled.** The book gives a withdrawn note no position. Whether the withdrawal itself is informative would need its own variable.
 * **One kind of uncertainty.** Competing interpretations of a rule stay an unweighted list, and an actor's choice stays a choice. This experiment does not nest a share inside either.

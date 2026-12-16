@@ -82,9 +82,7 @@ private def validate (d : Checked) (c : Contract) : Except String Unit := do
       output terminal
       -- Check transitive dependencies. The current menu and terminal
       -- cannot depend on the effects of a future selection.
-      let mut future := updates
-      for (name,reads) in p.dependencies do
-        if reads.any future.contains then future := future.insert name
+      let future := dependentResults p.dependencies updates
       require (!future.contains menu.name && !future.contains terminal.name) "decision reads a future update"
       pure (state,[choice])
   require (unique (inputs.map Atom.name) && inputs.length == varying.length && inputs.all varying.contains)

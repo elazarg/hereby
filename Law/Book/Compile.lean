@@ -44,28 +44,7 @@ structure Window where
   program : Program
   plan : Layers.Checked .sorts
   coverage : Coverage.Policy
-  certificates : List Atom
-
-/-- An event table exports exactly the trigger roles and its time.
-    Bindings from a different rule are never used to reconstruct the key. -/
-def window (s : Source) (p : Program) (base : Record) (reg : Register) : Except String Window := do
-  let w := reg.spec.window
-  if Action.reserved w.effect.name then throw "reserved action name in register effect"
-  let some key := p.inputs.find? (·.name == w.anchor) | throw "unknown register trigger"
-  unless base.closed.contains w.anchor && unique key.args && key.args.contains w.first &&
-      key.args.contains w.last && w.first != w.last do throw "need complete triggers with two bounds"
-  if p.views.any (·.relation == w.anchor) then throw "cannot filter register triggers"
-  unless unique w.effect.args && w.effect.args.all key.args.contains &&
-      (reg.spec.mode != .separate || w.effect.args == key.args) do throw "invalid register key"
-  let some event := p.outputs.find? (·.name == w.event) | throw "unknown event"
-  unless event.args == key.args ++ [w.clock] && unique event.args do throw "wrong event key"
-  for rule in p.rules.filter (·.result.name == w.event) do
-    unless rule.tests.contains (.ask true key) do throw "an event must match its trigger"
-  let q ← lower s.roles (p.inputs ++ [w.effect]) reg.after p.views
-  -- A later negative query needs the same proof of coverage as a clause.
-  let policy := s.calculationCoverage
-  return ⟨w,key,q,← Layers.check .sorts q,← Coverage.check q policy (defs := reg.after),
-    policy.filterMap Coverage.Requirement.guard⟩
+  carried : List Atom
 
 structure Final where
   links : List Across.Link
@@ -194,18 +173,59 @@ structure Plan where
 /-- Direct reads of each per-reading result, in evaluation order. Only
     induction can introduce a self-edge. Execution checks and the reader
     use this same graph, including implicit reads of coverage evidence. -/
-def Plan.dependencies (p : Plan) : List (String × Names) := Id.run do
+private def dependencyGraph (program : Program) (boundaries : List Boundary) : List (String × Names) := Id.run do
   let rules := fun name =>
-    let clauses := p.program.rules.filter (·.result.name == name)
+    let clauses := program.rules.filter (·.result.name == name)
     let inputs := clauses.flatMap fun r => r.tests.filterMap fun g => g.read?.map (·.2.name)
     (name,inputs.eraseDups)
   let mut graph := []
   let mut used := 0
-  for b in p.boundaries do
+  for b in boundaries do
     let producer := b.calculation
     graph := graph ++ b.available.map rules ++ producer.outputs.map fun a => (a.name,producer.reads.eraseDups)
     used := used + b.available.length
-  return graph ++ (p.program.outputs.drop used).map fun a => rules a.name
+  return graph ++ (program.outputs.drop used).map fun a => rules a.name
+
+def Plan.dependencies (p : Plan) := dependencyGraph p.program p.boundaries
+
+/-- Include consumers of any affected result. Coverage edges can point
+    back across the ordinary evaluation order. -/
+def dependentResults (graph : List (String × Names)) (seeds : Names) : Names := Id.run do
+  let mut reached := seeds
+  for _ in [:graph.length] do
+    let count := reached.length
+    for (name,reads) in graph do
+      if reads.any reached.contains then reached := reached.insert name
+    if reached.length == count then break
+  return reached
+
+/-- An event table exports exactly the trigger roles and its time.
+    Bindings from a different rule are never used to reconstruct the key. -/
+def window (s : Source) (p : Program) (base : Record) (reg : Register)
+    (graph : List (String × Names)) (policy : Coverage.Policy) : Except String Window := do
+  let w := reg.spec.window
+  if Action.reserved w.effect.name then throw "reserved action name in register effect"
+  let some key := p.inputs.find? (·.name == w.anchor) | throw "unknown register trigger"
+  unless base.closed.contains w.anchor && unique key.args && key.args.contains w.first &&
+      key.args.contains w.last && w.first != w.last do throw "need complete triggers with two bounds"
+  if p.views.any (·.relation == w.anchor) then throw "cannot filter register triggers"
+  unless unique w.effect.args && w.effect.args.all key.args.contains &&
+      (reg.spec.mode != .separate || w.effect.args == key.args) do throw "invalid register key"
+  let some event := p.outputs.find? (·.name == w.event) | throw "unknown event"
+  unless event.args == key.args ++ [w.clock] && unique event.args do throw "wrong event key"
+  for rule in p.rules.filter (·.result.name == w.event) do
+    unless rule.tests.contains (.ask true key) do throw "an event must match its trigger"
+  -- The event table describes raw candidates, possibly beyond the cutoff.
+  -- Keep it and its consumers local. Other results retain their original
+  -- coverage keys when the settled register extends the environment.
+  let dependencies := graph ++ policy.filterMap fun req => do
+    return (req.subject.name,[(← req.guard).name])
+  let hidden := dependentResults dependencies [w.event]
+  let carried := (p.outputs ++ s.computed).filter (!hidden.contains ·.name)
+  let initial := policy.filter (!hidden.contains ·.subject.name)
+  let q ← lower s.roles (s.inputs ++ carried ++ [w.effect]) reg.after p.views
+  let coverage ← Coverage.check q initial (defs := reg.after) (earlier := carried)
+  return ⟨w,key,q,← Layers.check .sorts q,coverage,carried⟩
 
 def compile (s : Source) : Except String Plan := do
   let (linked,pending) := s.link
@@ -234,31 +254,31 @@ def compile (s : Source) : Except String Plan := do
   let keys ← specs.mapM (Columns.Key.resolve (p.inputs ++ p.outputs))
   let (inputKeys,resultKeys) := keys.partition fun k => s.inputs.any (·.name == k.spec.name)
   let (base,rows) ← accounts s {p with inputs := s.inputs} inputKeys
-  let middle ← s.register.mapM (window s p base)
+  let middle ← s.register.mapM fun reg => window s p base reg (dependencyGraph p boundaries) coverage
   if let some w := middle then
     Coverage.requireTotal coverage w.spec.event "register absence"
   -- Empty groups yield counts too. A computed number supplies its value
   -- but cannot establish existence of the group that was enumerated.
   let calculated := s.calculations.flatMap fun c => c.outputs.map fun a =>
-    (a.name,a.args.filter (!c.groups.contains ·))
+    (a.name,[a.args.filter (!c.groups.contains ·)])
   let anchors := fun (inputs : List Atom) =>
     calculated ++ Layers.inputs (inputs.filter fun a => (calculated.lookup a.name).isNone)
   let firstOrigins ← Layers.anchors base.frame p (anchors p.inputs)
-  -- The register contributes the assessed effect, never the raw event
-  -- candidates. Carry settlement evidence for downstream complements.
+  -- Carried outputs keep their original witness guarantees.
   let (results,origins,resultCoverage) ← match middle with
     | none => pure (p.outputs ++ s.computed,firstOrigins,coverage)
     | some w => do
-      let clocks := (firstOrigins.lookup w.spec.event).getD []
-      unless clocks.contains w.spec.clock || p.singleton base.frame w.spec.clock do
+      let clocks := (firstOrigins.lookup w.spec.event).getD [[]]
+      unless clocks.all (·.contains w.spec.clock) || p.singleton base.frame w.spec.clock do
         throw ("register witness " ++ quote w.spec.clock ++ " needs a singleton domain or positive evidence")
       let q := w.program
-      pure (q.outputs ++ w.certificates,← Layers.anchors base.frame q (anchors q.inputs),w.coverage)
+      let prior := Layers.inputs [w.spec.effect] ++ firstOrigins
+      pure (q.outputs ++ w.carried,← Layers.anchors base.frame q prior,w.coverage)
   let last ← s.final.mapM (fun ds => summaries s ds results (sigs.map Atom.name) resultCoverage)
   if let some step := last then
     for fund in s.fund.toList do
       for item in fund.items do Coverage.requireTotal step.coverage item.onResult.name "deduction"
-    let imported := step.links.map fun l => (l.name,(origins.lookup l.relation).getD [])
+    let imported := step.links.map fun l => (l.name,(origins.lookup l.relation).getD [[]])
     discard <| Layers.anchors base.frame step.program (Layers.inputs s.fixed ++ imported)
   if let some fund := s.fund then
     let some step := last | throw "a single fund requires final results across readings"

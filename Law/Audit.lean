@@ -36,18 +36,24 @@ def oppositions (p : Program) (hits : List Hit) : Except String (List Opposition
   return pairs.toList
 
 /-- Reading numbers are one-based. The final decision has its own scope.
-    Each side of a register has a separate result vocabulary. -/
+    Report a clash at the first stage where both sides are in scope. -/
 def Certified.conflicts {catalog} (d : Certified catalog) (cut : Option Cutoff := none) :
     Except String (List AuditRow) := do
   let t ← d.run cut
   let p := d.plan
   let mut rows := #[]
   for (r,i) in t.reports.zipIdx do
-    if p.middle.isSome then
-      let (first,_) ← p.initial {p.base with fixed := p.base.fixed ++ r.evidence.facts}
-      rows := rows.push ⟨some (i+1),true,some (← oppositions p.program first)⟩
-    let program := (p.middle.map Window.program).getD p.program
-    rows := rows.push ⟨some (i+1),false,← r.results.mapM (oppositions program)⟩
+    let some w := p.middle | do
+      rows := rows.push ⟨some (i+1),false,← r.results.mapM (oppositions p.program)⟩
+      continue
+    let (first,_) ← p.initial {p.base with fixed := p.base.fixed ++ r.evidence.facts}
+    rows := rows.push ⟨some (i+1),true,some (← oppositions p.program first)⟩
+    let combined := {w.program with outputs := w.carried ++ w.program.outputs}
+    let current ← r.results.mapM fun hits => do
+      let pairs ← oppositions combined hits
+      let fresh := fun (h : Hit) => w.program.outputs.any (·.name == h.conclusion.name)
+      return pairs.filter fun pair => pair.grounds.any fresh || pair.contrary.any fresh
+    rows := rows.push ⟨some (i+1),false,current⟩
   if let some last := p.last then
     rows := rows.push ⟨none,false,← t.outcomes.mapM (oppositions last.program)⟩
   return rows.toList

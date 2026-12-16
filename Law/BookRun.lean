@@ -70,17 +70,19 @@ def Plan.initial (p : Plan) (r : Record) := p.initialWith r none
 def Plan.read (p : Plan) (cut : Option Cutoff) (row : Fields.Reading) :
     Except String Law.Register.Report := do
   let r := {p.base with fixed := p.base.fixed ++ row.facts}
-  let (hits,base) ← p.initial r
+  let (hits,_) ← p.initial r
   let some w := p.middle | return ⟨row,[],some hits⟩
   let some t := cut | throw "give an observation time and register coverage"
   let (checks,absence) ← Handoff.scan w.spec w.key p.program.roles r (Layers.tuples hits) t.now t.through
   let some facts := absence | return ⟨row,checks,none⟩
   if !Law.Register.settled checks then return ⟨row,checks,none⟩
+  let names := w.carried.map Atom.name
+  let prior := hits.filter fun h => names.contains h.conclusion.name
+  let base := extend (r.lookup []) names prior
   let lookup : Lookup := fun a =>
     if a.name == w.spec.effect.name then pure (facts.contains a) else base a
   let more ← w.plan.run r.frame lookup
-  let certificates := hits.filter fun h => w.certificates.any (·.name == h.conclusion.name)
-  return ⟨row,checks,some (certificates ++ more)⟩
+  return ⟨row,checks,some (prior ++ more)⟩
 
 /-- Run through the last per-reading stage. Later rules and settlement
     cannot invalidate an answer already available at this boundary. -/

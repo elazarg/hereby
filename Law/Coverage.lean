@@ -30,8 +30,8 @@ def declarations (deps : List Dependency) : Except String Policy := do
 
 /-- The very call inserted by the clause compiler also licenses absence.
     Its entire key must survive projection to the protected result. -/
-def applicability (defs : Block) : Except String Policy := do
-  let mut earlier := []
+def applicability (defs : Block) (prior : List Atom := []) : Except String Policy := do
+  let mut earlier := prior
   let mut policy := []
   for d in defs do
     if let some call := d.gate then
@@ -57,9 +57,9 @@ def describe (links : List Law.Across.Link) (a : Atom) :=
 /-- All alternative producers have to be settled to license absence.
     Retain the requirement even when a clause has its own positive guard.
     Its failure to fire on an uncovered key still proves no negative fact. -/
-def check (p : Program) (initial : Policy) (links : List Law.Across.Link := []) (defs : Block := []) :
-    Except String Policy := do
-  let initial := initial ++ (← applicability defs)
+def check (p : Program) (initial : Policy) (links : List Law.Across.Link := []) (defs : Block := [])
+    (earlier : List Atom := []) : Except String Policy := do
+  let initial := initial ++ (← applicability defs earlier)
   if initial.isEmpty then return []
   let mut known := initial
   for out in p.outputs do

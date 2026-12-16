@@ -1,5 +1,6 @@
 import Law
 import Law.Examples.Quorum
+import Law.Examples.Survivorship
 
 open Law
 
@@ -62,6 +63,7 @@ private def circuits : IO Unit := do
     unless file.fileName.endsWith ".law" do continue
     let src ← IO.FS.readFile file.path
     let m ← get (parse src)
+    discard <| get (Text.write (← get (Text.read src)))
     for dict in [he,other] do
       let (_,s) ← get (Text.transcribe src {} dict)
       let (b,back) ← get (Text.transcribe s dict {})
@@ -232,8 +234,84 @@ private def assumptions : IO Unit := do
   expect (grounds.map (·.2.render) == ["never"]) "excluded ground"
   IO.println "assumptions · all projections, admissibility, grounds, policies and common worlds"
 
+private def languages (terms : String) : IO (Prose.Vocabulary × Prose.Vocabulary) := do
+  let grammar ← IO.FS.readFile "views/grammar"
+  let words ← IO.FS.readFile ("views/" ++ terms)
+  return (← get (Prose.vocabulary "en" grammar words),← get (Prose.vocabulary "he" grammar words))
+
+private def publication : IO Unit := do
+  let gift ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
+  let samples := [("survivorship","survivorship"),("us-hearsay","hearsay"),
+    ("me-overtime","overtime"),("us-preemption","preemption"),("uk-land-charges","charges"),
+    ("il-gift","gift")]
+  for dir in ← System.FilePath.readDir "cases" do
+    unless ← dir.path.isDir do continue
+    for f in ← dir.path.readDir do
+      unless f.fileName.endsWith ".law" do continue
+      let lex := if dir.fileName == "il-gift" then gift else {}
+      let b ← get (Text.read (← IO.FS.readFile f.path) lex)
+      discard <| get (Text.write b)
+  for (path,terms) in (samples.map fun (dir,t) => ("cases/" ++ dir ++ "/rules.law",t)) ++
+      [("books/quorum.law","quorum"),("books/ledger.law","ledger")] do
+    let lex := if terms == "gift" then gift else {}
+    let b ← get (Text.read (← IO.FS.readFile path) lex)
+    let (en,he) ← languages terms
+    let text ← get (en.publish b)
+    let hebrew ← get (he.publish (← get (en.read text)))
+    let back ← get (he.read hebrew)
+    get (Text.checkRecovery b back)
+    expect ((← get (en.publish back)) == text) s!"unstable publication of {path}"
+    discard <| get back.build
+    if terms == "survivorship" then get (Text.checkRecovery Examples.Survivorship.book b)
+    if terms == "quorum" then get (Text.checkRecovery Examples.Quorum.book b)
+  let quoted := "input x() closed\ndefine y()\nunder \"5(1)(c) for # if \"\"paid\"\"\" if x() # note"
+  let (quotedBook,out) ← get (Text.transcribe quoted {} gift)
+  let (back,src) ← get (Text.transcribe out gift {})
+  get (Text.checkRecovery quotedBook back)
+  expect (src == quoted) "quoted citation changed"
+  let q ← get quotedBook.build
+  expect (q.grounds.map Ground.label == ["5(1)(c) for # if \"paid\""]) "quoted label lost"
+  reject (quoted ++ "\"\nunder \"unfinished if x()") "unterminated"
+  let grammar ← IO.FS.readFile "views/grammar"
+  for bad in ["p | $1 x $1", "p | $2","p | phrase\nq | phrase"] do
+    expect (Prose.vocabulary "en" grammar ("language | en\n" ++ bad)).toOption.isNone "invalid terms"
+  let (quorum,_) ← languages "quorum"
+  let nested ← get (Text.read "type Seat = A, B
+input present(Seat) closed
+define quorate()
+under Vote if (present(@A) or present(@B)) and 2 * (1 + (2 + 3)) > 10")
+  discard <| get (Text.write nested)
+  let both := {quorum with values := [("A","seat A"),("B","seat B")]}
+  discard <| get (both.publish nested)
+  let q := Examples.Quorum.book
+  let words ← get (quorum.publish q)
+  let strict ← get (quorum.read (words.replace "is at least" "exceeds"))
+  expect (Text.checkRecovery q strict).toOption.isNone "strictness vanished in publication"
+  let diff ← get ((← get q.build).distinguish (← get strict.build) ⟨"quorate",[]⟩)
+  expect (diff == .result false) "three times a number of seats cannot equal ten"
+  let (en,he) ← languages "survivorship"
+  let b := Examples.Survivorship.disputed
+  let page ← get (he.publish b)
+  expect (he.read (page ++ "define hidden()")).toOption.isNone "concealed rule"
+  expect (he.read (page ++ "assume elder(@wife,@husband)")).toOption.isNone "concealed constraint"
+  expect (en.publish Examples.Quorum.book).toOption.isNone "missing vocabulary"
+  let changed := page.replace "‹אדם א› צעיר יותר מ־‹אדם ב›" "‹אדם ב› צעיר יותר מ־‹אדם א›"
+  let edited ← get (he.read changed)
+  expect (Text.checkRecovery b edited).toOption.isNone "reversed arguments escaped detection"
+  let english ← get (en.publish edited)
+  expect (english.contains "‹person A› is older than ‹person B›") "role order in translation"
+  let m ← get b.build
+  let n ← get ((en.read english).bind Book.build)
+  check m "survived(wife,husband)" "¬?his"
+  check n "survived(wife,husband)" "?hers"
+  check m "survived(wife,husband)" "?hers" {repeal := ["184 Younger deemed to survive"]}
+  let diff ← get (m.distinguish n ⟨"survived",["wife","husband"]⟩)
+  expect (diff.render == "(¬?hers ∧ ¬?his)") "amendment changed the wrong situations"
+  IO.println "publication · source recovery, bilingual books, Lean authorship and a role reversal"
+
 def main : IO Unit := do
   assumptions
+  publication
   validation
   conditions
   arithmetic

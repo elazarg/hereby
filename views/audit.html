@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Law · Parallel readings</title>
+<style>
+:root{--ink:#142f33;--teal:#096859;--line:#d7dfd7;--paper:#fbfaf6;--muted:#506369}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:0 4vw 40px}header,.top,.buttons,.head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:20px 0 16px;border-bottom:2px solid var(--ink)}
+.eyebrow,.kicker,small{font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--teal)}
+select,button{font:inherit;background:white;color:inherit;padding:7px 14px;border:1px solid #a5b7b3;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+button:hover,select:hover{box-shadow:0 0 0 2px #09685950}
+.buttons{justify-content:flex-start;gap:6px}h1{font:normal clamp(34px,5vw,53px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:0}
+.top{margin:24px 0 6px}p{margin:7px 0 16px;color:var(--muted)}
+[hidden]{display:none!important}
+.columns,.pair,.comparison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.columns{border-bottom:1px solid var(--ink);padding:12px 0 6px}
+.pair{padding:13px 0;border-bottom:1px solid var(--line);font:19px/1.47 Georgia,serif;overflow-wrap:anywhere}
+[lang=he]{text-align:right;font-family:Arial,sans-serif;line-height:1.5}
+.pair .headline{font-weight:bold}.pair small{display:block;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:.02em;font-size:13px;margin-bottom:4px}
+.term{color:var(--teal)}mark{padding:1px 2px;background:#ffe5a5;color:inherit}
+.assume,.scope{font-size:16px;color:var(--muted)}
+.comparison{padding:19px 0 10px;align-items:start}
+.comparison #condition{font-weight:600;color:var(--teal)}.comparison p{margin:4px 0 12px;font-size:15px}
+code,pre{font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+code{background:#ebeee8;padding:3px 5px;border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:var(--muted)}.yes{font-weight:bold;color:var(--teal)}
+.selected{background:#e4efe9}tr.changed td{background-color:#ffefc8}
+details{margin-top:10px;border-top:1px solid var(--ink);padding:12px 0}
+summary{cursor:pointer;font-weight:500}pre{padding:16px;background:#f0f2ed}
+footer{color:var(--muted);font-size:13px}label{font-size:14px}select{margin-left:6px}
+@media(max-width:740px){.columns{display:none}.pair,.comparison{grid-template-columns:minmax(0,1fr);gap:10px}.pair{font-size:17px}.pair [lang=he]{padding-top:4px}.top{margin-top:16px}.comparison{gap:4px}button{padding:5px 11px}.pair [lang=he] small{display:none}header{gap:9px}}
+</style>
+<main>
+<header><div class="eyebrow">Law &nbsp; / &nbsp; Parallel readings</div><label>Book <select id="pick"></select></label></header>
+<div class="top"><h1 id="title"></h1><div class="buttons" id="buttons" role="group" aria-label="Edition">
+<button id="original">Original</button><button id="edited">Amendment</button></div></div>
+<p id="note"></p>
+<div class="columns kicker"><span>English</span><span lang="he" dir="rtl">עברית</span></div>
+<section id="text" aria-live="polite"></section>
+<section class="comparison" id="effects">
+<div><small>Effect of the amendment</small><h3 id="question"></h3><p id="meaning"></p><p id="condition"></p><code id="difference"></code></div>
+<table id="worlds" aria-label="Answers under each edition"></table>
+</section>
+<details id="details"><summary>Inspect the rules and evidence</summary><p id="path"></p><pre id="source"></pre></details>
+<footer>Each page was read back and checked against its source structure. The wording comes from the supplied vocabularies. The examples are finite models of selected provisions.</footer>
+</main>
+<script>
+const data = /*BOOKS*/[];
+const byId = id => document.getElementById(id);
+const add = (parent, tag, text, cls='') => {
+  const e=document.createElement(tag); e.className=cls; e.textContent=text; parent.append(e); return e;
+};
+function paragraph(parent, line, lang, active) {
+  const cell=add(parent,'div','');
+  cell.lang=lang; cell.dir=lang==='he'?'rtl':'ltr';
+  const label=line.match(/^\[(.*?)\] /);
+  if(label) add(cell,'small',label[1]).dir='auto';
+  if(line.startsWith('## ')) cell.className='headline';
+  if(line.startsWith('! ')) cell.className='assume';
+  if(line.startsWith('> ')) cell.className='scope';
+  const body=line.replace(/^(## |! |> |\[.*?\] )/,'');
+  body.split('\n  ').forEach(s=>{
+    const row=add(cell,'div','');
+    if(active && s.includes(active)){
+      const [before,after]=s.split(active); row.append(before); add(row,'mark',active); row.append(after);
+    }else{
+      for(const part of s.split(/(‹[^›]+›)/)) {
+        if(part.startsWith('‹')) add(row,'span',part,'term');
+        else row.append(part);
+      }
+    }
+  });
+}
+function render(which=0) {
+  const b=data.find(x=>'#'+x.id===location.hash)||data[0], e=b.editions[which]||b.editions[0];
+  byId('pick').value=b.id;byId('title').textContent=b.title;byId('note').textContent=b.note;
+  byId('buttons').hidden=byId('effects').hidden=!b.diff;
+  byId('original').setAttribute('aria-pressed',which===0);byId('edited').setAttribute('aria-pressed',which===1);
+  byId('text').replaceChildren();
+  const split=s=>s.split(/\n(?!  )/).filter(Boolean);
+  const left=split(e.en),right=split(e.he);
+  left.forEach((line,i)=>{
+    const pair=add(byId('text'),'div','','pair');
+    for(const lang of ['en','he']) paragraph(pair,lang==='en'?line:right[i],lang,b.lang===lang?(which?b.after:b.before):'');
+  });
+  byId('path').textContent=b.path;byId('source').textContent=e.source;
+  if(!b.diff) return;
+  const survival=b.id==='survivorship';
+  byId('question').textContent=survival?'Does the wife count as having survived?':'Is a quorum present?';
+  byId('meaning').textContent=survival?
+    'The husband is older. The amendment reverses the age test. The findings ?hers and ?his cannot both hold.':
+    'Three times the attendance can never equal ten. A strict threshold therefore gives the same answer for five seats.';
+  byId('condition').hidden=!survival;
+  byId('condition').textContent=survival?'Original '+b.editions[0].answer+'   →   Amended '+b.editions[1].answer:'';
+  byId('difference').textContent=b.diff;
+  const table=byId('worlds');table.replaceChildren();
+  const head=add(table,'tr','');
+  add(head,'th',survival?'Evidence':'Attendance');
+  ['Original','Amended'].forEach((t,j)=>add(head,'th',t,j===which?'selected':''));
+  b.editions[0].rows.forEach(([name,v],i)=>{
+    const row=add(table,'tr','',b.editions[1].rows[i][1]!==v?'changed':'');
+    add(row,'td',name);
+    b.editions.forEach((x,j)=>{const yes=x.rows[i][1];add(row,'td',yes?'Yes':'No',(yes?'yes ':'')+(j===which?'selected':''))});
+  });
+}
+for(const b of data) add(byId('pick'),'option',b.title).value=b.id;
+byId('pick').onchange=event=>location.hash=event.target.value;
+window.onhashchange=()=>{byId('details').open=false;render()};
+byId('original').onclick=()=>render();byId('edited').onclick=()=>render(1);render();
+</script></html>

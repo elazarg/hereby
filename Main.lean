@@ -2,7 +2,9 @@ import Law
 
 open Law
 
-private def usage := "law [--lexicon FILE] COMMAND ...
+private def usage := "law [--lexicon FILE | --prose LANGUAGE TERMS] COMMAND ...
+law publish BOOK LANGUAGE TERMS
+law source BOOK
 law transcribe BOOK LEXICON
 law check BOOK
 law possible BOOK
@@ -23,12 +25,6 @@ private def options : List String → Except String Law.Options
     | "--without" => return {o with repeal := name :: o.repeal}
     | _ => throw usage
   | _ => throw usage
-
-private def loadBook (l : Text.Lexicon) (file : String) : IO Model := do
-  let src ← IO.FS.readFile file
-  match (Text.read src l).bind Book.build with
-  | .ok m => return m
-  | .error e => throw <| IO.userError s!"{file} — {e}"
 
 private def binding (xs : List (String × String)) :=
   String.intercalate ", " (xs.map fun (k,v) => k ++ "=" ++ v)
@@ -88,22 +84,55 @@ private def vocabulary (file : String) : IO Text.Lexicon := do
   if file == "-" then return {}
   getResult (Text.Lexicon.read (← IO.FS.readFile file))
 
+private def language (lang terms : String) : IO Prose.Vocabulary := do
+  getResult (Prose.vocabulary lang (← IO.FS.readFile "views/grammar") (← IO.FS.readFile terms))
+
+private inductive Reader where
+  | notationBook (v : Text.Lexicon)
+  | paragraphs (v : Prose.Vocabulary)
+
+private def Reader.parse (r : Reader) (s : String) : Except String Book :=
+  match r with
+  | .notationBook l => Text.read s l
+  | .paragraphs v => v.read s
+
+private def loadSource (read : Reader) (file : String) : IO Book := do
+  getResult ((read.parse (← IO.FS.readFile file)).mapError fun msg => s!"{file} — {msg}")
+
+private def loadBook (read : Reader) (file : String) : IO Model := do
+  let b ← loadSource read file
+  getResult (b.build.mapError fun msg => s!"{file} — {msg}")
+
+private def reader (args : List String) : IO (Reader × List String) := do
+  match args with
+  | "--lexicon" :: file :: rest =>
+    return (.notationBook (← vocabulary file),rest)
+  | "--prose" :: lang :: terms :: rest => return (.paragraphs (← language lang terms),rest)
+  | _ => return (.notationBook {},args)
+
 def main (args : List String) : IO UInt32 := do
   try
     if args == ["--help"] then IO.println usage; return 0
-    let (l,args) ← match args with
-      | "--lexicon" :: file :: rest => do pure (← vocabulary file, rest)
-      | _ => pure (({} : Text.Lexicon),args)
+    let (read,args) ← reader args
+    if let ["publish",file,lang,terms] := args then
+      let v ← language lang terms
+      IO.print (← getResult (v.publish (← loadSource read file)))
+      return 0
+    if let ["source",file] := args then
+      IO.print (← getResult (Text.write (← loadSource read file)))
+      return 0
     if let ["transcribe",file,dest] := args then
       let src ← IO.FS.readFile file
+      let .notationBook l := read
+        | throw (IO.userError "use source or publish for a prose document")
       let (b,s) ← getResult (Text.transcribe src l (← vocabulary dest))
       discard <| getResult b.build
       IO.print s
       return 0
     let cmd :: file :: rest := args | throw (IO.userError usage)
-    let m ← loadBook l file
+    let m ← loadBook read file
     let result ← match cmd :: rest with
-      | ["distinguish",other,q] => do pure (compareBooks m (← loadBook l other) q)
+      | ["distinguish",other,q] => do pure (compareBooks m (← loadBook read other) q)
       | _ => pure (query m (cmd :: rest))
     match result with
     | .ok rows => for row in rows do IO.println row

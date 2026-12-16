@@ -1,0 +1,10 @@
+language | en | he
+role x Person | person A | אדם א
+role y Person | person B | אדם ב
+survived | $1 is deemed to have survived $2 | רואים את $1 כמי שנותר בחיים אחרי $2
+established | the evidence establishes that $1 survived $2 | הוכח כי $1 נותר בחיים אחרי $2
+!established | the evidence does not establish that $1 survived $2 | לא הוכח כי $1 נותר בחיים אחרי $2
+elder | $1 is older than $2 | $2 צעיר יותר מ־$1
+value wife | the wife | האישה
+value husband | the husband | הבעל
+predeceased | $1 is deemed to have died before $2 | רואים את $1 כמי שמת לפני $2

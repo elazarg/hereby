@@ -1,0 +1,14 @@
+language | en | he
+role p Person | the purchaser | הרוכש
+role c Charge | the charge | השעבוד
+value estate_contract | an estate contract | חוזה במקרקעין
+value puisne_mortgage | a puisne mortgage | משכנתה מדרגה שנייה
+class_c | $1 is classified as $2 | הסיווג של $1 הוא $2
+registered_before_completion | $1 was registered before completion | $1 נרשם לפני השלמת העסקה
+!registered_before_completion | $1 was not registered before completion | $1 לא נרשם לפני השלמת העסקה
+for_value | $1 gives valuable consideration | $1 נותן תמורה בעלת ערך
+for_money | $1 gives “money or money’s worth” | $1 נותן “כסף או שווה כסף”
+legal_estate | $1 acquires a legal estate | $1 רוכש זכות שבדין
+void_against | $1 is void against $2 | $1 בטל כלפי $2
+!void_against | $1 is not void against $2 | $1 אינו בטל כלפי $2
+binds | $1 binds $2 | $2 מחויב מכוח $1

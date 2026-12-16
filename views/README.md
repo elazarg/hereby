@@ -1,0 +1,74 @@
+# A rule you can read back
+
+The publication target is a [`Law.Book`](../Law/Book.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
+
+To compare eight examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
+
+## Amend a sentence
+
+These commands work in Bash from the repository root. The [original](../Law/Examples/Survivorship.lean) is a Lean definition with two disputed findings, one settled fact and a restriction on the evidence.
+
+```sh
+lake build law Law.Examples.Survivorship Law.Examples.Quorum
+law=.lake/build/bin/law
+d=$(mktemp -d)
+lake env lean --run views/Example.lean survivorship > "$d/start.law"
+"$law" publish "$d/start.law" he views/survivorship > "$d/before"
+sed 's/‹אדם א› צעיר יותר מ־‹אדם ב›/‹אדם ב› צעיר יותר מ־‹אדם א›/' "$d/before" > "$d/after"
+"$law" --prose he views/survivorship publish "$d/after" en views/survivorship
+"$law" --prose he views/survivorship distinguish "$d/before" "$d/after" 'survived(wife,husband)'
+```
+
+The last condition in the edited English ground reads “‹person A› is older than ‹person B›”. Both roles have type `Person`. The Hebrew wording uses “younger” and reverses the arguments. The unchanged clause label identifies which ground was amended.
+
+The husband is older in this record. In the original book the wife counts as having survived unless the contrary order is established. In the amended one she needs proof. The books disagree exactly when neither order is established, `¬?hers ∧ ¬?his`. A record establishing both orders violates the visible assumption.
+
+## Change the rule without changing the answers
+
+```sh
+lake env lean --run views/Example.lean quorum > "$d/quorum.law"
+"$law" publish "$d/quorum.law" en views/quorum > "$d/inclusive"
+sed 's/is at least/exceeds/' "$d/inclusive" > "$d/strict"
+"$law" --prose en views/quorum distinguish "$d/inclusive" "$d/strict" 'quorate()'
+"$law" --prose en views/quorum source "$d/strict"
+```
+
+The two comparisons agree for all 32 records. Three times the attendance cannot equal ten. With six seats, four members would separate the rules. The source check detects the changed comparison even on five seats.
+
+## How to read a page
+
+- A line beginning with `!` restricts the possible records.
+- A heading names a conclusion and introduces its roles. A scope line beginning with `>` can limit its applicability.
+- Each bracketed label starts an alternative ground. A clause witness after the label ranges over its type and appears in `why`. Parentheses preserve nesting. The explicit connectives carry the meaning across line breaks.
+- After `---` comes the finite vocabulary of types, input declarations and evidence in compact notation. The reader rejects rules and assumptions in this appendix.
+
+`publish` and `source` reconstruct the book from the printed result and check the structure before emitting it. They accept drafts. Use `check` to validate a book for execution. For example, `"$law" --prose he views/survivorship check "$d/after"` validates the amendment. For byte-level preservation of spacing and comments while translating keywords, use `transcribe`.
+
+## Vocabulary and trust
+
+[Grammar](grammar) provides common forms. Each remaining table supplies terms for a subject. A column selects a language. The reader can use a table with just the requested language. Add corresponding columns to the grammar and the terms for another language that fits these constructions.
+
+| Entry | Interpretation |
+| --- | --- |
+| `role x Person` | A visible name for a typed variable. Use a distinct name for each role. |
+| `value wife` | A named constant. |
+| `type Seat` | The type named by a size expression. |
+| `elder` | A phrase with one slot for each argument. The numbers in `$2` and `$1` specify positions in the relation. |
+| `!established` | An optional negative phrase for the same predicate. |
+
+[Publication](../Law/Publish.lean) compares ordered declarations, labels, bindings, guards, formulas, assumptions and evidence including polarity and shared finding names. [The sentence reader](../Law/Prose.lean) uses only the page, grammar and [vocabulary](../Law/Prose/Vocabulary.lean). The check runs for each publication. There is no theorem for all grammars or guarantee that a phrase faithfully conveys its intended meaning. Keep the vocabulary with the text and review both. Two reviewers who disagree about a term may agree on the entire recovered tree.
+
+This experiment uses a shared grammar with localized terms and argument order. A role name has one sort per vocabulary. Logical connectives inside a phrase can be protected with “curly quotes”. Missing forms, unrepresentable evidence expressions and failed recovery are errors. The reader accepts controlled sentences. It does not interpret arbitrary legal prose.
+
+## Examples
+
+| Terms | Source |
+| --- | --- |
+| [survivorship](survivorship) | [Two people and an unknown order](../cases/survivorship/rules.law) |
+| [gift](gift) | [Hebrew source](../cases/il-gift/rules.law), read with `--lexicon lexicons/he.txt` |
+| [charges](charges) | [A charge relative to a purchaser](../cases/uk-land-charges/rules.law) |
+| [hearsay](hearsay) | [Two purposes and a scope condition](../cases/us-hearsay/rules.law) |
+| [overtime](overtime) | [A disputed reading of a list](../cases/me-overtime/rules.law) |
+| [preemption](preemption) | [Absence of a common action](../cases/us-preemption/rules.law) |
+| [quorum](quorum) | [Counting and an exact ratio](../books/quorum.law) |
+| [ledger](ledger) | [A sum over pairs](../books/ledger.law) |

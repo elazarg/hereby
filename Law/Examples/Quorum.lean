@@ -1,4 +1,4 @@
-import Law.Logic
+import Law.Book
 
 /-!
 A threshold in ordinary Lean, a condition built with Lean arithmetic,
@@ -8,6 +8,21 @@ namespace Law.Examples.Quorum
 
 /-- The rule at a settled world. Both quantities are ordinary numbers. -/
 def enough (present seats : Nat) : Prop := 3 * present ≥ 2 * seats
+
+/-- Publication keeps the two multipliers and what is counted on each
+    side. Both the compact source and the sentences recover this tree. -/
+def book : Book :=
+  let seats := ["A","B","C","D","E"]
+  let p := Formula.call ⟨"present",[.role "s"]⟩
+  let attendance := Quantity.count "s" "Seat" p
+  let total := Quantity.size "Seat"
+  let ratio := Formula.compare .ge (.scale 3 attendance) (.scale 2 total)
+  let allSeats := Formula.compare .eq (.add attendance (.count "s" "Seat" (.neg p))) total
+  { domains := [("Seat",seats)]
+    inputs := [⟨"present",["Seat"],false⟩]
+    evidence := seats.reverse.map fun s => (⟨"present",[s]⟩,.var (.finding s.toLower))
+    relations := [⟨"quorate",[],[⟨"Two thirds",[],ratio⟩],none⟩,
+                  ⟨"accounted",[],[⟨"All seats",[],allSeats⟩],none⟩] }
 
 variable {X : Type}
 

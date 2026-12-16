@@ -28,6 +28,8 @@ A rule has the same meaning whether a parser or a Lean definition built it. The 
 
 This division of work lets a Lean library calculate constants, construct rules and prove properties about them. Authors of books can inspect the resulting rules in a controlled vocabulary. Running the text reader never requires evaluating user-supplied Lean code.
 
+The [publication experiment](../views/README.md) chooses `Book` as the object that survives editing. Its roles and clauses are still available there. Grounding discards some of this structure. A reduced answer can discard even the distinction between two arithmetic comparisons. Publication checks the recovered source object, including its assumptions. The correspondence between a predicate and the words chosen for it requires human review.
+
 ## How a book becomes executable
 
 1. [Text](../Law/Text.lean) reads a book and records grammar positions for transcription. [Book](../Law/Book.lean) assigns values from typed finite domains. The resulting clauses have ground heads, named witnesses and bodies over ground atoms.

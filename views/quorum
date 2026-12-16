@@ -1,0 +1,7 @@
+language | en | he
+role s Seat | seat S | מושב א
+type Seat | seats | המושבים
+present | the member for $1 is present | נציג $1 נוכח
+!present | the member for $1 is absent | נציג $1 נעדר
+quorate | a quorum is present | יש מניין חוקי
+accounted | every seat is accounted for | כל המושבים נספרו

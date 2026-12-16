@@ -124,6 +124,7 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 - `ask` gives `always`, `never`, or a condition. `?x` is an open finding. `§L` is the switch for clause L. A subject awaiting a coverage key names a provider dependency.
 - Provisions are enabled by default. `--without` disables a clause and `--vary` keeps its switch free. `--all` eliminates a finding by requiring the answer in every admissible completion. Repeat flags for multiple names.
 - `possible BOOK` prints the condition defining the admitted records. Read `ask` and `why` relative to that domain.
+- `source BOOK` reconstructs compact notation. `publish BOOK LANGUAGE TERMS` writes an editable page. Use `--prose LANGUAGE TERMS` before any query to read pages. See the [worked amendments](../views/README.md).
 - `why` shows direct, potentially live applications before quantification. Look up an intermediate tuple to follow the chain. A provider answer alone has no clause application.
 - `plan BOOK ACTION REPORT...` treats every tuple of ACTION as a candidate. Each report reveals the set of true tuples in that relation. The result lists every safe action per observation or an inclusion-minimal group of cases with no common action.
 - `reports BOOK ACTION REPORT...` returns a condition on which of the listed reports suffice. It does not decide who may lawfully release a report. Supply the permitted menu.

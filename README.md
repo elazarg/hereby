@@ -44,6 +44,18 @@ policy exists (visible)
 
 The third command returns `(visible ∨ letter)`. Either report suffices. The `cleared` report says one release occurred, which is already certain. The [three-action book](books/triple.law) shows why looking only for incompatible *pairs* of cases fails.
 
+## Read and amend a rule
+
+```sh
+"$law" publish cases/survivorship/rules.law he views/survivorship > reading.he
+"$law" --prose he views/survivorship publish reading.he en views/survivorship
+"$law" --prose he views/survivorship source reading.he
+```
+
+The Hebrew page says that A is younger than B. The English page says that B is older than A. Reading either restores the same roles, clause label and rule. Edit the sentence to reverse the two people and `distinguish` can find a record where the result changes.
+
+The [publication experiment](views/README.md) covers six source cases, a quorum and a ledger. Two books also start in Lean. Run `python3 -B views/audit.py` to build a bilingual reading copy with two amendments in `.lake/audit/index.html`.
+
 ## Restrict possible records
 
 ```sh
@@ -71,4 +83,4 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 - [Metatheory](experiments/metatheory/README.md) continues as independent research. The executable has no dependency on it.
 - [The previous generation](archive/v1/README.md) is a separate Lake project. The tag `v1` preserves its original layout. The [conditional experiment](archive/v1/experiments/conditional/README.md) and [Bayesian evidence experiments](archive/v1/experiments/confidence/README.md) live with the code they use.
 
-Run `bash checks/compare.sh` for the differential suite. A normal build and `lake test` need only the new implementation and its examples.
+Run `bash checks/compare.sh` for the differential suite. Run `python3 -B cases/check.py` for the [nineteen source cases](cases/README.md).

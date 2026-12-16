@@ -1,0 +1,14 @@
+language | en | he
+role s Statement | the statement | האמירה
+role p Purpose | purpose A | מטרה א
+role q Purpose | purpose B | מטרה ב
+out_of_court | $1 was made outside the current testimony | $1 נאמרה מחוץ לעדות הנוכחית
+offered | $1 is offered for $2 | $1 מוגשת לשם $2
+matter_asserted | $2 is to prove the truth of what $1 asserts | $2 היא להוכיח את אמיתות תוכנה של $1
+no_other_provision | no other provision governs $1 | אין הוראה אחרת החלה על $1
+timely_request | a timely request was made | הוגשה בקשה במועד
+hearsay | $1 is hearsay for $2 | $1 היא עדות שמיעה לצורך $2
+!hearsay | $1 is not hearsay for $2 | $1 אינה עדות שמיעה לצורך $2
+excluded | $1 is inadmissible for $2 | $1 אינה קבילה לצורך $2
+outside | using $1 for $2 falls outside the hearsay rule | השימוש ב־$1 לשם $2 אינו בגדר עדות שמיעה
+instruct | the court must limit the use of $1 and instruct the jury | על בית המשפט להגביל את השימוש ב־$1 ולהנחות את המושבעים

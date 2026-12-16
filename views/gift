@@ -1,0 +1,22 @@
+language | en | he
+role ד דבר | the gift | המתנה
+נמסר | the donor delivered $1 | הנותן מסר את $1
+נמסר_מסמך | the donor delivered a document conferring title to $1 | הנותן מסר מסמך המקנה את $1
+ברשות_המקבל | the recipient already possesses $1 | $1 כבר ברשות המקבל
+הודעת_הנותן | the donor gave notice of $1 | הנותן הודיע על $1
+בלי_דין_מיוחד | no special law governs the transfer of $1 | אין בדין אחר הוראות מיוחדות להקניית $1
+דחה | the recipient rejected $1 in due time | המקבל דחה את $1 בזמן סביר
+!דחה | the recipient did not reject $1 in due time | המקבל לא דחה את $1 בזמן סביר
+הובטח | the donor promised $1 | הנותן התחייב לתת את $1
+בכתב | the promise of $1 was made in writing | ההתחייבות לתת את $1 נעשתה בכתב
+שינה_מצבו | the recipient changed position in reliance on $1 | המקבל שינה את מצבו בהסתמך על $1
+!שינה_מצבו | the recipient has not changed position in reliance on $1 | המקבל לא שינה את מצבו בהסתמך על $1
+ויתר_בכתב | the donor waived in writing the right to withdraw the promise of $1 | הנותן ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $1
+!ויתר_בכתב | the donor has not waived in writing the right to withdraw the promise of $1 | הנותן לא ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $1
+התנהגות_מחפירה | the recipient of $1 engaged in disgraceful conduct | מקבל $1 התנהג התנהגות מחפירה
+הרעה_ניכרת | the financial position of the donor of $1 deteriorated substantially | חלה הרעה ניכרת במצבו הכלכלי של נותן $1
+הסכמה | the recipient is presumed to consent to $1 | חזקה על המקבל שהסכים לקבל את $1
+הקניה | title to $1 passes to the recipient | $1 מוקנית למקבל
+נגמרה | the transfer of $1 is complete | הקניית $1 הושלמה
+התחייבות | the undertaking to give $1 is established | קיימת התחייבות לתת את $1
+רשאי_לחזור | the donor may withdraw the promise of $1 | הנותן רשאי לחזור בו מההתחייבות לתת את $1

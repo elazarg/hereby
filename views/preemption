@@ -1,0 +1,12 @@
+language | en | he
+role a Action | action A | פעולה א
+value strengthen | strengthening the warning | החמרת האזהרה
+value keep | keeping the existing warning | השארת האזהרה הקיימת
+generic | the manufacturer makes a generic drug | היצרן מייצר תרופה גנרית
+!generic | the manufacturer does not make a generic drug | היצרן אינו מייצר תרופה גנרית
+brand_strengthened | the original label carries a stronger warning | התווית המקורית נושאת אזהרה חמורה יותר
+!brand_strengthened | the original label carries no stronger warning | התווית המקורית אינה נושאת אזהרה חמורה יותר
+state_duty | $1 satisfies the state duty | $1 מקיימת את החובה לפי דין המדינה
+federal | federal law permits $1 | הדין הפדרלי מתיר את $1
+lawful | $1 complies with both duties | $1 מקיימת את שתי החובות
+conflict | the two duties conflict | יש סתירה בין החובות

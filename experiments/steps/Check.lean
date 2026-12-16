@@ -14,6 +14,14 @@ private def reject (v : Except String α) (why : String) : IO Unit := do
   let .error msg := v | throw (IO.userError ("expected " ++ why))
   check (msg.contains why) msg
 
+private def readContract (name : String) : IO Steps.Contract := do
+  let raw ← IO.FS.readFile ("experiments/" ++ name ++ ".steps")
+  let c ← get (Steps.Contract.parse raw)
+  let he ← get (Hebrew.convert true c.text)
+  let en ← get (Hebrew.convert false he)
+  check ((← get (Steps.Contract.parse en)) == c && raw == c.text ++ "\n") "contract round trip"
+  return c
+
 private def registry : IO Unit := do
   let raw ← IO.FS.readFile "experiments/steps/registry.book"
   let event := (Action.mk .did "clerk" "file" (some "holder") "case" none).atom
@@ -21,7 +29,11 @@ private def registry : IO Unit := do
   let entry := fun who => Atom.mk "on record" [who,"F"]
   let w : Steps.Replacement := ⟨⟨"on record",["holder","case"]⟩,⟨"ledger",["holder","case"]⟩⟩
   let contract : Steps.Contract := ⟨.record event,[w]⟩
+  check ((← readContract "steps/registry") == contract) "registry text contract"
   let d ← get (Surface.read raw)
+  let partialLedger := raw.replace "    under \"Keep existing entries\""
+    "    only when \"registered\"\n    under \"Keep existing entries\""
+  reject (Steps.compile (← get (Surface.read partialLedger)) contract) "execution output requires unconditional coverage"
   reject (Steps.compile d {contract with writes := []}) "exactly once"
   reject (Steps.compile d {contract with writes := [w,w]}) "exactly once"
   reject (Steps.compile d {contract with writes := [{w with source := ⟨"ledger",["case","holder"]⟩}]})
@@ -51,6 +63,17 @@ private def registry : IO Unit := do
 
 private def game : IO Unit := do
   let raw ← IO.FS.readFile "experiments/turns/lantern.book"
+  let original ← readContract "turns/lantern"
+  discard <| readContract "calculations/ledger"
+  let .choose turn _ winner := original.admission | throw (IO.userError "expected choices")
+  let future := (raw.replace "Roles\n" "Roles\n  \"size\" from \"counts\"\n").replace "\n\nEvidence"
+    ("\n  \"unsafe menu\" for \"player\", \"move\"\n" ++
+     "    under \"Read future count\" for some \"size\" if \"turn\" and \"exit count\"\n\n" ++
+     "Calculations\n  \"exit count\" for \"move\", \"size\" = count \"square\" in \"next lantern\"\n\n" ++
+     "Evidence\nDomain \"counts\" contains \"0\", \"1\"")
+  let unsafeMenu := Atom.mk "unsafe menu" ["player","move"]
+  reject (Steps.compile (← get (Surface.read future))
+    {original with admission := .choose turn unsafeMenu winner}) "future update"
   -- Rename every state and output binding, including the verb. The engine
   -- accepts the new vocabulary when the interface changes with it.
   let mut renamed := raw

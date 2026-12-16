@@ -210,7 +210,9 @@ The checked signature gives each predicate its ordered roles and their domains. 
 | Conditionally covered definition | Particular key in that layer | The clause must also require the positive guard at that key. |
 | Register effect | Trigger or explicitly projected group | The register must settle every question. The cutoff bounds the register scan alone. Raw facts in downstream rules can include later events. |
 | Across-reading summary | Whole nonempty family | All readings must settle. Negating a conditionally covered result additionally requires its guard in every reading. |
-| Calculation | One completed invocation per reading | The registered evaluator promises complete output. The interpreter validates emitted keys, arities and domain membership. |
+| Roster decision | Per group, in one reading | A negative premise requires the positive settlement relation at the identical key. |
+| Numeric reduction | Per group, in one reading | The source must be unconditional and the computed natural number must fit the declared domain. |
+| Registered calculation | One completed invocation per reading | The registered evaluator promises complete output. The interpreter validates emitted keys, arities and domain membership. |
 
 [History](Library/History.lean) uses `only when "covered"` on its date-dependent results. In the mandate example, either use the positive result `"inactive"` or write a guarded condition.
 
@@ -223,17 +225,21 @@ These lines belong in separate local and final clauses. The compiler rejects an 
 
 [Coverage](Coverage.lean) follows formal arguments through imports, role substitutions, helpers and summaries. A provider can also declare pairs of derived predicates in `Interface.coverage` to restrict negative use alone. This form can still allow affirmative evidence outside the area where absence is licensed. The guard must be unconditional and its roles must be a subset of the result roles. Each negative use needs the corresponding positive guard in the same conjunction. A guard referring to a different day fails. The checker conservatively combines dependencies from every route, even where only one route fires. Projecting away a required key still permits positive use but prevents later negation.
 
-Some consumers implicitly reason from absence without a place to supply the guard. Register event sources, calculation providers, deduction triggers, planned duties and prohibitions, their fulfillment results and strategy observations must have unconditional coverage. This can reject a query on a fully covered particular file. No coverage check proves that a provider's external assertions are true. The implementation checks contracts on compiled books, and low-level relation programs remain available separately.
+Some consumers implicitly reason from absence without a place to supply the guard. Register event sources, providers to external calculations, deduction triggers, planned duties and prohibitions, their fulfillment results and strategy observations must have unconditional coverage. This can reject a query on a fully covered particular file. No coverage check proves that a provider's external assertions are true. The implementation checks contracts on compiled books, and low-level relation programs remain available separately.
 
 ## Calculations between clauses
 
-The [share example](../examples/shares.ruleset) uses the same import and provider syntax. The [library catalog](Library.lean) pairs a contract with a Lean evaluator for calculations that need to carry quantities forward. A document can use one such calculation alongside ordinary imports.
+Use the optional `Calculations` block for named counts, totals and decisions. [Flight and ledger](../experiments/calculations/README.md) show the syntax and boundary cases. Ordinary guard comparisons and named numbers share `Reduction.observe`. Both a roster query and a decision use [the same bounds and evidence classification](Book/Decisions.lean). A materialized decision supplies an unconditional settlement relation for its protected result. The checker carries that key through later clauses, register reports and summaries.
 
-1. The compiler checks the clauses through the last provider with the computed signatures out of scope. This prevents circular eligibility tests.
+[Source](Book/Source.lean) holds the local declarations in `calculations`. [Compile](Book/Compile.lean) schedules local and registered producers in `Plan.boundaries`. Each boundary runs the preceding ordinary layers, then one producer. Its output becomes available only after validation. A rule cannot read an unscheduled result. Ordinary definitions keep their declared order. The final segment remains in `Plan.first`. Books without producers keep the indexed path.
+
+The [share example](../examples/shares.ruleset) uses the same import and provider syntax. The [library catalog](Library.lean) pairs a contract with a Lean evaluator for calculations that need to carry quantities forward.
+
+1. The compiler requires all declared inputs before scheduling a registered evaluator. This prevents circular eligibility tests.
 2. At runtime each reading supplies a record and a lookup for prior results. The [share evaluator](Library/Shares.lean) reads the complete opening roster, issued quantities and instruction table. It queries eligibility by instruction ID. It returns hits for executed and overdrawn instructions and closing holdings.
 3. [BookRun](BookRun.lean) makes those tuples available to the remaining clauses. The compiler excludes computed signatures when checking incoming evidence. The local rules can use settlement results without allowing a caller to write them directly.
 
-The evaluator is trusted Lean code. The checker compares any imported calculation to its complete registered interface before binding local role names. An evaluator that omits a valid result cannot be detected by checking the tuples it actually emits. Adding a new calculation requires registering its contract and testing its completeness. The [trial report](../trials/15/RESULTS.md) separates the conservation proof from the integration tests.
+The evaluator is trusted Lean code. The checker compares any imported calculation to its complete registered interface before binding local role names. An evaluator that omits a valid result cannot be detected by checking the tuples it actually emits. Adding a new external calculation requires registering its contract and testing its completeness. The [trial report](../trials/15/RESULTS.md) separates the conservation proof from the integration tests.
 
 ## Extending the language
 

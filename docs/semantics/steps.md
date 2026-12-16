@@ -1,6 +1,6 @@
 # A rulebook that can take a step
 
-Proposal for [the next language revision](../NEXT.md). [Lantern Paths](../../experiments/turns/README.md) runs now. The [first implementation](../../experiments/steps/README.md) uses a Lean contract with checked signatures, single steps and in-memory replay. The notation below and broader interfaces are design sketches. An ordinary book keeps its current semantics.
+Proposal for [the next language revision](../NEXT.md). [Lantern Paths](../../experiments/turns/README.md) runs now. The [first implementation](../../experiments/steps/README.md) reads a separate text contract with checked signatures, single steps and command-line replay. The notation below and broader interfaces are design sketches. An ordinary book keeps its current semantics.
 
 ## Why separate evaluation from execution?
 
@@ -17,7 +17,7 @@ The evaluator already keeps all successful grounds. A firewall analogy captures 
 
 ## 1. Describe the state in types
 
-Each contract is attached to a checked source and a pinned catalog. Resolve symbol and role references to typed handles before running anything. Only the adapter for the prototype uses reserved strings. Keep source spans for diagnostics and rendering. Reject hidden dependencies on terminals, a selected move or the state being written while computing the current menu.
+Each contract is attached to a checked source and a pinned catalog. Resolve symbol and role references to typed handles before running anything. Keep source spans for diagnostics and rendering. Reject hidden dependencies on terminals, a selected move or the state being written while computing the current menu.
 
 Proposed declaration for [Lantern Paths](../../experiments/turns/lantern.book):
 

@@ -84,7 +84,9 @@ def Certified.evidenceIndex {catalog} (d : Certified catalog) : Except String Ev
     return (← Fields.column d.plan.program f).map fun (_,a) => (a,f.name)
   let calculators := d.source.dependencies.flatMap fun dep =>
     dep.computed.map fun sig => (sig.name,dep.request.relation)
-  return ⟨columns.flatten,calculators⟩
+  let localCalcs := d.source.calculations.flatMap fun c =>
+    c.outputs.map fun sig => (sig.name,c.head.name)
+  return ⟨columns.flatten,calculators ++ localCalcs⟩
 
 def EvidenceIndex.input (index : EvidenceIndex) (p : Plan) (r : Record) (a : Atom) : Entry := Id.run do
   let loc := if let some field := index.choices.lookup a then Location.field field

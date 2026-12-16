@@ -8,6 +8,7 @@ Run `bash experiments/check.sh` for this group alone.
 
 | Question | Start here |
 |---|---|
+| Can a rule consume a partial decision or a computed balance? | [Flight and ledger](calculations/README.md) |
 | What follows when only some candidates have been checked? | [Roster bounds and quantification across readings](quantification/README.md) |
 | What if a report contradicts a measurement? | [Source attribution, withdrawal and competing policies](reports/README.md) |
 | Can the rule compute a majority, a ratio or a player's remaining reserve? | [Exact quantities and grouped totals](quantities/README.md) |

@@ -11,6 +11,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BOOK = HERE / "lantern.book"
+CONTRACT = HERE / "lantern.steps"
 
 
 def require(test, message):
@@ -93,7 +94,7 @@ def check_boundaries(folder):
             bad += 'Yes "dark" for "B"\n'
         book = folder / "invalid.book"
         book.write_text(bad)
-        run = subprocess.run(["lake", "env", "lean", "--run", HERE / "Explore.lean", book,
+        run = subprocess.run(["lake", "env", "lean", "--run", HERE / "Explore.lean", book, CONTRACT,
                               folder / "invalid.json"], cwd=ROOT, text=True, capture_output=True)
         require(run.returncode and reason in run.stdout + run.stderr,
                 f"Expected {reason}. {run.stdout} {run.stderr}")
@@ -104,7 +105,7 @@ def build(output):
     subprocess.run(["lake", "build", "Law.AuditReport", "Law.Steps"], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "graph.json"
-        subprocess.run(["lake", "env", "lean", "--run", HERE / "Explore.lean", BOOK, path],
+        subprocess.run(["lake", "env", "lean", "--run", HERE / "Explore.lean", BOOK, CONTRACT, path],
                        cwd=ROOT, check=True)
         graph = json.loads(path.read_text())
         if output is None:

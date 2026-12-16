@@ -20,14 +20,15 @@ private def answer : Answer → Json
   | .absent => toJson ("absent",([] : Names))
   | .pending => toJson ("pending",([] : Names))
 
-private def check (t : Explanation.Test) : Json :=
+private def check (row : Explanation.Reading) (t : Explanation.Test) : Json :=
   let item := t.premise.map fun (a,_) => atom a
   let label := t.premise.map fun (_,origin) => match origin with
     | .derived status => answer status
     | .calculated contract status => Json.arr #[toJson "calculated",toJson contract,answer status]
     | .input entry => toJson ["entry",entry.describe false,entry.describe true]
+  let rows := t.premise.bind fun (a,_) => row.contributions.lookup a
   Json.arr #[toJson t.passed,toJson item,toJson label,toJson t.count,
-    toJson (t.totals.map fun (l,r) => (toString l,toString r)),toJson (t.contributors.map atom)]
+    toJson (t.totals.map fun (l,r) => (toString l,toString r)),toJson ((rows.getD t.contributors).map atom)]
 
 private def bilingual (text : String) : IO Json := do
   return toJson [text,← get (Hebrew.convert true text)]
@@ -105,7 +106,7 @@ private def searchData (d : Checked) (raw : String) : IO Json := do
   let .roster _ rows := response.answers | throw (IO.userError "missing roster")
   let across := response.across.map fun (scope,t) => decision (.ofScope scope) t
   unless rows.map SearchResult.index == (List.range d.plan.rows.length).map (fun i => some (i+1)) &&
-      d.plan.program.outputs.any (·.name == q.test) do
+      (d.plan.program.outputs ++ d.source.computed).any (·.name == q.test) do
     throw (IO.userError "the reader displays initial questions only")
   let answers ← rows.mapM fun row => do
     let some xs := row.members | throw (IO.userError "pending initial stage")
@@ -127,6 +128,15 @@ private def encode (title raw : String) (queries : Names) : IO Json := do
   let origins := d.source.dependencies.flatMap fun dep =>
     (dep.findings.map Fact.sig ++ dep.computed ++ (dep.definitions.flatMap Definition.expand).map Definition.head).map
       fun a => (a.name,dep.text.trimAscii.toString)
+  let origins := origins ++ d.source.calculations.flatMap fun c =>
+    c.outputs.map fun a => (a.name,c.text.trimAscii.toString)
+  let mut searches := queries
+  for c in d.source.calculations do
+    let .decision q test roster _ := c.formula | continue
+    for env in ← get (bindRoles p d.plan.base.frame c.groups c.head.name) do
+      let fixed := env.map fun (role,x) => " holding " ++ quote role ++ " = " ++ quote x
+      searches := searches ++ [q.text ++ " " ++ quote test ++ " over " ++ quote roster ++ String.join fixed]
+  let dependencies := d.plan.dependencies
   let signatures ← (p.inputs ++ p.outputs).mapM fun a => do
     let fact := d.source.facts.find? (·.sig.name == a.name)
     let kind := if fact.isSome then "input" else if p.outputs.contains a then "rule" else "calculation"
@@ -134,7 +144,8 @@ private def encode (title raw : String) (queries : Names) : IO Json := do
       if k.spec.name == a.name then some k.spec.args else none
     let guards ← (d.plan.coverage.filter (·.subject.name == a.name)).mapM fun req =>
       req.guard.mapM (bilingual ∘ signatureText)
-    return Json.mkObj [("keys",toJson keys),("guards",toJson guards),("key",toJson a.name),("kind",toJson kind),("roles",toJson a.args),
+    let reads := (dependencies.lookup a.name).getD []
+    return Json.mkObj [("reads",toJson reads),("keys",toJson keys),("guards",toJson guards),("key",toJson a.name),("kind",toJson kind),("roles",toJson a.args),
       ("text",← bilingual (fact.map Fact.text |>.getD (signatureText a))),
       ("origin",← bilingual ((origins.lookup a.name).getD ""))]
   let questions ← targets.mapM fun a => bilingual (signatureText a)
@@ -142,7 +153,7 @@ private def encode (title raw : String) (queries : Names) : IO Json := do
     let title := (d.source.readings[i]?.map Law.Across.Reading.name).getD s!"#{i+1}"
     let attempts := row.attempts.map fun (a : Explanation.Attempt) =>
       Json.arr #[atom a.hit.conclusion,toJson a.hit.label,toJson a.hit.binding,toJson a.passed,
-        toJson (a.tests.map check)]
+        toJson (a.tests.map (check row))]
     let answers := targets.map fun target => answer (Answer.classify d.plan.coverage target row.hits)
     let facts ← inputs.facts.mapM fun (a,yes) =>
       bilingual ((if yes then "Yes " else "No ") ++ signatureText a)
@@ -150,7 +161,7 @@ private def encode (title raw : String) (queries : Names) : IO Json := do
       ("facts",toJson facts)]
   IO.println s!"{title} · {readings.length} readings · {targets.length} ground questions"
   return Json.mkObj [
-    ("searches",toJson (← queries.mapM (searchData d))),
+    ("searches",toJson (← searches.eraseDups.mapM (searchData d))),
     ("title",toJson title),("hebrew",toJson (Surface.detect raw == .he)),
     ("source",← bilingual (flow d.source.text)),("signatures",toJson signatures),
     ("definitions",toJson (← d.source.definitions.mapM definitionData)),

@@ -1,0 +1,6 @@
+Controller "turn" for "player"
+Choices "player" may "play" concerning "move"
+Terminal "winner" for "player"
+Replace "lantern" for "square" with "next lantern" for "move", "square"
+Replace "dark" for "square" with "next dark" for "move", "square"
+Replace "turn" for "player" with "next turn" for "move", "player"

@@ -8,6 +8,8 @@ Write a rule, supply the findings it depends on, and see which conclusions follo
 
 ## What rules can it express?
 
+[When can a rule use a partial answer?](experiments/calculations/README.md) Follow a crew decision from individual readings to launch, stand-down or a request for checks. Trace a computed balance to its receipts. [Replay an event](experiments/steps/README.md) in a game or a registry with the same interpreter.
+
 [What can a partial count settle?](experiments/quantification/README.md) Two pilots are ready and a third is unchecked. Compare a minimum of two with exactly two. Then ask whether every possible assignment has one keeper on watch. The [semantic audit](docs/semantics/limits.md) tracks twelve questions and the remaining limits.
 
 [When should a report settle a question?](experiments/reports/README.md) A scout says a gate is clear. The water is too shallow. Compare two policies on the same evidence and trace each answer to its sources.

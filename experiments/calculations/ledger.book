@@ -1,0 +1,36 @@
+Roles
+  "account" from "accounts"
+  "receipt" from "receipts"
+  "payment" from "credits"
+  "balance" from "credits"
+
+Findings
+  varying "posted" for "account", "receipt", "payment"
+  varying "submitted" for "account", "receipt", "payment"
+  key "ledger" for "receipt"
+
+In each reading
+  "ledger" for "account", "receipt", "payment"
+    under "Preserve earlier credits" if "posted"
+    under "Record this credit" if "submitted"
+  "paid up" for "account"
+    under "Five credits received" for some "balance"
+      if "current balance" and "balance" is at least 5 "credits"
+  "outstanding" for "account"
+    under "Still due" if not "paid up"
+
+Calculations
+  "current balance" for "account", "balance" = total "payment" over "receipt" in "ledger"
+
+Evidence
+Domain "accounts" contains "A", "B"
+Domain "receipts" contains "R1", "R2", "R3"
+Domain "credits" contains "0", "2", "3", "5"
+Complete "submitted"
+Complete "posted"
+
+Reading "Opening"
+
+Reading "Two posted receipts"
+Yes "posted" for "A", "R1", "2"
+Yes "posted" for "A", "R2", "3"

@@ -18,16 +18,18 @@ def product : List (String × Names) → List Env
     let rest := product more
     xs.flatMap fun x => rest.map ((k,x) :: ·)
 
-def bind (p : Program) (f : Frame) (r : Rule) : Except String (List Env) := do
+def bindRoles (p : Program) (f : Frame) (roles : Names) (label : String) : Except String (List Env) := do
   let mut n := 1
   let mut columns := []
-  for k in r.vars do
+  for k in roles do
     let d ← p.domain k
     let some xs := f.domains.lookup d | throw s!"missing domain {d}"
     n := n * xs.length
-    if n > 65536 then throw s!"too many assignments in {r.label}"
+    if n > 65536 then throw s!"too many assignments in {label}"
     columns := columns ++ [(k,xs)]
   return product columns
+
+def bind (p : Program) (f : Frame) (r : Rule) := bindRoles p f r.vars r.label
 
 def value (env : Env) (k : String) : Except String String :=
   needSome s!"unbound role {k}" (env.lookup k)
@@ -86,14 +88,14 @@ def Comparison.totals (c : Comparison) (env : Env) : Except String (Nat × Nat) 
 /-- Count distinct index values, optionally weighted by the amount column.
     Each supported tuple contributes once, regardless of proof multiplicity.
     Every lookup, even for zero weight, must succeed. -/
-def Measure.observe (m : Measure) (p : Program) (f : Frame) (ask : Lookup)
+def Reduction.observe (m : Reduction) (p : Program) (f : Frame) (ask : Lookup)
     (env : Env) (a : Atom) : Except String Nat := do
   let column := fun x => do
     let d ← p.domain x
     needSome ("missing column domain " ++ d) (f.domains.lookup d)
   match m with
-  | .count _ _ k => countColumn ask (← column k) env k a
-  | .total _ _ w k =>
+  | .count k => countColumn ask (← column k) env k a
+  | .total w k =>
     let xs ← column k
     let amounts ← column w
     if xs.length * amounts.length > 65536 then throw "too many assignments for a total"
@@ -103,6 +105,8 @@ def Measure.observe (m : Measure) (p : Program) (f : Frame) (ask : Lookup)
       let count ← countColumn ask xs ((w,item) :: env) k a
       result := result + n * count
     return result
+
+def Measure.observe (m : Measure) := m.reduction.observe
 
 def Measure.test (m : Measure) (env : Env) (observed : Nat) : Except String Bool := do
   match m with

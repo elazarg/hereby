@@ -5,88 +5,6 @@ import Law.BookRun
 namespace Law.Book
 open Law.Rel
 
-inductive Answer where
-  | supported (grounds : List Hit)
-  | absent
-  | uncovered (missing : List (Option Atom))
-  | pending
-  deriving Repr, DecidableEq
-
-def Coverage.required (policy : Coverage.Policy) (target : Atom) :=
-  (policy.filter (·.subject.name == target.name)).map (·.instantiate target)
-
-def Answer.classify (policy : Coverage.Policy) (target : Atom)
-    (hits : List Hit) (shared : List Atom := []) : Answer :=
-  let grounds := hits.filter (·.conclusion == target)
-  if !grounds.isEmpty then .supported grounds else
-  let available := shared ++ hits.map Hit.conclusion
-  let required := Coverage.required policy target
-  let missing := required.filter (fun gate => !(gate.any available.contains))
-  if missing.isEmpty then .absent else .uncovered missing
-
-/-- A settled negative answer requires a concrete, supported guard at
-    every required key. A lost key cannot meet this condition. -/
-theorem Answer.absent_requires_coverage {policy : Coverage.Policy} {target : Atom}
-    {hits : List Hit} {shared : List Atom}
-    (answer : classify policy target hits shared = .absent)
-    (r : Coverage.Requirement) (hr : r ∈ policy) (same : r.subject.name = target.name) :
-    ∃ g, r.instantiate target = some g ∧ g ∈ shared ++ hits.map Hit.conclusion := by
-  simp only [classify] at answer
-  split at answer
-  · contradiction
-  split at answer
-  next h =>
-    unfold Coverage.required at h
-    have ok := List.filter_eq_nil_iff.mp (List.isEmpty_iff.mp h) (r.instantiate target)
-      (List.mem_map.mpr ⟨r,List.mem_filter.mpr ⟨hr,beq_iff_eq.mpr same⟩,rfl⟩)
-    cases e : r.instantiate target <;> simp [e] at ok ⊢
-    grind
-  next => contradiction
-
-/-- A witness settles existence even when another candidate is open.
-    Keep all grounds and deduplicate missing keys, never the grounds. -/
-def Answer.either : Answer → Answer → Answer
-  | .supported xs, .supported ys => .supported (xs ++ ys)
-  | .supported xs, _ | _, .supported xs => .supported xs
-  | .pending, _ | _, .pending => .pending
-  | .uncovered xs, .uncovered ys => .uncovered (xs ++ ys).eraseDups
-  | .uncovered xs, _ | _, .uncovered xs => .uncovered xs
-  | .absent, .absent => .absent
-
-structure Candidate where
-  member : Atom
-  membership : List Hit
-  target : Atom
-  required : List (Option Atom)
-  answer : Answer
-  deriving Repr, DecidableEq
-
-def Candidate.any (xs : List Candidate) : Answer :=
-  xs.foldr (fun x rest => x.answer.either rest) .absent
-
-theorem Candidate.any_absent (xs : List Candidate) :
-    Candidate.any xs = .absent ↔ ∀ x ∈ xs, x.answer = .absent := by
-  have step (a b : Answer) : a.either b = .absent ↔ a = .absent ∧ b = .absent := by
-    cases a <;> cases b <;> simp [Answer.either]
-  induction xs with
-  | nil => simp [Candidate.any]
-  | cons x xs ih =>
-    change x.answer.either (Candidate.any xs) = .absent ↔ _
-    simp [step,ih]
-
-theorem Candidate.any_supported (xs : List Candidate) :
-    (∃ hs, Candidate.any xs = .supported hs) ↔
-      ∃ x ∈ xs, ∃ hs, x.answer = .supported hs := by
-  have step (a b : Answer) : (∃ hs, a.either b = .supported hs) ↔
-      (∃ hs, a = .supported hs) ∨ (∃ hs, b = .supported hs) := by
-    cases a <;> cases b <;> simp [Answer.either]
-  induction xs with
-  | nil => simp [Candidate.any]
-  | cons x xs ih =>
-    change (∃ hs, x.answer.either (Candidate.any xs) = .supported hs) ↔ _
-    simp only [step,ih]
-    simp
-
 /-- A roster query quantifies only over the named relation. The coverage
     proof concerns this relation, not the real-world adequacy of the roster. -/
 structure Search where
@@ -132,7 +50,7 @@ private inductive Stage where
   deriving DecidableEq
 
 private def Plan.result (p : Plan) (name : String) : Except String (Stage × Atom) := do
-  if let some sig := (p.program.outputs ++ p.step.toList.flatMap Calculation.outputs).find? (·.name == name) then
+  if let some sig := (p.program.outputs ++ p.boundaries.flatMap (·.calculation.outputs)).find? (·.name == name) then
     return (.initial,sig)
   if let some sig := (p.middle.toList.flatMap (·.program.outputs)).find? (·.name == name) then
     return (.register,sig)
@@ -201,11 +119,7 @@ def Certified.roster {catalog} (d : Certified catalog) (q : Search) (cut : Optio
   | .ok () =>
     return (← d.evidence stage cut).map fun row =>
       let members := row.hits.map fun hits =>
-        (Layers.tuples hits).filterMap fun item => do
-          guard (item.name == q.roster && q.fixed.all (scope.args.zip item.args).contains)
-          let test := {item with name := q.test}
-          return Candidate.mk item (hits.filter (·.conclusion == item)) test
-            (Coverage.required policy test) (Answer.classify policy test hits row.shared)
+        Candidate.collect policy scope q.test q.fixed hits row.shared
       ⟨q,row.index,policy,h,members⟩
 
 /-- Compatibility entry point for existential questions. -/

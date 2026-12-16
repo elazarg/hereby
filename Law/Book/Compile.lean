@@ -44,6 +44,7 @@ structure Window where
   program : Program
   plan : Layers.Checked .sorts
   coverage : Coverage.Policy
+  certificates : List Atom
 
 /-- An event table exports exactly the trigger roles and its time.
     Bindings from a different rule are never used to reconstruct the key. -/
@@ -61,7 +62,10 @@ def window (s : Source) (p : Program) (base : Record) (reg : Register) : Except 
   for rule in p.rules.filter (·.result.name == w.event) do
     unless rule.tests.contains (.ask true key) do throw "an event must match its trigger"
   let q ← lower s.roles (p.inputs ++ [w.effect]) reg.after p.views
-  return ⟨w,key,q,← Layers.check .sorts q,← Coverage.check q [] (defs := reg.after)⟩
+  -- A later negative query needs the same proof of coverage as a clause.
+  let policy := s.calculationCoverage
+  return ⟨w,key,q,← Layers.check .sorts q,← Coverage.check q policy (defs := reg.after),
+    policy.filterMap Coverage.Requirement.guard⟩
 
 structure Final where
   links : List Across.Link
@@ -107,10 +111,14 @@ def summaries (s : Source) (ds : Block) (outputs : List Atom) (reserved : Names)
 
 /-- Run only after local providers, before any clause consuming computed tuples. -/
 structure Calculation where
+  reads : Names
+  outputs : List Atom
+  evaluate : Record → Lookup → List Hit → Except String (List Hit)
+
+structure Boundary where
   prior : Layers.Checked .sorts
   available : Names
-  outputs : List Atom
-  evaluate : Library.Evaluator
+  calculation : Calculation
 
 /-- Registered evaluators speak the original interface vocabulary. Supply
     only this instance's inputs and translate its results back before validation. -/
@@ -131,27 +139,50 @@ private def scopedEvaluator (i : Interface) (dep : Dependency) (run : Library.Ev
   return hits.map fun h =>
     {h with label := qualify (some n) h.label, conclusion := {h.conclusion with name := key h.conclusion.name}}
 
-private def calculation (s : Source) (first : Layers.Checked .sorts) :
-    Except String (Option Calculation × Layers.Checked .sorts) := do
-  if s.computed.isEmpty then return (none,first)
-  let [dep] := s.dependencies.filter (!·.computed.isEmpty)
-    | throw "expected a single calculation"
-  let some (contract,evaluate) := Library.calculations.find? (·.1.key == dep.request.relation)
-    | throw "unknown calculation"
-  let mut n := 0
-  for (d,j) in s.definitions.zipIdx do
-    if dep.provided.contains d.head then n := j+1
-  let prior := s.definitions.take n
-  -- Lower without computed signatures to rule out direct and indirect cycles.
-  discard <| lower s.roles s.inputs prior s.views
-  let step : Calculation := ⟨⟨first.stages.take n⟩,prior.map (·.head.name),dep.computed,
-    scopedEvaluator contract dep evaluate⟩
-  return (some step,⟨first.stages.drop n⟩)
+/-- Insert a producer at the first boundary where all its inputs are
+    available. Ordinary definitions retain their order. A forward read of
+    a calculation is legal only once its dependencies have been evaluated. -/
+private def schedule (s : Source) (p : Program) (first : Layers.Checked .sorts)
+    (policy : Coverage.Policy) : Except String (List Boundary × Layers.Checked .sorts) := do
+  if s.computed.isEmpty then return ([],first)
+  let mut pending : List Calculation := []
+  for dep in s.dependencies.filter (!·.computed.isEmpty) do
+    let some (contract,evaluate) := Library.calculations.find? (·.1.key == dep.request.relation)
+      | throw "unknown calculation"
+    for sig in dep.provided do Coverage.requireTotal policy sig.name "calculation input"
+    pending := pending ++ [⟨(dep.provided ++ dep.findings.map Fact.sig).map Atom.name,dep.computed,
+      fun r ask _ => scopedEvaluator contract dep evaluate r ask⟩]
+  for c in s.calculations do
+    c.validate p (p.outputs ++ s.computed) policy
+    pending := pending ++ [⟨c.dependencies policy,c.outputs,c.run p policy⟩]
+  let mut known := s.inputs.map Atom.name
+  let mut plan := #[]
+  let mut start := 0
+  for i in [:p.outputs.length+1] do
+    for _ in [:pending.length] do
+      let (ready,later) := pending.partition fun producer => producer.reads.all known.contains
+      if ready.isEmpty then break
+      for producer in ready do
+        let prior := (first.stages.drop start).take (i-start)
+        let names := ((p.outputs.drop start).take (i-start)).map Atom.name
+        plan := plan.push (Boundary.mk ⟨prior⟩ names producer)
+        known := known ++ producer.outputs.map Atom.name
+        start := i
+      pending := later
+    if let some out := p.outputs[i]? then
+      for r in p.rules.filter (·.result.name == out.name) do
+        for g in r.tests do
+          if let some (_,a) := g.read? then
+            unless a.name == out.name || known.contains a.name do
+              throw ("unknown or unavailable calculation " ++ a.name ++ " under " ++ r.label)
+      known := out.name :: known
+  unless pending.isEmpty do throw "cyclic or unavailable calculation dependency"
+  return (plan.toList,⟨first.stages.drop start⟩)
 
 structure Plan where
   program : Program
   first : Layers.Checked .sorts
-  step : Option Calculation
+  boundaries : List Boundary
   middle : Option Window
   last : Option Final
   base : Record
@@ -159,6 +190,22 @@ structure Plan where
   coverage : Coverage.Policy
   inputKeys : List Columns.Key
   resultKeys : List Columns.Key
+
+/-- Direct reads of each per-reading result, in evaluation order. Only
+    induction can introduce a self-edge. Execution checks and the reader
+    use this same graph, including implicit reads of coverage evidence. -/
+def Plan.dependencies (p : Plan) : List (String × Names) := Id.run do
+  let rules := fun name =>
+    let clauses := p.program.rules.filter (·.result.name == name)
+    let inputs := clauses.flatMap fun r => r.tests.filterMap fun g => g.read?.map (·.2.name)
+    (name,inputs.eraseDups)
+  let mut graph := []
+  let mut used := 0
+  for b in p.boundaries do
+    let producer := b.calculation
+    graph := graph ++ b.available.map rules ++ producer.outputs.map fun a => (a.name,producer.reads.eraseDups)
+    used := used + b.available.length
+  return graph ++ (p.program.outputs.drop used).map fun a => rules a.name
 
 def compile (s : Source) : Except String Plan := do
   let (linked,pending) := s.link
@@ -180,10 +227,8 @@ def compile (s : Source) : Except String Plan := do
     throw "cannot filter computed tuples"
   let p ← lower s.roles (s.inputs ++ s.computed) s.definitions s.views
   let first ← Layers.check .sorts p (allowSteps := true)
-  let coverage ← Coverage.check p (← Coverage.declarations s.dependencies) (defs := linked)
-  for dep in s.dependencies.filter (!·.computed.isEmpty) do
-    for sig in dep.provided do Coverage.requireTotal coverage sig.name "calculation input"
-  let (step,first) ← calculation s first
+  let coverage ← Coverage.check p ((← Coverage.declarations s.dependencies) ++ s.calculationCoverage) (defs := linked)
+  let (boundaries,first) ← schedule s p first coverage
   -- Computed relations are never writable evidence, even through generated fields.
   let specs := (s.dependencies.flatMap Dependency.keys ++ s.localKeys).eraseDups
   let keys ← specs.mapM (Columns.Key.resolve (p.inputs ++ p.outputs))
@@ -192,9 +237,15 @@ def compile (s : Source) : Except String Plan := do
   let middle ← s.register.mapM (window s p base)
   if let some w := middle then
     Coverage.requireTotal coverage w.spec.event "register absence"
-  let firstOrigins ← Layers.anchors base.frame p (Layers.inputs p.inputs)
-  -- Event candidates can include future entries. Only the assessed effect
-  -- crosses the register, with its roles taken from a real trigger.
+  -- Empty groups yield counts too. A computed number supplies its value
+  -- but cannot establish existence of the group that was enumerated.
+  let calculated := s.calculations.flatMap fun c => c.outputs.map fun a =>
+    (a.name,a.args.filter (!c.groups.contains ·))
+  let anchors := fun (inputs : List Atom) =>
+    calculated ++ Layers.inputs (inputs.filter fun a => (calculated.lookup a.name).isNone)
+  let firstOrigins ← Layers.anchors base.frame p (anchors p.inputs)
+  -- The register contributes the assessed effect, never the raw event
+  -- candidates. Carry settlement evidence for downstream complements.
   let (results,origins,resultCoverage) ← match middle with
     | none => pure (p.outputs ++ s.computed,firstOrigins,coverage)
     | some w => do
@@ -202,7 +253,7 @@ def compile (s : Source) : Except String Plan := do
       unless clocks.contains w.spec.clock || p.singleton base.frame w.spec.clock do
         throw ("register witness " ++ quote w.spec.clock ++ " needs a singleton domain or positive evidence")
       let q := w.program
-      pure (q.outputs,← Layers.anchors base.frame q (Layers.inputs q.inputs),w.coverage)
+      pure (q.outputs ++ w.certificates,← Layers.anchors base.frame q (anchors q.inputs),w.coverage)
   let last ← s.final.mapM (fun ds => summaries s ds results (sigs.map Atom.name) resultCoverage)
   if let some step := last then
     for fund in s.fund.toList do
@@ -216,6 +267,10 @@ def compile (s : Source) : Except String Plan := do
   -- Validate it once, including unused entries and stages behind a register.
   let programs := [p] ++ middle.toList.map Window.program ++ last.toList.map Final.program
   let mut units := []
+  for c in s.calculations do
+    if let .number .. := c.formula then
+      let some k := c.head.args.getLast? | throw "missing result column"
+      units := (← p.domain k) :: units
   for program in programs do
     for test in program.rules.flatMap Rule.tests do
       if let some c := test.quantities? then units := (← program.quantityDomain c) :: units
@@ -223,6 +278,6 @@ def compile (s : Source) : Except String Plan := do
     let some values := base.frame.domains.lookup unit | throw ("missing domain " ++ unit)
     for x in values do
       if (quantity x).toOption.isNone then throw s!"expected a natural quantity in {unit}: {x}"
-  return ⟨p,first,step,middle,last,base,rows,coverage,inputKeys,resultKeys⟩
+  return ⟨p,first,boundaries,middle,last,base,rows,coverage,inputKeys,resultKeys⟩
 
 end Law.Book

@@ -114,6 +114,20 @@ def Comparison.parse? (s : String) : Option Comparison := do
   guard (c.text == s)
   return c
 
+/-- A reduction produces a number, independently of its consumer. -/
+inductive Reduction where
+  | count (index : String)
+  | total (weight index : String)
+  deriving DecidableEq, Repr
+
+def Reduction.columns : Reduction → List String
+  | .count k => [k]
+  | .total w k => [w,k]
+
+def Reduction.text : Reduction → String
+  | .count k => "count " ++ quote k
+  | .total w k => "total " ++ quote w ++ " over " ++ quote k
+
 /-- A whole-column read. The index and optional weight are bound only in
     the input relation. The other columns retain their enclosing bindings. -/
 inductive Measure where
@@ -121,9 +135,11 @@ inductive Measure where
   | total (lhs : List Summand) (op : Bound) (weight index : String)
   deriving DecidableEq, Repr
 
-def Measure.columns : Measure → List String
-  | .count _ _ k => [k]
-  | .total _ _ w k => [w,k]
+def Measure.reduction : Measure → Reduction
+  | .count _ _ k => .count k
+  | .total _ _ w k => .total w k
+
+def Measure.columns (m : Measure) := m.reduction.columns
 
 def Measure.rename (role unit : String → String) : Measure → Measure
   | .count op n k => .count op n (role k)

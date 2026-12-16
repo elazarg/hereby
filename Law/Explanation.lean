@@ -26,13 +26,13 @@ def Attempt.passed (a : Attempt) := a.tests.all Test.passed
 structure Reading where
   hits : List Hit
   attempts : List Attempt
+  contributions : List (Atom × List Atom)
   deriving Repr, DecidableEq
 
 /- Diagnostic replay lists individual rows. Check their sum against the
    evaluator's grouped counts before exposing any of them as evidence. -/
-private def aggregate (p : Program) (f : Frame) (ask : Lookup) (env : Env)
-    (m : Measure) (a : Atom) : Except String Test := do
-  let n ← m.observe p f ask env a
+private def contributors (p : Program) (f : Frame) (ask : Lookup) (env : Env)
+    (m : Reduction) (a : Atom) (n : Nat) : Except String (List Atom) := do
   let columns ← m.columns.mapM fun k => do
     let d ← p.domain k
     let xs ← needSome ("missing column domain " ++ d) (f.domains.lookup d)
@@ -45,9 +45,15 @@ private def aggregate (p : Program) (f : Frame) (ask : Lookup) (env : Env)
       rows := rows.push row
       match m with
       | .count .. => sum := sum + 1
-      | .total _ _ w _ => sum := sum + (← quantity (← value binding w))
+      | .total w _ => sum := sum + (← quantity (← value binding w))
   unless sum == n do throw ("aggregate replay disagrees on " ++ a.name)
-  let result : Test := {guard := .aggregate m a, passed := ← m.test env n, contributors := rows.toList}
+  return rows.toList
+
+private def aggregate (p : Program) (f : Frame) (ask : Lookup) (env : Env)
+    (m : Measure) (a : Atom) : Except String Test := do
+  let n ← m.observe p f ask env a
+  let rows ← contributors p f ask env m.reduction a n
+  let result : Test := {guard := .aggregate m a, passed := ← m.test env n, contributors := rows}
   match m with
   | .count .. => return {result with count := some n}
   | .total lhs .. => return {result with totals := some (← sumTerms env lhs,n)}
@@ -131,7 +137,8 @@ def page {catalog} (d : Certified catalog) (reading : Nat) (label : String)
 /-- Replay over the settled extension, including recursive edges. Cycles
     may explain other matches only after the normal evaluator found support.
     Keep the evaluator's original order and multiplicity authoritative. -/
-private def replay (index : EvidenceIndex) (p : Plan) (row : Fields.Reading) : Except String Reading := do
+private def replay (index : EvidenceIndex) (p : Plan) (calculations : List Computation)
+    (row : Fields.Reading) : Except String Reading := do
   let c ← prepare p row
   let mut attempts := #[]
   let mut remaining := c.hits.filter fun h => p.program.outputs.any (·.name == h.conclusion.name)
@@ -144,11 +151,20 @@ private def replay (index : EvidenceIndex) (p : Plan) (row : Fields.Reading) : E
         remaining := remaining.erase hit
       attempts := attempts.push attempt
   unless remaining.isEmpty do throw "diagnostic replay missed a matching assignment"
-  return ⟨c.hits,attempts.toList⟩
+  let mut sums := #[]
+  for computation in calculations do
+    let .number m source := computation.formula | continue
+    let some a := (p.program.inputs ++ p.program.outputs).find? (·.name == source)
+      | throw "missing reduction source"
+    for h in c.hits.filter (·.conclusion.name == computation.head.name) do
+      let some x := h.conclusion.args.getLast? | throw "missing computed quantity"
+      let rows ← contributors p.program c.record.frame c.ask h.binding m a (← quantity x)
+      sums := sums.push (h.conclusion,rows)
+  return ⟨c.hits,attempts.toList,sums.toList⟩
 
 /-- Only the initial stage. Later register, vote and fund outcomes are outside
     this diagnostic query. Use Certified.run for the entire decision. -/
 def initial {catalog} (d : Certified catalog) : Except String (List Reading) := do
-  d.plan.rows.mapM (replay (← d.evidenceIndex) d.plan)
+  d.plan.rows.mapM (replay (← d.evidenceIndex) d.plan d.source.calculations)
 
 end Law.Book.Explanation

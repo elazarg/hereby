@@ -13,7 +13,7 @@ Sun and Moon share a lantern on F. Follow a bridge in either direction or an arr
 
 The game is one ordinary book. The initial reading supplies the lantern and turn. The board and opponents are fixed evidence. Its clauses determine reachability, permission to play, persistence, the next player and the winner. For example, the move to B derives `next lantern(B,B)`, `next dark(B,F)` and `next turn(B,Moon)`. If a later rule forgets to preserve old darkness, the board really does change.
 
-A single evaluation of a book returns findings. The [adapter](Explore.lean) binds the findings to a [checked execution contract](../steps/README.md) shared with a filing office. This separation of legal actions, updates and terminal results follows the game description language approach discussed in [Repairing General Game Descriptions](https://proceedings.kr.org/2025/38/kr2025-0038-he-et-al.pdf).
+A single evaluation of a book returns findings. The [explorer](Explore.lean) reads the [transition contract](lantern.steps) from disk and runs it with the [same interpreter](../steps/README.md) as a filing office. This separation of legal actions, updates and terminal results follows the game description language approach discussed in [Repairing General Game Descriptions](https://proceedings.kr.org/2025/38/kr2025-0038-he-et-al.pdf).
 
 1. Start at one complete reading with two players. Each varying relation is part of the state. Each position must have exactly one `turn`.
 2. Ask the existing evaluator for all `player may play concerning move` results. Each distinct move is an alternative. An active position must have no winner. A position without moves must name exactly one winner.

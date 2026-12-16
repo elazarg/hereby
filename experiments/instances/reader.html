@@ -160,16 +160,13 @@ function dependencies(root){
   if(seen.has(name))continue;
   seen.add(name);
   const s=sigs.get(name);
-  const uses=new Set();
-  for(const rule of book.rules)if(rule.head[0]===name){
-   for(const test of rule.tests)if(test.key!==null)uses.add(test.key);
-  }
+  const uses=s.reads;
   const line=item(panel,"div","","dep");
   token(line,name,s.kind,declaration(s));
-  if(!uses.size)line.append(s.kind==="input"?" · Supplied evidence":s.kind==="calculation"?" · External calculation":" · Comparisons only");
+  if(!uses.length)line.append(s.kind==="input"?" · Supplied evidence":s.kind==="calculation"?" · External calculation":" · Comparisons only");
   else{
    line.append("  →  ");
-   [...uses].forEach((k,n)=>{
+   uses.forEach((k,n)=>{
     if(n)line.append(", ");
     token(line,k,sigs.get(k).kind,declaration(sigs.get(k)));
     if(k===name)line.append(" ↻");
@@ -283,6 +280,7 @@ function supportingEvidence(row,root){
   token(block,a[0],s.kind,declaration(s));
   item(block,"bdi"," ("+a[1].join(", ")+") · ");
   item(block,"small",info).dir="auto";
+  if(s.kind==="calculation"&&s.origin[h])item(block,"div",s.origin[h],"code").dir=dir();
   const dest=lookup.get(key(a));
   if(dest!==undefined&&dest!==j){
    block.append(" ");
@@ -408,8 +406,9 @@ function draw(){
   if(hidden.length) item(head,"small"," · "+hidden.map(([r,x])=>r+" = "+x).join(", "));
   checks.forEach(([pass,a,source,amount,totals,contributors],idx)=>{
    const test=rule.tests[idx], line=item(body,"div","","test");
-   marker(line,source?.[0]==="uncovered"?"uncovered":pass?"supported":"absent");
-   const state=source?.[0]==="uncovered"?"Missing coverage":pass?"Condition passed":"Condition failed";
+   const status=source?.[0]==="calculated"?source[2]:source;
+   marker(line,status?.[0]==="uncovered"?"uncovered":pass?"supported":"absent");
+   const state=status?.[0]==="uncovered"?"Missing coverage":pass?"Condition passed":"Condition failed";
    line.firstChild.title=state;line.firstChild.setAttribute("aria-label",state);
    const group=item(line,"div","","body");
    syntax(item(group,"div","","code"),test,env,a);

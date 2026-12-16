@@ -34,16 +34,24 @@ def Calculation.validateHits (outputs : List Atom) (p : Program) (frame : Frame)
 
 private def Plan.evaluate (p : Plan) (r : Record) : Except String (List Hit × Lookup) := do
   let base := r.lookup []
-  let some step := p.step | do
+  if p.boundaries.isEmpty then
     if let some hits := Indexed.run? p.first r then return (hits,base)
     return (← p.first.run r.frame base,base)
-  let earlier ← step.prior.run r.frame base
-  let prior := extend base step.available earlier
-  let computed ← step.evaluate r prior
-  Calculation.validateHits step.outputs p.program r.frame computed
-  let results := extend base (step.outputs.map Atom.name) computed
-  let later ← p.first.run r.frame (extend results step.available earlier)
-  return (earlier ++ computed ++ later,results)
+  let mut hits := []
+  let mut ask := base
+  let mut inputs := base
+  for boundary in p.boundaries do
+    let earlier ← boundary.prior.run r.frame ask
+    hits := hits ++ earlier
+    ask := extend ask boundary.available earlier
+    let producer := boundary.calculation
+    let computed ← producer.evaluate r ask hits
+    Calculation.validateHits producer.outputs p.program r.frame computed
+    hits := hits ++ computed
+    let names := producer.outputs.map Atom.name
+    inputs := extend inputs names computed
+    ask := extend ask names computed
+  return (hits ++ (← p.first.run r.frame ask),inputs)
 
 /-- Check dynamic inputs too. No consumer receives even a partial result
     when two different payloads share a declared identity. -/
@@ -67,7 +75,8 @@ def Plan.read (p : Plan) (cut : Option Cutoff) (row : Fields.Reading) :
   let lookup : Lookup := fun a =>
     if a.name == w.spec.effect.name then pure (facts.contains a) else base a
   let more ← w.plan.run r.frame lookup
-  return ⟨row,checks,some more⟩
+  let certificates := hits.filter fun h => w.certificates.any (·.name == h.conclusion.name)
+  return ⟨row,checks,some (certificates ++ more)⟩
 
 /-- Run through the last per-reading stage. Later rules and settlement
     cannot invalidate an answer already available at this boundary. -/

@@ -1,4 +1,5 @@
 import Law.Library
+import Law.Book.Calculation
 
 /-! One document. Rules, then evidence. Generated alternatives and explicitly
     listed accounts share the rule notation but retain different counting rights. -/
@@ -22,6 +23,7 @@ structure Source where
   fund : Option Balance.Schedule
   evidence : Fields.File
   readings : List Across.Reading
+  calculations : List Computation := []
   deriving Repr, DecidableEq
 
 def Source.facts (d : Source) := d.dependencies.flatMap Dependency.findings ++ d.localFacts
@@ -83,6 +85,7 @@ def Source.text (d : Source) := String.intercalate "\n\n" <|
      d.dependencies.map Dependency.text ++
      d.localFacts.map Fact.text ++ d.localKeys.map (fun a => "  key " ++ a.text) ++ d.views.map Selection.text),
    "In each reading\n" ++ render d.per] ++
+  (if d.calculations.isEmpty then [] else ["Calculations\n" ++ String.intercalate "\n" (d.calculations.map Computation.text)]) ++
   d.register.toList.flatMap (fun r => ["Register\n" ++ r.spec.text,"After the register\n" ++ render r.after]) ++
   d.final.toList.map (fun ds => "Across readings\n" ++ render ds) ++
   d.fund.toList.map Balance.Schedule.text ++ (["Evidence\n" ++ d.evidence.text] ++
@@ -122,6 +125,11 @@ def decodeWith (catalog : List Interface) (s : String) : Except String Source :=
   let views ← (lines.drop (fs.length + keys.length)).mapM (fun l => needSome "invalid earliest view" (selection? l))
   let per ← parseSection "In each reading" p
   let mut rest := more
+  let mut calculations := []
+  if let part :: tail := rest then
+    if part.startsWith "Calculations\n" then
+      calculations ← ((← strip "Calculations" part).splitOn "\n").mapM Computation.parse
+      rest := tail
   let mut reg := none
   let mut last := none
   let mut fund := none
@@ -137,12 +145,16 @@ def decodeWith (catalog : List Interface) (s : String) : Except String Source :=
     rest := rest.drop 1
   let e :: rows := rest | throw "missing evidence"
   let file ← Fields.decode (actionRows false [] (← strip "Evidence" e))
-  let src := Source.mk roles deps fs keys views per reg last fund file (← rows.mapM (fun row => Across.parseReading (actionRows false [] row)))
+  let src := Source.mk roles deps fs keys views per reg last fund file (← rows.mapM (fun row => Across.parseReading (actionRows false [] row))) calculations
   unless src.text == s do throw "use the canonical order, indentation and spacing"
   return src
 
 def Source.inputs (s : Source) := s.facts.map Fact.sig
-def Source.computed (s : Source) := s.dependencies.flatMap Dependency.computed
+def Source.computed (s : Source) :=
+  s.dependencies.flatMap Dependency.computed ++ s.calculations.flatMap Computation.outputs
+
+def Source.calculationCoverage (s : Source) :=
+  s.calculations.flatMap Computation.coverage
 def Source.fixed (s : Source) := (s.facts.filter (!·.varies)).map Fact.sig
 
 end Law.Book

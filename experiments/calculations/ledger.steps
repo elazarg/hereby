@@ -1,0 +1,2 @@
+Record "submitted" for "account", "receipt", "payment"
+Replace "posted" for "account", "receipt", "payment" with "ledger" for "account", "receipt", "payment"

@@ -38,7 +38,7 @@ theorem Certificate.hit_iff (c : Certificate) (h : Hit) :
 
 private def groundRules {catalog} (d : Certified catalog) : Except String (List Entry) := do
   let p := d.plan.program
-  unless p.views.isEmpty && d.plan.step.isNone && d.plan.middle.isNone &&
+  unless p.views.isEmpty && d.plan.boundaries.isEmpty && d.plan.middle.isNone &&
       d.plan.last.isNone && p.inputs.all (d.plan.base.closed.contains ·.name) do
     throw "positive support requires complete inputs and ordinary local rules only"
   let mut entries := #[]

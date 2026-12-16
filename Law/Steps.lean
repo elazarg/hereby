@@ -25,19 +25,53 @@ structure Contract where
   writes : List Replacement
   deriving Repr, DecidableEq
 
+/-- A separate contract can give the same book several interpretations.
+    Use the book grammar for both ordinary names and structured actions. -/
+def Contract.text (c : Contract) : String :=
+  let header := match c.admission with
+    | .record event => ["Record " ++ signatureText event]
+    | .choose actor menu terminal => ["Controller " ++ signatureText actor,
+      "Choices " ++ signatureText menu,"Terminal " ++ signatureText terminal]
+  String.intercalate "\n" (header ++ c.writes.map fun w =>
+    "Replace " ++ signatureText w.state ++ " with " ++ signatureText w.source)
+
+def Contract.parse (s : String) : Except String Contract := do
+  let s := (s.dropSuffix "\n").toString
+  let parseSig := fun x => needSome ("invalid signature " ++ x) (signature? x)
+  let read := fun (pre line : String) => do
+    unless line.startsWith pre do throw ("expected " ++ pre)
+    parseSig (line.dropPrefix pre).toString
+  let (admission,lines) ← match s.splitOn "\n" with
+    | r :: rest =>
+      if r.startsWith "Record " then pure (Admission.record (← read "Record " r),rest)
+      else do
+        let menu :: terminal :: more := rest | throw "expected controller, choices and terminal"
+        pure (Admission.choose (← read "Controller " r) (← read "Choices " menu)
+          (← read "Terminal " terminal),more)
+    | _ => throw "missing event contract"
+  let writes ← lines.mapM fun line => do
+    let [state,source] := split line " with " | throw "expected one replacement"
+    return Replacement.mk (← read "Replace " state) (← parseSig source)
+  let c := Contract.mk admission writes
+  unless c.text == s do throw "noncanonical transition contract"
+  return c
+
 private def require (ok : Bool) (msg : String) : Except String Unit :=
   unless ok do throw msg
 
 private def validate (d : Checked) (c : Contract) : Except String Unit := do
   let p := d.plan
-  require (p.middle.isNone && p.last.isNone && p.step.isNone && p.coverage.isEmpty)
-    "execution requires one total stage"
+  require (p.middle.isNone && p.last.isNone)
+    "execution requires a single per-reading stage"
   let varying := (d.source.facts.filter Fact.varies).map Fact.sig
   require (d.source.inputs.all fun a => p.base.closed.contains a.name) "open execution input"
   require (p.base.fixed.all fun (a,_) => !varying.any (·.name == a.name)) "varying input in static evidence"
   let state := c.writes.map Replacement.state
   let updates := c.writes.map (·.source.name)
-  let output := fun a => require (p.program.outputs.contains a) ("missing or incompatible result " ++ a.text)
+  let outputs := p.program.outputs ++ d.source.computed
+  let output := fun (a : Atom) => do
+    require (outputs.contains a) ("missing or incompatible result " ++ a.text)
+    Coverage.requireTotal p.coverage a.name "execution output"
   let (inputs,selector) ← match c.admission with
     | .record event => pure (event :: state,[])
     | .choose controller menu terminal => do
@@ -49,10 +83,8 @@ private def validate (d : Checked) (c : Contract) : Except String Unit := do
       -- Check transitive dependencies. The current menu and terminal
       -- cannot depend on the effects of a future selection.
       let mut future := updates
-      for a in p.program.outputs do
-        if p.program.rules.any (fun r => r.result == a &&
-            r.tests.any (fun g => g.read?.any (fun (_,b) => future.contains b.name))) then
-          future := a.name :: future
+      for (name,reads) in p.dependencies do
+        if reads.any future.contains then future := future.insert name
       require (!future.contains menu.name && !future.contains terminal.name) "decision reads a future update"
       pure (state,[choice])
   require (unique (inputs.map Atom.name) && inputs.length == varying.length && inputs.all varying.contains)

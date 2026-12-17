@@ -129,6 +129,63 @@ define safe(d:District, a:Decision)
 
 This asks whether `correct(a)` has share 1 among the records with the same two replies. The check confirms it for every pattern, register and decision, 32 in all. A threshold below 1 is the same question with judgments added.
 
+The two readings are proved for the linear forms (`certain_iff`, `possible_iff`). That the kernel's answers agree with them is tested on these 60 questions and not proved.
+
+## How much has to be asked?
+
+The kernel's `plan` and `inquire` look for an act that is right in every record with the same replies. `Weights.plan` and `Weights.inquire` take a standard of proof in place of “every”. An act meets the standard after some replies when it is right in the stated share of the records with those replies, under every weighting the judgments allow.
+
+In the permit book a clerk grants or refuses. The district, the Eastern extract and the Western extract can each be requested. Only the extract of the applicant's own district counts.
+
+```lean
+let acts : List Act := [("grant", ← t.event grant), ("refuse", ← t.event refuse)]
+let menu : List Report := [("east", [← t.event (cell "east")]), ("west", [west]), ("district", [district])]
+let census ← Judgment.regardless "nine applicants in ten live in the East" "Census" t.n district [east, west] 9 10
+inquire ⟨.ge, 9, 10⟩ t.n census acts menu      -- one request, the Eastern extract
+```
+
+| Standard | Judgments | Requests needed | The clerk starts with |
+| --- | --- | ---: | --- |
+| Certain | None | 2 | The district |
+| Certain | Nine applicants in ten live in the East, whatever the extracts say | 2 | The district |
+| At least 9/10 | The same | 1 | The Eastern extract |
+| More likely than not | The same | 1 | The Eastern extract |
+| More likely than not | Also, at least eight Eastern entries in ten are clear | 0 | A grant |
+| At least 9/10 | Both | 1 | The Eastern extract |
+
+With no judgment and a standard of 1 the plan and the shortest inquiry are the kernel's own. The check compares them on all eight sets of reports, 27 observations in all. Every tree is replayed on every record before it is accepted.
+
+**A share does not say who bears the errors.** The one-request rule reads the Eastern extract and never asks the address. It is right for 9/10 to 1 of applicants and for every Eastern resident. For Western residents the judgments allow anything from 0 to 1.
+
+### A reply can unsettle a finding
+
+In Release the ledger puts a release at 3/5 and the clerk puts knowledge at 3/5. “Find a release” meets more likely than not with nothing asked. Ask what the keeper knew, and neither finding meets it after either reply.
+
+| On file | Nothing asked | After either reply |
+| --- | --- | --- |
+| Release 3/5 and knowledge 3/5 | Find a release | Neither finding |
+| Knowledge 3/5, and release 3/5 whether or not he knew | Find a release | Find a release |
+
+The ledger spoke of all the records. It says little about those where he knew, and nothing else on file relates the two. The second row states that relation. So `inquire` stops at the first point where some act meets the standard, and here it requests nothing.
+
+Whether the reply is relevant is a judgment someone has to state. [Rule 401](https://www.law.cornell.edu/rules/fre/rule_401) asks whether evidence makes a fact “more or less probable than it would be without the evidence”. The first row gives no answer to that, and a party with the burden would lose a finding to a question nobody has assessed.
+
+### Each case, or the practice as a whole
+
+In Passage, “follow Ira's note” is right four days in five. When the note says clear it is right two days in three, below the convoy's 3/4. When it says blocked it is right eight days in nine.
+
+| Statement | Status |
+| --- | --- |
+| A rule that meets the standard after every reply meets it overall. | Proved, `policy_total` |
+| Under one weighting, a rule that exceeds the standard overall exceeds it after some reply. | Proved, `policy_some` |
+| Under one weighting, choosing after the reply is right at least as often as any act fixed in advance. | Proved, `reply_helps` |
+| A rule can meet the standard overall and miss it after one reply. | Passage |
+| Under several weightings it can miss after every reply. | Release above |
+
+`plan` and `inquire` ask the first and strongest of these, each case on what is known in it. A trial puts the standard of proof there. A target for the practice as a whole, such as so many wrongful refusals for each wrongful grant, is a different question, and one does not fix the other ([DeKay](https://doi.org/10.1111/j.1747-4469.1996.tb00013.x)).
+
+The standard itself comes from outside. [Kaplan](https://doi.org/10.2307/1227491) derives it from the costs of the two errors. If a wrongful grant costs ten times a wrongful refusal, grant above 10/11. The third row is [Good's](https://doi.org/10.1093/bjps/17.4.319) result that free evidence cannot hurt, for stakes of right and wrong. It needs one weighting. With a set of them [dilation](https://doi.org/10.1214/aos/1176349254) defeats it ([Bradley and Steele](https://doi.org/10.1086/684184)), and ignoring a reply can be the better course ([Grünwald and Halpern](https://arxiv.org/abs/cs/0510080)). Asking for the least share under every weighting is one of several decision rules for sets of weightings that [Troffaes](https://arxiv.org/abs/1807.03705) compares.
+
 ## How large can it get?
 
 The search has one unknown for each distinct pattern of answers to the events a question names. Records that answer those events alike are merged.
@@ -153,10 +210,15 @@ A question that names many events still grows. Four elements of one claim give 1
 | `Table.complete`, `Table.sound` | Every assignment the assumptions admit is a row, and every row is one. The events are answered as `Model.run` answers them there. |
 | `Question.merged`, `Table.faithful` | A question is always met on the merged patterns exactly when it is always met under every weighting of the individual records. The same holds for never. |
 | `Question.realized` | A weighting shown for an open answer or an attained bound is the summed weight of a weighting of the records that is allowed, and passes, exactly as it does. |
+| `Judgment.share_says`, `share_iff` | The linear statements of a share judgment hold under a weighting exactly when the weight of the event inside the observation stands to the weight of the observation as stated. |
+| `certain_iff`, `possible_iff` | With no judgment, a share of 1 under every weighting says that the event holds in every record of the observation. A share above 0 under some weighting says that it holds in some record. |
+| `policy_total`, `policy_some`, `reply_helps` | The three proved rows of the table on cases and practices. |
 
 The proofs live in [Weights](Weights). They use `Model.focus_correct` and `Decision.filter_mem_settings` from the kernel and add nothing to it.
 
-Tested without proof are the search itself on 600 generated problems, the order of the layers, the arithmetic of `Table.weigh`, and the translation of each judgment into linear forms. `Table.weigh` is compared with the judgment route on Release and with a direct count on Crowd.
+Tested without proof are the search itself on 600 generated problems, the order of the layers, the arithmetic of `Table.weigh`, and the forms of a comparison and of “whatever the others say”. `Table.weigh` is compared with the judgment route on Release and with a direct count on Crowd.
+
+`plan` and `inquire` are tested against the kernel on the permit book, and each tree is replayed. That an inquiry is the shortest rests on trying every shorter one and is not proved.
 
 ## What moved from the first generation
 
@@ -172,5 +234,7 @@ The [archived experiment](../../archive/v1/experiments/confidence/README.md) kee
 ## Limits
 
 Judgments are Lean values. The book language has no syntax for them, and a trial with readers should come before any. Nothing here shows that a judge would be helped.
+
+An act is right or wrong and a request costs one. Stakes, costs of reports and requests that change the record are left out.
 
 The kernel lists at most 16 unknowns. One table is one enumeration, and judgments speak only of events read together in it. Events are yes or no. The search was measured in the first generation at about a minute for 256 unknowns.

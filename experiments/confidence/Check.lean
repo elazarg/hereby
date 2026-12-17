@@ -1,4 +1,6 @@
 import Weights.Records
+import Weights.Decide
+import Weights.Meaning
 
 /-! Shares of weighted records, asked of ordinary books. The kernel lists
     the admissible records and gives none of them a weight. Every number
@@ -245,6 +247,15 @@ private def passage : IO Unit := do
   expect (!(← get (most.holds t.n w deep everywhere)) && !(← get (most.holds t.n w deep a)) &&
     (← get (most.holds t.n w deep fun r => a r && b r)) &&
     !(← get (most.holds t.n w deep fun r => a r && !b r))) "only two separate notes decide"
+  -- Follow Ira's note whatever it says. The rule is right four times in five
+  -- overall and meets the standard. When the note says clear it does not.
+  let follows : Event := fun r => a r == deep r
+  let overall ← get (portion t.n w follows everywhere)
+  let blocked ← get (portion t.n w (fun r => !deep r) fun r => !a r)
+  expect (blocked == (8,9)) "a blocked note"
+  expect (overall == (4,5) && (← get (most.holds t.n w follows everywhere)) &&
+    !(← get (most.holds t.n w deep a)) &&
+    (← get (most.holds t.n w (fun r => !deep r) fun r => !a r))) "a rule judged overall and note by note"
   -- Mo copies Ira: one slip stands behind both notes. The book says so, and no table is needed.
   let e ← get (Table.read copied [gate,ira,mo])
   let deepE ← get (e.event gate)
@@ -257,6 +268,8 @@ private def passage : IO Unit := do
   rejects (portion e.n v deepE fun r => aE r && !bE r) "no record with weight satisfies"
   IO.println (s!"Passage · prior {frac prior} · one note {frac one} · two notes from separate watches {frac two}" ++
     s!" · a repeated note {frac repeated} · opposed notes {frac opposed}")
+  IO.println (s!"Procedure · following Ira's note is right {frac overall} of the time overall" ++
+    s!", {frac one} of the time when the note says clear and {frac blocked} when it says blocked")
   -- Ira's record says how often a note is right. It says nothing about the gate.
   let j ← get (Table.read m [finding "clear",finding "slipIra",ira])
   let n := j.n
@@ -369,6 +382,113 @@ private def quantifiers : IO Unit := do
         matched := matched + 1
   IO.println (s!"Quantifiers · with no judgment, every record is share 1 always and some record is share above 0 possible," ++
     s!" as the kernel answers on {asked} questions · safe after matching reports is share 1 among them on {matched}")
+
+private def alike [BEq α] (a b : List α) : Bool := a.length == b.length && a.all b.contains && b.all a.contains
+
+/-- Which act meets a standard of proof, and how many reports that takes. -/
+private def decisions : IO Unit := do
+  let m ← load "books/inquiry.law"
+  let names := ["east","west","district"]
+  let grant := cell "correct" ["grant"]
+  let refuse := cell "correct" ["refuse"]
+  let t ← get (Table.read m ([grant,refuse] ++ names.map (cell ·)))
+  let n := t.n
+  let acts : List Act := [("grant",← get (t.event grant)),("refuse",← get (t.event refuse))]
+  let menu : List Report ← names.mapM fun name => do return (name,[← get (t.event (cell name))])
+  let sure : Threshold := ⟨.ge,1,1⟩
+  -- With no judgment and a share of 1 these are the kernel's own plan and inquiry.
+  let mut rows := 0
+  for mask in List.range 8 do
+    let chosen := names.zipIdx.filterMap fun (x,i) => if mask.testBit i then some x else none
+    let reports := menu.filter fun r => chosen.contains r.1
+    let p ← get (Law.Choice.prepare m "correct" chosen)
+    let mine ← get (plan sure n [] acts reports)
+    let ours := mine.map fun row => ((row.seen.filter (·.2 == [true])).map (·.1),row.met)
+    let theirs := p.plan.map fun row => (row.signal.map (·.name),row.actions.map fun x => x.args.headD "")
+    expect (alike (ours.map fun (x,y) => (x.mergeSort,y.mergeSort))
+      (theirs.map fun (x,y) => (x.mergeSort,y.mergeSort))) s!"the plan after {chosen}"
+    let found ← get (inquire sure n [] acts reports)
+    expect (found.map (·.1) == (← get p.inquire).map (·.1)) s!"the shortest inquiry over {chosen}"
+    if let some (depth,tree) := found then
+      expect (← get (tree.valid depth sure n [] acts reports)) "an inquiry failed its replay"
+    rows := rows + mine.length
+    -- An act that is wrong in some record with the same replies is open, and
+    -- one that is wrong in all of them is neither met nor open.
+    expect (mask != 7 || mine.all fun row => row.met.length == 1 && row.undecided.isEmpty)
+      "every reply read leaves one act and nothing open"
+    expect (mask != 0 || mine.map (fun row => (row.met,row.undecided)) == [([],["grant","refuse"])])
+      "nothing read leaves both acts open"
+  -- A tree is accepted only if every act it offers meets the standard where it is offered.
+  let both := fun (a b : String) => Inquiry.ask "district" [([true],.act [a]),([false],.act [b])]
+  let full := Inquiry.ask "district" [
+    ([true],.ask "east" [([true],.act ["grant"]),([false],.act ["refuse"])]),
+    ([false],.ask "west" [([true],.act ["grant"]),([false],.act ["refuse"])])]
+  expect (← get (full.valid 2 sure n [] acts menu)) "the two-step inquiry"
+  expect (!(← get (full.valid 1 sure n [] acts menu))) "a tree deeper than claimed"
+  expect (!(← get ((Inquiry.act ["grant"]).valid 0 sure n [] acts menu))) "an act offered with nothing read"
+  expect (!(← get ((both "grant" "refuse").valid 1 sure n [] acts menu))) "an act offered too early"
+  expect (!(← get ((Inquiry.ask "district" [([true],.act ["grant"])]).valid 1 sure n [] acts menu)))
+    "a reply with no branch"
+  -- The standard decides how much has to be asked.
+  let district ← get (t.event (cell "district"))
+  let east ← get (t.event (cell "east"))
+  let west ← get (t.event (cell "west"))
+  let residents ← get (Judgment.regardless "nine applicants in ten live in the East" "Census"
+    n district [east,west] 9 10)
+  let entries ← get (Judgment.share "eight Eastern entries in ten are clear" "Register office"
+    n east everywhere .ge 8 10)
+  let strong : Threshold := ⟨.ge,9,10⟩
+  let asked := fun (h : Threshold) (js : List Judgment) => do
+    let some (depth,tree) ← get (inquire h n js acts menu) | throw (IO.userError "no inquiry")
+    expect (← get (tree.valid depth h n js acts menu)) "an inquiry failed its replay"
+    return (depth,tree.first)
+  expect ((← asked sure []) == (2,"district") && (← asked sure residents) == (2,"district"))
+    "certainty asks twice"
+  expect ((← asked strong residents) == (1,"east") && (← asked half residents) == (1,"east"))
+    "the census saves a request"
+  expect ((← asked half (residents ++ [entries])) == (0,"grant") &&
+    (← asked strong (residents ++ [entries])) == (1,"east")) "the register office saves the other"
+  -- Reading only the Eastern register meets 9/10 after either reply. The
+  -- judgments say nothing about how it does for a Western resident.
+  let grants ← get (t.event grant)
+  let refuses ← get (t.event refuse)
+  let rule : Event := fun r => if east r then grants r else refuses r
+  let whole ← get (range n residents rule everywhere)
+  let western ← get (range n residents rule fun r => !district r)
+  let eastern ← get (range n residents rule district)
+  expect (span whole == "9/10 to 1" && span western == "0 to 1" && span eastern == "1")
+    "who bears the errors"
+  IO.println (s!"Decisions · at certainty with no judgment the plan and the shortest inquiry are the kernel's" ++
+    s!" on 8 report menus and {rows} observations · certainty asks twice, starting with the district" ++
+    " · nine in ten living East brings a standard of 9/10 down to one request, the Eastern register" ++
+    " · with eight clear Eastern entries in ten, more likely than not needs none" ++
+    s!" · the one-request rule is right for {span whole} of applicants, for {span eastern} of Eastern residents" ++
+    s!" and for {span western} of Western ones")
+  -- A report can unsettle what was settled.
+  let r ← load (folder ++ "release.law")
+  let u ← get (Table.read r [finding "released",finding "knew"])
+  let released ← get (u.event (finding "released"))
+  let knew ← get (u.event (finding "knew"))
+  let findings : List Act := [("find a release",released),("find none",fun x => !released x)]
+  let question : List Report := [("what he knew",[knew])]
+  let ledger ← get (Judgment.share "release three in five" "Ledger entry" u.n released everywhere .eq 3 5)
+  let clerk ← get (Judgment.share "knowledge three in five" "Clerk's assessment" u.n knew everywhere .eq 3 5)
+  let before ← get (plan half u.n [ledger,clerk] findings [])
+  let after ← get (plan half u.n [ledger,clerk] findings question)
+  expect (before.map (·.met) == [["find a release"]]) "settled without asking"
+  expect (after.length == 2 && after.all fun row => row.met.isEmpty && row.undecided.length == 2)
+    "open after either reply"
+  let some (depth,tree) ← get (inquire half u.n [ledger,clerk] findings question)
+    | throw (IO.userError "no inquiry")
+  expect (depth == 0 && tree.first == "find a release") "the shortest inquiry asks nothing"
+  -- Once the release is stated to be unrelated to what he knew, the reply changes nothing.
+  let same ← get (Judgment.regardless "release three in five whether or not he knew" "Ledger entry"
+    u.n released [knew] 3 5)
+  let steady ← get (plan half u.n (clerk :: same) findings question)
+  expect (steady.length == 2 && steady.all fun row => row.met == ["find a release"] && row.undecided.isEmpty)
+    "settled after either reply"
+  IO.println ("Asking · a release is found without asking · after asking what he knew, neither finding" ++
+    " meets the standard whatever the reply · stated as unrelated to what he knew, the finding survives the question")
 
 private def elements (k : Nat) : String :=
   let names := (List.range k).map fun j => s!"e{j + 1}"
@@ -535,6 +655,7 @@ def main : IO Unit := do
   passage
   unsettled
   quantifiers
+  decisions
   conjunctions
   crowd
   refusals

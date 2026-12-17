@@ -5,3 +5,4 @@ import Law.Prose
 import Law.Compose
 import Law.Projection
 import Law.Contract
+import Law.LibraryProse

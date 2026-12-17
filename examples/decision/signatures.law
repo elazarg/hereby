@@ -1,0 +1,6 @@
+vary signs(Ada,East) = adaEast
+vary signs(Ada,West) = adaWest
+vary signs(Bo,East) = boEast
+vary signs(Bo,West) = boWest
+vary signs(Cy,East) = cyEast
+vary signs(Cy,West) = cyWest

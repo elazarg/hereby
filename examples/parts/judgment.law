@@ -1,4 +1,4 @@
 # The record lists intervals judged reasonable in this setting.
 input reasonable(item:דבר,start:Time,reply:Time) closed
 define due(ד:דבר,v:Time)
-  under "Reasonable interval" for p:Person,u:Time if recipient(ד,p) and learned(p,ד,u) and before(u,v) and reasonable(ד,u,v)
+  under "Reasonable interval" for p:Person,u:Time if recipient(ד,p) and learned(p,ד,u) and clock.before(u,v) and reasonable(ד,u,v)

@@ -1,0 +1,4 @@
+# This extra requirement concerns the whole trust, beyond each plan's vote.
+define vote.passed(motion:Plan)
+define exclusive()
+  under "At most one authorized plan" if not some x:Plan (some y:Plan (not x = y and vote.passed(x) and vote.passed(y)))

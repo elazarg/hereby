@@ -53,14 +53,13 @@ The first command finds two handovers by Ari. The ring reaches Noa in one and Da
 
 The [short book](../cases/survivorship/rules.law) asks for `established(Person, Person)`. The [expanded book](../examples/parts/survival.parts) supplies a definition of that relation. The original clauses stay in their own file.
 
+The manifest connects two [named concepts](../library/README.md). The evidence library computes support and opposition. The proof standard consumes those outputs. This excerpt selects the standard.
+
 ```text
-book ../../cases/survivorship/rules.law
-interpretation order-of-death.law
-interpretation unopposed.law
-library ../../library/evidence.law
-library ../../library/order.law
-record accident.law
-supply established
+use unopposed.lib as proof expect example.unopposed@1
+bind proof.Issue Issue
+bind proof.supported evidence.supported
+bind proof.opposed evidence.opposed
 ```
 
 Run these commands from the repository root after `lake build`.
@@ -70,7 +69,7 @@ law=.lake/build/bin/law
 a=examples/parts/survival.parts
 b=examples/parts/alternative.parts
 "$law" trace "$a" survived
-"$law" why "$a" 'supported(HusbandLast)'
+"$law" why "$a" 'evidence.supported(HusbandLast)'
 "$law" distinguish "$a" "$b" 'survived(wife,husband)'
 ```
 
@@ -92,7 +91,7 @@ The [evidence library](../library/evidence.law) takes positions and admission as
 
 ## Follow a time comparison
 
-[Order](../library/order.law) defines `before(u:Time,v:Time)` by `u < v` on a shared scale of natural numbers. Equal times fail. The choice of events, clock resolution, ties and any calendar conventions belong with the use of that comparison.
+[Order](../library/order.law) defines `before(u:Time,v:Time)` by `u < v` on a shared scale of natural numbers. Equal times fail. In the expanded books the local name is `clock.before`. The choice of events, clock resolution, ties and any calendar conventions belong with the use of that comparison.
 
 - In [registration](../examples/parts/charges.parts), a simultaneous entry and a later entry both fail the old test. A new question separates them. There is exactly one completion. If two purchasers can complete at different times, `registered_before_completion(c)` loses information needed by the original clause. Add a purchaser or transaction argument and revisit the clause.
 - In [gifts](../examples/parts/gift.parts), the recipient tells a third person she rejects the gift. The example requires a communication to the donor after learning of the gift. A separate judgment supplies reasonableness. The [original presumption](../cases/il-gift/rules.law) can hold even when the recipient never expressly accepts. The model makes no inference about her private intention.
@@ -103,11 +102,11 @@ A finer definition earns its place when a useful question separates two situatio
 
 ## How to assemble and test
 
-A `.parts` file lists ordinary text fragments, one per line. Paths are relative to the manifest. Append `lexicon PATH` to a part to select its keyword spellings. Blank lines and `#` comments are allowed. Paths are whitespace-delimited. There are no nested imports.
+A `.parts` file lists ordinary text fragments and bindings, one per line. For parameterized imports use [`use`, `bind` and `terms`](../library/README.md#bind-it-in-a-manifest). Paths are relative to the manifest. Append `lexicon PATH` to a part to select its keyword spellings. Blank lines and `#` comments are allowed. Paths are whitespace-delimited. A descriptor refers to ordinary files. Different libraries connect through the manifest.
 
 - A `book` can contain the full notation. A `library` declares each relation it uses and carries no evidence or assumptions. An `interpretation` may add rules and assumptions. A `record` supplies domains, evidence and assumptions. These labels document the author's allocation of responsibility. They cannot verify attribution.
 - A record can declare a whole domain for rules that leave it unspecified. To add members to a domain already declared elsewhere, put just the new members in a record and add `extend NAME` to the manifest. [The ratification manifest](../cases/us-amendment/ratifications.parts) adds states and a comparison date. Each extension needs one existing domain, one record declaration and disjoint values. The source printer publishes the merged domain. The extra values participate in every use of the type, including `size` and `every`.
-- Names share one namespace. Apart from explicit domain extensions, each domain, input, definition and clause label has a single declaration. An input and a definition may share a name only with an explicit `supply NAME` and identical ordered argument types. A named input column also requires the same role name at that position. Supplying a definition replaces the whole input, including its omission policy. Existing evidence or assumptions on that input block replacement. There is no priority by file order.
+- Plain fragments share one namespace. A named library instance reserves its own prefix. Apart from explicit domain extensions, each domain, input, definition and clause label has a single declaration. An input and a definition may share a name only with an explicit `supply NAME` and identical ordered argument types. A named input column also requires the same role name at that position. Supplying a definition replaces the whole input, including its omission policy. Existing evidence or assumptions on that input block replacement. There is no priority by file order.
 - `trace` follows possible references through clauses, coverage and aggregates. A repeated relation is marked ↩. `why` follows live grounds for a tuple. `check` validates the assembled book, including missing rows and cycles. `source` and `publish` flatten it to a single book. Keep the manifest to recover the file boundaries. `inspect` includes the origins separately.
 
 [Test the handoff](../Tests.lean) by evaluating the detailed book, passing the supplied tuples as facts to the old book and comparing every old conclusion and clause application, witnesses included. The six assemblies under `examples/parts/` exercise 39 admissible assignments, including provider answers. This checks preservation on the tested records. It does not show that every old record can arise, that the supplied definition is legally justified, or that arbitrary replacements preserve behavior. Test the new distinctions separately and swap a disputed definition with `distinguish`.

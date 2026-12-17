@@ -126,6 +126,11 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 #steps button{font-size:15px;padding:7px 13px}
 #steps code,#inquiry p code{background:#fff}
 #steps .outcome strong{color:var(--teal)}
+#concepts{border-color:var(--line);font-size:15px;overflow-wrap:anywhere}
+#concepts summary,#concepts a{color:var(--teal)}
+#concepts article{padding:12px 0 4px}
+#concepts button{background:transparent;text-decoration:underline;text-underline-offset:3px;color:#503981;border:0;padding:2px}
+#concepts p{margin:4px 0}
 #switches:not(:empty){display:flex;gap:10px 28px;flex-wrap:wrap;padding:10px 0}
 #switches label{display:flex;align-items:center;gap:7px;cursor:pointer}
 #switches input{accent-color:var(--teal);width:17px;height:17px}
@@ -156,6 +161,10 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <div class="top"><h1 id="title"></h1><div class="buttons" id="buttons" role="group" aria-label="Edition">
 <button id="original">Original</button><button id="edited">Amendment</button></div></div>
 <p><span id="note"></span> <a id="more" hidden></a></p>
+<details id="concepts" hidden>
+<summary id="shared"></summary>
+<div id="instances"></div>
+</details>
 <details id="audit" hidden>
 <summary>Which roles can the record leave out? Compare answers</summary>
 <div class="filters"><label>Question <select id="askRole"></select></label>
@@ -282,6 +291,37 @@ function showInquiry(plan) {
   add(note,'code',plan.fixed);
   note.append('.');
 }
+function showConcepts(book,e) {
+  const box=byId('concepts'), list=byId('instances');
+  box.hidden=!e.concepts;
+  if(box.book!==book)box.open=false;
+  box.book=book;
+  list.replaceChildren();
+  if(!e.concepts)return;
+  byId('shared').textContent='Shared definitions · '+e.concepts.map(c=>c.identity).join(' · ');
+  for(const c of e.concepts){
+    const item=add(list,'article','');
+    add(item,'strong',c.identity+' as '+c.name);
+    const refs=add(item,'p','Defines ');
+    for(const name of c.exports){
+      const link=add(refs,'button',name);
+      const dest=words.find(({part:p,lang})=>lang==='en' && p.kind==='rule' && p.target===p.node && p.code.startsWith(name+'('));
+      link.onclick=()=>navigate(link,dest);
+      refs.append(' ');
+    }
+    add(item,'p',[...c.sorts,...c.inputs].map(([k,v])=>k+' → '+v).join('  ·  '));
+    if(c.properties.length)add(item,'p','Verified on this book · '+c.properties.join(' · '));
+    const others=data.filter(b=>b!==book && b.editions.some(ed=>ed.concepts?.some(t=>t.identity===c.identity)));
+    if(others.length){
+      const row=add(item,'p','Also used by ');
+      others.forEach((other,n)=>{
+        if(n)row.append(' · ');
+        add(row,'a',other.title).href='#'+other.id;
+      });
+    }
+  }
+}
+const selections=new Map();
 function showAnswers(e) {
   byId('answers').hidden=!e.answers;
   const queries=byId('queries'), choices=byId('switches');
@@ -293,12 +333,25 @@ function showAnswers(e) {
   function control(map,[name,caption]){
     const label=add(choices,'label',''), input=add(label,'input','');
     input.type='checkbox';
-    input.checked=true;
+    input.checked=e.remember?selections.get(e.remember+name)??false:true;
+    if(e.remember)input.addEventListener('change',()=>selections.set(e.remember+name,input.checked));
     input.title=name;
     label.append(caption);
     map.set(name,input);
   }
-  for(const item of e.findings)control(facts,item);
+  // One choice per signer keeps every displayed record admissible.
+  if(e.menus?.length){
+    for(const [who,options,initial] of e.menus){
+      const label=add(choices,'label',who), select=add(label,'select','');
+      add(select,'option','No signature').value='';
+      for(const [value,key] of options){
+        add(select,'option',value).value=value;
+        facts.set(key,{get checked(){return select.value===value}});
+      }
+      select.value=selections.get(e.remember+who)??initial;
+      select.onchange=()=>{selections.set(e.remember+who,select.value);update()};
+    }
+  }else for(const item of e.findings)control(facts,item);
   for(const item of e.switches)control(switches,item);
   const results=e.answers.map(([question,target,answer,node])=>{
     const row=add(queries,'tr','');
@@ -322,9 +375,9 @@ function showAnswers(e) {
     for(const {part,el} of words)if(part.kind==='label'&&switches.has(part.code))
       el.closest('.pair').classList.toggle('disabled',!switches.get(part.code).checked);
   };
-  for(const input of [...switches.values(),...facts.values()])input.onchange=update;
+  for(const input of choices.querySelectorAll('input'))input.onchange=update;
   update();
-  byId('record').textContent=facts.size?'The first switch sets a fact. Crossed-out grounds are disabled.':switches.size?'Unchecked grounds are disabled in both readings.':
+  byId('record').textContent=e.remember?'The same choices are kept when you switch the rule.':facts.size?'The first switch sets a fact. Crossed-out grounds are disabled.':switches.size?'Unchecked grounds are disabled in both readings.':
     [...e.records,'? marks an open finding'].join('  ·  ');
 }
 function render(which=0) {
@@ -345,6 +398,7 @@ function render(which=0) {
   }
   byId('original').setAttribute('aria-pressed',which===0);byId('edited').setAttribute('aria-pressed',which===1);
   showBook(b,e);
+  showConcepts(b,e);
   byId('path').textContent=e.path||b.path;
   showInquiry(e.plan);
   showAnswers(e);

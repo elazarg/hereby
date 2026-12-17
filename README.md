@@ -111,6 +111,17 @@ The [interaction experiment](experiments/interaction/README.md) derives what eac
 
 The charge is measured in crowns. The checker rejects a reversal of the sender and recipient roles and a comparison of money with elapsed time. The contract checks a separate promise that each late delivery has exactly one charge. See [types, agreement and contracts](docs/types.md).
 
+## Share definitions across books
+
+```sh
+d=examples/decision
+"$law" concepts "$d/council.parts" "$d/trustees.parts"
+"$law" verify "$d/council.parts"
+"$law" distinguish "$d/council.parts" "$d/participants.parts" 'vote.passed(park)'
+```
+
+A council and a trust share one definition of a strict majority. Each supplies its own electorate. The park motion changes outcome exactly when Bo abstains. [Shared concepts](library/README.md) explains identities, parameter bindings, contracts and reusable language tables. The [trust example](examples/decision/README.md) shows how two valid majorities can jointly defeat a separate safeguard.
+
 ## Read and amend a rule
 
 ```sh
@@ -127,7 +138,7 @@ The [publication experiment](views/README.md) includes source cases, books built
 
 ```sh
 "$law" trace examples/parts/survival.parts survived
-"$law" why examples/parts/survival.parts 'supported(HusbandLast)'
+"$law" why examples/parts/survival.parts 'evidence.supported(HusbandLast)'
 "$law" distinguish examples/parts/survival.parts examples/parts/alternative.parts 'survived(wife,husband)'
 ```
 

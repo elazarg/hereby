@@ -1,0 +1,9 @@
+book trustees.law
+record signatures.law
+record panels.law
+use ../../library/decision/majority.lib as vote
+bind vote.Voter Trustee
+bind vote.Proposal Plan
+bind vote.eligible on_panel
+bind vote.favours signs
+terms trustees.terms

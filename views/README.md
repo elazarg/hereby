@@ -2,7 +2,7 @@
 
 The publication target is a [`Law.Book`](../Law/Syntax.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare seventeen examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
+To compare nineteen examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
 
 ## Inspect a phrase
 
@@ -23,6 +23,12 @@ The mapping comes from the [Lean printer](../Law/Prose/Document.lean). It assign
 ```
 
 The JSON contains the checked `page`, its ordered `blocks` and compact `source` lines. Each block has a source origin. A piece with a node identifies an occurrence, its kind and its expression. A target points to a declaration or binder. The optional text in `typing` gives a category, sort declaration or inferred measure. The `grammar` field identifies declared noun features and inflections. Predicate pieces carry their vocabulary pattern, and each argument carries its slot number. These locations describe this edition of the generated text. Whitespace and grouping punctuation can be plain text.
+
+## Follow a concept between books
+
+In **Council majority**, open **Shared definitions**. Follow `vote.passed` to the rule or choose **Competing plans** to see the same calculation applied to trustees. Change from a common panel to separate panels while keeping the signatures fixed. The example permits each trustee to sign one plan or neither. Both panels can authorize a plan.
+
+The [builder](audit.py) compares formal sources for shared identities across the displayed books. It runs the attached contracts on the finite records before labelling properties verified. [Shared concepts](../library/README.md) describes the checks and their limits.
 
 ## Compare two scopes of uncertainty
 
@@ -49,11 +55,12 @@ In **Survivorship**, “the evidence establishes that” asks for an input. The 
 **Consent and time** and **Time of registration** use the same strict clock as **Evidence of survival**. **Evidence of a storm** shares its rules for admissible support. These are [illustrative interpretations](../docs/definitions.md) of the input relations in the short books. The original provisions remain unchanged.
 
 ```sh
-terms=views/survivorship,views/deaths,views/order,views/evidence,views/findings
-.lake/build/bin/law publish examples/parts/survival.parts en "$terms"
+book=examples/parts/survival.parts
+.lake/build/bin/law publish "$book" en @ > survival.en
+.lake/build/bin/law --prose en "@$book" source survival.en
 ```
 
-A comma-separated list combines vocabulary tables. Each key must occur once. An assembled book's `inspect` output also includes `origins` linking declarations to component files. A key like `supply.r3` identifies the file that originally requested the input now defined by rule 3. The published page reads back as a single book. The manifest retains the division into parts.
+The `@` form loads the client and library vocabularies. A comma-separated list selects explicit vocabulary tables. Each key must occur once. An assembled book's `inspect` output also includes `origins` linking declarations to component files. A key like `supply.r3` identifies the file that originally requested the input now defined by rule 3. The published page reads back as a single book. The manifest retains the division into parts.
 
 ## Shorten a sentence
 

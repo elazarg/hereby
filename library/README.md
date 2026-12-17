@@ -1,0 +1,86 @@
+# Shared concepts
+
+A shared definition fixes a computation. The importing book specifies what its parameters mean locally. For instance, a strict majority is a comparison of counts. Whether abstainers count toward the electorate is a further question.
+
+| Concept | What it fixes | What each book supplies |
+| --- | --- | --- |
+| [decision.majority@1](decision/majority.lib) | More than half the eligible voters favour the proposal | Voters, proposals, eligibility and affirmative votes |
+| [order.strict@1](order.lib) | Strict ascending order on a numeric scale | The scale, the timestamps and the choice of events |
+| [evidence.admitted@1](evidence.lib) | Support, opposition and disagreement among admitted sources | Sources, issues, admissibility and positions on each issue |
+| [example.unopposed@1](../examples/parts/unopposed.lib) | A finding requires unopposed support | The evidence for and against a claim |
+| [example.any-support@1](../examples/parts/any-support.lib) | Any support suffices for a finding | The same evidence interface |
+
+The last two are illustrative policies. The author of a book selects one. They share a [contract](../examples/parts/finding.contract) and have distinct identities because they decide contested cases differently.
+
+## Inspect a use
+
+Run `lake build` in the repository root. Then try the [council and trustee examples](../examples/decision/README.md).
+
+```sh
+law=.lake/build/bin/law
+d=examples/decision
+"$law" concepts "$d/council.parts" "$d/trustees.parts"
+"$law" trace "$d/council.parts" vote.passed
+"$law" distinguish "$d/council.parts" "$d/participants.parts" 'vote.passed(park)'
+"$law" verify "$d/council.parts"
+```
+
+Both books call the definition `vote.passed`. The council binds the voter to a member and computes eligibility with a rule. The trust binds the voter to a trustee and reads eligibility from a panel assignment. The council alternatives disagree about the park exactly when Bo abstains.
+
+| Question | Check |
+| --- | --- |
+| Are two clients using the same definition? | `concepts A B` lists each identity, bindings, outputs and properties. Reusing an identity with different formal source fails. |
+| Does the rule meet its own promises here? | `verify BOOK` runs all attached library contracts over this book's finite admissible records. |
+| Are the results suitable for the client? | `verify BOOK CONTRACT` tests an independent requirement of the whole assembly. |
+| Where do two policies change an outcome? | `distinguish A B 'target(...)'` compares that question across the two books. |
+
+A contract can hold under both policies while their answers differ. Conversely, a correctly computed majority for every panel can still [authorize competing plans](../examples/decision/exclusive.contract). Verification uses the supplied evidence, assumptions and rosters. It gives no guarantee for arbitrary future rosters.
+
+## Write a definition
+
+A small descriptor references ordinary rule, contract and vocabulary files. All paths are relative to the declaring file.
+
+```text
+concept decision.majority@1
+sorts Voter Proposal
+rules majority.law
+contract majority.contract
+terms majority.terms
+```
+
+The identity and rules are required. Omit `sorts` for a definition with no type parameters. A contract and terms are optional. The [rules](decision/majority.law) explicitly declare every predicate they read. The body can use local definitions, recursion, witnesses, coverage, aggregates and questions across records. The rule library and its contract cannot supply evidence or impose assumptions.
+
+A formal sort is a parameter. A domain defined with `type` inside the library belongs to that instance. A unit, point or kind annotation on a formal sort requires the client to supply that meaning. Units, categories and constant values retain their spelling across the boundary.
+
+Each `input` is a predicate parameter. Anonymous fields require the ordered types to match. Named fields also require the declared role names. A category on a parameter requires the same category from its provider. The default input can bind to either an input or a definition. An explicit `closed` or `open` in the template requires that particular input policy. A contract may refer to these parameters directly. A signature declared separately in the contract requires an exact match.
+
+## Bind it in a manifest
+
+```text
+book council.law
+interpretation entitled.law
+record ballots.law
+use ../../library/decision/majority.lib as vote expect decision.majority@1
+bind vote.Voter Member
+bind vote.Proposal Motion
+bind vote.eligible electorate
+bind vote.favours aye
+terms council.terms
+```
+
+Each parameter needs one explicit binding, even when the spellings coincide. A binding can name a client declaration or the output of another instance. In the [survival example](../examples/parts/survival.parts), `bind proof.supported evidence.supported` passes a result of the evidence library into the chosen proof standard. Manifest order does not select a provider.
+
+The alias belongs to the importing book. It qualifies local domains, outputs and labels. Reusing a template twice under different aliases gives independent labels, so `--without 'vote.Strict majority'` disables that instance alone. Clients can mention qualified names in rules, queries and contracts. A matching `supply` can connect an existing named input to an imported definition. All rules ultimately enter the same type checker, grounding and dependency schedule. Binding a parameter cannot make an invalid cycle executable.
+
+The optional `expect` checks the declared identity when loading a file. Change the version when changing the formal definition or its promises. Within an assembly and across the books passed to `concepts`, the checker compares the formal parameters, parsed rules and contracts of identical IDs before substitution. It ignores paths, comments and wording. Even a renamed clause can change a repeal question, so it counts as a change here. This check is local to the compared files. There is no global registry, authenticity check or proof of equivalence of differently written rules. Keep the sources under version control.
+
+## Read and translate
+
+```sh
+"$law" publish "$d/council.parts" he @ > council.he
+"$law" --prose he "@$d/council.parts" source council.he
+```
+
+The first `@` selects the dictionaries from this manifest and its libraries. The second command specifies which manifest holds the dictionaries for reading the page. The library table uses formal names. The compiler translates its keys and type references with the same bindings as the rules. The client can supply the wording of local inputs. Only publication needs the dictionaries.
+
+An edition still needs unambiguous phrases and a single sort per local role spelling in its vocabulary. Two imports with indistinguishable wording can be evaluated together. To publish them, supply an explicit combined vocabulary with distinct phrases in place of `@`. The published source is a flattened book. Retain the manifest and descriptors for identity and verification after editing.

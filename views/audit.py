@@ -13,6 +13,8 @@ BOOKS = [
     ("gift", "Gifts", None, None),
     ("preemption", "Conflicting duties", None, None),
     ("overtime", "Overtime", None, None),
+    ("council", "Council majority", None, None),
+    ("trustees", "Competing plans", None, None),
     ("grants", "Equal treatment", "examples/properties/grants.parts",
      "The charter allows exam results alone to matter. Turn off the award to Ada. With the residence preference still in force, which tests now pass? Suspension is a separate provision."),
     ("succession", "Succession to the crown", "examples/properties/family.parts",
@@ -69,6 +71,9 @@ def edition(folder, name, path, *flags, terms=None):
         origins, lines = zip(*doc["source"])
         if "\n".join(lines) + "\n" != source:
             raise ValueError("source locations disagree with the source printer")
+        if lang == "en" and doc["concepts"]:
+            result["concepts"] = doc["concepts"]
+            run(LAW, "verify", path)
         result["origins"] = origins
         result["signatures"] = dict(doc["signatures"])
         parts = {}
@@ -77,7 +82,8 @@ def edition(folder, name, path, *flags, terms=None):
         result["parts"] = {key: " · ".join(src) for key, src in parts.items()}
         result["records"] = sorted({s for _, s in doc["origins"] if s.startswith("record · ")})
         page = write(folder, lang, doc["page"])
-        back = run(LAW, "--prose", lang, terms, "source", page)
+        dictionary = "@" + str(path) if terms == "@" else terms
+        back = run(LAW, "--prose", lang, dictionary, "source", page)
         if back != source:
             raise ValueError(f"{name} changed in {lang}")
         result[lang] = doc["blocks"]
@@ -126,6 +132,8 @@ def compare(folder, name, original):
 
 
 def build(folder, name, title, path, note):
+    if name in {"council", "trustees"}:
+        return decision(folder, name, title)
     if name in ALTERNATIVES:
         manifests, note, questions = ALTERNATIVES[name]
         return expanded(folder, name, title, None, manifests, [name], note, questions)
@@ -179,14 +187,14 @@ def build(folder, name, title, path, note):
 # are questions about these examples, not claims about a legal standard.
 DEFINITIONS = [
     ("survival", "Evidence of survival", "survivorship", ["survival", "alternative"],
-     ["survivorship", "deaths", "order", "evidence", "findings"],
+     None,
      "A log says the husband died last. A letter disputes it. Try two illustrative proof standards on the same evidence. The open questions are when the wife died and whether the letter is admitted.",
      [("The wife died after the husband", "actually_survived(wife,husband)"),
       ("The evidence establishes the wife’s survival", "established(wife,husband)"),
       ("The law deems the wife to have survived", "survived(wife,husband)"),
-      ("The claim that the husband survived is contested", "contested(HusbandLast)"),
+      ("The claim that the husband survived is contested", "evidence.contested(HusbandLast)"),
       ("The evidence establishes the husband’s survival", "established(husband,wife)")]),
-    ("responses", "Consent and time", "gift", ["gift", "deadline"], ["gift", "responses", "order", "delivery"],
+    ("responses", "Consent and time", "gift", ["gift", "deadline"], None,
      "Here each item identifies one donor and one donee. Noa learns of the ring at time 1 and the apartment at time 2. Compare a judgment of reasonableness with a hypothetical one-unit deadline.",
      [("Ari handed the ring to its intended recipient", "נמסר(טבעת)"),
       ("A reply about the ring at time 2 is in due time", "due(טבעת,2)"),
@@ -196,13 +204,13 @@ DEFINITIONS = [
       ("A timely rejection reached the donor", "דחה(טבעת)"),
       ("Noa expressly accepted", "expressed(Noa,טבעת)"),
       ("Noa is presumed to have accepted", "presumed(Noa,טבעת)")]),
-    ("registration", "Time of registration", "charges", ["charges"], ["charges", "registration", "order"],
+    ("registration", "Time of registration", "charges", ["charges"], None,
      "The bank completes at time 2. The option was registered once. A simultaneous entry and a late entry have the same legal result in this book.",
-     [("Time 2 precedes itself", "before(2,2)"),
+     [("Time 2 precedes itself", "clock.before(2,2)"),
       ("Registration was simultaneous", "registered_at_completion(option)"),
       ("Registration came first", "registered_before_completion(option)"),
       ("The option binds the bank", "binds(option,bank)")]),
-    ("flight", "Evidence of a storm", None, ["flight"], ["flight", "circumstances", "evidence", "findings"],
+    ("flight", "Evidence of a storm", None, ["flight"], None,
      "The crew reports a storm. This example treats proof of the storm as sufficient for the exception. Whether the storm happened is a separate question.",
      [("The storm occurred", "correct(Storm)"),
       ("The carrier established the exception", "extraordinary(F)"),
@@ -302,11 +310,40 @@ def inquiry(item, path):
     ])
 
 
+def decision(folder, name, title):
+    if name == "council":
+        books, labels = ("council", "participants"), ("All entitled", "Ballots cast")
+        note = ("Ada votes for the park and Cy abstains. Does the motion pass? Change who counts "
+                "toward the majority, then give Bo a vote against. The same majority rule also decides the trust’s plans.")
+        questions = [("Park motion passes", "vote.passed(park)"), ("Bridge motion passes", "vote.passed(bridge)"),
+                     ("School motion passes after a recusal", "vote.passed(school)"),
+                     ("A motion passes with no eligible voters", "vote.passed(empty)")]
+        findings = [("objection", "Bo votes against the park")]
+        menus = []
+    else:
+        books, labels = ("trustees", "panels"), ("Common panel", "Separate panels")
+        note = ("Each trustee can sign at most one plan. On separate panels Ada decides East, "
+                "while Bo and Cy decide West. Can both plans win a strict majority?")
+        questions = [("East is authorized", "vote.passed(East)"), ("West is authorized", "vote.passed(West)"),
+                     ("Both plans are authorized", "double_authorization()")]
+        menus = [(who, [(plan, who.lower() + plan) for plan in ("East", "West")],
+                  "East" if who == "Ada" else "West") for who in ("Ada", "Bo", "Cy")]
+        findings = [(key, label) for _, options, _ in menus for label, key in options]
+    editions = []
+    for book in books:
+        path = "examples/decision/" + book + ".parts"
+        item = edition(folder, name, path, terms="@")
+        answers(item, path, questions, findings=findings)
+        item.update(path=path, menus=menus, remember=name)
+        editions.append(item)
+    return dict(id=name, title=title, note=note, labels=labels, editions=editions)
+
+
 def expanded(folder, name, title, base, manifests, tables, note, questions):
     editions = []
     for manifest in manifests:
         path = "examples/parts/" + manifest + ".parts"
-        terms = ",".join("views/" + table for table in tables)
+        terms = ",".join("views/" + table for table in tables) if tables else "@"
         item = edition(folder, name, path, terms=terms)
         item["path"] = path
         answers(item, path, questions)
@@ -322,6 +359,8 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         data = [build(Path(tmp), *book) for book in BOOKS]
         data.extend(expanded(Path(tmp), *example) for example in DEFINITIONS)
+    # A shared identity on this page requires the same formal source everywhere.
+    run(LAW, "concepts", *(e["path"] for b in data for e in b["editions"] if e.get("concepts")))
     template = Path("views/audit.html").read_text(encoding="utf-8")
     template = template.replace("/*INSPECTOR*/", Path("views/inspect.js").read_text(encoding="utf-8"))
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")

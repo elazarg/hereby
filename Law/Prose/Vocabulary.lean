@@ -27,7 +27,7 @@ structure Vocabulary where
   headingRoles : List String := []
   agreement : Agreement := {}
 
-private def column (lang table : String) : Except String Words := do
+def column (lang table : String) : Except String Words := do
   let lines := (table.splitOn "\n").map (·.trimAscii.toString)
     |>.filter fun s => !s.isEmpty && !s.startsWith "#"
   let rows := lines.map fun s => (s.splitOn "|").map (·.trimAscii.toString)
@@ -94,7 +94,7 @@ private def expandMention (claims : List (String × List String × String)) (s :
   unless (hasLiteral l || hasLiteral r) && !l.contains '}' do throw s!"expected words around a claim in {s}"
   return (l ++ inner ++ r,some ⟨name,sorts,pattern,slots,l,r⟩)
 
-def vocabularyFrom (lang grammar : String) (tables : List String) : Except String Vocabulary := do
+def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vocabulary := do
   let forms ← column lang grammar
   for key in ["heading","scope","and","or","neg","some","every","witness","same","different",
       "over","none","size","count","sum","where","lt","le","eq","ge","gt","assume"] do
@@ -112,7 +112,6 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
   let mut patterns := []
   let mut claims := []
   let mut shortForms := []
-  let terms := (← tables.mapM (column lang)).flatten
   unless (terms.map Prod.fst).Nodup do throw "duplicate vocabulary key across tables"
   for (key,s) in terms do
     match key.splitOn " " with
@@ -170,6 +169,9 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
   unless (sorts.map Prod.snd).Nodup do throw "ambiguous type name"
   unless (predicates.map Prod.snd).Nodup do throw "ambiguous predicate in vocabulary"
   return ⟨forms,roles,values,sorts,predicates,mentions,shortForms,[],agreement⟩
+
+def vocabularyFrom (lang grammar : String) (tables : List String) : Except String Vocabulary := do
+  vocabularyEntries lang grammar (← tables.mapM (column lang)).flatten
 
 def vocabulary (lang grammar terms : String) := vocabularyFrom lang grammar [terms]
 

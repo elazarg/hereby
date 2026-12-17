@@ -1,0 +1,4 @@
+# The client requires explicit positions, including silence, for each source.
+input reports(Source,Issue)
+input disputes(Source,Issue)
+input admitted(Source)

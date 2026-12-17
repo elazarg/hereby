@@ -1,0 +1,9 @@
+define before(u:Time,v:Time)
+define strict(u:Time)
+  under "Nothing before itself" if not before(u,u)
+define total(u:Time,v:Time)
+  under "Exactly one direction or equality" if (u = v and not before(u,v)) or (before(u,v) and not before(v,u)) or (before(v,u) and not before(u,v))
+define transitive(u:Time,v:Time,w:Time)
+  under "Chains preserve order" if not before(u,v) or not before(v,w) or before(u,w)
+define ascending(u:Time,v:Time)
+  under "Order follows the scale" if not before(u,v) or v > u

@@ -1,7 +1,22 @@
 book ../../cases/survivorship/rules.law
 interpretation order-of-death.law
-interpretation any-support.law
-library ../../library/evidence.law
-library ../../library/order.law
+interpretation positions.law
+use ../../library/evidence.lib as evidence expect evidence.admitted@1
+bind evidence.Source Source
+bind evidence.Issue Issue
+bind evidence.reports reports
+bind evidence.disputes disputes
+bind evidence.admitted admitted
+
+use any-support.lib as proof expect example.any-support@1
+bind proof.Issue Issue
+bind proof.supported evidence.supported
+bind proof.opposed evidence.opposed
+
+use ../../library/order.lib as clock expect order.strict@1
+bind clock.Time Time
 record accident.law
 supply established
+terms ../../views/survivorship
+terms ../../views/deaths
+terms ../../views/findings

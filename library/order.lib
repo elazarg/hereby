@@ -1,0 +1,5 @@
+concept order.strict@1
+sorts Time
+rules order.law
+contract order.contract
+terms ../views/order

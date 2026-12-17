@@ -1,3 +1,5 @@
 # An illustrative standard selected by the manifest.
+input supported(Issue)
+input opposed(Issue)
 define found(i:Issue)
   under "Require unopposed support" if supported(i) and not opposed(i)

@@ -738,6 +738,7 @@ private def parts : IO Unit := do
     let path := "cases/" ++ folder ++ "/rules.law"
     let book ← get (Text.read (← IO.FS.readFile path) (if folder == "il-gift" then lex else {}))
     let assembly ← loadPart name
+    expect ((← get assembly.verify).all (·.2.passed)) s!"failed library contract for {name}"
     checks := checks + (← projection book assembly.book provided)
     discard <| get (Text.write assembly.book)
     let rows ← get (assembly.trace provided)
@@ -747,14 +748,18 @@ private def parts : IO Unit := do
   let m ← get (← loadPart "survival").book.build
   check m "actually_survived(wife,husband)" "?wife_later"
   check m "correct(HusbandLast)" "¬?wife_later"
-  check m "contested(HusbandLast)" "?letter_admitted"
-  check m "found(HusbandLast)" "¬?letter_admitted"
-  check m "found(WifeLast)" "never"
-  check m "opposed(WifeLast)" "never"
+  check m "evidence.contested(HusbandLast)" "?letter_admitted"
+  check m "proof.found(HusbandLast)" "¬?letter_admitted"
+  check m "proof.found(WifeLast)" "never"
+  check m "evidence.opposed(WifeLast)" "never"
   check m "survived(wife,husband)" "?letter_admitted"
   let alt ← get (← loadPart "alternative").book.build
   let diff ← get (m.distinguish alt ⟨"survived",["wife","husband"]⟩)
   expect (diff.render == "?letter_admitted") "standard should matter only on contested evidence"
+  let proof ← get (m.distinguish alt ⟨"proof.found",["HusbandLast"]⟩)
+  expect (proof == diff) "change in proof failed to reach the provision"
+  let support ← get (m.distinguish alt ⟨"evidence.supported",["HusbandLast"]⟩)
+  expect (support.render == "never") "policy changed the underlying testimony"
   let flight ← get (← loadPart "flight").book.build
   check flight "correct(Storm)" "?storm"
   check flight "extraordinary(F)" "?crew_admitted"
@@ -775,7 +780,7 @@ private def parts : IO Unit := do
   let changed ← get (gift.distinguish deadline ⟨"דחה",["טבעת"]⟩)
   expect (changed.render == "(?notified ∧ ¬?reasonable)") "timing outside the rejection"
   let charges ← get (← loadPart "charges").book.build
-  check charges "before(2,2)" "never"
+  check charges "clock.before(2,2)" "never"
   check charges "registered_at_completion(option)" "?simultaneous"
   check charges "registered_before_completion(option)" "?early"
   check charges "binds(option,bank)" "?early"
@@ -900,16 +905,14 @@ under Reversed if delivered(donee,donor,ד)")
 private def inspectClaims : IO Unit := do
   let grammar ← IO.FS.readFile "views/grammar"
   let terms ← IO.FS.readFile "views/survivorship"
-  let tables ← ["survivorship","deaths","order","evidence","findings"].mapM fun name =>
-    IO.FS.readFile ("views/" ++ name : String)
   let short := Examples.Survivorship.disputed
-  let expanded := (← Compose.load "examples/parts/survival.parts").book
+  let expanded ← Compose.load "examples/parts/survival.parts"
   let piece := fun (ps : List Prose.Piece) (node : String) => do
     let some p := ps.find? (·.node == node) | throw (IO.userError s!"missing {node}")
     pure p
   for lang in ["en","he"] do
-    for (book,files) in [(short,[terms]),(expanded,tables)] do
-      let v ← get (Prose.vocabularyFrom lang grammar files)
+    for (book,v,brief) in [(short,← get (Prose.vocabulary lang grammar terms),true),
+        (expanded.book,← expanded.vocabulary lang grammar,false)] do
       let (_,blocks) ← get (v.inspect book)
       let ps := blocks.flatMap (·.parts)
       let fact ← piece ps "r0.c0.body.claim"
@@ -923,7 +926,7 @@ private def inspectClaims : IO Unit := do
       let reverse ← piece ps (rev.node ++ ".claim")
       expect (reverse.code == "actually_survived(y, x)" && reverse.target == fact.target)
         "negation or argument reversal escaped the surrounding test"
-      if files.length == 1 then
+      if brief then
         expect (fact.target.isEmpty && test.target == "input.established") "invented a truth test"
       else
         let dest ← piece ps fact.target
@@ -1095,7 +1098,93 @@ define accounted()
   expect (diff.render == "(¬?hers ∧ ¬?his)") "amendment changed the wrong situations"
   IO.println "publication · source recovery, bilingual books, Lean authorship and a role reversal"
 
+private def libraries : IO Unit := do
+  let bad := fun {α : Type} (v : Except String α) (msg : String) => do
+    let .error e := v | throw (IO.userError s!"expected rejection for {msg}")
+    expect (e.contains msg) s!"expected {msg}, got {e}"
+  let t ← Library.load "library/decision/majority.lib"
+  let args := [("Voter","Member"),("Proposal","Motion"),("eligible","roll"),("favours","yesVote")]
+  let a ← get (t.useAs "all" args)
+  let fewer := args.map fun (x,y) => (x,if x == "eligible" then "cast" else y)
+  let c ← get (t.useAs "present" fewer)
+  let source := "type Motion = park
+type Member = Ada, Bo, Cy
+input yesVote(Member,Motion) closed
+input cast(Member,Motion) closed
+yes yesVote(Ada,park)
+yes cast(Ada,park)
+vary cast(Bo,park) = objects
+define roll(x:Member,y:Motion)
+under All if x = x"
+  let make := fun (b : Book) (is : List Library.Instance) =>
+    Compose.withLibraries [⟨.book,"client",b⟩] [] [] is
+  let client ← get (Text.read source)
+  let combined ← get (make client [a,c])
+  let m ← get combined.book.build
+  check m "all.passed(park)" "never"
+  check m "present.passed(park)" "¬?objects"
+  check m "present.passed(park)" "¬?objects" {repeal := ["all.Strict majority"]}
+  check m "present.passed(park)" "never" {repeal := ["present.Strict majority"]}
+  let reports ← get combined.verify
+  expect (reports.length == 2 && reports.all (·.2.passed)) "contracts lost an instance"
+  discard <| get (Text.write combined.book)
+  bad (t.useAs "a" args.tail) "missing binding"
+  bad (t.useAs "a" (("other","D") :: args)) "unknown parameter"
+  bad (t.useAs "a" (args ++ args)) "duplicate binding"
+  bad (t.useAs "a.b" args) "invalid instance"
+  bad (make client [a,a]) "duplicate instance"
+  bad (make (← get (Text.read (source ++ "\ninput all.extra()"))) [a]) "inside decision.majority"
+  bad (make (← get (Text.read (source.replace "yesVote(Member,Motion)" "yesVote(Motion,Member)"))) [a])
+    "signature mismatch"
+  let altered ← get (Text.read ((← IO.FS.readFile "library/decision/majority.law").replace " > " " >= "))
+  let t' := {t with rules := altered}
+  let weaker ← get (t'.useAs "loose" fewer)
+  bad (make client [a,weaker]) "conflicting definitions"
+  let [(_,result)] ← get (← get (make client [weaker])).verify | throw (IO.userError "no contract")
+  expect (!result.passed && result.lines.any (·.contains "loose.sound(park)")) "tie was admitted silently"
+  let shadow := fun (s : String) => Text.read s >>= fun b =>
+    Library.Template.useAs {identity := "test.hidden@1", sorts := [], rules := b} "h" []
+  bad (shadow "define leak()\nunder Read if roll()") "explicit input"
+  bad (shadow "define leak()\nunder Read if size Member = 3") "undeclared library sort"
+  bad (shadow "assume 1 = 1") "cannot supply facts"
+  bad (shadow "yes a()") "cannot supply facts"
+  let swapped ← get (Text.read "input edge(A,B)\ndefine reaches(x:A,y:B)\nunder R if edge(y,x)")
+  let collapsed ← get (Library.Template.useAs {identity := "test.edges@1", sorts := ["A","B"], rules := swapped}
+    "graph" [("A","P"),("B","P"),("edge","pair")])
+  bad (make (← get (Text.read "type P = p\ninput pair(P,P) closed")) [collapsed]) "expected A"
+  let pattern ← get (Text.read "unit Coin = crown
+type Tag = valid
+input seen(who:P)
+category seen = Event
+define known(x:P) when seen(x)
+under K if across every (seen(x)) matching (seen(x) with seen(x)) (seen(x))
+define applied(x:P)
+under L if applies \"K\" known(x) and sum y:P, n:Coin (seen(y)) - 1:Coin >= 0:Coin and some z:Tag (z = @valid)")
+  let typed : Library.Template := {identity := "test.scoped@1", sorts := ["P","Coin"], rules := pattern}
+  let inst ← get (typed.useAs "one" [("P","Who"),("Coin","Price"),("seen","appears")])
+  let base := "type Who = Jo\ntype Price = 2\nunit Price = crown\ninput appears(who:Who) closed\ncategory appears = Event\nyes appears(Jo)"
+  let link := fun s => Text.read s >>= fun b => make b [inst]
+  bad (link (base.replace "crown" "other")) "unit Price = crown"
+  bad (link (base.replace "Event" "Fact")) "expected Event"
+  bad (link (base.replace "who:" "other:")) "role mismatch"
+  let detailed ← get (link base)
+  let model ← get detailed.book.build
+  check model "one.applied(Jo)" "always"
+  check model "one.applied(Jo)" "never" {repeal := ["one.K"]}
+  let flat ← get (Text.write detailed.book)
+  expect (flat.contains "one.Tag" && flat.contains "1:Price" && flat.contains "matching (appears(x))")
+    "renaming missed a nested reference"
+  let grammar ← IO.FS.readFile "views/grammar"
+  for file in ["council","participants","trustees","panels"] do
+    let assembly ← Compose.load ("examples/decision/" ++ file ++ ".parts")
+    expect ((← get assembly.verify).all (·.2.passed)) "library contract failed"
+    for lang in ["en","he"] do
+      let v ← assembly.vocabulary lang grammar
+      discard <| get (v.publish assembly.book)
+  IO.println "libraries · qualified bindings, nested syntax, independent switches, contracts and two languages"
+
 def main : IO Unit := do
+  libraries
   typedBooks
   agreement
   assumptions

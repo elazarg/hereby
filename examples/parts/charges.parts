@@ -1,5 +1,8 @@
 book ../../cases/uk-land-charges/rules.law
 interpretation registration.law
-library ../../library/order.law
+use ../../library/order.lib as clock expect order.strict@1
+bind clock.Time Time
 record purchase.law
 supply registered_before_completion
+terms ../../views/charges
+terms ../../views/registration

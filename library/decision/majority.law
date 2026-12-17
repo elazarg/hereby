@@ -1,0 +1,5 @@
+# The client chooses whose votes count for each proposal.
+input eligible(Voter,Proposal)
+input favours(Voter,Proposal)
+define passed(motion:Proposal)
+  under "Strict majority" if 2 * count voter:Voter (eligible(voter,motion) and favours(voter,motion)) > count voter:Voter (eligible(voter,motion))

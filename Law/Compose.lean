@@ -1,4 +1,4 @@
-import Law.Publish
+import Law.Library
 import Law.Context
 
 /-! A manifest selects ordinary rule fragments and a record. A definition
@@ -6,35 +6,16 @@ import Law.Context
     Evaluation and publication both use the resulting ordinary book. -/
 namespace Law
 
-mutual
-def Formula.references : Formula → List String
-  | .call a | .applies _ a => [a.name]
-  | .across _ sources p reports =>
-    (sources.getD [] ++ reports.flatMap fun (a,b) => [a,b]).map Call.name ++ p.references
-  | .equal .. => []
-  | .neg p | .quantify _ _ _ p => p.references
-  | .and p q | .or p q => p.references ++ q.references
-  | .compare _ p q => p.references ++ q.references
-
-def Quantity.references : Quantity → List String
-  | .scalar .. | .size .. | .measured .. => []
-  | .count _ _ p | .sumOver _ _ _ p => p.references
-  | .mul p q | .add p q | .sub p q => p.references ++ q.references
-end
-
-def Relation.references (r : Relation) :=
-  (r.coverage.toList.map Call.name ++ r.clauses.flatMap (·.body.references)).eraseDups
-
 namespace Compose
 
 inductive Layer where
-  | book | library | interpretation | record
+  | book | library | interpretation | record | imported
   deriving DecidableEq
 
 instance : ToString Layer where
   toString
     | .book => "book"
-    | .library => "library"
+    | .library | .imported => "library"
     | .interpretation => "interpretation"
     | .record => "record"
 
@@ -47,6 +28,8 @@ structure Assembly where
   book : Book
   -- Keys for relations, types and assumptions match the compact source printer.
   origins : List (String × String) := []
+  instances : List Library.Instance := []
+  terms : List System.FilePath := []
 
 private def checkPart (part : Part) : Except String Unit := do
   let b := part.body
@@ -67,7 +50,7 @@ private def checkPart (part : Part) : Except String Unit := do
         unless declared.contains name do throw s!"{r.name} needs an explicit input for {name}"
   | .interpretation =>
     unless b.evidence.isEmpty do throw "put observations in the record"
-  | .book => pure ()
+  | .book | .imported => pure ()
 
 /-- A single namespace and one explicit supply per refined input.
     No file wins by load order. Local roles never cross a clause boundary. -/
@@ -137,7 +120,7 @@ def assemble (parts : List Part) (supply : List String) (extend : List String :=
   let remaining := b.inputs.filter fun i => !supply.contains i.name
   for i in remaining do
     if b.relations.any (·.name == i.name) then throw s!"explicit supply required for {i.name}"
-  return ⟨{b with inputs := remaining, categories := b.categories.eraseDups},origins.toList⟩
+  return {book := {b with inputs := remaining, categories := b.categories.eraseDups}, origins := origins.toList}
 
 private def layer (word : String) : Except String Layer := do
   match word with
@@ -162,19 +145,81 @@ private def contextRoles (words : List String) : Except String Binding := do
       throw s!"invalid context binding {arg}"
     return (x,t)
 
+/-- Resolve after reading all parts, so the order of declarations,
+    uses and bindings has no significance. Only explicit dependencies
+    can cross a library boundary. -/
+def withLibraries (parts : List Part) (supply extend : List String)
+    (instances : List Library.Instance) : Except String Assembly := do
+  unless (instances.map (·.mapping.aliasName)).Nodup do throw "duplicate instance name"
+  Library.checkIdentities instances
+  for i in instances do
+    let localName := fun (s : String) => s.startsWith (i.mapping.aliasName ++ ".")
+    for part in parts do
+      let b := part.body
+      for name in (b.domains.map Prod.fst ++ b.sorts.map Prod.fst ++ b.relations.map Relation.name) do
+        if localName name then throw s!"{part.file} cannot declare {name} inside {i.description}"
+      for port in b.inputs do
+        if localName port.name && !supply.contains port.name then
+          throw s!"{part.file} needs an explicit supply for {port.name} inside {i.description}"
+      for r in b.relations do
+        for c in r.clauses do
+          if localName c.label then throw s!"{part.file} cannot declare a label inside {i.description}"
+  let imports := instances.map fun i => Part.mk .imported i.description i.body
+  let a ← assemble (parts ++ imports) supply extend
+  if !instances.isEmpty then
+    for i in instances do
+      (i.check a.book).mapError fun e => s!"{i.description} — {e}"
+    let checked ← a.book.elaborate
+    for i in instances do
+      if let some spec := i.contract then
+        let validate := do
+          let (_,tests) ← checked.prepareContract spec
+          discard <| {a.book with relations := a.book.relations ++ tests}.elaborate
+        validate.mapError fun e => s!"contract for {i.description} — {e}"
+  return {a with instances}
+
+def Assembly.verify (a : Assembly) : Except String (List (String × Verification)) := do
+  let b ← a.book.elaborate
+  let mut results := #[]
+  for i in a.instances do
+    if let some spec := i.contract then
+      let report ← (b.verify spec).mapError fun e => s!"{i.description} — {e}"
+      results := results.push (i.description,report)
+  if results.isEmpty then throw "no library contracts, specify a contract file"
+  return results.toList
+
+private structure Request where
+  file : String
+  aliasName : String
+  expected : Option String
+  location : String
+
 /-- Only the manifest loader reads files. Components themselves use the
     ordinary text reader, without nested imports or executable code. -/
 def load (path : System.FilePath) : IO Assembly := do
   let dir := path.parent.getD "."
   let mut parts := #[]
+  let mut requests : Array Request := #[]
+  let mut bindings : Array (String × String × String) := #[]
+  let mut terms := #[]
   let mut supply := #[]
   let mut extend := #[]
   for (raw,i) in (← IO.FS.readFile path).splitOn "\n" |>.zipIdx do
-    let src := (raw.takeWhile (· != '#')).toString
-    let words := (src.split Char.isWhitespace).toList.map (·.toString) |>.filter (!·.isEmpty)
+    let words := Library.words raw
     let loc := s!"{path}:{i+1}"
     match words with
     | [] => continue
+    | "use" :: file :: "as" :: name :: tail =>
+      let expected ← match tail with
+        | [] => pure none
+        | ["expect",identity] => pure (some identity)
+        | _ => throw (IO.userError s!"{loc} — expected use FILE as NAME [expect CONCEPT]")
+      requests := requests.push ⟨file,name,expected,loc⟩
+    | ["bind",key,target] =>
+      let owner :: param := key.splitOn "." | throw (IO.userError s!"{loc} — expected instance.parameter")
+      if owner.isEmpty || param.isEmpty then throw (IO.userError s!"{loc} — expected instance.parameter")
+      bindings := bindings.push (owner,String.intercalate "." param,target)
+    | ["terms",file] => terms := terms.push (dir / file)
     | ["extend",name] => extend := extend.push name
     | ["supply",name] => supply := supply.push name
     | kind :: file :: rest =>
@@ -184,8 +229,8 @@ def load (path : System.FilePath) : IO Assembly := do
           let l ← checked f (Text.Lexicon.read (← IO.FS.readFile (dir / f)))
           pure (l,more)
         | _ => pure (({} : Text.Lexicon),rest)
-      let (bindings,rest) := tail.span (· != "sharing")
-      let key ← checked loc (contextRoles bindings)
+      let (context,rest) := tail.span (· != "sharing")
+      let key ← checked loc (contextRoles context)
       let shared := rest.drop 1
       if !rest.isEmpty && (key.isEmpty || shared.isEmpty) then
         throw (IO.userError s!"{loc} — sharing requires a context and a list of input names")
@@ -194,8 +239,17 @@ def load (path : System.FilePath) : IO Assembly := do
       let origin := if key.isEmpty then file else file ++ " " ++ String.intercalate " " tail
       parts := parts.push ⟨category,origin,← checked loc (body.inContext key shared)⟩
     | _ => throw (IO.userError s!"{loc} — expected a part file or supply name")
-  if parts.isEmpty then throw (IO.userError s!"{path} — no parts")
-  checked path.toString (assemble parts.toList supply.toList extend.toList)
+  if parts.isEmpty && requests.isEmpty then throw (IO.userError s!"{path} — no parts")
+  for (owner,_,_) in bindings do
+    unless requests.any (·.aliasName == owner) do throw (IO.userError s!"{path} — unknown instance {owner}")
+  let instances ← requests.toList.mapM fun r => do
+    let t ← Library.load (dir / r.file)
+    if let some expected := r.expected then
+      unless t.identity == expected do throw (IO.userError s!"{r.location} — expected {expected}, got {t.identity}")
+    let args := bindings.toList.filterMap fun (name,pair) => if name == r.aliasName then some pair else none
+    checked r.location (t.useAs r.aliasName args)
+  let a ← checked path.toString (withLibraries parts.toList supply.toList extend.toList instances)
+  return {a with terms := terms.toList}
 
 /-- Report structural dependencies, including inactive alternatives and
     coverage, without needing a complete scenario or grounding any tuple. -/

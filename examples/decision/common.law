@@ -1,0 +1,6 @@
+yes on_panel(Ada,East)
+yes on_panel(Bo,East)
+yes on_panel(Cy,East)
+yes on_panel(Ada,West)
+yes on_panel(Bo,West)
+yes on_panel(Cy,West)

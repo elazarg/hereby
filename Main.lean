@@ -11,7 +11,8 @@ law forget BOOK RESULT INPUT.ROLE ... [--json]
 law transcribe BOOK LEXICON
 law check BOOK
 law types BOOK ['quantity']
-law verify BOOK CONTRACT
+law concepts BOOK [BOOK ...]
+law verify BOOK [CONTRACT]
 law possible BOOK
 law run BOOK
 law ask BOOK 'result(args)' [--all finding | --some finding] [--vary label] [--without label] [--json]
@@ -129,6 +130,9 @@ private def vocabulary (file : String) : IO Text.Lexicon := do
   getResult (Text.Lexicon.read (← IO.FS.readFile file))
 
 private def language (lang terms : String) : IO Prose.Vocabulary := do
+  if terms.startsWith "@" && terms.endsWith ".parts" then
+    let a ← Compose.load (terms.drop 1).toString
+    return ← a.vocabulary lang (← IO.FS.readFile "views/grammar")
   let paths := if ← System.FilePath.pathExists terms then [terms] else terms.splitOn ","
   let tables ← paths.mapM fun (file : String) => IO.FS.readFile file
   getResult (Prose.vocabularyFrom lang (← IO.FS.readFile "views/grammar") tables)
@@ -167,8 +171,10 @@ def main (args : List String) : IO UInt32 := do
     let (read,args) ← reader args
     if let [cmd,file,lang,terms] := args then
       if cmd == "publish" || cmd == "inspect" then
-        let v ← language lang terms
         let assembly ← loadSource read file
+        let v ← if terms == "@" then
+            assembly.vocabulary lang (← IO.FS.readFile "views/grammar")
+          else language lang terms
         let book := assembly.book
         let (page,blocks) ← getResult (v.inspect book)
         if cmd == "publish" then IO.print page
@@ -176,7 +182,14 @@ def main (args : List String) : IO UInt32 := do
           let source ← getResult (Text.sourceLines book)
           let signatures := book.inputs.map (fun i => ("input." ++ i.name,i.roles)) ++
             book.relations.zipIdx.map (fun (r,i) => (s!"r{i}.head",r.roles))
+          let concepts := assembly.instances.map fun i =>
+            let tests := (i.contract.getD {}).relations.filter (!·.clauses.isEmpty)
+            Lean.Json.mkObj [("identity",Lean.toJson i.template.identity),
+              ("name",Lean.toJson i.mapping.aliasName),("sorts",Lean.toJson i.mapping.sorts),
+              ("inputs",Lean.toJson i.mapping.inputs),("exports",Lean.toJson (i.rules.relations.map Relation.name)),
+              ("properties",Lean.toJson (tests.map Relation.name))]
           IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
+            ("concepts",Lean.toJson concepts),
             ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
         return 0
     if let "types" :: file :: rest := args then
@@ -188,6 +201,21 @@ def main (args : List String) : IO UInt32 := do
         IO.println (← getResult (b.measure q)).render
       | _ => throw (IO.userError usage)
       return 0
+    if let "concepts" :: first :: rest := args then
+      let books ← (first :: rest).mapM (loadSource read)
+      getResult (Library.checkIdentities (books.flatMap (·.instances)))
+      for (file,a) in (first :: rest).zip books do
+        IO.println file
+        if a.instances.isEmpty then IO.println "  no named concepts"
+        for i in a.instances do
+          for line in i.describe do IO.println ("  " ++ line)
+      return 0
+    if let ["verify",file] := args then
+      let results ← getResult (← loadSource read file).verify
+      for (name,result) in results do
+        IO.println name
+        for line in result.lines do IO.println ("  " ++ line)
+      return if results.all (·.2.passed) then 0 else 2
     if let ["verify",file,spec] := args then
       let b ← getResult (← loadSource read file).book.elaborate
       let contract ← getResult (Text.read (← IO.FS.readFile spec))

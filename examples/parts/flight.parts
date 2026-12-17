@@ -1,6 +1,20 @@
 book ../../cases/eu-flight/rules.law
 interpretation circumstances.law
-interpretation unopposed.law
-library ../../library/evidence.law
+interpretation positions.law
+use ../../library/evidence.lib as evidence expect evidence.admitted@1
+bind evidence.Source Source
+bind evidence.Issue Issue
+bind evidence.reports reports
+bind evidence.disputes disputes
+bind evidence.admitted admitted
+
+use unopposed.lib as proof expect example.unopposed@1
+bind proof.Issue Issue
+bind proof.supported evidence.supported
+bind proof.opposed evidence.opposed
+
 record cancellation.law
 supply extraordinary
+terms ../../views/flight
+terms ../../views/circumstances
+terms ../../views/findings

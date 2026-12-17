@@ -1,0 +1,4 @@
+# Ada alone may authorize East. Bo and Cy together may authorize West.
+yes on_panel(Ada,East)
+yes on_panel(Bo,West)
+yes on_panel(Cy,West)

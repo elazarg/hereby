@@ -1,0 +1,9 @@
+book council.law
+interpretation entitled.law
+record ballots.law
+use ../../library/decision/majority.lib as vote
+bind vote.Voter Member
+bind vote.Proposal Motion
+bind vote.eligible electorate
+bind vote.favours aye
+terms council.terms

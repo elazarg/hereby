@@ -1,0 +1,5 @@
+concept example.any-support@1
+sorts Issue
+rules any-support.law
+contract finding.contract
+terms finding.terms

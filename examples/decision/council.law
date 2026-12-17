@@ -1,0 +1,6 @@
+type Member = Ada, Bo, Cy
+type Motion = park, school, empty, bridge
+input recused(Member,Motion) closed
+input aye(Member,Motion) closed
+input nay(Member,Motion) closed
+assume every member:Member (every item:Motion (not aye(member,item) or not nay(member,item)))

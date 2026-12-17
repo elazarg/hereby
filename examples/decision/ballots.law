@@ -1,0 +1,19 @@
+# Ada votes for the park. Cy abstains. Bo may have voted against.
+yes aye(Ada,park)
+vary nay(Bo,park) = objection
+
+# Bo submitted a vote despite a recusal. The valid votes are tied.
+yes aye(Ada,school)
+yes aye(Bo,school)
+yes recused(Bo,school)
+yes nay(Cy,school)
+
+# Even a recorded vote cannot carry a motion with no eligible voter.
+yes recused(Ada,empty)
+yes recused(Bo,empty)
+yes recused(Cy,empty)
+yes aye(Ada,empty)
+
+yes aye(Ada,bridge)
+yes aye(Bo,bridge)
+yes nay(Cy,bridge)

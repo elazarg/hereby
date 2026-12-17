@@ -210,6 +210,7 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 - `ask` gives `always`, `never`, or a condition. `?x` is an open finding. `§L` is the switch for clause L. A subject awaiting a coverage key names a provider dependency.
 - Provisions are enabled by default. `--without` disables a clause and `--vary` keeps its switch free. `--all` requires every admissible completion and `--some` requires at least one. Repeat either flag to choose several names together. For mixed quantifiers, write the nesting in a rule.
 - `ask ... --json` returns a Boolean or a decision tree. Each internal node identifies a `finding`, `pending` input, `provision` or `provider` and has `no` and `yes` branches. Reading a leaf preserves the alternatives available to the rules. Replacing open evidence with fixed facts before building the book can change the answer.
+- `concepts BOOK [BOOK ...]` compares [library identities and bindings](../library/README.md). `verify BOOK` checks their attached contracts. Use `@` as the terms argument to publish with the assembled dictionaries.
 - `types BOOK` emits the checked interface. An optional quantity requests its inferred unit. `verify BOOK CONTRACT` checks [signatures and properties](types.md#check-promises-independently).
 - `value BOOK 'quantity'` returns each attainable integer and its condition. Use the compact quantity grammar. The same `--vary` and `--without` switches apply.
 - `possible BOOK` prints the condition defining the admitted records. Read `ask` and `why` relative to that domain.

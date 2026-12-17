@@ -1,0 +1,7 @@
+# Partition the electorate by support. An eligible abstainer goes in the
+# second group. A tie, including zero to zero, cannot authorize the proposal.
+define passed(motion:Proposal)
+define sound(motion:Proposal)
+  under "No passage without a lead" if not passed(motion) or count voter:Voter (eligible(voter,motion) and favours(voter,motion)) > count voter:Voter (eligible(voter,motion) and not favours(voter,motion))
+define complete(motion:Proposal)
+  under "Every lead suffices" if passed(motion) or count voter:Voter (eligible(voter,motion) and favours(voter,motion)) <= count voter:Voter (eligible(voter,motion) and not favours(voter,motion))

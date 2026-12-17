@@ -1,0 +1,2 @@
+define electorate(member:Member,item:Motion)
+  under "Members casting a valid ballot" if not recused(member,item) and (aye(member,item) or nay(member,item))

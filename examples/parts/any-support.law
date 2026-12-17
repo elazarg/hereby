@@ -1,3 +1,5 @@
 # A deliberately different standard for comparison.
+input supported(Issue)
+input opposed(Issue)
 define found(i:Issue)
   under "Accept any support" if supported(i)

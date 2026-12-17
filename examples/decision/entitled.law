@@ -1,0 +1,2 @@
+define electorate(member:Member,item:Motion)
+  under "All entitled members" if not recused(member,item)

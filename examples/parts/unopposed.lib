@@ -1,0 +1,5 @@
+concept example.unopposed@1
+sorts Issue
+rules unopposed.law
+contract finding.contract
+terms finding.terms

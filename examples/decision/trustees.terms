@@ -1,0 +1,6 @@
+language | en | he
+role signer Trustee | trustee T | נאמן ב
+role deed Plan | plan D | תוכנית ב
+on_panel | $1 serves on the panel deciding $2 | $1 חבר בוועדה המכריעה בעניין $2
+signs | $1 signed $2 | $1 חתם על $2
+double_authorization | more than one plan has been authorized | אושרה יותר מתוכנית אחת

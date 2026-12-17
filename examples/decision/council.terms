@@ -1,0 +1,10 @@
+language | en | he
+role member Member | council member M | חבר מועצה ב
+role item Motion | motion N | הצעה ב
+recused | $1 is recused from the vote on $2 | $1 מנוע מלהצביע על $2
+!recused | $1 is not recused from the vote on $2 | $1 אינו מנוע מלהצביע על $2
+aye | $1 cast a vote for $2 | $1 הצביע בעד $2
+!aye | $1 cast no vote for $2 | $1 לא הצביע בעד $2
+nay | $1 cast a vote against $2 | $1 הצביע נגד $2
+!nay | $1 cast no vote against $2 | $1 לא הצביע נגד $2
+electorate | $1 is counted in the electorate for $2 | $1 נכלל במניין הקובע את הרוב הדרוש עבור $2

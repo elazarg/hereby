@@ -42,7 +42,7 @@ private def checkProperty (m : Model) (name : String) : Except String PropertyRe
 
 /-- An omitted domain leaves the choice of roster to the implementation.
     A contract can require units without committing to the exact amounts. -/
-def CheckedBook.verify (b : CheckedBook) (spec : Book) : Except String Verification := do
+def CheckedBook.prepareContract (b : CheckedBook) (spec : Book) : Except String (Nat × List Relation) := do
   unless spec.evidence.isEmpty && spec.assumptions.isEmpty do
     throw "a contract cannot supply evidence or assumptions"
   let (ports,tests) := spec.relations.partition (·.clauses.isEmpty)
@@ -67,8 +67,12 @@ def CheckedBook.verify (b : CheckedBook) (spec : Book) : Except String Verificat
       throw s!"signature mismatch for {name}, expected ({Text.rolesText expected.roles})"
     if let some k := spec.categories.lookup name then
       unless k == port.category do throw s!"expected {k} for {name}, got {port.category}"
+  return (exports.length,tests)
+
+def CheckedBook.verify (b : CheckedBook) (spec : Book) : Except String Verification := do
+  let (count,tests) ← b.prepareContract spec
   let combined := {b.source with relations := b.source.relations ++ tests}
   let m ← combined.build
-  return ⟨exports.length,← tests.mapM fun t => checkProperty m t.name⟩
+  return ⟨count,← tests.mapM fun t => checkProperty m t.name⟩
 
 end Law

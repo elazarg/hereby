@@ -1,33 +1,10 @@
 import Law.Book
+import Law.Instantiate
 
 /-! A contextual book describes one case. Carry its key through each
     local call, including calls inside assumptions, aggregates and guards.
     A separately declared relation stays shared across cases. -/
 namespace Law
-
-mutual
-private def Formula.mapCalls (f : Call → Call) : Formula → Formula
-  | .call a => .call (f a)
-  | .applies label a => .applies label (f a)
-  | .across all sources p reports =>
-    .across all (sources.map (·.map f)) (p.mapCalls f) (reports.map (Prod.map f f))
-  | .equal x y => .equal x y
-  | .neg p => .neg (p.mapCalls f)
-  | .and p q => .and (p.mapCalls f) (q.mapCalls f)
-  | .or p q => .or (p.mapCalls f) (q.mapCalls f)
-  | .quantify all x s p => .quantify all x s (p.mapCalls f)
-  | .compare op x y => .compare op (x.mapCalls f) (y.mapCalls f)
-
-private def Quantity.mapCalls (f : Call → Call) : Quantity → Quantity
-  | .scalar x => .scalar x
-  | .size s => .size s
-  | .measured n t => .measured n t
-  | .sub x y => .sub (x.mapCalls f) (y.mapCalls f)
-  | .count x s p => .count x s (p.mapCalls f)
-  | .sumOver indices x u p => .sumOver indices x u (p.mapCalls f)
-  | .mul x y => .mul (x.mapCalls f) (y.mapCalls f)
-  | .add x y => .add (x.mapCalls f) (y.mapCalls f)
-end
 
 /-- Elaboration happens before assembly, so a supplied definition receives
     the same context as the input it replaces. Evidence is always supplied

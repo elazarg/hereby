@@ -1,8 +1,12 @@
 book ../../cases/il-gift/rules.law lexicon ../../lexicons/he.txt
 interpretation responses.law
 interpretation judgment.law
-library ../../library/order.law
+use ../../library/order.lib as clock expect order.strict@1
+bind clock.Time Time
 record ring.law
 record intervals.law
 supply דחה
 supply נמסר
+terms ../../views/gift
+terms ../../views/responses
+terms ../../views/delivery

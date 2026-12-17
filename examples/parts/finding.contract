@@ -1,0 +1,6 @@
+# The common guarantees leave contested support open to a policy choice.
+define found(i:Issue)
+define has_support(i:Issue)
+  under "Support is necessary" if not found(i) or supported(i)
+define clear_case(i:Issue)
+  under "Unopposed support suffices" if not supported(i) or opposed(i) or found(i)

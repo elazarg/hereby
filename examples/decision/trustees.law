@@ -1,0 +1,8 @@
+# The trustees may approve one of two alternative plans for a parcel.
+type Trustee = Ada, Bo, Cy
+type Plan = East, West
+input on_panel(Trustee,Plan) closed
+input signs(Trustee,Plan)
+assume every signer:Trustee (count deed:Plan (signs(signer,deed)) <= 1)
+define double_authorization()
+  under "Competing authorizations" if count deed:Plan (vote.passed(deed)) > 1

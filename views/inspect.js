@@ -18,7 +18,8 @@ const glossary = {
   some: ['Existential test', 'At least one value of the role must satisfy the condition.'],
   allRecords: ['Every admissible record', 'Check the condition in all records allowed by the assumptions and any matching reports. The same provisions stay in force.'],
   someRecords: ['Some admissible record', 'At least one record allowed by the assumptions and any matching reports must satisfy the condition.'],
-  matching: ['Permitted information', 'Keep only records giving the same answers to these questions as the current record. The underlying facts can differ.'],
+  matching: ['Matching reports', 'Keep only records giving the same answers to the corresponding questions. The underlying facts can differ.'],
+  counterpart: ['Corresponding questions', 'Compare the first test here with the second test in the alternative record. They must both be true or both be false.'],
   allCases: ['All admissible alternatives', 'Vary the findings behind the named inputs together. The condition must hold in every setting allowed by the assumptions.'],
   someCases: ['Some admissible alternative', 'At least one allowed setting of these findings must satisfy the condition.'],
   report: ['Observed answer', 'Match this report in both records. A no answer carries information too. Follow the next phrase to see how this answer is obtained.'],
@@ -198,9 +199,16 @@ function describe(word){
       detail='This phrase names the result. The labeled grounds below define when it holds.';
     }
   }
-  if((p.kind==='input'||p.kind==='rule') && /\.view\.\d+\.test$/.test(p.node)){
-    title+=' · observed answer';
-    detail+=' Matching compares the answer to this test. Two records can agree here for different reasons.';
+  if(p.kind==='report' && findWord(p.node+'.other',lang)){
+    title='Question in the current record';
+    detail='Compare this answer with the corresponding question about the other subject in the alternative record.';
+  }
+  if((p.kind==='input'||p.kind==='rule') && /\.view\.\d+\.(test|other)$/.test(p.node)){
+    const other=p.node.endsWith('.other');
+    const paired=other||findWord(parentOf(p.node)+'.other',lang);
+    title+=paired?(other?' · alternative record':' · current record'):' · observed answer';
+    detail+=paired?' The two marked questions must have the same answer across records.':
+      ' Matching compares the answer to this test. Two records can agree here for different reasons.';
   }
   if(p.mention){
     title+=p.target?' · separate fact':' · wording only';

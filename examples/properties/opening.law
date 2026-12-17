@@ -1,0 +1,7 @@
+# Everyone has the same recorded facts at the founding.
+type Person = John, Ari, Ben
+type Time = 0
+type Year = 1970
+yes alive(John,0)
+yes alive(Ari,0)
+yes alive(Ben,0)

@@ -151,18 +151,21 @@ private def condition (c : Context) (path : String) (level : Nat) (q : Formula)
     return op "clause" ++ plain " " ++ link ++ plain " " ++ op "supports" ++
       plain " (" ++ (← c.call right a) ++ plain ")"
   | .across all sources body reports =>
-    let questions := fun (id kind : String) (xs : List Call) => do
-      let keys ← xs.zipIdx.mapM fun (a,i) => do
+    let questions := fun (id kind : String) (xs : List (Call × Call)) => do
+      let keys ← xs.zipIdx.mapM fun ((a,b),i) => do
         let key := s!"{id}.{i}"
         let marker := token key kind (Text.callText a) (c.v.word "whether")
-        return marker ++ plain " " ++ (← c.call (key ++ ".test") a)
+        let here := marker ++ plain " " ++ (← c.call (key ++ ".test") a)
+        if a == b then return here
+        let join := token key "counterpart" (Text.alignmentText [(a,b)]) (c.v.word "counterpart")
+        return here ++ plain " " ++ join ++ plain " " ++ (← c.call (key ++ ".other") b)
       return plain " (" ++ (keys.intersperse (plain ", ")).flatten ++ plain ")"
     let range ← match sources with
-      | some inputs => do pure (op (if all then "allCases" else "someCases") ++ (← questions left "whether" inputs))
+      | some inputs => do pure (op (if all then "allCases" else "someCases") ++ (← questions left "whether" (inputs.map fun a => (a,a))))
       | none => pure (op (if all then "allRecords" else "someRecords"))
     let view ← if reports.isEmpty then pure [] else do
       let id := path ++ ".view"
-      let marker := token id "matching" ("matching " ++ Text.callsText reports) (c.v.word "matching")
+      let marker := token id "matching" ("matching " ++ Text.alignmentText reports) (c.v.word "matching")
       pure (plain " " ++ marker ++ (← questions id "report" reports))
     return range ++ view ++ plain " " ++ op "holds" ++
       plain " (" ++ (← condition c right 0 body) ++ plain ")"

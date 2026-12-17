@@ -36,13 +36,24 @@ private def scopeBody (v : Vocabulary) (s : String) (all := false) : Except Stri
   unless s.startsWith marker do throw s!"expected {marker} after a binding"
   ungroup (s.drop marker.length).toString
 
-private def questions (v : Vocabulary) (s : String) : Except String (List Call) := do
+private def questions (v : Vocabulary) (s : String) : Except String (List String) := do
   let first := v.word "whether" ++ " "
   let keys ← ungroup s
   unless keys.startsWith first do throw "expected a question"
-  ((keys.drop first.length).toString.splitOn (", " ++ first)).mapM fun text => do
-    let .call a ← v.atom text | throw "expected a positive predicate"
-    return a
+  return (keys.drop first.length).toString.splitOn (", " ++ first)
+
+private def positive (v : Vocabulary) (s : String) : Except String Call := do
+  let .call a ← v.atom s | throw "expected a positive predicate"
+  return a
+
+private def alignment (v : Vocabulary) (s : String) : Except String (List (Call × Call)) := do
+  (← v.questions s).mapM fun question => do
+    let marker := v.word "counterpart"
+    if !marker.isEmpty then
+      if let some (a,b) := splitAtWord question marker then
+        return (← v.positive a, ← v.positive b)
+    let a ← v.positive question
+    return (a,a)
 
 mutual
 private partial def parseCondition (v : Vocabulary) (s : String) : Except String Formula := do
@@ -70,12 +81,12 @@ private partial def parseCondition (v : Vocabulary) (s : String) : Except String
       let some (scope,body) := splitAtWord s (v.word "holds")
         | throw "expected a scoped question about alternatives"
       let (inputs,reports) ← match splitAtWord scope (v.word "matching") with
-        | some (inputs,view) => do pure (inputs, ← v.questions view)
+        | some (inputs,view) => do pure (inputs, ← v.alignment view)
         | none => pure (scope,[])
       let sources ← if whole then do
           unless inputs == marker do throw "unexpected text after record quantifier"
           pure none
-        else some <$> v.questions (inputs.drop (marker.length+1)).toString
+        else some <$> (← v.questions (inputs.drop (marker.length+1)).toString).mapM v.positive
       return .across all sources (← parseCondition v (← ungroup body)) reports
   for (key,all) in [("every",true),("some",false),("none",false)] do
     let marker := v.word key ++ " "

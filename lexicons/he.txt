@@ -24,3 +24,4 @@ across על־פני
 applies חל
 record תיעוד
 matching בהתאמה
+with מול

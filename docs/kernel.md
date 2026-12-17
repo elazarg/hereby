@@ -23,14 +23,14 @@ Negation, counting and summation interpret the entire expression in the same wor
 
 ### Which alternatives are in scope?
 
-A list of input cells selects the distinct finding parameters in their evidence. The keyword `record` selects all parameters except provision switches. Write `w[v]` for the world obtained by replacing the selected parameters by assignment `v`. Each occurrence of a replaced parameter sees the same value. Let `A` be the admissibility test, `Q` the question and `S` the vector of answers to the calls after `matching`. The empty vector agrees everywhere.
+A list of input cells selects the distinct finding parameters in their evidence. The keyword `record` selects all parameters except provision switches. Write `w[v]` for the world obtained by replacing the selected parameters by assignment `v`. Each occurrence of a replaced parameter sees the same value. Let `A` be the admissibility test and `Q` the question. Write `L` and `R` for the vectors of answers to the left and right calls after `matching`. Ordinary reports repeat the same call on both sides. The empty vectors agree everywhere.
 
 ```text
-across every    ∀ v, A(w[v]) → S(w[v]) = S(w) → Q(w[v])
-across some     ∃ v, A(w[v]) ∧ S(w[v]) = S(w) ∧ Q(w[v])
+across every    ∀ v, A(w[v]) → R(w[v]) = L(w) → Q(w[v])
+across some     ∃ v, A(w[v]) ∧ R(w[v]) = L(w) ∧ Q(w[v])
 ```
 
-A world in which the book is evaluated is itself admissible, so at least the unchanged assignment is available. Nested scopes apply the same operation to the world chosen by the enclosing scope. Two independently named findings constrained to agree can move together even when changing either alone is impossible.
+The unchanged assignment is admissible. It matches when `L` and `R` are identical. Different questions may leave no matching alternative even when the underlying record is fully settled. Then the universal is true and the existential false. Only the right reports are recomputed in the alternative. The scheduler checks both sides. Nested scopes apply the same operation to the world chosen by the enclosing scope. Two independently named findings constrained to agree can move together even when changing either alone is impossible.
 
 Fix a menu of actions. Suppose that for every record there is an action that works in all records sharing its reports. Then an action can be chosen as a function of those reports alone. With a further request, the first observation determines the request. The first observation and the reply together determine the action. The request itself need not be a separate input to that final function because the initial observation determines it. See the [worked example](books.md#what-may-a-decision-depend-on).
 
@@ -60,6 +60,21 @@ The [publication experiment](../views/README.md) chooses `Book` as the object th
 6. [Choice](../Law/Choice.lean) groups admissible worlds by their visible tuples. The actions safe in a group are the intersection of its acceptable action sets. A group with no common action can be reduced to an inclusion-minimal obstruction. The report query repeats this test over subsets of a supplied menu.
 7. For `inquire`, failure with all reports proves that no sequence will suffice. Otherwise the fixed menu bounds the worst-case depth. Try increasing depths, stopping at a common action whenever one exists. At each split a report succeeds if every realized reply leads to a solution with one fewer request available. A report constant on the remaining records cannot help. The search caches failed sets of cases at a given budget. A separate interpreter replays the tree on every admissible case, with access only to requested reports, and checks the depth and every action offered.
 
+## Reading several events together
+
+[Model.enumerate](../Law/Decision.lean) underlies planning, totals and projection. Supply the union of the required ports and a function that extracts one row. For example, with `m` built from the filing book,
+
+```lean
+let action := Wire.cell ⟨"feasible",["Di"]⟩
+let report := Wire.cell ⟨"visible",["Cy"]⟩
+let (parameters,rows) ← m.enumerate [action,report] fun on state =>
+  (on,state action,state report)
+```
+
+Only read the selected ports in the callback. These can be input or output cells, grounds, or explicit parameters. The header lists the varying dimensions. Each `on` is the true subset of that list in one admissible assignment. A shared finding or its complement introduces a single dimension. A finding used only in an external judgment must still be requested, for example with `.param (.finding "report")`. Enumerating the original model preserves the alternatives that a rule can consider. Settling the evidence and rebuilding for each assignment could change them.
+
+The caller can vary or repeal provisions explicitly. The traversal rejects hidden query parameters, unknown ports and more than 16 combined dimensions. It gives no probabilities. A legal reading and an actor’s choice can both be encoded as named findings. An external evidence model must specify which events carry judgments, what supports conditioning and which dependencies it assumes. A provider answer or an additional representation of the same event gets no automatic share of any mass. The [archived confidence experiment](../archive/v1/experiments/confidence/README.md) is independent of this kernel.
+
 ## What Lean establishes
 
 | Theorem | Statement in brief |
@@ -78,6 +93,7 @@ The [publication experiment](../views/README.md) chooses `Book` as the object th
 | `Model.residual_correct` | For given free and hidden parameters, the residual holds exactly when the compiled condition holds for every hidden assignment. |
 | `Decision.fit_correct`, `Decision.within_correct` | Reduction preserves each row of a consistent partial truth table. At every realizable setting the constrained answer holds exactly when every admissible extension passes. |
 | [`Projection.factors_iff`](../Law/Projection.lean) | An answer factors through a summary on the admitted worlds exactly when any two admitted worlds with the same summary give the same answer. This is the abstract criterion. Expansion and the grouping algorithm are tested separately. |
+| `Projection.common_rule_iff` | A single decision function of a declared profile works for all subjects exactly when no two admitted record and subject pairs agree on that profile and differ in outcome. |
 | `Choice.eval_policy` | Given an accurate test of observation equality, the policy expression means one acceptable response per realized observation. |
 | `Choice.uniform_iff`, `Choice.inquiry_iff` | The local safety tests are equivalent to a response function of the reports, or a request function and a response function with the specified information at each step. |
 

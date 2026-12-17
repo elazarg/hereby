@@ -1,0 +1,18 @@
+type Person = John, Ari, Ben, Cy
+type Time = 0, 1, 2
+type Year = 1970, 1973, 1999
+yes son(Ari,John)
+yes son(Ben,John)
+yes son(Cy,Ari)
+yes born(Ari,1970)
+yes born(Ben,1973)
+yes born(Cy,1999)
+yes alive(John,0)
+yes alive(Ari,0)
+vary alive(Ari,1) = elder_survives
+yes alive(Ben,0)
+yes alive(Ben,1)
+yes alive(Ben,2)
+yes alive(Cy,0)
+yes alive(Cy,1)
+yes alive(Cy,2)

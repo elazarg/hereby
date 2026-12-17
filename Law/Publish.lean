@@ -18,6 +18,10 @@ def callText (a : Call) :=
 def callsText (xs : List Call) :=
   "(" ++ String.intercalate ", " (xs.map callText) ++ ")"
 
+def alignmentText (pairs : List (Call × Call)) :=
+  let item := fun (a,b) => if a == b then callText a else callText a ++ " with " ++ callText b
+  "(" ++ String.intercalate ", " (pairs.map item) ++ ")"
+
 def rolesText (xs : Binding) :=
   String.intercalate ", " (xs.map fun (x,s) => escape x ++ ":" ++ escape s)
 
@@ -40,7 +44,7 @@ def formulaText : Formula → String
   | .applies label a => "applies " ++ quoted label ++ " " ++ callText a
   | .across all sources q reports =>
     let range := (sources.map callsText).getD "record"
-    let view := if reports.isEmpty then "" else " matching " ++ callsText reports
+    let view := if reports.isEmpty then "" else " matching " ++ alignmentText reports
     (if all then "across every " else "across some ") ++ range ++ view ++ " (" ++ formulaText q ++ ")"
   | .equal x y => termText x ++ " = " ++ termText y
   | .neg q => "not " ++ formulaText q

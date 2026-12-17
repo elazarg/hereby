@@ -1,0 +1,23 @@
+# Fictional constitution. Times are consecutive observations.
+# A vacancy is decided using the living sons at that instant.
+input son(child:Person, father:Person) closed
+input born(Person,Year) closed
+input alive(Person,Time) closed
+assume every p:Person (not some f:Person (son(p,f)) or count y:Year (born(p,y)) = 1)
+
+define older(p:Person, q:Person)
+  under "Birth order" for a:Year, b:Year if born(p,a) and born(q,b) and a < b
+define candidate(p:Person, k:Person, t:Time)
+  under "Living son" if son(p,k) and alive(p,t)
+define eldest(p:Person, k:Person, t:Time)
+  under "No older candidate" if candidate(p,k,t) and not some q:Person (candidate(q,k,t) and older(q,p))
+
+# The text gives no tie-breaker. Record a transfer only for a unique eldest.
+define king(p:Person, t:Time)
+  under "Founding designation" if t = 0 and p = @John
+  under "Tenure" for s:Time if s + 1 = t and king(p,s) and alive(p,t)
+  under "Succession" for s:Time, k:Person if s + 1 = t and king(k,s) and not alive(k,t) and eldest(p,k,t) and count q:Person (eldest(q,k,t)) = 1
+
+# Query the result. Do not assume a monarch exists.
+define settled(t:Time)
+  under "One title" if count p:Person (king(p,t)) = 1

@@ -21,8 +21,8 @@ inductive Formula where
   | call (a : Call)
   | applies (label : String) (head : Call)
   /-- A list selects specific input findings. With no list, range over
-      complete records. In either case the reports must keep their values. -/
-  | across (all : Bool) (sources : Option (List Call)) (body : Formula) (reports : List Call := [])
+      complete records. Each pair aligns a current and an alternative report. -/
+  | across (all : Bool) (sources : Option (List Call)) (body : Formula) (reports : List (Call × Call) := [])
   | equal (x y : Term)
   | neg (q : Formula)
   | and (p q : Formula)
@@ -171,7 +171,9 @@ private def ground (b : Book) (env : Env) : Formula → Grounding (Expr Atom)
   | .across all sources body reports => do
     let calls := fun (xs : List Call) => xs.mapM (b.instantiate env)
     let cells ← sources.mapM (m := Except String) calls
-    ask (.across all cells (← ground b env body) (← calls reports))
+    let pairs ← reports.mapM fun (a,c) => do
+      pure (← b.instantiate env a, ← b.instantiate env c)
+    ask (.across all cells (← ground b env body) pairs)
   | .equal x y => do
     let some sort := known env x <|> known env y | throw "equality needs a bound role"
     return .lit ((← b.resolve env sort x) == (← b.resolve env sort y))

@@ -1,0 +1,7 @@
+# A proposed enactment. All three grounds award the same grant.
+input passed(Person) open
+input resident(Person) open
+define proposed(p:Person)
+  under "Examination" if passed(p)
+  under "Residence" if resident(p)
+  under "Named award" if p = @Ada

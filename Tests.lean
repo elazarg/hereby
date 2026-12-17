@@ -258,7 +258,7 @@ private def observations (name action : String) (names : List String) : IO Unit 
     let reports := (m.outputs.filter (selected.contains ·.name)).map fun a =>
       Call.mk a.name (a.args.map Term.value)
     let add := fun label all =>
-      Relation.mk label r.roles [⟨label,[],.across all none body reports⟩] none
+      Relation.mk label r.roles [⟨label,[],.across all none body (reports.map fun r => (r,r))⟩] none
     let n ← get {b with relations := b.relations ++ [add "sure" true, add "possible" false]}.build
     let rows := p.plan
     for c in p.cases do
@@ -400,6 +400,86 @@ define certain()
   let (keys,_) ← get (pending.enumerate [cell "item"] onOnly)
   expect (keys == [.pending ⟨"item",[]⟩]) "open input lost its identity"
   IO.println "joint records · assumptions, extra findings, grounds, reports, pending and provider keys"
+
+private def comparisons : IO Unit := do
+  -- Same record, different questions. A false left answer must match a
+  -- false right answer. A universal with no counterpart is vacuous.
+  let fixed ← get (parse "input high() closed
+input low() closed
+yes high()
+define exists_match()
+  under Exists if across some record matching (high() with low()) (high())
+define vacuous()
+  under Vacuity if across every (high()) matching (low() with high()) (low())
+define same()
+  under Negative if across some record matching (low() with low()) (high())")
+  check fixed "exists_match()" "never"
+  check fixed "vacuous()" "always"
+  check fixed "same()" "always"
+  let b ← get (Text.read "input x() open
+input y() open
+input z() open
+define seen()
+  under Joint if across some record matching (x() with y(), z()) (y() and z())
+define separate()
+  under Separate if across every (x()) matching (x() with y()) (z())")
+  let ctx ← get (b.inContext [("c","Case")])
+  let n ← get {ctx with domains := [("Case",["A","B"])]}.build
+  let seen ← answer n "seen(A)"
+  let separate ← answer n "separate(A)"
+  let keys := ["x","y","z"].map fun k => Parameter.pending ⟨k,["A"]⟩
+  for on in Decision.settings keys do
+    let read := fun t => on.contains (.pending ⟨t,["A"]⟩)
+    expect (seen.eval on.contains == (read "x" && read "z")) "mixed report list"
+    expect (separate.eval on.contains == (read "x" != read "y" || read "z")) "source list changed left report"
+  for view in ["x() with p()","p() with x()"] do
+    reject ("input p() closed\ndefine x()\nunder R if across some record matching (" ++
+      view ++ ") (p())") "cycle"
+  let intro := "input p() closed\ndefine x()\nunder R if across some record matching "
+  reject (intro ++ "(p() with missing()) (p())") "undeclared relation"
+  reject (intro ++ "(p() with p(@a)) (p())") "expects 0 arguments"
+  let a ← Compose.load "examples/properties/grants.parts"
+  let m ← get a.book.build
+  let powers := ["Named award","Residence"]
+  check m "breach()" "(§Named award ∨ §Residence)" {vary := powers}
+  check m "payable(Ada)" "never"
+  check m "payable(Ada)" "always" {repeal := ["Suspension"]}
+  check m "breach()" "always" {repeal := ["Suspension"]}
+  check m "payable(Bea)" "awaiting passed(Bea)" {repeal := powers}
+  -- Compare the two-record formula to a direct search over 16 × 16
+  -- pairs of records, both applicants and every combination of powers.
+  let people := ["Ada","Bea"]
+  let bit := fun r p => Parameter.pending ⟨r,[p]⟩
+  let records := Decision.settings (["passed","resident"].flatMap fun r => people.map (bit r))
+  for enabled in Decision.settings powers do
+    let policy := fun (w : List Parameter) p =>
+      w.contains (bit "passed" p) || (enabled.contains "Residence" && w.contains (bit "resident" p))
+        || (enabled.contains "Named award" && p == "Ada")
+    for p in people do
+      for q in people do
+        let d ← answer m s!"unequal({p},{q})" {repeal := powers.filter (!enabled.contains ·)}
+        for w in records do
+          let expected := policy w p && records.any fun v =>
+            w.contains (bit "passed" p) == v.contains (bit "passed" q) && !policy v q
+          expect (d.eval w.contains == expected) "comparison against a different applicant"
+  let family ← Compose.load "examples/properties/family.parts"
+  let king ← get family.book.build
+  check king "king(John,0)" "always"
+  check king "king(Ari,1)" "?elder_survives"
+  check king "king(Cy,2)" "?elder_survives"
+  check king "king(Ben,2)" "¬?elder_survives"
+  for t in [0,1,2] do check king s!"settled({t})" "always"
+  check king "settled(1)" "never" {repeal := ["Founding designation"]}
+  let brothers ← Compose.load "examples/properties/brothers.parts"
+  let tied := brothers.book.evidence.map fun (a,e) =>
+    (a,if a.name == "born" then Expr.lit (a.args.getLast? == some "1970") else e)
+  let tie ← get {brothers.book with evidence := tied}.build
+  check tie "eldest(Ari,John,1)" "always"
+  check tie "eldest(Ben,John,1)" "always"
+  check tie "settled(1)" "never"
+  let noneAlive := tied.filter fun (a,_) => !(a.name == "alive" && a.args.getLast? == some "1")
+  check (← get {brothers.book with evidence := noneAlive}.build) "settled(1)" "never"
+  IO.println "properties · paired records, common criteria, independent remedy, succession and ties"
 
 private def choices : IO Unit := do
   let filing ← load "filing"
@@ -802,6 +882,15 @@ define district()
   let (en,he) ← languages "inquiry"
   for lang in [en,he] do
     get (Text.checkRecovery mixed (← get (lang.read (← get (lang.publish mixed)))))
+  for (name,terms) in [("family","succession"),("grants","grants")] do
+    let b := (← Compose.load ("examples/properties/" ++ name ++ ".parts")).book
+    let (en,he) ← languages terms
+    for lang in [en,he] do
+      get (Text.checkRecovery b (← get (lang.read (← get (lang.publish b)))))
+    let compact ← get (Text.write b)
+    let (_,s) ← get (Text.transcribe compact {} gift)
+    let (restored,_) ← get (Text.transcribe s gift {})
+    get (Text.checkRecovery b restored)
   let quoted := "input x() closed\ndefine y()\nunder \"5(1)(c) for # if \"\"paid\"\"\" if x() # note"
   let (quotedBook,out) ← get (Text.transcribe quoted {} gift)
   let (back,src) ← get (Text.transcribe out gift {})
@@ -876,5 +965,6 @@ def main : IO Unit := do
   recursion
   choices
   inquiry
+  comparisons
   jointRecords
   circuits

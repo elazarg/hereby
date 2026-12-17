@@ -1,0 +1,15 @@
+# Both orders of birth, both brothers alive, John dies at time 1.
+type Person = John, Ari, Ben
+type Time = 0, 1
+type Year = 1970, 1973
+yes son(Ari,John)
+yes son(Ben,John)
+yes alive(John,0)
+yes alive(Ari,0)
+yes alive(Ben,0)
+yes alive(Ari,1)
+yes alive(Ben,1)
+vary born(Ari,1970) = earlier
+vary born(Ari,1973) = not earlier
+vary born(Ben,1970) = not earlier
+vary born(Ben,1973) = earlier

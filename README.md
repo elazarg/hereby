@@ -61,6 +61,19 @@ policy exists (visible)
 
 The third command returns `(visible ∨ letter)`. Either report suffices. The `cleared` report says one release occurred, which is already certain. The [three-action book](books/triple.law) shows why looking only for incompatible *pairs* of cases fails.
 
+## What properties does a law have?
+
+An [example charter](examples/properties/charter.law) requires a grant decision to depend only on exam results. It compares two applicants in possibly different records. A separate provision specifies what a breach does to payments.
+
+```sh
+g=examples/properties/grants.parts
+"$law" ask "$g" 'personal()' --vary 'Named award' --vary Residence
+"$law" ask "$g" 'breach()' --vary 'Named award' --vary Residence
+"$law" why examples/properties/family.parts 'king(Cy,2)'
+```
+
+A residence preference can treat names symmetrically and still breach the charter. A succession rule can name a founder and treat later candidates symmetrically. See [questions about a body of law](docs/properties.md) for the distinction, the two fictional constitutions and the experimental test of renaming.
+
 ## Which question comes first?
 
 A permit depends on clearance in the applicant’s home district. The two registers can disagree. Which reports must the clerk request?

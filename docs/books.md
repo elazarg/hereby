@@ -115,6 +115,12 @@ The local answer for `request(East)` is `?livesEast`. Each district has a suitab
 
 A report here is a yes or no test. To model a withheld answer separately from a negative answer, include a test for availability as well as a test for the disclosed value. [Independent review](../books/review.law) uses both. Its `authorized` rule separately describes the power to depart from an incorrect entry. The [recusal example](../cases/us-recusal/inquiry.law) checks whether observations about interests suffice even when an appearance question remains unsettled.
 
+### Comparing different questions
+
+`matching (passed(p) with passed(q), district())` compares the answer about `p` here with the answer about `q` in the alternative record. The district report must also agree in the two records. Without `with`, a question is paired with itself. Both calls are checked against their own signatures. They need only return yes or no, so they may refer to different relations.
+
+The current record need not match itself when the calls differ. With no matching record, `across every` succeeds and `across some` fails. To ask whether a match exists, use `across some record matching (...) (1 = 1)`. To find a violation, ask for a matching record with a different outcome. See the [grant charter](properties.md#may-only-specified-facts-matter).
+
 ### Which provision applies?
 
 `applies "13.a Overtaking vessel" give_way(y,x)` tests a particular ground for the named head and arguments. The provision must be enabled, the head covered and at least one witness successful. The [collision rules](../cases/colregs/rules.law) use its negation to give a specific clause priority. Disabling that clause can restore the ordinary duty even though the overtaking fact remains true. A different ground for the same head cannot block the ordinary duty through this test. Cycles through `applies` or `across` are rejected.

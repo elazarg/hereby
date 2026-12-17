@@ -22,6 +22,30 @@ theorem factors_iff {W S A : Type} [Inhabited A] (allowed : W → Prop)
     simp only [dite_eq_left t]
     exact h _ _ t.choose_spec.1 hw t.choose_spec.2
 
+/-- A common rule for every subject in every admissible record exists
+    exactly when no two equally described cases differ in outcome.
+    Subjects may coincide. This tests hidden facts as well as identity. -/
+theorem common_rule_iff {W P S : Type} (allowed : W → Prop)
+    (profile : W → P → S) (answer : W → P → Bool) :
+    (∃ f : S → Bool, ∀ w, allowed w → ∀ p, f (profile w p) = answer w p) ↔
+    ¬∃ w p v q, allowed w ∧ allowed v ∧ profile w p = profile v q ∧
+      answer w p = true ∧ answer v q = false := by
+  let see := fun r : W × P => profile r.1 r.2
+  let result := fun r : W × P => answer r.1 r.2
+  constructor
+  · rintro ⟨f,h⟩ ⟨w,p,v,q,hw,hv,same,l,r⟩
+    rw [← h w hw p,same,h v hv q,r] at l
+    contradiction
+  · intro no
+    have constant : ∀ a b : W × P, allowed a.1 → allowed b.1 → see a = see b →
+        result a = result b := by
+      intro a b ha hb same
+      cases l : result a <;> cases r : result b <;> try rfl
+      · exact False.elim (no ⟨b.1,b.2,a.1,a.2,hb,ha,same.symm,r,l⟩)
+      · exact False.elim (no ⟨a.1,a.2,b.1,b.2,ha,hb,same,l,r⟩)
+    obtain ⟨f,h⟩ := (factors_iff (fun a : W × P => allowed a.1) see result).mpr constant
+    exact ⟨f, fun w hw p => h (w,p) hw⟩
+
 structure Example where
   settings : List String
   rows : List String

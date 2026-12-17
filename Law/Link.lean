@@ -37,7 +37,7 @@ structure Table where
 /-- Private intermediate questions. A clause reference asks about one
     ground head, including all witnesses for that clause alone. -/
 inductive Question where
-  | across (all : Bool) (sources : Option (List Atom)) (body : Expr Atom) (reports : List Atom)
+  | across (all : Bool) (sources : Option (List Atom)) (body : Expr Atom) (reports : List (Atom × Atom))
   | applies (label : String) (head : Atom)
 
 def Question.key (n : Nat) : Atom := ⟨"",[toString n]⟩
@@ -47,7 +47,7 @@ private structure Gate where
   -- No source list means every relevant record parameter.
   hidden : Option (List Parameter) := some []
   all : Bool := true
-  reports : List Wire := []
+  reports : List (Wire × Wire) := []
 
 private def Question.resolve (facts : Std.HashMap Atom (Expr Parameter))
     (cells : Std.HashMap Atom Definition) (known : Atom → Option Bool)
@@ -64,7 +64,7 @@ private def Question.resolve (facts : Std.HashMap Atom (Expr Parameter))
           unless p.isFinding do throw s!"across expects a finding at {a}"
           unless names.contains p do names := p :: names
       return names
-    return ⟨(body.specialize known).subst (fun k => .var (.cell k)),hidden,all,reports.map Wire.cell⟩
+    return ⟨(body.specialize known).subst (fun k => .var (.cell k)),hidden,all,reports.map (Prod.map Wire.cell Wire.cell)⟩
   | .applies label head =>
     let some d := cells[head]? | throw s!"expected a defined relation for {head}"
     let hits := d.rules.filter (·.origin.label == label)
@@ -72,15 +72,19 @@ private def Question.resolve (facts : Std.HashMap Atom (Expr Parameter))
     return {question := .any (hits.map fun r => (d.application r).value)}
 
 private def Gate.deps (g : Gate) : List Read :=
-  (g.question.vars ++ g.reports).filterMap fun k => do
+  (g.question.vars ++ g.reports.flatMap fun (a,b) => [a,b]).filterMap fun k => do
     let .cell a := k | none
     return ⟨a,true⟩
 
 private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
     (code : Array (Assignment Wire)) : Except String (Array (Assignment Wire)) := do
-  let direct : Assignment Wire := ⟨.cell target,g.question⟩
+  let body := if g.reports.all (fun (a,b) => a == b) then g.question else
+    Alternatives.test g.all (Alternatives.agreement g.reports Expr.var) g.question
+  let direct : Assignment Wire := ⟨.cell target,body⟩
   if g.hidden == some [] then return code.push direct
-  let ports := g.question.vars ++ g.reports
+  -- A left-hand report is read here. Only the right-hand reports and
+  -- the body must be replayed. The scheduler still checks both sides.
+  let ports := g.question.vars ++ g.reports.map Prod.snd
   let part := Program.slice code.toList ports
   let hidden := match g.hidden with
     | some ps => ps
@@ -143,7 +147,7 @@ def link (facts : List (Atom × Expr Parameter)) (tables : List Table)
     available := available.insert a
   for q in questions do
     if let .across _ _ body reports := q then
-      for a in reports do
+      for a in reports.flatMap (fun (x,y) => [x,y]) do
         unless available.contains a do throw s!"missing {a} in matching reports"
       for a in body.vars do
         unless available.contains a do throw s!"missing {a} inside across"

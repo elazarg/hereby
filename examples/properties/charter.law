@@ -1,0 +1,14 @@
+# The charter applies to proposals supplied by any enactment.
+# For this grant, only the examination may justify different outcomes.
+input proposed(Person)
+define unequal(p:Person, q:Person)
+  under "Equal treatment" if proposed(p) and across some record matching (passed(p) with passed(q)) (not proposed(q))
+define breach()
+  under "Review of the enactment" if across some record (some p:Person (some q:Person (unequal(p,q))))
+
+# A separate, deliberately strong remedy. A defect anywhere suspends
+# the proposal for everyone, including people who passed.
+define suspended()
+  under "Suspension" if breach()
+define payable(p:Person)
+  under "Effect" if proposed(p) and not suspended()

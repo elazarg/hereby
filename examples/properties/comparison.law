@@ -1,0 +1,6 @@
+# An auditor asks a different question about the same proposal.
+# Would two people who match on BOTH recorded attributes ever fare differently?
+define different(p:Person, q:Person)
+  under "Match both attributes" if proposed(p) and across some record matching (passed(p) with passed(q), resident(p) with resident(q)) (not proposed(q))
+define personal()
+  under "Check for a personal preference" if across some record (some p:Person (some q:Person (different(p,q))))

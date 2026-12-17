@@ -58,7 +58,58 @@ define accepted(p:Person, s:Site)
     expect(path, "symmetric", "always")
     review(path, src, "Site", "accepted")
     expect(path, "missing_record", "always")
-    print("Exchanges passed for grants, succession, dispatch and overlapping type names.")
+
+    # A preference for a named person survives a change of role.
+    src = folder / "preference.law"
+    src.write_text("""type Person = Ada, Bo
+role Applicant = Person
+define wins(a:Applicant)
+  under "Special treatment" if a = @Ada
+""", encoding="utf-8")
+    for target in ["Person", "Applicant"]:
+        review(path, src, target, "wins")
+        expect(path, "missing_record", "never")
+        expect(path, "lost_answer", "always")
+        expect(path, "symmetric", "never")
+
+    # A restricted roster of records can already block the exchange.
+    src = folder / "filing.law"
+    src.write_text("""type Person = Ada, Bo
+role Applicant = Person
+input filed(Applicant) closed
+yes filed(Ada)
+define decided()
+  under "A filing" if some a:Applicant (filed(a))
+""", encoding="utf-8")
+    review(path, src, "Person", "decided")
+    expect(path, "missing_record", "always")
+    expect(path, "lost_answer", "never")
+    expect(path, "symmetric", "never")
+
+    # Move sender, recipient and ordinary person together on both sides.
+    # The register is a distinct carrier despite having the same names.
+    src = folder / "delivery.law"
+    src.write_text("""type Person = Ada, Bo
+type Site = Ada, Bo
+role Sender = Person
+role Recipient = Person
+role Register = Site
+input sent(Sender,Recipient,Register) closed
+input notified(Person) closed
+vary sent(Ada,Bo,Ada) = toBo
+vary sent(Bo,Ada,Ada) = toAda
+vary notified(Ada) = toAda
+vary notified(Bo) = toBo
+define served(p:Person,s:Sender,r:Recipient,k:Register)
+  under "Service" if sent(s,r,k) and notified(p) and p = r
+""", encoding="utf-8")
+    review(path, src, "Person", "served")
+    expect(path, "missing_record", "never")
+    expect(path, "lost_answer", "never")
+    expect(path, "symmetric", "always")
+    review(path, src, "Site", "served")
+    expect(path, "symmetric", "never")
+    print("Exchanges passed for grants, succession, dispatch, roles and overlapping carrier names.")
 
 
 if __name__ == "__main__":

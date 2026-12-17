@@ -98,26 +98,35 @@ private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
   let q := Alternatives.reduce scope g.all hidden allowed g.question g.reports
   return out.push ⟨.cell target,q⟩
 
-/-- Edges point to prerequisites. Tarjan's algorithm emits a component
-    after all its external dependencies. Input cells are already settled. -/
+/-- Tarjan orders prerequisites first. Traverse that order backwards to
+    propagate demand through whole components. Check every edge, even in
+    components outside the request, before materializing any replays. -/
 private def schedule (ds : List Definition) (cells : Std.HashMap Atom Definition)
-    (gates : List (Atom × Gate)) (initial : Circuit) (allowed : Expr Parameter) : Except String Circuit := do
+    (gates : List (Atom × Gate)) (initial : Circuit) (allowed : Expr Parameter)
+    (targets : Option (Std.HashSet Atom)) : Except String Circuit := do
   let extra := Std.HashMap.ofList gates
   let nodes := (ds.map fun d => (d.head,d.deps)) ++ gates.map fun (a,g) => (a,g.deps)
   let graph := Std.HashMap.ofList (nodes.map fun (a,rs) =>
     (a, rs.filter fun r => cells.contains r.cell || extra.contains r.cell))
   let deps := fun a => graph.getD a []
   let components := Lean.SCC.scc (nodes.map Prod.fst) (fun a => (deps a).map (·.cell))
-  let mut code := initial.toArray
-  for component in components do
+  let mut needed := targets.getD ∅
+  let mut plan := []
+  for component in components.reverse do
+    let keep := targets.isNone || component.any needed.contains
     let internal := Std.HashSet.ofList component
     let mut recursive := false
     for a in component do
       for r in deps a do
-        unless internal.contains r.cell do continue
-        if r.strict then
-          throw s!"cycle through negation, coverage, aggregate or question from {a} to {r.cell}"
-        recursive := true
+        if internal.contains r.cell then
+          if r.strict then
+            throw s!"cycle through negation, coverage, aggregate or question from {a} to {r.cell}"
+          recursive := true
+        else if keep && targets.isSome then
+          needed := needed.insert r.cell
+    if keep then plan := (component,recursive) :: plan
+  let mut code := initial.toArray
+  for (component,recursive) in plan do
     if let [a] := component then
       if let some g := extra[a]? then
         code ← g.emit a allowed code
@@ -135,10 +144,11 @@ private def Definition.specialize (known : Atom → Option Bool) (d : Definition
   {d with rules, coverage := if guard == some true then none else d.coverage}
 
 /-- Distinct input declarations and exhaustive output tables allow a check
-    of every reference before any scenario is chosen. -/
+    of every reference before any scenario is chosen. A request narrows
+    the exported heads and applications only after validating the book. -/
 def link (facts : List (Atom × Expr Parameter)) (tables : List Table)
-    (questions : Array Question := #[]) (admissible : Expr Parameter := .lit true) :
-    Except String Model := do
+    (questions : Array Question := #[]) (admissible : Expr Parameter := .lit true)
+    (targets : Option (List Atom) := none) : Except String Model := do
   let ds := tables.flatMap Table.cells
   let mut available : Std.HashSet Atom := ∅
   let keys := (List.range questions.size).map Question.key
@@ -183,7 +193,17 @@ def link (facts : List (Atom × Expr Parameter)) (tables : List Table)
   let gates ← (keys.zip questions.toList).mapM fun (a,q) => do
     let g ← q.resolve inputs cells known
     return (a,if fixedRecord then {g with hidden := some []} else g)
-  let circuit ← schedule settled cells gates initial admissible
-  return {circuit, outputs := ds.map Definition.head, grounds, admissible}
+  for a in targets.getD [] do
+    unless cells.contains a do throw s!"unknown result {a}"
+  let selected := targets.map Std.HashSet.ofList
+  let circuit ← schedule settled cells gates initial admissible selected
+  let outputs := ds.map Definition.head
+  if let some keep := selected then
+    return {
+      circuit, admissible
+      outputs := outputs.filter keep.contains
+      grounds := grounds.filter (fun g => keep.contains g.head)
+      provisions := (grounds.map Ground.label).eraseDups}
+  return {circuit, outputs, grounds, admissible}
 
 end Law

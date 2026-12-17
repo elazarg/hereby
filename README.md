@@ -122,6 +122,18 @@ d=examples/decision
 
 A council and a trust share one definition of a strict majority. Each supplies its own electorate. The park motion changes outcome exactly when Bo abstains. [Shared concepts](library/README.md) explains identities, parameter bindings, contracts and reusable language tables. The [trust example](examples/decision/README.md) shows how two valid majorities can jointly defeat a separate safeguard.
 
+## What changes if a tie can win?
+
+```sh
+"$law" review "$d/council.parts" "$d/council-half.parts" vote.passed
+"$law" review "$d/pair.parts" "$d/pair-half.parts" disposition
+"$law" reports "$d/pair-half.parts" disposition approval vote.passed
+```
+
+The school motion now passes. The bridge passes either way, on different grounds. At the trust, Ada signs East and Bo signs West. Both plans now pass. The register has one slot and must record every approval. Even knowing all the votes leaves the registrar with no permitted entry.
+
+[Review an amendment](docs/amendments.md) explains how to distinguish a changed answer, a changed reason and a changed set of admissible records. The [worked comparison](examples/decision/README.md) checks both clients and their separate safeguards.
+
 ## Read and amend a rule
 
 ```sh
@@ -132,7 +144,7 @@ A council and a trust share one definition of a strict majority. Each supplies i
 
 The Hebrew page says that A is younger than B. The English page says that B is older than A. Reading either restores the same roles, clause label and rule. Edit the sentence to reverse the two people and `distinguish` can find a record where the result changes.
 
-The [publication experiment](views/README.md) includes source cases, books built in Lean and four examples with expanded definitions. Run `python3 -B views/audit.py` to build a bilingual reading copy with two amendments in `.lake/audit/index.html`. Hover or tap a phrase to see the shared expression and its argument bindings. Ctrl-click or ⌘-click to follow a definition.
+Run `python3 -B views/audit.py` to build the [bilingual reader](views/README.md) in `.lake/audit/index.html`. Try **Council majority** and **One registry slot** to replay the amendment. Hover or tap a phrase to see the shared expression and its argument bindings. Ctrl-click or ⌘-click to follow a definition.
 
 ## Open up a definition
 
@@ -186,4 +198,4 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 - [Confidence](experiments/confidence/README.md) asks what stated judgments about shares of weighted records settle. The kernel lists the records and gives none of them a weight.
 - [The previous generation](archive/v1/README.md) is a separate Lake project. The tag `v1` preserves its original layout. The [conditional experiment](archive/v1/experiments/conditional/README.md) and [Bayesian evidence experiments](archive/v1/experiments/confidence/README.md) live with the code they use.
 
-Run `bash checks/compare.sh` for the differential suite. Run `python3 -B cases/check.py` for the [nineteen source cases](cases/README.md).
+Run `bash checks/compare.sh` for the differential suite. Run `python3 -B cases/check.py` for the [nineteen source cases](cases/README.md), `python3 -B cases/test_runner.py` to check the runner and `python3 -B examples/decision/check.py` to replay the amendments.

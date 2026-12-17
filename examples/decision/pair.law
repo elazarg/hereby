@@ -1,0 +1,5 @@
+# The same two trustees decide both plans. Cy has no seat on either panel.
+yes on_panel(Ada,East)
+yes on_panel(Bo,East)
+yes on_panel(Ada,West)
+yes on_panel(Bo,West)

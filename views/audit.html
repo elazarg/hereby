@@ -155,6 +155,21 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
   #answers th:first-child{width:54%}
   .word.role,.word.value{white-space:normal}
 }
+#impact{margin:0 0 16px;padding:11px 16px;background:#ecf4ed;border-left:3px solid var(--teal)}
+#impact p{font-size:15px;margin:2px 0;color:var(--ink)}
+#impact p.breach{color:#8a4118;font-weight:540}
+#queries .groundChange{display:block;color:#734106;font-size:13px;overflow-wrap:anywhere}
+#queries .replay{display:block;font-size:13px;color:var(--teal)}
+#queries tr.changed td{background:#fbf0d3}
+#queries tr.changed code{background:#fff}
+#queries td.original{color:var(--muted)}
+#more{color:var(--teal);font-weight:500}
+@media(max-width:740px){
+  #answers.compare th:first-child{width:42%}
+  #queries .replay,#queries .groundChange{font-size:12px}
+  .buttons{gap:4px}
+  .buttons button{font-size:14px}
+}
 </style>
 <main>
 <header><div class="eyebrow">Law &nbsp; / &nbsp; Parallel readings</div><label>Book <select id="pick"></select></label></header>
@@ -172,10 +187,11 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <div id="comparison" aria-live="polite"></div>
 </details>
 <section id="inquiry" aria-label="Try the shortest inquiry" hidden></section>
+<section id="impact" hidden></section>
 <section id="answers" hidden>
 <small>Answers from the example record</small>
 <div id="switches"></div>
-<table><thead><tr><th>Follow a question to its rule</th><th id="answerKind">Holds when</th></tr></thead><tbody id="queries" aria-live="polite"></tbody></table>
+<table><thead><tr><th>Follow a question to its rule</th><th id="beforeHeading" hidden>Original</th><th id="answerKind">Holds when</th></tr></thead><tbody id="queries" aria-live="polite"></tbody></table>
 <p id="record"></p>
 </section>
 <section class="guide" aria-label="How to inspect the rules">
@@ -212,6 +228,7 @@ const add = (parent, tag, text, cls='') => {
   const e=document.createElement(tag); e.className=cls; e.textContent=text; parent.append(e); return e;
 };
 /*INSPECTOR*/
+/*REVIEW*/
 function showAudit(audit) {
   const section=byId('audit');
   if(section.data===audit)return;
@@ -316,7 +333,8 @@ function showConcepts(book,e) {
       const row=add(item,'p','Also used by ');
       others.forEach((other,n)=>{
         if(n)row.append(' · ');
-        add(row,'a',other.title).href='#'+other.id;
+        const index=other.editions.findIndex(ed=>ed.concepts?.some(t=>t.identity===c.identity));
+        add(row,'a',other.title).href=linkTo(other,index);
       });
     }
   }
@@ -327,9 +345,11 @@ function showAnswers(e) {
   const queries=byId('queries'), choices=byId('switches');
   queries.replaceChildren();
   choices.replaceChildren();
+  showReview(e);
+  byId('answers').classList.toggle('compare',!!e.amendment);
   if(!e.answers)return;
   const switches=new Map(), facts=new Map();
-  byId('answerKind').textContent=e.findings.length?'Answer':'Holds when';
+  byId('answerKind').textContent=e.amendment?'Amended':e.findings.length?'Answer':'Holds when';
   function control(map,[name,caption]){
     const label=add(choices,'label',''), input=add(label,'input','');
     input.type='checkbox';
@@ -353,24 +373,47 @@ function showAnswers(e) {
     }
   }else for(const item of e.findings)control(facts,item);
   for(const item of e.switches)control(switches,item);
+  function replay(settings){
+    const selected=new Map(settings.map(s=>[s.finding,s.value]));
+    for(const [name,fact] of facts)if(fact instanceof HTMLInputElement){
+      fact.checked=selected.get(name)??false;
+      selections.set(e.remember+name,fact.checked);
+    }
+    choices.querySelectorAll('select').forEach((control,i)=>{
+      const [who,options]=e.menus[i];
+      control.value=options.find(([,key])=>selected.get(key))?.[0]||'';
+      selections.set(e.remember+who,control.value);
+    });
+    update();
+  }
   const results=e.answers.map(([question,target,answer,node])=>{
     const row=add(queries,'tr','');
     const link=add(add(row,'td',''),'button',question);
     const dest=findWord(node,'en');
     link.title=target;
     link.onclick=()=>navigate(link,dest);
-    const out=add(add(row,'td',''),'code','');
+    const impact=e.amendment?.rows[target];
+    const original=impact?add(row,'td','','original'):null;
+    const cell=add(row,'td','');
+    const out=add(cell,'code','');
     out.dir='ltr';
-    return {answer,out};
+    const delta=impact?add(cell,'div',''):null;
+    return {row,answer,original,out,impact,delta};
   });
   const update=()=>{
-    for(const {answer,out} of results){
-      let value=answer;
-      while(typeof value==='object'){
-        const input=value.finding?facts.get(value.finding):switches.get(value.provision);
-        value=input.checked?value.yes:value.no;
+    const read=tree=>evaluate(tree,node=>
+      node.finding?facts.get(node.finding).checked:switches.get(node.provision).checked);
+    const allowed=e.domain===undefined||read(e.domain);
+    for(const {row,answer,original,out,impact,delta} of results){
+      const value=read(answer);
+      out.textContent=!allowed?'Outside domain':typeof value==='string'?value:
+        facts.size?(value?'Yes':'No'):(value?'always':'never');
+      if(impact){
+        original.textContent=allowed?(read(impact.before)?'Yes':'No'):'Outside domain';
+        row.classList.toggle('changed',allowed&&read(impact.disagreement));
+        if(allowed)reviewRow(delta,impact,read,replay);
+        else delta.replaceChildren();
       }
-      out.textContent=typeof value==='string'?value:facts.size?(value?'Yes':'No'):(value?'always':'never');
     }
     for(const {part,el} of words)if(part.kind==='label'&&switches.has(part.code))
       el.closest('.pair').classList.toggle('disabled',!switches.get(part.code).checked);
@@ -380,15 +423,32 @@ function showAnswers(e) {
   byId('record').textContent=e.remember?'The same choices are kept when you switch the rule.':facts.size?'The first switch sets a fact. Crossed-out grounds are disabled.':switches.size?'Unchecked grounds are disabled in both readings.':
     [...e.records,'? marks an open finding'].join('  ·  ');
 }
-function render(which=0) {
-  const b=data.find(x=>'#'+x.id===location.hash)||data[0], e=b.editions[which]||b.editions[0];
+function linkTo(book,index) {
+  const slug=book.slugs?.[index];
+  return '#'+book.id+(slug?'/'+slug:'');
+}
+function render(which) {
+  const [id,slug]=location.hash.slice(1).split('/');
+  const b=data.find(x=>x.id===id)||data[0];
+  if(which===undefined)which=Math.max(0,b.slugs?.indexOf(slug)??0);
+  const e=b.editions[which];
   byId('pick').value=b.id;byId('title').textContent=b.title;byId('note').textContent=b.note;
   showAudit(b.audit);
   byId('compactGuide').hidden=!b.audit||!which;
   byId('buttons').hidden=b.editions.length<2;
   byId('effects').hidden=!b.diff;
-  byId('original').textContent=b.labels?.[0]||'Original';
-  byId('edited').textContent=b.labels?.[1]||'Amendment';
+  const buttons=byId('buttons');
+  buttons.querySelectorAll('.extra').forEach(b=>b.remove());
+  b.editions.forEach((_,index)=>{
+    const button=index<2?byId(index?'edited':'original'):add(buttons,'button','','extra');
+    button.textContent=b.labels?.[index]||(index?'Amendment':'Original');
+    button.setAttribute('aria-pressed',index===which);
+    button.onclick=()=>{
+      if(b.slugs)history.replaceState(null,'',linkTo(b,index));
+      render(index);
+      buttons.children[index].focus({preventScroll:true});
+    };
+  });
   const related=data.find(other=>other.base===b.id||other.id===b.base);
   const more=byId('more');
   more.hidden=!related;
@@ -396,7 +456,11 @@ function render(which=0) {
     more.href='#'+related.id;
     more.textContent=b.id==='gift'?'See consent and timing →':b.id==='responses'?'← Gifts':b.base?'← Short book':'Explore definitions →';
   }
-  byId('original').setAttribute('aria-pressed',which===0);byId('edited').setAttribute('aria-pressed',which===1);
+  if(b.id==='council'||b.id==='registry'){
+    more.hidden=false;
+    more.href=b.id==='council'?'#registry/ties':'#council/ties';
+    more.textContent=b.id==='council'?'Apply the tie rule to a trust →':'See the same rule in the council →';
+  }
   showBook(b,e);
   showConcepts(b,e);
   byId('path').textContent=e.path||b.path;
@@ -424,5 +488,5 @@ function render(which=0) {
 for(const b of data) add(byId('pick'),'option',b.title).value=b.id;
 byId('pick').onchange=event=>location.hash=event.target.value;
 window.onhashchange=()=>{byId('details').open=false;render();window.scrollTo(0,0)};
-byId('original').onclick=()=>render();byId('edited').onclick=()=>render(1);render();
+render();
 </script></html>

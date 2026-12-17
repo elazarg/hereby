@@ -1,4 +1,4 @@
-"""Run from the repository root after lake build."""
+"""Replay the amendment exercise from the repository root after lake build."""
 import json
 import subprocess
 from itertools import product
@@ -17,7 +17,12 @@ def law(command, book, *args, status=0):
     return result.stdout
 
 
-def round_trip(book):
+def expect(actual, expected, *where):
+    if actual != expected:
+        raise AssertionError((*where, actual, expected))
+
+
+def publications(book):
     source = law("source", book)
     terms = "@" + str(HERE / (book + ".parts"))
     with TemporaryDirectory() as folder:
@@ -25,54 +30,125 @@ def round_trip(book):
         for language in ["en", "he"]:
             page.write_text(law("publish", book, language, "@"))
             recovered = subprocess.check_output([LAW, "--prose", language, terms, "source", page], text=True)
-            if recovered != source:
-                raise AssertionError((book, language, "the published law changed"))
+            expect(recovered, source, book, language)
+            yield page.read_text()
 
 
-def check(book, worlds):
-    trees = {}
-    for facts, expected in worlds:
-        for target, answer in expected.items():
-            if target not in trees:
-                trees[target] = json.loads(law("ask", book, target, "--json"))
-            tree = trees[target]
-            while not isinstance(tree, bool):
-                tree = tree["yes" if facts[tree["finding"]] else "no"]
-            if tree != answer:
-                raise AssertionError((book, target, facts, tree, answer))
-
-
-def council(participants):
+def council(book):
     for objection in [False, True]:
         yield {"objection": objection}, {
-            "vote.passed(park)": participants and not objection,
-            "vote.passed(school)": False,
+            "vote.passed(park)": book == "participants" and not objection,
+            "vote.passed(school)": book == "council-half",
             "vote.passed(empty)": False,
             "vote.passed(bridge)": True,
         }
 
 
-def trustees(split):
+def trustees(book):
     for choices in product(["East", "West", None], repeat=3):
         facts = {name + plan: choice == plan for name, choice in zip(["ada", "bo", "cy"], choices)
                  for plan in ["East", "West"]}
-        east = choices[0] == "East" if split else choices.count("East") >= 2
-        west = choices[1:] == ("West", "West") if split else choices.count("West") >= 2
-        yield facts, {"vote.passed(East)": east, "vote.passed(West)": west,
-                      "double_authorization()": east and west}
+        if book == "panels":
+            east, west = choices[0] == "East", choices[1:] == ("West", "West")
+        elif book == "trustees":
+            east, west = choices.count("East") >= 2, choices.count("West") >= 2
+        else:
+            # Only Ada and Bo sit. Cy's signature cannot affect the registry.
+            required = 1 if book == "pair-half" else 2
+            east, west = (choices[:2].count(plan) >= required for plan in ["East", "West"])
+        answers = {"vote.passed(East)": east, "vote.passed(West)": west,
+                   "double_authorization()": east and west}
+        if book in ["pair", "pair-half"]:
+            answers.update({"approval()": east or west,
+                            "disposition(fileEast)": east and not west,
+                            "disposition(fileWest)": west and not east,
+                            "disposition(close)": not (east or west)})
+        yield facts, answers
 
 
-for book, worlds in [("council", council(False)), ("participants", council(True)),
-                     ("trustees", trustees(False)), ("panels", trustees(True))]:
+def evaluate(tree, facts):
+    while not isinstance(tree, bool):
+        tree = tree["yes" if facts[tree["finding"]] else "no"]
+    return tree
+
+
+worlds = {book: list(council(book)) for book in ["council", "participants", "council-wording", "council-half"]}
+worlds.update({book: list(trustees(book)) for book in ["trustees", "panels", "pair", "pair-half"]})
+pages = {}
+for book, records in worlds.items():
     report = law("verify", book)
     for test in ["vote.sound", "vote.complete"]:
-        if f"verified {test} " not in report:
-            raise AssertionError((book, test, report))
-    round_trip(book)
-    check(book, worlds)
+        expect(f"verified {test} " in report, True, book, report)
+    pages[book] = list(publications(book))
+    for target in records[0][1]:
+        tree = json.loads(law("ask", book, target, "--json"))
+        for facts, answers in records:
+            expect(evaluate(tree, facts), answers[target], book, target, facts)
 
-if "disagree when ¬?objection" not in law("distinguish", "council", HERE / "participants.parts", "vote.passed(park)"):
-    raise AssertionError("the effect of abstentions changed")
-law("verify", "trustees", HERE / "exclusive.contract")
-law("verify", "panels", HERE / "exclusive.contract", status=2)
-print("decision · four imports, two languages, both council records and all 27 signature profiles")
+expect(law("source", "council"), law("source", "council-wording"), "wording")
+for old, new in zip(pages["council"], pages["council-wording"]):
+    expect(old != new, True, "the publication should change")
+
+for book in ["trustees", "panels", "pair", "pair-half"]:
+    status = 2 if book in ["panels", "pair-half"] else 0
+    law("verify", book, HERE / "exclusive.contract", status=status)
+expect(law("reports", "pair", "disposition", "approval", "vote.passed").strip(), "vote.passed")
+expect(law("reports", "pair-half", "disposition", "approval", "vote.passed").strip(), "never")
+expect("allows []" in law("plan", "pair-half", "disposition", "vote.passed"), True)
+expect("disagree when ¬?objection" in law("distinguish", "council", HERE / "participants.parts",
+                                        "vote.passed(park)"), True)
+
+
+def review(before, after, relation="vote.passed"):
+    data = json.loads(law("review", before, HERE / (after + ".parts"), relation, "--json"))
+    expect((data["gained"], data["lost"]), (False, False), before, after)
+    expect((data["removed"], data["added"]), ([], []), before, after)
+    records = worlds[before]
+    names = list(records[0][0])
+    alignment = data["alignment"]
+    expect(alignment["beforeOnly"], [], before, after)
+    expect(alignment["afterOnly"], [{"finding": "objection"}] if after == "participants" else [], after)
+    expect(sorted(x["finding"] for x in alignment["shared"]), sorted(names) if before == "pair" else [], after)
+    for bits in product([False, True], repeat=len(names)):
+        facts = dict(zip(names, bits))
+        admitted = any(old == facts for old, _ in records)
+        expect(evaluate(data["domain"], facts), admitted, before, after, facts)
+        if not admitted:
+            for result in data["results"]:
+                for item in [result, *result["grounds"]]:
+                    expect(evaluate(item["disagreement"], facts), False, after, facts)
+    targets = {t for t in records[0][1] if t.startswith(relation + "(")}
+    expect({r["target"] for r in data["results"]}, targets, before, after)
+    for result in data["results"]:
+        target = result["target"]
+        # Each of these targets has just one possible direct ground per book.
+        old_label = "File exactly the approved plans" if relation == "disposition" else "vote.Strict majority"
+        new_label = "vote.At least half" if relation == "vote.passed" and after.endswith("-half") else old_label
+        changed = set()
+        differs = False
+        for (facts, old), (other, new) in zip(records, worlds[after]):
+            expect(facts, other, before, after)
+            a, b = old[target], new[target]
+            expect([evaluate(result[k], facts) for k in ["before", "after", "disagreement"]],
+                   [a, b, a != b], after, target, facts)
+            differs |= a != b
+            labels = ({old_label} if a else set()) ^ ({new_label} if b else set())
+            changed.update(labels)
+            expect({g["label"] for g in result["grounds"] if evaluate(g["disagreement"], facts)},
+                   labels, after, target, facts)
+        expect({g["label"] for g in result["grounds"]}, changed, after, target)
+        expect(result["witness"] is not None, differs, after, target)
+        if witness := result["witness"]:
+            facts = dict.fromkeys(names, False)
+            facts.update({x["finding"]: x["value"] for x in witness["settings"]})
+            expect(evaluate(result["disagreement"], facts), True, after, target, witness)
+            for side in ["before", "after"]:
+                expect(witness[side], evaluate(result[side], facts), after, target, witness)
+
+
+review("council", "council-wording")
+review("council", "participants")
+review("council", "council-half")
+review("pair", "pair-half")
+review("pair", "pair-half", "disposition")
+print("decision · eight books, two languages, both council records, all signature profiles and five reviews")

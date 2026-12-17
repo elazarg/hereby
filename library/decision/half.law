@@ -1,0 +1,5 @@
+# A nonempty electorate may authorize a proposal on a tie.
+input eligible(Voter,Proposal)
+input favours(Voter,Proposal)
+define passed(motion:Proposal)
+  under "At least half" if some voter:Voter (eligible(voter,motion)) and 2 * count voter:Voter (eligible(voter,motion) and favours(voter,motion)) >= count voter:Voter (eligible(voter,motion))

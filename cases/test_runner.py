@@ -1,0 +1,122 @@
+"""The runner must reject a damaged CLI result even if other commands work."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import check
+
+
+class RunnerTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.scenario = check.Scenario(tmp.name, "overlap", ["before.law"], None)
+        # Only one book mentions each side condition. Both admit two
+        # common records, with the outcome changing in just one of them.
+        # Settling the evidence before replay would remove the alternative.
+        common = """input filed()
+vary filed() = filing
+"""
+        (self.folder / "before.law").write_text(common + """input registered()
+vary registered() = registration
+assume registered()
+define accepted()
+  under "Disputed filing" if filed() and across some record (not filed())
+
+type Decision = accept, reject
+define action(d:Decision)
+  under "Accept" if d = @accept and accepted()
+  under "Reject" if d = @reject and not accepted()
+""")
+        (self.folder / "after.law").write_text(common + """input withdrawn()
+vary withdrawn() = withdrawal
+assume not withdrawn()
+define accepted()
+  under "Also withdrawn" if filed() and withdrawn()
+""")
+        self.compare = "distinguish after.law accepted() = filing"
+        self.reports = "reports action accepted = accepted"
+
+    def test_unmodified(self):
+        self.scenario.run(self.folder, self.compare)
+        self.scenario.run(self.folder, self.reports)
+
+    def test_same_answer_on_a_smaller_domain(self):
+        before, after = self.folder / "full.law", self.folder / "limited.law"
+        source = "input p()\nvary p() = x\ndefine ok()\nunder Original if p()\n"
+        before.write_text(source)
+        after.write_text(source + "assume p()\n")
+        code, answer, err = check.law(["distinguish", before, after, "ok()"])
+        self.assertEqual(code, 0, err)
+        self.assertIn("lost ¬?x", answer)
+        self.assertIn("agree on ok()", answer)
+        data = self.scenario.json_result("why", after, "ok()")
+        self.assertTrue(data["condition"] is True)
+        self.assertTrue(data["grounds"][0]["condition"] is True)
+        for bit in [False, True]:
+            self.assertEqual(check.evaluate(data["domain"], {"x": bit}), bit)
+
+    def test_full_answer_projects_domain_for_both_quantifiers(self):
+        for quantifier in ["all", "some"]:
+            code, out, err = check.law(["ask", "books/dispatch.law", "deliver(West)",
+                                       "--" + quantifier, "west", "--full-json"])
+            self.assertEqual(code, 0, err)
+            data = json.loads(out)
+            self.assertEqual(data[quantifier], ["west"])
+            self.assertEqual({k["finding"] for k in data["parameters"]}, {"north", "east"})
+            for record in check.settings(["north", "east"]):
+                admitted = not all(record.values())
+                self.assertEqual(check.evaluate(data["domain"], record), admitted)
+                if admitted:
+                    self.assertEqual(check.evaluate(data["condition"], record), not any(record.values()))
+
+    def reject(self, line, corrupt, reason):
+        original = check.law
+
+        def altered(args, lex):
+            code, out, err = original(args, lex)
+            if args[0] == line.split()[0] and code == 0:
+                out = json.dumps(corrupt(json.loads(out)))
+            return code, out, err
+
+        with patch.object(check, "law", altered), self.assertRaisesRegex(check.Failure, reason):
+            self.scenario.run(self.folder, line)
+
+    def test_disagreement(self):
+        self.reject(self.compare, lambda r: dict(r, disagreement=r["domain"]), "wrong disagreement")
+
+    def test_disagreement_outside_overlap(self):
+        self.reject(self.compare, lambda r: dict(r, disagreement={"finding": "filing",
+                                                                 "yes": True, "no": False}),
+                    "wrong disagreement")
+
+    def test_domain(self):
+        self.reject(self.compare, lambda r: dict(r, domain=r["beforeDomain"]), "wrong domain")
+
+    def test_lost_and_gained(self):
+        self.reject(self.compare, lambda r: dict(r, lost=r["gained"], gained=r["lost"]), "wrong lost")
+
+    def test_no_witness(self):
+        self.reject(self.compare, lambda r: dict(r, witness=None), "missing .*witness")
+
+    def test_bad_settings(self):
+        self.reject(self.compare, lambda r: dict(r, witness=dict(r["witness"], settings=[])),
+                    "witness does not guarantee disagreement")
+
+    def test_reversed_outcomes(self):
+        def reverse(result):
+            w = result["witness"]
+            w["before"], w["after"] = w["after"], w["before"]
+            return result
+
+        self.reject(self.compare, reverse, "witness outcomes do not replay")
+
+    def test_report_condition(self):
+        self.reject(self.reports, lambda r: True, "wrong reports condition")
+
+
+if __name__ == "__main__":
+    unittest.main()

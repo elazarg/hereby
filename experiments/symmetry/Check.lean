@@ -1,7 +1,7 @@
 import Law
 
 /-! Compile a question about a typed interface into ordinary clauses.
-    A generator acts simultaneously at every occurrence of one sort.
+    A generator acts simultaneously at every occurrence of one carrier.
     The proposed legislation, including constants in it, stays fixed. -/
 open Law
 
@@ -44,9 +44,9 @@ theorem compose {W S K : Type} (see : W → S) (answer : W → K → Bool)
   rw [← h]
   exact ⟨(second u).1, fun v e k => ((second u).2 v e (p k)).trans ((first w).2 u h k)⟩
 
-private def pair (sort x y : String) (types : List String) (a : Atom) : Call × Call :=
+private def pair (x y : String) (positions : List Bool) (a : Atom) : Call × Call :=
   let change := fun (k : String) => if k == x then y else if k == y then x else k
-  let moved := (types.zip a.args).map fun (s,v) => Term.value (if s == sort then change v else v)
+  let moved := (positions.zip a.args).map fun (move,v) => Term.value (if move then change v else v)
   (⟨a.name,a.args.map Term.value⟩, ⟨a.name,moved⟩)
 
 private def tautology : Formula := .compare .eq (.scalar (.value "1")) (.scalar (.value "1"))
@@ -56,27 +56,29 @@ private def tautology : Formula := .compare .eq (.scalar (.value "1")) (.scalar 
     is deliberately not treated as a disclosed fact. -/
 def review (b : Book) (sort : String) (outputs fixed : List String) : Except String Book := do
   let m ← b.build
-  let some values := b.domains.lookup sort | throw s!"unknown type {sort}"
+  let values ← b.domain sort
+  let carrier := b.carrier sort
+  let positions := fun (roles : Binding) => roles.map fun (_,t) => b.carrier t == carrier
   unless fixed.Nodup && fixed.all values.contains do throw s!"expected distinct members of {sort} to fix"
   unless !outputs.isEmpty && outputs.Nodup do throw "specify distinct output relations"
   let active := values.filter (!fixed.contains ·)
   unless active.length ≥ 2 do throw "no pair of movable values"
   let results ← outputs.mapM fun name => do
     let some r := b.relations.find? (·.name == name) | throw s!"unknown output {name}"
-    return (r.roles.map Prod.snd, m.outputs.filter (·.name == name))
+    return (positions r.roles, m.outputs.filter (·.name == name))
   let record ← b.record
-  let given := b.inputs.map fun i => (i.sorts, (record.map Prod.fst).filter (·.name == i.name))
+  let given := b.inputs.map fun i => (positions i.roles, (record.map Prod.fst).filter (·.name == i.name))
   let mut missing := #[]
   let mut changed := #[]
   for (x,i) in active.zipIdx do
     for y in active.drop (i+1) do
       let label := s!"Exchange {x} and {y}"
-      let reports := given.flatMap fun (ss,rows) => rows.map (pair sort x y ss)
+      let reports := given.flatMap fun (mask,rows) => rows.map (pair x y mask)
       let existsWith := fun q => Formula.across false none q reports
       missing := missing.push (Clause.mk (label ++ " lacks a record") [] (.neg (existsWith tautology)))
-      for (ss,rows) in results do
+      for (mask,rows) in results do
         for a in rows do
-          let (here,there) := pair sort x y ss a
+          let (here,there) := pair x y mask a
           let loss := Formula.and (.call here) (existsWith (.neg (.call there)))
           let name := label ++ " loses " ++ Text.callText here ++ " at " ++ Text.callText there
           changed := changed.push (Clause.mk name [] loss)

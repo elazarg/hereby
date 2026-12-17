@@ -176,16 +176,34 @@ def record (b : Book) : Except String (List (Atom × Expr Parameter)) := do
 
 /-- Validate the complete input first. An omitted row only supplies a
     negative value for an explicitly closed relation. -/
-private def buildWith (checked : CheckedBook) (query : Grounding α) : Except String (Model × α) := do
+private def buildWith (checked : CheckedBook) (query : Grounding α)
+    (select : List Table → Option (List Atom) := fun _ => none) : Except String (Model × α) := do
   let b := checked.source
   let inputs ← b.record
   let (tables,questions) ← (b.relations.mapM b.table).run #[]
   let admissible ← (b.constraint inputs).mapError fun msg => s!"assumptions — {msg}"
   let (result,questions) ← query.run questions
-  return (← link inputs tables questions admissible,result)
+  return (← link inputs tables questions admissible (select tables),result)
 
 def build (b : Book) : Except String Model := do
   return (← buildWith (← b.elaborate) (pure ())).1
+
+/-- Check the whole book and emit only the components required for these
+    public tuples. The model exports their grounds and all supplied inputs.
+    An empty request keeps the record and admissibility test alone. -/
+def buildFor (b : Book) (targets : List Atom) : Except String Model := do
+  return (← buildWith (← b.elaborate) (pure ()) (fun _ => some targets)).1
+
+/-- Request every tuple of the named outputs, including replies that are
+    false throughout. Use this for consumers of complete relations. -/
+def buildRelations (b : Book) (names : List String) : Except String Model := do
+  let checked ← b.elaborate
+  for name in names do
+    unless b.relations.any (·.name == name) do throw s!"unknown output relation {name}"
+  let selected := Std.HashSet.ofList names
+  let select := fun (tables : List Table) =>
+    some <| (tables.filter (fun t => selected.contains t.name)).flatMap (·.cells.map Definition.head)
+  return (← buildWith checked (pure ()) select).1
 
 /-- Calculate the range on admissible records. A result needs no domain of
     candidate numbers. Only the rows counted or summed need finite types. -/

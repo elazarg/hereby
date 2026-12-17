@@ -105,7 +105,7 @@ def sortText (name : String) (spec : SortSpec) : String :=
     | .kind x => ("kind",escape x)
     | .role x => ("role",escape x)
     | .point x => ("point",escape x)
-    | .unit u => ("unit",UnitExpr.render ⟨u.numerator.map (fun x => escape x),u.denominator.map (fun x => escape x)⟩)
+    | .unit u => ("unit",u.render)
   k ++ " " ++ escape name ++ " = " ++ v
 
 private def declarationLines (b : Book) : Except String (List (String × String)) := do

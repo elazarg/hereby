@@ -103,8 +103,8 @@ function paragraph(pair,block,lang,other) {
     el.tabIndex=seen.has(tabKey)||text==='.'?-1:0;
     seen.add(tabKey);
     if(other){
-      const old=other.find(q=>q.node===p.node);
-      if(!old || old.kind!==p.kind || (['input','rule','role','value'].includes(p.kind) && old.code!==p.code))
+      if(!other.some(q=>q.node===p.node && q.kind===p.kind && q.text===p.text &&
+          (!['input','rule','role','value'].includes(p.kind) || q.code===p.code)))
         el.classList.add('edited');
     }
     if(p.kind==='label')cell.append(document.createElement('br'));
@@ -118,7 +118,8 @@ function showBook(book,edition) {
   words=[];lines=[];implicit.clear();
   origins=edition.parts;
   signatures=edition.signatures;
-  const other=book.diff && book.editions.find(e=>e!==edition);
+  const other=edition.amendment?.sameSource ? book.editions[0] :
+    book.diff && book.editions.find(e=>e!==edition);
   let previous='';
   edition.en.forEach((block,i)=>{
     const origin=owner(block.origin);

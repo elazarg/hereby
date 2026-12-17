@@ -1,0 +1,10 @@
+# Each available entry records a set of plans. The register has one slot.
+type Action = fileEast, fileWest, close
+input records(Action,Plan) closed
+yes records(fileEast,East)
+yes records(fileWest,West)
+
+define approval()
+  under "Report whether any plan passed" if count deed:Plan (vote.passed(deed)) >= 1
+define disposition(step:Action)
+  under "File exactly the approved plans" if every deed:Plan ((vote.passed(deed) and records(step,deed)) or (not vote.passed(deed) and not records(step,deed)))

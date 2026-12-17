@@ -13,9 +13,9 @@ structure Lexicon where
 
 def Lexicon.spell (l : Lexicon) (key : String) := (l.words.lookup key).getD key
 
-/-- Capture the spaces before each token. Double quotes protect labels,
-    including embedded punctuation, keywords and comment marks. -/
-private def scan (line : String) : Except String (List (String × String) × String) := do
+/-- Capture the spaces before each token. Double quotes protect labels
+    and unit names, including embedded punctuation and comment marks. -/
+private def scan (line : String) (splitSlash := false) : Except String (List (String × String) × String) := do
   let mut tokens := #[]
   let mut space := ""
   let mut token := ""
@@ -29,7 +29,7 @@ private def scan (line : String) : Except String (List (String × String) × Str
       token := token.push c
     else if quoted then
       token := token.push c
-    else if c.isWhitespace || c == '#' || symbols.contains (toString c) then
+    else if c.isWhitespace || c == '#' || symbols.contains (toString c) || (splitSlash && c == '/') then
       if !token.isEmpty then
         tokens := tokens.push (space,token)
         space := ""
@@ -40,7 +40,7 @@ private def scan (line : String) : Except String (List (String × String) × Str
         tokens := tokens.push (space,toString c)
         space := ""
     else token := token.push c
-  if quoted then throw "unterminated quoted label"
+  if quoted then throw "unterminated quoted label or unit name"
   if !token.isEmpty then return ((tokens.push (space,token)).toList,"")
   return (tokens.toList,space)
 
@@ -156,12 +156,13 @@ private def alignment : Parse (List (Call × Call)) := do
   if pairs.isEmpty then throw "matching needs at least one cell"
   return pairs
 
-private def quotedLabel : Parse String := do
-  let raw ← literal []
+private def unquote (raw kind : String) : Parse String := do
   let name := ((raw.drop 1).dropEnd 1).toString.replace "\"\"" "\""
   unless !name.isEmpty && "\"" ++ name.replace "\"" "\"\"" ++ "\"" == raw do
-    throw "expected a nonempty quoted label"
+    throw s!"expected a nonempty quoted {kind}"
   return name
+
+private def quotedLabel : Parse String := do unquote (← literal []) "label"
 
 mutual
 private partial def formula : Parse Formula := do
@@ -268,8 +269,10 @@ private def units : Parse UnitExpr := do
   let mut op := ""
   let mut needName := true
   while !(← get).rest.isEmpty do
-    let token ← if ← eat "*" then pure "*" else word
-    for t in ((token.splitOn "/").intersperse "/").filter (!·.isEmpty) do
+    let token ← literal []
+    let (parts,_) ← liftM (scan token true)
+    if parts.isEmpty then throw "expected a unit name"
+    for (_,t) in parts do
       if t == "*" || t == "/" then
         if needName then throw "expected a unit name"
         op := t
@@ -277,8 +280,11 @@ private def units : Parse UnitExpr := do
         unless needName do throw "expected * or / between units"
         if t.toNat?.isSome then
           unless t == "1" && op.isEmpty do throw "only a leading 1 may be a numeric unit"
-        else if op == "/" then bottom := bottom.push t
-        else top := top.push t
+        else
+          if symbols.contains t then throw "expected a unit name"
+          let name ← if t.contains '"' then unquote t "unit name" else pure t
+          if op == "/" then bottom := bottom.push name
+          else top := top.push name
       needName := !needName
   if needName then throw "expected a unit name"
   return ⟨top.toList,bottom.toList⟩

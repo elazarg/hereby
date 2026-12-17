@@ -1,0 +1,5 @@
+concept decision.half@1
+sorts Voter Proposal
+rules half.law
+contract half.contract
+terms majority.terms

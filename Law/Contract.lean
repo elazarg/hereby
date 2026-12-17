@@ -8,6 +8,7 @@ namespace Law
 def CheckedBook.contract (b : CheckedBook) : Book :=
   {b.source with
     evidence := [], assumptions := [],
+    sorts := b.source.annotations,
     categories := b.interface.map fun p => (p.name,p.category),
     relations := b.source.relations.map fun r => {r with clauses := [],coverage := none}}
 
@@ -72,7 +73,7 @@ def CheckedBook.prepareContract (b : CheckedBook) (spec : Book) : Except String 
 def CheckedBook.verify (b : CheckedBook) (spec : Book) : Except String Verification := do
   let (count,tests) ← b.prepareContract spec
   let combined := {b.source with relations := b.source.relations ++ tests}
-  let m ← combined.build
+  let m ← combined.buildRelations (tests.map Relation.name)
   return ⟨count,← tests.mapM fun t => checkProperty m t.name⟩
 
 end Law

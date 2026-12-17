@@ -1,0 +1,7 @@
+# Compare supporters with remaining voters. Requiring a supporter rules
+# out a zero-to-zero tie independently of the rule's electorate test.
+define passed(motion:Proposal)
+define sound(motion:Proposal)
+  under "Support without a deficit" if not passed(motion) or (some voter:Voter (eligible(voter,motion) and favours(voter,motion)) and count voter:Voter (eligible(voter,motion) and favours(voter,motion)) >= count voter:Voter (eligible(voter,motion) and not favours(voter,motion)))
+define complete(motion:Proposal)
+  under "A positive tie or lead suffices" if passed(motion) or not some voter:Voter (eligible(voter,motion) and favours(voter,motion)) or count voter:Voter (eligible(voter,motion) and favours(voter,motion)) < count voter:Voter (eligible(voter,motion) and not favours(voter,motion))

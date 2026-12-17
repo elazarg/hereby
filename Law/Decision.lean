@@ -87,6 +87,19 @@ theorem residual_correct (f : (X → Bool) → Bool) (kept hidden : List X) (bas
     exact ok
   · exact fun h on _ => h on.contains
 
+/-- Even when the answer is universal, a retained setting is in scope
+    exactly when *some* completion belongs to the original domain. -/
+def project (allowed : (X → Bool) → Bool) (kept hidden : List X) (base : X → Bool) :=
+  (residual (fun w => !allowed w) kept hidden base).complement
+
+theorem project_correct (allowed : (X → Bool) → Bool) (kept hidden : List X)
+    (base w : X → Bool) :
+    (project allowed kept hidden base).eval w = true ↔
+      ∃ v, allowed (overlay hidden v (overlay kept w base)) = true := by
+  simp only [project, eval_complement, Bool.not_eq_true', ← Bool.not_eq_true,
+    residual_correct]
+  simp
+
 /-- The rows of a partial truth table are its realizable observations.
     A branch can disappear if either child already agrees on *all* rows.
     Off the table the resulting function makes no commitment. -/
@@ -290,7 +303,7 @@ def Model.parameters (m : Model) (ports : List Wire) (o : Options := {}) :=
 
 def Model.checkOptions (m : Model) (o : Options) : Except String Unit := do
   for name in o.vary ++ o.repeal do
-    unless m.grounds.any (·.label == name) do throw s!"unknown clause {name}"
+    unless m.provisions.contains name || m.grounds.any (·.label == name) do throw s!"unknown clause {name}"
     if o.vary.contains name && o.repeal.contains name then throw s!"both varied and disabled {name}"
   for name in o.hide ++ o.someOf do
     unless m.circuit.any (fun step => step.value.vars.contains (.param (.finding name))) do
@@ -327,13 +340,15 @@ def Model.enumerate (m : Model) (ports : List Wire)
   if rows.isEmpty then throw "no admissible world"
   return (ps,rows)
 
+def Options.partition (names : List String) (xs : List Parameter) :=
+  xs.partition fun x => match x with | .finding n => names.contains n | _ => false
+
 /-- The evaluator reports a resource limit separately from a verdict. -/
 def decideOn (xs : List Parameter) (o : Options) (f : (Parameter → Bool) → Bool)
     (allowed : Expr Parameter := .lit true) : Except String (Decision Parameter) := do
   if xs.length > 16 then throw s!"query needs {xs.length} Boolean parameters, enumeration limit is 16"
   let solve := fun (names : List String) (test : (Parameter → Bool) → Bool) => do
-    let (hidden,kept) := xs.partition fun x =>
-      match x with | .finding n => names.contains n | _ => false
+    let (hidden,kept) := Options.partition names xs
     if let .lit true := allowed then return Decision.residual test kept hidden o.base
     let some d := Decision.within (fun w => allowed.eval w) test kept hidden o.base
       | throw "no admissible world"
@@ -370,6 +385,28 @@ def Model.ask (m : Model) (a : Atom) (o : Options := {}) : Except String (Decisi
   m.checkOptions o
   m.decidePort (.cell a) o
 
+/-- A condition travels with its domain. The decision may have arbitrary
+    values outside the projected domain. -/
+structure Answer where
+  target : Atom
+  free : List Parameter
+  options : Options
+  domain : Decision Parameter
+  condition : Decision Parameter
+
+def Model.answer (m : Model) (a : Atom) (o : Options := {}) : Except String Answer := do
+  m.checkTarget a
+  m.checkOptions o
+  let k := Wire.cell a
+  let f := m.focus [k] o
+  let condition ← decideOn f.parameters o (fun w => f.run w k) m.admissible
+  let names := o.hide ++ o.someOf
+  let free := (Options.partition names f.parameters).2
+  -- Only the parameters of the original assumption can affect its projection.
+  let (hidden,kept) := Options.partition names m.admissible.vars.eraseDups
+  let domain := Decision.project (fun w => m.admissible.eval w) kept hidden o.base
+  return ⟨a,free,o,domain,condition⟩
+
 def Model.why (m : Model) (a : Atom) (o : Options := {}) :
     Except String (List (Ground × Decision Parameter)) := do
   m.checkTarget a
@@ -377,21 +414,40 @@ def Model.why (m : Model) (a : Atom) (o : Options := {}) :
   (m.grounds.filter (·.head == a)).mapM fun g => do
     return (g, ← m.decidePort (.ground g) o)
 
+/-- Compare two Boolean functions only on their common domain. Keeping the
+    guard inside the tree ensures *every* completion of a witness is valid. -/
+def Decision.separate {X : Type} [DecidableEq X] (domain left right : (X → Bool) → Bool)
+    (ps : List X) (base : X → Bool) : Decision X :=
+  Decision.tabulate (fun w => domain w && left w != right w) ps base
+
+theorem Decision.separate_correct {X : Type} [DecidableEq X]
+    (domain left right : (X → Bool) → Bool) (ps : List X) (base w : X → Bool) :
+    let v := Decision.overlay ps w base
+    (Decision.separate domain left right ps base).eval w = true ↔
+      domain v = true ∧ left v ≠ right v := by
+  simp [Decision.separate, Decision.tabulate_correct]
+  rfl
+
+def Model.commonDomain (m n : Model) : Except String (Decision Parameter) :=
+  decideOn (m.admissible.vars ++ n.admissible.vars).eraseDups {}
+    (fun w => m.admissible.eval w && n.admissible.eval w)
+
+/-- An absent clause application contributes false. Only use this on
+    previously checked public tuples or on the union of their grounds. -/
+def Model.separatePort (m n : Model) (q : Wire) : Except String (Decision Parameter) := do
+  let left := m.focus [q]
+  let right := n.focus [q]
+  let ps := (left.parameters ++ right.parameters).eraseDups
+  if ps.length > 16 then throw s!"query needs {ps.length} Boolean parameters, enumeration limit is 16"
+  return Decision.separate (fun w => m.admissible.eval w && n.admissible.eval w)
+    (fun w => left.run w q) (fun w => right.run w q) ps (Options.base {})
+
 /-- Two books share equally named parameters. A path to a true leaf
     witnesses a disagreement on the nominated result. -/
 def Model.distinguish (m n : Model) (a : Atom) : Except String (Decision Parameter) := do
   m.checkTarget a
   n.checkTarget a
-  let q := Wire.cell a
-  let left := m.focus [q]
-  let right := n.focus [q]
-  let xs := (left.parameters ++ right.parameters).eraseDups
-  -- Keep the admissibility test in the answer so *every* completion
-  -- of a returned witness path is an actual common world.
-  let both := fun w => m.admissible.eval w && n.admissible.eval w
-  let domain := (m.admissible.vars ++ n.admissible.vars).eraseDups
-  let shared ← decideOn domain {} both
-  if shared == .result false then throw "no common admissible world"
-  decideOn xs {} fun w => both w && left.run w q != right.run w q
+  if (← m.commonDomain n) == .result false then throw "no common admissible world"
+  m.separatePort n (.cell a)
 
 end Law

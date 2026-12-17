@@ -5,6 +5,7 @@ A shared definition fixes a computation. The importing book specifies what its p
 | Concept | What it fixes | What each book supplies |
 | --- | --- | --- |
 | [decision.majority@1](decision/majority.lib) | More than half the eligible voters favour the proposal | Voters, proposals, eligibility and affirmative votes |
+| [decision.half@1](decision/half.lib) | At least half of a nonempty electorate favour the proposal | The same four bindings |
 | [order.strict@1](order.lib) | Strict ascending order on a numeric scale | The scale, the timestamps and the choice of events |
 | [evidence.admitted@1](evidence.lib) | Support, opposition and disagreement among admitted sources | Sources, issues, admissibility and positions on each issue |
 | [example.unopposed@1](../examples/parts/unopposed.lib) | A finding requires unopposed support | The evidence for and against a claim |
@@ -33,6 +34,7 @@ Both books call the definition `vote.passed`. The council binds the voter to a m
 | Does the rule meet its own promises here? | `verify BOOK` runs all attached library contracts over this book's finite admissible records. |
 | Are the results suitable for the client? | `verify BOOK CONTRACT` tests an independent requirement of the whole assembly. |
 | Where do two policies change an outcome? | `distinguish A B 'target(...)'` compares that question across the two books. |
+| Which records, results or reasons change? | [`review A B relation`](../docs/amendments.md) compares every tuple of the output. |
 
 A contract can hold under both policies while their answers differ. Conversely, a correctly computed majority for every panel can still [authorize competing plans](../examples/decision/exclusive.contract). Verification uses the supplied evidence, assumptions and rosters. It gives no guarantee for arbitrary future rosters.
 
@@ -66,6 +68,7 @@ bind vote.Proposal Motion
 bind vote.eligible electorate
 bind vote.favours aye
 terms council.terms
+terms electorate.terms
 ```
 
 Each parameter needs one explicit binding, even when the spellings coincide. A binding can name a client declaration or the output of another instance. In the [survival example](../examples/parts/survival.parts), `bind proof.supported evidence.supported` passes a result of the evidence library into the chosen proof standard. Manifest order does not select a provider.

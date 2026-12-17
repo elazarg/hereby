@@ -5,9 +5,10 @@ Nineteen real normative texts, each chosen because it is the plainest instance o
 ```sh
 python3 -B cases/check.py                 # build, then run everything
 python3 -B cases/check.py uk-nullity --verbose
+python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-All 376 executable checks pass. No expectations remain pending. Several scenarios state an illustrative interpretation or exercise the limits of the text.
+There are 378 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text.
 
 ## What each source is here for
 
@@ -79,11 +80,16 @@ A scenario starts at `== title`. The lines that follow are facts in the book's o
 | `? value sum i:Item, a:Amount (paid(i,a)) = 500` | The quantity has one fixed value in all admissible records. |
 | `? why r(a) = label [x=v]!; label` | Exactly these grounds can apply. `!` marks one that applies in every world. |
 | `? plan actions [report ...] = policy` | One action is acceptable in every world that looks the same through the reports. `none` otherwise. |
+| `? reports matches knows interest = knows or interest` | For every subset of the offered reports, check the returned disclosure condition and the corresponding `plan` result. |
 | `? inquire actions [report ...] = 2` | The minimum worst-case number of reports requested by a policy. Use `none` if no policy suffices. |
-| `? distinguish other.law r(a) = f and g` | The two books differ in exactly these worlds. |
+| `? distinguish other.law r(a) = f and g` | Among the records admitted by both books, their answers differ exactly under this condition. Use `agree` or `differ` to require only agreement or the existence of a difference. |
 | `? roundtrip = same` | Transcribing to the default vocabulary and back changes nothing, and both give the same answers. |
 | `book file.law`, `book file.parts`, `lexicon path` | Change the source or vocabulary for the current and subsequent scenarios. A manifest is assembled before adding scenario facts. |
 | `! ...` | A check the engine is known to fail. The runner reports the day it passes. |
 | `~ ...` | An expectation that cannot be written yet. Counted, never run. |
 
 A condition is compared world by world, so a correct answer printed in another form still passes, and an answer of the right form that is wrong in one world fails.
+
+For `distinguish`, the runner checks the two returned domains against separate `possible` calls. It checks the records gained, lost and shared on every assignment. Disagreement must be false outside the intersection. Inside the intersection the runner checks both books with `ask` and compares the results with the expectation. Every completion of a witness must be a genuine disagreement. Its displayed outcomes must replay in the original books. Tabulation in this runner uses up to ten named parameters.
+
+[The runner tests](test_runner.py) put different assumptions in the two books. They also change the returned JSON in memory to check that an incorrect comparison, a missing or reversed witness and an incorrect disclosure condition each fail the test.

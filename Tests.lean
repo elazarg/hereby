@@ -62,8 +62,17 @@ private def circuits : IO Unit := do
   for file in files do
     unless file.fileName.endsWith ".law" do continue
     let src ← IO.FS.readFile file.path
-    let m ← get (parse src)
-    discard <| get (Text.write (← get (Text.read src)))
+    let book ← get (Text.read src)
+    let m ← get book.build
+    discard <| get (Text.write book)
+    for a in m.outputs do
+      let part ← get (book.buildFor [a])
+      expect ((← get (m.ask a)) == (← get (part.ask a)) &&
+        (← get (m.why a)) == (← get (part.why a))) s!"focused build changed {a}"
+    for r in book.relations do
+      let part ← get (book.buildRelations [r.name])
+      expect (part.outputs == m.outputs.filter (·.name == r.name) &&
+        part.grounds == m.grounds.filter (·.head.name == r.name)) s!"changed exports for {r.name}"
     for dict in [he,other] do
       let (_,s) ← get (Text.transcribe src {} dict)
       let (b,back) ← get (Text.transcribe s dict {})
@@ -622,6 +631,8 @@ private def typedBooks : IO Unit := do
   bad "t >" "s >" "is a role"
   bad "crown / day" "crown//day" "expected a unit name"
   bad "crown / day" "crown /" "expected a unit name"
+  bad "crown / day" "crown / 1" "only a leading 1"
+  bad "crown / day" "crown / \"\"" "expected a nonempty quoted unit name"
   bad " = Event" " = Event\ncategory delivered = Fact" "duplicate predicate category"
   bad "type Person" "type Sender = Ada\ntype Person" "already has a domain"
   bad "Sender = Person" "Sender = Missing" "needs a base domain"
@@ -648,6 +659,37 @@ private def typedBooks : IO Unit := do
   expect (verified.passed && verified.signatures == 2 && verified.properties.length == 2) "contract did not check both properties"
   let emitted ← get (Text.write b.contract)
   discard <| get (b.verify (← get (Text.read emitted)))
+  -- A complete export preserves the dimensions of client expressions,
+  -- including inferred axes whose names need quoting in the unit grammar.
+  let price := r#"type Price = 1, 2
+type Quantity/day = 3
+type 1 = 4
+type Rate = 5
+unit Rate = "Quantity/day"/"1"
+type Code = 01
+type Person = Ada, Bo
+role Seller = Person
+define cost(n:Price)
+  under "Price" if n = @1
+"#
+  let priced := fun annotation => (Text.read (price ++ annotation)).bind Book.elaborate
+  let original ← get (priced "")
+  let full ← get (Text.read (← get (Text.write original.contract)))
+  let client ← get full.elaborate
+  expect (full.sorts.length == 5 && full.categories == [("cost","Proposition")])
+    "the export should contain only the effective annotations"
+  for name in ["Price","Quantity/day","1"] do
+    expect (full.sorts.lookup name == some (.unit (.base name))) s!"lost default unit {name}"
+  for q in ["1:Price","2:Quantity/day - 1:Rate * 1:1","size Seller"] do
+    let expr ← get (Text.measure q)
+    expect ((← get (client.measure expr)) == (← get (original.measure expr))) s!"changed dimension of {q}"
+  for annotation in ["","unit Price = Price","unit Price = Price * day / day"] do
+    discard <| get ((← get (priced annotation)).verify full)
+  let hand ← get (Text.read "type Price = 1, 2\ndefine cost(n:Price)")
+  for annotation in ["unit Price = day","kind Price = Person","point Price = Price"] do
+    let replacement ← get (priced annotation)
+    discard <| get (replacement.verify hand)
+    expect (replacement.verify full).toOption.isNone s!"export allowed {annotation}"
   for spec in [script.replace "crown" "EUR",script.replace "Event" "Fact",
                script.replace "closed" "open",script.replace "s:Sender" "s:Recipient",
                script ++ "\nassume delivered(@Ada,@Bo,@Box,@3)",script ++ "\nyes delivered(Ada,Bo,Box,4)"] do
@@ -1183,7 +1225,93 @@ under L if applies \"K\" known(x) and sum y:P, n:Coin (seen(y)) - 1:Coin >= 0:Co
       discard <| get (v.publish assembly.book)
   IO.println "libraries · qualified bindings, nested syntax, independent switches, contracts and two languages"
 
+private def focused : IO Unit := do
+  let base := "define certain()\nunder Plain if 1 = 1\n"
+  let roster := String.intercalate ", " ((List.range 17).map fun i => s!"p{i}")
+  let b ← get (Text.read (s!"type P = {roster}\ninput test(P) open\n" ++ base ++
+    "define huge()\nunder Wide if across some record (some p:P (test(p)))"))
+  let k := Atom.mk "certain" []
+  let wide := Atom.mk "huge" []
+  let small ← get (b.buildFor [k,k])
+  expect (small.outputs == [k] && small.grounds.length == 1) "extra focused ports"
+  expect (small.ask wide).toOption.isNone "unrequested port became false"
+  expect (b.buildFor [⟨"test",["p1"]⟩]).toOption.isNone "input exposed as a result"
+  expect (b.buildRelations ["missing"]).toOption.isNone "missing relation"
+  check small "certain()" "always" {repeal := ["Wide"]}
+  check small "certain()" "§Plain" {vary := ["Plain"]}
+  expect (small.ask k {vary := ["absent"]}).toOption.isNone "lost intervention checks"
+  for request in [b.build, b.buildFor [wide], b.buildRelations ["huge"]] do
+    match request with
+    | .error e => expect (e.contains "17 parameters") e
+    | .ok _ => throw (IO.userError "unbounded replay")
+  for more in ["define p()\nunder P if not p()", "input x()\ndefine p()\nunder P if x()",
+      "input x() closed\nassume x()","define p()\nunder P if unknown()"] do
+    let invalid ← get (Text.read (base ++ more))
+    expect (invalid.buildFor [k]).toOption.isNone "focus hid an invalid book"
+  let recursive ← get (Text.read "input seed()
+vary seed() = bit
+define p()
+under Start if seed()
+under Loop if q()
+define q()
+under Through if p()
+define watched()
+under Test if across some record (applies \"Through\" q())")
+  check (← get (recursive.buildFor [⟨"watched",[]⟩])) "watched()" "always"
+  check (← get (recursive.buildFor [⟨"watched",[]⟩])) "watched()" "never" {repeal := ["Start"]}
+  IO.println "focused emission · validated unused rules, positive components, replays and intervention names"
+
+private def amendments : IO Unit := do
+  let head := Atom.mk "ok" []
+  let src := "input p()\nvary p() = x\ndefine ok()\nunder Original if p()\n"
+  let full ← get (parse src)
+  let limited ← get (parse (src ++ "assume p()"))
+  let excluded ← get (parse (src ++ "assume not p()"))
+  let r ← get (Review.review full limited "ok")
+  expect (r.alignment.shared == [.finding "x"] && r.alignment.beforeOnly.isEmpty &&
+    r.alignment.afterOnly.isEmpty) "lost a shared finding after reducing the result"
+  let independent ← get (parse (src.replace "= x" "= y"))
+  let aligned ← get (Review.review full independent "ok")
+  expect (aligned.alignment.shared.isEmpty && aligned.alignment.beforeOnly == [.finding "x"] &&
+    aligned.alignment.afterOnly == [.finding "y"]) "unrelated findings aligned by position"
+  let [different] := aligned.results | throw (IO.userError "no aligned result")
+  expect (different.witness.isSome && different.disagreement.eval (· == .finding "x"))
+    "different findings compared as one"
+  let withRole := fun role => Text.read ("type T = a\ndefine ok(" ++ role ++
+    ":T)\nunder Result if " ++ role ++ " = " ++ role)
+  let donor ← get (withRole "donor")
+  let donee ← get (withRole "donee")
+  expect (Review.ofBooks {book := donor} {book := donee} "ok").toOption.isNone
+    "different role signatures compared as one output"
+  expect (r.domains.lost.render == "¬?x" && r.domains.gained.render == "never") "record loss"
+  let [row] := r.results | throw (IO.userError "missing common target")
+  expect (row.witness.isNone && row.grounds.isEmpty && row.after.render == "always") "false disagreement"
+  let empty ← get (Review.review limited excluded "ok")
+  expect (empty.domains.common.render == "never" && empty.domains.gained.render == "¬?x" &&
+    empty.domains.lost.render == "?x") "disjoint domains"
+  expect (limited.distinguish excluded head).toOption.isNone "reported disjoint agreement"
+  let renamed ← get (parse (src.replace "Original" "Replacement"))
+  let [same] := (← get (Review.review full renamed "ok")).results | throw (IO.userError "no review")
+  expect (same.witness.isNone && same.grounds.length == 2 &&
+    same.grounds.all (·.2.disagreement.render == "?x")) "ground-only amendment"
+  let roster := fun members => parse ("type T = " ++ members ++
+    "\ndefine allowed(t:T)\nunder Ordinary if t = t")
+  let diff ← get (Review.review (← get (roster "a,b")) (← get (roster "b,c")) "allowed")
+  expect (diff.removed == [⟨"allowed",["a"]⟩] && diff.added == [⟨"allowed",["c"]⟩] &&
+    diff.results.map (·.target) == [⟨"allowed",["b"]⟩]) "roster change became a verdict"
+  let dispatch ← load "dispatch"
+  for options in [Law.Options.mk [] [] ["west"] [], {someOf := ["west"]}] do
+    let answer ← get (dispatch.answer ⟨"deliver",["West"]⟩ options)
+    expect (!answer.free.contains (.finding "west")) "leaked quantified finding"
+    for on in Decision.settings answer.free do
+      let both := on.contains (.finding "north") && on.contains (.finding "east")
+      expect (answer.domain.eval on.contains != both) "wrong projected domain"
+      unless both do expect (answer.condition.eval on.contains == on.isEmpty) "wrong projected answer"
+  IO.println "amendments · domains, quantifiers, changed reasons, roster and disjoint comparisons"
+
 def main : IO Unit := do
+  focused
+  amendments
   libraries
   typedBooks
   agreement

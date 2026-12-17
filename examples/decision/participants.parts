@@ -7,3 +7,4 @@ bind vote.Proposal Motion
 bind vote.eligible electorate
 bind vote.favours aye
 terms council.terms
+terms electorate.terms

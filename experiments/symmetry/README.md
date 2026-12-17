@@ -26,7 +26,9 @@ lake env lean --run experiments/symmetry/Check.lean examples/properties/brothers
 
 ## What is checked
 
-For each transposition of two movable names, align the entire input record with its image, using the declared types of every argument. This includes negative answers, closed defaults and repeated occurrences in different roles. Truth values are compared after evaluating the evidence, so the spelling of a finding is irrelevant. The enactment and its provision switches stay fixed. Each selected output tuple is compared with its image under the same exchange.
+For each transposition of two movable names, align the entire input record with its image. This includes negative answers and closed defaults. Truth values are compared after evaluating the evidence, so the spelling of a finding is irrelevant. The enactment and its provision switches stay fixed. Each selected output tuple is compared with its image under the same exchange.
+
+The exchange follows the underlying domain (the carrier) at every input and output position. Given `role Sender = Person` and `role Recipient = Person`, selecting any of these three names exchanges the same people in all three positions. A separate domain such as `Site` stays fixed even if its values have the same spelling. For example, an exchange of Ada and Bo takes `sent(Ada, Bo, Ada)` to `sent(Bo, Ada, Ada)` when the last argument is a site.
 
 - `missing_record()` holds at a record if some required image has no admissible counterpart.
 - `lost_answer()` holds at a record if a true tuple becomes false in some counterpart. Use `why` to see the exchange and tuple. For the reverse direction, start at the other record. Each exchange is its own inverse.

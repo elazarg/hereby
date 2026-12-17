@@ -1,0 +1,6 @@
+language | en | he
+role step Action | registry entry R | רשומה א
+approval | at least one plan was approved | אושרה לפחות תוכנית אחת
+disposition | the registrar may choose $1 | הרשם רשאי לבחור את $1
+records | $1 records $2 | $1 כוללת את $2
+!records | $1 omits $2 | $1 אינה כוללת את $2

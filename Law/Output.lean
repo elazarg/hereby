@@ -1,0 +1,100 @@
+import Law.Review
+import Lean.Data.Json
+
+/-! Presentation of finite queries. Keep the decision tree available for
+    legacy consumers, as well as complete answers with projected domains. -/
+namespace Law.Output
+open Lean (Json toJson)
+abbrev Fields := List (String × Json)
+
+private def parameter : Parameter → String × Json
+  | .pending a => ("pending", toJson a.text)
+  | .finding name => ("finding", toJson name)
+  | .provision label => ("provision", toJson label)
+  | .provider key subject => ("provider", Json.mkObj
+      [("key", toJson key.text), ("subject", toJson subject.text)])
+
+def tree (key : X → String × Json) : Decision X → Json
+  | .result b => toJson b
+  | .split k l r => Json.mkObj [key k, ("no", tree key l), ("yes", tree key r)]
+
+def decisionJson := tree parameter
+
+private def ground (g : Ground) : Fields :=
+  [("label",toJson g.label),("witnesses",toJson g.witnesses)]
+
+def answerJson (a : Answer) (reasons : Option (List (Ground × Review.Tree)) := none) : Json :=
+  let extra := match reasons with
+    | none => []
+    | some xs => [("grounds", toJson (xs.map fun (g,d) =>
+        Json.mkObj (ground g ++ [("condition",decisionJson d)])))]
+  Json.mkObj (extra ++ [("target",toJson a.target.text),
+    ("parameters",toJson (a.free.map fun p => Json.mkObj [parameter p])),
+    ("all",toJson a.options.hide),("some",toJson a.options.someOf),
+    ("vary",toJson a.options.vary),("without",toJson a.options.repeal),
+    ("domain",decisionJson a.domain),("condition",decisionJson a.condition)])
+
+private def domains (d : Review.Domains) : Fields :=
+  [("beforeDomain",decisionJson d.before),("afterDomain",decisionJson d.after),
+   ("domain",decisionJson d.common),("lost",decisionJson d.lost),("gained",decisionJson d.gained)]
+
+private def alignment (a : Review.Alignment) : String × Json :=
+  let keys := fun ps => toJson (List.map (fun p => Json.mkObj [parameter p]) ps)
+  ("alignment",Json.mkObj [("shared",keys a.shared),("beforeOnly",keys a.beforeOnly),
+    ("afterOnly",keys a.afterOnly)])
+
+private def witness : Option Review.Witness → Json
+  | none => .null
+  | some w =>
+    let entries := w.settings.map fun (p,b) => Json.mkObj [parameter p,("value",toJson b)]
+    Json.mkObj [("settings",toJson entries),("before",toJson w.before),("after",toJson w.after)]
+
+def comparisonJson (m n : Model) (a : Atom) : Except String Json := do
+  let change ← m.distinguish n a
+  let example? ← Review.replay m n a change
+  return Json.mkObj (domains (← Review.domains m n) ++ [alignment (Review.align m n [a] [a]),
+    ("target",toJson a.text),
+    ("disagreement",decisionJson change),("witness",witness example?)])
+
+private def change (c : Review.Change) : Fields :=
+  [("before",decisionJson c.before),("after",decisionJson c.after),
+   ("disagreement",decisionJson c.disagreement)]
+
+def reviewJson (r : Review.Report) : Json :=
+  let rows := r.results.map fun x =>
+    let grounds := x.grounds.map fun (g,c) => Json.mkObj (ground g ++ change c)
+    Json.mkObj (change x.toChange ++ [("target",toJson x.target.text),
+      ("witness",witness x.witness),("grounds",toJson grounds)])
+  Json.mkObj (domains r.domains ++ [alignment r.alignment,("relation",toJson r.relation),
+    ("removed",toJson (r.removed.map Atom.text)),("added",toJson (r.added.map Atom.text)),
+    ("results",toJson rows)])
+
+def reviewText (r : Review.Report) : String := Id.run do
+  let d := r.domains
+  let same := d.lost == .result false && d.gained == .result false
+  let mut lines := #[r.relation ++ if same then " · same admissible records" else " · record domain changed"]
+  if !same then lines := lines.push s!"  lost {d.lost.render} · gained {d.gained.render}"
+  for (kind,ps) in [("shared",r.alignment.shared), ("before only",r.alignment.beforeOnly),
+      ("after only",r.alignment.afterOnly)] do
+    if !ps.isEmpty then lines := lines.push s!"  {kind}  {String.intercalate ", " (ps.map toString)}"
+  for a in r.removed do lines := lines.push s!"  removed tuple {a}"
+  for a in r.added do lines := lines.push s!"  added tuple {a}"
+  if d.common == .result false then
+    lines := lines.push "No common admissible record. No outcomes or grounds compared."
+  else
+    for x in r.results do
+      let status := if x.disagreement == .result false then "agrees on shared records"
+        else if x.disagreement == d.common then "differs on every shared record"
+        else s!"differs when {x.disagreement.render}"
+      lines := lines.push s!"{x.target}  {status}"
+      if let some w := x.witness then
+        let bits := String.intercalate ", " (w.settings.map fun (p,b) => s!"{p}={b}")
+        let exampleText := if bits.isEmpty then "" else "[" ++ bits ++ "]  "
+        lines := lines.push s!"  {exampleText}{w.before} → {w.after}"
+      for (g,c) in x.grounds do
+        let ws := if g.witnesses.isEmpty then "" else
+          " [" ++ String.intercalate ", " (g.witnesses.map fun (k,v) => k ++ "=" ++ v) ++ "]"
+        lines := lines.push s!"  {g.label}{ws}  {c.before.render} → {c.after.render}"
+  return String.intercalate "\n" lines.toList
+
+end Law.Output

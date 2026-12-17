@@ -45,6 +45,8 @@ vary owns(child) = hidden
 ? ask matches(step_aside) = interest
 ? plan matches = none
 ? plan matches knows = policy
+# Suppose a full list of interests were also offered. Either report suffices.
+? reports matches knows interest = knows or interest
 ? inquire matches knows = 1
 ? ask safe(sit) = not interest
 ? ask safe(step_aside) = interest
@@ -55,6 +57,8 @@ yes discoverable(spouse)
 vary owns(spouse) = interest
 vary questioned() = appearance
 ? plan matches knows = none
+# Even the full list cannot settle the independent appearance question.
+? reports matches knows interest = false
 ? inquire matches knows = none
 ? ask safe(sit) = false
 ? ask safe(step_aside) = interest

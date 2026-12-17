@@ -92,6 +92,9 @@ structure Model where
   outputs : List Atom
   grounds : List Ground
   admissible : Expr Parameter := .lit true
+  /-- A focused build retains the names of provisions outside the slice so
+      irrelevant interventions remain valid without exporting fake grounds. -/
+  provisions : List String := []
 
 namespace Model
 

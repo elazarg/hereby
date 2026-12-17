@@ -1,4 +1,5 @@
 import Law
+import Law.Output
 
 open Law
 
@@ -13,15 +14,16 @@ law check BOOK
 law types BOOK ['quantity']
 law concepts BOOK [BOOK ...]
 law verify BOOK [CONTRACT]
-law possible BOOK
+law possible BOOK [--json]
 law run BOOK
-law ask BOOK 'result(args)' [--all finding | --some finding] [--vary label] [--without label] [--json]
+law ask BOOK 'result(args)' [--all finding | --some finding] [--vary label] [--without label] [--json | --full-json]
 law value BOOK 'quantity' [--vary label] [--without label]
-law why BOOK 'result(args)' [--vary label] [--without label]
+law why BOOK 'result(args)' [--vary label] [--without label] [--json]
 law plan BOOK actions [report ...]
-law reports BOOK actions [report ...]
+law reports BOOK actions [report ...] [--json]
 law inquire BOOK actions [report ...] [--json]
-law distinguish BOOK OTHER 'result(args)'"
+law distinguish BOOK OTHER 'result(args)' [--json]
+law review BOOK OTHER relation [--json]"
 
 private def options : List String → Except String Law.Options
   | [] => return {}
@@ -37,19 +39,6 @@ private def options : List String → Except String Law.Options
 
 private def binding (xs : List (String × String)) :=
   String.intercalate ", " (xs.map fun (k,v) => k ++ "=" ++ v)
-
-/-- Preserve the tree so clients can evaluate an answer at a particular
-    setting without replacing open evidence in the book. -/
-private def decisionJson : Decision Parameter → Lean.Json
-  | .result b => Lean.toJson b
-  | .split k l r =>
-    let key := match k with
-      | .pending a => ("pending", Lean.toJson a.text)
-      | .finding name => ("finding", Lean.toJson name)
-      | .provision label => ("provision", Lean.toJson label)
-      | .provider key subject => ("provider", Lean.Json.mkObj
-          [("key", Lean.toJson key.text), ("subject", Lean.toJson subject.text)])
-    Lean.Json.mkObj [key, ("no", decisionJson l), ("yes", decisionJson r)]
 
 private partial def inquiryText (indent : String) : Choice.Inquiry → List String
   | .act actions => [s!"{indent}choose from {actions}"]
@@ -67,24 +56,29 @@ private partial def inquiryJson : Choice.Inquiry → Lean.Json
 private def query (m : Model) (args : List String) : Except String (List String) := do
   match args with
   | ["check"] => return [s!"{m.outputs.length} tuples, {m.grounds.length} clause applications"]
+  | ["possible","--json"] => return [(Output.decisionJson (← m.possible)).compress]
   | ["possible"] => return [(← m.possible).render]
   | ["run"] => m.outputs.mapM fun a => do
     return s!"{a}  {(← m.ask a).render}"
   | "ask" :: q :: flags => do
+    if flags.length % 2 == 1 && flags.getLast? == some "--full-json" then
+      return [(Output.answerJson (← m.answer (← Text.atom q) (← options flags.dropLast))).compress]
     let json := flags.length % 2 == 1 && flags.getLast? == some "--json"
     let d ← m.ask (← Text.atom q) (← options (if json then flags.dropLast else flags))
-    return [if json then (decisionJson d).compress else d.render]
+    return [if json then (Output.decisionJson d).compress else d.render]
   | "why" :: q :: flags => do
     let a ← Text.atom q
-    let o ← options flags
+    let json := flags.length % 2 == 1 && flags.getLast? == some "--json"
+    let o ← options (if json then flags.dropLast else flags)
     unless o.hide.isEmpty && o.someOf.isEmpty do throw "why shows the grounds before quantification"
-    let answer ← m.ask a o
+    let answer ← m.answer a o
     let hits ← m.why a o
+    if json then return [(Output.answerJson answer (some hits)).compress]
     let rows := hits.filterMap fun (g,d) =>
       if d == .result false then none else
         let extra := if g.witnesses.isEmpty then "" else " [" ++ binding g.witnesses ++ "]"
         some s!"  {g.label}{extra}  {d.render}"
-    return s!"{a}  {answer.render}" :: rows
+    return s!"{a}  {answer.condition.render}" :: rows
   | "plan" :: action :: reports => do
     let p ← Choice.prepare m action reports
     let rows := p.plan
@@ -108,17 +102,21 @@ private def query (m : Model) (args : List String) : Except String (List String)
     let unit := if depth == 1 then "request" else "requests"
     return s!"minimum worst case {depth} {unit}" :: inquiryText "" tree
   | "reports" :: action :: names => do
+    let json := names.getLast? == some "--json"
+    let names := if json then names.dropLast else names
     let p ← Choice.prepare m action names
-    return [(← p.disclosures names).render]
+    let d ← p.disclosures names
+    return [if json then (Output.tree (fun k => ("report",Lean.toJson k)) d).compress else d.render]
   | _ => throw usage
 
-private def compareBooks (m n : Model) (q : String) : Except String (List String) := do
-  let a ← Text.atom q
+private def compareBooks (m n : Model) (a : Atom) : Except String (List String) := do
   let d ← m.distinguish n a
-  let some path := d.witness | return ["agree on " ++ toString a]
-  let w := fun k => (path.lookup k).getD (Law.Options.base {} k)
-  let setup := binding (path.map fun (k,v) => (toString k, toString v))
-  return [s!"disagree when {d.render}", s!"[{setup}] gives {m.run w (.cell a)} vs {n.run w (.cell a)}"]
+  let record ← Review.domains m n
+  let scope := if record.lost == .result false && record.gained == .result false then [] else
+    [s!"shared records only · lost {record.lost.render} · gained {record.gained.render}"]
+  let some w ← Review.replay m n a d | return scope ++ ["agree on " ++ toString a]
+  let setup := binding (w.settings.map fun (k,v) => (toString k, toString v))
+  return scope ++ [s!"disagree when {d.render}", s!"[{setup}] gives {w.before} vs {w.after}"]
 
 private def getResult (r : Except String α) : IO α :=
   match r with
@@ -154,9 +152,18 @@ private def loadSource (read : Reader) (file : String) : IO Compose.Assembly := 
   let book ← getResult ((read.parse (← IO.FS.readFile file)).mapError fun msg => s!"{file} — {msg}")
   return {book}
 
-private def loadBook (read : Reader) (file : String) : IO Model := do
+private def loadBook (read : Reader) (file : String) (build : Book → Except String Model) : IO Model := do
   let b := (← loadSource read file).book
-  getResult (b.build.mapError fun msg => s!"{file} — {msg}")
+  getResult ((build b).mapError fun msg => s!"{file} — {msg}")
+
+private def requested (args : List String) (b : Book) : Except String Model := do
+  match args with
+  | "ask" :: q :: _ | "why" :: q :: _ => b.buildFor [← Text.atom q]
+  | "possible" :: _ => b.buildFor []
+  | "plan" :: names => b.buildRelations names
+  | "reports" :: names | "inquire" :: names =>
+    b.buildRelations (if names.getLast? == some "--json" then names.dropLast else names)
+  | _ => b.build
 
 private def reader (args : List String) : IO (Reader × List String) := do
   match args with
@@ -248,14 +255,23 @@ def main (args : List String) : IO UInt32 := do
       discard <| getResult b.build
       IO.print s
       return 0
+    if let "review" :: file :: other :: name :: flags := args then
+      unless flags.isEmpty || flags == ["--json"] do throw (IO.userError usage)
+      let r ← getResult (Review.ofBooks (← loadSource read file) (← loadSource read other) name)
+      IO.println (if flags.isEmpty then Output.reviewText r else (Output.reviewJson r).compress)
+      return 0
+    if let "distinguish" :: file :: other :: q :: flags := args then
+      unless flags.isEmpty || flags == ["--json"] do throw (IO.userError usage)
+      let a ← getResult (Text.atom q)
+      let m ← loadBook read file (·.buildFor [a])
+      let n ← loadBook read other (·.buildFor [a])
+      if flags.isEmpty then
+        for row in ← getResult (compareBooks m n a) do IO.println row
+      else IO.println (← getResult (Output.comparisonJson m n a)).compress
+      return 0
     let cmd :: file :: rest := args | throw (IO.userError usage)
-    let m ← loadBook read file
-    let result ← match cmd :: rest with
-      | ["distinguish",other,q] => do pure (compareBooks m (← loadBook read other) q)
-      | _ => pure (query m (cmd :: rest))
-    match result with
-    | .ok rows => for row in rows do IO.println row
-    | .error e => throw (IO.userError e)
+    let m ← loadBook read file (requested (cmd :: rest))
+    for row in ← getResult (query m (cmd :: rest)) do IO.println row
     return 0
   catch e =>
     IO.eprintln e

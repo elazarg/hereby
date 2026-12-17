@@ -2,7 +2,7 @@
 
 The publication target is a [`Law.Book`](../Law/Syntax.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare nineteen examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
+To compare twenty examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
 
 ## Inspect a phrase
 
@@ -29,6 +29,14 @@ The JSON contains the checked `page`, its ordered `blocks` and compact `source` 
 In **Council majority**, open **Shared definitions**. Follow `vote.passed` to the rule or choose **Competing plans** to see the same calculation applied to trustees. Change from a common panel to separate panels while keeping the signatures fixed. The example permits each trustee to sign one plan or neither. Both panels can authorize a plan.
 
 The [builder](audit.py) compares formal sources for shared identities across the displayed books. It runs the attached contracts on the finite records before labelling properties verified. [Shared concepts](../library/README.md) describes the checks and their limits.
+
+## Replay an amendment
+
+In **Council majority**, select **Accept ties**. Compare the school result and the bridge ground. Try **Wording only** to see the changed electorate phrase in both languages. Select **Ballots cast** and tick Bo's objection. Use **Show a record where this changes** to load an example from the comparison.
+
+In **One registry slot**, select **Accept ties**. Give Ada and Bo different plans. Both pass and none of the three entries is permitted. Give them the same plan. Filing it now works for this record. The warning remains because it covers every admissible record. The safeguard comes from a separate contract and the information requirement comes from `reports`.
+
+The [amendment review](../docs/amendments.md) supplies the comparisons and examples. This reader pairs controls only for editions with identical admissible records and tuple rosters. The builder rejects differences in either and checks that it can evaluate the answer and domain with the available controls.
 
 ## Compare two scopes of uncertainty
 

@@ -22,9 +22,16 @@ def normalize (u : UnitExpr) : UnitExpr := Id.run do
 def times (x y : UnitExpr) : UnitExpr :=
   normalize ⟨x.numerator ++ y.numerator,x.denominator ++ y.denominator⟩
 
+/-- An inferred axis can itself be called "1" or contain a slash. -/
+private def axis (name : String) : String :=
+  if name.toNat?.isSome || name.startsWith "\\" ||
+      name.toList.any (fun c => c.isWhitespace || "/#\"(),:=<>+*".contains c) then
+    "\"" ++ name.replace "\"" "\"\"" ++ "\""
+  else name
+
 def render (u : UnitExpr) : String :=
-  let top := if u.numerator.isEmpty then "1" else String.intercalate " * " u.numerator
-  u.denominator.foldl (fun s d => s ++ " / " ++ d) top
+  let top := if u.numerator.isEmpty then "1" else String.intercalate " * " (u.numerator.map axis)
+  u.denominator.foldl (fun s d => s ++ " / " ++ axis d) top
 end UnitExpr
 
 def SortSpec.normal : SortSpec → SortSpec
@@ -129,6 +136,13 @@ def annotation (b : Book) (name : String) : Option SortSpec :=
   b.sorts.lookup name <|> do
     let .linear u ← (b.measureOf name).toOption | none
     return .unit u
+
+/-- Preserve explicit declarations in their source order, then fill in
+    every unit that a client can use without an explicit declaration. -/
+def annotations (b : Book) : List (String × SortSpec) :=
+  b.sorts ++ b.domains.filterMap fun (name,_) => do
+    guard (b.sorts.lookup name).isNone
+    return (name,← b.annotation name)
 
 private def scope (b : Book) (env vars : Binding) : Except String Binding := do
   let mut next := env

@@ -38,6 +38,8 @@ category delivered = Event
 
 Use plain `Person` for both arguments when interchanging them is a meaningful operation in the rule. Field names alone document the order. The role types enforce it. A role refers directly to a declared domain and has no separate roster. Extending the domain extends all its roles.
 
+The underlying domain is the role's *carrier*. In the [symmetry experiment](../experiments/symmetry), exchanging Ada and Bo in `Person` exchanges them in every sender and recipient position as well. A parcel called Ada keeps its name because it belongs to a different carrier.
+
 `kind` makes a domain opaque to arithmetic, even if its identifiers happen to be digits. The names in `kind` and `category` are the author's vocabulary. Distinct domains of kind `Entity` keep distinct identities. Categories classify relations and default to `Proposition`. A consumer can require `Event` or `Obligation` in a contract or on an input replaced by `supply`. Each relation still answers a Boolean question in a given record. The book must define what an obligation entails and how it ends.
 
 ## Quantities
@@ -82,6 +84,10 @@ The reader recovers the logical arguments and checks the selected inflection aga
 ## Check promises independently
 
 `law types BOOK` emits a reusable interface in the book notation. It can run before the evidence is complete. `law check BOOK` also validates the record and constructs the evaluation schedule. To write a contract, keep the declarations that a client requires. Omit a `type` line when the implementation may choose its roster. Retaining one requires the identical list. Input modes, field names, role types and their order must match the signatures you keep. A bare `define` requires an output.
+
+The exported interface makes default units and predicate categories explicit. For `type Price = 1, 2`, the export includes `unit Price = Price`. A replacement declaring `unit Price = day` or `kind Price = Person` fails this contract, even if every relation has the same signature. In a handwritten contract you can omit the unit line to leave the interpretation open, or keep the unit and omit the roster to accept other prices.
+
+Double quotes protect unit names that could be read as numbers or quotients. In `unit Rate = "Quantity/day" / "1"`, the numerator is a single axis named `Quantity/day` and the denominator is an axis named `1`. An unquoted leading `1` is dimensionless.
 
 Each definition with clauses in the contract is a fresh property. It must hold for every tuple of its head in every admissible record of this book. Properties can use ordinary quantifiers, counts, other properties and comparisons across records. The contract cannot add evidence or assumptions. All provisions are enabled. The book's roster, evidence and assumptions bound this guarantee. As for ordinary questions, enumeration can report a resource limit.
 

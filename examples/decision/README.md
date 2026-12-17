@@ -1,42 +1,62 @@
-# Which majority?
+# What changes when a tie can win?
 
-All four books import [the same strict majority](../../library/decision/majority.lib). A voter counts once per proposal. Each client supplies the electorate and the affirmative votes. The rule doubles the count of eligible supporters and compares it with the whole electorate. The [contract](../../library/decision/majority.contract) independently compares the two groups, eligible supporters and all remaining eligible voters. It checks both directions in every admitted record.
+A council and a trust both use [strict majority](../../library/decision/majority.lib). Consider replacing it with [at least half](../../library/decision/half.lib). The very same amendment lets a school motion pass and leaves a registrar with no permitted action.
 
-Run these commands from the repository root after `lake build`.
+Each client binds two predicates, who counts and who favours the proposal. [The new rule](../../library/decision/half.law) requires a nonempty electorate and compares twice the number of eligible supporters with its size. Its [contract](../../library/decision/half.contract) checks the result independently. At least one eligible voter must support the proposal and supporters must be at least as numerous as all other eligible voters. Both versions use the same English and Hebrew terms for passing.
+
+Run from the repository root after `lake build`.
 
 ```sh
 law=.lake/build/bin/law
 d=examples/decision
-"$law" concepts "$d/council.parts" "$d/trustees.parts"
-"$law" distinguish "$d/council.parts" "$d/participants.parts" 'vote.passed(park)'
-"$law" publish "$d/participants.parts" he @
-"$law" verify "$d/trustees.parts"
-"$law" verify "$d/trustees.parts" "$d/exclusive.contract"
+"$law" concepts "$d/council.parts" "$d/pair.parts" "$d/council-half.parts" "$d/pair-half.parts"
 python3 -B "$d/check.py"
 ```
 
-`concepts` shows how each client binds the two types and two predicates. In the council the electorate is a rule. In the trust it is recorded panel membership. The replay checks the library contract for each binding, compares outcomes in every admissible record and reads the published English and Hebrew laws back into the same source.
+## Change one line of the council manifest
 
-## The council
-
-Ada votes for the park. Cy abstains. Bo either abstains or objects. The two books read the same ballots. Only the definition of the electorate changes.
-
-| Motion | All entitled members | Participants only |
-| --- | --- | --- |
-| Park | Never | Exactly when Bo abstains (`¬?objection`) |
-| School | Never | Never |
-| Empty electorate | Never | Never |
-| Bridge | Always | Always |
-
-The school vote is tied after excluding Bo’s recused vote. No one is eligible for the empty vote. The bridge wins two to one.
-
-## The trust
-
-Each trustee can sign at most one of two plans. With a common panel of three, any two majorities share a signer. The [trust’s extra contract](exclusive.contract) therefore holds. With [separate panels](panels.law), Ada can authorize East while Bo and Cy authorize West. Both votes still satisfy the library contract.
+Each comparison starts from [the original council](council.parts) with the [same ballots](ballots.law). Compare the entire output relation.
 
 ```sh
-"$law" ask "$d/panels.parts" 'double_authorization()'
-"$law" verify "$d/panels.parts" "$d/exclusive.contract"
+"$law" review "$d/council.parts" "$d/council-wording.parts" vote.passed
+"$law" review "$d/council.parts" "$d/participants.parts" vote.passed
+"$law" review "$d/council.parts" "$d/council-half.parts" vote.passed
 ```
 
-The first command gives `?adaEast ∧ ?boWest ∧ ?cyWest`. The second intentionally returns a counterexample and exit status 2.
+| One change | Park | School | Empty electorate | Bridge |
+| --- | --- | --- | --- | --- |
+| Original | Fails | Fails | Fails | Passes |
+| [Wording](wording.terms) | Fails | Fails | Fails | Passes |
+| [Count only participants](participants.law) | Passes if Bo abstains | Fails | Fails | Passes |
+| [Accept ties](council-half.parts) | Fails | Passes | Fails | Passes |
+
+**Wording.** The electorate phrase changes in both languages. The replay publishes both editions, reads each back, and checks that the source, answers and grounds agree. Try `"$law" publish "$d/council-wording.parts" he @`.
+
+**Local rule.** Ada votes for the park and Cy abstains. Bo either objects or abstains. Counting only valid ballots lets Ada carry the motion alone exactly when Bo abstains (`¬?objection`). The trust still supplies its own electorate from its panel records.
+
+**Shared rule.** Excluding Bo's recused ballot leaves a one-to-one school vote. Accepting ties now carries the motion. An empty electorate still fails, even with an ineligible ballot in favour. The bridge passes two to one either way. Its direct ground changes from `vote.Strict majority` to `vote.At least half`.
+
+## Check the same amendment at the trust
+
+[Ada and Bo](pair.law) sit on both panels. Each trustee may sign at most one plan. Cy has no seat. The trust requires that [at most one plan be authorized](exclusive.contract). The [registry](register.law) must file the sole approved plan or close the case if none passes.
+
+```sh
+"$law" review "$d/pair.parts" "$d/pair-half.parts" vote.passed
+"$law" review "$d/pair.parts" "$d/pair-half.parts" disposition
+"$law" plan "$d/pair.parts" disposition approval
+for book in "$d/pair.parts" "$d/pair-half.parts"; do
+  "$law" verify "$book"
+  "$law" reports "$book" disposition approval vote.passed
+  "$law" plan "$book" disposition vote.passed
+done
+"$law" verify "$d/pair.parts" "$d/exclusive.contract"
+"$law" verify "$d/pair-half.parts" "$d/exclusive.contract"
+```
+
+Under strict majority, hearing that a plan passed (`approval`) leaves the registrar unable to choose between filing East and filing West. The list of approved plans (`vote.passed`) suffices.
+
+Now let Ada sign East and Bo sign West. Under strict majority neither plan passes, so the registrar closes the case. Under the amendment both plans pass. Even a complete list of approvals leaves no permitted action. The report condition changes from `vote.passed` to `never`. Both library contracts pass. The final command checks the trust's own safeguard and intentionally returns status 2.
+
+The original [three-person panel](trustees.parts) and [separate panels](panels.parts) isolate a second cause of double authorization. A common strict majority must share a signer with any other majority on that panel. Separate panels can approve both plans even under strict majority. Try `"$law" ask "$d/panels.parts" 'double_authorization()'` to see exactly when.
+
+The replay covers both council records and all 27 admissible signature profiles in each respective book. These checks are relative to the supplied rosters, evidence and assumptions.

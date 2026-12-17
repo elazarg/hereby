@@ -14,6 +14,7 @@ BOOKS = [
     ("preemption", "Conflicting duties", None, None),
     ("overtime", "Overtime", None, None),
     ("council", "Council majority", None, None),
+    ("registry", "One registry slot", None, None),
     ("trustees", "Competing plans", None, None),
     ("grants", "Equal treatment", "examples/properties/grants.parts",
      "The charter allows exam results alone to matter. Turn off the award to Ada. With the residence preference still in force, which tests now pass? Suspension is a separate provision."),
@@ -132,7 +133,7 @@ def compare(folder, name, original):
 
 
 def build(folder, name, title, path, note):
-    if name in {"council", "trustees"}:
+    if name in {"council", "trustees", "registry"}:
         return decision(folder, name, title)
     if name in ALTERNATIVES:
         manifests, note, questions = ALTERNATIVES[name]
@@ -280,8 +281,12 @@ def answers(item, path, questions, switches=(), findings=()):
     flags = [arg for label, _ in switches for arg in ("--vary", label)]
     for question, target in questions:
         if flags or findings:
-            answer = json.loads(run(LAW, "ask", path, target, *flags, "--json"))
+            result = json.loads(run(LAW, "ask", path, target, *flags, "--full-json"))
+            answer = result["condition"]
             validate(answer)
+            validate(result["domain"])
+            if result["domain"] != item.setdefault("domain", result["domain"]):
+                raise ValueError("these controls require one common record domain")
         else:
             answer = run(LAW, "ask", path, target).strip()
         relation = target.split("(")[0] + "("
@@ -310,11 +315,38 @@ def inquiry(item, path):
     ])
 
 
+def amendment(original, proposed, questions):
+    # Read conditions and grounds from the engine. The reader controls the
+    # record. The summary covers all admissible settings of those controls.
+    targets = {target for _, target in questions}
+    rows = {}
+    for relation in sorted({t.split("(")[0] for t in targets}):
+        review = json.loads(run(LAW, "review", original["path"], proposed["path"], relation, "--json"))
+        if review["gained"] or review["lost"] or review["added"] or review["removed"]:
+            raise ValueError("paired controls require identical record and tuple domains")
+        for row in review["results"]:
+            if row["target"] in targets:
+                rows[row["target"]] = row
+    if targets != rows.keys():
+        raise ValueError("incomplete amendment review")
+    return dict(rows=rows, sameSource=original["source"] == proposed["source"])
+
+
+def safeguards(path):
+    contract = Path(path).parent / "exclusive.contract"
+    checked = subprocess.run([LAW, "verify", path, contract], text=True, stdout=subprocess.PIPE)
+    if checked.returncode not in (0, 2):
+        checked.check_returncode()
+    policy = json.loads(run(LAW, "reports", path, "disposition", "approval", "vote.passed", "--json"))
+    return dict(exclusive=checked.returncode == 0, policy=policy)
+
+
 def decision(folder, name, title):
     if name == "council":
-        books, labels = ("council", "participants"), ("All entitled", "Ballots cast")
-        note = ("Ada votes for the park and Cy abstains. Does the motion pass? Change who counts "
-                "toward the majority, then give Bo a vote against. The same majority rule also decides the trust’s plans.")
+        books = ("council", "participants", "council-half", "council-wording")
+        labels = ("Original", "Ballots cast", "Accept ties", "Wording only")
+        note = ("Ada backs the park, Cy abstains and Bo can object. The school vote is tied after a recusal. "
+                "Each edit starts from the original strict majority of all eligible members.")
         questions = [("Park motion passes", "vote.passed(park)"), ("Bridge motion passes", "vote.passed(bridge)"),
                      ("School motion passes after a recusal", "vote.passed(school)"),
                      ("A motion passes with no eligible voters", "vote.passed(empty)")]
@@ -329,14 +361,27 @@ def decision(folder, name, title):
         menus = [(who, [(plan, who.lower() + plan) for plan in ("East", "West")],
                   "East" if who == "Ada" else "West") for who in ("Ada", "Bo", "Cy")]
         findings = [(key, label) for _, options, _ in menus for label, key in options]
+        if name == "registry":
+            books, labels = ("pair", "pair-half"), ("Strict majority", "Accept ties")
+            note = ("Ada and Bo sit on both panels. Cy has no vote. Each trustee may sign at most one plan. "
+                    "The registrar has to record every approval in a single slot.")
+            questions.extend([("File East", "disposition(fileEast)"), ("File West", "disposition(fileWest)"),
+                              ("Close without filing", "disposition(close)")])
+            menus[-1] = ("Cy", menus[-1][1], "")
+    slugs = {"council": ["", "ballots", "ties", "wording"],
+             "registry": ["", "ties"], "trustees": ["", "panels"]}[name]
     editions = []
     for book in books:
         path = "examples/decision/" + book + ".parts"
         item = edition(folder, name, path, terms="@")
         answers(item, path, questions, findings=findings)
         item.update(path=path, menus=menus, remember=name)
+        if name == "registry":
+            item["safeguards"] = safeguards(path)
+        if editions:
+            item["amendment"] = amendment(editions[0], item, questions)
         editions.append(item)
-    return dict(id=name, title=title, note=note, labels=labels, editions=editions)
+    return dict(id=name, title=title, note=note, labels=labels, editions=editions, slugs=slugs)
 
 
 def expanded(folder, name, title, base, manifests, tables, note, questions):
@@ -363,6 +408,7 @@ if __name__ == "__main__":
     run(LAW, "concepts", *(e["path"] for b in data for e in b["editions"] if e.get("concepts")))
     template = Path("views/audit.html").read_text(encoding="utf-8")
     template = template.replace("/*INSPECTOR*/", Path("views/inspect.js").read_text(encoding="utf-8"))
+    template = template.replace("/*REVIEW*/", Path("views/review.js").read_text(encoding="utf-8"))
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     out = Path(".lake/audit/index.html")
     out.parent.mkdir(exist_ok=True)

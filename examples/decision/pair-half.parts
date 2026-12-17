@@ -1,0 +1,11 @@
+book trustees.law
+book register.law
+record signatures.law
+record pair.law
+use ../../library/decision/half.lib as vote
+bind vote.Voter Trustee
+bind vote.Proposal Plan
+bind vote.eligible on_panel
+bind vote.favours signs
+terms trustees.terms
+terms register.terms

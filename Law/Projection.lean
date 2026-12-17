@@ -90,7 +90,7 @@ private def project (cols : List (String × Nat)) (a : Atom) : Atom :=
     and duplicate witnesses unobservable. -/
 def check (b : Book) (result : String) (remove : List String) : Except String Report := do
   let cols ← columns b remove
-  let m ← b.build
+  let m ← b.buildRelations [result]
   let outputs := m.outputs.filter (·.name == result)
   if outputs.isEmpty then throw s!"unknown output relation {result}"
   let evidence ← b.record

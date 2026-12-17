@@ -81,10 +81,21 @@ def formula(text, names):
     return lambda v: bool(eval(source, {"__builtins__": {}}, {"v": v}))
 
 
-def evaluate(tree, values):
+def settings(names):
+    if len(names) > 10:
+        raise Failure("too many parameters to tabulate")
+    for bits in itertools.product([False, True], repeat=len(names)):
+        yield dict(zip(names, bits))
+
+
+def evaluate(tree, values, *, reports=False):
     """Read one leaf without changing the alternatives available inside a rule."""
     while not isinstance(tree, bool):
-        if "finding" in tree:
+        if not isinstance(tree, dict) or "yes" not in tree or "no" not in tree:
+            raise Failure("invalid decision tree: %s" % tree)
+        if reports:
+            key = tree.get("report")
+        elif "finding" in tree:
             key = tree["finding"]
         elif "provision" in tree:
             key = "[" + tree["provision"] + "]"
@@ -94,6 +105,28 @@ def evaluate(tree, values):
             raise Failure("unexpected parameter in answer: %s" % key)
         tree = tree["yes" if values[key] else "no"]
     return tree
+
+
+def replay(witness, names, disagreement, before, after):
+    """Check the path and the reported outcomes in the original open books."""
+    if not isinstance(witness, dict) or not isinstance(witness.get("settings"), list):
+        raise Failure("missing or malformed disagreement witness")
+    given = {}
+    for part in witness["settings"]:
+        if (not isinstance(part, dict) or part.get("finding") not in names or
+                part["finding"] in given or not isinstance(part.get("value"), bool)):
+            raise Failure("bad witness setting: %s" % part)
+        given[part["finding"]] = part["value"]
+    # Every completion must witness a real disagreement. The displayed
+    # outcomes use the engine's false default for unspecified findings.
+    for extra in settings([name for name in names if name not in given]):
+        if not evaluate(disagreement, {**given, **extra}):
+            raise Failure("witness does not guarantee disagreement: %s" % given)
+    values = dict.fromkeys(names, False)
+    values.update(given)
+    if (witness.get("before") is not evaluate(before, values) or
+            witness.get("after") is not evaluate(after, values)):
+        raise Failure("witness outcomes do not replay: %s" % witness)
 
 
 class Scenario:
@@ -119,7 +152,8 @@ class Scenario:
                     raise Failure(err or source)
                 lines += source.splitlines()
             else:
-                lines += open(path, encoding="utf-8").read().split("\n")
+                with open(path, encoding="utf-8") as f:
+                    lines += f.read().split("\n")
         return lines + self.facts
 
     def verdict(self, tmp, lines, query, flags):
@@ -128,23 +162,31 @@ class Scenario:
             raise Failure(err or out)
         return out
 
+    def json_result(self, *args):
+        code, out, err = law([*args, "--json"], self.lex)
+        if code:
+            raise Failure(err or out)
+        try:
+            return json.loads(out)
+        except json.JSONDecodeError as exc:
+            raise Failure("invalid %s response: %s" % (args[0], exc)) from exc
+
     def admissible(self, tmp, want):
         """Check the expected domain independently, including every exclusion."""
         lines = self.source(self.base)
         names = findings(lines, self.words)
         test = formula(want, names)
-        if len(names) > 10:
-            raise Failure("too many findings to tabulate")
+        tree = self.json_result("possible", self.write(tmp, lines))
         admitted = []
-        for bits in itertools.product([False, True], repeat=len(names)):
-            values = dict(zip(names, bits))
+        for values in settings(names):
             path = self.write(tmp, close(lines, self.words, values))
             code, out, err = law(["check", path], self.lex)
             if code and "no admissible world" not in err:
                 raise Failure(err or out)
-            if test(values) != (code == 0):
+            expected = test(values)
+            if expected != (code == 0) or evaluate(tree, values) != expected:
                 raise Failure("unexpected admissibility for %s" % values)
-            if test(values):
+            if expected:
                 admitted.append(values)
         if not admitted:
             raise Failure("use an explicit error check for contradictory assumptions")
@@ -176,14 +218,11 @@ class Scenario:
         pairs = list(zip(flags[0::2], flags[1::2]))
         hidden = [v for k, v in pairs if k in ("--all", "--some")]
         clauses = ["[%s]" % v for k, v in pairs if k == "--vary"]
-        tree = json.loads(self.verdict(tmp, lines, query, flags + ["--json"]))
+        tree = self.json_result("ask", self.write(tmp, lines), query, *flags)
         free = [n for n in findings(lines, self.words) if n not in hidden] + clauses
         test = formula(want, free)
-        if len(free) > 10:
-            raise Failure("too many findings to tabulate")
         seen = set()
-        for bits in itertools.product([False, True], repeat=len(free)):
-            values = dict(zip(free, bits))
+        for values in settings(free):
             if self.admitted is not None and not any(
                     all(k not in values or values[k] == b for k, b in world.items())
                     for world in self.admitted):
@@ -218,6 +257,8 @@ class Scenario:
         code, out, err = law(["plan", self.write(tmp, self.source(self.base)), action] + reports, self.lex)
         if code != 0:
             raise Failure(err or out)
+        if not out.startswith(("policy exists", "no policy")):
+            raise Failure("unexpected plan result: %s" % out)
         return out.startswith("policy exists")
 
     def plan(self, tmp, action, reports, want):
@@ -227,44 +268,53 @@ class Scenario:
 
     def reports(self, tmp, action, names, want):
         test = formula(want, names)
-        for bits in itertools.product([False, True], repeat=len(names)):
-            chosen = [n for n, b in zip(names, bits) if b]
-            if self.policy(tmp, action, chosen) != test(dict(zip(names, bits))):
-                raise Failure("reports %s: expected %s" % (chosen or "none",
-                              "a policy" if test(dict(zip(names, bits))) else "no policy"))
-        code, out, err = law(["reports", self.write(tmp, self.source(self.base)), action] + names, self.lex)
-        if code != 0:
-            raise Failure(err or out)
+        tree = self.json_result("reports", self.write(tmp, self.source(self.base)), action, *names)
+        for values in settings(names):
+            chosen = [name for name in names if values[name]]
+            expected = test(values)
+            if evaluate(tree, values, reports=True) != expected:
+                raise Failure("wrong reports condition for %s" % (chosen or "no reports"))
+            if self.policy(tmp, action, chosen) != expected:
+                raise Failure("plan disagrees with reports for %s" % (chosen or "no reports"))
 
     def distinguish(self, tmp, other, query, want):
-        a = self.write(tmp, self.source(self.base), "book")
-        b = self.write(tmp, self.source([other]), "other")
-        code, out, err = law(["distinguish", a, b, query], self.lex)
-        if code != 0:
-            raise Failure(err or out)
-        got = "agree" if out.startswith("agree") else "differ"
-        if want in ("agree", "differ"):
-            if got != want:
-                raise Failure("expected the books to %s, got: %s" % (want, out.split("\n")[0]))
-            return
-        # A condition: the two books differ exactly in the worlds it describes.
         mine, theirs = self.source(self.base), self.source([other])
-        first, second = (json.loads(self.verdict(tmp, src, query, ["--json"])) for src in (mine, theirs))
+        a, b = self.write(tmp, mine), self.write(tmp, theirs, "other")
+        result = self.json_result("distinguish", a, b, query)
+        fields = {"target", "beforeDomain", "afterDomain", "domain", "lost", "gained",
+                  "disagreement", "witness"}
+        if not isinstance(result, dict) or not fields.issubset(result):
+            raise Failure("incomplete comparison: %s" % result)
+        if not isinstance(result["target"], str) or "".join(result["target"].split()) != "".join(query.split()):
+            raise Failure("wrong comparison target: %s" % result["target"])
+        # Ask each book separately. Settling the facts in advance can change
+        # an across question, and either book can restrict the shared records.
+        left, right = (self.json_result("possible", path) for path in (a, b))
+        before, after = (self.json_result("ask", path, query) for path in (a, b))
         free = list(dict.fromkeys(findings(mine, self.words) + findings(theirs, self.words)))
-        test, some = formula(want, free), False
-        for bits in itertools.product([False, True], repeat=len(free)):
-            values = dict(zip(free, bits))
-            if self.admitted is not None and not any(
-                    all(k not in values or values[k] == b for k, b in world.items())
-                    for world in self.admitted):
-                continue
-            x, y = evaluate(first, values), evaluate(second, values)
-            some = some or x != y
-            if (x != y) != test(values):
-                setting = ", ".join("%s=%s" % (k, "yes" if b else "no") for k, b in values.items())
-                raise Failure("with %s the books give %s and %s" % (setting, x, y))
-        if some != (got == "differ"):
-            raise Failure("distinguish says %s" % out.split("\n")[0])
+        test = None if want in ("agree", "differ") else formula(want, free)
+        common, some = False, False
+        for values in settings(free):
+            x, y = evaluate(left, values), evaluate(right, values)
+            both = x and y
+            differs = both and evaluate(before, values) != evaluate(after, values)
+            for key, expected in (("beforeDomain", x), ("afterDomain", y),
+                                  ("domain", both), ("lost", x and not y),
+                                  ("gained", y and not x), ("disagreement", differs)):
+                if evaluate(result[key], values) != expected:
+                    raise Failure("wrong %s for %s" % (key, values))
+            if both and test is not None and differs != test(values):
+                raise Failure("unexpected comparison for %s" % values)
+            common |= both
+            some |= differs
+        if not common:
+            raise Failure("comparison succeeded with no common admissible record")
+        if test is None and some != (want == "differ"):
+            raise Failure("expected the books to %s" % want)
+        if some:
+            replay(result["witness"], free, result["disagreement"], before, after)
+        elif result["witness"] is not None:
+            raise Failure("unexpected witness for agreement")
 
     def roundtrip(self, tmp, want):
         """Transcribe to the default vocabulary and back. Nothing may change."""
@@ -322,11 +372,7 @@ class Scenario:
         elif kind == "plan":
             self.plan(tmp, parts[0], parts[1:], want)
         elif kind == "inquire":
-            code, out, err = law(["inquire", self.write(tmp, self.source(self.base)),
-                                  *parts, "--json"], self.lex)
-            if code:
-                raise Failure(err or out)
-            policy = json.loads(out)
+            policy = self.json_result("inquire", self.write(tmp, self.source(self.base)), *parts)
             got = "none" if policy is None else str(policy["maxRequests"])
             if got != want:
                 raise Failure("expected worst-case requests %s, got %s" % (want, got))

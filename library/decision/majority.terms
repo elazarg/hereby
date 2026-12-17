@@ -2,3 +2,4 @@ language | en | he
 role motion Proposal | proposal P | הצעה א
 role voter Voter | voter V | מצביע א
 passed | $1 passes | $1 מתקבלת
+!passed | $1 does not pass | $1 אינה מתקבלת

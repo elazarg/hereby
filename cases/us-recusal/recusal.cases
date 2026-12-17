@@ -36,7 +36,18 @@ vary divests(spouse) = sells
 vary affected() = stake
 ? ask disqualified() = stake or not sells
 
-# (c): "should inform himself" is a separate duty to find out. Whether a judge
-# can comply with (b)(4) while ignoring (c) is a question about what an agent
-# knows and may learn, which the book cannot state.
-~ plan sit or step aside, observing only what a reasonable effort would reveal = policy
+== Observe only what the inquiry reveals
+book inquiry.parts
+yes discoverable(spouse)
+vary owns(spouse) = interest
+vary owns(child) = hidden
+? ask matches(sit) = not interest
+? ask matches(step_aside) = interest
+? plan matches = none
+? plan matches knows = policy
+
+== The inquiry leaves a separate appearance question unresolved
+yes discoverable(spouse)
+vary owns(spouse) = interest
+vary questioned() = appearance
+? plan matches knows = none

@@ -11,7 +11,7 @@ engine is known to fail today: it runs, counts as a gap, and is reported the
 day it passes. A line starting with `~` records an expectation the notation
 cannot yet express. It is counted and never executed.
 """
-import itertools, os, re, subprocess, sys, tempfile
+import itertools, json, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.environ.get("LAW", os.path.join(ROOT, ".lake", "build", "bin", "law"))
@@ -81,6 +81,21 @@ def formula(text, names):
     return lambda v: bool(eval(source, {"__builtins__": {}}, {"v": v}))
 
 
+def evaluate(tree, values):
+    """Read one leaf without changing the alternatives available inside a rule."""
+    while not isinstance(tree, bool):
+        if "finding" in tree:
+            key = tree["finding"]
+        elif "provision" in tree:
+            key = "[" + tree["provision"] + "]"
+        else:
+            raise Failure("unexpected provider in answer: %s" % tree)
+        if key not in values:
+            raise Failure("unexpected parameter in answer: %s" % key)
+        tree = tree["yes" if values[key] else "no"]
+    return tree
+
+
 class Scenario:
     def __init__(self, case, name, base, lex):
         self.case, self.name, self.base, self.lex = case, name, base, lex
@@ -97,7 +112,14 @@ class Scenario:
     def source(self, files):
         lines = []
         for name in files:
-            lines += open(os.path.join(self.case, name), encoding="utf-8").read().split("\n")
+            path = os.path.join(self.case, name)
+            if name.endswith(".parts"):
+                code, source, err = law(["source", path], self.lex)
+                if code:
+                    raise Failure(err or source)
+                lines += source.splitlines()
+            else:
+                lines += open(path, encoding="utf-8").read().split("\n")
         return lines + self.facts
 
     def verdict(self, tmp, lines, query, flags):
@@ -150,10 +172,11 @@ class Scenario:
             if got in ("always", "never"):
                 raise Failure("expected an open answer, got %s" % got)
             return
+        symbolic = got
         pairs = list(zip(flags[0::2], flags[1::2]))
-        hidden = [v for k, v in pairs if k == "--all"]
+        hidden = [v for k, v in pairs if k in ("--all", "--some")]
         clauses = ["[%s]" % v for k, v in pairs if k == "--vary"]
-        fixed = [x for k, v in pairs if k != "--vary" for x in (k, v)]
+        tree = json.loads(self.verdict(tmp, lines, query, flags + ["--json"]))
         free = [n for n in findings(lines, self.words) if n not in hidden] + clauses
         test = formula(want, free)
         if len(free) > 10:
@@ -165,17 +188,15 @@ class Scenario:
                     all(k not in values or values[k] == b for k, b in world.items())
                     for world in self.admitted):
                 continue
-            repeal = [x for c in clauses if not values[c] for x in ("--without", c[1:-1])]
-            got = self.verdict(tmp, close(lines, self.words, values), query, fixed + repeal)
+            got = "always" if evaluate(tree, values) else "never"
             target = "always" if test(values) else "never"
             seen.add(target)
             if got != target:
                 setting = ", ".join("%s=%s" % (k, "yes" if b else "no") for k, b in values.items())
                 raise Failure("with %s expected %s, got %s" % (setting or "no findings", target, got))
-        symbolic = self.verdict(tmp, lines, query, flags)
         constant = len(seen) == 1
         if constant != (symbolic in ("always", "never")) or (constant and symbolic not in seen):
-            raise Failure("symbolic answer %s disagrees with its closed cases" % symbolic)
+            raise Failure("symbolic answer %s disagrees with its leaves" % symbolic)
 
     def why(self, tmp, query, flags, want):
         code, out, err = law(["why", self.write(tmp, self.source(self.base)), query] + flags, self.lex)
@@ -228,12 +249,12 @@ class Scenario:
             return
         # A condition: the two books differ exactly in the worlds it describes.
         mine, theirs = self.source(self.base), self.source([other])
-        free = findings(mine, self.words)
+        first, second = (json.loads(self.verdict(tmp, src, query, ["--json"])) for src in (mine, theirs))
+        free = list(dict.fromkeys(findings(mine, self.words) + findings(theirs, self.words)))
         test, some = formula(want, free), False
         for bits in itertools.product([False, True], repeat=len(free)):
             values = dict(zip(free, bits))
-            x = self.verdict(tmp, close(mine, self.words, values), query, [])
-            y = self.verdict(tmp, close(theirs, self.words, values), query, [])
+            x, y = evaluate(first, values), evaluate(second, values)
             some = some or x != y
             if (x != y) != test(values):
                 setting = ", ".join("%s=%s" % (k, "yes" if b else "no") for k, b in values.items())
@@ -270,13 +291,18 @@ class Scenario:
             raise Failure("rejected for another reason: %s" % (err or out))
 
     def run(self, tmp, line):
-        command, _, want = line.partition(" = ")
+        split = line.rpartition if line.startswith("value ") else line.partition
+        command, _, want = split(" = ")
         if not command:
             raise Failure("missing expectation in: " + line)
         want = want.strip()
         kind, _, rest = command.strip().partition(" ")
         parts = rest.split()
-        if kind == "admissible":
+        if kind == "value":
+            code, out, err = law(["value", self.write(tmp, self.source(self.base)), rest], self.lex)
+            if code or out.split() != [want, "always"]:
+                raise Failure(err or "expected a fixed value of %s, received %s" % (want, out))
+        elif kind == "admissible":
             self.admissible(tmp, want)
         elif kind in ("ask", "why"):
             m = re.match(r"\s*(\S+\(.*?\))\s*(.*)$", rest)

@@ -30,6 +30,30 @@ yes registered_before_completion(mortgage)
 ? ask binds(option, bank) = entry
 ? ask binds(mortgage, tenant) = always
 
-# 11(5), (6): an entry made within fifteen working days after an official search
-# certificate does not affect a purchaser who completes within that time.
-~ ask binds(option, bank) with entry on day 3, certificate on day 1, completion on day 10 = never
+== The bank completes within the certificate period
+book search.parts
+yes certificate(1)
+yes entered(option,3)
+yes completion(10)
+? ask binds(option,bank) = never
+? ask binds(option,bank) --without 11(5) Entry after the certificate = always
+
+== A priority notice no later than the certificate preserves the entry
+yes certificate(1)
+yes entered(option,3)
+yes completion(10)
+yes priority(option,1)
+? ask binds(option,bank) = always
+
+== Completion during the fifteenth working day
+yes certificate(1)
+yes entered(option,3)
+yes completion(16)
+? ask binds(option,bank) = never
+
+== One closed day can move completion back inside the protected period
+yes certificate(1)
+yes entered(option,3)
+yes completion(17)
+vary registry_shut(4) = closed
+? ask binds(option,bank) = not closed

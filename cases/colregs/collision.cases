@@ -8,6 +8,10 @@ yes astern(A, B)
 ? ask give_way(B, A) = never
 ? why give_way(A, B) = 13.a Overtaking vessel!
 ? ask stand_on(B) = always
+? ask give_way(B, A) --without 13.a Overtaking vessel = always
+? why give_way(B, A) --without 13.a Overtaking vessel = 18 Responsibilities between vessels [k=power, l=sailing]!
+? ask give_way(B, A) --vary 13.a Overtaking vessel = not [13.a Overtaking vessel]
+? ask overtaking(A, B) --without 13.a Overtaking vessel = always
 
 == 18(a)(iv): the same two vessels, not overtaking
 yes kind(A, sailing)
@@ -24,6 +28,7 @@ yes to_starboard(B, A)
 vary doubt_astern(A, B) = unsure
 ? ask give_way(A, B) = unsure
 ? ask give_way(B, A) = not unsure
+? ask give_way(B, A) --without 13.a Overtaking vessel = always
 
 == 7(a), 15: the crossing rule needs risk of collision, and doubt about the risk is risk
 yes kind(A, power)
@@ -61,9 +66,3 @@ yes kind(A, fishing)
 yes kind(B, restricted)
 ? ask give_way(A, B) = always
 ? ask give_way(B, A) = never
-
-# Rule 13 says "notwithstanding"; Rule 18 says "except where Rule 13 otherwise
-# requires". Here both are folded into the conditions of Rules 15 and 18, so
-# striking Rule 13(a) does not bring Rule 18 back. With priority between
-# clauses as part of the book it would.
-~ ask give_way(B, A) --without 13.a Overtaking vessel, B power-driven, A sailing and overtaking = always

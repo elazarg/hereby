@@ -10,3 +10,4 @@ distribution_separate | distribution is a separate listed activity | הפצה מ
 exempt | $1 is exempt from the overtime provision | הוראת השעות הנוספות אינה חלה על $1
 !exempt | $1 is outside the exemption | הפטור אינו חל על $1
 overtime | $1 is entitled to overtime protection | $1 זכאי להגנה בגין שעות נוספות
+protected | the narrow construction protects $1 | הפרשנות המצמצמת מגינה על $1

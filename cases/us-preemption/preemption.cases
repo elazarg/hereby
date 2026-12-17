@@ -4,6 +4,7 @@
 vary brand_strengthened() = agency
 ? ask lawful(strengthen) = true
 ? ask conflict() = false
+? ask preempted() = never
 ? plan lawful = policy
 
 == PLIVA: the generic maker's only lawful act depends on someone else
@@ -14,6 +15,9 @@ vary brand_strengthened() = agency
 ? ask conflict() = not agency
 # "whether the private party could independently do under federal law what state law requires of it"
 ? ask lawful(strengthen) --all agency = never
+? ask lawful(strengthen) --some agency = always
+? ask preempted() = always
+? why preempted() = No independent compliance!
 ? plan lawful = none
 
 == PLIVA: knowing what the agency did does not help where nothing lawful remains
@@ -28,7 +32,13 @@ vary brand_strengthened() = agency
 ? ask conflict() --without State law Adequate warning = always
 ? ask conflict() --vary CBE Change before approval = not agency
 
-# Supremacy Clause: where compliance with both is impossible, the state duty
-# gives way. That is a rule about what the actor can secure in every world,
-# stated inside the book. A clause cannot yet quantify over a finding.
-~ ask preempted() defined as "no action is lawful whatever the agency does" = always for the generic maker
+== One fixed decision by the other party
+yes generic()
+yes brand_strengthened()
+? ask preempted() = never
+
+== The status of the manufacturer remains open
+vary generic() = copy
+vary brand_strengthened() = agency
+? ask conflict() = copy and not agency
+? ask preempted() = copy

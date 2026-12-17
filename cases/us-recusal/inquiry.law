@@ -1,0 +1,10 @@
+# Illustrative information model. There is no prior knowledge. An inquiry
+# reveals an interest precisely when it exists and is discoverable.
+# The menu asks for the decision that matches the finding of disqualification.
+type Decision = sit, step_aside
+input discoverable(Holder) closed
+define knows(h:Holder)
+  under "455(c) What the inquiry reveals" if discoverable(h) and interest(h)
+define matches(d:Decision)
+  under "Step aside on disqualification" if d = @step_aside and disqualified()
+  under "Sit otherwise" if d = @sit and not disqualified()

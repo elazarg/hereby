@@ -1,0 +1,7 @@
+# This record is limited to XVIII and legislative ratifications.
+input ratified(State, Day) closed
+assume every s:State (count d:Day (ratified(s,d)) <= 1)
+define threshold(t:Date)
+  under "V Three quarters by date" if 4 * count s:State (some d:Day (ratified(s,d) and d <= t)) >= 3 * size State
+define three_fourths(a:Article, m:Mode, t:Date)
+  under "V Crossing the threshold" if a = @XVIII and m = @legislatures and threshold(t) and 4 * count s:State (some d:Day (ratified(s,d) and d < t)) < 3 * size State

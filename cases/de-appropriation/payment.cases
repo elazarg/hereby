@@ -36,8 +36,27 @@ yes older(tax, rent)
 ? ask redeemed_first(rent) = pledge_released
 ? ask redeemed_first(tax) = not pledge_released
 
-# The amounts. A payment of 500 on debts of 600 and 400 that are equal on
-# every criterion redeems 300 and 200. A payment exceeding the first debt
-# continues with the next. Both need division and subtraction.
-~ ask credited(rent, 300) from a payment of 500 on rent 600 and tax 400 = always
-~ ask credited(loan, 100) from a payment of 700 on rent 600 then loan 900 = always
+== Equal ranks split the payment by balances
+book rules.law allocation.law
+type Amount = 100, 200, 250, 300, 400, 500, 600
+type Payment = 500
+yes owes(rent,600)
+yes owes(tax,400)
+yes paid(500)
+? ask credited(rent,300) = always
+? ask credited(tax,200) = always
+? value sum d:Debt, k:Amount (credited(d,k)) = 500
+? ask credited(rent,250) = never
+? ask credited(loan,100) = never
+
+== Pay the higher rank first and carry the remainder to the next
+type Amount = 100, 600, 700, 900
+type Payment = 700
+yes owes(rent,600)
+yes owes(loan,900)
+yes paid(700)
+? ask credited(rent,600) = always
+? ask credited(loan,100) = always
+? value sum d:Debt, k:Amount (credited(d,k)) = 700
+? ask credited(loan,700) = never
+? why credited(loan,100) = 366.2 Proportional remainder [p=700, b=900]!

@@ -86,10 +86,11 @@ yes distance(F,1200)
 yes delay(F,2)
 ? ask compensation(F,250) --vary Sturgeon Long delay = false
 
-# A burden of proof says who loses while a fact stays open. Here that is
-# written into the inputs. A kernel that knew the rule could take the fact
-# itself as disputed and still answer.
-~ ask compensation(F,250) with extraordinary(F) unresolved and the burden on the carrier = always
+== One flight has only one distance
+no intra(F)
+yes distance(F,1200)
+yes distance(F,2800)
+? check = error no admissible world
 
 == 7(2)(c) half of the long-distance bracket
 no intra(F)
@@ -99,3 +100,21 @@ yes rerouted(F)
 yes later(F,4)
 ? ask compensation(F,300) = always
 ? ask compensation(F,600) = never
+
+== Under the explicit proof standard, a disputed occurrence does not establish the exception
+book burden.parts
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+vary occurred(F) = storm
+? ask extraordinary(F) = never
+? ask compensation(F,250) = always
+
+== The occurrence is now settled by the admissible record
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+vary occurred(F) = storm
+assume occurred(@F)
+? ask extraordinary(F) = always
+? ask compensation(F,250) = never

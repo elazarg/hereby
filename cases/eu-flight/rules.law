@@ -22,6 +22,12 @@ input extraordinary(Flight) closed
 # an operated flight: hours of delay on arrival at the final destination
 input delay(Flight, Hours) closed
 
+assume every f:Flight (count k:Km (distance(f,k)) <= 1)
+assume every f:Flight (count d:Days (informed(f,d)) <= 1)
+assume every f:Flight (count h:Hours (earlier(f,h)) <= 1)
+assume every f:Flight (count h:Hours (later(f,h)) <= 1)
+assume every f:Flight (count h:Hours (delay(f,h)) <= 1)
+
 define measured(f:Flight)
   under 7.4 Great circle distance for k:Km if distance(f,k)
 define short(f:Flight)

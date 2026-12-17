@@ -52,9 +52,16 @@ yes three_fourths(XXI, conventions, 19331205)
 yes submitted(XXI, 19200116)
 ? ask operative(XXI, 19331205) = never
 
-# The three-fourths count itself: thirty-six of forty-eight states. It can be
-# written as 4 * count >= 3 * size. The dated list of legislatures is not in SOURCE.md.
-~ ask valid(XVIII, 16 January 1919) from the dated list of ratifying legislatures = always
+== Count the individual legislatures before and on the day the threshold was crossed
+book ratifications.parts
+? value size State = 48
+? value count s:State (some d:Day (ratified(s,d) and d < 19190116)) = 33
+? value count s:State (some d:Day (ratified(s,d) and d <= 19190116)) = 38
+yes submitted(XVIII,19171218)
+? ask valid(XVIII,19190115) = never
+? ask valid(XVIII,19190116) = always
+? ask prohibition(19200116) = never
+? ask prohibition(19200117) = always
 
 == the same record with repeal stated generally: a repealing article is itself open to repeal
 book general.law

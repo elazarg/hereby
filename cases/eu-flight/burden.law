@@ -1,0 +1,5 @@
+# One deliberately strong proof standard for this test. Other records
+# can supply the finding directly or derive it from admitted reports.
+input occurred(Flight)
+define extraordinary(f:Flight)
+  under "Exception established on all admissible accounts" if across every (occurred(f)) (occurred(f))

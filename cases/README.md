@@ -7,7 +7,7 @@ python3 -B cases/check.py                 # build, then run everything
 python3 -B cases/check.py uk-nullity --verbose
 ```
 
-All 303 executable checks pass. Another 12 expectations remain pending.
+All 367 executable checks pass. No expectations remain pending. Several scenarios state an illustrative interpretation or exercise the limits of the text.
 
 ## What each source is here for
 
@@ -39,7 +39,7 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 - The 73 cases of trial 23 in `archive/v1`. They already run in the differential suite. By their own tags most are single lookups with an exception or a date.
 - *Summers v. Tice* (two hunters, one shot, burden on each to exculpate himself). Wanted for a burden of proof over correlated unknowns. No permitted source served the opinion, so no text is included and no case was written.
-- Bankruptcy priorities, inheritance shares, tax schedules. One allocation by arithmetic is enough while arithmetic is missing (`de-appropriation`).
+- Bankruptcy priorities, inheritance shares, tax schedules. The payment case already exercises exact proportional allocation.
 - Nomic, Go's ko, en passant, the Three Laws. Real texts already cover self-amendment, history and priority.
 - Criminal defences and data protection. Long, and no aspect of their own.
 
@@ -49,20 +49,15 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 **Correlated findings.** The [survivorship](survivorship/survivorship.cases) and [voting](us-tidewater/tidewater.cases) cases use assumptions. Each states independently which combinations of findings must remain possible. The checks cover mutual exclusion, exactly one vote, inconsistent evidence, and quantification over the admitted records.
 
-**Pending expectations (`~`, 12 lines).**
+**Alternatives inside a rule.** [Preemption](us-preemption/rules.law) asks for a single action across responses. [Overtime](me-overtime/rules.law) requires exemption on every admissible reading. The [flight interpretation](eu-flight/burden.law) tries a deliberately strong standard for establishing the exception. Its two scenarios distinguish a disputed occurrence from one fixed by the admissibility assumption. The original cases still take the finding directly.
 
-| Missing | Lines | Examples |
-| --- | --- | --- |
-| A product of two quantities | 1 | `de-appropriation`, a share in proportion to each debt |
-| Expressible now and not yet encoded | 4 | The remainder of a payment, a period counted from dispatch, fifteen working days with a table of open days, a count over a dated list that the source does not give |
-| A clause that quantifies over a finding or a reading | 2 | `us-preemption` (impossible whatever the agency does), `me-overtime` (exempt only if exempt on every reading) |
-| A burden of proof as a rule for facts left open | 1 | `eu-flight` |
-| Priority between clauses as part of the book | 1 | `colregs` |
-| An open standard that waits for whoever applies it | 1 | `cisg-formation` |
-| What an agent may learn before acting | 1 | `us-recusal` |
-| The text itself is silent | 1 | `us-contingent-election`, a tie for third place |
+**Priority between grounds.** The [collision case](colregs/collision.cases) checks the named application of Rule 13(a). When it is disabled, Rule 18 can apply even with the overtaking fact still present. Both answers and the identity of the restored ground are checked.
 
-**Friction in the notation.** Dates are written as yyyymmdd numbers, so a period of years is an offset and needs no table (`uk-nullity`, `us-amendment`); days and months still need a calendar supplied as facts. A number that a rule computes must already be listed in its type, and if it is not, the result is silently `never`. Some older encodings use a sum over one row for a numeric comparison. Quoted labels preserve keywords and citations such as `"5(1)(c) Packing for shipment"`, and most cases do not use them yet. Labels must be unique, so one provision that needs two clauses cannot be repealed in one step.
+**Numbers and records.** The [payment rules](de-appropriation/allocation.law) test an exact proportional allocation and a remainder that reaches a lower rank. The examples assume due balances, no designation and integral shares. Each test checks that the shares sum to the payment. The [telegram case](cisg-formation/formation.cases) extends a calendar and rejects one too short to contain the end of a period. The [search case](uk-land-charges/search.law) models one purchase, with completion during the stated day and closed days excluded. The [dated ratification record](us-amendment/legislatures.law) adds the other 47 states and tests the count on either side of the threshold.
+
+**Limits of the evidence and text.** A missing assessment of reasonable time leaves the contract result awaiting an answer. In the [hypothetical tie](us-contingent-election/tie.cases) two names straddle third place. The coverage guard leaves both undecided. It supplies no procedure for picking between them. The [recusal inquiry](us-recusal/inquiry.law) assumes no prior knowledge and a specified set of discoverable interests. It asks the planner to match disqualification to an action. The source does not prescribe this observation model.
+
+**Remaining friction.** A relation still ranges over a declared finite domain. Use `value` to compute a number without listing its possible results. Calendar conventions and rounding are explicit modeling choices. The labels that `applies` and `--without` refer to are unique to a clause. An enactment spanning multiple clauses may need multiple switches.
 
 ## Format
 
@@ -76,16 +71,17 @@ A scenario starts at `== title`. The lines that follow are facts in the book's o
 
 | Line | Meaning |
 | --- | --- |
-| `? ask r(a) [--all f] [--without label] [--vary label] = always` | The answer is exactly `always`, or `never`. |
+| `? ask r(a) [--all f or --some f] [--without label] [--vary label] = always` | The answer is exactly `always`, or `never`. |
 | `? admissible = not (f and g)` | Check every complete record against this expected domain. Place this before conditional checks in the same scenario. |
-| `? ask r(a) = f and not g` | The answer is this condition on the scenario's findings. The runner closes the free findings every admissible way and compares each closed answer. A varied clause is written `[label]`. |
+| `? ask r(a) = f and not g` | The answer is this condition on the scenario's findings. The runner reads the returned decision tree at every admissible assignment. Closing the source evidence first could change the alternatives seen inside the rule. A varied clause is written `[label]`. |
 | `? ask r(a) = awaiting key(a)` | The book is silent until the key is settled. |
 | `? ask r(a) = error text` | The book is rejected with this text. |
+| `? value sum i:Item, a:Amount (paid(i,a)) = 500` | The quantity has one fixed value in all admissible records. |
 | `? why r(a) = label [x=v]!; label` | Exactly these grounds can apply. `!` marks one that applies in every world. |
 | `? plan actions [report ...] = policy` | One action is acceptable in every world that looks the same through the reports. `none` otherwise. |
 | `? distinguish other.law r(a) = f and g` | The two books differ in exactly these worlds. |
 | `? roundtrip = same` | Transcribing to the default vocabulary and back changes nothing, and both give the same answers. |
-| `book file.law`, `lexicon path` | Use another book or vocabulary from here on in the file. |
+| `book file.law`, `book file.parts`, `lexicon path` | Change the source or vocabulary for the current and subsequent scenarios. A manifest is assembled before adding scenario facts. |
 | `! ...` | A check the engine is known to fail. The runner reports the day it passes. |
 | `~ ...` | An expectation that cannot be written yet. Counted, never run. |
 

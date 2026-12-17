@@ -1,0 +1,19 @@
+# One purchase by the bank. Calendar days are consecutive. Date lists
+# the possible event dates. Completion is during the indicated day.
+type Day = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+type Date = 1, 3, 10, 16, 17
+input certificate(Date) closed
+input completion(Date) closed
+input entered(Charge, Date) closed
+# The entry is made pursuant to a priority notice of this date.
+input priority(Charge, Date) closed
+input registry_shut(Day) closed
+assume count d:Date (completion(d)) = 1
+assume count d:Date (certificate(d)) <= 1
+assume every c:Charge (count d:Date (entered(c,d)) <= 1)
+define protected(s:Date, t:Date)
+  under "11(6) Fifteen working days" if s < t and count d:Day (s < d and d < t and not registry_shut(d)) < 15
+define disregarded(c:Charge)
+  under "11(5) Entry after the certificate" for s:Date, e:Date, t:Date if certificate(s) and entered(c,e) and completion(t) and s < e and e < t and protected(s,t) and not some n:Date (priority(c,n) and n <= s)
+define registered_before_completion(c:Charge)
+  under "4 Effective entry" for e:Date, t:Date if entered(c,e) and completion(t) and e < t and not disregarded(c)

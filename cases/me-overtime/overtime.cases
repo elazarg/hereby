@@ -14,6 +14,10 @@ vary distribution_separate() = oakhurst
 vary distribution_separate() = oakhurst
 ? ask exempt(driver) --all oakhurst = never
 ? ask exempt(packer) --all oakhurst = always
+? ask protected(driver) = always
+? ask protected(packer) = never
+? ask protected(canner) = never
+? ask overtime(driver) --all oakhurst = never
 
 == the holding: the narrow reading of the exemption
 no distribution_separate()
@@ -24,7 +28,7 @@ vary distribution_separate() = oakhurst
 ? ask overtime(driver) --without F Distribution on its own = always
 ? ask overtime(driver) --vary F Distribution on its own = not (oakhurst and [F Distribution on its own])
 
-# Cormier: an ambiguous exemption is construed narrowly, so a worker is
-# exempt only if exempt on every reading. That canon is a rule over readings.
-# It can be asked from outside with --all, and cannot be written in the book.
-~ ask overtime(driver) under "exempt only if exempt on every reading" = always
+== If the broad reading is settled, the canon has no ambiguity to resolve
+yes distribution_separate()
+? ask protected(driver) = never
+? ask protected(driver) --without F Distribution on its own = always

@@ -26,8 +26,10 @@ Each declaration or clause occupies one line. A `#` starts a comment. Whitespace
 | Form | Meaning |
 | --- | --- |
 | `type Person = Jo, Cy, Di` | Declare a finite, nonempty set of distinct values. |
+| `extend Person = Bo` | Add a fresh member. Every rule and quantifier sees the full domain. |
 | `input delivered(sender:Person,receiver:Person,item:Thing) closed` | Name distinct roles even when two arguments have the same type. Calls still use position. |
 | `input paid(Person)` | Supply every tuple read by a grounded rule. An omission is an error. |
+| `input paid(Person) open` | Each omitted tuple awaits its own answer. Reading it twice refers to the same uncertainty. |
 | `input paid(Person) closed` | Omitted tuples are false. |
 | `yes paid(Jo)`, `no paid(Cy)` | Fix the tuple's value. |
 | `vary paid(Di) = transfer` | Leave a Boolean finding open. Reuse the same name to share it. |
@@ -68,16 +70,52 @@ Use parentheses to group conditions. `not` binds more tightly than `and`, which 
 | `sum i:Item, a:Amount (payable(i,a)) > 8` | Each satisfying pair contributes its amount once. Two distinct amounts for an item both contribute. |
 | `count e:Expense (charged(b,e)) <= limit` | The threshold may be an enclosing role whose values are canonical natural numbers. |
 
+## Alternatives inside a rule
+
+`some a:Action (...)` chooses a member of a domain. `across every (response()) (...)` varies the open findings behind an input cell. Their order decides which information can affect the choice.
+
+```text
+some a:Action (across every (response()) (lawful(a)))
+across every (response()) (some a:Action (lawful(a)))
+```
+
+The first line asks for one action that works in every admissible response. The second allows the action to depend on the response. The [market](../books/market.law) illustrates the difference. When both grounds are named, some ground works in each reading, yet neither particular ground works in both.
+
+- `across some (response()) (lawful(a))` asks whether at least one admissible setting works. Negation can go inside or outside either quantifier.
+- Sources are input calls, including calls on bound roles. A supplied `yes` or `no` stays fixed. A `vary` name moves everywhere it occurs, including complements. A missing `open` input moves independently. A missing required input is still an error. Provider answers and provision switches stay fixed across the alternatives.
+- List cells together to vary them jointly. In [dispatch](../books/dispatch.law) exactly one depot calls. From a record with East calling, `across some (called(@East), called(@West)) (deliver(@West))` can move the call to West. Changing either cell on its own would break the assumption. Nesting two single-cell choices cannot make that move.
+- Each quantifier keeps the other findings fixed and filters its alternatives through all the assumptions. Use these questions in rules or quantities. Assumptions themselves describe the input record.
+
+The [overtime example](../cases/me-overtime/rules.law) tests `not across every (...) (exempt(w))`. A single non-exempt reading suffices. Requiring `across every (...) (not exempt(w))` would demand that all readings agree on non-exemption.
+
+### Which provision applies?
+
+`applies "13.a Overtaking vessel" give_way(y,x)` tests a particular ground for the named head and arguments. The provision must be enabled, the head covered and at least one witness successful. The [collision rules](../cases/colregs/rules.law) use its negation to give a specific clause priority. Disabling that clause can restore the ordinary duty even though the overtaking fact remains true. A different ground for the same head cannot block the ordinary duty through this test. Cycles through `applies` or `across` are rejected.
+
 ## Exact arithmetic
 
-Either side of `<`, `<=`, `=`, `>=` or `>` may add quantities with `+`. Each quantity can have a fixed nonnegative integer coefficient on its left. Multiplication binds more tightly than addition. Quantities include numeric roles, constants, `count`, `sum` and the number of values in a domain (`size`). Write amounts as canonical nonnegative decimal integers. The author is responsible for compatible units. Use `x = @3` for a typed domain literal and `x = 3` for a numeric comparison.
+Either side of `<`, `<=`, `=`, `>=` or `>` may add quantities with `+` or multiply them with `*`. Multiplication binds more tightly than addition. Quantities include numeric roles, constants, `count`, `sum` and the number of values in a domain (`size`). Write amounts as canonical nonnegative decimal integers. The author is responsible for compatible units. Use `x = @3` for a typed domain literal and `x = 3` for a numeric comparison.
 
 | Expression | Question |
 | --- | --- |
 | `3 * count s:Seat (present(s)) >= 2 * size Seat` | Are two thirds present, including equality? |
 | `2 * amount = full` | Is the amount exactly half of the full value? |
+| `share * total = paid * debt` | Is this an exact proportional share? |
 | `day < start + 10` | Is the numeric day earlier than a fixed offset? |
 | `2 * w > sum i:Line, v:Votes (tally(i,v))` | Does the candidate have strictly more than half? |
+
+To compute an amount, ask for the quantity directly. The ledger declares amounts 2 and 5. Its possible totals are 5 and 9.
+
+```sh
+.lake/build/bin/law value books/ledger.law 'sum i:Item, a:Amount (payable(i,a))'
+```
+
+```text
+5  ¬?journey
+9  ?journey
+```
+
+A relation such as `total(n:Amount)` still filters candidates in `Amount`. Its extension can be empty when the actual sum lies outside that type. Use `value` for an unrestricted result. If later rules need a role for the result, supply a sufficient domain and check coverage. The [telegram example](../cases/cisg-formation/rules.law) requires the end of the specified period to occur on the supplied calendar. The [payment tests](../cases/de-appropriation/payment.cases) sum the computed shares to check that all the money is accounted for.
 
 The engine compares integers directly. A date calendar, rounding rule or allocation convention must be supplied separately. See the [quorum book](../books/quorum.law) and the [corresponding Lean example](../Law/Examples/Quorum.lean).
 
@@ -125,7 +163,9 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 - `trace BOOK RELATION` follows structural dependencies from a relation name, including all alternative clauses. In an assembly it also shows where each definition and its input rows come from.
 - `check` validates and builds the book. `run` lists conditions for all derived tuples.
 - `ask` gives `always`, `never`, or a condition. `?x` is an open finding. `§L` is the switch for clause L. A subject awaiting a coverage key names a provider dependency.
-- Provisions are enabled by default. `--without` disables a clause and `--vary` keeps its switch free. `--all` eliminates a finding by requiring the answer in every admissible completion. Repeat flags for multiple names.
+- Provisions are enabled by default. `--without` disables a clause and `--vary` keeps its switch free. `--all` requires every admissible completion and `--some` requires at least one. Repeat either flag to choose several names together. For mixed quantifiers, write the nesting in a rule.
+- `ask ... --json` returns a Boolean or a decision tree. Each internal node identifies a `finding`, `pending` input, `provision` or `provider` and has `no` and `yes` branches. Reading a leaf preserves the alternatives available to the rules. Replacing open evidence with fixed facts before building the book can change the answer.
+- `value BOOK 'quantity'` returns each attainable integer and its condition. Use the compact quantity grammar. The same `--vary` and `--without` switches apply.
 - `possible BOOK` prints the condition defining the admitted records. Read `ask` and `why` relative to that domain.
 - `source BOOK` reconstructs compact notation. `publish BOOK LANGUAGE TERMS` writes an editable page. Use `--prose LANGUAGE TERMS` before any query to read pages. See the [worked amendments](../views/README.md).
 - `why` shows direct, potentially live applications before quantification. Look up an intermediate tuple to follow the chain. A provider answer alone has no clause application.
@@ -142,21 +182,16 @@ Give an event its own identity and a clock value. State the ordering explicitly.
 
 ```text
 type Person = Jo, Ali
-type Time = morning, noon, evening
-input next(Time,Time) closed
-yes next(morning,noon)
-yes next(noon,evening)
+type Time = 1, 2, 3
 input registered(Person,Time) closed
 input decision(Time) closed
-yes registered(Jo,morning)
-yes registered(Ali,evening)
-yes decision(evening)
+yes registered(Jo,1)
+yes registered(Ali,3)
+yes decision(3)
+assume count t:Time (decision(t)) = 1
 
-define before(a:Time,b:Time)
-  under Adjacent if next(a,b)
-  under Earlier for t:Time if next(a,t) and before(t,b)
 define prior(p:Person)
-  under Prior entry for a:Time, b:Time if registered(p,a) and decision(b) and before(a,b)
+  under "Prior entry" for a:Time, b:Time if registered(p,a) and decision(b) and a < b
 ```
 
-Here Jo has a prior entry and Ali does not. The order of the `yes` lines never determines priority. A general relation can also represent a partial order. Check the supplied edges for cycles if your use requires a strict order.
+Here Jo has a prior entry and Ali does not. The order of the `yes` lines never determines priority. Use an explicit order relation when events can be incomparable.

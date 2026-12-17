@@ -1,0 +1,23 @@
+== A hypothetical tie across the last place, with no tie-break rule
+yes tally(for_president, Jackson, 99)
+yes tally(for_president, Adams, 84)
+yes tally(for_president, Crawford, 41)
+yes tally(for_president, Clay, 41)
+? ask finalist(Jackson) = always
+? ask finalist(Adams) = always
+? ask finalist(Clay) = awaiting rank_settled(Clay)
+? ask finalist(Crawford) = awaiting rank_settled(Crawford)
+
+== Two tied names both fit within the highest three
+yes tally(for_president, Jackson, 99)
+yes tally(for_president, Adams, 84)
+yes tally(for_president, Crawford, 84)
+yes tally(for_president, Clay, 41)
+? ask finalist(Crawford) = always
+? ask finalist(Adams) = always
+? ask finalist(Clay) = never
+
+== A line cannot have two different tallies
+yes tally(for_president, Adams, 84)
+yes tally(for_president, Adams, 99)
+? check = error no admissible world

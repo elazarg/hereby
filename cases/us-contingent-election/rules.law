@@ -21,11 +21,20 @@ input tally(Body, Line, V) closed
 input absent(State) closed
 input ballot(State, Line) closed
 
+assume every b:Body (every c:Line (count v:V (tally(b,c,v)) <= 1))
+assume every s:State (count c:Line (ballot(s,c)) <= 1)
+
 define majority(b:Body, c:Line)
   under 12 Majority of the whole number for w:V if person(c) and tally(b,c,w) and 2 * w > sum x:Line, v:V (tally(b,x,v))
 define above(b:Body, d:Line, c:Line)
   under 12 Greater number for w:V if person(d) and tally(b,c,w) and some v:V (tally(b,d,v) and v > w)
-define finalist(c:Line)
+# A tied group straddling the third place needs a resolution outside
+# these clauses. No ordering of names is used to supply one.
+define rank_settled(c:Line)
+  under "No selection required" if not person(c) or some x:Line (majority(@for_president,x))
+  under "Below the cut" if count d:Line (above(@for_president,d,c)) >= 3
+  under "Whole group fits" if count d:Line (above(@for_president,d,c) or (person(d) and some w:V (tally(@for_president,c,w) and tally(@for_president,d,w)))) <= 3
+define finalist(c:Line) when rank_settled(c)
   under 12 Highest numbers not exceeding three if person(c) and not some d:Line (majority(@for_president,d)) and some w:V (tally(@for_president,c,w)) and count d:Line (above(@for_president,d,c)) < 3
 define quorate()
   under 12 Two thirds of the states if 3 * count s:State (not absent(s)) >= 2 * size State

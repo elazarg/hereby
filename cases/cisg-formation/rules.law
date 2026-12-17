@@ -4,6 +4,7 @@
 # Days are numbers, so earlier, later and the next day are comparisons.
 type Message = offer, withdrawal, revocation, rejection, acceptance, retraction
 type Day = 1, 2, 3, 4, 5, 6, 7
+type Period = 10
 
 input sent(Message, Day) closed
 input reaches(Message, Day) closed
@@ -11,6 +12,10 @@ input reaches(Message, Day) closed
 input irrevocable() closed
 # Article 18(2): last day of the time fixed for acceptance
 input fixed(Day) closed
+# The timeliness of this acceptance when the offer specifies no deadline.
+input reasonable_time() open
+# A telegram with a period counted from the day of dispatch.
+input telegram_period(Period) closed
 # Article 20(2): holiday or non-business day at the offeror's place of business
 input holiday(Day) closed
 # Article 19: the reply alters the offer, materially or not, and the offeror objects without undue delay
@@ -19,6 +24,12 @@ input material() closed
 input objects() closed
 # Article 21(1): the offeror without delay tells the offeree a late acceptance stands
 input confirms() closed
+
+assume every m:Message (count d:Day (sent(m,d)) <= 1)
+assume every m:Message (count d:Day (reaches(m,d)) <= 1)
+assume count d:Day (fixed(d)) + count t:Period (telegram_period(t)) <= 1
+# A stated period must fit the calendar in this record.
+assume every t:Period (not telegram_period(t) or some s:Day (sent(@offer,s) and some d:Day (d = s + t)))
 
 define effective(d:Day)
   under 15.1 Offer reaches the offeree if reaches(@offer,d) and not withdrawn()
@@ -35,8 +46,10 @@ define ended(a:Day)
   under 17 Rejected earlier for j:Day if rejected(j) and (j < a)
 define running(d:Day)
   under 18.2 Time fixed if fixed(d)
+  under "20.1 Period from dispatch" for s:Day, t:Period if telegram_period(t) and sent(@offer,s) and d = s + t
   under 20.2 Last day a holiday for p:Day if (d = p + 1) and running(p) and holiday(p)
 define lapsed(a:Day)
+  under "18.2 Beyond a reasonable time" if not some d:Day (running(d)) and not reasonable_time()
   under 18.2 After the time fixed for l:Day if running(l) and not holiday(l) and (l < a)
 define assent(a:Day)
   under 18.1 Acceptance if reaches(@acceptance,a) and not rejected(a)

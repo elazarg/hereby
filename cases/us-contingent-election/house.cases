@@ -67,6 +67,3 @@ vary absent(GA) = georgia_away
 
 == quorum from the roster of states alone
 ? ask quorate() = always
-
-# The text does not say what happens when two names tie for the third place.
-~ ask finalist(Clay) with Clay and Crawford both at 41 = undetermined by the text

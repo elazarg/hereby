@@ -10,3 +10,4 @@ state_duty | $1 satisfies the state duty | $1 מקיימת את החובה לפ�
 federal | federal law permits $1 | הדין הפדרלי מתיר את $1
 lawful | $1 complies with both duties | $1 מקיימת את שתי החובות
 conflict | the two duties conflict | יש סתירה בין החובות
+preempted | the state duty is preempted | הדין הפדרלי גובר על החובה לפי דין המדינה

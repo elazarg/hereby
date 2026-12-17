@@ -102,6 +102,15 @@ The result is `(§Correction ∧ §Independent access)`. A second copy of a poss
 
 The [interaction experiment](experiments/interaction/README.md) derives what each participant knows from their own actions and observations. It checks the permit book against the resulting histories and asks when the effect of a filing becomes common knowledge.
 
+## Check what a rule can say
+
+```sh
+"$law" types examples/typed/delivery.law '5:Rate * (4:Date - 1:Date)'
+"$law" verify examples/typed/delivery.law examples/typed/delivery.contract
+```
+
+The charge is measured in crowns. The checker rejects a reversal of the sender and recipient roles and a comparison of money with elapsed time. The contract checks a separate promise that each late delivery has exactly one charge. See [types, agreement and contracts](docs/types.md).
+
 ## Read and amend a rule
 
 ```sh

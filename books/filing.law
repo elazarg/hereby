@@ -44,6 +44,7 @@ define timely()
 # Each letter costs one unit. Waiting until tomorrow costs one more.
 type Expense = Cy, Di, wait
 type Budget = 0, 1, 2, 3
+unit Budget = 1
 input available(Budget) closed
 yes available(2)
 define charged(b:Bundle,e:Expense)

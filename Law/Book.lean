@@ -1,111 +1,14 @@
-import Law.Link
-import Law.Decision
+import Law.Types
 
-/-! Finite typed roles and relational clauses. Roles are local to a
-    definition, clause or quantifier. A typed binding enumerates its domain,
-    never the union of every value mentioned anywhere in the record. -/
 namespace Law
-
-inductive Term where
-  | role (name : String)
-  | value (name : String)
-  deriving Repr, DecidableEq
-
-structure Call where
-  name : String
-  args : List Term
-  deriving Repr, DecidableEq
-
-mutual
-inductive Formula where
-  | call (a : Call)
-  | applies (label : String) (head : Call)
-  /-- A list selects specific input findings. With no list, range over
-      complete records. Each pair aligns a current and an alternative report. -/
-  | across (all : Bool) (sources : Option (List Call)) (body : Formula) (reports : List (Call × Call) := [])
-  | equal (x y : Term)
-  | neg (q : Formula)
-  | and (p q : Formula)
-  | or (p q : Formula)
-  | quantify (all : Bool) (role domain : String) (q : Formula)
-  | compare (op : Comparison) (left right : Quantity)
-  deriving Repr, DecidableEq
-
-inductive Quantity where
-  | scalar (t : Term)
-  | size (domain : String)
-  | count (role domain : String) (q : Formula)
-  /-- Each satisfying tuple of indices and amount contributes its amount
-      once. There may be no indices, for example when summing one column. -/
-  | sumOver (indices : Binding) (amount unit : String) (q : Formula)
-  | mul (p q : Quantity)
-  | add (p q : Quantity)
-  deriving Repr, DecidableEq
-end
-
-def Quantity.scale (k : Nat) (q : Quantity) : Quantity := .mul (.scalar (.value (toString k))) q
-
-def Quantity.sum (index rows amount unit : String) : Formula → Quantity :=
-  .sumOver [(index,rows)] amount unit
-
-structure Clause where
-  label : String
-  witnesses : Binding
-  body : Formula
-  deriving Repr, DecidableEq
-
-structure Relation where
-  name : String
-  roles : Binding
-  clauses : List Clause
-  coverage : Option Call := none
-  deriving Repr, DecidableEq
-
-inductive InputMode where
-  | required | closed | openRows
-  deriving Repr, DecidableEq
-
-structure Input where
-  declare ::
-  name : String
-  roles : Binding
-  mode : InputMode
-  deriving Repr, DecidableEq
-
-def Input.ofRoles (name : String) (roles : Binding) (closed : Bool) : Input :=
-  .declare name roles (if closed then .closed else .required)
-
-def Input.closed (i : Input) := i.mode == .closed
-
-/-- A bare sort leaves its column anonymous. -/
-def Input.mk (name : String) (sorts : List String) (closed : Bool) : Input :=
-  .ofRoles name (sorts.map fun s => ("",s)) closed
-
-def Input.sorts (i : Input) := i.roles.map Prod.snd
-
-def Input.checkRoles (i : Input) : Except String Unit := do
-  unless ((i.roles.map Prod.fst).filter (!·.isEmpty)).Nodup do
-    throw s!"duplicate role in input {i.name}"
-
-structure Book where
-  domains : List (String × List String) := []
-  inputs : List Input := []
-  relations : List Relation := []
-  evidence : List (Atom × Expr Parameter) := []
-  assumptions : List Formula := []
-
 namespace Book
 
 private abbrev Env := List (String × (String × String))
 
-private def domain (b : Book) (sort : String) : Except String (List String) := do
-  let some xs := b.domains.lookup sort | throw s!"unknown domain {sort}"
-  return xs
-
 /-- Extending a domain is explicit since it changes the meaning of
     quantifiers, counts, signatures and required input tables. -/
 def extendDomain (b : Book) (name : String) (extra : List String) : Except String Book := do
-  let xs ← b.domain name
+  let some xs := b.domains.lookup name | throw s!"unknown domain {name}"
   if extra.isEmpty || !(xs ++ extra).Nodup then throw s!"need new, distinct values for {name}"
   return {b with domains := b.domains.map fun (k,vs) => (k,if k == name then vs ++ extra else vs)}
 
@@ -116,11 +19,6 @@ private def extend (b : Book) (env : Env) (role sort : String) : Except String (
 private def assign (b : Book) (env : Env) (roles : Binding) : Except String (List Env) :=
   roles.foldlM (fun xs (role,sort) => do
     return (← xs.mapM (fun e => b.extend e role sort)).flatten) [env]
-
-private def signature (b : Book) (name : String) : Except String (List String) := do
-  if let some i := b.inputs.find? (·.name == name) then return i.sorts
-  if let some r := b.relations.find? (·.name == name) then return r.roles.map Prod.snd
-  throw s!"undeclared relation {name}"
 
 private def known (env : Env) : Term → Option String
   | .role x => (env.lookup x).map Prod.fst
@@ -181,7 +79,7 @@ private def ground (b : Book) (env : Env) : Formula → Grounding (Expr Atom)
     ask (.across all cells (← ground b env body) pairs)
   | .equal x y => do
     let some sort := known env x <|> known env y | throw "equality needs a bound role"
-    return .lit ((← b.resolve env sort x) == (← b.resolve env sort y))
+    return .lit ((← b.resolve env ((known env x).getD sort) x) == (← b.resolve env ((known env y).getD sort) y))
   | .neg q => return .neg (← ground b env q)
   | .and p q => return .all [← ground b env p, ← ground b env q]
   | .or p q => return .any [← ground b env p, ← ground b env q]
@@ -196,11 +94,16 @@ private def ground (b : Book) (env : Env) : Formula → Grounding (Expr Atom)
 
 private def expand (b : Book) (env : Env) (scale : Int) : Quantity → Grounding Form
   | .scalar t => return (scale * (← amount env t),[])
+  | .measured n _ => return (scale * n,[])
   | .size s => return (scale * (← b.domain s).length,[])
   | .mul x y => do
     let lhs ← expand b env scale x
     if lhs.2.isEmpty then return ← expand b env lhs.1 y
     return multiply lhs (← expand b env 1 y)
+  | .sub x y => do
+    let (a,left) ← expand b env scale x
+    let (z,right) ← expand b env (-scale) y
+    return (a+z,left ++ right)
   | .add x y => do
     let (a,left) ← expand b env scale x
     let (z,right) ← expand b env scale y
@@ -273,16 +176,8 @@ def record (b : Book) : Except String (List (Atom × Expr Parameter)) := do
 
 /-- Validate the complete input first. An omitted row only supplies a
     negative value for an explicitly closed relation. -/
-private def buildWith (b : Book) (query : Grounding α) : Except String (Model × α) := do
-  unless (b.domains.map Prod.fst).Nodup do throw "duplicate domain"
-  for (name,xs) in b.domains do
-    if xs.isEmpty || !xs.Nodup then throw s!"need distinct, nonempty values for {name}"
-  if b.inputs.any (·.name.isEmpty) || b.relations.any (·.name.isEmpty) then
-    throw "empty relation name"
-  unless (b.inputs.map Input.name ++ b.relations.map Relation.name).Nodup do
-    throw "duplicate declaration"
-  unless (b.relations.flatMap fun r => r.clauses.map Clause.label).Nodup do
-    throw "clause labels must be unique"
+private def buildWith (checked : CheckedBook) (query : Grounding α) : Except String (Model × α) := do
+  let b := checked.source
   let inputs ← b.record
   let (tables,questions) ← (b.relations.mapM b.table).run #[]
   let admissible ← (b.constraint inputs).mapError fun msg => s!"assumptions — {msg}"
@@ -290,7 +185,7 @@ private def buildWith (b : Book) (query : Grounding α) : Except String (Model �
   return (← link inputs tables questions admissible,result)
 
 def build (b : Book) : Except String Model := do
-  return (← b.buildWith (pure ())).1
+  return (← buildWith (← b.elaborate) (pure ())).1
 
 /-- Calculate the range on admissible records. A result needs no domain of
     candidate numbers. Only the rows counted or summed need finite types. -/
@@ -298,7 +193,9 @@ def value (b : Book) (q : Quantity) (o : Options := {}) :
     Except String (List (Int × Decision Parameter)) := do
   unless o.hide.isEmpty && o.someOf.isEmpty do
     throw "value returns a condition per amount, use across inside the quantity"
-  let (m,offset,terms) ← b.buildWith (b.expand [] 1 q)
+  let checked ← b.elaborate
+  discard <| checked.measure q
+  let (m,offset,terms) ← buildWith checked (b.expand [] 1 q)
   let cells := Std.HashSet.ofList (terms.flatMap fun (_,p) => p.vars)
   let project := fun (on : List Parameter) (state : State Wire Bool) =>
     let n := terms.foldl (fun total (k,p) =>

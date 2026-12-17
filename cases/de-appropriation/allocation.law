@@ -2,6 +2,8 @@
 # positive recorded balance participate. The record supplies the amounts.
 input owes(Debt, Amount) closed
 input paid(Payment) closed
+unit Amount = EUR
+unit Payment = EUR
 assume count p:Payment (paid(p)) = 1
 assume every d:Debt (count b:Amount (owes(d,b)) <= 1)
 assume every d:Debt (every b:Amount (not owes(d,b) or (due(d) and b > 0)))

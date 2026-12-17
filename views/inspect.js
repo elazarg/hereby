@@ -35,10 +35,11 @@ const glossary = {
   different: ['Inequality', 'The terms must identify different values.'],
   count: ['Count', 'Count each value meeting the condition once, regardless of how many grounds support it.'],
   size: ['Domain size', 'Count all members of the named type.'],
-  sum: ['Sum', 'Add the amount once for each pair satisfying the condition.'],
+  sum: ['Sum', 'Add the amount once for each tuple satisfying the condition.'],
   over: ['Index of a sum', 'The sum ranges over this role and the amount role.'],
   number: ['Number', 'A fixed nonnegative integer.'],
   mul: ['Multiplication', 'Multiply the quantities on both sides in the same record.'],
+  sub: ['Subtraction', 'Subtract the right side from the left. The difference between two dates is a duration.'],
   add: ['Addition', 'Add the quantities on both sides.'],
   eq: ['Numeric equality', 'The two quantities must be equal.'],
   ge: ['Inclusive comparison', 'The left side must be greater than or equal to the right side.'],
@@ -98,7 +99,7 @@ function paragraph(pair,block,lang,other) {
     el.setAttribute('role','button');
     el.setAttribute('aria-label',text+' · '+glossary[p.kind][0]+' · '+p.code);
     el.setAttribute('aria-haspopup','dialog');
-    const tabKey=p.node+'-'+p.kind;
+    const tabKey=p.node+'-'+p.kind+'-'+(p.grammar||'');
     el.tabIndex=seen.has(tabKey)||text==='.'?-1:0;
     seen.add(tabKey);
     if(other){
@@ -237,6 +238,8 @@ function describe(word){
     title+=' · short wording';
     detail='The highlighted roles come from the heading. '+detail;
   }
+  if(p.typing)title+=' · '+p.typing;
+  if(p.grammar)detail=p.grammar+'. '+detail;
   byId('kind').textContent=title;
   byId('owner').hidden=!location;
   byId('owner').textContent=location;

@@ -1,0 +1,14 @@
+role Sender = Person
+role Recipient = Person
+kind Parcel = Entity
+point Date = day
+unit Amount = crown
+input delivered(sender:Sender, recipient:Recipient, parcel:Parcel, on:Date) closed
+category delivered = Event
+define owes(s:Sender,r:Recipient,p:Parcel,a:Amount)
+category owes = Obligation
+
+define unique(s:Sender,r:Recipient,p:Parcel)
+  under "At most one charge" if count a:Amount (owes(s,r,p,a)) <= 1
+define covered(s:Sender,r:Recipient,p:Parcel)
+  under "Every late delivery has a charge" if not some t:Date (delivered(s,r,p,t) and t > 2:Date) or some a:Amount (owes(s,r,p,a))

@@ -21,6 +21,8 @@ private def Formula.mapCalls (f : Call → Call) : Formula → Formula
 private def Quantity.mapCalls (f : Call → Call) : Quantity → Quantity
   | .scalar x => .scalar x
   | .size s => .size s
+  | .measured n t => .measured n t
+  | .sub x y => .sub (x.mapCalls f) (y.mapCalls f)
   | .count x s p => .count x s (p.mapCalls f)
   | .sumOver indices x u p => .sumOver indices x u (p.mapCalls f)
   | .mul x y => .mul (x.mapCalls f) (y.mapCalls f)

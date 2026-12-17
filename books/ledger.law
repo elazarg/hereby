@@ -1,5 +1,7 @@
 type Item = rent, fuel, meals
 type Amount = 2, 5
+kind Item = Entity
+unit Amount = crown
 input owed(Item,Amount) closed
 yes owed(rent,5)
 vary owed(fuel,2) = journey

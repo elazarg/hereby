@@ -1,0 +1,23 @@
+type Person = Ada, Bo
+kind Person = Entity
+role Sender = Person
+role Recipient = Person
+type Parcel = Box
+kind Parcel = Entity
+type Date = 1, 3, 4
+point Date = day
+type Days = 1, 2
+unit Days = day
+type Rate = 5
+unit Rate = crown / day
+type Amount = 5, 10, 15
+unit Amount = crown
+
+input delivered(sender:Sender, recipient:Recipient, parcel:Parcel, on:Date) closed
+category delivered = Event
+vary delivered(Ada,Bo,Box,3) = not later
+vary delivered(Ada,Bo,Box,4) = later
+
+define owes(s:Sender,r:Recipient,p:Parcel,a:Amount)
+  under "Late delivery" for t:Date if delivered(s,r,p,t) and t > 1:Date + 1:Days and a = 5:Rate * (t - 1:Date)
+category owes = Obligation

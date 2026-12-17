@@ -4,5 +4,7 @@ role a Amount | amount A | סכום א
 value rent | rent | שכר דירה
 value 5 | five | חמש
 owed | $2 is owed for $1 | יש חוב בגובה $2 עבור $1
-payable | $2 is payable for $1 | יש לשלם $2 עבור $1
+noun role a | singular | masculine singular
+verb be | singular=is, plural=are | masculine singular=הוא, feminine singular=היא
+payable | $2 [verb be 2] payable for $1 | יש לשלם $2 עבור $1
 over | the total exceeds the limit | הסכום הכולל חורג מהתקרה

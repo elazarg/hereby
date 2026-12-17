@@ -5,6 +5,10 @@
 # passenger was informed, and Article 5(3) of proving extraordinary
 # circumstances. The inputs below are therefore what the carrier has shown.
 type Flight = F
+unit Km = km
+unit Hours = hour
+unit Days = day
+unit Euro = EUR
 type Km = 1200, 1500, 2800, 5600
 type Days = 3, 7, 10, 14, 20
 type Hours = 0, 1, 2, 3, 4, 5

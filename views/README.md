@@ -1,13 +1,14 @@
 # A rule you can read back
 
-The publication target is a [`Law.Book`](../Law/Book.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
+The publication target is a [`Law.Book`](../Law/Syntax.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare sixteen examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
+To compare seventeen examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
 
 ## Inspect a phrase
 
 Hover, click or tap the words between the names. Both readings highlight the same part of the rule. Click to pin the explanation. Ctrl-click or ⌘-click follows a definition. With the keyboard, use Tab to reach a phrase, Enter to inspect, F12 or Ctrl-Enter to follow it and Escape to dismiss or return.
 
+- In **Delivery charges**, select “owes” to see a verb agreeing with the sender. The Hebrew column uses its own agreement table. Select the minus sign to inspect the duration, then multiplication to see the resulting currency. See [types and grammar](../docs/types.md).
 - Blue phrases test input facts. In **Survivorship**, select “is older than”. The entire phrase with two slots denotes `elder(y, x)`. Hebrew presents the slots in reverse order. Follow the phrase to its input declaration and evidence.
 - A dashed underline marks a mentioned claim. In “the evidence establishes that A survived B”, select “survived” for the factual question and “the evidence establishes that” for the finding. Use **Inspect claim** and **Inspect outer phrase** to move between them. Negating the finding leaves the claim positive.
 - Purple phrases name conclusions. In **Hearsay**, follow “is hearsay for” from the exclusion clause to the rule defining hearsay.
@@ -21,7 +22,7 @@ The mapping comes from the [Lean printer](../Law/Prose/Document.lean). It assign
 .lake/build/bin/law inspect cases/survivorship/rules.law he views/survivorship
 ```
 
-The JSON contains the checked `page`, its ordered `blocks` and compact `source` lines. Each block has a source origin. A piece with a node identifies an occurrence, its kind and its expression. A target points to a declaration or binder. Predicate pieces carry their vocabulary pattern, and each argument carries its slot number. These locations describe this edition of the generated text. Whitespace and grouping punctuation can be plain text.
+The JSON contains the checked `page`, its ordered `blocks` and compact `source` lines. Each block has a source origin. A piece with a node identifies an occurrence, its kind and its expression. A target points to a declaration or binder. The optional text in `typing` gives a category, sort declaration or inferred measure. The `grammar` field identifies declared noun features and inflections. Predicate pieces carry their vocabulary pattern, and each argument carries its slot number. These locations describe this edition of the generated text. Whitespace and grouping punctuation can be plain text.
 
 ## Compare two scopes of uncertainty
 

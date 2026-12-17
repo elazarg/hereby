@@ -21,6 +21,8 @@ BOOKS = [
      "A permit depends on clearance in the applicant’s home district. The other register can disagree. Try answering the clerk’s questions, then change the first answer."),
     ("review", "Independent review", "books/review.law",
      "A clerk may have copied an order incorrectly. Try changing who can consult the original and whether the office can depart from the entry. Each switch controls a labeled ground below."),
+    ("typed", "Delivery charges", "examples/typed/delivery.law",
+     "Inspect “owes” and its Hebrew form, then the sender and recipient. The minus sign measures elapsed days. The multiplication sign shows the unit of the charge."),
     ("ledger", "Ledger", "books/ledger.law", "The total counts every payable item, even when two amounts depend on the same finding."),
 ]
 
@@ -154,6 +156,12 @@ def build(folder, name, title, path, note):
                 ("Exactly one title is settled at time 2", "settled(2)"),
             ], [("Founding designation", "Designate John"), ("Succession", "Eldest living son succeeds")],
                 findings=[("elder_survives", "Ari survives John")])
+        if name == "typed":
+            answers(item, path, [
+                ("Ada owes Bo 10 crowns", "owes(Ada,Bo,Box,10)"),
+                ("Ada owes Bo 15 crowns", "owes(Ada,Bo,Box,15)"),
+                ("Bo owes Ada 15 crowns", "owes(Bo,Ada,Box,15)"),
+            ], findings=[("later", "Delivered on day 4 instead of day 3")])
         if name == "inquiry":
             inquiry(item, path)
         if name == "review":

@@ -607,6 +607,101 @@ private def languages (terms : String) : IO (Prose.Vocabulary × Prose.Vocabular
   let words ← IO.FS.readFile ("views/" ++ terms)
   return (← get (Prose.vocabulary "en" grammar words),← get (Prose.vocabulary "he" grammar words))
 
+private def typedBooks : IO Unit := do
+  let src ← IO.FS.readFile "examples/typed/delivery.law"
+  let book ← get (Text.read src)
+  let b ← get book.elaborate
+  let m ← get book.build
+  check m "owes(Ada,Bo,Box,10)" "¬?later"
+  check m "owes(Ada,Bo,Box,15)" "?later"
+  let bad := fun x y msg => reject (src.replace x y) msg
+  bad "delivered(s,r,p,t)" "delivered(r,s,p,t)" "delivered argument 1"
+  bad "5:Rate" "5:Amount" "cannot compare crown with crown * day"
+  bad "1:Days" "1:Date" "point on day + point on day"
+  bad "t - 1:Date" "t + 1:Days" "cannot multiply"
+  bad "t >" "s >" "is a role"
+  bad "crown / day" "crown//day" "expected a unit name"
+  bad "crown / day" "crown /" "expected a unit name"
+  bad " = Event" " = Event\ncategory delivered = Fact" "duplicate predicate category"
+  bad "type Person" "type Sender = Ada\ntype Person" "already has a domain"
+  bad "Sender = Person" "Sender = Missing" "needs a base domain"
+  let minimal := "type Day = 1\ntype Money = 2\ndefine wrong(d:Day,m:Money)\nunder Mixed if "
+  for q in ["d < m","d + m = 7","d = m","d < count x:Day (x = d)"] do
+    reject (minimal ++ q) "wrong under Mixed"
+  reject "type Id = 1\nkind Id = Entity\ndefine q(i:Id)\nunder R if i > 0" "has kind Entity"
+  reject "type T = x\nunit T = metre" "not a natural amount"
+  let same ← get (parse (src ++ "\ndefine self(s:Sender,r:Recipient)\nunder Match if s = r"))
+  check same "self(Ada,Ada)" "always"
+  check same "self(Ada,Bo)" "never"
+  let unit := fun s => Text.measure s >>= b.measure
+  for (q,want) in [("1:Date + 1:Days","point on day"),("1:Date - 4:Date","day"),
+      ("5:Rate * (4:Date - 1:Date)","crown"),("size Sender * 5:Rate","crown / day"),
+      ("sum a:Amount (owes(Ada,Bo,Box,a))","crown")] do
+    expect ((← get (unit q)).render == want) s!"wrong inferred unit for {q}"
+  for q in ["sum t:Date (t > 1)","1:Days - 3:Date","size Sender + 1:Days","2:Days + 3:Amount"] do
+    expect (book.value (← get (Text.measure q))).toOption.isNone s!"accepted {q}"
+  let values ← get (book.value (← get (Text.measure "5:Rate * (1:Date - 4:Date)")))
+  expect (values.map Prod.fst == [-15]) "lost signed difference"
+  let script ← IO.FS.readFile "examples/typed/delivery.contract"
+  let contract ← get (Text.read script)
+  let verified ← get (b.verify contract)
+  expect (verified.passed && verified.signatures == 2 && verified.properties.length == 2) "contract did not check both properties"
+  let emitted ← get (Text.write b.contract)
+  discard <| get (b.verify (← get (Text.read emitted)))
+  for spec in [script.replace "crown" "EUR",script.replace "Event" "Fact",
+               script.replace "closed" "open",script.replace "s:Sender" "s:Recipient",
+               script ++ "\nassume delivered(@Ada,@Bo,@Box,@3)",script ++ "\nyes delivered(Ada,Bo,Box,4)"] do
+    expect (b.verify (← get (Text.read spec))).toOption.isNone "accepted a broken contract"
+  let broken ← get ((Text.read (src.replace "5, 10, 15" "5, 10")).bind Book.elaborate)
+  let failure ← get (broken.verify contract)
+  let [.verified "unique" 4,.failed tuple settings] := failure.properties
+    | throw (IO.userError "missed a lost charge")
+  expect (!failure.passed && tuple == ⟨"covered",["Ada","Bo","Box"]⟩ &&
+    failure.lines.any (·.contains "?later=true") && settings.length == 1) "incorrect counterexample"
+  let grants ← get (← Compose.load "examples/properties/grants.parts").book.elaborate
+  let impartial ← get (Text.read (← IO.FS.readFile "examples/typed/impartial.contract"))
+  let [.failed pair _] := (← get (grants.verify impartial)).properties
+    | throw (IO.userError "missed a personal preference")
+  expect (pair == ⟨"impartial",["Ada","Bea"]⟩) "bad impartiality witness"
+  let lex ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
+  let (_,localized) ← get (Text.transcribe (src.replace "crown / day" "crown/day") {} lex)
+  get (Text.checkRecovery book (← get (Text.read localized lex)))
+  IO.println "types · roles, dimensions, instants, rates, contracts and a counterexample"
+
+private def agreement : IO Unit := do
+  let b ← get (Text.read (← IO.FS.readFile "examples/typed/delivery.law"))
+  let (en,he) ← languages "typed"
+  for (v,correct,wrong,features) in [(en,"owes","owe","singular"),(he,"חייבת","חייב","feminine singular")] do
+    let (page,blocks) ← get (v.inspect b)
+    let pieces := blocks.flatMap (·.parts)
+    expect (pieces.any fun p => p.text == correct && p.typing == "Obligation" &&
+      p.grammar.contains "Verb owe" && p.grammar.contains features) "missing inflection"
+    expect (pieces.any fun p => p.code == "s:Sender" && p.grammar.contains "Noun phrase" &&
+      p.typing == "role Sender = Person") "missing role type"
+    expect (pieces.any fun p => p.kind == "mul" && p.typing == "crown") "untyped multiplication"
+    expect (pieces.any fun p => p.kind == "sub" && p.typing == "day") "untyped difference"
+    expect (v.read (page.replace correct wrong)).toOption.isNone "accepted disagreement"
+  let grammar ← IO.FS.readFile "views/grammar"
+  let table ← IO.FS.readFile "views/typed"
+  let parseTerms := fun s => Prose.vocabulary "en" grammar s
+  for marker in ["[verb owe 0]","[verb owe 5]","[adjective owe 1]","[verb owe 1","[verb 1]"] do
+    expect (parseTerms (table.replace "[verb owe 1]" marker)).toOption.isNone "bad agreement slot"
+  let missing ← get (parseTerms (table.replace "singular=owes" "other=owes"))
+  expect (missing.publish b).toOption.isNone "silently chose a default form"
+  let unmarked ← get (parseTerms (table.replace "noun role s | singular | feminine singular" ""))
+  expect (unmarked.publish b).toOption.isNone "accepted an unmarked subject"
+  let plural ← get (parseTerms (table.replace "noun role s | singular" "noun role s | plural"
+    |>.replace "the sender" "the senders"))
+  expect ((← get (plural.publish b)).contains "‹the senders› owe ‹the recipient›") "plural agreement"
+  let edited ← get (en.publish b)
+  let swapped := edited.replace "‹the sender› delivered ‹the parcel› to ‹the recipient›"
+    "‹the recipient› delivered ‹the parcel› to ‹the sender›"
+  expect (en.read swapped).toOption.isNone "accepted reversed role types from prose"
+  let (ledger,_) ← languages "ledger"
+  let page ← get (ledger.publish (← get (Text.read (← IO.FS.readFile "books/ledger.law"))))
+  expect ((ledger.read (page.replace "is payable" "are payable")).toOption.isNone) "accepted amount A are payable"
+  IO.println "agreement · bilingual inflection, role order, missing forms and invalid edits"
+
 /-- Feed the old book just the answers to its original questions. Its
     conclusions and its clause applications must still agree, including
     their witnesses, for every admissible setting of this example. -/
@@ -691,6 +786,11 @@ private def parts : IO Unit := do
     let .error e := Compose.assemble ps names | throw (IO.userError s!"expected {msg}")
     expect (e.contains msg) s!"expected {msg}, got {e}"
   fails (pair base provider) [] "explicit supply"
+  let client := {base with categories := [("p","Event")]}
+  fails (pair client provider) ["p"] "category mismatch"
+  fails (pair client {provider with categories := [("p","Norm")]}) ["p"] "category mismatch"
+  let matched ← get (Compose.assemble (pair client {provider with categories := [("p","Event")]}) ["p"])
+  discard <| get matched.book.build
   let named ← get (Text.read "input p(receiver:T) closed")
   fails (pair named provider) ["p"] "role mismatch"
   fails (pair base (← get (Text.read "define p(x:U)\nunder r if x = @a"))) ["p"] "signature"
@@ -783,7 +883,9 @@ private def contexts : IO Unit := do
     let inherited := ps.filter fun p => p.node.startsWith (hand.node ++ ".") && p.kind == "implicit"
     expect (inherited.map (·.slot) == [1,2] && inherited.all (·.target.contains ".head."))
       "implicit arguments lost their binders"
-    let testBook ← get (Text.read "input delivered(sender:Person,receiver:Person,item:דבר) closed
+    let testBook ← get (Text.read "type Person = Ada, Bo
+type דבר = טבעת
+input delivered(sender:Person,receiver:Person,item:דבר) closed
 define completed(ד:דבר)
 under Witness for donor:Person,donee:Person if delivered(donor,donee,ד)
 define נמסר(donor:Person,donee:Person,ד:דבר)
@@ -994,6 +1096,8 @@ define accounted()
   IO.println "publication · source recovery, bilingual books, Lean authorship and a role reversal"
 
 def main : IO Unit := do
+  typedBooks
+  agreement
   assumptions
   alternatives
   records

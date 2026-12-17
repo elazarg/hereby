@@ -5,7 +5,7 @@ import Law.Book
 namespace Law.Text
 
 private def symbols := ["(",")",",",":","=","<",">","+","*"]
-private def keys := ["type","extend","input","closed","open","assume","yes","no","vary","define","when","under",
+private def keys := ["kind","role","unit","point","category","type","extend","input","closed","open","assume","yes","no","vary","define","when","under",
   "for","if","and","or","not","some","every","across","record","matching","with","applies","count","sum","size"]
 
 structure Lexicon where
@@ -193,7 +193,7 @@ private partial def factor : Parse Formula := do
       if t == "(" then depth := depth + 1
       if t == ")" then depth := depth - 1
       if depth == 0 then break
-    unless ["*","+","<","=",">"].contains (rest.headD "") do return ← parenthesized
+    unless ["*","+","-","<","=",">"].contains (rest.headD "") do return ← parenthesized
   if ← eat "across" then
     let all ← eat "every"
     unless all do need "some"
@@ -216,7 +216,10 @@ private partial def factor : Parse Formula := do
 
 private partial def quantity : Parse Quantity := do
   let mut q ← summand
-  while ← eat "+" do q := .add q (← summand)
+  repeat
+    if ← eat "+" then q := .add q (← summand)
+    else if ← eat "-" then q := .sub q (← summand)
+    else break
   return q
 
 private partial def summand : Parse Quantity := do
@@ -240,6 +243,7 @@ private partial def unitTerm : Parse Quantity := do
   let x ← nameIn reserved
   if let some n := x.toNat? then
     unless x == toString n do throw s!"noncanonical amount {x}"
+    if ← eat ":" then return .measured n (← word)
     return .scalar (.value x)
   return .scalar (.role x)
 end
@@ -256,7 +260,41 @@ private def clause : Parse Clause := do
   need "if"
   return ⟨label,ws,← formula⟩
 
+/-- Only the unit grammar reserves slash. Preserve a slash in an
+    identifier or citation elsewhere, as well as transcription spacing. -/
+private def units : Parse UnitExpr := do
+  let mut top := #[]
+  let mut bottom := #[]
+  let mut op := ""
+  let mut needName := true
+  while !(← get).rest.isEmpty do
+    let token ← if ← eat "*" then pure "*" else word
+    for t in ((token.splitOn "/").intersperse "/").filter (!·.isEmpty) do
+      if t == "*" || t == "/" then
+        if needName then throw "expected a unit name"
+        op := t
+      else
+        unless needName do throw "expected * or / between units"
+        if t.toNat?.isSome then
+          unless t == "1" && op.isEmpty do throw "only a leading 1 may be a numeric unit"
+        else if op == "/" then bottom := bottom.push t
+        else top := top.push t
+      needName := !needName
+  if needName then throw "expected a unit name"
+  return ⟨top.toList,bottom.toList⟩
+
 private def line (b : Book) : Parse Book := do
+  for key in ["kind","role","unit","point","category"] do
+    if ← eat key then
+      let name ← word
+      need "="
+      if key == "category" then return {b with categories := b.categories ++ [(name,← word)]}
+      let spec ← match key with
+        | "kind" => pure (SortSpec.kind (← word))
+        | "role" => pure (.role (← word))
+        | "point" => pure (.point (← word))
+        | _ => pure (.unit (← units))
+      return {b with sorts := b.sorts ++ [(name,spec)]}
   if (← peek "type") || (← peek "extend") then
     let extending ← eat "extend"
     unless extending do need "type"

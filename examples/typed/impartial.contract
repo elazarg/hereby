@@ -1,0 +1,7 @@
+# Grant applicants with the same exam outcome and residence must agree
+# on the proposed award, even across different admissible records.
+input passed(Person) open
+input resident(Person) open
+define proposed(p:Person)
+define impartial(p:Person,q:Person)
+  under "Same profile, same award" if not proposed(p) or across every record matching (passed(p) with passed(q), resident(p) with resident(q)) (proposed(q))

@@ -25,3 +25,8 @@ applies חל
 record תיעוד
 matching בהתאמה
 with מול
+kind מין
+role תפקיד
+unit יחידה
+point נקודה
+category קטגוריה

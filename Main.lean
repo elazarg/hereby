@@ -10,6 +10,8 @@ law trace BOOK RELATION
 law forget BOOK RESULT INPUT.ROLE ... [--json]
 law transcribe BOOK LEXICON
 law check BOOK
+law types BOOK ['quantity']
+law verify BOOK CONTRACT
 law possible BOOK
 law run BOOK
 law ask BOOK 'result(args)' [--all finding | --some finding] [--vary label] [--without label] [--json]
@@ -177,6 +179,21 @@ def main (args : List String) : IO UInt32 := do
           IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
             ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
         return 0
+    if let "types" :: file :: rest := args then
+      let b ← getResult (← loadSource read file).book.elaborate
+      match rest with
+      | [] => IO.print (← getResult (Text.write b.contract))
+      | [term] =>
+        let q ← getResult (Text.measure term)
+        IO.println (← getResult (b.measure q)).render
+      | _ => throw (IO.userError usage)
+      return 0
+    if let ["verify",file,spec] := args then
+      let b ← getResult (← loadSource read file).book.elaborate
+      let contract ← getResult (Text.read (← IO.FS.readFile spec))
+      let result ← getResult (b.verify contract)
+      for line in result.lines do IO.println line
+      return if result.passed then 0 else 2
     if let "value" :: file :: term :: flags := args then
       let b := (← loadSource read file).book
       let values ← getResult (b.value (← getResult (Text.measure term)) (← getResult (options flags)))

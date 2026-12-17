@@ -39,7 +39,7 @@ Each declaration or clause occupies one line. A `#` starts a comment. Whitespace
 | `under Charge if not paid(p)` | Identify a provision and its condition. |
 | `under Receipt for i:Item if paidFor(p,i)` | Keep a separate application for each witness `i`. |
 
-Argument positions belong to a relation's signature. Role names belong to the clause and its enclosing definition. Reusing `p` in several calls joins them on that value. Reordering the arguments of a call changes the correspondence. The same spelling in two different types does not identify values across those types.
+Argument positions belong to a relation's signature. Role names belong to the clause and its enclosing definition. Reusing `p` in several calls joins them on that value. Reordering the arguments of a call changes the correspondence. Use [role types](types.md#objects-and-positions) when a reversal should be rejected. Two roles on the same domain can still be compared for identity.
 
 Inside a clause, `paid(p)` reads a role and `paid(@Jo)` reads a constant. Evidence and command-line questions are ground, so use `paid(Jo)` there. Zero-argument predicates use `()`. All role bindings are explicit and a nested binder cannot shadow one already in scope. A `for` witness ranges over its entire declared domain, including members with no positive evidence. Include a positive membership test if the rule needs one.
 
@@ -68,7 +68,7 @@ Use parentheses to group conditions. `not` binds more tightly than `and`, which 
 | `every h:Holder (released(h) or filed(h))` | Each value must satisfy the body. |
 | `count h:Holder (released(h)) = 1` | Each satisfying holder counts once, regardless of how many grounds support it. |
 | `sum i:Item, a:Amount (payable(i,a)) > 8` | Each satisfying pair contributes its amount once. Two distinct amounts for an item both contribute. |
-| `count e:Expense (charged(b,e)) <= limit` | The threshold may be an enclosing role whose values are canonical natural numbers. |
+| `count e:Expense (charged(b,e)) <= limit` | For a threshold role such as `limit:Limit`, declare `unit Limit = 1` to match the count. |
 
 ## Alternatives inside a rule
 
@@ -127,7 +127,7 @@ The current record need not match itself when the calls differ. With no matching
 
 ## Exact arithmetic
 
-Either side of `<`, `<=`, `=`, `>=` or `>` may add quantities with `+` or multiply them with `*`. Multiplication binds more tightly than addition. Quantities include numeric roles, constants, `count`, `sum` and the number of values in a domain (`size`). Write amounts as canonical nonnegative decimal integers. The author is responsible for compatible units. Use `x = @3` for a typed domain literal and `x = 3` for a numeric comparison.
+Either side of `<`, `<=`, `=`, `>=` or `>` may add quantities with `+` or multiply them with `*`. Multiplication binds more tightly than addition. Quantities include numeric roles, constants, `count`, `sum` and the number of values in a domain (`size`). Write amounts as canonical nonnegative decimal integers. The [unit checker](types.md#quantities) treats distinct numeric domains as different units by default. Declare shared units, rates and time axes explicitly. A spaced `-` subtracts quantities. Use `x = @3` for a typed domain literal and `x = 3` for a numeric comparison.
 
 | Expression | Question |
 | --- | --- |
@@ -210,6 +210,7 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 - `ask` gives `always`, `never`, or a condition. `?x` is an open finding. `§L` is the switch for clause L. A subject awaiting a coverage key names a provider dependency.
 - Provisions are enabled by default. `--without` disables a clause and `--vary` keeps its switch free. `--all` requires every admissible completion and `--some` requires at least one. Repeat either flag to choose several names together. For mixed quantifiers, write the nesting in a rule.
 - `ask ... --json` returns a Boolean or a decision tree. Each internal node identifies a `finding`, `pending` input, `provision` or `provider` and has `no` and `yes` branches. Reading a leaf preserves the alternatives available to the rules. Replacing open evidence with fixed facts before building the book can change the answer.
+- `types BOOK` emits the checked interface. An optional quantity requests its inferred unit. `verify BOOK CONTRACT` checks [signatures and properties](types.md#check-promises-independently).
 - `value BOOK 'quantity'` returns each attainable integer and its condition. Use the compact quantity grammar. The same `--vary` and `--without` switches apply.
 - `possible BOOK` prints the condition defining the admitted records. Read `ask` and `why` relative to that domain.
 - `source BOOK` reconstructs compact notation. `publish BOOK LANGUAGE TERMS` writes an editable page. Use `--prose LANGUAGE TERMS` before any query to read pages. See the [worked amendments](../views/README.md).

@@ -17,9 +17,9 @@ def Formula.references : Formula → List String
   | .compare _ p q => p.references ++ q.references
 
 def Quantity.references : Quantity → List String
-  | .scalar .. | .size .. => []
+  | .scalar .. | .size .. | .measured .. => []
   | .count _ _ p | .sumOver _ _ _ p => p.references
-  | .mul p q | .add p q => p.references ++ q.references
+  | .mul p q | .add p q | .sub p q => p.references ++ q.references
 end
 
 def Relation.references (r : Relation) :=
@@ -52,9 +52,13 @@ private def checkPart (part : Part) : Except String Unit := do
   let b := part.body
   let declared := b.relations.map Relation.name ++ b.inputs.map Input.name
   unless declared.Nodup do throw "duplicate declaration in one part"
+  unless (b.sorts.map Prod.fst).Nodup do throw "duplicate sort annotation"
+  unless (b.categories.map Prod.fst).Nodup do throw "duplicate predicate category"
+  for (name,_) in b.categories do
+    unless declared.contains name do throw s!"unknown predicate category target {name}"
   match part.layer with
   | .record =>
-    unless declared.isEmpty do throw "a record may supply domains, evidence and assumptions only"
+    unless declared.isEmpty && b.sorts.isEmpty && b.categories.isEmpty do throw "a record may supply domains, evidence and assumptions only"
   | .library =>
     unless b.evidence.isEmpty && b.assumptions.isEmpty do
       throw "a library cannot supply facts or restrict the record"
@@ -79,6 +83,14 @@ def assemble (parts : List Part) (supply : List String) (extend : List String :=
     checkPart part |>.mapError fun msg => s!"{part.file} — {msg}"
     let origin := s!"{part.layer} · {part.file}"
     let mut d := part.body
+    let mut sorts := b.sorts
+    for (name,spec) in d.sorts do
+      if let some other := b.sorts.lookup name then
+        unless other.normal == spec.normal do throw s!"conflicting sort annotations for {name}"
+      else sorts := sorts ++ [(name,spec)]
+      let id := (if spec matches .role _ then "type." else "sort.") ++ name
+      origins := origins.push (id,origin)
+    for (name,_) in d.categories do origins := origins.push ("category." ++ name,origin)
     for (name,_) in d.domains do origins := origins.push ("type." ++ name,origin)
     if part.layer == .record then
       let (add,own) := d.domains.partition fun (name,_) => extend.contains name
@@ -94,6 +106,7 @@ def assemble (parts : List Part) (supply : List String) (extend : List String :=
     for i in [:d.relations.length] do origins := origins.push (s!"r{b.relations.length+i}",origin)
     for i in [:d.assumptions.length] do origins := origins.push (s!"a{b.assumptions.length+i}",origin)
     b := {domains := b.domains ++ d.domains, inputs := b.inputs ++ d.inputs,
+          sorts, categories := b.categories ++ d.categories,
           relations := b.relations ++ d.relations, evidence := d.evidence ++ b.evidence,
           assumptions := b.assumptions ++ d.assumptions}
   unless (b.domains.map Prod.fst).Nodup do throw "duplicate domain in assembly"
@@ -108,6 +121,11 @@ def assemble (parts : List Part) (supply : List String) (extend : List String :=
     let some i := b.inputs.find? (·.name == name) | throw s!"no input to supply for {name}"
     let some (r,index) := b.relations.zipIdx.find? (·.1.name == name) | throw s!"missing definition for {name}"
     let some source := supplied.lookup name | throw s!"missing origin for {name}"
+    let some client := parts.find? (fun p => p.body.inputs.contains i) | throw "missing client"
+    let some provider := parts.find? (fun p => p.body.relations.any (·.name == name)) | throw "missing provider"
+    if let some expected := client.body.categories.lookup name then
+      let actual := provider.body.category name
+      unless actual == expected do throw s!"category mismatch for {name}, expected {expected}, got {actual}"
     origins := origins.push (s!"supply.r{index}",source)
     unless i.sorts == r.roles.map Prod.snd do throw s!"signature mismatch for {name}"
     for ((field,_),(role,_)) in i.roles.zip r.roles do
@@ -119,7 +137,7 @@ def assemble (parts : List Part) (supply : List String) (extend : List String :=
   let remaining := b.inputs.filter fun i => !supply.contains i.name
   for i in remaining do
     if b.relations.any (·.name == i.name) then throw s!"explicit supply required for {i.name}"
-  return ⟨{b with inputs := remaining},origins.toList⟩
+  return ⟨{b with inputs := remaining, categories := b.categories.eraseDups},origins.toList⟩
 
 private def layer (word : String) : Except String Layer := do
   match word with

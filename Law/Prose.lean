@@ -97,7 +97,12 @@ private partial def parseCondition (v : Vocabulary) (s : String) : Except String
   v.atom s
 
 private partial def parseQuantity (v : Vocabulary) (s : String) : Except String Quantity := do
-  if let some (x,y) := splitAtWord s "+" then
+  let plus := splitAtWord s "+"
+  let minus := splitAtWord s "−"
+  if let some (x,y) := minus then
+    if (plus.map (·.1.length)).getD 0 < x.length then
+      return .sub (← parseQuantity v x) (← parseQuantity v y)
+  if let some (x,y) := plus then
     return .add (← parseQuantity v x) (← parseQuantity v y)
   if let some (x,y) := splitAtWord s "×" then
     return .mul (← parseQuantity v x) (← parseQuantity v y)
@@ -106,6 +111,12 @@ private partial def parseQuantity (v : Vocabulary) (s : String) : Except String 
     unless s == toString k do throw s!"noncanonical amount {s}"
     return .scalar (.value s)
   for (d,name) in v.sorts do
+    let suffix := " ‹" ++ name ++ "›"
+    if s.endsWith suffix then
+      let n := (s.dropEnd suffix.length).toString
+      if let some k := n.toNat? then
+        unless n == toString k do throw s!"noncanonical amount {n}"
+        return .measured k d
     if s == v.word "size" ++ " ‹" ++ name ++ "›" then return .size d
   for key in ["count","sum"] do
     let marker := v.word key ++ " "
@@ -189,10 +200,13 @@ def read (v : Vocabulary) (page : String) : Except String Book := do
       else
         rs ← (v.addLine rs line).mapError fun msg => s!"line {n+1} — {msg}"
   if rs.isEmpty then throw "no rule paragraphs"
-  return {b with relations := rs.reverse, assumptions := assumptions.toList}
+  let result := {b with relations := rs.reverse, assumptions := assumptions.toList}
+  discard <| result.elaborate
+  return result
 
 /-- Check the inverse on this publication, including its finite record. -/
 def inspect (v : Vocabulary) (book : Book) : Except String (String × List Block) := do
+  discard <| book.elaborate
   let blocks ← v.blocks book
   let mut lines := #[]
   for block in blocks do

@@ -20,6 +20,8 @@ structure Piece where
   pattern : String := ""
   slot : Nat := 0
   mention : Option MentionInfo := none
+  typing : String := ""
+  grammar : String := ""
   deriving Lean.ToJson
 
 abbrev Phrase := List Piece
@@ -47,8 +49,8 @@ private def wrap (yes : Bool) (s : Phrase) :=
   if yes then plain "(" ++ s ++ plain ")" else s
 
 private def token (node kind code text : String) (target := "") (pattern := "") (slot := 0)
-    (mention : Option MentionInfo := none) : Phrase :=
-  if text.isEmpty then [] else [⟨text,node,kind,code,target,pattern,slot,mention⟩]
+    (mention : Option MentionInfo := none) (typing grammar := "") : Phrase :=
+  if text.isEmpty then [] else [⟨text,node,kind,code,target,pattern,slot,mention,typing,grammar⟩]
 
 /-- A local name points at its binder, even when an adjacent clause or
     count happens to use the same spelling. -/
@@ -66,19 +68,27 @@ private def sortOf (c : Context) : Term → String
   | .role x => ((c.v.roles.find? (·.1.1 == x)).map (·.1.2)).getD ""
   | .value _ => ""
 
+private def annotation (c : Context) (sort : String) : String :=
+  match c.book.annotation sort with
+  | some spec => Text.sortText sort spec
+  | none => ""
+
 private def term (c : Context) (path : String) (t : Term) (sort := "") (slot := 0) :
     Except String Phrase := do
   let text ← c.v.term t
   match t with
   | .role x =>
     let some binder := c.binders.lookup x | throw s!"unbound role {x}"
-    return token path "role" (x ++ ":" ++ c.sortOf t) text binder "" slot
+    return token path "role" (x ++ ":" ++ c.sortOf t) text binder "" slot none
+      (c.annotation (c.sortOf t)) (c.v.agreement.noun t)
   | .value a =>
     let target := if sort.isEmpty then "" else "type." ++ sort
-    return token path "value" ("@" ++ a) text target "" slot
+    return token path "value" ("@" ++ a) text target "" slot none
+      (c.annotation sort) (c.v.agreement.noun t)
 
 private def binder (c : Context) (path x d : String) : Except String Phrase := do
   return token path "role" (x ++ ":" ++ d) (← c.v.role (x,d)) path
+    (typing := c.annotation d) (grammar := c.v.agreement.noun (.role x))
 
 private def declaration (c : Context) (name : String) : Option (String × String × List String) := do
   if let some i := c.book.inputs.find? (·.name == name) then
@@ -93,7 +103,15 @@ private def call (c : Context) (path : String) (a : Call) (neg := false) : Excep
   let args ← a.args.zipIdx.mapM fun (t,i) =>
     c.term s!"{path}.{i+1}" t (sorts[i]?.getD "") (i+1)
   let code := (if neg then "not " else "") ++ Text.callText a
-  let outer := fun s => token path kind code s target pattern
+  let full ← c.v.agreement.render pattern args.length (some a.args)
+  let outer := fun (w : Agreement.Wording) (terms : List Phrase) => do
+    let mut parts := []
+    for (s,note) in w.pieces do
+      let mark := fun text => token path kind code text target full.text
+        (typing := c.book.category a.name) (grammar := note)
+      parts := parts ++ (← Vocabulary.fragment mark s terms)
+    pure parts
+  unless ((pattern.splitOn "$").length - 1) == args.length do throw s!"wrong arity for {key}"
   if let some (bound,short) := c.v.abbreviations.lookup key then
     let fromHead := bound.all fun t => match t with
       | .role x => ((c.binders.lookup x).getD "").contains ".head."
@@ -101,8 +119,10 @@ private def call (c : Context) (path : String) (a : Call) (neg := false) : Excep
     if fromHead && a.args.take bound.length == bound then
       let omitted := (args.take bound.length).flatten.map fun p =>
         {p with text := "",kind := "implicit"}
-      return omitted ++ (← Vocabulary.fillWith outer short (args.drop bound.length))
-  let some m := c.v.mentions.lookup key | return ← Vocabulary.fillWith outer pattern args
+      let rest := a.args.drop bound.length
+      let brief ← c.v.agreement.render short rest.length (some rest)
+      return omitted ++ (← outer brief (args.drop bound.length))
+  let some m := c.v.mentions.lookup key | return ← outer full args
   -- A mention has its own occurrence. Its terms keep their original binders
   -- and slot numbers, even when the wording moves them into another order.
   let mut innerTerms := #[]
@@ -120,8 +140,8 @@ private def call (c : Context) (path : String) (a : Call) (neg := false) : Excep
   let inner : Call := ⟨m.name,innerTerms.toList⟩
   let info := MentionInfo.mk m.slots (← c.v.say inner)
   let quoted := fun s => token (path ++ ".claim") "claim" (Text.callText inner) s link m.pattern 0 (some info)
-  return (← Vocabulary.fragment outer m.left args) ++
-    (← Vocabulary.fillWith quoted m.pattern innerArgs.toList) ++ (← Vocabulary.fragment outer m.right args)
+  let part := fun s => do outer (← c.v.agreement.render s args.length (some a.args)) args
+  return (← part m.left) ++ (← Vocabulary.fillWith quoted m.pattern innerArgs.toList) ++ (← part m.right)
 
 private def equality (c : Context) (path : String) (x y : Term) (neg : Bool) :
     Except String Phrase := do
@@ -196,20 +216,30 @@ private def condition (c : Context) (path : String) (level : Nat) (q : Formula)
 
 private def quantity (c : Context) (path : String) (level : Nat) (q : Quantity) :
     Except String Phrase := do
-  let op := fun key => token path key (Text.quantityText q) (c.v.word key)
+  let env := c.binders.map fun (x,_) => (x,c.sortOf (.role x))
+  let unit := (← c.book.inferQuantity env q).render
+  let symbol := fun key s => token path key (Text.quantityText q) s (typing := unit)
+  let op := fun key => symbol key (c.v.word key)
   let left := path ++ ".l"
   let right := path ++ ".r"
   match q with
+  | .measured n d =>
+    let some s := c.v.sorts.lookup d | throw s!"missing type name {d}"
+    return symbol "number" (toString n) ++ plain " " ++
+      token left "type" d ("‹" ++ s ++ "›") ("type." ++ d) (typing := c.annotation d)
   | .scalar (.value n) => return token path "number" n n
   | .scalar t => c.term path t
   | .size d =>
     let some s := c.v.sorts.lookup d | throw s!"missing type name {d}"
-    return op "size" ++ plain " " ++ token left "type" d ("‹" ++ s ++ "›") ("type." ++ d)
+    return op "size" ++ plain " " ++ token left "type" d ("‹" ++ s ++ "›") ("type." ++ d) (typing := c.annotation d)
   | .mul p r =>
-    return wrap (level > 1) ((← quantity c left 1 p) ++ token path "mul" (Text.quantityText q) " × " ++
+    return wrap (level > 1) ((← quantity c left 1 p) ++ symbol "mul" " × " ++
       (← quantity c right 2 r))
+  | .sub p r =>
+    return wrap (level > 0) ((← quantity c left 0 p) ++ symbol "sub" " − " ++
+      (← quantity c right 1 r))
   | .add p r =>
-    return wrap (level > 0) ((← quantity c left 0 p) ++ token path "add" (Text.quantityText q) " + " ++
+    return wrap (level > 0) ((← quantity c left 0 p) ++ symbol "add" " + " ++
       (← quantity c right 1 r))
   | .count x d body =>
     return op "count" ++ plain " " ++ (← c.binder left x d) ++ plain " " ++ op "where" ++

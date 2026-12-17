@@ -5,6 +5,8 @@
 type Message = offer, withdrawal, revocation, rejection, acceptance, retraction
 type Day = 1, 2, 3, 4, 5, 6, 7
 type Period = 10
+point Day = day
+unit Period = day
 
 input sent(Message, Day) closed
 input reaches(Message, Day) closed

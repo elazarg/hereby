@@ -1,11 +1,10 @@
 import Law.Publish
+import Law.Prose.Agreement
 
 /-! Vocabulary for controlled sentences. A template names one predicate
     and each argument position occurs exactly once. The binding of a role
     includes its sort. Neither the clauses nor their order live here. -/
 namespace Law.Prose
-
-abbrev Words := List (String × String)
 
 /-- The words of a claim may occur inside a predicate without testing
     that claim. Slots point into the surrounding predicate's arguments. -/
@@ -26,6 +25,7 @@ structure Vocabulary where
   mentions : List (String × Mention) := []
   shortForms : List (String × List String × String) := []
   headingRoles : List String := []
+  agreement : Agreement := {}
 
 private def column (lang table : String) : Except String Words := do
   let lines := (table.splitOn "\n").map (·.trimAscii.toString)
@@ -105,6 +105,7 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
     let some form := forms.lookup key | throw s!"missing {key}"
     unless (← positions form).length == 2 do throw s!"{key} needs two arguments"
   unless (forms.map Prod.snd).Nodup do throw "ambiguous grammar"
+  let mut agreement : Agreement := {}
   let mut roles := []
   let mut values := []
   let mut sorts := []
@@ -115,9 +116,18 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
   unless (terms.map Prod.fst).Nodup do throw "duplicate vocabulary key across tables"
   for (key,s) in terms do
     match key.splitOn " " with
-    | ["role",name,sort] => roles := ((name,sort),s) :: roles
+    | ["noun",kind,name] =>
+      let t ← match kind with
+        | "role" => pure (Term.role name)
+        | "value" => pure (.value name)
+        | _ => throw s!"unknown noun target {kind}"
+      agreement := {agreement with nouns := (t,s) :: agreement.nouns}
     | ["type",srt] => sorts := (srt,s) :: sorts
     | ["value",v] => values := (v,s) :: values
+    | ["verb",name] | ["adjective",name] =>
+      let kind := (key.takeWhile (· != ' ')).toString
+      agreement := {agreement with forms := ((kind,name),← Agreement.paradigm s) :: agreement.forms}
+    | ["role",name,sort] => roles := ((name,sort),s) :: roles
     | "short" :: name :: bound =>
       if bound.isEmpty || !bound.Nodup || !hasLiteral s then throw s!"invalid short form {key}"
       if (shortForms.lookup name).isSome then throw s!"repeated short form {name}"
@@ -125,6 +135,7 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
     | "claim" :: name :: argTypes =>
       unless (← positions s).length == argTypes.length do throw s!"wrong number of slots for claim {name}"
       unless hasLiteral s do throw s!"missing words for claim {name}"
+      if s.contains '[' then throw "use fixed wording inside a mentioned claim"
       if s.contains '{' || s.contains '}' then throw "nested claim in vocabulary"
       if (claims.lookup name).isSome then throw s!"duplicate claim {name}"
       claims := (name,argTypes,s) :: claims
@@ -132,14 +143,19 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
       if pred == "!" || pred.isEmpty then throw "empty predicate name"
       patterns := (pred,s) :: patterns
     | _ => throw s!"unrecognized entry {key}"
+  for (t,_) in agreement.nouns do
+    match t with
+    | .role x => unless roles.any (·.1.1 == x) do throw s!"unknown noun role {x}"
+    | .value x => unless (values.lookup x).isSome do throw s!"unknown noun value {x}"
   let mut predicates := []
   let mut mentions := []
   for (name,raw) in patterns do
     let (pattern,m) ← expandMention claims raw
-    discard <| positions pattern
+    discard <| agreement.render pattern (← positions pattern).length
     if let some claim := m then mentions := (name,claim) :: mentions
     predicates := (name,pattern) :: predicates
   for (name,bound,s) in shortForms do
+    discard <| agreement.render s (← positions s).length
     let some full := predicates.lookup name | throw s!"missing full wording for {name}"
     if (mentions.lookup name).isSome then throw s!"keep mentioned claim explicit in {name}"
     unless (← positions full).length == bound.length + (← positions s).length do
@@ -153,7 +169,7 @@ def vocabularyFrom (lang grammar : String) (tables : List String) : Except Strin
   unless (roles.map fun e => e.1.1).Nodup do throw "each role must have one sort in this vocabulary"
   unless (sorts.map Prod.snd).Nodup do throw "ambiguous type name"
   unless (predicates.map Prod.snd).Nodup do throw "ambiguous predicate in vocabulary"
-  return ⟨forms,roles,values,sorts,predicates,mentions,shortForms,[]⟩
+  return ⟨forms,roles,values,sorts,predicates,mentions,shortForms,[],agreement⟩
 
 def vocabulary (lang grammar terms : String) := vocabularyFrom lang grammar [terms]
 
@@ -203,7 +219,8 @@ private def fill := fillWith (α := String) id
 def say (v : Vocabulary) (a : Call) (negative := false) : Except String String := do
   let key := (if negative then "!" else "") ++ a.name
   let some pattern := v.predicates.lookup key | throw s!"missing predicate {key}"
-  fill pattern (← a.args.mapM v.term)
+  let w ← v.agreement.render pattern a.args.length (some a.args)
+  fill w.text (← a.args.mapM v.term)
 
 def equality (v : Vocabulary) (x y : Term) (neg : Bool) : Except String String := do
   fill (v.word (if neg then "different" else "same")) [← v.term x,← v.term y]
@@ -221,7 +238,8 @@ def atom (v : Vocabulary) (s : String) : Except String Formula := do
     let order ← positions pattern
     if order.length != args.length then continue
     let ordered := ((order.zip args).mergeSort (fun x y => x.1 ≤ y.1)).map Prod.snd
-    unless (← fill pattern (← ordered.mapM v.term)) == s do continue
+    let .ok w := v.agreement.render pattern ordered.length (some ordered) | continue
+    unless (← fill w.text (← ordered.mapM v.term)) == s do continue
     let neg := key.startsWith "!"
     let name := if neg then (key.drop 1).toString else key
     let q ← if name.isEmpty then do

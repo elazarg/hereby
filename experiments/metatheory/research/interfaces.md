@@ -97,3 +97,27 @@ The first is the transition test on edges. The second is stability above. Togeth
 Two states of equal force, only one with a $b$ self-loop and no other edges, pass only the first. Two states of different force, one with $b$ edges to both, pass only the second. If every label is always available, the first implies the second.
 
 For retained context $d$ apply stability to $(d,V)$, checking also that it determines the present observations. If sufficient, this summary is minimal exactly when it is recoverable from $`p_*`$.
+
+## How many outcomes must be kept apart?
+
+The [recognition test](../theory/realization.md#acts-that-count) keeps labels fixed. Suppose we observe several systems on the same finite frame. A step has a vector of recognition bits, one per system. At a proposed summary state $s$ and label $e$ let $M(s,e,t)$ be the set of vectors possible on steps to summary state $t$. Assume current observations, including force in each system, and these sets for every $e,t$ agree across representatives of $s$. Keep the **joint** vectors. Two systems always agreeing can otherwise look like two always disagreeing.
+
+How many copies of each $t$ does a new frame need to express the same steps using recognition subsets of plain successors? Each copy must give the original current observations and the same next possibilities after erasing copy indices but keeping recognition vectors. The exact number is
+
+$$
+m(t)=\max\bigl(\lbrace 1\rbrace\cup\lbrace |M(s,e,t)|\mid s,e\rbrace\bigr).
+$$
+
+From any given source copy under one label each target copy can carry only one vector. This proves the lower bound. Conversely inject the vectors for each $(s,e,t)$ separately into the copies of $t$. From every copy of $s$ put in the corresponding steps and use the vector's bits for the recognition subsets. This realizes exactly the required possibilities. Each rejected component preserves its force because some concrete step witnessed that vector. The copy index need not be disclosed to anyone.
+
+**Representing a history versus naming an endpoint.** In this construction the chosen target copy may depend on the arriving step. It gives a representation of paths by choosing a starting copy and following those assignments. A single map on the original endpoints can need more distinctions. Take three terminal points with identical observations. For each of the three pairs give a different source one act leading to the pair, with one result recognized and the other rejected. Use constant force. Two copies of the common terminal state suffice above. Any fixed assignment of the three original endpoints to copies must separate each pair, so it needs three.
+
+## When do complete histories suffice?
+
+Fix a finite horizon and one actor with perfect recall of reports and chosen acts. Suppose the possible responses and reports after a prefix depend only on the actual prefix and next act. Include an explicit failure when an act is unavailable. Retain the joint trace of reports, chosen acts and terminal result, including early failure. Stop at failure, recording the failed attempt. For each fixed sequence $w$ of acts let $D_w$ contain all such traces when the sequence is tried.
+
+**Filtering identity.** For any deterministic policy $\pi$, its possible traces are exactly the members of $\bigcup_w D_w$ whose attempted acts follow $\pi$ at every observed prefix. Indeed any policy execution can be replayed as a fixed sequence, padded after stopping. Conversely any matching trace can follow the same replies under the policy by induction. Include an explicit stop act if voluntary stopping is allowed.
+
+Thus equality of those trace sets for every fixed sequence is equivalent to equality for every such policy. For the reverse implication use policies that ignore replies. Pairing each report with its later outcome matters, as in the [two desks example](composition.md#what-changes-when-an-actor-sees-a-signal). Omitting unavailable attempts would let a policy pass merely because all its failing branches disappeared.
+
+This comparison asks about complete executions from a given initial uncertainty. [Lifting from each representative](organizations.md#when-is-the-organization-one-actor) asks more. The filtering proof also needs policy-independent replies. If another party observes a public commitment to the policy and responds to that announcement, include the announcement in the history or redo the comparison.

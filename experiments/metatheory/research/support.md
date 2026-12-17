@@ -17,6 +17,16 @@ Neither side, either side alone and both sides are four possible answers. In a d
 
 Varying the grounds gives exactly the [monotone tests](authority.md#grounds-as-minimal-sufficient-facts) of $B$ for each sign. Reducing each family of $L_h$ to its minimal members loses no raw answer on any record. A test requiring the **absence** of an item can instead use the signed conditions there. The monotonicity results below require positive item tests, even for a ground whose conclusion is negative.
 
+## Does a named reason represent a single ground?
+
+Suppose an account reports, at each of finitely many points $s$, an admitted record $B_s\subseteq I$ and a bit $a_s$ saying a particular named reason applies. Keep fixed which items may be inspected. Requiring the same reason to have one conjunctive ground on every record is stronger than asking whether its conclusion admits some family of grounds.
+
+**Single ground.** Put $G=\bigcap_{s:\ a_s=1}B_s$, taking $G=I$ for an empty intersection. A set $L$ of required items with $a_s=1\iff L\subseteq B_s$ exists iff $G$ is contained in **no** negative record. Necessity holds because every possible $L$ lies in $G$. For sufficiency use $G$ itself. If unconditional grounds are forbidden require $G\ne\varnothing$ as well.
+
+**Any family of grounds.** A disjunction of such tests fits iff no positive record is contained in a negative one. Necessity is monotonicity. Conversely use the distinct minimal positive records as sufficient grounds. This allows an empty family and an unconditional ground.
+
+On two singleton records and their union, a reason that always applies could be unconditional or could use either item. Include the empty record with a negative answer. The family still works, but a single ground is now impossible. An affirmative answer on a singleton followed by a negative one on the union refutes both descriptions. Read the test relative to the chosen evidence vocabulary. Adding a new item meaning “no objection” changes what can be represented.
+
 ## When can priorities ignore the identity of grounds?
 
 One can keep all signs $S_q(B)=P_q(B)$ or select only the signs of maximal active grounds. With a strict partial priority order $\prec$, the second choice gives

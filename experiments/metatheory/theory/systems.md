@@ -19,7 +19,7 @@ $$
 t\notin T(s,e)\quad\Longrightarrow\quad V(t)=V(s).
 $$
 
-A recognized act may preserve force. The effect on a particular edge is the pair of additions and removals. If time alone changes force, include passage of time among the occurrences.
+Recognition is a bit on each triple of source, label and successor. Two occurrences with that same triple must agree on recognition. If an accepted and a rejected filing leave identical balances, the [representation test](realization.md#acts-that-count) may require a finer successor or label. A recognized act may preserve force. The effect on a particular edge is the pair of additions and removals. If time alone changes force, include passage of time among the occurrences.
 
 This is a common description for comparisons. A theory stated only in terms of conduct restricts $C$ and can leave many extensions to the other observations. A theory can also distinguish reasons that even the four observations forget.
 

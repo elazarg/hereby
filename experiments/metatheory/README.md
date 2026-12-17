@@ -8,17 +8,18 @@ A **ruling** is an official act announcing an answer. The evidence available to 
 
 ## Current account
 
-Read these three chapters in order. They contain the definitions, assumptions and proofs needed for the main argument.
+Read these four chapters in order. They contain the definitions, assumptions and proofs needed for the main argument.
 
 1. **[Systems and their origins](theory/systems.md)** compares normative theories on the same frame. It distinguishes judging an act, recognizing its exercise and guaranteeing its result.
 2. **[From a record to discharge](theory/cases.md)** follows identified claims through support, interpretation, adjudication and performance. It shows which questions the four maps alone leave unanswered.
 3. **[What conduct reveals about claims](theory/recovery.md)** asks what someone can infer by varying the evidence, exercising powers of release and observing how much performance suffices.
+4. **[What a representation preserves](theory/realization.md)** asks when another description can stand in for a system. Preserving balances, recognition of releases and the ability to act on a report give different tests.
 
 Consider two files, each supporting one delivery. In one system the same claim survives in both files. In another a different claim survives in each. The amounts agree. Can we establish that the very same obligation survives? The [sharp bounds](theory/recovery.md#how-many-claims-can-change) show when counts on other files settle the question and bound the ambiguity otherwise.
 
 ## Research notes
 
-The [research index](research/README.md) collects alternative models, stronger or weaker assumptions, counterexamples, connections to the literature and outstanding questions. Each note specifies its own setting. A result there enters the current account only under the assumptions stated in the three chapters.
+The [research index](research/README.md) collects alternative models, stronger or weaker assumptions, counterexamples, connections to the literature and outstanding questions. Each note specifies its own setting. A result there enters the current account only under the assumptions stated in the chapters.
 
 ## Boundary
 

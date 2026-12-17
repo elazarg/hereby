@@ -1,6 +1,6 @@
 # Research notes
 
-The [current account](../README.md) gives one argument in three chapters. These notes investigate which parts of it depend on the choices made there. They include alternative models, proofs of supporting results and examples that separate competing definitions. Superseded drafts belong in Git history.
+The [current account](../README.md) gives one argument in four chapters. These notes investigate which parts of it depend on the choices made there. They include alternative models, proofs of supporting results and examples that separate competing definitions. Superseded drafts belong in Git history.
 
 For a comparison, first fix the frame, then specify what two models must agree on and which interventions are allowed. A ranking, for example, can be an input to a theory or a hidden explanation of its choices. The [projection table](expressiveness.md#what-survives-projection) tracks the difference. The [literature guide](sources.md) separates the mathematical claims from their philosophical motivations.
 
@@ -41,6 +41,14 @@ Start with [chapter 1](../theory/systems.md). The following variations ask where
 | What does it take to discharge the claims? | [Credit, shortfall and timing](performance.md) |
 | When does a change of representation alter a decision or a policy? | [Substitution and correlations](composition.md) |
 | Which claims could have given rise to the observed demands? | [Evidence rules, untested records and simultaneous bounds](identification.md) |
+
+## Comparing representations
+
+[Chapter 4](../theory/realization.md) fixes the questions a representation must answer. The [desk example](../theory/realization.md#when-one-situation-admits-several-reports) separates recovering a fact from choosing an act. Three variations matter when someone acts on a representation.
+
+- [Recognition and paths](interfaces.md#how-many-outcomes-must-be-kept-apart) asks when the same balance needs two distinct successor states and when a set of complete histories suffices.
+- [Simplifying reports](inquiry.md#which-reports-can-be-simplified) compares optimal adaptive inquiries, including a failure when a request can be unavailable.
+- [Changing the possibilities](belief.md#when-does-restricting-the-file-change-knowledge) tests whether narrowing the file silently changes what a person knows.
 
 ## Shared mathematics
 

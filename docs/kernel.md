@@ -97,7 +97,7 @@ The caller can vary or repeal provisions explicitly. The traversal rejects hidde
 | `Choice.eval_policy` | Given an accurate test of observation equality, the policy expression means one acceptable response per realized observation. |
 | `Choice.uniform_iff`, `Choice.inquiry_iff` | The local safety tests are equivalent to a response function of the reports, or a request function and a response function with the specified information at each step. |
 
-The component proof includes the finite iteration bound and the single-pass case. It takes the structural conditions as hypotheses. Parsing, grounding, graph construction, the ordering and composition of components, the isolation of successive replay scopes, query parameter ordering, grouping, obstruction and optimal tree search are tested. A proof relating these implementations end to end remains open. There is no formal dependence on the metatheory.
+The component proof includes the finite iteration bound and the single-pass case. It takes the structural conditions as hypotheses. Parsing, grounding, graph construction, the ordering and composition of components, the isolation of successive replay scopes, query parameter ordering, grouping, obstruction and optimal tree search are tested. A proof relating these implementations end to end remains open. There is no formal dependence on the metatheory. [What does a book represent?](realization.md) compares these proofs and the examples with the mathematical account of normative systems.
 
 ## What we compare
 

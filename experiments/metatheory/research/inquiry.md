@@ -17,6 +17,27 @@ This assumes unrestricted final responses on the view. Apply the [dependence tes
 
 **Adaptive versus fixed inquiry.** A file contains three bits $b,x_0,x_1$. The relevant fact is $x_b$. A query reveals any one bit and all eight files are possible. With two queries, first learn $b$, then ask for $x_b$. No fixed pair suffices. If it omits $b$, take unequal $x_0,x_1$ and vary $b$. If it omits $x_j$, fix $b=j$ and vary that bit. Thus access to the same collection of sources and the same budget can support different findings depending on when requests must be fixed.
 
+## Which reports can be simplified?
+
+Use the [policy comparison](../theory/realization.md#how-much-must-the-actor-see). The initial view is free. At each later step the actor may request any of a fixed finite list of reports, each a total function of the unchanged situation. Each request costs one. The actor remembers the replies. The common final menu and the acceptable sets are fixed through the investigation.
+
+**Adaptive extension.** For initial views $v,u$ the following are equivalent.
+
+1. They agree on which pairs of situations with incomparable acceptable sets are distinguished.
+2. For every nonempty file, menu and list of further reports, the least worst-case number of requests needed to guarantee an acceptable act is the same, allowing infinity.
+
+Taking no further reports gives necessity by the chapter theorem. For sufficiency first suppose $u$ merges classes of $v$. Acceptable acts within the menu are $B_s=L(s)\cap M$. If any $B_s$ in the file is empty neither view can succeed. Otherwise take a single merged class. Sets from different old classes inside it are comparable. If all its situations have a common act, stop immediately.
+
+If there is no common act, take a minimal obstruction $K$, an inclusion-minimal family with empty intersection. Its members have pairwise incomparable sets, so they lie in one old class $D$. Every situation outside $D$ in the merged class accepts **every act accepted anywhere in $K$**. Indeed if its set were contained in one member of $K$, comparability with all members and their pairwise incomparability would put it inside every one. This contradicts its nonemptiness. Thus it contains all of them.
+
+Use the old inquiry tree for $D$. At each leaf choose an act safe also for the newly possible situations. Such an act exists. Otherwise a minimal obstruction at the leaf would have to lie inside one old class. Inside $D$ the old leaf works, and outside $D$ the preceding paragraph supplies a common act. New replies absent from the old tree can stop immediately with an act from any member of $K$. Totality makes every requested report available. The worst-case depth cannot increase. A finer initial view can always simulate a coarser one, proving equality. For arbitrary $v,u$ apply this proof twice to the common refinement $(v,u)$.
+
+The same replacement works for a particular requested report inside a tree. At a node asking for it, treat its reply as the initial view on the remaining file and apply the proof to the continuation. A repeated request for a known reply can be omitted. This preserves optimal depth, although the leaf actions and the tree achieving it can change.
+
+**How many values must remain?** For one report, make a graph on its realized values. Join different values if some situations giving them have incomparable acceptable sets. The smallest alphabet of a recoding preserving the comparisons above is the chromatic number. Each edge requires a distinction, and any proper coloring preserves all required distinctions. This differs from [sending just enough for one task](communication.md#exactly-how-much-must-be-communicated). There need not be a unique coarsest partition. For three distinct reports giving $\lbrace a\rbrace,\lbrace b\rbrace,\lbrace a,b\rbrace$ the third may merge with either of the first two but the first two must stay apart.
+
+**Missing moves break the extension.** Keep those three acceptable sets. Initially distinguish the third situation from the first two. A single request tells the first two apart but is unavailable in the third. With the initial view, ask only in the first two and stop in the third. Erasing the initial view preserves the comparison on incomparable pairs, yet leaves no safe first move. A guaranteed reply saying “no information” would change this example. Likewise [restricting a file while recomputing](belief.md#when-does-restricting-the-file-change-knowledge) $L$ from what remains changes the problem.
+
 ## Which search is worth making?
 
 Under a specified probability model let $i$ be the initial information, $I_\pi$ the eventual view, $c_\pi$ the cost and $\ell(s,x)$ the loss of response $x$. For an inquiry that only reveals information about a fixed world, compare feasible policies by

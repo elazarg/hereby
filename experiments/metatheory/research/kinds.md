@@ -180,4 +180,4 @@ When the scenario space serves as the situation space, a fact map can be $\omega
 
 Other letters in individual proofs are local. In particular a bare pair of sets in a statement about arbitrary relations carries no interpretation as a record or a stock. For a relation $K:X\rightrightarrows Y$ write $K(x)\subseteq Y$ for the possible results. An empty set means no result.
 
-The [research index](README.md) groups the models by the extra observations they require. The [current account](../theory/systems.md) gives the definitions used across all three chapters.
+The [research index](README.md) groups the models by the extra observations they require. The [current account](../theory/systems.md) gives the definitions used throughout the four chapters.

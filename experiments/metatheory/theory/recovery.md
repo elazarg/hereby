@@ -90,4 +90,6 @@ With items $i,j$, the counts $0,1,1,2$ on the empty record, the two singletons a
 
 Apply the criterion separately to each release profile. Claims in different profiles cannot be interchanged without changing their powers of release. The conclusion concerns unit claims and their behavior on the tested records. The data do not name the creditors, distinguish a two-unit claim from two otherwise identical unit claims, or determine the actual derivations used by a judge.
 
+The [next chapter](realization.md) asks what a representation must preserve when we also care about recognition of the releases or a policy for the debtor.
+
 [Research notes on identification](../research/identification.md) give the connection to order polytopes and difference constraints, the case of untested records, and the limits of combining pairwise bounds.

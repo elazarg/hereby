@@ -25,7 +25,7 @@ The first set records positive support. The second gives warranted actions. Trut
 
 **Why keep grounds?** Compare silence with two opposing grounds with neither prioritized that both require the same item. Warrant is $?$ on every record in both systems. With identical rules for value, recognition and actual effects, all four observations can agree even after any withdrawal. Yet the raw signs differ when the item is present.
 
-Given the warranted answer, **one more bit per issue and record suffices to recover raw signs** under this policy. Record whether both signs were active. If so, the raw pair is known. Otherwise, any nonempty finite active family has a maximal member, so the answer recovers its unique sign, and $?$ implies silence. The example proves the bit can be necessary. It does not recover the individual grounds.
+Given the warranted answer, **one more bit per issue and record suffices to recover raw signs** under this policy. Record whether both signs were active. If so, the raw pair is known. Otherwise, any nonempty finite active family has a maximal member, so the answer recovers its unique sign, and $?$ implies silence. The example proves the bit can be necessary. It does not recover the individual grounds. The scope assumption matters. If out-of-scope issues carry no raw assessment and $?$ can also mean lack of jurisdiction, that answer can hide three states, namely lack of jurisdiction, silence and unresolved conflict. Recovering scope and raw signs then takes two extra bits in the worst case. Record scope and whether both signs were active in scope.
 
 ## What the ruling changes
 

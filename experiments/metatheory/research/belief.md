@@ -17,6 +17,22 @@ In a partition model $[E_p]P$ means the information settles $P$ in the affirmati
 
 Thus mistaken belief and incomplete use of available information call for different relaxations. These are [possible-world models](https://plato.stanford.edu/entries/logic-epistemic/). A restricted repertoire of questions can model failure even to consider an issue.
 
+## When does restricting the file change knowledge?
+
+There are two ways to restrict attention to $F\subseteq S$. We can inspect answers already given at points of $F$, or recompute the answers with only $F$ possible. For a view class $I$ meeting $F$ and acceptable acts $L(s)$ the safe acts in these two readings are
+
+$$
+\bigcap_{s\in I}L(s)
+\quad\text{and}\quad
+\bigcap_{s\in I\cap F}L(s).
+$$
+
+**Fixed task.** These agree iff for every act ruled out somewhere in $I$, some retained situation in that class still rules it out. This follows by taking complements. For agreement on every nonempty restriction, $L$ must be constant on the class. Take each singleton restriction for necessity.
+
+**All propositions.** Knowledge of all propositions at retained points survives recomputation iff $F$ is a union of view classes. This keeps each retained person's possibilities intact. Conversely after recomputation $F$ itself is certain. If an original class straddled the boundary, this was false at its retained points. For a group require the condition for each member. It then suffices for nested questions by induction, restricting each factual proposition to $F$.
+
+For example, keep only histories where a clerk checks a signature. A clerk remembering the check can satisfy the condition. An auditor who saw only an identical receipt after either choice can now appear to know the clerk checked. To study an unannounced policy, evaluate the auditor's knowledge before filtering histories by the clerk's choice. A public announcement can instead justify recomputation. This is the distinction between the [trace calculation](interfaces.md#when-do-complete-histories-suffice) with a fixed terminal observation and a change in that observation.
+
 ## Degrees and revision
 
 In a finite model let $\mu$ be a person's distribution on histories. Taking $B$ to be its positive support makes belief above equivalent to probability one. Threshold belief $\mu(P)\ge\tau$ with $0<\tau<1$ can behave differently. At $\tau=3/4$, two events each missing a different one of four equiprobable histories pass, while their intersection fails. No single possibility set gives these judgments on every proposition, since containment is preserved under intersection.

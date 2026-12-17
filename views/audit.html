@@ -166,7 +166,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <section id="answers" hidden>
 <small>Answers from the example record</small>
 <div id="switches"></div>
-<table><thead><tr><th>Follow a question to its rule</th><th>Holds when</th></tr></thead><tbody id="queries" aria-live="polite"></tbody></table>
+<table><thead><tr><th>Follow a question to its rule</th><th id="answerKind">Holds when</th></tr></thead><tbody id="queries" aria-live="polite"></tbody></table>
 <p id="record"></p>
 </section>
 <section class="guide" aria-label="How to inspect the rules">
@@ -288,15 +288,18 @@ function showAnswers(e) {
   queries.replaceChildren();
   choices.replaceChildren();
   if(!e.answers)return;
-  const switches=new Map();
-  for(const [name,caption] of e.switches){
+  const switches=new Map(), facts=new Map();
+  byId('answerKind').textContent=e.findings.length?'Answer':'Holds when';
+  function control(map,[name,caption]){
     const label=add(choices,'label',''), input=add(label,'input','');
     input.type='checkbox';
     input.checked=true;
     input.title=name;
     label.append(caption);
-    switches.set(name,input);
+    map.set(name,input);
   }
+  for(const item of e.findings)control(facts,item);
+  for(const item of e.switches)control(switches,item);
   const results=e.answers.map(([question,target,answer,node])=>{
     const row=add(queries,'tr','');
     const link=add(add(row,'td',''),'button',question);
@@ -310,15 +313,18 @@ function showAnswers(e) {
   const update=()=>{
     for(const {answer,out} of results){
       let value=answer;
-      while(typeof value==='object')value=switches.get(value.provision).checked?value.yes:value.no;
-      out.textContent=typeof value==='string'?value:value?'always':'never';
+      while(typeof value==='object'){
+        const input=value.finding?facts.get(value.finding):switches.get(value.provision);
+        value=input.checked?value.yes:value.no;
+      }
+      out.textContent=typeof value==='string'?value:facts.size?(value?'Yes':'No'):(value?'always':'never');
     }
     for(const {part,el} of words)if(part.kind==='label'&&switches.has(part.code))
       el.closest('.pair').classList.toggle('disabled',!switches.get(part.code).checked);
   };
-  for(const input of switches.values())input.onchange=update;
+  for(const input of [...switches.values(),...facts.values()])input.onchange=update;
   update();
-  byId('record').textContent=switches.size?'Unchecked grounds are disabled in both readings.':
+  byId('record').textContent=facts.size?'The first switch sets a fact. Crossed-out grounds are disabled.':switches.size?'Unchecked grounds are disabled in both readings.':
     [...e.records,'? marks an open finding'].join('  ·  ');
 }
 function render(which=0) {

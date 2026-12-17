@@ -13,6 +13,10 @@ BOOKS = [
     ("gift", "Gifts", None, None),
     ("preemption", "Conflicting duties", None, None),
     ("overtime", "Overtime", None, None),
+    ("grants", "Equal treatment", "examples/properties/grants.parts",
+     "The charter allows exam results alone to matter. Turn off the award to Ada. With the residence preference still in force, which tests now pass? Suspension is a separate provision."),
+    ("succession", "Succession to the crown", "examples/properties/family.parts",
+     "John dies at time 1. Ari is his elder son, Ben his younger. Cy is Ari’s son. At time 2 Ari is dead and Ben and Cy are alive. Change who survived John or disable either ground."),
     ("inquiry", "Which register to ask", "books/inquiry.law",
      "A permit depends on clearance in the applicant’s home district. The other register can disagree. Try answering the clerk’s questions, then change the first answer."),
     ("review", "Independent review", "books/review.law",
@@ -133,6 +137,23 @@ def build(folder, name, title, path, note):
         path = "Law/Examples/" + name.title() + ".lean"
     else:
         item = edition(folder, name, path)
+        if name == "grants":
+            answers(item, path, [
+                ("A difference is possible even with the same exam result and residence", "personal()"),
+                ("The proposal violates the exam-only rule", "breach()"),
+                ("The proposal is suspended", "suspended()"),
+            ], [("Named award", "Award to Ada"), ("Residence", "Residence preference"),
+                ("Suspension", "Suspend a defective proposal")])
+        if name == "succession":
+            answers(item, path, [
+                ("John holds the crown at the founding", "king(John,0)"),
+                ("Ari succeeds John at time 1", "king(Ari,1)"),
+                ("Ben succeeds John at time 1", "king(Ben,1)"),
+                ("Ben holds the crown at time 2", "king(Ben,2)"),
+                ("Cy holds the crown at time 2", "king(Cy,2)"),
+                ("Exactly one title is settled at time 2", "settled(2)"),
+            ], [("Founding designation", "Designate John"), ("Succession", "Eldest living son succeeds")],
+                findings=[("elder_survives", "Ari survives John")])
         if name == "inquiry":
             inquiry(item, path)
         if name == "review":
@@ -227,13 +248,24 @@ def contextual(folder, name, title):
                 audit=dict(questions=questions, omissions=omissions, reports=reports), editions=[item, brief])
 
 
-def answers(item, path, questions, switches=()):
+def answers(item, path, questions, switches=(), findings=()):
     item["answers"] = []
     item["switches"] = switches
+    item["findings"] = findings
+
+    def validate(tree):
+        if isinstance(tree, bool):
+            return
+        if not any(tree.get(k) in dict(v) for k, v in [("finding", findings), ("provision", switches)]):
+            raise ValueError(f"no control for {tree}")
+        validate(tree["yes"])
+        validate(tree["no"])
+
     flags = [arg for label, _ in switches for arg in ("--vary", label)]
     for question, target in questions:
-        if flags:
+        if flags or findings:
             answer = json.loads(run(LAW, "ask", path, target, *flags, "--json"))
+            validate(answer)
         else:
             answer = run(LAW, "ask", path, target).strip()
         relation = target.split("(")[0] + "("

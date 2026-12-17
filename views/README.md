@@ -2,7 +2,7 @@
 
 The publication target is a [`Law.Book`](../Law/Book.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare fourteen examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
+To compare sixteen examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
 
 ## Inspect a phrase
 
@@ -28,6 +28,12 @@ The JSON contains the checked `page`, its ordered `blocks` and compact `source` 
 In **Conflicting duties** click “No action works for every response”. The linked clause first asks for an action, then tests that one action against each possible response. Click “for every admissible answer to” to inspect the scope. Select **Brand-name maker** and compare all three answers. The same open response can cease to matter.
 
 In **Overtime** the two ways of reading a list initially give different answers for the driver. The last rule applies a canon requiring exemption on every reading. Select **Broad reading** to settle the interpretation. The driver’s protection changes under the canon. The packer’s answer stays fixed.
+
+## Ask about the law
+
+In **Equal treatment**, switch off the award to Ada. Residence still matters. Compare the auditor’s test on both facts with the charter’s test on the exam alone. Follow the second row to the rule, then follow the reference to unequal treatment and inspect the two occurrences of “passed the examination”. One refers to the current record and the other to a possible alternative. Switch off suspension to separate a breach from its remedy.
+
+In **Succession to the crown**, change whether Ari survives John. This chooses a branch of the existing condition. Disabling the founding designation changes the law instead. Both tests use the same source and the engine’s decision trees. See [questions about a body of law](../docs/properties.md).
 
 ## Try the clerk’s questions
 
@@ -148,6 +154,8 @@ This experiment uses a shared grammar with localized terms and argument order. A
 | [overtime](overtime) | [A disputed reading of a list](../cases/me-overtime/rules.law) |
 | [preemption](preemption) | [Absence of a common action](../cases/us-preemption/rules.law) |
 | [quorum](quorum) | [Counting and an exact ratio](../books/quorum.law) |
+| [grants](grants) | [A proposal, a charter and an audit](../examples/properties/grants.parts) |
+| [succession](succession) | [A founding designation and succession](../examples/properties/family.parts) |
 | [inquiry](inquiry) | [Choose a register after a first report](../books/inquiry.law) |
 | [review](review) | [Separate access from the power to correct](../books/review.law) |
 | [ledger](ledger) | [A sum over pairs](../books/ledger.law) |

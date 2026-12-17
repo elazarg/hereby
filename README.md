@@ -182,7 +182,7 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 - [Meaning and verification](docs/kernel.md) gives the proof boundary, the comparison with the first generation and the limits of this implementation.
 - [Interaction](experiments/interaction/README.md) follows knowledge through private and public moves. Its assembly votes on a replacement for its own voting rule.
 - [Comparing larger books](experiments/bitsets/README.md) searches batches of assignments for a single disagreement and replays the witness in both books.
-- [Metatheory](experiments/metatheory/README.md) continues as independent research. The executable has no dependency on it.
+- [Metatheory](https://github.com/elazarg/normative-metatheory) is an independent research project on law, morality and conventions. The [realization proofs](experiments/realization/README.md) import both libraries. The executable still has no external library dependencies.
 - [Confidence](experiments/confidence/README.md) asks what stated judgments about shares of weighted records settle. The kernel lists the records and gives none of them a weight.
 - [The previous generation](archive/v1/README.md) is a separate Lake project. The tag `v1` preserves its original layout. The [conditional experiment](archive/v1/experiments/conditional/README.md) and [Bayesian evidence experiments](archive/v1/experiments/confidence/README.md) live with the code they use.
 

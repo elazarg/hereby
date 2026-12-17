@@ -1,0 +1,19 @@
+name = "realization"
+defaultTargets = ["Realization"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "law"
+path = "../.."
+
+[[require]]
+name = "metatheory"
+git = "https://github.com/elazarg/normative-metatheory.git"
+rev = "9cb417dbd2c295a394b68e7bdf79e620ab9b1885"
+
+[[lean_lib]]
+name = "Realization"
+roots = ["Reading", "Choice", "RegistryTypes", "Registry", "Identification", "Carry"]

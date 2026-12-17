@@ -85,6 +85,8 @@ The tide table says the gate is clear one day in three. Each scout's record show
 
 The fourth row changes one line of the book to `vary slipped(Mo) = slipIra`. One slip then stands behind both notes. **The dependence is written where the rules are.** A weight for `slipMo` is then refused, since no event depends on it. “Ira says clear and Mo says blocked” is no record at all.
 
+The [mathematical account of two reports](https://github.com/elazarg/normative-metatheory/blob/main/research/belief.md#when-do-two-reports-count-twice) asks what happens if Mo sometimes copies Ira and otherwise takes an independent reading. Under those assumptions the convoy leaves exactly when the chance of copying is at most one half. The book here checks the two endpoints. The note also gives bounds when the dependence between the reports is unknown.
+
 Ira's record alone says nothing about the gate. With no prior the share after the note is 0 to 1. A prior of 1/5 to 1/2 gives 1/2 to 4/5. The note is enough exactly from a prior of 3/7.
 
 ## A question of law takes no weight

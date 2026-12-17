@@ -261,7 +261,7 @@ private def required : IO Unit := do
   expect (classify openCell == .unresolved) "declared unknown became negative"
   IO.println "Required inputs · office A settled, B missing even under a decisive guard"
 
-/-- The last two cases of experiments/metatheory/research/implementation.md.
+/-- The last two cases of research/implementation.md in Normative Metatheory.
     The recorder knows the original determination. The public entry may be
     wrong. The second employee can see the original only with access. -/
 private def review : IO Unit := do

@@ -52,7 +52,7 @@ The theorem `eval_policy` assumes that the comparison of reports really is equal
 | A/B/C | Compare all four choices of the two reports with the strategy checker and verify the triple obstruction with the compatibility checker. |
 | [Crew](../quantification/crew.book) and [watch](../quantification/watch.book) | Compare 150 thresholds over five crew readings and both shift rules. Two distinct cells sharing the same bit can never total one. Complementary cells always total one. Independent cells admit all three counts. |
 | [Office](../impact/office.book) | The selected A is settled. Ordinary evaluation also checks B and fails. A mandatory B lookup fails even inside a decisive disjunction or count. An explicit unknown remains open. |
-| [Review and staffing](../metatheory/research/implementation.md) | With two employees and one possibly mistaken entry, independent correction requires access to the original determination. Executing a constitutive entry requires only the entry. This is a direct model of the research example. |
+| [Review and staffing](https://github.com/elazarg/normative-metatheory/blob/main/research/implementation.md) | With two employees and one possibly mistaken entry, independent correction requires access to the original determination. Executing a constitutive entry requires only the entry. This is a direct model of the research example. |
 
 The mandate has a second, deliberately stronger contract. If the provider promises complementary answers even on Thursday, one route always applies. Selecting the route requires seeing which answer holds. The choice of completions is part of the model. A mixed verdict by itself cannot say which certificate is missing.
 

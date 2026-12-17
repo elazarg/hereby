@@ -1,0 +1,24 @@
+language | en | he
+role s Stage | the stage | השלב הנדון
+role r Participant | the participant | המשתתף
+role m Years | minimum term | מספר שנות המינימום
+role u Years | maximum term | מספר שנות המקסימום
+role y Years | prison term | מספר שנות המאסר
+role t Years | test term | מספר השנים הנבדק
+value completed | completion | ביצוע העבירה המושלמת
+value attempt | an attempt | ניסיון
+value principal | the principal | המבצע העיקרי
+value helper | the helper | המסייע
+minimum | the minimum for the completed offence is $1 | העונש המזערי לעבירה המושלמת הוא $1
+maximum | the maximum for the completed offence is $1 | העונש המרבי לעבירה המושלמת הוא $1
+use_completed | the reference is the completed offence | עבירת הייחוס היא העבירה המושלמת
+!use_completed | the reference is the principal’s conduct at this stage | נקודת הייחוס היא מעשה המבצע העיקרי בשלב זה
+principal_minimum | at $1 the principal faces a minimum of $2 | במקרה של $1 העונש המזערי למבצע העיקרי הוא $2
+reference_minimum | at $1 the minimum used to calculate the helper’s penalty is $2 | במקרה של $1 העונש המזערי לחישוב עונשו של המסייע הוא $2
+below_minimum | at $1 a term of $3 falls below the minimum for $2 | במקרה של $1 העונש של $3 נמוך מהעונש המזערי של $2
+!below_minimum | at $1 no minimum for $2 rules out $3 | במקרה של $1 אין עונש מזערי של $2 ששולל את $3
+within_maximum | a term of $2 is within the maximum for $1 | עונש של $2 אינו חורג מהעונש המרבי של $1
+available | at $1 a term of $3 is available for $2 | במקרה של $1 אפשר להטיל על $2 עונש של $3
+comparable | at $1 both participants have at least one sentencing option | במקרה של $1 קיימת אפשרות ענישה לכל אחד מהמשתתפים
+floor_reversal | at $1 the helper faces a higher minimum than the principal | במקרה של $1 העונש המזערי של המסייע גבוה משל המבצע העיקרי
+ceiling_reversal | at $1 the helper faces a higher maximum than the principal | במקרה של $1 העונש המרבי של המסייע גבוה משל המבצע העיקרי

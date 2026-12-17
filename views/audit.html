@@ -119,12 +119,12 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
   #audit code{font-size:12px}
   #audit th,#audit td{padding:5px 2px}
 }
-#inquiry{border-block:1px solid #a5b7b3;background:#eef4ee;margin:12px 0 20px;padding:15px 18px}
-#inquiry p{font-size:14px;margin:10px 0 0}
+#inquiryPanel{border-block:1px solid #a5b7b3;background:#eef4ee;margin:12px 0 20px;padding:15px 18px}
+#inquiryPanel p{font-size:14px;margin:10px 0 0}
 #steps{display:flex;gap:14px 30px;flex-wrap:wrap;align-items:flex-start}
 #steps strong{display:block;font:20px/1.3 Georgia,serif;margin:3px 0 12px}
 #steps button{font-size:15px;padding:7px 13px}
-#steps code,#inquiry p code{background:#fff}
+#steps code,#inquiryPanel p code{background:#fff}
 #steps .outcome strong{color:var(--teal)}
 #concepts{border-color:var(--line);font-size:15px;overflow-wrap:anywhere}
 #concepts summary,#concepts a{color:var(--teal)}
@@ -139,7 +139,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 @media(max-width:740px){
   #steps{display:grid}
   #steps strong{font-size:18px;margin-bottom:8px}
-  #inquiry{padding:10px 12px}
+  #inquiryPanel{padding:10px 12px}
 }
 #answers{padding:0 0 18px}
 #answers table{margin-top:6px;max-width:880px}
@@ -194,12 +194,41 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 #wording [lang]{font-size:16px;margin:5px 0}
 #wording .entry{font:12px/1.5 ui-monospace,monospace;color:var(--muted)}
 @media(max-width:740px){#level,#ruleList{gap:12px}#level>div{display:grid;gap:3px;align-content:start}#level select{display:block;margin:4px 0 0;max-width:100%}#level .changes{text-align:left;padding:0}#styles fieldset label{padding-left:20px;text-indent:-20px}}
+/*COLLECTION_CSS*/
 </style>
 <main>
-<header><div class="eyebrow">Law &nbsp; / &nbsp; Parallel readings</div><label>Book <select id="pick"></select></label></header>
-<div class="top"><h1 id="title"></h1><div class="buttons" id="buttons" role="group" aria-label="Edition">
+<header>
+<a id="home" href="#library" title="Browse all examples">
+<svg width="30" height="27" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+<path d="M2 3 Q10 2 16 6 Q22 2 30 3 V23 Q22 22 16 26 Q10 22 2 23 Z M16 6 V26 M6 9 L12 10 M6 14 L12 15 M26 9 L20 10 M26 14 L20 15"/></svg>
+<span>Law</span><span class="eyebrow" id="homeLabel">Parallel readings</span></a>
+<div id="languageNames">English <span>·</span> <bdi lang="he">עברית</bdi></div>
+<nav id="bookNav" aria-label="Choose an example" hidden>
+<a id="previous" aria-label="Previous example">‹</a>
+<select aria-label="Example" id="pick"></select>
+<a id="following" aria-label="Next example">›</a>
+</nav></header>
+<section id="collection" hidden>
+<div class="intro">
+<div><h1>Explore the lawbooks</h1>
+<p>Choose a question and trace the answer in both languages.</p></div>
+<label class="searchBox">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input id="search" type="search" dir="auto" placeholder="Search either language or a rule…" aria-label="Search examples, questions, sources and rules" autocomplete="off"><kbd>/</kbd></label>
+</div>
+<div id="topics" role="group" aria-label="Filter by topic"></div>
+<div class="summaryRow"><span id="count" aria-live="polite"></span>
+<label><input id="sourced" type="checkbox"> Based on legal texts only</label>
+<button id="resetFilters" hidden>Clear filters</button></div>
+<div id="results"></div>
+</section>
+<article id="reader" hidden>
+<div class="contextLine"><a id="section"></a><span> / </span><span id="provenance"></span></div>
+<div class="top"><div><h1 id="title"></h1><bdi lang="he" id="hebrew"></bdi></div>
+<div class="buttons" id="buttons" role="group" aria-label="Edition">
 <button id="original">Original</button><button id="edited">Amendment</button></div></div>
-<p><span id="note"></span> <a id="more" hidden></a></p>
+<p id="note"></p>
+<div id="actions"><a id="more" hidden></a><button id="toRules">Read the rules ↓</button><button id="toSource">Inspect the record ↓</button></div>
 <details id="concepts" hidden>
 <summary id="shared"></summary>
 <div id="instances"></div>
@@ -210,14 +239,16 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <label>Leave out <select id="omit"></select></label></div>
 <div id="comparison" aria-live="polite"></div>
 </details>
-<section id="inquiry" aria-label="Try the shortest inquiry" hidden></section>
+<section id="inquiryPanel" aria-label="Try the shortest inquiry" hidden></section>
 <section id="impact" hidden></section>
 <section id="answers" hidden>
-<small>Answers from the example record</small>
+<small id="answerTitle">Answers from the example record</small>
 <div id="switches"></div>
+<div id="diagram" hidden></div>
 <table><thead><tr><th>Follow a question to its rule</th><th id="beforeHeading" hidden>Original</th><th id="answerKind">Holds when</th></tr></thead><tbody id="queries" aria-live="polite"></tbody></table>
 <p id="record"></p>
 </section>
+<div id="ruleHead"><h2 tabindex="-1" id="readTitle">Rules in parallel</h2><select id="jumpList" aria-label="Jump to a definition"></select></div>
 <section class="guide" aria-label="How to inspect the rules">
 <div class="key"><span class="input">Input phrase</span><span class="rule">Defined rule</span>
 <span class="claim" id="claimKey" hidden>Claim mentioned</span><span class="role">‹Role›</span><span class="value">‹Value›</span><span class="logic">Logic</span>
@@ -240,6 +271,8 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <table id="worlds" aria-label="Answers under each edition"></table>
 </section>
 <details id="details"><summary>Inspect the rules and evidence</summary><p id="path"></p><pre id="source"></pre></details>
+<nav id="nextBooks" aria-label="More examples"></nav>
+</article>
 <footer>Each page was read back and checked against its source structure. The wording comes from the supplied vocabularies. The examples are finite models of selected provisions.</footer>
 </main>
 <aside id="popup" hidden role="dialog" aria-labelledby="kind">
@@ -264,6 +297,8 @@ const add = (parent, tag, text, cls='') => {
 /*INSPECTOR*/
 /*STYLES*/
 /*REVIEW*/
+/*COLLECTION*/
+/*OUTCOMES*/
 function showAudit(audit) {
   const section=byId('audit');
   if(section.data===audit)return;
@@ -300,7 +335,7 @@ function showAudit(audit) {
 }
 // The engine supplies each branch and leaf. The page only names the replies.
 function showInquiry(plan) {
-  const box=byId('inquiry');
+  const box=byId('inquiryPanel');
   box.hidden=!plan;
   box.replaceChildren();
   if(!plan)return;
@@ -381,20 +416,24 @@ function showAnswers(e) {
   choices.replaceChildren();
   showReview(e);
   byId('answers').classList.toggle('compare',!!e.amendment);
+  byId('answerTitle').textContent=e.sentences?'Test the two readings':'Answers from the example record';
+  const draw=sentenceChart(e.sentences);
   if(!e.answers)return;
   const switches=new Map(), facts=new Map();
   byId('answerKind').textContent=e.amendment?'Amended':e.findings.length?'Answer':'Holds when';
   function control(map,[name,caption]){
     const label=add(choices,'label',''), input=add(label,'input','');
     input.type='checkbox';
-    input.checked=e.remember?selections.get(e.remember+name)??false:true;
-    if(e.remember)input.addEventListener('change',()=>selections.set(e.remember+name,input.checked));
+    const key=(e.remember||styledBook.id)+':'+name;
+    input.checked=selections.get(key)??!e.remember;
+    input.addEventListener('change',()=>selections.set(key,input.checked));
     input.title=name;
     label.append(caption);
     map.set(name,input);
   }
   // One choice per signer keeps every displayed record admissible.
-  if(e.menus?.length){
+  if(e.choice)chooseRecord(e,choices,facts,()=>update());
+  else if(e.menus?.length){
     for(const [who,options,initial] of e.menus){
       const label=add(choices,'label',who), select=add(label,'select','');
       add(select,'option','No signature').value='';
@@ -411,7 +450,7 @@ function showAnswers(e) {
     const selected=new Map(settings.map(s=>[s.finding,s.value]));
     for(const [name,fact] of facts)if(fact instanceof HTMLInputElement){
       fact.checked=selected.get(name)??false;
-      selections.set(e.remember+name,fact.checked);
+      selections.set(e.remember+':'+name,fact.checked);
     }
     choices.querySelectorAll('select').forEach((control,i)=>{
       const [who,options]=e.menus[i];
@@ -422,7 +461,8 @@ function showAnswers(e) {
   }
   const results=e.answers.map(([question,target,answer,node])=>{
     const row=add(queries,'tr','');
-    const link=add(add(row,'td',''),'button',question);
+    const prompt=add(row,'td','');
+    const link=add(prompt,'button',question);
     link.title=target;
     link.onclick=()=>navigate(link,findWord(node,'en'));
     const impact=e.amendment?.rows[target];
@@ -431,14 +471,18 @@ function showAnswers(e) {
     const out=add(cell,'code','');
     out.dir='ltr';
     const delta=impact?add(cell,'div',''):null;
-    return {row,answer,original,out,impact,delta};
+    const grounds=e.grounds[target];
+    const why=grounds?.length?add(prompt,'div','','reasons'):null;
+    return {row,answer,original,out,impact,delta,why,grounds};
   });
   const update=()=>{
     const read=tree=>evaluate(tree,node=>
       node.finding?facts.get(node.finding).checked:switches.get(node.provision).checked);
     const allowed=e.domain===undefined||read(e.domain);
-    for(const {row,answer,original,out,impact,delta} of results){
+    if(draw)draw(read);
+    for(const {row,answer,original,out,impact,delta,why,grounds} of results){
       const value=read(answer);
+      if(why)directGrounds(why,grounds,read,allowed);
       out.textContent=!allowed?'Outside domain':typeof value==='string'?value:
         facts.size?(value?'Yes':'No'):(value?'always':'never');
       if(impact){
@@ -453,18 +497,18 @@ function showAnswers(e) {
   };
   for(const input of choices.querySelectorAll('input'))input.onchange=update;
   update();
-  byId('record').textContent=e.remember?'The same choices are kept when you switch the rule.':facts.size?'The first switch sets a fact. Crossed-out grounds are disabled.':switches.size?'Unchecked grounds are disabled in both readings.':
+  byId('record').textContent=e.sentences?'The test compares the least and most severe options available at each stage. Choose a question to inspect the test itself.':
+    e.remember?'The same choices are kept when you switch the rule.':e.choice?'Each choice selects a possible record.':facts.size&&switches.size?'The first switch sets a fact. Crossed-out grounds are disabled.':facts.size?'Change the fact above to test another record.':switches.size?'Unchecked grounds are disabled in both readings.':
     [...e.records,'? marks an open finding'].join('  ·  ');
 }
 function linkTo(book,index) {
   const slug=book.slugs?.[index];
   return '#'+book.id+(slug?'/'+slug:'');
 }
-function render(which) {
-  const [id,slug]=location.hash.slice(1).split('/');
-  const b=data.find(x=>x.id===id)||data[0];
-  if(which===undefined)which=Math.max(0,b.slugs?.indexOf(slug)??0);
+function render(b,which) {
   const e=b.editions[which];
+  document.title=b.title+' · Law';
+  bookHeader(b);
   byId('pick').value=b.id;byId('title').textContent=b.title;byId('note').textContent=b.note;
   showAudit(b.audit);
   byId('buttons').hidden=b.editions.length<2;
@@ -475,11 +519,7 @@ function render(which) {
     const button=index<2?byId(index?'edited':'original'):add(buttons,'button','','extra');
     button.textContent=b.labels?.[index]||(index?'Amendment':'Original');
     button.setAttribute('aria-pressed',index===which);
-    button.onclick=()=>{
-      if(b.slugs)history.replaceState(null,'',linkTo(b,index));
-      render(index);
-      buttons.children[index].focus({preventScroll:true});
-    };
+    button.onclick=()=>{location.hash=linkTo(b,index)};
   });
   const related=data.find(other=>other.base===b.id||other.id===b.base);
   const more=byId('more');
@@ -494,6 +534,7 @@ function render(which) {
     more.textContent=b.id==='council'?'Apply the tie rule to a trust →':'See the same rule in the council →';
   }
   showBook(b,e);
+  showDefinitions(e);
   showConcepts(b,e);
   byId('path').textContent=e.path||b.path;
   showInquiry(e.plan);
@@ -517,8 +558,6 @@ function render(which) {
     b.editions.forEach((x,j)=>{const yes=x.rows[i][1];add(row,'td',yes?'Yes':'No',(yes?'yes ':'')+(j===which?'selected':''))});
   });
 }
-for(const b of data) add(byId('pick'),'option',b.title).value=b.id;
-byId('pick').onchange=event=>location.hash=event.target.value;
-window.onhashchange=()=>{byId('details').open=false;render();window.scrollTo(0,0)};
-render();
+window.onhashchange=route;
+route();
 </script></html>

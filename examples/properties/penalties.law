@@ -1,0 +1,31 @@
+# Israel, Penal Law §§27, 32 and 34D. See docs/properties.md for scope and sources.
+# Assume liability is established, the same offence and circumstances, ordinary
+# finite terms, no special rules. Aiding an attempt differs from attempting to aid.
+type Stage = completed, attempt
+type Participant = principal, helper
+unit Years = year
+input minimum(Years) closed
+input maximum(Years) closed
+input use_completed()
+assume count m:Years (minimum(m)) = 1
+assume count u:Years (maximum(u)) = 1
+assume some m:Years (some u:Years (minimum(m) and maximum(u) and m <= u))
+
+define principal_minimum(s:Stage,m:Years)
+  under "§27 · Exception for attempts" if s = @completed and minimum(m)
+
+# Two readings of the reference in §32(3). Neither is a holding.
+define reference_minimum(s:Stage,m:Years)
+  under "Reading A · Underlying offence" if use_completed() and minimum(m)
+  under "Reading B · Principal at this stage" if not use_completed() and principal_minimum(s,m)
+
+define below_minimum(s:Stage,r:Participant,y:Years)
+  under "§27 · Principal" for m:Years if r = @principal and principal_minimum(s,m) and y < m
+  under "§32(3) · Half the reference minimum" for m:Years if r = @helper and reference_minimum(s,m) and 2 * y < m
+
+define within_maximum(r:Participant,y:Years)
+  under "§34D · Same ordinary maximum at either stage" for u:Years if r = @principal and maximum(u) and y <= u
+  under "§32 · Half the maximum" for u:Years if r = @helper and maximum(u) and 2 * y <= u
+
+define available(s:Stage,r:Participant,y:Years)
+  under "Both bounds" if within_maximum(r,y) and not below_minimum(s,r,y)

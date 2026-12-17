@@ -1,0 +1,6 @@
+# Hypothetical offence. Test positive whole years only.
+type Years = 1,2,3,4,5,6,7,8,9,10,11,12
+yes minimum(4)
+yes maximum(12)
+# Hold the interpretation fixed across both roles and both stages.
+vary use_completed() = completed_basis

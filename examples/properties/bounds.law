@@ -1,0 +1,8 @@
+# An auditor's questions. Compare two nonempty sets of outcomes at the
+# same stage. The ordering of participants is a premise of this test.
+define comparable(s:Stage)
+  under "Each participant has an option" if every r:Participant (some y:Years (available(s,r,y)))
+define floor_reversal(s:Stage)
+  under "More leniency for the principal" for t:Years if comparable(s) and available(s,@principal,t) and not some y:Years (available(s,@helper,y) and y <= t)
+define ceiling_reversal(s:Stage)
+  under "More exposure for the helper" for t:Years if comparable(s) and available(s,@helper,t) and not some y:Years (available(s,@principal,y) and y >= t)

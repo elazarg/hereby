@@ -1,0 +1,13 @@
+# The estate contract and puisne mortgage from cases/uk-land-charges/charges.cases.
+# Compare registration of the option only. The mortgage stays unregistered.
+yes class_c(option,estate_contract)
+yes class_c(mortgage,puisne_mortgage)
+yes for_value(bank)
+yes for_money(bank)
+yes legal_estate(bank)
+yes for_value(daughter)
+yes legal_estate(daughter)
+yes for_value(tenant)
+yes for_money(tenant)
+yes legal_estate(donee)
+vary registered_before_completion(option) = early_entry

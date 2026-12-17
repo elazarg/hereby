@@ -1,0 +1,79 @@
+"""Reading order, questions and citations for the bilingual collection."""
+
+from pathlib import Path
+# Keep a short title for navigation. Each question points to a specific
+# comparison the reader can make. A missing source denotes a fictional book.
+SOURCES = {
+    "penal": ("Israel · Penal Law §§27, 32, 34D", "https://www.btl.gov.il/Laws1/00_0080_000000.pdf#page=7"),
+    "overtime": ("Maine · O’Connor v. Oakhurst Dairy", "me-overtime/SOURCE.md"),
+    "preemption": ("United States · Wyeth and PLIVA", "us-preemption/SOURCE.md"),
+    "gift": ("Israel · Gift Law §§2–3, 5–6", "il-gift/SOURCE.md"),
+    "charges": ("England and Wales · Land Charges Act §4", "uk-land-charges/SOURCE.md"),
+    "survival": ("England and Wales · Law of Property Act §184", "survivorship/SOURCE-lpa.md"),
+    "hearsay": ("United States · Evidence Rules 105, 801–802", "us-hearsay/SOURCE.md"),
+    "flight": ("EU · Regulation 261/2004", "eu-flight/SOURCE.md"),
+}
+
+TOPICS = {
+    "interpretation": ("Interpretation", [
+        ("sentencing", "סיוע לניסיון", "Can the helper face a higher minimum sentence than the person who tried to commit the offence?", "penal"),
+        ("overtime", "שעות נוספות", "Does “distribution” name an activity or a reason for packing?", "overtime"),
+        ("preemption", "חובות סותרות", "Can a manufacturer comply with two duties whatever another party does?", "preemption"),
+    ]),
+    "evidence": ("Evidence and proof", [
+        ("survivorship", "חזקת הישרדות", "Who is deemed to have survived when the order of deaths is unknown?", "survival"),
+        ("survival", "הוכחת סדר הפטירות", "Does a disputed letter change what the evidence establishes?", "survival"),
+        ("hearsay", "עדות שמיעה", "Can one statement be admitted for one purpose and barred for another?", "hearsay"),
+        ("flight", "ראיות לסערה", "Does a crew report establish an exception to flight compensation?", "flight"),
+    ]),
+    "time": ("Transactions and time", [
+        ("gift", "מתנות", "Can we leave out the recipient and still tell whether a gift took effect?", "gift"),
+        ("responses", "הסכמה וזמן סביר", "When does a rejection reach the donor in time?", "gift"),
+        ("charges", "שעבודי מקרקעין", "Can a charge be void against one purchaser and survive a challenge by another?", "charges"),
+        ("registration", "מועד הרישום", "Does registration at the moment of completion count as early enough?", "charges"),
+    ]),
+    "voting": ("Voting and authority", [
+        ("quorum", "מניין חוקי", "Can changing “at least” to “more than” leave every vote unchanged?", None),
+        ("council", "רוב במועצה", "Which motions change if abstentions stop counting or ties pass?", None),
+        ("trustees", "תוכניות מתחרות", "Can two competing plans both win a majority?", None),
+        ("registry", "מקום אחד במרשם", "What can the registrar do if two plans win but only one can be filed?", None),
+    ]),
+    "review": ("Power and review", [
+        ("grants", "שוויון במתן מענקים", "Does a grant depend on someone’s name or residence despite the charter?", None),
+        ("succession", "ירושת הכתר", "Who inherits when the king’s eldest son dies before him?", None),
+        ("review", "ביקורת עצמאית", "Can a second officer correct an error without the original record?", None),
+        ("inquiry", "בחירת המרשם", "Which question should the clerk ask first to avoid an unnecessary search?", None),
+    ]),
+    "amounts": ("Amounts and units", [
+        ("typed", "דמי משלוח", "Who owes whom, and how does the delivery date change the charge?", None),
+        ("ledger", "פנקס החשבונות", "Do two equal bills count twice when both depend on the same journey?", None),
+    ]),
+}
+
+
+def catalogue(books):
+    remaining = {b["id"]: b for b in books}
+    if len(remaining) != len(books):
+        raise ValueError("duplicate example")
+    result = []
+    for topic, (title, entries) in TOPICS.items():
+        for name, hebrew, question, source in entries:
+            book = remaining.pop(name)
+            book.update(topic=topic, section=title, hebrew=hebrew, question=question)
+            if source:
+                cite, path = SOURCES[source]
+                if not path.startswith("https://"):
+                    if not (Path("cases") / path).is_file():
+                        raise ValueError(f"missing excerpt {path}")
+                    path = "https://github.com/elazarg/law/blob/main/cases/" + path
+                book.update(cite=cite, url=path)
+            n = len(book["editions"])
+            if n > 1:
+                slugs = book.get("slugs") or ["", "amendment"]
+                if len(slugs) != n or slugs[0] or len(set(slugs)) != n:
+                    raise ValueError(f"bad edition links for {name}")
+                book["slugs"] = slugs
+            result.append(book)
+    if remaining:
+        raise ValueError(f"uncatalogued books {list(remaining)}")
+    return result

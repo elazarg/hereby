@@ -3,13 +3,19 @@ from pathlib import Path
 import json
 import subprocess
 import tempfile
+from catalogue import catalogue
 
 LAW = ".lake/build/bin/law"
 BOOKS = [
+    ("sentencing", "Aiding an attempt", "examples/properties/sentencing.parts",
+     "Suppose the completed offence carries 4 to 12 years. The attempt loses the statutory minimum under §27. "
+     "Which minimum, if any, should §32(3) halve for the person who helped?"),
     ("survivorship", "Survivorship", "Lean", "Try “survived” and “the evidence establishes that” separately. This short book takes the findings as given. The expanded example also models death times."),
     ("quorum", "Quorum", "Lean", "Change an inclusive threshold to a strict one."),
     ("hearsay", "Hearsay", None, None),
-    ("charges", "Land charges", "cases/uk-land-charges/rules.law", "Read the conditions for each kind of purchaser separately."),
+    ("charges", "Land charges", "examples/parts/purchasers.parts",
+     "The bank buys a legal estate for money. The tenant pays for an equitable interest. "
+     "Change when the option was registered. The mortgage stays unregistered."),
     ("gift", "Gifts", None, None),
     ("preemption", "Conflicting duties", None, None),
     ("overtime", "Overtime", None, None),
@@ -193,7 +199,20 @@ def build(folder, name, title, path, note):
         result = compare(folder, name, original)
         path = "Law/Examples/" + name.title() + ".lean"
     else:
-        item = edition(folder, name, path)
+        item = edition(folder, name, path, terms="@" if name in {"sentencing", "charges"} else None)
+        if name == "sentencing":
+            sentencing(item, path)
+        if name == "charges":
+            answers(item, path, [
+                ("The option is void against the bank", "void_against(option,bank)"),
+                ("The option is void against the tenant", "void_against(option,tenant)"),
+                ("The mortgage is void against the bank", "void_against(mortgage,bank)"),
+                ("The mortgage is void against the tenant", "void_against(mortgage,tenant)")],
+                findings=[("early_entry", "The option was registered before completion")])
+        if name == "ledger":
+            answers(item, path, [("The total exceeds eight crowns", "over()"),
+                                 ("Two crowns are payable for meals", "payable(meals,2)")],
+                    findings=[("journey", "The journey took place")])
         if name == "grants":
             answers(item, path, [
                 ("A difference is possible even with the same exam result and residence", "personal()"),
@@ -304,6 +323,15 @@ def contextual(folder, name, title):
     path = f"examples/contexts/{manifest}.parts"
     terms = ",".join("views/" + table for table in tables)
     item = edition(folder, name, path, terms=terms + ",views/brief-" + manifest)
+    if name == "gift":
+        options = [("ari_to_noa", "Ari to Noa"), ("ari_to_dan", "Ari to Dan"), ("bo_to_noa", "Bo to Noa")]
+        answers(item, path, [("Someone hands over the ring", "handed_over(טבעת)"),
+                             ("The gift of the ring takes effect", "completed(טבעת)")], findings=options)
+        item["choice"] = dict(title="Who hands over the ring?", options=[(caption, [key]) for key, caption in options])
+    else:
+        answers(item, path, [("The first hearing requires an instruction", "instruct(first,warning)"),
+                             ("The second hearing requires an instruction", "instruct(second,warning)")],
+                findings=[("at_first", "The request was made at the first hearing instead of the second")])
     reports = [[json.loads(run(LAW, "forget", path, relation, *cols, "--json"))
                 for _, cols in omissions] for _, relation in questions]
     return dict(id=name, title=title, path=path, note=note,
@@ -314,6 +342,8 @@ def answers(item, path, questions, switches=(), findings=()):
     item["answers"] = []
     item["switches"] = switches
     item["findings"] = findings
+    item["grounds"] = {}
+    labels = {p["code"]: p["node"] for b in item["en"] for p in b["parts"] if p["kind"] == "label"}
 
     def validate(tree):
         if isinstance(tree, bool):
@@ -326,12 +356,17 @@ def answers(item, path, questions, switches=(), findings=()):
     flags = [arg for label, _ in switches for arg in ("--vary", label)]
     for question, target in questions:
         if flags or findings:
-            result = json.loads(run(LAW, "ask", path, target, *flags, "--full-json"))
+            result = json.loads(run(LAW, "why", path, target, *flags, "--json"))
             answer = result["condition"]
             validate(answer)
             validate(result["domain"])
             if result["domain"] != item.setdefault("domain", result["domain"]):
                 raise ValueError("these controls require one common record domain")
+            grounds = item["grounds"][target] = []
+            for g in result["grounds"]:
+                if g["condition"] is not False:
+                    validate(g["condition"])
+                    grounds.append(dict(node=labels[g["label"]], **g))
         else:
             answer = run(LAW, "ask", path, target).strip()
         relation = target.split("(")[0] + "("
@@ -340,6 +375,52 @@ def answers(item, path, questions, switches=(), findings=()):
         if len(heads) != 1:
             raise ValueError(f"expected one definition for {target}")
         item["answers"].append([question, target, answer, heads.pop()])
+
+
+def sentencing(item, path):
+    """One disputed reference, shared by every query and every candidate term."""
+    key = "completed_basis"
+    answers(item, path, [
+        ("For an attempt, the helper faces a higher minimum", "floor_reversal(attempt)"),
+        ("For an attempt, the helper faces a higher maximum", "ceiling_reversal(attempt)"),
+        ("For a completed offence, the helper faces a higher minimum", "floor_reversal(completed)"),
+        ("For a completed offence, the helper faces a higher maximum", "ceiling_reversal(completed)"),
+    ], findings=[(key, "Use the completed offence")])
+    item["choice"] = dict(title="Take half the minimum for", slugs=["", "attempt"],
+                          options=[("The completed offence", [key]), ("The principal at this stage", [])])
+    years = list(map(int, item["rosters"]["Years"]["values"]))
+    def query(target):
+        tree = json.loads(run(LAW, "ask", path, target, "--json"))
+        if not isinstance(tree, bool) and (tree.get("finding") != key or
+                                           not all(isinstance(tree[b], bool) for b in ("no", "yes"))):
+            raise ValueError(f"uncontrolled query {target}")
+        return tree
+    rows = []
+    for stage in ["completed", "attempt"]:
+        for actor in ["principal", "helper"]:
+            cells = [query(f"available({stage},{actor},{y})") for y in years]
+            minimum = "principal_minimum" if actor == "principal" else "reference_minimum"
+            floors = [query(f"{minimum}({stage},{y})") for y in years]
+            rows.append(dict(stage=stage, actor=actor, cells=cells, floors=floors))
+    item["sentences"] = dict(years=years, rows=rows)
+    # Check the diagram independently of the property formulas. A missing
+    # floor must stay distinct from the first year in the finite roster.
+    for completed in (True, False):
+        def read(tree):
+            return tree if isinstance(tree, bool) else tree["yes" if completed else "no"]
+        for row in rows:
+            helper = row["actor"] == "helper"
+            has_min = row["stage"] == "completed" or (helper and completed)
+            start = (2 if helper else 4) if has_min else 1
+            allowed = [y for y, cell in zip(years, row["cells"]) if read(cell)]
+            bases = [y for y, cell in zip(years, row["floors"]) if read(cell)]
+            if allowed != list(range(start, 7 if helper else 13)) or bases != ([4] if has_min else []):
+                raise ValueError(f"unexpected range for {row['actor']} at {row['stage']}")
+        for _, target, answer, _ in item["answers"]:
+            hits = [g["witnesses"] for g in item["grounds"][target] if read(g["condition"])]
+            reversal = target == "floor_reversal(attempt)" and completed
+            if read(answer) != reversal or hits != ([[["t", "1"]]] if reversal else []):
+                raise ValueError(f"unexpected comparison or counterexample for {target}")
 
 
 def inquiry(item, path):
@@ -440,9 +521,19 @@ def expanded(folder, name, title, base, manifests, tables, note, questions):
         editions.append(item)
     labels = {"preemption": ["Generic maker", "Brand-name maker"], "overtime": ["Both readings", "Dairy reading", "Drivers’ reading"],
               "responses": ["Judgment", "One time unit"], "survival": ["Unopposed support", "Any support"]}
-    slugs = {"overtime": ["", "dairy", "drivers"]}
+    slugs = {"overtime": ["", "dairy", "drivers"], "preemption": ["", "brand"],
+             "responses": ["", "deadline"], "survival": ["", "any-support"]}
     return dict(id=name, title=title, path=editions[0]["path"], note=note, base=base,
                 labels=labels.get(name), slugs=slugs.get(name), editions=editions)
+
+
+def render_html(payload):
+    template = Path("views/audit.html").read_text(encoding="utf-8")
+    for token, file in [("INSPECTOR", "inspect.js"), ("STYLES", "styles.js"), ("REVIEW", "review.js"),
+                        ("COLLECTION", "collection.js"), ("COLLECTION_CSS", "collection.css"),
+                        ("OUTCOMES", "outcomes.js")]:
+        template = template.replace(f"/*{token}*/", Path("views", file).read_text(encoding="utf-8"))
+    return template.replace("/*BOOKS*/[]", payload)
 
 
 if __name__ == "__main__":
@@ -452,12 +543,8 @@ if __name__ == "__main__":
         data.extend(expanded(Path(tmp), *example) for example in DEFINITIONS)
     # A shared identity on this page requires the same formal source everywhere.
     run(LAW, "concepts", *(e["path"] for b in data for e in b["editions"] if e.get("concepts")))
-    template = Path("views/audit.html").read_text(encoding="utf-8")
-    template = template.replace("/*INSPECTOR*/", Path("views/inspect.js").read_text(encoding="utf-8"))
-    template = template.replace("/*STYLES*/", Path("views/styles.js").read_text(encoding="utf-8"))
-    template = template.replace("/*REVIEW*/", Path("views/review.js").read_text(encoding="utf-8"))
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    payload = json.dumps(catalogue(data), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     out = Path(".lake/audit/index.html")
     out.parent.mkdir(exist_ok=True)
-    out.write_text(template.replace("/*BOOKS*/[]", payload), encoding="utf-8")
+    out.write_text(render_html(payload), encoding="utf-8")
     print(out)

@@ -144,7 +144,7 @@ The school motion now passes. The bridge passes either way, on different grounds
 
 The Hebrew page says that A is younger than B. The English page says that B is older than A. Reading either restores the same roles, clause label and rule. Edit the sentence to reverse the two people and `distinguish` can find a record where the result changes.
 
-Run `python3 -B views/audit.py` to build the [bilingual reader](views/README.md) in `.lake/audit/index.html`. Try **Council majority** and **One registry slot** to replay the amendment. Hover or tap a phrase to see the shared expression and its argument bindings. Ctrl-click or ⌘-click to follow a definition.
+Run `python3 -B views/audit.py` to build the [bilingual reader](views/README.md) in `.lake/audit/index.html`. Search the collection in either language. Try **Aiding an attempt** to [test a sentencing property](docs/properties.md#can-a-helper-face-a-higher-minimum-sentence) under two readings, or **Council majority** and **One registry slot** to replay an amendment. Hover or tap a phrase to see the shared expression and its argument bindings. Ctrl-click or ⌘-click to follow a definition.
 
 Choose a [reading style](views/README.md#reading-styles) independently for each language. In **Land charges**, compare Compact English with Explicit Hebrew. Click the change count to see the full phrase, the vocabulary entry responsible and where a missing subject came from. Every style must read back as the same book.
 

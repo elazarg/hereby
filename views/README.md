@@ -2,7 +2,15 @@
 
 The publication target is a [`Law.Book`](../Law/Syntax.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare twenty examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
+To compare 21 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
+
+## Browse the collection
+
+Filter the [collection](catalogue.py) by topic or by whether an example draws on a cited text. Search either language, an expression such as `floor_reversal`, a clause label or a source title. Press `/` to search from a book. Press Enter to open a single match. Return through the header to recover the filters. The arrows step through matching examples when there are at least two. The menu lists the full collection.
+
+The address identifies the selected edition. For example, `#overtime/drivers` opens the drivers’ reading. **Jump to a definition** moves to a predicate by name. On questions with interactive controls, a successful answer can also show the direct grounds and their witnesses. Following a ground takes you to that clause in both languages.
+
+In **Aiding an attempt** (`#sentencing`), keep one year selected. Change the reference from the completed offence to the principal at this stage (`#sentencing/attempt`). Watch the helper’s lower bound and the answer to the first question. The [two interpretations](../docs/properties.md#can-a-helper-face-a-higher-minimum-sentence) use the same hypothetical record. The builder checks all 48 cells under both readings and checks the witness returned by `why` independently. The first plotted year is distinct from the presence of a statutory minimum.
 
 ## Inspect a phrase
 
@@ -193,7 +201,8 @@ This experiment uses a shared grammar with localized terms and argument order. A
 | [hearings](hearings), [brief-hearings](brief-hearings) | [Two hearings](../examples/contexts/hearings.parts) |
 | [gift](gift), [responses](responses), [order](order), [delivery](delivery) | [Consent and time](../examples/parts/gift.parts) |
 | [gift](gift) | [Hebrew source](../cases/il-gift/rules.law), read with `--lexicon lexicons/he.txt` |
-| [charges](charges) | [A charge relative to a purchaser](../cases/uk-land-charges/rules.law) |
+| [charges](charges) | [A charge relative to a purchaser](../examples/parts/purchasers.parts) |
+| [sentencing](sentencing) | [Aiding an attempt](../examples/properties/sentencing.parts) |
 | [hearsay](hearsay) | [Two purposes and a scope condition](../cases/us-hearsay/rules.law) |
 | [overtime](overtime) | [A disputed reading of a list](../cases/me-overtime/rules.law) |
 | [preemption](preemption) | [Absence of a common action](../cases/us-preemption/rules.law) |

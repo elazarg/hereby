@@ -4,6 +4,29 @@ Choose the conclusions to test, the records to compare and the consequence of a 
 
 For example, Spain’s [Constitution, sections 14, 53 and 57](https://www.senado.es/web/conocersenado/normas/constitucion/detalleconstitucioncompleta/index.html?lang=en) contains a guarantee of equality, provisions on its force and protection, and an order of succession referring to a named dynasty. The following books are fictional. Equality before the law would require a legal interpretation before any particular symmetry test could stand for it.
 
+## Can a helper face a higher minimum sentence?
+
+The [sentencing example](../examples/properties/sentencing.parts) uses [Israel’s Penal Law, §§27, 32 and 34D](https://www.btl.gov.il/Laws1/00_0080_000000.pdf#page=7). The [Hebrew text](https://he.wikisource.org/wiki/חוק_העונשין#סעיף_27) distinguishes a minimum set for the offence from the penalty for an attempt. Section 27 removes the underlying minimum for an attempt. Section 32(3) refers to half the minimum for calculating the helper’s lower bound. Which minimum is the reference when someone aids an attempt?
+
+The [record](../examples/properties/sentence-record.law) supplies a **hypothetical** range of 4–12 years. Assume established liability, comparable circumstances, ordinary finite prison terms and no special exception. Only positive whole years from 1 through 12 are tested. The [rules](../examples/properties/penalties.law) use the ordinary maximum for the principal at both stages, and half that maximum for the helper. The principal faces no statutory minimum on the attempt. We test two interpretations of the helper’s minimum without asserting how a court would resolve this question.
+
+| Reference for assistance | Helper on completion | Helper on attempt | Can the principal receive one year for the attempt while the helper cannot receive that little? |
+| --- | --- | --- | --- |
+| Completed offence | 2–6 years | 2–6 years | Yes |
+| Principal at the same stage | 2–6 years | No minimum, maximum 6 | No |
+
+The [auditor](../examples/properties/bounds.law) takes as a premise that the helper should face no greater minimum or maximum, other things equal. It compares the two **sets of available terms**. First it checks both sets have a member. A lower-bound reversal has a witness `t` available to the principal with no term at most `t` available to the helper. For the upper bound the roles and inequality reverse. These tests concern the range of discretion, leaving the actual sentences undecided.
+
+```sh
+law=.lake/build/bin/law
+s=examples/properties/sentencing.parts
+"$law" why "$s" 'floor_reversal(attempt)'
+"$law" ask "$s" 'ceiling_reversal(attempt)'
+"$law" ask "$s" 'floor_reversal(completed)'
+```
+
+The first answer is `?completed_basis`, witnessed by `t=1`. The other two are `never`. These are ordinary queries. The auditor consumes the available terms and cannot change them. In the [reader](../views/README.md), choose **Aiding an attempt** and switch the reference while keeping the term fixed.
+
 ## Does a particular person hold the office?
 
 The [succession provisions](../examples/properties/succession.law) define one relation `king(person,time)` with three grounds. John is designated at the founding. A surviving incumbent continues. On the incumbent’s death, the eldest living son succeeds. Each transfer uses the previous title and the living sons at the new time. No rule chooses a name by its position in a list.

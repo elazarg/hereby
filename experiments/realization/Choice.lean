@@ -32,6 +32,16 @@ theorem tupleGuidance_iff (C : Guidance A) :
       ⟨fun ha => ⟨C.subset M ha, (h M a (C.subset M ha)).mp ha⟩,
        fun ha => (h M a ha.1).mpr ha.2⟩
 
+/-- An equivalent test compares two orders of applying a permission filter.
+Screening the answer for permission commutes with restricting the menu. -/
+theorem tupleGuidance_screen_iff (C : Guidance A) :
+    (∃ L, C = tupleGuidance L) ↔ ∀ P M, C.choose M ∩ P = C.choose (M ∩ P) := by
+  rw [Guidance.screen_all_iff]
+  constructor
+  · rintro ⟨L, rfl⟩ M
+    simp [tupleGuidance]
+  · exact fun h ↦ ⟨C.choose Set.univ, Guidance.ext (funext h)⟩
+
 def accepted (good : W → A → Expr X) (p : X → Bool) (w : W) : Set A :=
   {a | (good w a).eval p = true}
 

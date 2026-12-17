@@ -1,0 +1,19 @@
+type Desk = A, B, C
+input blocked(Desk)
+input slip(Desk)
+vary blocked(A) = a
+vary blocked(B) = b
+vary blocked(C) = c
+vary slip(A) = x
+vary slip(B) = y
+vary slip(C) = z
+assume count d:Desk (blocked(d)) = 1
+assume count d:Desk (slip(d)) = 1
+assume every d:Desk (not slip(d) or not blocked(d))
+
+define safe(d:Desk)
+  under Open if not blocked(d)
+define hint(d:Desk)
+  under Disclosure if slip(d)
+define known(d:Desk)
+  under Certain if across every record matching (hint(@A), hint(@B), hint(@C)) (blocked(d))

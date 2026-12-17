@@ -6,13 +6,15 @@ This experiment imports both the executable language and the independent [metath
 experiments/realization/check.sh
 ```
 
-The script builds the proofs, then reads the current registry book again even if only the book changed. To use the prebuilt Mathlib cache on a new machine, run `lake exe cache get` from this directory before the first build.
+The script builds the proofs, then rechecks both source books even if only a `.law` file changed. To use the prebuilt Mathlib cache on a new machine, run `lake exe cache get` from this directory before the first build.
 
 ## A test for a proposed reading
 
 A book gives conditional answers about tuples. An interpretation supplies the situations, actors, acts, event frame, candidate standards and their contents. For every question it also specifies an assignment, an output tuple, which truth value counts as a positive answer and the corresponding normative test. One assignment can describe several dates. Several questions can refer to one test.
 
-[Reading.represents_iff](Reading.lean) proves an equivalence for any `Law.Model`. All selected assignments must be admissible and all selected tuples must be declared outputs. Subject to these checks, a single system agrees with all answers under the proposed rules iff every positive answer still has a witness after [propagating the exclusions](https://github.com/elazarg/normative-metatheory/blob/main/theory/realization.md#does-a-partial-description-admit-a-system) from the negative answers. `Reading.answers_eq` also permits evaluation of the same outputs by compilation or by slicing to a list containing them.
+[Reading.represents_iff](Reading.lean) proves an equivalence for any `Law.Model`. All selected assignments must be admissible and all selected tuples must be declared outputs. Subject to these checks, a single system agrees with all answers under the proposed rules iff every positive answer still has a witness after [propagating the exclusions](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/theory/realization.md#existence-and-uniqueness-from-partial-observations) from the negative answers. `Reading.answers_eq` also permits evaluation of the same outputs by compilation or by slicing to a list containing them.
+
+Given existence, `Reading.identifies_iff` tests uniqueness. Take each standard at each point that survived the exclusions. Deny that it was live and propagate the consequences again. The system is unique exactly when each such challenge destroys every witness for some required positive answer. This includes standards that the book never names directly.
 
 The rules rank acts by inclusion of violation sets, require compliance with mandatory standards and recognize steps by live grants. This asks about the chosen observations and model class. It leaves unasked questions open and makes no claim that the book supplies every possible history.
 
@@ -46,8 +48,35 @@ Count individual Boolean entries from this table, with the signature fixed for e
 
 **Six with known effects.** Now require an effective filing to remove just the released claim. [Carry.lean](Carry.lean) proves that the opening stocks determine all later balances. Each of their six entries can still vary. `identifies_carry_iff` and `minimum_carry` give the sharper test and bound. `carries_expected` also proves that the original full table already entails this effect on these histories.
 
+## How many answers can expose a conflict?
+
+[Audit.lean](Audit.lean) treats a record as a question and its Boolean answer. A file can include answers from several sources, even opposite answers to one question. It is compatible if one system explains all its records. [Conflicts.lean](Conflicts.lean) proves two sharp bounds.
+
+| Assumption about effective filings | Answers needed to identify the observed system | Worst case to refute an incompatible file |
+|---|---:|---:|
+| Effects unspecified | 8 | 3 |
+| Remove just the released claim | 6 | 2 |
+
+Consider three hypothetical answers under the genuine signature. Rent is absent at opening. Repairs are live at opening. Repairs are absent on day two. The first answer rules out the grant, so inertia requires the repairs balance to stay unchanged. With unspecified effects every pair is possible. Drop the first answer and rent could have been live, allowing the filing to change both balances. With known effects the two repairs answers already contradict each other.
+
+Why do three always suffice? Unless a record rules out opening rent, set it live and fill the other independent entries consistently, which only requires checking pairs. Otherwise attach the record ruling out rent to each pair. Inertia now leaves just the opening entries to check. `minimum_audit` and `minimum_audit_carry` prove the bounds for arbitrary files over the 28 questions.
+
+Two uses of these bounds are worth separating.
+
+- `represents_iff_triples` applies to any executable model under the registry reading. Check validity, then check that each selection of up to three answers has some explanation. Those explanations may differ. The theorem gives a single explanation for the entire table.
+- `Reading.pool` applies the metatheory's [sample coverage theorem](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/Normative/CommonWitness.lean). Suppose each source file has an explanation. If every group of up to three records from their union occurs together in some file, one system explains all the files. With known effects, pairs suffice. These are sufficient conditions for pooling.
+
+## Which reports can replace one another?
+
+[Choice.lean](Choice.lean) connects the language's one-step policy expression to [policy feasibility](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/Normative/Policy.lean). The expressions comparing reports must implement equality of the indicated views. `tupleGuidance_screen_iff` gives a second test for a fixed action relation. Filtering the available menu for permission before choice must always give the same answer as filtering the chosen acts afterwards.
+
+[Reports.lean](Reports.lean) expands each situation to one row per possible reply and uses `Law.Choice.policy`. Each situation has a finite nonempty list of replies. All its rows agree on the accepted actions. Restricting the file keeps every reply to each retained situation.
+
+- `Reports.substitutes_iff` tests whether replacing a report preserves every successful policy query on finite files and menus. Look at each finite nonempty group where each situation rules out some act accepted by all the others. If the new report can leave the entire group possible, the old one must have been able to do so too.
+- `Reports.full_information_iff` specializes the comparison to seeing the situation itself. Matching full information on all these queries is equivalent to having one ranking per reply whose maximal acts are acceptable whenever the menu contains an acceptable act.
+
+In [slips.law](slips.law), one desk is closed and a slip names one of the two open desks. [Slips.lean](Slips.lean) shows that every pair of closures can produce a common slip. Only the whole triple distinguishes slips from silence on the three-desk menu. Restrict the menu and the possible closures to A and B. A slip naming C now leaves no safe action, so no ranking per slip works on every feasible menu.
+
 ## Verification boundary
 
-The kernel proofs concern arbitrary models satisfying the stated hypotheses and the explicit finite answer table. An executable `#guard` in [Registry.lean](Registry.lean) parses and builds the actual source and checks the table, the sole free signature parameter and both recorded filings. This step tests the current parser and book. The parser uses partial definitions and its correctness is outside the proof.
-
-Separately, [Choice.lean](Choice.lean) connects the language's one-step policy expression to [policy feasibility](https://github.com/elazarg/normative-metatheory/blob/main/Normative/Policy.lean). It assumes the expressions comparing reports implement equality of the indicated views. It also characterizes the guidance obtainable from a fixed action relation on all menus. See the [implementation comparison](../../docs/realization.md) for the other readings and their limits.
+The proofs concern the specified readings, systems and expression evaluations. Executable `#guard` checks in [Registry.lean](Registry.lean) and [Slips.lean](Slips.lean) parse and build the actual books. They check the registry table, signature parameter and both recorded filings, and compare the six expanded slip rows with the cases from `Choice.prepare`. These are regression tests. The parser, row preparation and CLI planner remain outside the proofs. See the [implementation comparison](../../docs/realization.md) for other readings and their limits.

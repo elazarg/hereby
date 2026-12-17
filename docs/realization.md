@@ -15,6 +15,8 @@ The answers are `always`, `?signature` and `¬?signature` respectively. One inte
 
 The [Lean experiment](../experiments/realization/README.md) tests this reading with the filing rule itself included in force. Of 28 selected Boolean answers, eight suffice to identify the system when effective acts may change balances freely. Six suffice when the observer already knows the carry rule. Both minima are sharp for the specified model classes.
 
+A different question asks how many answers can expose an impossible account. [The conflict proofs](../experiments/realization/Conflicts.lean) show that three always suffice with unspecified effects and two with the carry rule. For instance, under the genuine signature, suppose opening rent is absent and repairs go from live to absent. Without rent there is no grant, so the filing must preserve repairs. With unspecified effects every pair of these answers has an explanation.
+
 ## The common mathematical object
 
 For a fixed [book](../Law/Book.lean) and choice of provision switches, take the admissible assignments $w\in\Omega$ and a list $X$ of requested tuples and clause applications. The [model](../Law/Model.lean) supplies the table
@@ -25,7 +27,7 @@ $$
 
 [Model.enumerate](../Law/Decision.lean) reads chosen ports together. One assignment can contain a whole sequence of events. In the registry use points $(w,t)$, with $t$ a date. A reading can be fixed across the table by choosing a particular assembly of books. A distinct assignment need not be a distinct observation, a new interpretation or a unit of probability.
 
-Under the [realization test](https://github.com/elazarg/normative-metatheory/blob/main/theory/realization.md#choose-what-corresponds), the author fixes the points, a correspondence to situations and a reading of the answers. Now check coverage and agreement. These are separate obligations. For example, the registry covers the two stated signature histories. It does not supply every filing sequence that a more general system of powers might allow.
+Under the [realization test](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/theory/realization.md#correspondence-between-two-descriptions), the author fixes the points, a correspondence to situations and a reading of the answers. Now check coverage and agreement. These are separate obligations. For example, the registry covers the two stated signature histories. It does not supply every filing sequence that a more general system of powers might allow.
 
 | Question | Candidate reading | Extra condition or limit |
 |---|---|---|
@@ -51,7 +53,7 @@ In the [ledger](../books/ledger.law) both Invoice and Lease always apply. The re
 
 A `Law.Ground` in the kernel identifies a local application by label, head and witness bindings. Its condition combines the provision switch, body and coverage guard. In [market](../books/market.law), naming both grounds guarantees coverage, although the witness varies with the disputed pass. In [mandate](../books/mandate.law), `effective(Thu)` can hold by a provider answer with no supporting application.
 
-Use the [single-ground test](https://github.com/elazarg/normative-metatheory/blob/main/research/support.md#does-a-named-reason-represent-a-single-ground) before identifying an application with a conjunction of admitted items. An application requiring absence of a pass can turn off when a pass is added. That behavior already violates monotonicity if the items record presence alone. The [recovery theorem](https://github.com/elazarg/normative-metatheory/blob/main/theory/recovery.md#what-withdrawals-identify) assumes individually sufficient positive items. That theorem also needs the specified release and credit experiments. `why` alone cannot perform that inference.
+Use the [single-ground test](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/research/support.md#representation-of-a-reason-by-a-single-ground) before identifying an application with a conjunction of admitted items. An application requiring absence of a pass can turn off when a pass is added. That behavior already violates monotonicity if the items record presence alone. The [recovery theorem](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/theory/recovery.md#identification-by-withdrawal-of-evidence) assumes individually sufficient positive items. That theorem also needs the specified release and credit experiments. `why` alone cannot perform that inference.
 
 ### Which cases are the same?
 
@@ -79,7 +81,7 @@ define answer()
 
 The command reports agreement. Both answers equal the finding `f`. At equal values of the **input tuple** `p()`, the answers are opposite. Change the second body to `if p()` and both comparisons reverse. Either matching convention can be appropriate. If shared facts are intended, first align how each side obtains them or compare rows joined on those facts.
 
-There is another distinction even on a common assignment. Suppose `p()` varies freely and `known()` is defined by `across every record (p())`. Its answer is always false. Retain only rows with `p()` true in that result and it stays false. Rebuild with `assume p()` and it becomes always true. The second operation changes the range of the internal quantifier. The [restriction test](https://github.com/elazarg/normative-metatheory/blob/main/research/belief.md#when-does-restricting-the-file-change-knowledge) says when the operations agree.
+There is another distinction even on a common assignment. Suppose `p()` varies freely and `known()` is defined by `across every record (p())`. Its answer is always false. Retain only rows with `p()` true in that result and it stays false. Rebuild with `assume p()` and it becomes always true. The second operation changes the range of the internal quantifier. The [restriction test](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/research/belief.md#knowledge-under-restrictions-on-the-record) says when the operations agree.
 
 ### Does the report suffice?
 
@@ -89,7 +91,7 @@ $$
 M\cap\bigcap_{w:\ v(w)=z} L(w).
 $$
 
-This gives the [policy test](https://github.com/elazarg/normative-metatheory/blob/main/theory/cases.md#which-answers-can-be-combined). A fixed truth set restricted to smaller menus models precisely the [constraint rule](https://github.com/elazarg/normative-metatheory/blob/main/research/models.md#canonical-representatives). It cannot express choosing $x$ alone but rejecting it when a better $y$ is offered. A book can make the menu itself an argument and compute a different answer for each menu.
+This gives the [policy test](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/theory/cases.md#joint-possibilities-and-feasible-decisions). A fixed truth set restricted to smaller menus models precisely the [constraint rule](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/research/models.md#canonical-representatives). It cannot express choosing $x$ alone but rejecting it when a better $y$ is offered. A book can make the menu itself an argument and compute a different answer for each menu.
 
 ```sh
 "$law" plan books/filing.law feasible
@@ -98,41 +100,22 @@ This gives the [policy test](https://github.com/elazarg/normative-metatheory/blo
 "$law" inquire books/inquiry.law correct east west district
 ```
 
-In filing, neither of the two records lacks an option. Their acceptable sets are disjoint. The visible release allows Jo to file for the other holder. In [inquiry](../books/inquiry.law), a fixed list needs all three reports. A policy first asking for the district needs only its register next. The [report comparison theorem](https://github.com/elazarg/normative-metatheory/blob/main/research/inquiry.md#which-reports-can-be-simplified) concerns achievable depth with total reports and stable answers. It does not promise the same tree or the same list of safe choices at its leaves.
+In filing, neither of the two records lacks an option. Their acceptable sets are disjoint. The visible release allows Jo to file for the other holder. In [inquiry](../books/inquiry.law), a fixed list needs all three reports. A policy first asking for the district needs only its register next. The [report comparison theorem](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/research/inquiry.md#simplification-of-reports) concerns achievable depth with total reports and stable answers. It does not promise the same tree or the same list of safe choices at its leaves.
 
 ### Can the report guide action without identifying the facts?
 
-Consider the following book, named `slips.law`. It has six admissible assignments. If the question concerns which desk is closed, there are three situations. Each can give two different slips.
-
-```text
-type Desk = A, B, C
-input blocked(Desk)
-input slip(Desk)
-vary blocked(A) = a
-vary blocked(B) = b
-vary blocked(C) = c
-vary slip(A) = x
-vary slip(B) = y
-vary slip(C) = z
-assume count d:Desk (blocked(d)) = 1
-assume count d:Desk (slip(d)) = 1
-assume every d:Desk (not slip(d) or not blocked(d))
-
-define safe(d:Desk)
-  under Open if not blocked(d)
-define hint(d:Desk)
-  under Disclosure if slip(d)
-define known(d:Desk)
-  under Certain if across every record matching (hint(@A), hint(@B), hint(@C)) (blocked(d))
-```
+In [slips.law](../experiments/realization/slips.law), exactly one of three desks is closed. A slip names one open desk. Each of three possible closures allows two slips, giving six admissible assignments.
 
 ```sh
-"$law" plan slips.law safe
-"$law" plan slips.law safe hint
-"$law" ask slips.law 'known(A)'
+slips=experiments/realization/slips.law
+"$law" plan "$slips" safe
+"$law" plan "$slips" safe hint
+"$law" ask "$slips" 'known(A)'
 ```
 
-Without the slip there is no policy. With it the courier can always use the named desk. The last query gives `never`, as it does for B and C. Each slip rules out one closure but leaves two possible. Indeed every pair of closures can give the same slip. The [overlapping reports theorem](https://github.com/elazarg/normative-metatheory/blob/main/theory/realization.md#when-one-situation-admits-several-reports) shows why a test of which facts about the closure can always be recovered would miss the value of this report. It also shows that three actions are necessary to separate these two arrangements.
+Without the slip there is no policy. With it the courier can always use the named desk. The last query gives `never`, as it does for B and C. Each slip rules out one closure but leaves two possible. Indeed every pair of closures can give the same slip. The [overlapping reports theorem](https://github.com/elazarg/normative-metatheory/blob/658ae6165d7f54b36e6da936056bbfb509dd64ea/theory/realization.md#overlapping-reports) shows why a test of which facts about the closure can always be recovered would miss the value of this report. It also shows that three actions are necessary to separate these two arrangements.
+
+[Slips.lean](../experiments/realization/Slips.lean) checks these six cases and proves the policy difference. Success depends on the menu. Suppose only A and B may be closed and the courier must choose between A and B. A slip naming C is possible in both situations. Seeing which desk is closed would suffice here. The slip falls short, which rules out a single ranking per slip that enforces safety on every feasible menu.
 
 ## Beyond a single table
 
@@ -148,6 +131,9 @@ Without the slip there is no policy. With it the courier can always use the name
 | [Projection.factors_iff and common_rule_iff](../Law/Projection.lean) | An answer depends only on the proposed summary exactly when it agrees on equal summaries. The second theorem compares subjects across records, as in the [charter](../examples/properties/charter.law). |
 | [Choice.uniform_iff and inquiry_iff](../Law/Choice.lean) | Local safety is equivalent to a policy of the stated reports, including the case of one adaptive request followed by a decision. |
 | [Reading.represents_iff](../experiments/realization/Reading.lean) | Signed output tuples of a model admit a common normative explanation exactly under the stated domain, output and witness tests. |
+| [Reading.identifies_iff](../experiments/realization/Reading.lean) | Given existence, the account is unique iff denying any surviving live standard destroys all witnesses for some positive answer. |
+| [Reading.pool](../experiments/realization/Audit.lean) | Separately explainable files admit one system if every sample up to the conflict bound occurs together in some file. |
+| [Reports.substitutes_iff and full_information_iff](../experiments/realization/Reports.lean) | For overlapping reports, essential groups determine whether one report preserves all the policy successes of another. Against full information the test is equivalent to the existence of a suitable ranking per reply. |
 | [Realization.same_policies_iff](../experiments/realization/Choice.lean) | For a fixed assignment and action predicate, two report schemes give equal policy-expression answers on all finite files and menus iff they separate the same pairs with incomparable acceptable sets. |
 | [Interaction.Layer.knows_after_iff and common_iff](../experiments/interaction/Interaction.lean), [policy_iff](../experiments/interaction/Policy.lean) | The experiment proves its knowledge update, group reachability and uniform choice with nonempty replies. |
 

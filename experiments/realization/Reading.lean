@@ -75,5 +75,20 @@ theorem represents_iff (m : Model) (c : Scheme S E N X) :
   exact ⟨fun h i hi ↦ h _ _ ⟨i,rfl,rfl,hi⟩,
     by rintro h _ _ ⟨i,rfl,rfl,hi⟩; exact h i hi⟩
 
+/-- Once the observations admit a system, they identify it exactly
+when denying any surviving live standard would leave some positive
+answer without a witness. The challenged standard need not be queried. -/
+theorem identifies_iff (m : Model) (c : Scheme S E N X) (h : r.Represents m c) :
+    (∃! k, k ∈ c.models ∧ r.Agrees (r.answers m) k) ↔
+      ∀ s n, n ∈ c.largest (r.reports (r.answers m) false) s →
+        ∃ i, r.answers m i = true ∧ ∀ a, c.witnesses (r.point i) a (r.test i) →
+          c.Excluded (Scheme.deny (r.reports (r.answers m) false) s (.live n)) (r.point i) a := by
+  have fits : (c.fits (r.reports (r.answers m) true) (r.reports (r.answers m) false)).Nonempty :=
+    h.2.imp fun _ ↦ (r.fits_iff c _ _).mpr
+  simp_rw [← r.fits_iff, Scheme.unique_iff fits]
+  refine forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
+  exact ⟨by rintro ⟨_, _, ⟨i, rfl, rfl, hi⟩, bad⟩; exact ⟨i, hi, bad⟩,
+    fun ⟨i, hi, bad⟩ ↦ ⟨_, _, ⟨i, rfl, rfl, hi⟩, bad⟩⟩
+
 end Reading
 end Realization

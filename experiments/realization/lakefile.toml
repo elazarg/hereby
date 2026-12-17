@@ -12,8 +12,8 @@ path = "../.."
 [[require]]
 name = "metatheory"
 git = "https://github.com/elazarg/normative-metatheory.git"
-rev = "9cb417dbd2c295a394b68e7bdf79e620ab9b1885"
+rev = "658ae6165d7f54b36e6da936056bbfb509dd64ea"
 
 [[lean_lib]]
 name = "Realization"
-roots = ["Reading", "Choice", "RegistryTypes", "Registry", "Identification", "Carry"]
+roots = ["Reading", "Audit", "Choice", "Reports", "Slips", "RegistryTypes", "Registry", "Identification", "Carry", "Conflicts"]

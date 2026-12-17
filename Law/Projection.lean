@@ -70,31 +70,25 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
   let outputs := m.outputs.filter (·.name == result)
   if outputs.isEmpty then throw s!"unknown output relation {result}"
   let evidence ← b.record
-  let query := m.focus (outputs.map Wire.cell)
-  let parameters := (query.parameters ++
-    evidence.flatMap (·.2.vars)).eraseDups.filter fun p => !(p matches .provision _)
-  if parameters.length > 16 then throw s!"projection needs {parameters.length} parameters, limit is 16"
+  let ports := (outputs ++ evidence.map Prod.fst).map Wire.cell
+  let (parameters,records) ← m.enumerate ports fun on state =>
+    let rows := evidence.filterMap fun (a,_) =>
+      if state (.cell a) then some (project cols a) else none
+    (on,rows,outputs.filter fun a => state (.cell a))
   let affected := (cols.map Prod.fst).eraseDups
   let selected := fun (a : Atom) => affected.contains a.name
   let keys := (evidence.reverse.map fun (a,_) => project cols a).eraseDups
   let providers := parameters.filter (· matches .provider ..)
   let mut seen : Std.HashMap (List Atom × List Parameter) (List Parameter × List Atom) := ∅
-  let mut records := 0
   let mut difference := none
-  for bits in Decision.settings parameters do
-    let w := fun p => Options.base {} p || bits.contains p
-    unless m.admissible.eval w do continue
-    records := records + 1
-    let rows := evidence.filterMap fun (a,q) => if q.eval w then some (project cols a) else none
+  for (bits,rows,yes) in records do
     let live := Std.HashSet.ofList rows
-    let signal := (keys.filter live.contains,providers.filter w)
-    if difference.isSome && seen.contains signal then continue
-    let run := query.run w
-    let yes := outputs.filter fun a => run (.cell a)
+    let signal := (keys.filter live.contains,providers.filter bits.contains)
     if let some (old,answer) := seen[signal]? then
+      if difference.isSome then continue
       if let some a := outputs.find? (fun x => answer.contains x != yes.contains x) then
         let witness := fun (on : List Parameter) holds =>
-          let env := fun p => Options.base {} p || on.contains p
+          let env := Decision.overlay parameters on.contains (Options.base {})
           let settings := parameters.map fun p => s!"{p}={env p}"
           let facts := evidence.reverse.filterMap fun (k,q) =>
             if selected k && q.eval env then some (toString k) else none
@@ -103,7 +97,7 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
           (witness old (answer.contains a)) (witness bits (yes.contains a)))
     else
       seen := seen.insert signal (bits,yes)
-  return ⟨records,seen.size,difference⟩
+  return ⟨records.length,seen.size,difference⟩
 
 def Report.render (r : Report) : String :=
   let count := s!"{r.records} " ++ (if r.records == 1 then "record" else "records") ++

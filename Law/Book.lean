@@ -292,22 +292,12 @@ def value (b : Book) (q : Quantity) (o : Options := {}) :
   unless o.hide.isEmpty && o.someOf.isEmpty do
     throw "value returns a condition per amount, use across inside the quantity"
   let (m,offset,terms) ← b.buildWith (b.expand [] 1 q)
-  m.checkOptions o
   let cells := Std.HashSet.ofList (terms.flatMap fun (_,p) => p.vars)
-  let ports := cells.toList.map Wire.cell
-  let writes := Std.HashSet.ofList (m.circuit.map Assignment.target)
-  for a in cells do
-    unless writes.contains (.cell a) do throw s!"missing {a} in quantity"
-  let query := m.focus ports o
-  let ps := query.parameters
-  if ps.length > 16 then throw s!"query needs {ps.length} Boolean parameters, enumeration limit is 16"
-  let rows := (Decision.settings ps).filterMap fun on => do
-    let w := Decision.overlay ps on.contains o.base
-    guard (m.admissible.eval w)
-    let state := query.run w
+  let project := fun (on : List Parameter) (state : State Wire Bool) =>
     let n := terms.foldl (fun total (k,p) =>
       if p.eval (fun a => state (.cell a)) then total + k else total) offset
-    return (w,n)
+    (on.contains,n)
+  let (ps,rows) ← m.enumerate (cells.toList.map Wire.cell) project o
   let values := (Std.HashSet.ofList (rows.map Prod.snd)).toList.mergeSort
   return values.map fun n =>
     (n,Decision.fit ps (rows.map fun (w,v) => (w,v == n)))

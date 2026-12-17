@@ -296,6 +296,37 @@ def Model.checkOptions (m : Model) (o : Options) : Except String Unit := do
     unless m.circuit.any (fun step => step.value.vars.contains (.param (.finding name))) do
       throw s!"unknown finding {name}"
 
+/-- Read several questions together in the original model. Include a
+    parameter port explicitly to retain a finding used only by the caller.
+    Each row receives the true subset of the returned parameter list and
+    the state at the requested ports. No mass or ordering of merit is
+    attached to an assignment. Project before storing rows so that a large
+    circuit's intermediate wires can be released after each evaluation. -/
+def Model.enumerate (m : Model) (ports : List Wire)
+    (project : List Parameter → State Wire Bool → α) (o : Options := {}) :
+    Except String (List Parameter × List α) := do
+  unless o.hide.isEmpty && o.someOf.isEmpty do
+    throw "enumeration needs unquantified records, use across in a rule"
+  m.checkOptions o
+  let writes := Std.HashSet.ofList (m.circuit.map Assignment.target)
+  for port in ports do
+    match port with
+    | .param p =>
+      unless m.admissible.vars.contains p || m.circuit.any (·.value.vars.contains port) do
+        throw s!"unknown parameter {p}"
+    | .cell a => unless writes.contains port do throw s!"missing {a}"
+    | .ground g => unless writes.contains port do throw s!"missing ground {g.label} for {g.head}"
+    | .copy .. => throw "private replay port"
+  let query := m.focus ports o
+  let ps := query.parameters
+  if ps.length > 16 then throw s!"query needs {ps.length} Boolean parameters, enumeration limit is 16"
+  let rows := (Decision.settings ps).filterMap fun on => do
+    let w := Decision.overlay ps on.contains o.base
+    guard (m.admissible.eval w)
+    return project on (query.run w)
+  if rows.isEmpty then throw "no admissible world"
+  return (ps,rows)
+
 /-- The evaluator reports a resource limit separately from a verdict. -/
 def decideOn (xs : List Parameter) (o : Options) (f : (Parameter → Bool) → Bool)
     (allowed : Expr Parameter := .lit true) : Except String (Decision Parameter) := do

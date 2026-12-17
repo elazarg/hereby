@@ -359,6 +359,48 @@ define local_answer()
   binaryInquiries
   IO.println "inquiry · all 256 binary decisions, report menus, constrained records and provider scope"
 
+private def jointRecords : IO Unit := do
+  let m ← get (parse "input filed()
+input note()
+input other()
+vary filed() = f
+vary note() = report
+vary other() = not report
+define claim()
+  under Filing if filed()
+define certain()
+  under Proof if across every record (claim())")
+  let cell := fun name => Wire.cell ⟨name,[]⟩
+  let onOnly := fun (bits : List Parameter) (_ : State Wire Bool) => bits
+  let (base,rows) ← get (m.enumerate [cell "claim"] onOnly)
+  expect (base == [.finding "f"] && rows.length == 2) "unrequested support"
+  let extra := Wire.param (.finding "report")
+  let (both,more) ← get (m.enumerate [extra,cell "claim"] onOnly)
+  expect (both.length == 2 && more.length == 4) "explicit finding was dropped"
+  let hit := Wire.ground ⟨"Filing",⟨"claim",[]⟩,[]⟩
+  let ports := [cell "claim",hit,cell "certain",cell "note",cell "other",extra]
+  let (ps,tests) ← get <| m.enumerate ports (fun bits state =>
+    let expected := bits.contains (.finding "f") && bits.contains (.provision "Filing")
+    state hit == expected && state (cell "claim") == expected && !state (cell "certain") &&
+      state (cell "note") == state extra && state (cell "other") != state extra)
+    {vary := ["Filing"]}
+  expect (ps.length == 3 && tests.length == 8 && tests.all id)
+    "aliases, a provision switch or a modal question were evaluated in different records"
+  for k in [Wire.param (.finding "typo"),cell "typo"] do
+    expect (m.enumerate [k] onOnly).toOption.isNone "silently substituted false for an unknown port"
+  expect (m.enumerate ports onOnly {hide := ["f"]}).toOption.isNone "hidden rows"
+  let dispatch ← load "dispatch"
+  let (_,allowed) ← get (dispatch.enumerate [] onOnly)
+  expect (allowed.length == 3 && allowed.all (·.length == 1)) "ignored assumptions"
+  let mandate ← load "mandate"
+  let (answers,states) ← get (mandate.enumerate [.cell ⟨"review",["Thu"]⟩] onOnly)
+  expect (answers.length == 2 && answers.all (· matches .provider ..) && states.length == 4)
+    "uncovered answers share only their coverage key"
+  let pending ← get (parse "input item() open")
+  let (keys,_) ← get (pending.enumerate [cell "item"] onOnly)
+  expect (keys == [.pending ⟨"item",[]⟩]) "open input lost its identity"
+  IO.println "joint records · assumptions, extra findings, grounds, reports, pending and provider keys"
+
 private def choices : IO Unit := do
   let filing ← load "filing"
   let p ← get (Choice.prepare filing "feasible" ["visible","cleared","letter"])
@@ -834,4 +876,5 @@ def main : IO Unit := do
   recursion
   choices
   inquiry
+  jointRecords
   circuits

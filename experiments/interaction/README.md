@@ -1,6 +1,6 @@
 # Who knows enough to act?
 
-Run from the root with `bash experiments/interaction/check.sh`. The script builds the existing library and checks the Lean proofs and two protocols. Neither the parser nor the planner imports the experiment.
+Run from the root with `bash experiments/interaction/check.sh`. The script builds the existing library and checks the Lean proofs and three protocols. Neither the parser nor the planner imports the experiment.
 
 ## Two private checks and a public certificate
 
@@ -26,6 +26,29 @@ The clerk issues a public certificate exactly when they know the release took ef
 For ordinary service the experiment checks every request and every decision against the book's own `request` and `safe` rules, plus `adaptive` and `fixed`. The protocol uses only the district, the requested extract and the test for a correct decision. It gets no answer key when computing knowledge.
 
 The private tip separates knowledge from justified reliance. The tip settles eight decisions after the wrong register was consulted. Those decisions still fail the book's test using only official reports. The last two rows distinguish a possible bad reply from a missing move. In the last row some address-compatible records have no such move. Examining only successful requests would hide that failure.
+
+## Which law governs its own amendment?
+
+[Amendment.lean](Amendment.lean) takes a motion as a document. Its text supplies `endorsement()` to the [standing procedure](assembly/procedure.law) and can introduce auxiliary definitions. The experiment compiles the document for all eight ballots. The assembly carries the current document and its decision table as state. At each sitting the **old text** decides whether the submitted text takes effect. The original has no list of possible replacements.
+
+Try submitting a different rule by passing a file with definitions in ordinary book syntax.
+
+```sh
+bash experiments/interaction/check.sh experiments/interaction/assembly/majority.law
+```
+
+The assembly starts with [unanimity](assembly/unanimity.law). Ada and Bo vote to replace it with [majority](assembly/majority.law). Cy's vote is unknown. The chair privately records the result. At the second sitting Ada and Bo alone vote to restore unanimity.
+
+| Cy at the first sitting | First result | Rule governing the second vote | Second result | Final rule |
+| --- | --- | --- | --- | --- |
+| Yes | Adopted | Majority | Adopted | Unanimity |
+| No | Rejected | Unanimity | Rejected | Unanimity |
+
+An observer who knows the roll call constraints and sees neither result nevertheless knows which text is in force at the end. They still cannot tell whether either motion passed.
+
+The procedure also illustrates how one particular kind of indeterminacy can be a legal ground. A candidate announcement is a Boolean input. For the same ballot, test both announcements for agreement with what the rule endorses. Only a unique yes changes the law. The [reversal](assembly/reversal.law) leaves no consistent announcement. The [confirmation](assembly/confirmation.law) leaves two. In each trial these outcomes arise only on the history where the amendment passed. The other history still gives an ordinary rejection.
+
+The procedure explicitly chooses the question to test for consistency. It supplies no general interpretation of recursive negation. A missing definition or a direct negative cycle still fails validation. The host loads finite documents and changes the active module. Books themselves have no general facility to read or execute text stored in a cell.
 
 ## Semantics and limits
 

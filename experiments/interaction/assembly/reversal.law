@@ -1,0 +1,3 @@
+# Endorse the motion exactly when the chair announces a rejection.
+define endorsement()
+  under "Reverse the chair" if not announced()

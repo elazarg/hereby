@@ -1,0 +1,2 @@
+define endorsement()
+  under "All members" if every m:Member (aye(m))

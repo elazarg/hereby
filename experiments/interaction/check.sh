@@ -12,3 +12,4 @@ done
 for name in Inquiry Registry; do
   lake env lean --load-dynlib="$lib" --run "$dir/$name.lean"
 done
+lake env lean --load-dynlib="$lib" --run "$dir/Amendment.lean" "$@"

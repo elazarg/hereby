@@ -1,0 +1,26 @@
+# A proposal replaces the rule for deciding subsequent motions.
+# Three members vote. The text in force supplies endorsement().
+type Member = Ada, Bo, Cy
+input aye(Member)
+vary aye(Ada) = ada
+vary aye(Bo) = bo
+vary aye(Cy) = cy
+input endorsement()
+
+# Test each hypothetical announcement against the rule in force.
+# Changing the announcement holds every vote fixed.
+input announced()
+vary announced() = announcement
+define can_adopt()
+  under "Consistent yes" if across some (announced()) (announced() and endorsement())
+define can_reject()
+  under "Consistent no" if across some (announced()) (not announced() and not endorsement())
+
+define adopted()
+  under "Only yes" if can_adopt() and not can_reject()
+define rejected()
+  under "Only no" if can_reject() and not can_adopt()
+define impossible()
+  under "Neither announcement stands" if not can_adopt() and not can_reject()
+define ambiguous()
+  under "Both announcements stand" if can_adopt() and can_reject()

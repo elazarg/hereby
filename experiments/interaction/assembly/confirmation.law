@@ -1,0 +1,2 @@
+define endorsement()
+  under "Follow the chair" if announced()

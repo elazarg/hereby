@@ -1,0 +1,4 @@
+define majority()
+  under "More than half" if 2 * count m:Member (aye(m)) > size Member
+define endorsement()
+  under "Ordinary motion" if majority()

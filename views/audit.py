@@ -203,8 +203,7 @@ def build(folder, name, title, path, note):
         item = edition(folder, name, path, terms="@" if name in {"sentencing", "charges"} else None)
         if name == "sentencing":
             item["start"] = dict(relation="available", watch=["floor_reversal", "ceiling_reversal", "comparable"],
-                reading=dict(key="completed_basis", label="Halve the minimum for",
-                             yes="Completed offence", no="Principal at this stage", alternate="attempt"))
+                initialReading="completed")
             item["annotation"] = dict(
                 title="What is in the statute, and what is assumed?",
                 summary="§27 excludes the completed offence’s mandatory penalty or minimum for an attempt. "
@@ -501,7 +500,7 @@ def render_html(payload):
     for token, file in [("INSPECTOR", "inspect.js"), ("STYLES", "styles.js"), ("REVIEW", "review.js"),
                         ("COLLECTION", "collection.js"), ("COLLECTION_CSS", "collection.css"),
                         ("OUTCOMES", "outcomes.js"), ("CIRCUIT", "circuit.js"),
-                        ("EXPLORE", "explore.js"), ("EXPLORE_CSS", "explore.css")]:
+                        ("READINGS", "readings.js"), ("EXPLORE", "explore.js"), ("EXPLORE_CSS", "explore.css")]:
         template = template.replace(f"/*{token}*/", Path("views", file).read_text(encoding="utf-8"))
     return template.replace("/*BOOKS*/[]", payload)
 
@@ -515,9 +514,35 @@ def standalone(path):
     model = json.loads(run(LAW, "explore", path))
     source = run(LAW, "source", path)
     payload = payload_of(dict(title=path.name, model=model, source=source))
-    for token, file in [("CIRCUIT", "circuit.js"), ("EXPLORE", "explore.js"), ("EXPLORE_CSS", "explore.css")]:
+    for token, file in [("CIRCUIT", "circuit.js"), ("READINGS", "readings.js"), ("EXPLORE", "explore.js"), ("EXPLORE_CSS", "explore.css")]:
         template = template.replace(f"/*{token}*/", Path("views", file).read_text(encoding="utf-8"))
     return template.replace("/*BOOK*/{}", payload)
+
+
+def link_readings(books):
+    """Only pair fixed implementations that pass the native alignment check."""
+    passages, issues = {}, {}
+    for book in books:
+        for index, edition in enumerate(book["editions"]):
+            for topic in edition["explore"]["readings"]:
+                issue = topic["issue"]
+                passage = issue["passage"]
+                for seen, obj in [(passages, passage), (issues, issue)]:
+                    if seen.setdefault(obj["id"], obj) != obj:
+                        raise ValueError(f"conflicting identity {obj['id']}")
+                if len(topic["variants"]) != 1 or topic["variants"][0]["settings"]:
+                    continue
+                for j, other in enumerate(book["editions"][:index]):
+                    candidate = next((t for t in other["explore"]["readings"]
+                                      if t["issue"]["id"] == issue["id"]), None)
+                    if not candidate or len(candidate["variants"]) != 1 or candidate["variants"][0]["settings"]:
+                        continue
+                    if topic["variants"][0]["id"] == candidate["variants"][0]["id"]:
+                        continue
+                    target = edition["answers"][0][1]
+                    run(LAW, "readings", edition["path"], other["path"], "--on", target, "--issue", issue["id"])
+                    topic.setdefault("partners", []).append(j)
+                    candidate.setdefault("partners", []).append(index)
 
 
 def collection():
@@ -525,6 +550,7 @@ def collection():
     with tempfile.TemporaryDirectory() as tmp:
         data = [build(Path(tmp), *book) for book in BOOKS]
         data.extend(expanded(Path(tmp), *example) for example in DEFINITIONS)
+    link_readings(data)
     # A shared identity on this page requires the same formal source everywhere.
     run(LAW, "concepts", *(e["path"] for b in data for e in b["editions"] if e.get("concepts")))
     return render_html(payload_of(catalogue(data)))

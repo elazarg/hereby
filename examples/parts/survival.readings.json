@@ -1,0 +1,32 @@
+{
+  "passage": {
+    "id": "gb.lpa.1925.184",
+    "citation": "Law of Property Act 1925 §184",
+    "jurisdiction": "England and Wales",
+    "source": "https://www.legislation.gov.uk/ukpga/Geo5/15-16/20/section/184",
+    "excerpt": "in circumstances rendering it uncertain which of them survived the other or others"
+  },
+  "id": "proof-standard",
+  "kind": "interpretation",
+  "question": "When does evidence establish the order of death?",
+  "choices": [
+    {
+      "id": "unopposed",
+      "title": "Unopposed support",
+      "byWhom": "Example authors",
+      "status": "Illustrative standard",
+      "reason": "An admitted objection defeats the finding without proving the opposite order.",
+      "reference": "example.unopposed@1",
+      "grounds": ["proof.Require unopposed support"]
+    },
+    {
+      "id": "any",
+      "title": "Any support",
+      "byWhom": "Example authors",
+      "status": "Illustrative standard",
+      "reason": "An admitted report suffices even if another source disputes it.",
+      "reference": "example.any-support@1",
+      "grounds": ["proof.Accept any support"]
+    }
+  ]
+}

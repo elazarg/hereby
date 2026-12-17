@@ -1,0 +1,32 @@
+{
+  "passage": {
+    "id": "us.me.664.3.f.oakhurst",
+    "citation": "26 M.R.S.A. §664(3)(F) as quoted in O’Connor v. Oakhurst Dairy",
+    "jurisdiction": "Maine",
+    "source": "https://github.com/elazarg/law/blob/main/cases/me-overtime/SOURCE.md",
+    "excerpt": "packing for shipment or distribution"
+  },
+  "id": "distribution",
+  "kind": "interpretation",
+  "question": "What does “distribution” modify in the list?",
+  "choices": [
+    {
+      "id": "dairy",
+      "title": "Dairy reading",
+      "byWhom": "Oakhurst Dairy",
+      "status": "Party argument",
+      "reason": "The last two activities are packing for shipment and distribution. A driver can distribute the merchandise without packing it.",
+      "reference": "First Circuit slip opinion, pp. 4–5",
+      "grounds": ["F Distribution on its own"]
+    },
+    {
+      "id": "drivers",
+      "title": "Drivers’ reading",
+      "byWhom": "Delivery drivers",
+      "status": "Party argument, narrow construction favored by the court",
+      "reason": "Shipment and distribution are two purposes for packing. Distribution alone does not satisfy this item of the list.",
+      "reference": "First Circuit slip opinion, pp. 4, 7–8 and 24–25",
+      "grounds": ["F Packing for distribution"]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import Law.Book
+import Law.Readings
 import Lean.Data.Json
 
 /-! A portable instance of the linked program. Each read refers to the
@@ -32,14 +32,6 @@ private def parameter (uses : Std.HashMap Parameter (Array String)) : Parameter 
       ("uses",toJson (uses.getD (.finding n) #[]))]
   | .pending a => Json.mkObj [("kind",toJson "pending"), ("name",toJson a.text)]
   | .provider k a => Json.mkObj [("kind",toJson "provider"), ("name",toJson a.text), ("key",toJson k.text)]
-
--- A presentation hint only. The circuit independently checks *all*
--- assumptions, including constraints between several such fields.
-private def singleChoice (b : Book) (i : Input) : Bool :=
-  b.assumptions.any fun q => match q with
-    | .compare .eq (.count x t (.call ⟨name,[.role y]⟩)) (.scalar (.value "1")) =>
-      name == i.name && x == y && i.sorts == [t]
-    | _ => false
 
 private def program (b : Book) (m : Model) (warning : Option String) : Except String Json := do
   let mut uses : Std.HashMap Parameter (Array String) := ∅
@@ -79,7 +71,7 @@ private def program (b : Book) (m : Model) (warning : Option String) : Except St
     Json.mkObj [("name",toJson r.name),("roles",toJson r.roles),("rows",Json.arr (rows.getD r.name #[]))]
   let mut fields := #[]
   for i in b.inputs do
-    if singleChoice b i then
+    if Readings.singleChoice b i then
       let cells ← b.inputRows i
       let choices := cells.filterMap fun a => ids[Wire.param (.fixed a true)]? <|> ids[Wire.param (.fixed a false)]?
       if !choices.isEmpty && choices.length == cells.length then

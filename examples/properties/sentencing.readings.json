@@ -1,0 +1,32 @@
+{
+  "passage": {
+    "id": "il.penal.32.3",
+    "citation": "Penal Law §32(3)",
+    "jurisdiction": "Israel",
+    "source": "https://he.wikisource.org/wiki/חוק_העונשין#סעיף_32",
+    "excerpt": "עונשו לא יפחת ממחצית העונש המזערי"
+  },
+  "id": "reference-minimum",
+  "kind": "interpretation",
+  "question": "Which minimum is halved for assistance?",
+  "choices": [
+    {
+      "id": "completed",
+      "title": "Completed offence",
+      "byWhom": "Example authors",
+      "status": "Hypothesis",
+      "reason": "Take the underlying offence as the reference. Its minimum is still available for the calculation even when the principal tried and failed.",
+      "reference": "Model of §§27, 32(3) and 34D in penalties.law",
+      "grounds": ["Reading A · Underlying offence"]
+    },
+    {
+      "id": "attempt",
+      "title": "Principal at this stage",
+      "byWhom": "Example authors",
+      "status": "Hypothesis",
+      "reason": "First apply the exception for attempts to the principal. When that leaves no minimum, there is no minimum to halve for the helper.",
+      "reference": "Model of §§27, 32(3) and 34D in penalties.law",
+      "grounds": ["Reading B · Principal at this stage"]
+    }
+  ]
+}

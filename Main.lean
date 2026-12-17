@@ -10,6 +10,8 @@ law inspect BOOK LANGUAGE TERMS [--style STYLE | --styles]
 STYLE = explicit, direct, compact or a comma-separated subset of negatives,headings,coordination
 law source BOOK
 law explore BOOK
+law readings BOOK [--json]
+law readings BOOK [BOOK ...] --on 'result(args)' [--issue ID ...] [--json]
 law trace BOOK RELATION
 law audit BOOK [RELATION] [--json]
 law reopen BOOK 'result(args)' 'input(args)' ... [--json]
@@ -178,10 +180,51 @@ private def reader (args : List String) : IO (Reader × List String) := do
   | "--prose" :: lang :: terms :: rest => return (.paragraphs (← language lang terms),rest)
   | _ => return (.notationBook {},args)
 
+private def readingQuery (read : Reader) (args : List String) : IO Unit := do
+  let json := args.getLast? == some "--json"
+  let (files,flags) := (if json then args.dropLast else args).span (!·.startsWith "--")
+  if files.isEmpty then throw (IO.userError usage)
+  let books ← files.mapM (loadSource read)
+  match flags,books with
+  | [],[a] =>
+    if json then IO.println (Lean.toJson a.readings).compress
+    else
+      if a.readings.isEmpty then IO.println "No reading catalogue attached."
+      for t in a.readings do
+        let q := t.issue
+        IO.println s!"{q.passage.id} · {q.passage.citation} · {q.passage.jurisdiction}"
+        IO.println s!"  “{q.passage.excerpt}” · {q.passage.source}"
+        IO.println s!"{q.kind} {q.id} · {q.question}"
+        for v in q.choices do
+          let active := t.variants.find? (·.id == v.id)
+          let mode : String := match active with
+            | none => "other edition"
+            | some x => if x.settings.isEmpty then "fixed" else
+              String.intercalate ", " (x.settings.map fun pair => s!"?{pair.1}={pair.2}")
+          IO.println s!"  {v.id} · {v.title} [{mode}]"
+          IO.println s!"    {v.byWhom} · {v.status} · {v.reference}"
+          IO.println s!"    {v.reason}"
+          if let some dates := v.effective then IO.println s!"    Effective · {dates}"
+          for g in v.grounds do IO.println s!"    § {g}"
+  | "--on" :: atom :: rest,_ =>
+    let mut issues := #[]
+    let mut tail := rest
+    while !tail.isEmpty do
+      let "--issue" :: id :: more := tail | throw (IO.userError usage)
+      issues := issues.push id
+      tail := more
+    let report ← getResult (Readings.compare books (← getResult (Text.atom atom)) issues.toList)
+    if json then IO.println (Output.readingsJson report).compress
+    else for line in report.lines do IO.println line
+  | _,_ => throw (IO.userError usage)
+
 def main (args : List String) : IO UInt32 := do
   try
     if args == ["--help"] then IO.println usage; return 0
     let (read,args) ← reader args
+    if let "readings" :: flags := args then
+      readingQuery read flags
+      return 0
     if let cmd :: file :: lang :: terms :: flags := args then
       if cmd == "publish" || cmd == "inspect" then
         let style ← match flags with
@@ -210,7 +253,7 @@ def main (args : List String) : IO UInt32 := do
           let variants ← if flags == ["--styles"] then getResult (v.variants book blocks) else pure []
           IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
             ("language",Lean.toJson lang),("style",Lean.toJson style),("variants",Lean.toJson variants),
-            ("dictionary",Lean.toJson v.sources),
+            ("dictionary",Lean.toJson v.sources),("readings",Lean.toJson assembly.readings),
             ("concepts",Lean.toJson concepts),
             ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
         return 0
@@ -265,8 +308,9 @@ def main (args : List String) : IO UInt32 := do
         IO.println s!"{n}  {d.render}{mark}"
       return if missing then 2 else 0
     if let ["explore", file] := args then
-      let b := (← loadSource read file).book
-      IO.println (← getResult (Explore.ofBook b)).compress
+      let a ← loadSource read file
+      let program ← getResult (Explore.ofBook a.book)
+      IO.println (program.setObjVal! "readings" (Lean.toJson a.readings)).compress
       return 0
     if let "audit" :: file :: rest := args then
       let json := rest.getLast? == some "--json"

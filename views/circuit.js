@@ -50,6 +50,10 @@ function runCircuit(model,values){
 // rows need no assignments. Share runs of the same prefix across queries.
 // Each answer carries a sufficient set of choices for each possible value.
 function investigate(model,pins,limit=65536){
+  return searchCircuit(values=>runCircuit(model,values),pins,model.params.length+model.code.length,limit);
+}
+
+function searchCircuit(run,pins,size,limit){
   let remaining=limit,space=2000000;
   function visit(node,expr,path,answer){
     if(!node.run){
@@ -57,7 +61,7 @@ function investigate(model,pins,limit=65536){
         throw Error('Search limit reached. Set more of the open inputs and try again.');
       const values=pins.slice();
       for(const [i,v] of path)values[i]=v;
-      node.run=runCircuit(model,values);
+      node.run=run(values);
     }
     const {allowed,registers}=node.run;
     if(allowed===false)return;
@@ -71,7 +75,6 @@ function investigate(model,pins,limit=65536){
       let child=node[key];
       if(!child){
         child={};
-        const size=model.params.length+model.code.length;
         if(space>=size){node[key]=child;space-=size}
       }
       visit(child,expr,[...path,[v,choice]],answer);
@@ -86,4 +89,58 @@ function investigate(model,pins,limit=65536){
     return answer;
   };
 }
-if(typeof module!=='undefined')module.exports={investigate,runCircuit};
+// Two executions share the *same* open parameter indices. A split on
+// a fact therefore chooses it once, even across distinct implementations.
+// Cross-edition comparisons are offered only for pairs checked by Lean.
+function pairReadings(left,pins,topic,a,right,b){
+  const key=p=>JSON.stringify([p.kind,p.name,p.key,p.args]);
+  const ids=new Map(left.params.map((p,i)=>[key(p),i]));
+  const fixed=p=>p.kind==='fixed'&&topic.cells.includes(p.name+'('+p.args.join(', ')+')');
+  const project=(model,variant)=>{
+    const settings=new Map(variant.settings);
+    return model.params.map(p=>{
+      if(p.kind==='finding'&&settings.has(p.name))return settings.get(p.name);
+      if(fixed(p))return p.initial;
+      const i=ids.get(key(p));
+      if(i!==undefined)return values=>values[i]??i;
+      if(p.kind==='provision')return p.initial;
+      throw Error('The two implementations need different input parameters.');
+    });
+  };
+  const first=project(left,a),second=project(right,b);
+  const bind=(order,values)=>order.map(p=>typeof p==='function'?p(values):p);
+  const offset=left.params.length+left.code.length;
+  const run=values=>{
+    const l=runCircuit(left,bind(first,values));
+    if(l.allowed!==true)return l;
+    const r=runCircuit(right,bind(second,values));
+    if(r.allowed!==true)return r;
+    return {allowed:true,registers:l.registers.concat(r.registers)};
+  };
+  const ask=searchCircuit(run,pins,offset+right.params.length+right.code.length,65536);
+  // Drop a choice only when every joint completion of the remaining
+  // choices still gives this direction of disagreement. A path from
+  // the initial search can also contain irrelevant admissibility splits.
+  function witness(expr){
+    let path=ask(expr).yes;
+    if(!path)return null;
+    for(const [i] of path){
+      const rest=path.filter(([j])=>j!==i);
+      const guard=rest.map(([j,v])=>v?j:['!',j]);
+      if(!ask(['&',...guard,['!',expr]]).yes)path=rest;
+    }
+    return path;
+  }
+  return {
+    common:!!ask(true).yes,
+    both(x,y){return ask(['&',x,offset+y])},
+    difference(x,y){
+      const path=witness(['&',x,['!',offset+y]]);
+      if(path)return {path,left:true};
+      const reverse=witness(['&',['!',x],offset+y]);
+      return reverse?{path:reverse,left:false}:null;
+    }
+  };
+}
+
+if(typeof module!=='undefined')module.exports={investigate,runCircuit,pairReadings};

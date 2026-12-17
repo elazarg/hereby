@@ -1,14 +1,23 @@
 // Both the bilingual desk and the single-book page use this component.
-// A guide can select a starting table, watches and names for one reading.
-function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new Map()}){
+// A guide can select the starting result, watches and initial reading.
+function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new Map(),editions=[]}){
   const {relations,params:inputs}=model;
   const relation=name=>relations.find(r=>r.name===name);
   if(!relations.length){add(panel,'p','This book defines no results.');return}
-  const reading=preset.reading;
-  const key=reading?inputs.findIndex(p=>p.kind==='finding'&&p.name===reading.key):-1;
+  const {selectors,groups}=readingControls(model,editions);
+  const comparisons=groups.flatMap(g=>g.pairs.map(pair=>({...pair,group:g})));
   const initial=inputs.map(p=>p.initial);
-  const pins=initial.slice();
-  if(key>=0)pins[key]=slug===reading.alternate?false:params.has('both')?undefined:true;
+  const defaults=initial.slice();
+  if(preset.initialReading)groups[0].set(defaults,preset.initialReading);
+  const pins=defaults.slice();
+  for(const [i,g] of groups.entries()){
+    const requested=params.get('reading.'+g.topic.issue.id);
+    if(requested!==null)g.set(pins,requested);
+    else if(i===0&&preset.initialReading){
+      if(params.has('both'))g.set(pins,'');
+      else if(slug)g.set(pins,slug);
+    }
+  }
   const start=relation(preset.relation)||relations[0];
   let table=relation(params.get('explore'))||start;
   const watch=new Set(preset.watch||[]);
@@ -36,8 +45,16 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
   function address(){
     const args=new URLSearchParams();
     if(!preset.relation||table!==start)args.set('explore',table.name);
-    if(key>=0&&pins[key]===undefined)args.set('both','1');
-    const alt=key>=0&&pins[key]===false?'/'+reading.alternate:'';
+    let alt='';
+    for(const [i,g] of groups.entries()){
+      const id=g.get(pins);
+      if(id===g.get(defaults))continue;
+      if(i===0&&preset.initialReading){
+        if(!id)args.set('both','1');
+        else alt='/'+encodeURIComponent(id);
+      }else args.set('reading.'+g.topic.issue.id,id);
+    }
+    if(check.value==='readings')args.set('compare','readings');
     history.replaceState(null,'',base+alt+(args.size?'?'+args:''));
   }
 
@@ -45,38 +62,51 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
   add(head,'small','Explore the book');
   const status=add(head,'span','');
   button(head,'Reset',()=>{
-    pins.splice(0,pins.length,...initial);
-    if(key>=0)pins[key]=true;
+    pins.splice(0,pins.length,...defaults);
     watch.clear();
     for(const name of preset.watch||[])watch.add(name);
-    choose(start);
+    check.value='';choose(start);
     refresh();
   },'exp-link');
   if(model.warning)add(panel,'p','Settled inputs are locked in this book. '+model.warning,'exp-warn');
   const controls=add(panel,'div','','exp-controls');
   const sync=[];
   const encode=v=>v===undefined?'open':v?'yes':'no';
-  function choice(box,p,r){
-    const title=r?.label||describe(p);
-    const el=menu(box,title,[['open',r?'Both readings':'Open'],['yes',r?.yes||'Yes'],['no',r?.no||'No']],
+  function choice(box,p){
+    const el=menu(box,describe(p),[['open','Open'],['yes','Yes'],['no','No']],
       encode(pins[p.i]),v=>{pins[p.i]=v==='open'?undefined:v==='yes';refresh()});
     sync.push(()=>el.value=encode(pins[p.i]));
     if(p.uses?.length){
       el.title=p.uses.join('\n');
-      if(!r)add(el.parentNode,'span',p.uses.join(' · '),'exp-uses');
+      add(el.parentNode,'span',p.uses.join(' · '),'exp-uses');
     }
   }
   // Exactly-one unary relations have one selector in domain order.
   const fields=new Set(model.fields.flat());
   for(const ids of model.fields){
+    if(ids.some(i=>selectors.has(i)))continue;
     const el=menu(controls,inputs[ids[0]].name,ids.map(i=>[i,inputs[i].args[0]]),ids.find(i=>pins[i]),v=>{
       for(const i of ids)pins[i]=i===Number(v);
       refresh();
     });
     sync.push(()=>el.value=ids.find(i=>pins[i]));
   }
-  if(key>=0)choice(controls,entries[key],reading);
-  const open=entries.filter(p=>!('initial' in p)&&p.i!==key&&p.kind!=='provider');
+  const readingMenus=new Map();
+  for(const g of groups){
+    if(!g.ids.length)continue;
+    const {issue}=g.topic;
+    const options=[['',g.options.length===2?'Both readings':'All readings'],...g.options.map(o=>[o.id,o.title])];
+    const el=menu(controls,issue.question,options,g.get(pins),v=>{g.set(pins,v);refresh()});
+    readingMenus.set(g,el);
+    const partial=add(el,'option','Partial selection');
+    partial.disabled=true;partial.hidden=true;
+    sync.push(()=>{
+      const id=g.get(pins);
+      if(!id&&g.ids.some(i=>pins[i]!==undefined))el.selectedIndex=el.options.length-1;
+      else el.value=id;
+    });
+  }
+  const open=entries.filter(p=>!('initial' in p)&&!selectors.has(p.i)&&p.kind!=='provider');
   const inline=open.length<=4;
   if(inline)for(const p of open)choice(controls,p);
   const drawers=add(panel,'div','','exp-drawers');
@@ -111,7 +141,7 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
   }
   if(!inline)drawer('Open inputs',open);
   drawer('Provider answers',entries.filter(p=>p.kind==='provider'));
-  drawer('Settled facts',entries.filter(p=>p.kind==='fixed'&&!fields.has(p.i)));
+  drawer('Settled facts',entries.filter(p=>p.kind==='fixed'&&!selectors.has(p.i)&&!fields.has(p.i)));
   drawer('Provisions in force',entries.filter(p=>p.kind==='provision'));
   const help=add(drawers,'details','');
   add(help,'summary','How this works');
@@ -122,8 +152,13 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
   const queryBar=add(panel,'div','','exp-controls exp-query');
   const pick=menu(queryBar,'Result',relations.map(r=>[r.name,r.name]),table.name,name=>choose(relation(name)));
   const check=menu(queryBar,'Check',[['','Show answers'],['never','Always no'],['always','Always yes'],['compare','If … then …']],'',()=>{
-    selected=null;configure();draw();
+    selected=null;configure();address();draw();
   });
+  let pairIndex=0;
+  if(comparisons.length){
+    add(check,'option','Compare readings').value='readings';
+    if(params.get('compare')==='readings')check.value='readings';
+  }
   const pin=button(queryBar,'',()=>{
     if(watch.has(table.name))watch.delete(table.name);else watch.add(table.name);
     draw();
@@ -139,7 +174,8 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
   function choose(r){
     table=r;
     pick.value=r.name;
-    filter=[];selected=null;axis=-1;check.value='';
+    filter=[];selected=null;axis=-1;
+    if(check.value!=='readings')check.value='';
     configure();address();draw();
   }
   function configure(){
@@ -148,6 +184,22 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
     filters.replaceChildren();
     const options=axes();
     check.querySelector('[value=compare]').disabled=!options.length;
+    const paired=check.value==='readings';
+    pin.hidden=paired;
+    for(const [g,el] of readingMenus)el.parentNode.hidden=paired&&comparisons[pairIndex].group===g;
+    if(paired){
+      const {a,b,group,right}=comparisons[pairIndex];
+      if(comparisons.length>1){
+        menu(filters,'Readings',comparisons.map(({a,b,group},i)=>
+          [i,group.topic.issue.id+' · '+a.title+' vs '+b.title]),pairIndex,v=>{
+            pairIndex=Number(v);configure();draw();
+          });
+      }
+      add(filters,'p',a.title+' vs '+b.title+' · '+(right===model?
+        'One book with both readings in scope. Only the selected reading changes.':
+        'Two fixed editions. Each rule sees only the readings in its own edition.')+
+        ' All other inputs are held equal.','exp-reading-scope');
+    }
     if(check.value==='compare'){
       if(axis<0)axis=options[0][0];
       const vals=values(axis);
@@ -281,6 +333,52 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
       ' among '+total+(mode==='compare'?' paired':'')+' row'+(total===1?'':'s')+' across matching records.';
     summary.classList.toggle('found',count>0);
   }
+  function compareReadings(rows){
+    const {a,b,group,right}=comparisons[pairIndex];
+    const paired=pairReadings(model,pins,group.topic,a,right,b);
+    if(!paired.common)throw Error('No common admissible record for these readings. Check the other inputs.');
+    const summary=add(result,'div','','exp-summary');
+    const list=add(result,'div','','exp-exceptions');
+    const agreement=add(result,'details','','exp-agreement');
+    const heading=add(agreement,'summary','');
+    const same=add(agreement,'div','','exp-exceptions');
+    const other=right.relations.find(r=>r.name===table.name);
+    const ports=new Map(other.rows.map(row=>[JSON.stringify(row.args),row.port]));
+    let count=0;
+    for(const row of rows){
+      const y=ports.get(JSON.stringify(row.args));
+      if(y===undefined)throw Error('The two readings cover different rows.');
+      const difference=paired.difference(row.port,y);
+      if(!difference){
+        const answer=paired.both(row.port,y);
+        const item=add(same,'div','','exp-counter');
+        add(item,'strong',atom(table,row));
+        add(item,'span','Both · '+caption[answer.kind],'exp-badge exp-'+answer.kind);
+        if(answer.kind==='depends'){
+          example(item,'Yes if',answer.yes);
+          example(item,'No if',answer.no);
+        }
+        continue;
+      }
+      count++;
+      const item=add(list,'div','','exp-counter');
+      add(item,'strong',atom(table,row));
+      for(const [option,v] of [[a,difference.left],[b,!difference.left]]){
+        const kind=v?'yes':'no';
+        add(item,'span',option.title+' · '+caption[kind],'exp-badge exp-'+kind);
+      }
+      example(item,'One example',difference.path);
+    }
+    const stable=rows.length-count;
+    agreement.hidden=!stable;
+    agreement.open=stable<=6;
+    heading.textContent='Same answer under both readings · '+stable;
+    const total=rows.length+(rows.length===1?' matching row':' matching rows');
+    summary.textContent=!rows.length?'No matching rows.':count?
+      count+' of '+total+' can change with the reading.':
+      'The readings agree on '+total+' wherever both apply.';
+    summary.classList.toggle('found',count>0);
+  }
   function watches(){
     if(!watch.size)return;
     add(watched,'small','Pinned results');
@@ -307,9 +405,10 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
     result.replaceChildren();watched.replaceChildren();detail.hidden=true;
     error.hidden=true;
     try{
-      if(!ask(true).yes)throw Error('No admissible record. These settings violate the book’s assumptions. Change a selection or reset.');
+      if(check.value!=='readings'&&!ask(true).yes)throw Error('No admissible record. These settings violate the book’s assumptions. Change a selection or reset.');
       const rows=table.rows.filter(row=>filter.every((v,j)=>
         !v||(check.value==='compare'&&j===axis)||row.args[j]===v));
+      if(check.value==='readings'){compareReadings(rows);return}
       if(check.value)exceptions(rows);
       else if(rows.length)matrix(rows);
       else add(result,'p','No matching rows.');

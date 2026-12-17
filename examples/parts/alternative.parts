@@ -20,3 +20,4 @@ supply established
 terms ../../views/survivorship
 terms ../../views/deaths
 terms ../../views/findings
+readings survival.readings.json as any

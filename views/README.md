@@ -22,6 +22,18 @@ Open **Explore all results** in any guided example, or pin a defined phrase and 
 
 **Yes** and **No** hold throughout the remaining admissible records. **Depends** offers choices sufficient to replay either answer. An impossible combination of settings shows an error and clears the results. Edits to facts and provisions are local and shared across the readings examined by a rule. Selecting a finding filters the outer query. For example, an `across` rule can still examine alternative findings. The original text stays visible below. The address identifies the book, edition, result and any named reading. Reloading resets other edits and filters.
 
+### Compare readings
+
+Expand **Source & readings** to see the disputed passage, the positions attributed to each party or author, their reasons and the linked clause labels. A search for a passage ID, proponent or quoted phrase also finds the example in the collection.
+
+In the explorer choose **Check → Compare readings**. The comparison holds the other inputs equal, including any local edits. It searches only records admitted on both sides. Each difference shows one direction of disagreement and enough choices to replay it on their common domain. For rows that agree, **Both · Depends** means the answer can still change with the shared facts.
+
+- `#sentencing?explore=floor_reversal&compare=readings` compares interpretations of the reference minimum. Try changing the minimum to two.
+- `#overtime?explore=protected&compare=readings` keeps both interpretations available to the rule. Switch to the dairy edition to compare books in which the interpretation is already settled.
+- `#survival?explore=survived&compare=readings` compares two proof standards. The same letter can change the answer for both people.
+
+The [catalogue guide](../docs/readings.md) explains identity, attribution, compatibility and the CLI query. The ordinary generated prose describes the rules. The author-supplied quotation and reasons are separately identified commentary.
+
 ### A standalone copy without a dictionary
 
 ```sh

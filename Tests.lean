@@ -1393,7 +1393,92 @@ under May if across some record (p())")
   expect (row.disagreement.render == "always") "reopening changed only the current value"
   IO.println "evidence · explicit and default negatives, joint reconsideration, required inputs and alternatives"
 
+private def readingCatalogues : IO Unit := do
+  let loadPart := fun name => Compose.load ("examples/parts/" ++ name ++ ".parts")
+  let sentencing ← Compose.load "examples/properties/sentencing.parts"
+  let r ← get (Readings.compare [sentencing] ⟨"floor_reversal",["attempt"]⟩)
+  expect (r.disagreement.render == "always" && r.every.render == "never" &&
+    r.any.render == "always" && r.fixed.isEmpty) "competing minimum readings"
+  let overtime ← loadPart "readings"
+  let dairy ← loadPart "broad"
+  let drivers ← loadPart "drivers"
+  let exempt ← get (Readings.compare [overtime] ⟨"exempt",["driver"]⟩)
+  let inside ← get (Readings.compare [overtime] ⟨"protected",["driver"]⟩)
+  let settled ← get (Readings.compare [dairy,drivers] ⟨"protected",["driver"]⟩)
+  expect (exempt.disagreement.render == "always" && inside.every.render == "always" &&
+    settled.disagreement.render == "always") "filtering changed an internal across"
+  let strict ← loadPart "survival"
+  let relaxed ← loadPart "alternative"
+  let target := Atom.mk "survived" ["wife","husband"]
+  let proof ← get (Readings.compare [strict,relaxed] target)
+  expect (proof.disagreement.render == "?letter_admitted" && proof.any.render == "?letter_admitted" &&
+    proof.witness.any (fun w => w.fixed.lookup (.finding "letter_admitted") == some true &&
+      w.yes == [("proof-standard","unopposed")] && w.no == [("proof-standard","any")]))
+    "two proof standards did not share the evidence"
+  let bad := fun {α : Type} (result : Except String α) (msg : String) => do
+    match result with
+    | .error e => expect (e.contains msg) s!"expected {msg}, got {e}"
+    | .ok _ => throw (IO.userError s!"expected rejection for {msg}")
+  let changed := {relaxed.book with evidence := relaxed.book.evidence.map fun (a,e) =>
+    (a,if a.name == "admitted" then .lit true else e)}
+  bad (Readings.compare [strict,{relaxed with book := changed}] target) "evidence changed"
+  bad (Readings.compare [strict,strict] target) "overlapping reading profiles"
+  bad (Readings.compare [strict,drivers] target) "different passages"
+  bad (Readings.compare [strict] target ["typo"]) "unknown issue"
+  let some topic := sentencing.readings.head? | throw (IO.userError "missing reading catalogue")
+  let bind := ["by","use_completed()","completed","attempt"]
+  bad (Readings.attach [] sentencing.book topic.issue ["by","use_completed()","attempt","attempt"])
+    "once each"
+  bad (Readings.attach [topic] sentencing.book topic.issue bind) "duplicate issue"
+  bad (Readings.attach [] sentencing.book topic.issue ["by","wrong()","completed","attempt"]) "missing reading input"
+  let issue := topic.issue
+  let stale := {issue with choices := issue.choices.map fun c => {c with grounds := ["Absent"]}}
+  bad (Readings.attach [] sentencing.book stale bind) "unknown ground"
+  let malformed := {issue with choices := issue.choices.map fun c => {c with byWhom := ""}}
+  bad (Readings.attach [] sentencing.book malformed bind) "incomplete attribution"
+  let alias ← get (Text.read "input use_completed()\ninput fact()\nvary use_completed() = x\nvary fact() = not x")
+  bad (Readings.attach [] alias issue bind) "also controls another input"
+  -- A three-way interpretation, applicability and a fact. Compatibility
+  -- comes solely from ordinary assumptions. No catalogue adds a rule.
+  let b ← get (Text.read "type Meaning = low, middle, high
+input selected(Meaning)
+input covered()
+input paid()
+vary selected(low) = lo
+vary selected(middle) = mid
+vary selected(high) = hi
+vary covered() = not excluded
+vary paid() = p
+assume count m:Meaning (selected(m)) = 1
+assume not selected(@high) or covered()
+assume covered() or paid()
+define ok()
+  under Benefit if paid() or selected(@high)")
+  let choice := fun name => Readings.Choice.mk name name "author" "example" "reason" "note" none []
+  let rule := {issue with id := "test", choices := ["low","middle","high"].map choice}
+  let scope := {rule with id := "scope", kind := "applicability", choices := ["in","out"].map choice}
+  let ts ← get (Readings.attach [] b rule ["by","selected"])
+  let both ← get (Readings.attach ts b scope ["by","covered()","in","out"])
+  let book : Compose.Assembly := {book := b,readings := both}
+  let report ← get (Readings.compare [book] ⟨"ok",[]⟩)
+  expect (report.outcomes.length == 3 && report.varying == ["test"] &&
+    report.fixed.contains (.finding "excluded")) "applicability should stay fixed by default"
+  for excluded in [false,true] do
+    for paid in [false,true] do
+      let w := fun p => if p == .finding "excluded" then excluded else paid
+      expect (report.domain.eval w == (!excluded || paid) &&
+        report.any.eval w == (!excluded || paid) && report.every.eval w == paid &&
+        report.disagreement.eval w == (!excluded && !paid))
+        "reading comparison outside its projected domain"
+  let joint ← get (Readings.compare [book] ⟨"ok",[]⟩ ["test","scope"])
+  expect (joint.outcomes.length == 6 && joint.outcomes.any (fun c =>
+    c.profile == [("test","high"),("scope","out")] && c.domain.render == "never") &&
+    joint.disagreement.render == "¬?p" && joint.fixed == [.finding "p"]) "incompatible readings"
+  bad (Readings.attach [] {b with assumptions := []} rule ["by","selected"]) "count = 1"
+  IO.println "readings · attribution, shared facts, admissibility, three-way choice and fixed editions"
+
 def main : IO Unit := do
+  readingCatalogues
   readingStyles
   evidenceAudit
   focused

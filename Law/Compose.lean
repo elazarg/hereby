@@ -1,5 +1,6 @@
 import Law.Library
 import Law.Context
+import Law.Readings
 
 /-! A manifest selects ordinary rule fragments and a record. A definition
     can discharge an input only at a named, signature-checked boundary.
@@ -30,6 +31,7 @@ structure Assembly where
   origins : List (String × String) := []
   instances : List Library.Instance := []
   terms : List System.FilePath := []
+  readings : List Readings.Topic := []
 
 private def checkPart (part : Part) : Except String Unit := do
   let b := part.body
@@ -202,6 +204,7 @@ def load (path : System.FilePath) : IO Assembly := do
   let mut requests : Array Request := #[]
   let mut bindings : Array (String × String × String) := #[]
   let mut terms := #[]
+  let mut catalogues := #[]
   let mut supply := #[]
   let mut extend := #[]
   for (raw,i) in (← IO.FS.readFile path).splitOn "\n" |>.zipIdx do
@@ -219,6 +222,10 @@ def load (path : System.FilePath) : IO Assembly := do
       let owner :: param := key.splitOn "." | throw (IO.userError s!"{loc} — expected instance.parameter")
       if owner.isEmpty || param.isEmpty then throw (IO.userError s!"{loc} — expected instance.parameter")
       bindings := bindings.push (owner,String.intercalate "." param,target)
+    | "readings" :: file :: args =>
+      let data ← checked loc (Lean.Json.parse (← IO.FS.readFile (dir / file)))
+      let issue ← checked loc (Lean.fromJson? data : Except String Readings.Issue)
+      catalogues := catalogues.push (loc,issue,args)
     | ["terms",file] => terms := terms.push (dir / file)
     | ["extend",name] => extend := extend.push name
     | ["supply",name] => supply := supply.push name
@@ -249,7 +256,10 @@ def load (path : System.FilePath) : IO Assembly := do
     let args := bindings.toList.filterMap fun (name,pair) => if name == r.aliasName then some pair else none
     checked r.location (t.useAs r.aliasName args)
   let a ← checked path.toString (withLibraries parts.toList supply.toList extend.toList instances)
-  return {a with terms := terms.toList}
+  let mut readings := []
+  for (loc,issue,args) in catalogues do
+    readings ← checked loc (Readings.attach readings a.book issue args)
+  return {a with terms := terms.toList, readings}
 
 /-- Report structural dependencies, including inactive alternatives and
     coverage, without needing a complete scenario or grounding any tuple. -/

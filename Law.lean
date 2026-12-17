@@ -3,6 +3,7 @@ import Law.Choice
 import Law.Stratum
 import Law.Prose
 import Law.Compose
+import Law.Interpretation
 import Law.Projection
 import Law.Contract
 import Law.LibraryProse

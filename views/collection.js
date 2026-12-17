@@ -7,6 +7,10 @@ const indexed=data.map(book=>{
   const title=[book.title,book.question,book.hebrew,book.cite,book.section,book.id,book.note];
   const entries=book.editions.map((e,i)=>{
     const body=[book.labels?.[i],e.source,...(e.answers||[]).map(([q])=>q)];
+    for(const {issue} of e.explore.readings||[]){
+      body.push(...Object.values(issue.passage),issue.id,issue.question);
+      for(const choice of issue.choices)body.push(choice.title,choice.byWhom,choice.reason,choice.reference);
+    }
     for(const lang of ['en','he'])
       for(const b of [...e[lang],...e.styles[lang].blocks])body.push(b.parts.map(p=>p.text).join(''));
     return normalizeText(body.join(' '));

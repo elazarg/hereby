@@ -230,6 +230,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <button id="original">Original</button><button id="edited">Amendment</button></div></div>
 <p id="note"></p>
 <div id="actions"><a id="mode"></a><a id="more" hidden></a><button id="toRules">Read the rules ↓</button><button id="toSource">Inspect the record ↓</button></div>
+<div id="readings"></div>
 <section id="explorer" aria-label="Explore the book" hidden></section>
 <details id="annotation" hidden></details>
 <details id="concepts" hidden>
@@ -302,6 +303,7 @@ const add = (parent, tag, text, cls='') => {
 /*COLLECTION*/
 /*OUTCOMES*/
 /*CIRCUIT*/
+/*READINGS*/
 /*EXPLORE*/
 function showAudit(audit) {
   const section=byId('audit');
@@ -541,7 +543,11 @@ function render(b,which) {
     const button=index<2?byId(index?'edited':'original'):add(buttons,'button','','extra');
     button.textContent=b.labels?.[index]||(index?'Amendment':'Original');
     button.setAttribute('aria-pressed',index===which);
-    button.onclick=()=>{location.hash=linkTo(b,index)+(exploring?'?explore='+encodeURIComponent(routeParts().params.get('explore')||''):'')};
+    button.onclick=()=>{
+      const query=routeParts().params;
+      const compare=query.get('compare')==='readings'?'&compare=readings':'';
+      location.hash=linkTo(b,index)+(exploring?'?explore='+encodeURIComponent(query.get('explore')||'')+compare:'');
+    };
   });
   const related=data.find(other=>other.base===b.id||other.id===b.base);
   const more=byId('more');
@@ -560,22 +566,23 @@ function render(b,which) {
   showConcepts(b,e);
   byId('path').textContent=e.path||b.path;
   showInquiry(e.plan);
+  const parts=e.en.flatMap(block=>block.parts);
+  const jump=(button,kind,name)=>{
+    const p=parts.find(p=>p.kind===kind&&(kind==='label'?p.code===name:p.target===p.node&&p.code.startsWith(name+'(')));
+    if(p)navigate(button,findWord(p.node,'en'));
+  };
+  showReadings(byId('readings'),e.explore,jump);
   panel.choose=null;
   if(exploring){
     byId('switches').replaceChildren();
     if(!e.start)byId('note').textContent=b.question;
-    const parts=e.en.flatMap(block=>block.parts);
     const phrases=new Map();
     for(const block of e.en){
       const h=block.parts.find(p=>p.kind==='rule'&&p.node===p.target);
       if(h)phrases.set(h.code.split('(')[0],block.parts
         .filter(p=>p.node===h.node||p.node.startsWith(h.node+'.')).map(p=>p.text).join(''));
     }
-    const jump=(button,kind,name)=>{
-      const p=parts.find(p=>p.kind===kind&&(kind==='label'?p.code===name:p.target===p.node&&p.code.startsWith(name+'(')));
-      if(p)navigate(button,findWord(p.node,'en'));
-    };
-    panel.choose=mountExplorer(panel,e.explore,{preset:e.start,base:linkTo(b,which),slug,params,jump,phrases});
+    panel.choose=mountExplorer(panel,e.explore,{preset:e.start,base:linkTo(b,which),slug,params,jump,phrases,editions:b.editions});
   }else showAnswers(e);
   if(!b.diff) return;
   const survival=b.id==='survivorship';

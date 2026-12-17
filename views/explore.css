@@ -80,3 +80,27 @@
   .exp-controls select{padding:6px 5px}
   .exp-grid .exp-ground{max-width:40vw}
 }
+.reading-note{border:1px solid #c2cfc8;background:#f1f5ee;border-radius:6px;margin:10px 0 12px;padding:11px 16px;font-size:14px}
+.reading-note summary{color:var(--teal);overflow-wrap:anywhere}
+.reading-note summary strong{display:inline-block;margin-left:17px;color:var(--ink);font-weight:550}
+.reading-source{margin:14px 0 9px}
+.reading-source blockquote{font:21px/1.4 Georgia,serif;margin:6px 0;color:var(--ink)}
+.reading-source a{color:var(--teal)}
+.reading-id{margin-left:10px;font-size:12px;color:var(--muted)}
+.reading-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px;margin:12px 0 5px}
+.reading-cards section{background:white;border:1px solid var(--line);border-radius:6px;padding:13px 16px;overflow-wrap:anywhere}
+.reading-cards strong{font:21px Georgia,serif}
+.reading-cards p{margin:6px 0;color:var(--ink)}
+.reading-cards .reading-attribution,.reading-ref{font-size:13px;color:var(--muted)}
+.reading-cards code{display:block;font-size:13px;margin-top:9px}
+.reading-cards button{border:0;background:none;color:var(--teal);padding:3px 0;margin-top:5px;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.exp-reading-scope{flex-basis:100%;margin:2px 0 3px;color:var(--muted)}
+.exp-counter .exp-badge{margin:2px 0 2px 10px;display:inline-block}
+@media(max-width:740px){
+  .reading-note summary strong,.reading-id{display:block;margin:4px 0 0}
+  .reading-source blockquote{font-size:18px}
+}
+
+.exp-agreement{border-top:0;margin-top:8px;padding:4px 0 0}
+.exp-agreement summary{color:var(--teal);font-size:13px}
+.exp-agreement .exp-counter{font-size:13px;padding:5px 0}

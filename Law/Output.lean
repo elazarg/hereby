@@ -1,4 +1,5 @@
 import Law.Review
+import Law.Interpretation
 import Lean.Data.Json
 
 /-! Presentation of finite queries. Keep the decision tree available for
@@ -23,6 +24,17 @@ def decisionJson := tree parameter
 
 private def ground (g : Ground) : Fields :=
   [("label",toJson g.label),("witnesses",toJson g.witnesses)]
+
+def readingsJson (r : Readings.Report) : Json :=
+  let profiles := r.outcomes.map fun c => Json.mkObj
+    [("profile",toJson c.profile),("domain",decisionJson c.domain),("yes",decisionJson c.yes)]
+  let replay := r.witness.map fun w =>
+    let fixed := w.fixed.map fun (p,b) => Json.mkObj [parameter p, ("value",toJson b)]
+    Json.mkObj [("fixed",toJson fixed),("yes",toJson w.yes),("no",toJson w.no)]
+  Json.mkObj [("target",toJson r.target.text),("varying",toJson r.varying),
+    ("fixed",toJson (r.fixed.map fun p => Json.mkObj [parameter p])),
+    ("outcomes",toJson profiles),("domain",decisionJson r.domain),("every",decisionJson r.every),
+    ("some",decisionJson r.any),("disagreement",decisionJson r.disagreement),("witness",toJson replay)]
 
 def answerJson (a : Answer) (reasons : Option (List (Ground × Review.Tree)) := none) : Json :=
   let extra := match reasons with

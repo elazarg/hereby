@@ -16,7 +16,7 @@ pre span{display:block;min-height:1.6em}pre span:focus{background:#ffedbf}
 [hidden]{display:none!important}
 /*EXPLORE_CSS*/
 </style>
-<main><h1></h1><section id="explorer" aria-label="Explore the book"></section>
+<main><h1></h1><div id="readings"></div><section id="explorer" aria-label="Explore the book"></section>
 <h2>Source record and rules</h2><pre tabindex="-1"></pre></main>
 <script>
 const book=/*BOOK*/{};
@@ -25,6 +25,7 @@ const add=(parent,tag,text,cls='')=>{
   const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el;
 };
 /*CIRCUIT*/
+/*READINGS*/
 /*EXPLORE*/
 const source=document.querySelector('pre');
 const lines=book.source.split('\n').map(text=>add(source,'span',text));
@@ -33,6 +34,7 @@ function jump(button,kind,name){
   const dest=lines.find(el=>el.textContent.trimStart().startsWith(needle))||source;
   dest.tabIndex=-1;dest.focus();dest.scrollIntoView({block:'center'});
 }
+showReadings(document.getElementById('readings'),book.model,jump);
 mountExplorer(document.getElementById('explorer'),book.model,{
   base:'#book',params:new URLSearchParams(location.hash.split('?')[1]),jump
 });

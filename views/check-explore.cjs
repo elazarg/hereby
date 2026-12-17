@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync}=require('node:child_process');
-const {investigate,runCircuit}=require('./circuit.js');
+const {investigate,runCircuit,pairReadings}=require('./circuit.js');
 
 const html=fs.readFileSync('.lake/audit/index.html','utf8');
 const data=JSON.parse(html.split('const data = ')[1].split(';\nconst byId')[0]);
@@ -58,7 +58,54 @@ function compare({name,model,pins},reference){
   });
 }
 
+// Compare the browser's paired executions with Lean under *each* assignment
+// of the shared inputs. Check both the existence and direction of a split.
+function checkReadings(book,first,second,name,args){
+  const {editions,path}=data.find(b=>b.id===book);
+  const a=editions[first],b=editions[second];
+  const left=a.explore,right=b.explore;
+  const topic=left.readings[0],x=topic.variants[0];
+  const y=first===second?topic.variants[1]:right.readings[0].variants[0];
+  const port=m=>m.relations.find(r=>r.name===name).rows.find(row=>
+    JSON.stringify(row.args)===JSON.stringify(args)).port;
+  const paths=[...new Set([a.path||path,b.path||path])];
+  const native=JSON.parse(execFileSync('.lake/build/bin/law',['readings',...paths,'--on',
+    name+'('+args.join(',')+')','--json']));
+  const pins=left.params.map(p=>p.initial);
+  const comparison=values=>pairReadings(left,values,topic,x,right,y);
+  const witness=comparison(pins).difference(port(left),port(right));
+  const index=n=>left.params.findIndex(p=>p.kind==='finding'&&p.name===n);
+  const shared=native.fixed.map(key=>index(key.finding));
+  assert(shared.every(i=>i>=0));
+  let count=0;
+  for(let mask=0;mask<2**shared.length;mask++){
+    const values=pins.slice();
+    shared.forEach((i,j)=>values[i]=!!(mask&(1<<j)));
+    const read=tree=>typeof tree==='boolean'?tree:read(tree[values[index(tree.finding)]?'yes':'no']);
+    const pair=comparison(values);
+    assert.equal(pair.common,native.outcomes.every(row=>read(row.domain)));
+    const d=pair.difference(port(left),port(right));
+    assert.equal(!!d,read(native.disagreement),name);
+    if(pair.common)assert.equal(!!pair.both(port(left),port(right)).yes,read(native.every));
+    if(d){
+      assert.equal(d.left,read(native.outcomes[0].yes));
+      count++;
+    }
+    if(witness&&pair.common&&witness.path.every(([i,v])=>values[i]===v))
+      assert.equal(d?.left,witness.left);
+  }
+  assert.equal(!!witness,count>0);
+  return witness?.path.map(([i,v])=>[left.params[i].name,v]);
+}
+
 try{
+  assert.deepEqual(checkReadings('sentencing',0,0,'floor_reversal',['attempt']),[]);
+  assert.deepEqual(checkReadings('overtime',0,0,'exempt',['driver']),[]);
+  assert.equal(checkReadings('overtime',0,0,'protected',['driver']),undefined);
+  assert.deepEqual(checkReadings('overtime',1,2,'protected',['driver']),[]);
+  assert.deepEqual(checkReadings('survival',0,1,'survived',['wife','husband']),[['letter_admitted',true]]);
+  assert.equal(checkReadings('survival',1,0,'actually_survived',['wife','husband']),undefined);
+  console.log('Reading comparisons · selectors, fixed editions, proof standards and replay');
   for(const b of data)b.editions.forEach((e,i)=>{
     assert.equal(e.explore.warning,null,b.id);
     include(b.id+i,e.source,e.explore);

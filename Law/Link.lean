@@ -175,8 +175,14 @@ def link (facts : List (Atom × Expr Parameter)) (tables : List Table)
   let settled := ds.map (Definition.specialize known)
   let cells := Std.HashMap.ofList (settled.map fun d => (d.head,d))
   let inputs := Std.HashMap.ofList facts
+  -- With no varying input or possible provider, record replacement is
+  -- the identity. Detect this once instead of slicing the entire prefix
+  -- at every ground question. Provision switches survive replacement.
+  let fixedRecord := fixed.size == facts.length && settled.all (·.coverage.isNone) &&
+    admissible.vars.isEmpty
   let gates ← (keys.zip questions.toList).mapM fun (a,q) => do
-    return (a,← q.resolve inputs cells known)
+    let g ← q.resolve inputs cells known
+    return (a,if fixedRecord then {g with hidden := some []} else g)
   let circuit ← schedule settled cells gates initial admissible
   return {circuit, outputs := ds.map Definition.head, grounds, admissible}
 

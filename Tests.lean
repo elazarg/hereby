@@ -430,6 +430,22 @@ define same()
   check fixed "exists_match()" "never"
   check fixed "vacuous()" "always"
   check fixed "same()" "always"
+  let review ← get (parse "input file() closed
+yes file()
+define complete()
+  under Entry if file()
+define known()
+  under Record if across every record (complete())")
+  check review "known()" "§Entry" {vary := ["Entry"]}
+  let uncovered ← get (parse "input file() closed
+define complete() when file()
+  under Entry if file()
+define possible()
+  under Record if across some record (complete())
+define certain()
+  under Strict if across every record (complete())")
+  check uncovered "possible()" "always"
+  check uncovered "certain()" "never"
   let b ← get (Text.read "input x() open
 input y() open
 input z() open

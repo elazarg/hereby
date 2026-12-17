@@ -8,11 +8,11 @@ private def escape (s : String) (reserved : List String := []) :=
   if s.startsWith "\\" || reserved.contains s then "\\" ++ s else s
 
 private def termText : Term → String
-  | .role x => escape x ["some","every","count","sum","size","not"]
+  | .role x => escape x ["some","every","across","applies","count","sum","size","not"]
   | .value v => "@" ++ v
 
 def callText (a : Call) :=
-  escape a.name ["some","every","count","sum","size","not"] ++
+  escape a.name ["some","every","across","applies","count","sum","size","not"] ++
     "(" ++ String.intercalate ", " (a.args.map termText) ++ ")"
 
 def rolesText (xs : Binding) :=
@@ -29,9 +29,15 @@ def comparisonText : Comparison → String
   | .ge => ">="
   | .gt => ">"
 
+private def quoted (s : String) := "\"" ++ s.replace "\"" "\"\"" ++ "\""
+
 mutual
 def formulaText : Formula → String
   | .call a => callText a
+  | .applies label a => "applies " ++ quoted label ++ " " ++ callText a
+  | .across all sources q =>
+    (if all then "across every (" else "across some (") ++
+      String.intercalate ", " (sources.map callText) ++ ") (" ++ formulaText q ++ ")"
   | .equal x y => termText x ++ " = " ++ termText y
   | .neg q => "not " ++ formulaText q
   | .and p q => "(" ++ formulaText p ++ " and " ++ formulaText q ++ ")"
@@ -40,23 +46,25 @@ def formulaText : Formula → String
     (if all then "every " else "some ") ++ rolesText [(x,t)] ++ " (" ++ formulaText q ++ ")"
   | .compare op p q => quantityText p ++ " " ++ comparisonText op ++ " " ++ quantityText q
 
-def quantityText (q : Quantity) (nested := false) : String := match q with
+def quantityText (q : Quantity) (level := 0) : String := match q with
   | .scalar (.value n) => n
   | .scalar t => termText t
   | .size t => "size " ++ escape t
   | .count x t q => "count " ++ rolesText [(x,t)] ++ " (" ++ formulaText q ++ ")"
   | .sum x t y u q => "sum " ++ rolesText [(x,t),(y,u)] ++ " (" ++ formulaText q ++ ")"
-  | .scale n q => toString n ++ " * " ++ quantityText q true
+  | .mul p q =>
+    let product := quantityText p 1 ++ " * " ++ quantityText q 2
+    if level > 1 then "(" ++ product ++ ")" else product
   | .add p q =>
-    let sum := quantityText p ++ " + " ++ quantityText q true
-    if nested then "(" ++ sum ++ ")" else sum
+    let sum := quantityText p ++ " + " ++ quantityText q 1
+    if level > 0 then "(" ++ sum ++ ")" else sum
 end
 
 private def relationText (id : String) (r : Relation) : List (String × String) :=
   let gate := r.coverage.map (fun c => " when " ++ callText c) |>.getD ""
   let header := "define " ++ escape r.name ++ "(" ++ rolesText r.roles ++ ")" ++ gate
   (id,header) :: r.clauses.zipIdx.map fun (c,i) =>
-    let label := "\"" ++ c.label.replace "\"" "\"\"" ++ "\""
+    let label := quoted c.label
     let ws := if c.witnesses.isEmpty then "" else " for " ++ rolesText c.witnesses
     (s!"{id}.c{i}", "  under " ++ label ++ ws ++ " if " ++ formulaText c.body)
 
@@ -82,7 +90,11 @@ private def declarationLines (b : Book) : Except String (List (String × String)
   let types := b.domains.map fun (k,vs) =>
     ("type." ++ k, "type " ++ escape k ++ " = " ++ String.intercalate ", " (vs.map fun v => escape v))
   let inputs := b.inputs.map fun i =>
-    ("input." ++ i.name, "input " ++ inputText i ++ if i.closed then " closed" else "")
+    let suffix := match i.mode with
+      | .required => ""
+      | .closed => " closed"
+      | .openRows => " open"
+    ("input." ++ i.name, "input " ++ inputText i ++ suffix)
   let evidence := (← facts b).reverse.map fun (a,yes,name) =>
     let key := escape a.name ++ "(" ++ String.intercalate ", " (a.args.map fun s => escape s) ++ ")"
     ("fact." ++ a.name, match name with

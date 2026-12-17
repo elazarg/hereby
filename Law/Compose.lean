@@ -8,7 +8,8 @@ namespace Law
 
 mutual
 def Formula.references : Formula → List String
-  | .call a => [a.name]
+  | .call a | .applies _ a => [a.name]
+  | .across _ sources p => sources.map Call.name ++ p.references
   | .equal .. => []
   | .neg p | .quantify _ _ _ p => p.references
   | .and p q | .or p q => p.references ++ q.references
@@ -17,8 +18,7 @@ def Formula.references : Formula → List String
 def Quantity.references : Quantity → List String
   | .scalar .. | .size .. => []
   | .count _ _ p | .sum _ _ _ _ p => p.references
-  | .scale _ p => p.references
-  | .add p q => p.references ++ q.references
+  | .mul p q | .add p q => p.references ++ q.references
 end
 
 def Relation.references (r : Relation) :=
@@ -66,7 +66,10 @@ private def checkPart (part : Part) : Except String Unit := do
 
 /-- A single namespace and one explicit supply per refined input.
     No file wins by load order. Local roles never cross a clause boundary. -/
-def assemble (parts : List Part) (supply : List String) : Except String Assembly := do
+def assemble (parts : List Part) (supply : List String) (extend : List String := []) :
+    Except String Assembly := do
+  unless extend.Nodup do throw "repeated extension"
+  let mut extra := []
   unless supply.Nodup do throw "repeated supply"
   let mut b : Book := {}
   let mut origins := #[]
@@ -74,8 +77,12 @@ def assemble (parts : List Part) (supply : List String) : Except String Assembly
   for part in parts do
     checkPart part |>.mapError fun msg => s!"{part.file} — {msg}"
     let origin := s!"{part.layer} · {part.file}"
-    let d := part.body
+    let mut d := part.body
     for (name,_) in d.domains do origins := origins.push ("type." ++ name,origin)
+    if part.layer == .record then
+      let (add,own) := d.domains.partition fun (name,_) => extend.contains name
+      extra := extra ++ add
+      d := {d with domains := own}
     for i in d.inputs do
       if supply.contains i.name then
         supplied := (i.name,origin) :: supplied
@@ -89,6 +96,10 @@ def assemble (parts : List Part) (supply : List String) : Except String Assembly
           relations := b.relations ++ d.relations, evidence := d.evidence ++ b.evidence,
           assumptions := b.assumptions ++ d.assumptions}
   unless (b.domains.map Prod.fst).Nodup do throw "duplicate domain in assembly"
+  unless (extra.map Prod.fst).Nodup do throw "duplicate extension in records"
+  for name in extend do
+    let some values := extra.lookup name | throw s!"missing record values for {name}"
+    b ← b.extendDomain name values
   unless (b.inputs.map Input.name).Nodup do throw "duplicate input in assembly"
   unless (b.relations.map Relation.name).Nodup do throw "duplicate definition in assembly"
   unless (b.relations.flatMap (·.clauses.map Clause.label)).Nodup do throw "duplicate clause label in assembly"
@@ -138,12 +149,14 @@ def load (path : System.FilePath) : IO Assembly := do
   let dir := path.parent.getD "."
   let mut parts := #[]
   let mut supply := #[]
+  let mut extend := #[]
   for (raw,i) in (← IO.FS.readFile path).splitOn "\n" |>.zipIdx do
     let src := (raw.takeWhile (· != '#')).toString
     let words := (src.split Char.isWhitespace).toList.map (·.toString) |>.filter (!·.isEmpty)
     let loc := s!"{path}:{i+1}"
     match words with
     | [] => continue
+    | ["extend",name] => extend := extend.push name
     | ["supply",name] => supply := supply.push name
     | kind :: file :: rest =>
       let category ← checked loc (layer kind)
@@ -163,7 +176,7 @@ def load (path : System.FilePath) : IO Assembly := do
       parts := parts.push ⟨category,origin,← checked loc (body.inContext key shared)⟩
     | _ => throw (IO.userError s!"{loc} — expected a part file or supply name")
   if parts.isEmpty then throw (IO.userError s!"{path} — no parts")
-  checked path.toString (assemble parts.toList supply.toList)
+  checked path.toString (assemble parts.toList supply.toList extend.toList)
 
 /-- Report structural dependencies, including inactive alternatives and
     coverage, without needing a complete scenario or grounding any tuple. -/
@@ -179,7 +192,10 @@ def Assembly.trace (a : Assembly) (root : String) : Except String (List String) 
         pure (s!"r{i}",s!"{r.name}({Text.rolesText r.roles})",r.references)
       else do
         let some i := a.book.inputs.find? (·.name == name) | throw s!"undeclared relation {name}"
-        let mode := if i.closed then "closed input" else "required input"
+        let mode := match i.mode with
+          | .required => "required input"
+          | .closed => "closed input"
+          | .openRows => "open input"
         pure ("input." ++ name,s!"{Text.inputText i}  {mode}",[])
     let origin := (a.origins.lookup id).map ("  ·  " ++ ·) |>.getD ""
     let visited := seen.contains name

@@ -125,6 +125,97 @@ private def conditions : IO Unit := do
   check registry "clear(third)" "never"
   IO.println "conditions · quantification, grounds, repeal, dependence, counts, totals, events"
 
+private def alternatives : IO Unit := do
+  let market ← get (parse ((← IO.FS.readFile "books/market.law") ++ "
+define secure()
+  under Guarantee if across every (pass()) (some g:Ground (eligible(g)))
+define retain()
+  under Fixed if some g:Ground (across every (pass()) (eligible(g)))
+define can_cover()
+  under Possible if across some (pass()) (covered())"))
+  for o in ([{}, {repeal := ["8.2 Delay"]}, {vary := ["8.2 Shortfall"]}] : List Law.Options) do
+    check market "retain()" "never" o
+    for (modal,outer) in [("secure()",{o with hide := ["pass"]}),
+                            ("can_cover()",{o with someOf := ["pass"]})] do
+      expect ((← answer market modal o) == (← answer market "covered()" outer))
+        s!"inside and outside differ on {modal}"
+  check market "secure()" "(?d ∧ ?s)"
+  check market "can_cover()" "(?d ∨ ?s)"
+  let dispatch ← get (parse ((← IO.FS.readFile "books/dispatch.law") ++ "
+define possible()
+  under Joint if across some (called(@West),called(@East)) (deliver(@West))
+define separate()
+  under Single if across some (called(@West)) (across some (called(@East)) (deliver(@West)))
+define one()
+  under Count if across every (called(@West),called(@East),called(@North)) (count d:Depot (deliver(d)) = 1)"))
+  check dispatch "possible()" "¬?north"
+  check dispatch "separate()" "(¬?east ∧ ¬?north)"
+  check dispatch "one()" "always"
+  let recursive ← get (parse "type T = 1, 2, 3, 4, 5, 6, 7, 8
+input first()
+input other()
+vary first() = start
+vary other() = not start
+define reached(x:T)
+  under Start if x = 1 and first()
+  under Step for y:T if y + 1 = x and reached(y)
+  under Again if reached(x) and reached(x)
+define complete()
+  under Alias if across every (other()) (other() or reached(@8))
+define last()
+  under Hit if applies \"Step\" reached(@8)")
+  check recursive "complete()" "always"
+  check recursive "complete()" "never" {repeal := ["Step"]}
+  check recursive "last()" "?start"
+  check recursive "last()" "never" {repeal := ["Step"]}
+  reject "input p()\ndefine x()\nunder R if across every (p()) (x())" "missing p()"
+  let intro := "input p() closed\ndefine x()\nunder R if "
+  reject (intro ++ "across some (x()) (p())") "expects an input"
+  reject (intro ++ "across every (p()) (x())") "cycle"
+  reject (intro ++ "applies \"Z\" x()") "no clause"
+  reject (intro ++ "not applies \"R\" x()") "cycle"
+  reject (intro ++ "p()\nassume across every (p()) (p())") "assumptions cannot"
+  reject "input p()\ninput x() closed\ndefine y()\nunder R if across every (x()) (x() and p())" "missing p()"
+  IO.println "alternatives · quantifier order, joint choices, assumptions, aliases, recursion and repeal"
+
+private def records : IO Unit := do
+  let src := "type N = 500
+input cost(N) open
+define current(n:N)
+under Charge if cost(n)
+define established(n:N)
+under Proof if across every (cost(n)) (current(n))"
+  let b ← get (Text.read src)
+  let m ← get b.build
+  check m "current(500)" "awaiting cost(500)"
+  check m "established(500)" "never"
+  check (← get (parse (src ++ "\nyes cost(500)"))) "established(500)" "always"
+  let total ← get (Text.measure "2 * sum i:N, n:N (current(n))")
+  let values ← get (b.value total)
+  expect (values.map Prod.fst == [0,1000]) "omitted an amount outside the input domain"
+  let (some (_,zero), some (_,thousand)) := (values[0]?,values[1]?) | throw (IO.userError "totals")
+  expect (zero.render == "¬awaiting cost(500)" && thousand.render == "awaiting cost(500)")
+    "wrong conditions on totals"
+  let fixed ← get (b.value total {repeal := ["Charge"]})
+  expect (fixed == [(0,.result true)]) "repeal did not reach the total"
+  let count ← get (Text.measure "count x:N (across some (cost(x)) (current(x)))")
+  expect ((← get (b.value count)) == [(1,.result true)]) "quantity missed its modal prerequisite"
+  let required ← get (Text.read "type N = 500\ninput cost(N)")
+  expect (required.value (← get (Text.measure "count x:N (cost(x))"))).toOption.isNone
+    "unchecked quantity consumed a missing row"
+  let both ← get (Text.read (src ++ "\nextend N = 600"))
+  let projection ← get (Projection.check both "current" ["cost.1"])
+  expect (projection.records == 4 && projection.difference.isSome) "lost pending input projection"
+  reject (src ++ "\nextend N = 500") "distinct"
+  reject (src ++ "\nextend Missing = 1") "unknown domain"
+  let record := Compose.Part.mk .record "record" (← get (Text.read "type N = 600"))
+  let base := Compose.Part.mk .book "base" b
+  let assembled ← get (Compose.assemble [record,base] [] ["N"])
+  get (Text.checkRecovery both assembled.book)
+  expect (Compose.assemble [record,base] []).toOption.isNone "implicit type extension"
+  expect (Compose.assemble [base] [] ["N"]).toOption.isNone "missing extension"
+  IO.println "records · pending answers, domain extension, projection and computed amounts"
+
 private def arithmetic : IO Unit := do
   let m ← load "quorum"
   let q ← answer m "quorate()"
@@ -138,7 +229,19 @@ define later(t:Day)
 under Period if t = 1 + 10")
   check days "later(10)" "never"
   check days "later(11)" "always"
-  reject "type N = 2\ndefine q(x:N)\nunder Product if x * x >= 4" "scale"
+  let squares ← get (parse "type N = 1, 2\ndefine q(x:N)\nunder Product if x * x >= 4")
+  check squares "q(1)" "never"
+  check squares "q(2)" "always"
+  let terms ← get (Text.read "type N = 1, 2
+input on(N)
+vary on(1) = p
+vary on(2) = q
+define product()
+  under Together if (1 + count x:N (on(x))) * (count y:N (not on(y)) + 1) = 4")
+  discard <| get (Text.write terms)
+  let result ← answer (← get terms.build) "product()"
+  for bits in Decision.settings [Parameter.finding "p",.finding "q"] do
+    expect (result.eval bits.contains == (bits.length == 1)) "product lost correlation"
   reject "input p()\ndefine q()\nunder Missing if 0 * count x:U (p()) >= 0" "unknown domain"
   reject "type U = a\ninput p()\ndefine q()\nunder Missing if 0 * count x:U (p()) >= 0" "missing p()"
   IO.println "arithmetic · book and Lean quorum, complements, offsets and validation"
@@ -547,6 +650,20 @@ under Vote if (present(@A) or present(@B)) and 2 * (1 + (2 + 3)) > 10")
   discard <| get (Text.write nested)
   let both := {quorum with values := [("A","seat A"),("B","seat B")]}
   discard <| get (both.publish nested)
+  let alt ← get (Text.read "type Seat = A, B
+input present(Seat) open
+define quorate()
+  under \"Vote for and against\" if (1 + count s:Seat (present(s))) * (count s:Seat (present(s)) + 1) >= 4
+define accounted()
+  under Possible if across some (present(@A),present(@B)) (applies \"Vote for and against\" quorate())")
+  let (_,heVotes) ← languages "quorum"
+  for v in [both,{heVotes with values := [("A","א"),("B","ב")]}] do
+    let (page,blocks) ← get (v.inspect alt)
+    let link := (blocks.flatMap (·.parts)).find? (·.kind == "application")
+    expect (link.map (·.target) == some "r0.c0.label") "clause reference lost its definition"
+    let back ← get (v.read page)
+    get (Text.checkRecovery alt back)
+    check (← get back.build) "accounted()" "always"
   let q := Examples.Quorum.book
   let words ← get (quorum.publish q)
   let strict ← get (quorum.read (words.replace "is at least" "exceeds"))
@@ -575,6 +692,8 @@ under Vote if (present(@A) or present(@B)) and 2 * (1 + (2 + 3)) > 10")
 
 def main : IO Unit := do
   assumptions
+  alternatives
+  records
   inspection
   inspectClaims
   contexts

@@ -16,6 +16,13 @@ const glossary = {
   or: ['Alternative', 'At least one side must hold. Both may hold.'],
   neg: ['Negation', 'The entire condition in parentheses must be false.'],
   some: ['Existential test', 'At least one value of the role must satisfy the condition.'],
+  allCases: ['All admissible alternatives', 'Vary the findings behind the named inputs together. The condition must hold in every setting allowed by the assumptions.'],
+  someCases: ['Some admissible alternative', 'At least one allowed setting of these findings must satisfy the condition.'],
+  whether: ['Input in question', 'A settled input stays fixed. Every other use of the same finding changes with it.'],
+  holds: ['Scope', 'The condition in parentheses is tested in each alternative.'],
+  clause: ['Clause reference', 'This names a specific ground for the following conclusion.'],
+  application: ['Clause application', 'Follow the label to the clause. It must be enabled and applicable to these arguments.'],
+  supports: ['Ground', 'At least one witness for this particular clause must work.'],
   every: ['Universal test', 'Every value of the role must satisfy the condition.'],
   none: ['Negated existential', 'No value of the role may satisfy the condition.'],
   where: ['Binding scope', 'The condition in parentheses tests each assignment of the preceding roles.'],
@@ -26,7 +33,7 @@ const glossary = {
   sum: ['Sum', 'Add the amount once for each pair satisfying the condition.'],
   over: ['Index of a sum', 'The sum ranges over this role and the amount role.'],
   number: ['Number', 'A fixed nonnegative integer.'],
-  scale: ['Multiplication', 'Multiply the next quantity by this fixed factor.'],
+  mul: ['Multiplication', 'Multiply the quantities on both sides in the same record.'],
   add: ['Addition', 'Add the quantities on both sides.'],
   eq: ['Numeric equality', 'The two quantities must be equal.'],
   ge: ['Inclusive comparison', 'The left side must be greater than or equal to the right side.'],
@@ -197,6 +204,8 @@ function describe(word){
   }
   if(p.kind==='input' && sourceFor(p.target).textContent.endsWith(' closed'))
     detail+=' Unlisted rows are false.';
+  if(p.kind==='input' && sourceFor(p.target).textContent.endsWith(' open'))
+    detail+=' Each unlisted row awaits its own finding.';
   if(p.kind==='role' && p.target===p.node)
     detail='This introduces the role. Its type lists the possible values. Highlighted uses share this binding.';
   const location=p.mention && !p.target?'':owner(p.target||origin);

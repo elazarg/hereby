@@ -69,12 +69,13 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
   let m ← b.build
   let outputs := m.outputs.filter (·.name == result)
   if outputs.isEmpty then throw s!"unknown output relation {result}"
+  let evidence ← b.record
   let parameters := (m.parameters (outputs.map Wire.cell) ++
-    b.evidence.flatMap (·.2.vars)).eraseDups.filter fun p => !(p matches .provision _)
+    evidence.flatMap (·.2.vars)).eraseDups.filter fun p => !(p matches .provision _)
   if parameters.length > 16 then throw s!"projection needs {parameters.length} parameters, limit is 16"
   let affected := (cols.map Prod.fst).eraseDups
   let selected := fun (a : Atom) => affected.contains a.name
-  let keys := (b.evidence.reverse.map fun (a,_) => project cols a).eraseDups
+  let keys := (evidence.reverse.map fun (a,_) => project cols a).eraseDups
   let providers := parameters.filter (· matches .provider ..)
   let mut seen : Std.HashMap (List Atom × List Parameter) (List Parameter × List Atom) := ∅
   let mut records := 0
@@ -83,7 +84,7 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
     let w := fun p => Options.base {} p || bits.contains p
     unless m.admissible.eval w do continue
     records := records + 1
-    let rows := b.evidence.filterMap fun (a,q) => if q.eval w then some (project cols a) else none
+    let rows := evidence.filterMap fun (a,q) => if q.eval w then some (project cols a) else none
     let live := Std.HashSet.ofList rows
     let signal := (keys.filter live.contains,providers.filter w)
     if difference.isSome && seen.contains signal then continue
@@ -94,7 +95,7 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
         let witness := fun (on : List Parameter) holds =>
           let env := fun p => Options.base {} p || on.contains p
           let settings := parameters.map fun p => s!"{p}={env p}"
-          let facts := b.evidence.reverse.filterMap fun (k,q) =>
+          let facts := evidence.reverse.filterMap fun (k,q) =>
             if selected k && q.eval env then some (toString k) else none
           Example.mk settings facts holds
         difference := some (Difference.mk (toString a) ((signal.1.filter selected).map toString)

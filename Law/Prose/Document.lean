@@ -142,6 +142,20 @@ private def condition (c : Context) (path : String) (level : Nat) (q : Formula)
   let right := path ++ ".r"
   match q with
   | .call a => c.call path a
+  | .applies label a =>
+    let some (r,i) := c.book.relations.zipIdx.find? (·.1.name == a.name)
+      | throw s!"unknown relation {a.name}"
+    let some (_,j) := r.clauses.zipIdx.find? (·.1.label == label)
+      | throw s!"no clause {label} for {a.name}"
+    let link := token left "application" label ("“" ++ label ++ "”") s!"r{i}.c{j}.label"
+    return op "clause" ++ plain " " ++ link ++ plain " " ++ op "supports" ++
+      plain " (" ++ (← c.call right a) ++ plain ")"
+  | .across all sources body =>
+    let keys ← sources.zipIdx.mapM fun (a,i) => do
+      return op "whether" ++ plain " " ++ (← c.call s!"{left}.{i}" a)
+    return op (if all then "allCases" else "someCases") ++ plain " (" ++
+      (keys.intersperse (plain ", ")).flatten ++ plain ") " ++ op "holds" ++
+      plain " (" ++ (← condition c right 0 body) ++ plain ")"
   | .equal a b => c.equality path a b false
   | .neg (.equal a b) => c.equality path a b true
   | .neg (.quantify false x d body) | .quantify _ x d body =>
@@ -178,8 +192,9 @@ private def quantity (c : Context) (path : String) (level : Nat) (q : Quantity) 
   | .size d =>
     let some s := c.v.sorts.lookup d | throw s!"missing type name {d}"
     return op "size" ++ plain " " ++ token left "type" d ("‹" ++ s ++ "›") ("type." ++ d)
-  | .scale k body =>
-    return token path "scale" (Text.quantityText q) s!"{k} ×" ++ plain " " ++ (← quantity c right 1 body)
+  | .mul p r =>
+    return wrap (level > 1) ((← quantity c left 1 p) ++ token path "mul" (Text.quantityText q) " × " ++
+      (← quantity c right 2 r))
   | .add p r =>
     return wrap (level > 0) ((← quantity c left 0 p) ++ token path "add" (Text.quantityText q) " + " ++
       (← quantity c right 1 r))

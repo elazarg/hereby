@@ -19,6 +19,8 @@ structure Call where
 mutual
 inductive Formula where
   | call (a : Call)
+  | applies (label : String) (head : Call)
+  | across (all : Bool) (sources : List Call) (body : Formula)
   | equal (x y : Term)
   | neg (q : Formula)
   | and (p q : Formula)
@@ -32,10 +34,12 @@ inductive Quantity where
   | size (domain : String)
   | count (role domain : String) (q : Formula)
   | sum (index rows amount unit : String) (q : Formula)
-  | scale (k : Nat) (q : Quantity)
+  | mul (p q : Quantity)
   | add (p q : Quantity)
   deriving Repr, DecidableEq
 end
+
+def Quantity.scale (k : Nat) (q : Quantity) : Quantity := .mul (.scalar (.value (toString k))) q
 
 structure Clause where
   label : String
@@ -50,12 +54,21 @@ structure Relation where
   coverage : Option Call := none
   deriving Repr, DecidableEq
 
+inductive InputMode where
+  | required | closed | openRows
+  deriving Repr, DecidableEq
+
 structure Input where
-  ofRoles ::
+  declare ::
   name : String
   roles : Binding
-  closed : Bool
+  mode : InputMode
   deriving Repr, DecidableEq
+
+def Input.ofRoles (name : String) (roles : Binding) (closed : Bool) : Input :=
+  .declare name roles (if closed then .closed else .required)
+
+def Input.closed (i : Input) := i.mode == .closed
 
 /-- A bare sort leaves its column anonymous. -/
 def Input.mk (name : String) (sorts : List String) (closed : Bool) : Input :=
@@ -81,6 +94,13 @@ private abbrev Env := List (String × (String × String))
 private def domain (b : Book) (sort : String) : Except String (List String) := do
   let some xs := b.domains.lookup sort | throw s!"unknown domain {sort}"
   return xs
+
+/-- Extending a domain is explicit since it changes the meaning of
+    quantifiers, counts, signatures and required input tables. -/
+def extendDomain (b : Book) (name : String) (extra : List String) : Except String Book := do
+  let xs ← b.domain name
+  if extra.isEmpty || !(xs ++ extra).Nodup then throw s!"need new, distinct values for {name}"
+  return {b with domains := b.domains.map fun (k,vs) => (k,if k == name then vs ++ extra else vs)}
 
 private def extend (b : Book) (env : Env) (role sort : String) : Except String (List Env) := do
   if (env.lookup role).isSome then throw s!"role {role} already bound"
@@ -127,9 +147,28 @@ private def amount (env : Env) (t : Term) : Except String Nat := do
     mathematical integers internally, so comparisons never round. -/
 private abbrev Form := Int × List (Int × Expr Atom)
 
+/-- In one record the product of two indicator functions is their
+    conjunction. No independence or intermediate result domain is needed. -/
+private def multiply (x y : Form) : Form :=
+  let (a,left) := x
+  let (b,right) := y
+  let pairs := left.flatMap fun (u,p) => right.map fun (v,q) => (u*v,Expr.all [p,q])
+  (a*b, (left.map fun (u,p) => (u*b,p)) ++ (right.map fun (v,q) => (a*v,q)) ++ pairs)
+
+private abbrev Grounding := StateT (Array Question) (Except String)
+
+private def ask (q : Question) : Grounding (Expr Atom) := do
+  let n ← modifyGet fun qs => (qs.size, qs.push q)
+  return .var (Question.key n)
+
 mutual
-private def ground (b : Book) (env : Env) : Formula → Except String (Expr Atom)
+private def ground (b : Book) (env : Env) : Formula → Grounding (Expr Atom)
   | .call a => return .var (← b.instantiate env a)
+  | .applies label head => do
+    ask (.applies label (← b.instantiate env head))
+  | .across all sources body => do
+    let cells ← sources.mapM (fun a => do return ← b.instantiate env a)
+    ask (.across all cells (← ground b env body))
   | .equal x y => do
     let some sort := known env x <|> known env y | throw "equality needs a bound role"
     return .lit ((← b.resolve env sort x) == (← b.resolve env sort y))
@@ -145,10 +184,13 @@ private def ground (b : Book) (env : Env) : Formula → Except String (Expr Atom
     if left.isEmpty && right.isEmpty then return .lit (op.test a (-z))
     return .linear op (-(a+z)) (left ++ right)
 
-private def expand (b : Book) (env : Env) (scale : Int) : Quantity → Except String Form
+private def expand (b : Book) (env : Env) (scale : Int) : Quantity → Grounding Form
   | .scalar t => return (scale * (← amount env t),[])
   | .size s => return (scale * (← b.domain s).length,[])
-  | .scale k q => expand b env (scale * k) q
+  | .mul x y => do
+    let lhs ← expand b env scale x
+    if lhs.2.isEmpty then return ← expand b env lhs.1 y
+    return multiply lhs (← expand b env 1 y)
   | .add x y => do
     let (a,left) ← expand b env scale x
     let (z,right) ← expand b env scale y
@@ -162,18 +204,17 @@ private def expand (b : Book) (env : Env) (scale : Int) : Quantity → Except St
       return (scale * (← amount e (.role x)),← ground b e q))
 end
 
-private def table (b : Book) (r : Relation) : Except String Table := do
+private def table (b : Book) (r : Relation) : Grounding Table := do
   if r.clauses.isEmpty then throw s!"no clauses for {r.name}"
   let cells ← (← b.assign [] r.roles).mapM fun env => do
     let head ← b.instantiate env ⟨r.name,r.roles.map fun (x,_) => .role x⟩
-    let coverage ← r.coverage.mapM (b.instantiate env)
+    let coverage ← r.coverage.mapM (fun a => do return ← b.instantiate env a)
     let mut rules := #[]
     for c in r.clauses do
       for e in ← b.assign env c.witnesses do
         let bindings := ((e.take c.witnesses.length).reverse.map fun (k,_,v) => (k,v))
-        match b.ground e c.body with
-        | .error msg => throw s!"under {c.label}, {msg}"
-        | .ok q => rules := rules.push ⟨⟨c.label,head,bindings⟩,q⟩
+        let q ← try b.ground e c.body catch msg => throw s!"under {c.label}, {msg}"
+        rules := rules.push ⟨⟨c.label,head,bindings⟩,q⟩
     return Definition.mk head rules.toList coverage
   return ⟨r.name,cells⟩
 
@@ -185,44 +226,87 @@ private def constraint (b : Book) (inputs : List (Atom × Expr Parameter)) :
   if b.assumptions.isEmpty then return .lit true
   let facts := Std.HashMap.ofList inputs
   let record := {b with relations := []}
-  let qs ← b.assumptions.mapM (record.ground [])
+  let (qs,questions) ← (b.assumptions.mapM (record.ground [])).run #[]
+  unless questions.isEmpty do throw "assumptions cannot ask about alternatives or clause applications"
   let q := Expr.all qs
   for a in q.vars do
     unless facts.contains a do throw s!"missing {a}"
   let allowed := q.subst (fun a => facts.getD a (.lit false))
   let ps := allowed.vars.eraseDups
   for p in ps do
-    unless p matches .finding _ do throw "assumptions can depend only on findings"
+    unless p.isFinding do throw "assumptions can depend only on findings"
   let d ← decideOn ps {} (fun w => allowed.eval w)
   if d == .result false then throw "no admissible world"
   return if d == .result true then .lit true else allowed
 
-/-- Validate the complete input first. An omitted row only supplies a
-    negative value for an explicitly closed relation. -/
-def build (b : Book) : Except String Model := do
-  unless (b.domains.map Prod.fst).Nodup do throw "duplicate domain"
-  for (name,xs) in b.domains do
-    if xs.isEmpty || !xs.Nodup then throw s!"need distinct, nonempty values for {name}"
-  unless (b.inputs.map Input.name ++ b.relations.map Relation.name).Nodup do
-    throw "duplicate declaration"
-  unless (b.relations.flatMap fun r => r.clauses.map Clause.label).Nodup do
-    throw "clause labels must be unique"
+private def rows (b : Book) (i : Input) : Except String (List Atom) := do
+  let roles := i.sorts.zipIdx.map fun (s,n) => (toString n,s)
+  return (← b.assign [] roles).map fun env => Atom.mk i.name (env.reverse.map fun (_,_,v) => v)
+
+/-- Projection and evaluation use the same completed record. -/
+def record (b : Book) : Except String (List (Atom × Expr Parameter)) := do
   let raw := Std.HashMap.ofList b.evidence
   unless raw.size == b.evidence.length do throw "duplicate evidence"
   for (a,_) in b.evidence do
     unless b.inputs.any (·.name == a.name) do throw s!"not an input {a.name}"
     discard <| b.instantiate [] ⟨a.name,a.args.map Term.value⟩
-  let mut inputs := #[]
+  let mut inputs := b.evidence.toArray
   for i in b.inputs do
     i.checkRoles
-    let roles := i.sorts.zipIdx.map fun (s,n) => (toString n,s)
-    for env in ← b.assign [] roles do
-      let a := Atom.mk i.name (env.reverse.map fun (_,_,v) => v)
-      if let some e := raw[a]? then inputs := inputs.push (a,e)
-      else if i.closed then inputs := inputs.push (a,.lit false)
-  let m ← link inputs.toList (← b.relations.mapM b.table)
-  let admissible ← (b.constraint inputs.toList).mapError fun msg => s!"assumptions — {msg}"
-  return {m with admissible}
+    for a in ← b.rows i do
+      if raw.contains a then continue
+      match i.mode with
+      | .required => continue
+      | .closed => inputs := inputs.push (a,.lit false)
+      | .openRows => inputs := inputs.push (a,.var (.pending a))
+  return inputs.toList
+
+/-- Validate the complete input first. An omitted row only supplies a
+    negative value for an explicitly closed relation. -/
+private def buildWith (b : Book) (query : Grounding α) : Except String (Model × α) := do
+  unless (b.domains.map Prod.fst).Nodup do throw "duplicate domain"
+  for (name,xs) in b.domains do
+    if xs.isEmpty || !xs.Nodup then throw s!"need distinct, nonempty values for {name}"
+  if b.inputs.any (·.name.isEmpty) || b.relations.any (·.name.isEmpty) then
+    throw "empty relation name"
+  unless (b.inputs.map Input.name ++ b.relations.map Relation.name).Nodup do
+    throw "duplicate declaration"
+  unless (b.relations.flatMap fun r => r.clauses.map Clause.label).Nodup do
+    throw "clause labels must be unique"
+  let inputs ← b.record
+  let (tables,questions) ← (b.relations.mapM b.table).run #[]
+  let admissible ← (b.constraint inputs).mapError fun msg => s!"assumptions — {msg}"
+  let (result,questions) ← query.run questions
+  return (← link inputs tables questions admissible,result)
+
+def build (b : Book) : Except String Model := do
+  return (← b.buildWith (pure ())).1
+
+/-- Calculate the range on admissible records. A result needs no domain of
+    candidate numbers. Only the rows counted or summed need finite types. -/
+def value (b : Book) (q : Quantity) (o : Options := {}) :
+    Except String (List (Int × Decision Parameter)) := do
+  unless o.hide.isEmpty && o.someOf.isEmpty do
+    throw "value returns a condition per amount, use across inside the quantity"
+  let (m,offset,terms) ← b.buildWith (b.expand [] 1 q)
+  m.checkOptions o
+  let cells := Std.HashSet.ofList (terms.flatMap fun (_,p) => p.vars)
+  let ports := cells.toList.map Wire.cell
+  let writes := Std.HashSet.ofList (m.circuit.map Assignment.target)
+  for a in cells do
+    unless writes.contains (.cell a) do throw s!"missing {a} in quantity"
+  let ps := m.parameters ports o
+  if ps.length > 16 then throw s!"query needs {ps.length} Boolean parameters, enumeration limit is 16"
+  let rows := (Decision.settings ps).filterMap fun on => do
+    let w := Decision.overlay ps on.contains o.base
+    guard (m.admissible.eval w)
+    let state := m.run w
+    let n := terms.foldl (fun total (k,p) =>
+      if p.eval (fun a => state (.cell a)) then total + k else total) offset
+    return (w,n)
+  let values := (Std.HashSet.ofList (rows.map Prod.snd)).toList.mergeSort
+  return values.map fun n =>
+    (n,Decision.fit ps (rows.map fun (w,v) => (w,v == n)))
 
 end Book
 end Law

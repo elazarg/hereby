@@ -49,6 +49,24 @@ private partial def parseCondition (v : Vocabulary) (s : String) : Except String
   let neg := v.word "neg" ++ " "
   if s.startsWith neg then
     return .neg (← parseCondition v (← ungroup (s.drop neg.length).toString))
+  let clause := v.word "clause" ++ " “"
+  if s.startsWith clause then
+    let [label,tail] := (s.drop clause.length).toString.splitOn ("” " ++ v.word "supports" ++ " ")
+      | throw "expected a labelled clause application"
+    let .call a ← v.atom (← ungroup tail) | throw "expected a positive head"
+    return .applies label a
+  for (key,all) in [("allCases",true),("someCases",false)] do
+    let marker := v.word key ++ " "
+    if s.startsWith marker then
+      let some (inputs,body) := splitAtWord (s.drop marker.length).toString (v.word "holds")
+        | throw "expected a scoped question about alternatives"
+      let first := v.word "whether" ++ " "
+      let keys ← ungroup inputs
+      unless keys.startsWith first do throw "expected an input question"
+      let sources ← ((keys.drop first.length).toString.splitOn (", " ++ first)).mapM fun text => do
+        let .call a ← v.atom text | throw "expected a positive input"
+        return a
+      return .across all sources (← parseCondition v (← ungroup body))
   for (key,all) in [("every",true),("some",false),("none",false)] do
     let marker := v.word key ++ " "
     if s.startsWith marker then
@@ -60,12 +78,12 @@ private partial def parseCondition (v : Vocabulary) (s : String) : Except String
 private partial def parseQuantity (v : Vocabulary) (s : String) : Except String Quantity := do
   if let some (x,y) := splitAtWord s "+" then
     return .add (← parseQuantity v x) (← parseQuantity v y)
+  if let some (x,y) := splitAtWord s "×" then
+    return .mul (← parseQuantity v x) (← parseQuantity v y)
   if s.startsWith "(" then return ← parseQuantity v (← ungroup s)
-  if let some k := (s.takeWhile Char.isDigit).toString.toNat? then
-    if s == toString k then return .scalar (.value s)
-    let marker := s!"{k} × "
-    unless s.startsWith marker do throw s!"invalid multiplier {s}"
-    return .scale k (← parseQuantity v (s.drop marker.length).toString)
+  if let some k := s.toNat? then
+    unless s == toString k do throw s!"noncanonical amount {s}"
+    return .scalar (.value s)
   for (d,name) in v.sorts do
     if s == v.word "size" ++ " ‹" ++ name ++ "›" then return .size d
   for key in ["count","sum"] do

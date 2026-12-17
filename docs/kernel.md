@@ -2,11 +2,12 @@
 
 ## A world and a condition
 
-A world gives a Boolean value to every parameter. There are three sources of parameters.
+A world gives a Boolean value to every parameter. The following identities determine which occurrences must agree.
 
 | Parameter | Identity | Typical query |
 | --- | --- | --- |
 | Finding | Name shared across input cells | What must we learn? |
+| Pending finding | Unlisted tuple of an explicitly open input | Which assessment is missing? |
 | Provision | Clause label shared across all its applications | What would repeal change? |
 | Provider | Coverage key and subject tuple | Which uncovered answer matters? |
 
@@ -19,6 +20,19 @@ In a given world, a ground application holds if its provision is on, its body ho
 ```
 
 Negation, counting and summation interpret the entire expression in the same world. This matters when the same finding appears more than once. For example, exactly one of `p` and `¬p` holds even if neither entry has a settled value on its own.
+
+### Which alternatives are in scope?
+
+For a list of input cells, collect the distinct finding parameters in their evidence. Write `w[v]` for the world obtained by replacing just those findings by assignment `v`. Each occurrence of a replaced finding sees the same value. If `A` is the admissibility test and `Q` is the question, the two conditions are
+
+```text
+across every    ∀ v, A(w[v]) → Q(w[v])
+across some     ∃ v, A(w[v]) ∧ Q(w[v])
+```
+
+A world in which the book is evaluated is itself admissible, so at least the unchanged assignment is available. Nested scopes apply the same operation to the world chosen by the enclosing scope. Two independently named findings constrained to agree can move together even when changing either alone is impossible.
+
+A labelled application reads the disjunction of its matching witness bodies, including the switch and coverage test. It never includes another clause's contribution or an uncovered provider answer. This lets a weaker ground depend on the absence of a stronger ground for the same relation without consulting the entire conclusion.
 
 ## Where Lean fits
 
@@ -35,11 +49,12 @@ The [publication experiment](../views/README.md) chooses `Book` as the object th
 [Composition](../Law/Compose.lean) can assemble several source fragments into one `Book` before grounding. It checks the signatures at each explicit `supply` and keeps file origins separately for inspection. A supplied relation goes through the ordinary scheduler, including checks for recursion across fragments. The [examples](definitions.md) test this interface by comparing conclusions and grounds with the original books supplied with the derived facts.
 
 1. [Text](../Law/Text.lean) reads a book and records grammar positions for transcription. [Book](../Law/Book.lean) assigns values from typed finite domains. The resulting clauses have ground heads, named witnesses and bodies over ground atoms.
-2. [Link](../Law/Link.lean) checks every reference before simplifying any condition. It substitutes literal inputs, including the omitted cells of closed relations, and simplifies decisive conjunctions and disjunctions. It then builds a graph on ground tuples. Each strongly connected component runs after its prerequisites. An edge through negation, coverage or an aggregate must cross a component boundary. A shared unknown remains open even if one of its values would break a cycle.
+2. [Link](../Law/Link.lean) checks every reference before simplifying any condition. It substitutes literal inputs, including the omitted cells of closed relations, and simplifies decisive conjunctions and disjunctions. It then builds a graph on ground tuples. Each strongly connected component runs after its prerequisites. An edge through negation, coverage, an aggregate, a labelled application or an alternative question must cross a component boundary. A shared unknown remains open even if one of its values would break a cycle.
 3. [Model](../Law/Model.lean) gives each tuple and each application a separate wire. A positive recursive component begins with all its tuples false. If an iteration changes the extension, it adds at least one tuple. There are at most as many additions as possible tuples. One final pass records the applications supported at convergence. These can include circular grounds. They are local explanations of the fixed point, and do not constitute independent proofs from the inputs.
+   The linker gives each scoped question a private node. For `across` it traces the needed assignments backwards, then replays them in order with private registers for each setting. Nested questions are already assignments. Original rule hits stay available to `why`. Only public heads and grounds appear in query results.
 4. [Program](../Law/Program.lean) can execute these assignments in a world or compile them into [expressions](../Law/Logic.lean) by substitution. The CLI evaluates the shared sequence in each required world to avoid repeatedly traversing an expanded expression.
-5. [Decision](../Law/Decision.lean) traces the reachable parameters backwards, eliminates the universally quantified ones, and tabulates the others in a fixed order. Removing equal branches can erase a dependency while preserving distinct grounds. An unconditional result can have no unconditional application.
-   When assumptions are present, omit free settings with no admissible extension. Each remaining setting receives the conjunction over its admissible extensions. A subtree may stand for both branches when it still fits every retained row. The output can be arbitrary outside this domain. For a distinguishing witness we instead require the conjunction of both domains and the disagreement, so an example path can always be completed.
+5. [Decision](../Law/Decision.lean) traces the reachable parameters backwards, eliminates selected findings, and tabulates the others in a fixed order. Removing equal branches can erase a dependency while preserving distinct grounds. An unconditional result can have no unconditional application.
+   When assumptions are present, omit free settings with no admissible extension. Each remaining setting receives the conjunction over its admissible extensions for `--all`. The dual `--some` complements both the test and the universal answer. A subtree may stand for both branches when it still fits every retained row. The output can be arbitrary outside this domain. For a distinguishing witness we instead require the conjunction of both domains and the disagreement, so an example path can always be completed.
 6. [Choice](../Law/Choice.lean) groups admissible worlds by their visible tuples. The actions safe in a group are the intersection of its acceptable action sets. A group with no common action can be reduced to an inclusion-minimal obstruction. The report query repeats this test over subsets of a supplied menu.
 
 ## What Lean establishes
@@ -50,6 +65,8 @@ The [publication experiment](../views/README.md) chooses `Book` as the object th
 | `Expr.eval_subst` | Evaluation commutes with substitution for every condition, including counts and totals. |
 | `Expr.eval_specialize` | Simplification preserves evaluation in every world agreeing with the fixed inputs. |
 | [`Stratum.correct`](../Law/Stratum.lean) | A component with distinct heads, distinct application targets and the stated edge restriction computes the least solution of its rule equations. Every application wire reports exactly whether its clause holds at that solution. |
+| [`Alternatives.replay_correct`](../Law/Alternatives.lean) | Reading a private register after replay agrees with running the same steps on the replaced inputs, provided the steps leave parameter ports alone. |
+| `Alternatives.universal`, `Alternatives.existential` | Given the correct answers at the replay ports, the final gates implement the two quantifiers over admissible replacements. |
 | `Program.run_correct`, `Program.compile_correct` | The sparse evaluator and compiled expressions both agree with the functional assignment semantics. |
 | `Model.correct`, `Model.grounds_correct` | In every world each wire and the list of supported applications agree between compilation and execution. |
 | `Decision.tabulate_correct` | The reduced decision gives the original function with the listed parameters set by the reader and all others fixed at the base. |
@@ -58,7 +75,7 @@ The [publication experiment](../views/README.md) chooses `Book` as the object th
 | [`Projection.factors_iff`](../Law/Projection.lean) | An answer factors through a summary on the admitted worlds exactly when any two admitted worlds with the same summary give the same answer. This is the abstract criterion. Expansion and the grouping algorithm are tested separately. |
 | `Choice.eval_policy` | Given an accurate test of observation equality, the policy expression means one acceptable response per realized observation. |
 
-The component proof includes the finite iteration bound and the single-pass case. It takes the structural conditions as hypotheses. Parsing, grounding, graph construction, the ordering and composition of components, parameter collection and the optimized grouping and obstruction algorithms are tested. A proof relating these implementations end to end remains open. There is no formal dependence on the metatheory.
+The component proof includes the finite iteration bound and the single-pass case. It takes the structural conditions as hypotheses. Parsing, grounding, graph construction, the ordering and composition of components, the selection and isolation of replay steps, parameter collection and the optimized grouping and obstruction algorithms are tested. A proof relating these implementations end to end remains open. There is no formal dependence on the metatheory.
 
 ## What we compare
 
@@ -74,6 +91,6 @@ The [source cases](../cases/README.md) exercise the CLI against independent expe
 
 ## Limits and next experiments
 
-Exact enumeration is the reference backend. Queries allow up to 16 reachable Boolean parameters, including the parameters of the assumptions and the report menu in a disclosure search. Checking satisfiability of the assumptions at build time uses the same bound. This is a resource limit. Grounding and recursion can become large before enumeration. Use small explicit domains.
+Exact enumeration is the reference backend. Queries allow up to 16 reachable Boolean parameters, including the parameters of the assumptions and the report menu in a disclosure search. Checking satisfiability of the assumptions at build time uses the same bound. Each nested alternative query can replay its dependencies up to once per assignment of its own selected findings, also limited to 16. Several levels multiply the work. A product of weighted sums can require one conjunction per pair of contributions. These are resource considerations. Grounding and recursion can become large before enumeration. Use small explicit domains.
 
 The current planner makes one choice after a fixed observation. It grants access to the reports named by the caller. It assumes no cost or state change from requesting them. The next useful distinctions are adaptive requests, separate permissions for seeing and acting on a report, and summaries that must stay adequate after events. The [registry](../books/registry.law) already represents state at explicitly named times. A general strategy for several turns would require an additional account of permitted decisions and transitions.

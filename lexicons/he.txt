@@ -1,6 +1,8 @@
 type סוג
+extend הרחבה
 input נתון
 closed סגור
+open פתוח
 yes כן
 no לא
 vary משתנה
@@ -18,3 +20,5 @@ count מספר
 sum סכום
 size גודל
 assume הנחה
+across על־פני
+applies חל

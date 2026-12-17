@@ -24,13 +24,19 @@ structure Ground where
     distinct answers, so its name alone cannot identify a missing answer. -/
 inductive Parameter where
   | finding (name : String)
+  | pending (cell : Atom)
   | provision (label : String)
   | provider (key subject : Atom)
   deriving Repr, DecidableEq, Hashable
 
+def Parameter.isFinding : Parameter → Bool
+  | .finding _ | .pending _ => true
+  | _ => false
+
 instance : ToString Parameter where
   toString
     | .finding n => "?" ++ n
+    | .pending a => s!"awaiting {a}"
     | .provision l => "§" ++ l
     | .provider k a => s!"{a} awaiting {k}"
 
@@ -38,6 +44,7 @@ inductive Wire where
   | cell (a : Atom)
   | ground (g : Ground)
   | param (p : Parameter)
+  | copy (scope : Nat) (on : List Parameter) (source : Wire)
   deriving Repr, DecidableEq, Hashable
 
 structure Rule where

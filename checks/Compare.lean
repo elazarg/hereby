@@ -72,7 +72,7 @@ private def check (x : Exchange.Example) : Except String (Nat × Nat × Nat) := 
     let w := fun (p : Parameter) => match p with
       | .finding n => facts.contains n
       | .provision _ => true
-      | .provider .. => false
+      | .provider .. | .pending _ => false
     let actual := m.run w
     let want ← row.expected.mapM (expected · x)
     let set := Std.HashSet.ofList want

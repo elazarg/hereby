@@ -16,6 +16,14 @@ def eval (env : X → Bool) : Decision X → Bool
   | .result b => b
   | .split x l r => if env x then eval env r else eval env l
 
+def complement : Decision X → Decision X
+  | .result b => .result (!b)
+  | .split k l r => .split k l.complement r.complement
+
+@[simp] theorem eval_complement (w : X → Bool) (d : Decision X) :
+    d.complement.eval w = !(d.eval w) := by
+  induction d <;> simp_all [complement, eval, apply_ite Bool.not]
+
 def reads : Decision X → List X
   | .result _ => []
   | .split x l r => x :: (reads l ++ reads r)
@@ -248,6 +256,7 @@ structure Options where
   vary : List String := []
   repeal : List String := []
   hide : List String := []
+  someOf : List String := []
 
 def Options.base (o : Options) : Parameter → Bool
   | .provision l => !o.repeal.contains l
@@ -275,7 +284,7 @@ def Model.checkOptions (m : Model) (o : Options) : Except String Unit := do
   for name in o.vary ++ o.repeal do
     unless m.grounds.any (·.label == name) do throw s!"unknown clause {name}"
     if o.vary.contains name && o.repeal.contains name then throw s!"both varied and disabled {name}"
-  for name in o.hide do
+  for name in o.hide ++ o.someOf do
     unless m.circuit.any (fun step => step.value.vars.contains (.param (.finding name))) do
       throw s!"unknown finding {name}"
 
@@ -283,12 +292,18 @@ def Model.checkOptions (m : Model) (o : Options) : Except String Unit := do
 def decideOn (xs : List Parameter) (o : Options) (f : (Parameter → Bool) → Bool)
     (allowed : Expr Parameter := .lit true) : Except String (Decision Parameter) := do
   if xs.length > 16 then throw s!"query needs {xs.length} Boolean parameters, enumeration limit is 16"
-  let (hidden,kept) := xs.partition fun x =>
-    match x with | .finding n => o.hide.contains n | _ => false
-  if let .lit true := allowed then return Decision.residual f kept hidden o.base
-  let some d := Decision.within (fun w => allowed.eval w) f kept hidden o.base
-    | throw "no admissible world"
-  return d
+  let solve := fun (names : List String) (test : (Parameter → Bool) → Bool) => do
+    let (hidden,kept) := xs.partition fun x =>
+      match x with | .finding n => names.contains n | _ => false
+    if let .lit true := allowed then return Decision.residual test kept hidden o.base
+    let some d := Decision.within (fun w => allowed.eval w) test kept hidden o.base
+      | throw "no admissible world"
+    return d
+  if !o.hide.isEmpty && !o.someOf.isEmpty then
+    throw "use nested across in a rule to specify the order of every and some"
+  if !o.someOf.isEmpty then
+    return (← solve o.someOf (fun w => !f w)).complement
+  solve o.hide f
 
 /-- The domain on which a conditional answer or ground is meaningful. -/
 def Model.possible (m : Model) : Except String (Decision Parameter) :=

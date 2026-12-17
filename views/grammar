@@ -23,3 +23,8 @@ ge | is at least | הוא לפחות
 gt | exceeds | גדול מ־
 assume | Assume that $. | מניחים כי $.
 over | over | לפי
+allCases | for every admissible answer to | לכל תשובה אפשרית לפי ההנחות לשאלה
+someCases | for some admissible answer to | לתשובה אפשרית כלשהי לפי ההנחות לשאלה
+whether | whether | האם
+clause | clause | סעיף
+supports | supports | מבסס את הקביעה

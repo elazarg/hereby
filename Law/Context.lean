@@ -8,6 +8,8 @@ namespace Law
 mutual
 private def Formula.mapCalls (f : Call → Call) : Formula → Formula
   | .call a => .call (f a)
+  | .applies label a => .applies label (f a)
+  | .across all sources p => .across all (sources.map f) (p.mapCalls f)
   | .equal x y => .equal x y
   | .neg p => .neg (p.mapCalls f)
   | .and p q => .and (p.mapCalls f) (q.mapCalls f)
@@ -20,7 +22,7 @@ private def Quantity.mapCalls (f : Call → Call) : Quantity → Quantity
   | .size s => .size s
   | .count x s p => .count x s (p.mapCalls f)
   | .sum i s x u p => .sum i s x u (p.mapCalls f)
-  | .scale k x => .scale k (x.mapCalls f)
+  | .mul x y => .mul (x.mapCalls f) (y.mapCalls f)
   | .add x y => .add (x.mapCalls f) (y.mapCalls f)
 end
 

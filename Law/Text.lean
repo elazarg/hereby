@@ -5,8 +5,8 @@ import Law.Book
 namespace Law.Text
 
 private def symbols := ["(",")",",",":","=","<",">","+","*"]
-private def keys := ["type","input","closed","assume","yes","no","vary","define","when","under",
-  "for","if","and","or","not","some","every","count","sum","size"]
+private def keys := ["type","extend","input","closed","open","assume","yes","no","vary","define","when","under",
+  "for","if","and","or","not","some","every","across","applies","count","sum","size"]
 
 structure Lexicon where
   words : List (String × String) := []
@@ -128,7 +128,14 @@ private def comparison : Parse Comparison := do
   | ">" => return if ← eat "=" then .ge else .gt
   | _ => throw "expected a comparison"
 
-private def reserved := ["not","every","some","count","sum","size"]
+private def reserved := ["not","every","some","across","applies","count","sum","size"]
+
+private def quotedLabel : Parse String := do
+  let raw ← literal []
+  let name := ((raw.drop 1).dropEnd 1).toString.replace "\"\"" "\""
+  unless !name.isEmpty && "\"" ++ name.replace "\"" "\"\"" ++ "\"" == raw do
+    throw "expected a nonempty quoted label"
+  return name
 
 mutual
 private partial def formula : Parse Formula := do
@@ -149,7 +156,25 @@ private partial def parenthesized : Parse Formula := do
 
 private partial def factor : Parse Formula := do
   if ← eat "not" then return .neg (← factor)
-  if ← peek "(" then return ← parenthesized
+  if ← peek "(" then
+    -- A grouped quantity can start a comparison. Look past its matching
+    -- parenthesis before choosing the grammar, without swallowing errors.
+    let mut depth := 0
+    let mut rest := (← get).rest
+    repeat
+      let t :: ts := rest | throw "unclosed parenthesis"
+      rest := ts
+      if t == "(" then depth := depth + 1
+      if t == ")" then depth := depth - 1
+      if depth == 0 then break
+    unless ["*","+","<","=",">"].contains (rest.headD "") do return ← parenthesized
+  if ← eat "across" then
+    let all ← eat "every"
+    unless all do need "some"
+    let sources ← args do call (← word)
+    if sources.isEmpty then throw "across needs at least one input"
+    return .across all sources (← parenthesized)
+  if ← eat "applies" then return .applies (← quotedLabel) (← call (← word))
   if (← peek "every") || (← peek "some") then
     let all ← eat "every"
     unless all do need "some"
@@ -169,6 +194,11 @@ private partial def quantity : Parse Quantity := do
   return q
 
 private partial def summand : Parse Quantity := do
+  let mut q ← unitTerm
+  while ← eat "*" do q := .mul q (← unitTerm)
+  return q
+
+private partial def unitTerm : Parse Quantity := do
   if ← eat "(" then
     let q ← quantity
     need ")"
@@ -185,18 +215,12 @@ private partial def summand : Parse Quantity := do
   let x ← nameIn reserved
   if let some n := x.toNat? then
     unless x == toString n do throw s!"noncanonical amount {x}"
-    if ← eat "*" then return .scale n (← summand)
     return .scalar (.value x)
-  if ← peek "*" then throw "a scale must be a natural number"
   return .scalar (.role x)
 end
 
 private def clause : Parse Clause := do
-  let label ← if ((← get).rest.headD "").startsWith "\"" then do
-      let raw ← literal []
-      let name := ((raw.drop 1).dropEnd 1).toString.replace "\"\"" "\""
-      unless "\"" ++ name.replace "\"" "\"\"" ++ "\"" == raw do throw "malformed quoted label"
-      pure name
+  let label ← if ((← get).rest.headD "").startsWith "\"" then quotedLabel
     else do
       let mut words := #[]
       while !(← peek "if") && !(← peek "for") do
@@ -208,10 +232,13 @@ private def clause : Parse Clause := do
   return ⟨label,ws,← formula⟩
 
 private def line (b : Book) : Parse Book := do
-  if ← eat "type" then
+  if (← peek "type") || (← peek "extend") then
+    let extending ← eat "extend"
+    unless extending do need "type"
     let name ← word
     need "="
     let values ← commaList word
+    if extending then return ← b.extendDomain name values
     return {b with domains := b.domains ++ [(name,values)]}
   if ← eat "input" then
     let name ← word
@@ -219,7 +246,10 @@ private def line (b : Book) : Parse Book := do
       let x ← word
       if ← eat ":" then return (x,← word)
       return ("",x)
-    let i := Input.ofRoles name fields (← eat "closed")
+    let mode ← if ← eat "closed" then pure InputMode.closed else do
+      let isOpen ← eat "open"
+      pure (if isOpen then InputMode.openRows else InputMode.required)
+    let i := Input.declare name fields mode
     return {b with inputs := b.inputs ++ [i]}
   if ← eat "assume" then
     return {b with assumptions := b.assumptions ++ [← formula]}
@@ -251,6 +281,9 @@ private def parse (p : Parse α) (xs : List String) (src dst : Lexicon) :
   let (x,st) ← p.run ⟨xs,src,dst,[]⟩
   unless st.rest.isEmpty do throw ("trailing text " ++ String.intercalate " " st.rest)
   return (x,st.out.reverse)
+
+def measure (s : String) : Except String Quantity := do
+  return (← parse quantity (← tokens s) {} {}).1
 
 def atom (s : String) : Except String Atom := do
   let p := do return Atom.mk (← word) (← args word)

@@ -12,7 +12,8 @@ law transcribe BOOK LEXICON
 law check BOOK
 law possible BOOK
 law run BOOK
-law ask BOOK 'result(args)' [--all finding] [--vary label] [--without label]
+law ask BOOK 'result(args)' [--all finding | --some finding] [--vary label] [--without label] [--json]
+law value BOOK 'quantity' [--vary label] [--without label]
 law why BOOK 'result(args)' [--vary label] [--without label]
 law plan BOOK actions [report ...]
 law reports BOOK actions [report ...]
@@ -24,6 +25,7 @@ private def options : List String → Except String Law.Options
     let o ← options rest
     match flag with
     | "--all" => return {o with hide := name :: o.hide}
+    | "--some" => return {o with someOf := name :: o.someOf}
     | "--vary" => return {o with vary := name :: o.vary}
     | "--without" => return {o with repeal := name :: o.repeal}
     | _ => throw usage
@@ -32,6 +34,19 @@ private def options : List String → Except String Law.Options
 private def binding (xs : List (String × String)) :=
   String.intercalate ", " (xs.map fun (k,v) => k ++ "=" ++ v)
 
+/-- Preserve the tree so clients can evaluate an answer at a particular
+    setting without replacing open evidence in the book. -/
+private def decisionJson : Decision Parameter → Lean.Json
+  | .result b => Lean.toJson b
+  | .split k l r =>
+    let key := match k with
+      | .pending a => ("pending", Lean.toJson a.text)
+      | .finding name => ("finding", Lean.toJson name)
+      | .provision label => ("provision", Lean.toJson label)
+      | .provider key subject => ("provider", Lean.Json.mkObj
+          [("key", Lean.toJson key.text), ("subject", Lean.toJson subject.text)])
+    Lean.Json.mkObj [key, ("no", decisionJson l), ("yes", decisionJson r)]
+
 private def query (m : Model) (args : List String) : Except String (List String) := do
   match args with
   | ["check"] => return [s!"{m.outputs.length} tuples, {m.grounds.length} clause applications"]
@@ -39,11 +54,13 @@ private def query (m : Model) (args : List String) : Except String (List String)
   | ["run"] => m.outputs.mapM fun a => do
     return s!"{a}  {(← m.ask a).render}"
   | "ask" :: q :: flags => do
-    return [(← m.ask (← Text.atom q) (← options flags)).render]
+    let json := flags.length % 2 == 1 && flags.getLast? == some "--json"
+    let d ← m.ask (← Text.atom q) (← options (if json then flags.dropLast else flags))
+    return [if json then (decisionJson d).compress else d.render]
   | "why" :: q :: flags => do
     let a ← Text.atom q
     let o ← options flags
-    unless o.hide.isEmpty do throw "why shows the grounds before quantification"
+    unless o.hide.isEmpty && o.someOf.isEmpty do throw "why shows the grounds before quantification"
     let answer ← m.ask a o
     let hits ← m.why a o
     let rows := hits.filterMap fun (g,d) =>
@@ -138,6 +155,11 @@ def main (args : List String) : IO UInt32 := do
           IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
             ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
         return 0
+    if let "value" :: file :: term :: flags := args then
+      let b := (← loadSource read file).book
+      let values ← getResult (b.value (← getResult (Text.measure term)) (← getResult (options flags)))
+      for (n,d) in values do IO.println s!"{n}  {d.render}"
+      return 0
     if let ["source",file] := args then
       IO.print (← getResult (Text.write (← loadSource read file).book))
       return 0

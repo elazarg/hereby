@@ -148,6 +148,17 @@ To compute an amount, ask for the quantity directly. The ledger declares amounts
 9  ?journey
 ```
 
+The last role of a sum supplies the amount. Each satisfying tuple contributes once. Include an item or other index when two rows with the same amount should count separately.
+
+```sh
+.lake/build/bin/law value books/ledger.law 'sum a:Amount (payable(rent,a))'
+.lake/build/bin/law value books/ledger.law 'sum a:Amount (some i:Item (payable(i,a)))'
+```
+
+The rent is always 5. The second query adds the distinct amounts, so it returns 7 on a journey even though the total bill is 9. For a ledger by day and item, use `sum d:Day, i:Item, a:Amount (charge(d,i,a))`.
+
+In a `value` query a call argument that is outside the scope of any binder names a constant. Use `@rent` to refer to the item even inside a binding named `rent`. The type of the argument is still checked. In a book, keep the explicit `@` on constants in calls.
+
 A relation such as `total(n:Amount)` still filters candidates in `Amount`. Its extension can be empty when the actual sum lies outside that type. Use `value` for an unrestricted result. If later rules need a role for the result, supply a sufficient domain and check coverage. The [telegram example](../cases/cisg-formation/rules.law) requires the end of the specified period to occur on the supplied calendar. The [payment tests](../cases/de-appropriation/payment.cases) sum the computed shares to check that all the money is accounted for.
 
 The engine compares integers directly. A date calendar, rounding rule or allocation convention must be supplied separately. See the [quorum book](../books/quorum.law) and the [corresponding Lean example](../Law/Examples/Quorum.lean).

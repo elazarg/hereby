@@ -35,13 +35,18 @@ inductive Quantity where
   | scalar (t : Term)
   | size (domain : String)
   | count (role domain : String) (q : Formula)
-  | sum (index rows amount unit : String) (q : Formula)
+  /-- Each satisfying tuple of indices and amount contributes its amount
+      once. There may be no indices, for example when summing one column. -/
+  | sumOver (indices : Binding) (amount unit : String) (q : Formula)
   | mul (p q : Quantity)
   | add (p q : Quantity)
   deriving Repr, DecidableEq
 end
 
 def Quantity.scale (k : Nat) (q : Quantity) : Quantity := .mul (.scalar (.value (toString k))) q
+
+def Quantity.sum (index rows amount unit : String) : Formula → Quantity :=
+  .sumOver [(index,rows)] amount unit
 
 structure Clause where
   label : String
@@ -203,8 +208,8 @@ private def expand (b : Book) (env : Env) (scale : Int) : Quantity → Grounding
   | .count x s q => do
     let xs ← b.extend env x s
     return (0,← xs.mapM fun e => do return (scale,← ground b e q))
-  | .sum i rows x unit q => do
-    let xs ← b.assign env [(i,rows),(x,unit)]
+  | .sumOver indices x unit q => do
+    let xs ← b.assign env (indices ++ [(x,unit)])
     return (0,← xs.mapM fun e => do
       return (scale * (← amount e (.role x)),← ground b e q))
 end

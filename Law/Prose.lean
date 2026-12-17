@@ -113,9 +113,13 @@ private partial def parseQuantity (v : Vocabulary) (s : String) : Except String 
       let ((x,t),tail) ← v.takeRole (s.drop marker.length).toString
       if key == "count" then return .count x t (← parseCondition v (← v.scopeBody tail))
       let over := " " ++ v.word "over" ++ " "
-      unless tail.startsWith over do throw s!"expected {over} before the index"
-      let ((i,d),body) ← v.takeRole (tail.drop over.length).toString
-      return .sum i d x t (← parseCondition v (← v.scopeBody body))
+      let mut body := tail
+      let mut indices := []
+      while body.startsWith over do
+        let (index,rest) ← v.takeRole (body.drop over.length).toString
+        indices := index :: indices
+        body := rest
+      return .sumOver indices.reverse x t (← parseCondition v (← v.scopeBody body))
   return .scalar (.role (← v.readRole s).1)
 end
 

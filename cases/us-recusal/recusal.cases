@@ -45,6 +45,7 @@ vary owns(child) = hidden
 ? ask matches(step_aside) = interest
 ? plan matches = none
 ? plan matches knows = policy
+? inquire matches knows = 1
 ? ask safe(sit) = not interest
 ? ask safe(step_aside) = interest
 ? ask reliable() = true
@@ -54,6 +55,7 @@ yes discoverable(spouse)
 vary owns(spouse) = interest
 vary questioned() = appearance
 ? plan matches knows = none
+? inquire matches knows = none
 ? ask safe(sit) = false
 ? ask safe(step_aside) = interest
 ? ask reliable() = false

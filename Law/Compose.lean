@@ -18,7 +18,7 @@ def Formula.references : Formula → List String
 
 def Quantity.references : Quantity → List String
   | .scalar .. | .size .. => []
-  | .count _ _ p | .sum _ _ _ _ p => p.references
+  | .count _ _ p | .sumOver _ _ _ p => p.references
   | .mul p q | .add p q => p.references ++ q.references
 end
 

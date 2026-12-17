@@ -7,7 +7,7 @@ python3 -B cases/check.py                 # build, then run everything
 python3 -B cases/check.py uk-nullity --verbose
 ```
 
-All 373 executable checks pass. No expectations remain pending. Several scenarios state an illustrative interpretation or exercise the limits of the text.
+All 376 executable checks pass. No expectations remain pending. Several scenarios state an illustrative interpretation or exercise the limits of the text.
 
 ## What each source is here for
 
@@ -79,6 +79,7 @@ A scenario starts at `== title`. The lines that follow are facts in the book's o
 | `? value sum i:Item, a:Amount (paid(i,a)) = 500` | The quantity has one fixed value in all admissible records. |
 | `? why r(a) = label [x=v]!; label` | Exactly these grounds can apply. `!` marks one that applies in every world. |
 | `? plan actions [report ...] = policy` | One action is acceptable in every world that looks the same through the reports. `none` otherwise. |
+| `? inquire actions [report ...] = 2` | The minimum worst-case number of reports requested by a policy. Use `none` if no policy suffices. |
 | `? distinguish other.law r(a) = f and g` | The two books differ in exactly these worlds. |
 | `? roundtrip = same` | Transcribing to the default vocabulary and back changes nothing, and both give the same answers. |
 | `book file.law`, `book file.parts`, `lexicon path` | Change the source or vocabulary for the current and subsequent scenarios. A manifest is assembled before adding scenario facts. |

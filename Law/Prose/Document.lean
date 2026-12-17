@@ -214,12 +214,16 @@ private def quantity (c : Context) (path : String) (level : Nat) (q : Quantity) 
   | .count x d body =>
     return op "count" ++ plain " " ++ (← c.binder left x d) ++ plain " " ++ op "where" ++
       plain " (" ++ (← condition (c.bind x left) right 0 body) ++ plain ")"
-  | .sum i rows a unit body =>
+  | .sumOver indices a unit body =>
     let amount := path ++ ".amount"
-    let inner := (c.bind i left).bind a amount
-    return op "sum" ++ plain " " ++ (← c.binder amount a unit) ++ plain " " ++ op "over" ++
-      plain " " ++ (← c.binder left i rows) ++ plain " " ++ op "where" ++ plain " (" ++
-      (← condition inner right 0 body) ++ plain ")"
+    let mut inner := c
+    let mut phrase := op "sum" ++ plain " " ++ (← c.binder amount a unit)
+    for ((x,t),i) in indices.zipIdx do
+      let id := if i == 0 then left else s!"{left}.{i}"
+      inner := inner.bind x id
+      phrase := phrase ++ plain " " ++ op "over" ++ plain " " ++ (← c.binder id x t)
+    return phrase ++ plain " " ++ op "where" ++ plain " (" ++
+      (← condition (inner.bind a amount) right 0 body) ++ plain ")"
 end
 
 private def clause (c : Context) (id : String) (cl : Clause) : Except String Block := do

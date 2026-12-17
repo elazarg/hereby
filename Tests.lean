@@ -192,6 +192,8 @@ under Proof if across every (cost(n)) (current(n))"
   check (← get (parse (src ++ "\nyes cost(500)"))) "established(500)" "always"
   let total ← get (Text.measure "2 * sum i:N, n:N (current(n))")
   let values ← get (b.value total)
+  expect ((← get (b.value (← get (Text.measure "2 * sum n:N (current(n))")))) == values)
+    "an unindexed sum changed a pending amount"
   expect (values.map Prod.fst == [0,1000]) "omitted an amount outside the input domain"
   let (some (_,zero), some (_,thousand)) := (values[0]?,values[1]?) | throw (IO.userError "totals")
   expect (zero.render == "¬awaiting cost(500)" && thousand.render == "awaiting cost(500)")
@@ -204,6 +206,18 @@ under Proof if across every (cost(n)) (current(n))"
   expect (required.value (← get (Text.measure "count x:N (cost(x))"))).toOption.isNone
     "unchecked quantity consumed a missing row"
   let both ← get (Text.read (src ++ "\nextend N = 600"))
+  let ledger ← get (Text.read (← IO.FS.readFile "books/ledger.law"))
+  let read := fun term => Text.measure term >>= ledger.value
+  expect ((← get (read "sum a:Amount (payable(rent,a))")) == [(5,.result true)]) "single item"
+  expect ((← get (read "count rent:Item (payable(@rent,5) and rent = fuel) + count a:Amount (payable(rent,a))"))
+    == [(2,.result true)]) "quantity shadowing or binder escaped its scope"
+  expect ((← get (read "sum a:Amount (some i:Item (payable(i,a)))")).map Prod.fst == [5,7])
+    "sum over distinct amounts counted repeated items"
+  expect ((← get (read "sum i:Item, j:Item, a:Amount (i = j and payable(i,a))")).map Prod.fst == [5,9])
+    "multi-index sum lost an occurrence"
+  expect (read "sum a:Amount (payable(missing,a))").toOption.isNone "untyped quantity argument"
+  reject "type N = 1\ninput cost(N) closed\ndefine p()\nunder Test if sum n:N (cost(1)) > 0"
+    "unbound role"
   let projection ← get (Projection.check both "current" ["cost.1"])
   expect (projection.records == 4 && projection.difference.isSome) "lost pending input projection"
   reject (src ++ "\nextend N = 500") "distinct"
@@ -900,6 +914,19 @@ define district()
   expect (q.grounds.map Ground.label == ["5(1)(c) for # if \"paid\""]) "quoted label lost"
   reject (quoted ++ "\"\nunder \"unfinished if x()") "unterminated"
   let grammar ← IO.FS.readFile "views/grammar"
+  let terms := (← IO.FS.readFile "views/ledger") ++ "\nrole j Item | item J | פריט ב"
+  let sums ← get (Text.read "type Item = rent, fuel
+type Amount = 2, 5
+input owed(Item,Amount) closed
+yes owed(rent,5)
+define over()
+under Same if sum a:Amount (owed(@rent,a)) = sum i:Item, j:Item, a:Amount (i = j and owed(i,a))")
+  discard <| get (Text.write sums)
+  for lang in ["en","he"] do
+    let v ← get (Prose.vocabulary lang grammar terms)
+    let recovered ← get (v.read (← get (v.publish sums)))
+    get (Text.checkRecovery sums recovered)
+    check (← get recovered.build) "over()" "always"
   for bad in ["p | $1 x $1", "p | $2","p | phrase\nq | phrase"] do
     expect (Prose.vocabulary "en" grammar ("language | en\n" ++ bad)).toOption.isNone "invalid terms"
   let (quorum,_) ← languages "quorum"

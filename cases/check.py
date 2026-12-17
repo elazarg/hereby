@@ -321,6 +321,15 @@ class Scenario:
             (self.ask if kind == "ask" else self.why)(tmp, m.group(1), args, want)
         elif kind == "plan":
             self.plan(tmp, parts[0], parts[1:], want)
+        elif kind == "inquire":
+            code, out, err = law(["inquire", self.write(tmp, self.source(self.base)),
+                                  *parts, "--json"], self.lex)
+            if code:
+                raise Failure(err or out)
+            policy = json.loads(out)
+            got = "none" if policy is None else str(policy["maxRequests"])
+            if got != want:
+                raise Failure("expected worst-case requests %s, got %s" % (want, got))
         elif kind == "reports":
             self.reports(tmp, parts[0], parts[1:], want)
         elif kind == "distinguish":

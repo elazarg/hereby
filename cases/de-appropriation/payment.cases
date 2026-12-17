@@ -45,6 +45,7 @@ yes owes(tax,400)
 yes paid(500)
 ? ask credited(rent,300) = always
 ? ask credited(tax,200) = always
+? value sum k:Amount (credited(rent,k)) = 300
 ? value sum d:Debt, k:Amount (credited(d,k)) = 500
 ? ask credited(rent,250) = never
 ? ask credited(loan,100) = never

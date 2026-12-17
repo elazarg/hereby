@@ -59,7 +59,7 @@ def quantityText (q : Quantity) (level := 0) : String := match q with
   | .scalar t => termText t
   | .size t => "size " ++ escape t
   | .count x t q => "count " ++ rolesText [(x,t)] ++ " (" ++ formulaText q ++ ")"
-  | .sum x t y u q => "sum " ++ rolesText [(x,t),(y,u)] ++ " (" ++ formulaText q ++ ")"
+  | .sumOver indices y u q => "sum " ++ rolesText (indices ++ [(y,u)]) ++ " (" ++ formulaText q ++ ")"
   | .mul p q =>
     let product := quantityText p 1 ++ " * " ++ quantityText q 2
     if level > 1 then "(" ++ product ++ ")" else product

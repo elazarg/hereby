@@ -66,6 +66,9 @@ private structure Cursor where
   src : Lexicon
   dst : Lexicon
   out : List String := []
+  /-- Only a stand-alone quantity has a complete lexical scope at parse
+      time. A clause can also read roles from its enclosing definition. -/
+  queryRoles : Option (List String) := none
 
 private abbrev Parse := StateT Cursor (Except String)
 
@@ -115,11 +118,21 @@ private def role : Parse (String × String) := do
   need ":"
   return (x,← word)
 
-private def term (x : String) : Term :=
-  if x.startsWith "@" then .value (x.drop 1).toString else .role x
+private def term (x : String) : Parse Term := do
+  if x.startsWith "@" then return .value (x.drop 1).toString
+  if let some bound := (← get).queryRoles then
+    unless bound.contains x do return .value x
+  return .role x
+
+private def binding (roles : Binding) (p : Parse α) : Parse α := do
+  let before := (← get).queryRoles
+  modify fun st => {st with queryRoles := before.map (roles.map Prod.fst ++ ·)}
+  let q ← p
+  modify fun st => {st with queryRoles := before}
+  return q
 
 private def call (name : String) : Parse Call := do
-  return ⟨name, (← args word).map term⟩
+  return ⟨name, ← (← args word).mapM term⟩
 
 private def comparison : Parse Comparison := do
   match ← literal [] with
@@ -192,13 +205,13 @@ private partial def factor : Parse Formula := do
     let all ← eat "every"
     unless all do need "some"
     let (r,d) ← role
-    return .quantify all r d (← parenthesized)
+    return .quantify all r d (← binding [(r,d)] parenthesized)
   if (← get).rest[1]? == some "(" then return .call (← call (← nameIn reserved))
   let lhs ← quantity
   let op ← comparison
   let rhs ← quantity
   match op, lhs, rhs with
-  | .eq, .scalar (.role x), .scalar (.role y) => return .equal (term x) (term y)
+  | .eq, .scalar (.role x), .scalar (.role y) => return .equal (← term x) (← term y)
   | _, _, _ => return .compare op lhs rhs
 
 private partial def quantity : Parse Quantity := do
@@ -218,12 +231,11 @@ private partial def unitTerm : Parse Quantity := do
     return q
   if ← eat "count" then
     let (r,d) ← role
-    return .count r d (← parenthesized)
+    return .count r d (← binding [(r,d)] parenthesized)
   if ← eat "sum" then
-    let (i,rows) ← role
-    need ","
-    let (x,unit) ← role
-    return .sum i rows x unit (← parenthesized)
+    let roles ← commaList role
+    let (x,unit) :: indices := roles.reverse | throw "sum needs an amount"
+    return .sumOver indices.reverse x unit (← binding roles parenthesized)
   if ← eat "size" then return .size (← word)
   let x ← nameIn reserved
   if let some n := x.toNat? then
@@ -289,14 +301,15 @@ private def line (b : Book) : Parse Book := do
     return {b with evidence := (a,v) :: b.evidence}
   throw s!"unexpected keyword {← literal []}"
 
-private def parse (p : Parse α) (xs : List String) (src dst : Lexicon) :
+private def parse (p : Parse α) (xs : List String) (src dst : Lexicon)
+    (queryRoles : Option (List String) := none) :
     Except String (α × List String) := do
-  let (x,st) ← p.run ⟨xs,src,dst,[]⟩
+  let (x,st) ← p.run ⟨xs,src,dst,[],queryRoles⟩
   unless st.rest.isEmpty do throw ("trailing text " ++ String.intercalate " " st.rest)
   return (x,st.out.reverse)
 
 def measure (s : String) : Except String Quantity := do
-  return (← parse quantity (← tokens s) {} {}).1
+  return (← parse quantity (← tokens s) {} {} (some [])).1
 
 def atom (s : String) : Except String Atom := do
   let p := do return Atom.mk (← word) (← args word)

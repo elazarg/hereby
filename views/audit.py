@@ -13,6 +13,10 @@ BOOKS = [
     ("gift", "Gifts", None, None),
     ("preemption", "Conflicting duties", None, None),
     ("overtime", "Overtime", None, None),
+    ("inquiry", "Which register to ask", "books/inquiry.law",
+     "A permit depends on clearance in the applicant’s home district. The other register can disagree. Try answering the clerk’s questions, then change the first answer."),
+    ("review", "Independent review", "books/review.law",
+     "A clerk may have copied an order incorrectly. Try changing who can consult the original and whether the office can depart from the entry. Each switch controls a labeled ground below."),
     ("ledger", "Ledger", "books/ledger.law", "The total counts every payable item, even when two amounts depend on the same finding."),
 ]
 
@@ -128,7 +132,17 @@ def build(folder, name, title, path, note):
         result = compare(folder, name, original)
         path = "Law/Examples/" + name.title() + ".lean"
     else:
-        result = {"editions": [edition(folder, name, path)]}
+        item = edition(folder, name, path)
+        if name == "inquiry":
+            inquiry(item, path)
+        if name == "review":
+            answers(item, path, [
+                ("A different officer can always issue the right order", "independent()"),
+                ("The recorder can always issue the right order", "reliable(Dana,Dana)"),
+                ("Two copies alone justify paying", "from_copy(pay)"),
+            ], [("Independent access", "A different officer may consult the original"),
+                ("Correction", "The office may correct the entry")])
+        result = {"editions": [item]}
     return dict(id=name, title=title, path=path, note=note, **result)
 
 
@@ -213,6 +227,41 @@ def contextual(folder, name, title):
                 audit=dict(questions=questions, omissions=omissions, reports=reports), editions=[item, brief])
 
 
+def answers(item, path, questions, switches=()):
+    item["answers"] = []
+    item["switches"] = switches
+    flags = [arg for label, _ in switches for arg in ("--vary", label)]
+    for question, target in questions:
+        if flags:
+            answer = json.loads(run(LAW, "ask", path, target, *flags, "--json"))
+        else:
+            answer = run(LAW, "ask", path, target).strip()
+        relation = target.split("(")[0] + "("
+        heads = {p["node"] for block in item["en"] for p in block["parts"]
+                 if p["kind"] == "rule" and p["node"] == p["target"] and p["code"].startswith(relation)}
+        if len(heads) != 1:
+            raise ValueError(f"expected one definition for {target}")
+        item["answers"].append([question, target, answer, heads.pop()])
+
+
+def inquiry(item, path):
+    reports = ["east", "west", "district"]
+    item["plan"] = json.loads(run(LAW, "inquire", path, "correct", *reports, "--json"))
+    item["plan"]["fixed"] = run(LAW, "reports", path, "correct", *reports).strip()
+    item["plan"]["questions"] = {
+        "district": ["Where does the applicant live?", "West", "East"],
+        "east": ["What does the eastern register show?", "No clearance", "Cleared"],
+        "west": ["What does the western register show?", "No clearance", "Cleared"],
+    }
+    item["plan"]["actions"] = {"correct(grant)": "Grant the permit", "correct(refuse)": "Refuse the permit"}
+    answers(item, path, [
+        ("The eastern extract will settle the decision", "request(East)"),
+        ("The western extract will settle the decision", "request(West)"),
+        ("The clerk can choose a register after the address report", "adaptive()"),
+        ("The clerk can choose one register in advance", "fixed()"),
+    ])
+
+
 def expanded(folder, name, title, base, manifests, tables, note, questions):
     editions = []
     for manifest in manifests:
@@ -220,15 +269,7 @@ def expanded(folder, name, title, base, manifests, tables, note, questions):
         terms = ",".join("views/" + table for table in tables)
         item = edition(folder, name, path, terms=terms)
         item["path"] = path
-        item["answers"] = []
-        for question, target in questions:
-            answer = run(LAW, "ask", path, target).strip()
-            relation = target.split("(")[0] + "("
-            heads = {p["node"] for block in item["en"] for p in block["parts"]
-                     if p["kind"] == "rule" and p["node"] == p["target"] and p["code"].startswith(relation)}
-            if len(heads) != 1:
-                raise ValueError(f"expected one definition for {target}")
-            item["answers"].append([question, target, answer, heads.pop()])
+        answers(item, path, questions)
         editions.append(item)
     labels = {"preemption": ["Generic maker", "Brand-name maker"], "overtime": ["Both readings", "Broad reading"],
               "responses": ["Judgment", "One time unit"], "survival": ["Unopposed support", "Any support"]}

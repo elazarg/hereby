@@ -2,7 +2,7 @@
 
 The publication target is a [`Law.Book`](../Law/Book.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare twelve examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
+To compare fourteen examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
 
 ## Inspect a phrase
 
@@ -28,6 +28,12 @@ The JSON contains the checked `page`, its ordered `blocks` and compact `source` 
 In **Conflicting duties** click “No action works for every response”. The linked clause first asks for an action, then tests that one action against each possible response. Click “for every admissible answer to” to inspect the scope. Select **Brand-name maker** and compare all three answers. The same open response can cease to matter.
 
 In **Overtime** the two ways of reading a list initially give different answers for the driver. The last rule applies a canon requiring exemption on every reading. Select **Broad reading** to settle the interpretation. The driver’s protection changes under the canon. The packer’s answer stays fixed.
+
+## Try the clerk’s questions
+
+In **Which register to ask**, select a district and a reply. Change the district. The clerk must obtain a new extract before issuing a decision. The page walks the tree returned by `inquire --json`. The fixed list comes from `reports`. The table below shows conditions derived independently by the rules in the book. Follow the first row to see which reports are available at each step. In either language, inspect “agreeing with this one on” and each report that follows it.
+
+In **Independent review**, turn off access to the original. The recording officer still has the original determination. Now turn off the power to correct the entry. The page evaluates the book’s `--vary` answers at the selected switches and strikes through the disabled grounds in both languages. The source remains intact.
 
 ## Follow a definition across files
 
@@ -142,4 +148,6 @@ This experiment uses a shared grammar with localized terms and argument order. A
 | [overtime](overtime) | [A disputed reading of a list](../cases/me-overtime/rules.law) |
 | [preemption](preemption) | [Absence of a common action](../cases/us-preemption/rules.law) |
 | [quorum](quorum) | [Counting and an exact ratio](../books/quorum.law) |
+| [inquiry](inquiry) | [Choose a register after a first report](../books/inquiry.law) |
+| [review](review) | [Separate access from the power to correct](../books/review.law) |
 | [ledger](ledger) | [A sum over pairs](../books/ledger.law) |

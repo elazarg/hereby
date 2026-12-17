@@ -52,12 +52,13 @@ private def relation (m : Model) (name : String) : Except String (List Atom) := 
 def prepare (m : Model) (action : String) (reports : List String) : Except String Problem := do
   let menu ← relation m action
   let signals := (← reports.eraseDups.mapM (relation m)).flatten
-  let ps := m.parameters ((menu ++ signals).map Wire.cell)
+  let query := m.focus ((menu ++ signals).map Wire.cell)
+  let ps := query.parameters
   if ps.length > 16 then throw s!"policy needs {ps.length} parameters, enumeration limit is 16"
   let cases := (Decision.settings ps).filterMap fun w => do
     let env := fun p => Options.base {} p || w.contains p
     guard (m.admissible.eval env)
-    let run := m.run env
+    let run := query.run env
     let holds := fun a => run (.cell a)
     return Case.mk w (signals.filter holds) (menu.filter holds)
   if cases.isEmpty then throw "no admissible world"

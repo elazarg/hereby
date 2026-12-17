@@ -70,7 +70,8 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
   let outputs := m.outputs.filter (·.name == result)
   if outputs.isEmpty then throw s!"unknown output relation {result}"
   let evidence ← b.record
-  let parameters := (m.parameters (outputs.map Wire.cell) ++
+  let query := m.focus (outputs.map Wire.cell)
+  let parameters := (query.parameters ++
     evidence.flatMap (·.2.vars)).eraseDups.filter fun p => !(p matches .provision _)
   if parameters.length > 16 then throw s!"projection needs {parameters.length} parameters, limit is 16"
   let affected := (cols.map Prod.fst).eraseDups
@@ -88,7 +89,7 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
     let live := Std.HashSet.ofList rows
     let signal := (keys.filter live.contains,providers.filter w)
     if difference.isSome && seen.contains signal then continue
-    let run := m.run w
+    let run := query.run w
     let yes := outputs.filter fun a => run (.cell a)
     if let some (old,answer) := seen[signal]? then
       if let some a := outputs.find? (fun x => answer.contains x != yes.contains x) then

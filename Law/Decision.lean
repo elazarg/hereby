@@ -262,15 +262,14 @@ def Options.base (o : Options) : Parameter → Bool
   | .provision l => !o.repeal.contains l
   | _ => false
 
-/-- Collect reachable leaves without expanding the shared expressions.
-    A write in a recursive component refers to the preceding round. -/
-def Model.parameters (m : Model) (ports : List Wire) (o : Options := {}) : List Parameter := Id.run do
-  let mut live := Std.HashSet.ofList ports
-  for step in m.circuit.reverse do
-    unless live.contains step.target do continue
-    live := live.erase step.target
-    for k in step.value.vars do live := live.insert k
-  let xs := live.toList.filterMap fun k => do
+/-- The evaluator of a focused query is only defined for its selected ports. -/
+structure Model.Query where
+  parameters : List Parameter
+  run : (Parameter → Bool) → State Wire Bool
+
+def Model.focus (m : Model) (ports : List Wire) (o : Options := {}) : Query :=
+  let part := Program.slice m.circuit ports
+  let xs := part.inputs.toList.filterMap fun k => do
     let .param p := k | none
     if let .provision l := p then guard (o.vary.contains l)
     return p
@@ -278,7 +277,16 @@ def Model.parameters (m : Model) (ports : List Wire) (o : Options := {}) : List 
   -- an assumption need not displace a direct explanation.
   let extra := m.admissible.vars.eraseDups.filter fun p => !xs.contains p
   let order := fun (x y : Parameter) => decide (toString x ≤ toString y)
-  return xs.mergeSort order ++ extra.mergeSort order
+  ⟨xs.mergeSort order ++ extra.mergeSort order, fun w =>
+    Program.run part.steps (fun k => (input k).eval w)⟩
+
+theorem Model.focus_correct (m : Model) (ports : List Wire) (o : Options)
+    (w : Parameter → Bool) (k : Wire) (hk : k ∈ ports) :
+    (m.focus ports o).run w k = m.run w k :=
+  Program.slice_correct m.circuit ports _ _ (fun _ _ => rfl) k hk
+
+def Model.parameters (m : Model) (ports : List Wire) (o : Options := {}) :=
+  (m.focus ports o).parameters
 
 def Model.checkOptions (m : Model) (o : Options) : Except String Unit := do
   for name in o.vary ++ o.repeal do
@@ -321,19 +329,22 @@ theorem Model.residual_correct (m : Model) (port : Wire) (kept hidden : List Par
 def Model.checkTarget (m : Model) (a : Atom) : Except String Unit := do
   unless m.outputs.contains a do throw s!"unknown result {a}"
 
+private def Model.decidePort (m : Model) (q : Wire) (o : Options) :
+    Except String (Decision Parameter) :=
+  let f := m.focus [q] o
+  decideOn f.parameters o (fun w => f.run w q) m.admissible
+
 def Model.ask (m : Model) (a : Atom) (o : Options := {}) : Except String (Decision Parameter) := do
   m.checkTarget a
   m.checkOptions o
-  let q := Wire.cell a
-  decideOn (m.parameters [q] o) o (fun w => m.run w q) m.admissible
+  m.decidePort (.cell a) o
 
 def Model.why (m : Model) (a : Atom) (o : Options := {}) :
     Except String (List (Ground × Decision Parameter)) := do
   m.checkTarget a
   m.checkOptions o
   (m.grounds.filter (·.head == a)).mapM fun g => do
-    let q := Wire.ground g
-    return (g, ← decideOn (m.parameters [q] o) o (fun w => m.run w q) m.admissible)
+    return (g, ← m.decidePort (.ground g) o)
 
 /-- Two books share equally named parameters. A path to a true leaf
     witnesses a disagreement on the nominated result. -/
@@ -341,13 +352,15 @@ def Model.distinguish (m n : Model) (a : Atom) : Except String (Decision Paramet
   m.checkTarget a
   n.checkTarget a
   let q := Wire.cell a
-  let xs := (m.parameters [q] ++ n.parameters [q]).eraseDups
+  let left := m.focus [q]
+  let right := n.focus [q]
+  let xs := (left.parameters ++ right.parameters).eraseDups
   -- Keep the admissibility test in the answer so *every* completion
   -- of a returned witness path is an actual common world.
   let both := fun w => m.admissible.eval w && n.admissible.eval w
   let domain := (m.admissible.vars ++ n.admissible.vars).eraseDups
   let shared ← decideOn domain {} both
   if shared == .result false then throw "no common admissible world"
-  decideOn xs {} fun w => both w && m.run w q != n.run w q
+  decideOn xs {} fun w => both w && left.run w q != right.run w q
 
 end Law

@@ -74,6 +74,20 @@ def vars : Expr X → List X
   | .neg q => vars q
   | .group _ _ q => (List.ofFn fun i => vars (q i)).flatten
 
+theorem eval_congr (q : Expr X) {u v : X → Bool} (h : ∀ x ∈ q.vars, u x = v x) :
+    q.eval u = q.eval v := by
+  induction q with
+  | lit => rfl
+  | var x => exact h x (by simp [vars])
+  | neg q ih => rw [eval,eval,ih h]
+  | group op n f ih =>
+    simp only [eval]
+    apply congrArg op.accepts
+    apply congrArg List.ofFn
+    funext i
+    apply ih i
+    exact fun x hx => h x (List.mem_flatten.mpr ⟨_,List.mem_ofFn.mpr ⟨i,rfl⟩,hx⟩)
+
 theorem eval_fold (qs : List (Expr X)) (op : Test) (env : X → Bool) :
     (fold op qs).eval env = op.accepts (qs.map (eval env)) := by
   simp only [fold, eval]

@@ -295,12 +295,13 @@ def value (b : Book) (q : Quantity) (o : Options := {}) :
   let writes := Std.HashSet.ofList (m.circuit.map Assignment.target)
   for a in cells do
     unless writes.contains (.cell a) do throw s!"missing {a} in quantity"
-  let ps := m.parameters ports o
+  let query := m.focus ports o
+  let ps := query.parameters
   if ps.length > 16 then throw s!"query needs {ps.length} Boolean parameters, enumeration limit is 16"
   let rows := (Decision.settings ps).filterMap fun on => do
     let w := Decision.overlay ps on.contains o.base
     guard (m.admissible.eval w)
-    let state := m.run w
+    let state := query.run w
     let n := terms.foldl (fun total (k,p) =>
       if p.eval (fun a => state (.cell a)) then total + k else total) offset
     return (w,n)

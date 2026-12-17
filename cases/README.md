@@ -7,7 +7,7 @@ python3 -B cases/check.py                 # build, then run everything
 python3 -B cases/check.py uk-nullity --verbose
 ```
 
-All 367 executable checks pass. No expectations remain pending. Several scenarios state an illustrative interpretation or exercise the limits of the text.
+All 373 executable checks pass. No expectations remain pending. Several scenarios state an illustrative interpretation or exercise the limits of the text.
 
 ## What each source is here for
 
@@ -55,7 +55,7 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 **Numbers and records.** The [payment rules](de-appropriation/allocation.law) test an exact proportional allocation and a remainder that reaches a lower rank. The examples assume due balances, no designation and integral shares. Each test checks that the shares sum to the payment. The [telegram case](cisg-formation/formation.cases) extends a calendar and rejects one too short to contain the end of a period. The [search case](uk-land-charges/search.law) models one purchase, with completion during the stated day and closed days excluded. The [dated ratification record](us-amendment/legislatures.law) adds the other 47 states and tests the count on either side of the threshold.
 
-**Limits of the evidence and text.** A missing assessment of reasonable time leaves the contract result awaiting an answer. In the [hypothetical tie](us-contingent-election/tie.cases) two names straddle third place. The coverage guard leaves both undecided. It supplies no procedure for picking between them. The [recusal inquiry](us-recusal/inquiry.law) assumes no prior knowledge and a specified set of discoverable interests. It asks the planner to match disqualification to an action. The source does not prescribe this observation model.
+**Limits of the evidence and text.** A missing assessment of reasonable time leaves the contract result awaiting an answer. In the [hypothetical tie](us-contingent-election/tie.cases) two names straddle third place. The coverage guard leaves both undecided. It supplies no procedure for picking between them. The [recusal inquiry](us-recusal/inquiry.law) assumes no prior knowledge and a specified set of discoverable interests. It checks which actions work on all records giving the same answers, both inside the book and through the planner. The source does not prescribe this observation model.
 
 **Remaining friction.** A relation still ranges over a declared finite domain. Use `value` to compute a number without listing its possible results. Calendar conventions and rounding are explicit modeling choices. The labels that `applies` and `--without` refer to are unique to a clause. An enactment spanning multiple clauses may need multiple switches.
 

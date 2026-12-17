@@ -8,3 +8,9 @@ define knows(h:Holder)
 define matches(d:Decision)
   under "Step aside on disqualification" if d = @step_aside and disqualified()
   under "Sit otherwise" if d = @sit and not disqualified()
+
+# Only the findings of this inquiry may inform the decision.
+define safe(d:Decision)
+  under "Consistent with the inquiry" if across every record matching (knows(@judge), knows(@spouse), knows(@child)) (matches(d))
+define reliable()
+  under "An answer for every inquiry" if across every record (some d:Decision (safe(d)))

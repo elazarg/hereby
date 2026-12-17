@@ -15,5 +15,6 @@ input legal_estate(Person) closed
 define void_against(c:Charge, p:Person)
   under 4.5 Purchaser of any interest if class_c(c,@puisne_mortgage) and not registered_before_completion(c) and for_value(p)
   under 4.6 Purchaser of a legal estate if class_c(c,@estate_contract) and not registered_before_completion(c) and for_value(p) and for_money(p) and legal_estate(p)
+# binds is limited to survival of these two challenges. It makes no further finding of validity.
 define binds(c:Charge, p:Person)
   under 4 Not void against this person if not void_against(c,p)

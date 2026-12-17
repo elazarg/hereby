@@ -356,6 +356,15 @@ class Scenario:
             code, out, err = law(["value", self.write(tmp, self.source(self.base)), rest], self.lex)
             if code or out.split() != [want, "always"]:
                 raise Failure(err or "expected a fixed value of %s, received %s" % (want, out))
+        elif kind == "verify":
+            path = self.write(tmp, self.source(self.base))
+            code, out, err = law(["verify", path, os.path.join(self.case, rest)], self.lex)
+            failures = re.findall(r"^contract failed at (\S+?\(.*?\)) on ", out, re.M)
+            if want == "ok":
+                if code != 0 or failures or "verified " not in out:
+                    raise Failure(err or out or "expected a verified property")
+            elif not want.startswith("fails ") or code != 2 or failures != [want[6:]]:
+                raise Failure(err or out or "expected exactly one contract failure at " + want)
         elif kind == "admissible":
             self.admissible(tmp, want)
         elif kind in ("ask", "why"):

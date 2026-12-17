@@ -1,12 +1,13 @@
 language | en | he
 role ד דבר | the gift | המתנה
+הוצע | the donor offered $1 as a gift to the recipient | הנותן הציע למקבל את $1 במתנה
 נמסר | the donor delivered $1 | הנותן מסר את $1
-נמסר_מסמך | the donor delivered a document conferring title to $1 | הנותן מסר מסמך המקנה את $1
+נמסר_מסמך | the donor delivered a document entitling the recipient to receive $1 | הנותן מסר למקבל מסמך המזכה אותו לקבל את $1
 ברשות_המקבל | the recipient already possesses $1 | $1 כבר ברשות המקבל
 הודעת_הנותן | the donor gave notice of $1 | הנותן הודיע על $1
 בלי_דין_מיוחד | no special law governs the transfer of $1 | אין בדין אחר הוראות מיוחדות להקניית $1
-דחה | the recipient rejected $1 in due time | המקבל דחה את $1 בזמן סביר
-!דחה | the recipient did not reject $1 in due time | המקבל לא דחה את $1 בזמן סביר
+דחה | the recipient notified the donor of rejection of $1 in due time | המקבל הודיע לנותן על דחיית $1 בזמן סביר
+!דחה | the recipient did not notify the donor of rejection of $1 in due time | המקבל לא הודיע לנותן על דחיית $1 בזמן סביר
 הובטח | the donor promised $1 | הנותן התחייב לתת את $1
 בכתב | the promise of $1 was made in writing | ההתחייבות לתת את $1 נעשתה בכתב
 שינה_מצבו | the recipient changed position in reliance on $1 | המקבל שינה את מצבו בהסתמך על $1

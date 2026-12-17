@@ -60,16 +60,62 @@ def occurrences(blocks, origins):
                 raise ValueError(f"unbound claim at {node}")
         if target and target not in targets:
             raise ValueError(f"{node} has no definition for {target}")
-    return nodes
+    # An omitted role keeps its binding. The explicit negator and verb
+    # together correspond to a single direct negative in another style.
+    negated = {node[:-4]: code for node, kind, code, *_ in nodes
+               if kind == "neg" and node.endswith(".not")}
+    if not negated.keys() <= {node for node, *_ in nodes}:
+        raise ValueError("negation without a predicate")
+    return {(node, "role" if kind == "implicit" else kind, negated.get(node, code), target, slot, slots)
+            for node, kind, code, target, slot, slots in nodes if not node.endswith(".not")}
+
+
+def variants(doc, origins, language):
+    """Keep one copy of each changed block for all checked combinations."""
+    versions, blocks, seen = {}, [], {}
+    expected = occurrences(doc["blocks"], origins)
+    dictionary = dict(doc["dictionary"])
+    for entry in dictionary.values():
+        entry["file"] = str(Path(entry["file"]).resolve().relative_to(Path.cwd()))
+    for keys, changes in doc["variants"]:
+        page = doc["blocks"].copy()
+        patches = []
+        for index, block in changes:
+            if block["origin"] != page[index]["origin"]:
+                raise ValueError("style moved a paragraph")
+            page[index] = block
+            key = (index, json.dumps(block, sort_keys=True))
+            if key not in seen:
+                seen[key] = len(blocks)
+                blocks.append(block)
+            patches.append((index, seen[key]))
+        if occurrences(page, origins) != expected:
+            raise ValueError(f"wording changed a source occurrence in {language} for {keys}")
+        nodes = {p["node"] for block in page for p in block["parts"]}
+        for block in page:
+            for p in block["parts"]:
+                if p["antecedent"] and p["antecedent"] not in nodes:
+                    raise ValueError("missing source for a shared subject")
+                if change := p["change"]:
+                    if any(k not in dictionary for k in change["keys"]) or not set(change["rules"]) <= set(keys):
+                        raise ValueError(f"untraced wording rule in {language} at {p['node']}")
+        versions[",".join(keys)] = patches
+    if len(versions) != 8:
+        raise ValueError("missing style check")
+    return dict(versions=versions, blocks=blocks, dictionary=dictionary)
 
 
 def edition(folder, name, path, *flags, terms=None):
     terms = terms or "views/" + name
     source = run(LAW, *flags, "source", path)
-    result = {"source": source}
+    audit = json.loads(run(LAW, *flags, "audit", path, "--json"))
+    result = {"source": source, "styles": {},
+              "tables": {t["name"]: t for t in audit["tables"]},
+              "rosters": {s["name"]: s for s in audit["rosters"]}}
     for lang in ("en", "he"):
-        doc = json.loads(run(LAW, *flags, "inspect", path, lang, terms))
+        doc = json.loads(run(LAW, *flags, "inspect", path, lang, terms, "--styles"))
         origins, lines = zip(*doc["source"])
+        result["styles"][lang] = variants(doc, origins, lang)
         if "\n".join(lines) + "\n" != source:
             raise ValueError("source locations disagree with the source printer")
         if lang == "en" and doc["concepts"]:
@@ -210,7 +256,7 @@ DEFINITIONS = [
      [("Time 2 precedes itself", "clock.before(2,2)"),
       ("Registration was simultaneous", "registered_at_completion(option)"),
       ("Registration came first", "registered_before_completion(option)"),
-      ("The option binds the bank", "binds(option,bank)")]),
+      ("These provisions leave the option intact against the bank", "binds(option,bank)")]),
     ("flight", "Evidence of a storm", None, ["flight"], None,
      "The crew reports a storm. This example treats proof of the storm as sufficient for the exception. Whether the storm happened is a separate question.",
      [("The storm occurred", "correct(Storm)"),
@@ -222,17 +268,19 @@ DEFINITIONS = [
 ALTERNATIVES = {
     "preemption": (
         ["generic", "brand"],
-        "The agency response is open. Compare a conflict in the current record with the lack of a single action that works for every response. Try changing the manufacturer.",
+        "Whether the original label carries a stronger warning is open. Compare a conflict in the current record with the lack of a single action that works for every response. Try changing the manufacturer.",
         [("Strengthening satisfies both duties", "lawful(strengthen)"),
          ("No action works in this record", "conflict()"),
          ("No action works for every response", "preempted()")]),
     "overtime": (
-        ["readings", "broad"],
-        "A driver distributes perishable goods. A packer packs them. Compare the ordinary test with a rule requiring exemption on every admissible reading. Then settle the disputed reading.",
+        ["readings", "broad", "drivers"],
+        "Does “distribution” stand alone or describe what the packing is for? Compare a driver, a shipment packer and someone packing only for distribution. The last test requires exemption on every available reading. Then settle the disputed reading.",
         [("The driver is exempt", "exempt(driver)"),
          ("The ordinary rule protects the driver", "overtime(driver)"),
-         ("The narrow construction protects the driver", "protected(driver)"),
-         ("The narrow construction protects the packer", "protected(packer)")]),
+         ("The ordinary rule protects the distribution packer", "overtime(dispatch_packer)"),
+         ("The shipment packer is protected by the every-reading test", "protected(packer)"),
+         ("The driver is protected by the every-reading test", "protected(driver)"),
+         ("The distribution packer is protected by that test", "protected(dispatch_packer)")]),
 }
 
 
@@ -245,7 +293,7 @@ CONTEXTS = {
          ("Both participants", ["delivered.sender", "delivered.receiver"])]),
     "hearsay": (
         "hearings", ["hearings"],
-        "The same warning is offered for two purposes at the first hearing and only one at the second. A timely request is made at exactly one hearing.",
+        "The same warning is offered for two purposes at the first hearing and only one at the second. Only the first court admits it. There it is admissible for notice and barred as proof of defect. A timely request is made at exactly one hearing.",
         [("An instruction is required", "instruct"), ("A statement is hearsay", "hearsay")],
         [("Hearing of the request", ["timely_request.hearing"])]),
 }
@@ -255,14 +303,11 @@ def contextual(folder, name, title):
     manifest, tables, note, questions, omissions = CONTEXTS[name]
     path = f"examples/contexts/{manifest}.parts"
     terms = ",".join("views/" + table for table in tables)
-    item = edition(folder, name, path, terms=terms)
+    item = edition(folder, name, path, terms=terms + ",views/brief-" + manifest)
     reports = [[json.loads(run(LAW, "forget", path, relation, *cols, "--json"))
                 for _, cols in omissions] for _, relation in questions]
-    brief = edition(folder, name, path, terms=terms + ",views/brief-" + manifest)
-    if item["source"] != brief["source"]:
-        raise ValueError(f"short wording changed {name}")
-    return dict(id=name, title=title, path=path, note=note, labels=["Explicit roles", "Short wording"],
-                audit=dict(questions=questions, omissions=omissions, reports=reports), editions=[item, brief])
+    return dict(id=name, title=title, path=path, note=note,
+                audit=dict(questions=questions, omissions=omissions, reports=reports), editions=[item])
 
 
 def answers(item, path, questions, switches=(), findings=()):
@@ -393,10 +438,11 @@ def expanded(folder, name, title, base, manifests, tables, note, questions):
         item["path"] = path
         answers(item, path, questions)
         editions.append(item)
-    labels = {"preemption": ["Generic maker", "Brand-name maker"], "overtime": ["Both readings", "Broad reading"],
+    labels = {"preemption": ["Generic maker", "Brand-name maker"], "overtime": ["Both readings", "Dairy reading", "Drivers’ reading"],
               "responses": ["Judgment", "One time unit"], "survival": ["Unopposed support", "Any support"]}
+    slugs = {"overtime": ["", "dairy", "drivers"]}
     return dict(id=name, title=title, path=editions[0]["path"], note=note, base=base,
-                labels=labels.get(name), editions=editions)
+                labels=labels.get(name), slugs=slugs.get(name), editions=editions)
 
 
 if __name__ == "__main__":
@@ -408,6 +454,7 @@ if __name__ == "__main__":
     run(LAW, "concepts", *(e["path"] for b in data for e in b["editions"] if e.get("concepts")))
     template = Path("views/audit.html").read_text(encoding="utf-8")
     template = template.replace("/*INSPECTOR*/", Path("views/inspect.js").read_text(encoding="utf-8"))
+    template = template.replace("/*STYLES*/", Path("views/styles.js").read_text(encoding="utf-8"))
     template = template.replace("/*REVIEW*/", Path("views/review.js").read_text(encoding="utf-8"))
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     out = Path(".lake/audit/index.html")

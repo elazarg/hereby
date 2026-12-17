@@ -7,3 +7,6 @@ short timely_request hearing | a timely request was made | הוגשה בקשה �
 short hearsay hearing | $1 is hearsay for $2 | $1 היא עדות שמיעה לצורך $2
 short !hearsay hearing | $1 is not hearsay for $2 | $1 אינה עדות שמיעה לצורך $2
 short outside hearing | using $1 for $2 falls outside the hearsay rule | השימוש ב־$1 לשם $2 אינו בגדר עדות שמיעה
+short admitted hearing | the court admitted $1 | בית המשפט קיבל את $1 כראיה
+short permissible hearing | $1 is admissible for $2 | $1 קבילה לצורך $2
+short barred hearing | the use of $1 for $2 is barred | השימוש ב־$1 לשם $2 אסור

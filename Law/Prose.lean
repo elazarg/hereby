@@ -56,11 +56,13 @@ private def alignment (v : Vocabulary) (s : String) : Except String (List (Call 
     return (a,a)
 
 mutual
-private partial def parseCondition (v : Vocabulary) (s : String) : Except String Formula := do
+private partial def parseCondition (v : Vocabulary) (s : String)
+    (previous : Option Term := none) : Except String Formula := do
   if let some (x,y) := splitAtWord s (v.word "or") then
     return .or (← parseCondition v x) (← parseCondition v y)
   if let some (x,y) := splitAtWord s (v.word "and") then
-    return .and (← parseCondition v x) (← parseCondition v y)
+    let left ← parseCondition v x
+    return .and left (← parseCondition v y ((v.lastSubject left).map Prod.fst))
   for (key,op) in comparisons do
     if let some (x,y) := splitAtWord s (v.word key) then
       return .compare op (← parseQuantity v x) (← parseQuantity v y)
@@ -94,7 +96,7 @@ private partial def parseCondition (v : Vocabulary) (s : String) : Except String
       let ((x,t),tail) ← v.takeRole (s.drop marker.length).toString
       let q := Formula.quantify all x t (← parseCondition v (← v.scopeBody tail all))
       return if key == "none" then .neg q else q
-  v.atom s
+  v.atom s previous
 
 private partial def parseQuantity (v : Vocabulary) (s : String) : Except String Quantity := do
   let plus := splitAtWord s "+"
@@ -220,6 +222,20 @@ def inspect (v : Vocabulary) (book : Book) : Except String (String × List Block
 
 def publish (v : Vocabulary) (book : Book) : Except String String :=
   (v.inspect book).map Prod.fst
+
+/-- For a static reader, check every selection using the complete
+    dictionary. Store only blocks that differ from the starting edition. -/
+def variants (v : Vocabulary) (book : Book) (base : List Block) :
+    Except String (List (List String × List (Nat × Block))) := do
+  let selections := Style.rules.foldl (fun sets name => sets ++ sets.map (· ++ [name])) [[]]
+  selections.mapM fun names => do
+    let key := if names.isEmpty then "explicit" else String.intercalate "," names
+    let style ← Style.select key
+    let (_,blocks) ← ({v with style}.inspect book).mapError fun e => s!"style {key} — {e}"
+    unless blocks.length == base.length do throw "wording changed paragraph count"
+    let edits := ((blocks.zip base).zipIdx.filterMap fun ((b,old),i) =>
+      if b.text == old.text then none else some (i,b))
+    return (names,edits)
 
 end Vocabulary
 end Law.Prose

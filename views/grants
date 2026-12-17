@@ -7,7 +7,7 @@ passed | $1 passed the examination | $1 עבר את הבחינה
 resident | $1 lives in the district | $1 מתגורר במחוז
 proposed | the proposal awards a grant to $1 | ההצעה מזכה את $1 במענק
 !proposed | the proposal denies a grant to $1 | ההצעה שוללת מענק מ־$1
-unequal | the proposal favors $1 over $2 despite the same exam result | ההצעה מעדיפה את $1 על פני $2 למרות תוצאה זהה בבחינה
+unequal | the proposal favors $1 here over $2 in an alternative record with the same exam result | ההצעה מעדיפה את $1 כאן על פני $2 בתיעוד חלופי עם תוצאה זהה בבחינה
 breach | the proposal violates the charter | ההצעה מפרה את החוקה
 suspended | the proposal is suspended | תחולת ההצעה מושהית
 !suspended | the proposal remains in force | ההצעה בתוקף

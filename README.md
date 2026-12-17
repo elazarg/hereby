@@ -41,7 +41,7 @@ define preempted()
 "$law" ask examples/parts/brand.parts 'preempted()'
 ```
 
-The first answer is `¬?agency`. The second is `always`. The third is `never`. The [guide](docs/books.md#alternatives-inside-a-rule) explains the order of the two choices, how settled facts behave and how to refer to a particular ground.
+The first answer is `¬?stronger_label`. The second is `always`. The third is `never`. The [guide](docs/books.md#alternatives-inside-a-rule) explains the order of the two choices, how settled facts behave and how to refer to a particular ground.
 
 ## What can the clerk do?
 
@@ -146,6 +146,8 @@ The Hebrew page says that A is younger than B. The English page says that B is o
 
 Run `python3 -B views/audit.py` to build the [bilingual reader](views/README.md) in `.lake/audit/index.html`. Try **Council majority** and **One registry slot** to replay the amendment. Hover or tap a phrase to see the shared expression and its argument bindings. Ctrl-click or ⌘-click to follow a definition.
 
+Choose a [reading style](views/README.md#reading-styles) independently for each language. In **Land charges**, compare Compact English with Explicit Hebrew. Click the change count to see the full phrase, the vocabulary entry responsible and where a missing subject came from. Every style must read back as the same book.
+
 ## Open up a definition
 
 ```sh
@@ -197,5 +199,7 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 - [Metatheory](https://github.com/elazarg/normative-metatheory) is an independent research project on law, morality and conventions. The [realization proofs](experiments/realization/README.md) import both libraries. The executable still has no external library dependencies.
 - [Confidence](experiments/confidence/README.md) asks what stated judgments about shares of weighted records settle. The kernel lists the records and gives none of them a weight.
 - [The previous generation](archive/v1/README.md) is a separate Lake project. The tag `v1` preserves its original layout. The [conditional experiment](archive/v1/experiments/conditional/README.md) and [Bayesian evidence experiments](archive/v1/experiments/confidence/README.md) live with the code they use.
+
+The [book review](docs/book-review.md) gives counterexamples where fluent wording or missing evidence can conceal a modeling choice. [Inspect the record](docs/books.md#inspecting-the-record) with `audit`, reopen selected facts together with `reopen` or check a computed result against a finite type with `value ... --into`.
 
 Run `bash checks/compare.sh` for the differential suite. Run `python3 -B cases/check.py` for the [nineteen source cases](cases/README.md), `python3 -B cases/test_runner.py` to check the runner and `python3 -B examples/decision/check.py` to replay the amendments.

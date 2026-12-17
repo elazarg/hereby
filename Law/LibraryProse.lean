@@ -19,6 +19,7 @@ private def Library.Mapping.wording (m : Mapping) (entry : String × String) : S
   match key.splitOn " " with
   | ["role",x,t] => ("role " ++ x ++ " " ++ m.sort t,form)
   | ["type",t] => ("type " ++ m.sort t,form)
+  | ["subject",name] => ("subject " ++ pred name,form)
   | "claim" :: name :: types =>
     (String.intercalate " " ("claim" :: m.predicate name :: types.map m.sort),form)
   | "short" :: name :: args =>
@@ -29,12 +30,11 @@ private def Library.Mapping.wording (m : Mapping) (entry : String × String) : S
 /-- Deliberately read the dictionaries only for a publication request.
     Missing wording in one language cannot disable evaluation. -/
 def Compose.Assembly.vocabulary (a : Assembly) (lang grammar : String) : IO Prose.Vocabulary := do
-  let read := fun (path : System.FilePath) => do
-    IO.ofExcept ((Prose.column lang (← IO.FS.readFile path)).mapError fun e => s!"{path} — {e}")
-  let mut entries := (← a.terms.mapM read).flatten
+  let read := fun rename (path : System.FilePath) => do
+    IO.ofExcept ((Prose.locatedColumn lang path.toString (← IO.FS.readFile path) rename).mapError fun e => s!"{path} — {e}")
+  let mut entries := (← a.terms.mapM (read id)).flatten
   for i in a.instances do
-    let library := (← i.template.terms.mapM read).flatten
-    entries := entries ++ library.map i.mapping.wording
-  IO.ofExcept (Prose.vocabularyEntries lang grammar entries)
+    entries := entries ++ (← i.template.terms.mapM (read i.mapping.wording)).flatten
+  IO.ofExcept (Prose.fromColumns lang grammar entries)
 
 end Law

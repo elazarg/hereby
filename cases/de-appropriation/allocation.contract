@@ -1,0 +1,9 @@
+# A partial payment of due debts, without a designation. A proposed
+# allocation must account for the payment even with a sparse output type.
+unit Amount = EUR
+unit Payment = EUR
+define credited(d:Debt, k:Amount)
+define single_credit(d:Debt)
+  under "At most one amount per debt" if count k:Amount (credited(d,k)) <= 1
+define conserved()
+  under "Account for each unit paid" if determined() or sum p:Payment (paid(p)) > sum d:Debt, b:Amount (owes(d,b)) or sum d:Debt, k:Amount (credited(d,k)) = sum p:Payment (paid(p))

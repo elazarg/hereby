@@ -1,10 +1,35 @@
 import Law.Publish
 import Law.Prose.Agreement
+import Lean.Data.Json
 
 /-! Vocabulary for controlled sentences. A template names one predicate
     and each argument position occurs exactly once. The binding of a role
     includes its sort. Neither the clauses nor their order live here. -/
 namespace Law.Prose
+
+/-- A style selects printer rules. Reading always considers all licensed
+    forms, so changing the selection cannot disambiguate a sentence. -/
+structure Style where
+  negatives : Bool := true
+  headings : Bool := true
+  coordination : Bool := false
+  deriving DecidableEq, Lean.ToJson
+
+namespace Style
+
+def rules := ["negatives","headings","coordination"]
+
+def select (s : String) : Except String Style := do
+  match s with
+  | "explicit" => return ⟨false,false,false⟩
+  | "direct" => return ⟨true,false,false⟩
+  | "compact" => return ⟨true,true,true⟩
+  | _ =>
+    let keys := s.splitOn ","
+    unless keys.Nodup && keys.all rules.contains do throw s!"invalid wording rules {s}"
+    return ⟨keys.contains "negatives",keys.contains "headings",keys.contains "coordination"⟩
+
+end Style
 
 /-- The words of a claim may occur inside a predicate without testing
     that claim. Slots point into the surrounding predicate's arguments. -/
@@ -16,6 +41,12 @@ structure Mention where
   left : String
   right : String
 
+structure EntrySource where
+  file : String
+  line : Nat
+  key : String
+  deriving Lean.ToJson
+
 structure Vocabulary where
   grammar : Words
   roles : List ((String × String) × String)
@@ -26,6 +57,9 @@ structure Vocabulary where
   shortForms : List (String × List String × String) := []
   headingRoles : List String := []
   agreement : Agreement := {}
+  subjects : List (String × Nat) := []
+  style : Style := {}
+  sources : List (String × EntrySource) := []
 
 def column (lang table : String) : Except String Words := do
   let lines := (table.splitOn "\n").map (·.trimAscii.toString)
@@ -42,6 +76,18 @@ def column (lang table : String) : Except String Words := do
     entries := entries.push (key,form)
   unless (entries.toList.map Prod.fst).Nodup do throw "duplicate vocabulary key"
   return entries.toList
+
+/-- Preserve the original line and key even if a library binding qualifies
+    the predicate or substitutes a local sort name. -/
+def locatedColumn (lang file table : String)
+    (rename : String × String → String × String := id) :
+    Except String (List ((String × String) × EntrySource)) := do
+  let rows ← column lang table
+  let lines := (table.splitOn "\n").zipIdx.filterMap fun (line,n) =>
+    let s := line.trimAscii
+    if s.isEmpty || s.startsWith "#" then none else some (n+1)
+  return (rows.zip lines.tail).map fun (entry,line) =>
+    (rename entry,⟨file,line,entry.1⟩)
 
 private def positions (pattern : String) : Except String (List Nat) := do
   let slots ← ((pattern.splitOn "$").drop 1).mapM fun s => do
@@ -112,6 +158,7 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
   let mut patterns := []
   let mut claims := []
   let mut shortForms := []
+  let mut subjects := []
   unless (terms.map Prod.fst).Nodup do throw "duplicate vocabulary key across tables"
   for (key,s) in terms do
     match key.splitOn " " with
@@ -127,6 +174,10 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
       let kind := (key.takeWhile (· != ' ')).toString
       agreement := {agreement with forms := ((kind,name),← Agreement.paradigm s) :: agreement.forms}
     | ["role",name,sort] => roles := ((name,sort),s) :: roles
+    | ["subject",name] =>
+      if s == "-" then continue
+      let some (n+1) := s.toNat? | throw s!"expected subject slot for {name}"
+      subjects := (name,n+1) :: subjects
     | "short" :: name :: bound =>
       if bound.isEmpty || !bound.Nodup || !hasLiteral s then throw s!"invalid short form {key}"
       if (shortForms.lookup name).isSome then throw s!"repeated short form {name}"
@@ -164,16 +215,26 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
   for (name,types,_) in claims do
     let some meaning := predicates.lookup name | throw s!"missing wording for {name}"
     unless (← positions meaning).length == types.length do throw s!"wrong arity for {name}"
+  for (name,n) in subjects do
+    let some p := predicates.lookup name | throw s!"unknown subject predicate {name}"
+    unless !name.startsWith "!" && p.startsWith ("$" ++ toString n ++ " ") &&
+        (mentions.lookup name).isNone && (shortForms.lookup name).isNone do
+      throw s!"subject {name} needs a leading slot {n} in a full positive phrase without a mention"
   unless ((roles.map Prod.snd) ++ values.map Prod.snd).Nodup do throw "ambiguous name in vocabulary"
   unless (roles.map fun e => e.1.1).Nodup do throw "each role must have one sort in this vocabulary"
   unless (sorts.map Prod.snd).Nodup do throw "ambiguous type name"
   unless (predicates.map Prod.snd).Nodup do throw "ambiguous predicate in vocabulary"
-  return ⟨forms,roles,values,sorts,predicates,mentions,shortForms,[],agreement⟩
+  return {grammar := forms,roles,values,sorts,predicates,mentions,shortForms,agreement,subjects}
 
 def vocabularyFrom (lang grammar : String) (tables : List String) : Except String Vocabulary := do
   vocabularyEntries lang grammar (← tables.mapM (column lang)).flatten
 
 def vocabulary (lang grammar terms : String) := vocabularyFrom lang grammar [terms]
+
+def fromColumns (lang grammar : String) (rows : List ((String × String) × EntrySource)) :
+    Except String Vocabulary := do
+  let v ← vocabularyEntries lang grammar (rows.map Prod.fst)
+  return {v with sources := rows.map fun (entry,source) => (entry.1,source)}
 
 namespace Vocabulary
 
@@ -185,6 +246,18 @@ def underHeading (v : Vocabulary) (roles : Binding) :=
 def abbreviations (v : Vocabulary) :=
   v.shortForms.filterMap fun (name,bound,s) =>
     if bound.all v.headingRoles.contains then some (name,bound.map Term.role,s) else none
+
+/-- Only an adjacent affirmative conjunct may supply a subject. A name
+    shared across two different scopes is never a licence for omission. -/
+def subject (v : Vocabulary) (a : Call) : Option (Term × Nat) := do
+  let n ← v.subjects.lookup a.name
+  let t ← a.args[n-1]?
+  guard (t matches .role _)
+  return (t,n)
+
+def lastSubject (v : Vocabulary) : Formula → Option (Term × Nat)
+  | .call a | .and _ (.call a) => v.subject a
+  | _ => none
 
 def word (v : Vocabulary) (k : String) := (v.grammar.lookup k).getD ""
 
@@ -229,7 +302,7 @@ def equality (v : Vocabulary) (x y : Term) (neg : Bool) : Except String String :
 
 /-- Read by matching predicate templates, never by looking up a clause.
     Permutations are inverted here, including for same-sort arguments. -/
-def atom (v : Vocabulary) (s : String) : Except String Formula := do
+private def matchesOf (v : Vocabulary) (s : String) : Except String (List Formula) := do
   let parts := (s.splitOn "‹").drop 1
   let names := parts.map fun p => (p.takeWhile (· != '›')).toString
   let args ← names.mapM v.readTerm
@@ -249,6 +322,13 @@ def atom (v : Vocabulary) (s : String) : Except String Formula := do
         pure (Formula.equal x y)
       else pure (.call ⟨name,context ++ ordered⟩)
     candidates := (if neg then .neg q else q) :: candidates
+  return candidates
+
+def atom (v : Vocabulary) (s : String) (previous : Option Term := none) : Except String Formula := do
+  let mut candidates ← v.matchesOf s
+  if let some t := previous then
+    for q in ← v.matchesOf ((← v.term t) ++ " " ++ s) do
+      if (v.lastSubject q).map Prod.fst == some t then candidates := q :: candidates
   match candidates with
   | [q] => return q
   | [] => throw s!"unrecognized phrase {s}"

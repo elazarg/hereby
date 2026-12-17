@@ -152,7 +152,8 @@ private def constraint (b : Book) (inputs : List (Atom × Expr Parameter)) :
   if d == .result false then throw "no admissible world"
   return if d == .result true then .lit true else allowed
 
-private def rows (b : Book) (i : Input) : Except String (List Atom) := do
+/-- The declared product, before applying the omission policy. -/
+def inputRows (b : Book) (i : Input) : Except String (List Atom) := do
   let roles := i.sorts.zipIdx.map fun (s,n) => (toString n,s)
   return (← b.assign [] roles).map fun env => Atom.mk i.name (env.reverse.map fun (_,_,v) => v)
 
@@ -166,7 +167,7 @@ def record (b : Book) : Except String (List (Atom × Expr Parameter)) := do
   let mut inputs := b.evidence.toArray
   for i in b.inputs do
     i.checkRoles
-    for a in ← b.rows i do
+    for a in ← b.inputRows i do
       if raw.contains a then continue
       match i.mode with
       | .required => continue

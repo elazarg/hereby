@@ -1,6 +1,5 @@
 language | en | he
 role f Flight | flight F | טיסה א
-role g Flight | flight G | טיסה ב
 role k Km | distance K in km | מרחק בקילומטרים
 role d Days | number of days D | מספר ימים
 role h Hours | number of hours H | מספר שעות
@@ -31,6 +30,8 @@ excused | the carrier is excused from payment for $1 | המוביל פטור מ�
 !excused | the carrier has no exemption for $1 | אין למוביל פטור לגבי $1
 entitled | the passenger is entitled to compensation for $1 | הנוסע זכאי לפיצוי עבור $1
 !entitled | the passenger has no entitlement to compensation for $1 | הנוסע אינו זכאי לפיצוי עבור $1
+elected_reduction | the carrier chose to reduce compensation for $1 | המוביל בחר להפחית את הפיצוי עבור $1
+may_reduce | the carrier may reduce compensation for $1 | המוביל רשאי להפחית את הפיצוי עבור $1
 reduced | the reduction applies to $1 | ההפחתה חלה על $1
 !reduced | the reduction does not apply to $1 | ההפחתה אינה חלה על $1
 compensation | the compensation for $1 is $2 | הפיצוי עבור $1 הוא $2

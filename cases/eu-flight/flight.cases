@@ -36,6 +36,7 @@ yes informed(F,3)
 yes rerouted(F)
 yes earlier(F,1)
 yes later(F,2)
+yes elected_reduction(F)
 ? ask compensation(F,125) = always
 ? ask compensation(F,250) = never
 ? why compensation(F,125) = 7.2 Reduced by half [b=250]!
@@ -98,6 +99,7 @@ yes distance(F,5600)
 yes cancelled(F)
 yes rerouted(F)
 yes later(F,4)
+yes elected_reduction(F)
 ? ask compensation(F,300) = always
 ? ask compensation(F,600) = never
 
@@ -118,3 +120,36 @@ vary occurred(F) = storm
 assume occurred(@F)
 ? ask extraordinary(F) = always
 ? ask compensation(F,250) = never
+
+== An offer alone establishes neither notice nor the arrival time needed for a reduction
+book rules.law
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+yes rerouted(F)
+yes elected_reduction(F)
+? ask excused(F) = never
+? ask may_reduce(F) = never
+? ask compensation(F,250) = always
+
+== Zero hours is evidence. Under seven days still requires proof of notice and departure time
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+yes rerouted(F)
+yes later(F,0)
+vary earlier(F,0) = departure
+vary informed(F,3) = notice
+? ask excused(F) = notice and departure
+? ask compensation(F,250) = not (notice and departure)
+
+== The reduction is optional on the same record
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+yes rerouted(F)
+yes later(F,2)
+vary elected_reduction(F) = choose
+? ask may_reduce(F) = always
+? ask compensation(F,125) = choose
+? ask compensation(F,250) = not choose

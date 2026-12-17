@@ -1,4 +1,6 @@
 yes perishable()
 yes does(driver, distribution)
-yes does(packer, packing)
+yes does(packer, packing_for_shipment)
+# Illustrative contrast. Packing for distribution need not include shipping or distributing.
+yes does(dispatch_packer, packing_for_distribution)
 yes distribution_separate()

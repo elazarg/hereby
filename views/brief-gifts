@@ -1,9 +1,9 @@
 language | en | he
 short נמסר donor donee | $1 was delivered as a gift | $1 נמסר במתנה
-short נמסר_מסמך donor donee | a document conferring title to $1 was delivered | נמסר מסמך המקנה את $1
+short נמסר_מסמך donor donee | a document entitling the recipient to receive $1 was delivered | נמסר מסמך המזכה את המקבל לקבל את $1
 short ברשות_המקבל donor donee | the donee already possesses $1 | $1 כבר ברשות המקבל
 short הודעת_הנותן donor donee | notice of the gift of $1 was given | ניתנה הודעה על מתן $1
-short !דחה donor donee | $1 was not rejected in due time | $1 לא נדחה בזמן סביר
+short !דחה donor donee | no timely rejection of $1 was communicated to the donor | לא נמסרה לנותן הודעת דחייה של $1 בזמן סביר
 short הובטח donor donee | $1 was promised | הובטח לתת את $1
 short בכתב donor donee | the promise of $1 was in writing | ההתחייבות לתת את $1 נעשתה בכתב
 short !שינה_מצבו donor donee | the donee has not changed position in reliance on the promise of $1 | המקבל לא שינה את מצבו בהסתמך על ההתחייבות לתת את $1
@@ -13,7 +13,7 @@ short הרעה_ניכרת donor donee | the financial position of the donor of $
 short הסכמה donor donee | consent to the gift of $1 is presumed | קיימת חזקת הסכמה לקבלת $1
 short הקניה donor donee | title to $1 passes | הבעלות ב־$1 עוברת
 short התחייבות donor donee | the undertaking to give $1 is established | קיימת התחייבות לתת את $1
-short proposed donor donee | the gift of $1 was proposed | מתן $1 הוצע
+short הוצע donor donee | the gift of $1 was proposed | מתן $1 הוצע
 short delivered donor donee | $1 was handed over | $1 נמסר
 short reasonable donor donee | the interval from $2 to $3 is judged reasonable for $1 | פרק הזמן מ־$2 עד $3 נחשב סביר לגבי $1
 short due donor donee | a reply at $2 about $1 would be in due time | תשובה ב־$2 על $1 תהיה במועד

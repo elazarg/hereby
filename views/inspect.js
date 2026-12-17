@@ -92,6 +92,13 @@ function paragraph(pair,block,lang,other) {
     if(!text){cell.append(p.text);continue}
     if(p.text.startsWith(' '))cell.append(' ');
     const el=add(cell,'span',text,'word '+category(p.kind));
+    if(text.startsWith('‹') && text.endsWith('›')){
+      el.replaceChildren();
+      add(el,'span','‹','delimiter');
+      el.append(text.slice(1,-1));
+      add(el,'span','›','delimiter');
+    }
+    if(p.change)el.classList.add('rephrased');
     const word={el,part:p,lang,origin:block.origin};
     if(p.kind==='label')el.dir='auto';
     el.word=word; words.push(word);
@@ -112,14 +119,19 @@ function paragraph(pair,block,lang,other) {
   }
 }
 function showBook(book,edition) {
+  styledBook=book;styledEdition=edition;
+  const shown=displayBlocks(edition);
+  styleSummary(edition,shown);
+  byId('compactGuide').hidden=!book.audit||!['en','he'].some(l=>activeRules(l).includes('headings'));
   trail.length=0;
   dismiss(); clearJump();
   reading.replaceChildren();source.replaceChildren();
   words=[];lines=[];implicit.clear();
   origins=edition.parts;
   signatures=edition.signatures;
-  const other=edition.amendment?.sameSource ? book.editions[0] :
+  const alternative=edition.amendment?.sameSource ? book.editions[0] :
     book.diff && book.editions.find(e=>e!==edition);
+  const other=alternative&&displayBlocks(alternative);
   let previous='';
   edition.en.forEach((block,i)=>{
     const origin=owner(block.origin);
@@ -128,7 +140,7 @@ function showBook(book,edition) {
       previous=origin;
     }
     const pair=add(reading,'div','','pair');
-    for(const lang of ['en','he'])paragraph(pair,edition[lang][i],lang,other?.[lang][i]?.parts);
+    for(const lang of ['en','he'])paragraph(pair,shown[lang][i],lang,other?.[lang][i]?.parts);
   });
   byId('claimKey').hidden=byId('claimGuide').hidden=!words.some(w=>w.part.mention);
   edition.source.split('\n').slice(0,-1).forEach((text,i)=>{
@@ -142,14 +154,21 @@ function showBook(book,edition) {
 }
 function highlight(word){
   const p=word?.part;
+  // The explicit negator has its own span. A direct negative folds
+  // both that span and the positive predicate into one expression.
+  const split=p?.kind==='neg' && p.node.endsWith('.not');
+  const scope=split?parentOf(p.node):p?.node;
+  const direct=part=>part?.change?.rules.includes('negatives');
   const args=p?.mention?.slots.map(i=>parentOf(p.node)+'.'+i);
   const bindings=new Set();
   if(p)for(const item of implicit.values())if(parentOf(item.node)===p.node)bindings.add(item.target);
   for(const {el,part:q} of words){
-    const hot=p && p.node===q.node;
+    const hot=p && (p.node===q.node || (split && direct(q) && scope===q.node) ||
+      (direct(p) && q.node===scope+'.not'));
     const related=p?.target && p.target===q.target && !!p.mention===!!q.mention &&
       (p.kind!=='value'||q.code===p.code);
-    const operand=args?args.includes(q.node):p && q.node.startsWith(p.node+'.') && p.kind!=='heading';
+    const operand=args?args.includes(q.node):p && p.kind!=='heading' &&
+      (q.node.startsWith(scope+'.') || (split && q.node===scope));
     el.classList.toggle('hot',!!hot);
     el.classList.toggle('related',!!related&&!hot);
     el.classList.toggle('operand',(!!operand||bindings.has(q.node))&&!hot&&!related);
@@ -220,10 +239,26 @@ function describe(word){
     if(p.code.startsWith('not '))detail='The negation applies to the surrounding test. The claim itself stays positive.';
     else if(p.node!==p.target)detail=p.kind==='input'?'The record supplies the answer to this question about the claim.':'The grounds for this rule determine what is established about the claim.';
   }
-  if(p.kind==='input' && sourceFor(p.target).textContent.endsWith(' closed'))
-    detail+=' Unlisted rows are false.';
-  if(p.kind==='input' && sourceFor(p.target).textContent.endsWith(' open'))
-    detail+=' Each unlisted row awaits its own finding.';
+  const evidence=byId('evidence');
+  evidence.replaceChildren();
+  if(p.kind==='input'){
+    const table=styledEdition.tables[p.target.slice(6)];
+    const policy={closed:'Unlisted rows count as false.',open:'Each unlisted row awaits its own finding.',
+      required:'Every row read by the rules must be supplied.'};
+    add(evidence,'small',table.policy+' input · whole table');
+    add(evidence,'div',table.yes+' yes · '+table.no+' explicit no · '+table.varying+' varying · '+table.omitted+' unlisted');
+    add(evidence,'div',policy[table.policy]);
+    if(table.omitted)add(evidence,'code','Example omission · '+table.examples[0]).dir='ltr';
+  }
+  if(p.kind==='role'||p.kind==='type'){
+    const sort=p.kind==='role'?p.code.split(':').at(-1):p.code;
+    const roster=styledEdition.rosters[sort];
+    if(roster){
+      add(evidence,'small',roster.carrier+' · '+roster.values.length+' possible values');
+      add(evidence,'div',roster.values.join(', ')).dir='auto';
+    }
+  }
+  evidence.hidden=!evidence.childElementCount;
   if(p.kind==='role' && p.target===p.node)
     detail='This introduces the role. Its type lists the possible values. Highlighted uses share this binding.';
   const location=p.mention && !p.target?'':owner(p.target||origin);
@@ -235,7 +270,10 @@ function describe(word){
     const record=owner('fact.'+p.target.slice(6));
     if(record)detail+=' Observations come from '+record+'.';
   }
-  if(inherited(p.node+'.1',lang)){
+  if(p.change?.rules.includes('coordination')){
+    title+=' · shared subject';
+    detail='The preceding conjunct supplies the subject. '+detail;
+  }else if(p.change?.rules.includes('headings')){
     title+=' · short wording';
     detail='The highlighted roles come from the heading. '+detail;
   }
@@ -246,12 +284,19 @@ function describe(word){
   byId('owner').textContent=location;
   byId('code').textContent=p.code;
   byId('explanation').textContent=detail;
+  const separate=p.kind==='neg' && p.node.endsWith('.not');
+  const opposite=lang==='en'?'he':'en';
+  const folded=separate && findWord(parentOf(p.node),opposite)?.part;
+  if(folded?.change?.rules.includes('negatives'))traceWording(folded,opposite);
+  else traceWording(parent?.part||p,lang);
   const patterns=byId('patterns');
   patterns.replaceChildren();
-  const patternId=parent?parent.part.node:p.node;
+  const patternId=separate?parentOf(p.node):parent?parent.part.node:p.node;
   for(const language of ['en','he']){
-    const template=findWord(patternId,language)?.part.pattern;
+    let template=findWord(patternId,language)?.part.pattern;
     if(!template)continue;
+    const neg=findWord(patternId+'.not',language);
+    if(neg)template=neg.part.text+' ('+template+')';
     const row=add(patterns,'div','');
     row.lang=language;row.dir=language==='he'?'rtl':'ltr';
     for(const bit of template.split(/(\$\d+)/)){
@@ -267,11 +312,13 @@ function describe(word){
   const slots=byId('slots');
   slots.replaceChildren();
   if(!patterns.hidden){
-    const fields=signatures[(parent||word).part.target];
+    const fields=signatures[findWord(patternId,lang)?.part.target];
     for(let index=1; ;index++){
       const node=patternId+'.'+index;
       const hidden=inherited(node,lang);
-      const arg=findWord(hidden?hidden.target:node,lang);
+      let source=hidden;
+      while(source?.antecedent && inherited(source.antecedent,lang))source=inherited(source.antecedent,lang);
+      const arg=findWord(source?.antecedent||source?.target||node,lang);
       if(!arg)break;
       const row=add(slots,'div','');
       if(index===p.slot)row.className='current';
@@ -280,7 +327,7 @@ function describe(word){
       add(row,'bdi',arg.part.text);
       if(hidden){
         row.classList.add('inherited');
-        const button=add(row,'button','From heading ↗');
+        const button=add(row,'button',hidden.antecedent?'From subject ↗':'From heading ↗');
         button.onclick=()=>navigate(word.el,arg);
       }else add(row,'bdi',arg.part.code).dir='ltr';
     }

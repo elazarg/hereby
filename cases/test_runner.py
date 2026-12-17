@@ -44,6 +44,23 @@ define accepted()
         self.scenario.run(self.folder, self.compare)
         self.scenario.run(self.folder, self.reports)
 
+    def test_quantity_range_is_separate_from_the_candidate_type(self):
+        args = ["value", "books/ledger.law", "sum i:Item, a:Amount (payable(i,a))"]
+        code, out, err = check.law(args + ["--into", "Amount"])
+        self.assertEqual(code, 2, err)
+        self.assertEqual(out.splitlines(), ["5  ¬?journey", "9  ?journey  outside Amount"])
+        code, out, err = check.law(["value", "examples/typed/delivery.law",
+                                    "5:Rate * 2:Days", "--into", "Days"])
+        self.assertEqual(code, 1)
+        self.assertIn("cannot put crown in Days", err)
+
+    def test_failure_needs_a_counterexample_for_the_requested_property(self):
+        line = "verify promise.contract = fails conserved()"
+        for reply in [(1, "", "syntax error"), (2, "contract failed at different() on []", ""),
+                      (0, "verified conserved on 1 tuples in all admissible records", "")]:
+            with patch.object(check, "law", return_value=reply), self.assertRaises(check.Failure):
+                self.scenario.run(self.folder, line)
+
     def test_same_answer_on_a_smaller_domain(self):
         before, after = self.folder / "full.law", self.folder / "limited.law"
         source = "input p()\nvary p() = x\ndefine ok()\nunder Original if p()\n"

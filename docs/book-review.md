@@ -1,0 +1,67 @@
+# Book review at `ad84251`
+
+The strongest tests separate a change in the rule from a change in the information supplied to it. The largest gaps occur where **a missing row acquires a substantive meaning**. In `cases/**/*.law`, 153 of 156 input declarations are closed, counting Hebrew declarations and counting each source file once. This works well for an enumerated list of ballots. It deserves an explicit justification for notice, dates and proof.
+
+I compared the 19 sets of supplied excerpts with their encodings and scenarios, surveyed the 12 books, examples, libraries and vocabularies, and replayed the reader's 33 editions of 20 examples in English and Hebrew. All 66 readings recovered their compact source and the paired annotations agreed. This checks the translation machinery. A shared mistake in both dictionaries survives it.
+
+All findings below concern that revision. The tests use the supplied texts as their reference, with no external validation of the law. Counterexamples are additional records or explicit alternative interpretations run in temporary files. Each case name refers to its directory in [cases](../cases), principally `SOURCE*.md` and `rules.law`. The examples test the limits of the encodings, including some deliberately narrow illustrations.
+
+## Changes after the review
+
+The observations below preserve the results at `ad84251`. The current corpus has additional checks for absent flight measurements, the choice to reduce compensation, admission and permitted uses of evidence, companies in a chain, a proposal before presumed consent, reversed event dates, shares and [payment conservation](../cases/de-appropriation/allocation.contract). Land charges now describes the limited conclusion tested by these provisions. The technical name `binds` remains for compatibility.
+
+**Overtime** now keeps the two parses and a worker who packs only for distribution. Neither exemption covers all the activities covered by the other. The canon can therefore produce an outcome that selecting either parse for everyone cannot. The [reader](../views/README.md#reading-styles) lets reviewers change phrasing independently of that choice. The [evidence commands](books.md#inspecting-the-record) help find omissions and test them in combination.
+
+Open questions include agency necessity and ratification, delivery on a holiday, electoral ties and attendance, competing transfers, and how much history a state description needs. Each requires an explicit interpretation or a scope decision. A successful round trip alone cannot decide one.
+
+## First regressions to add
+
+| Text and question | Reproduced result | Check to add |
+| --- | --- | --- |
+| [Flight](../cases/eu-flight/rules.law), arts. 5 and 7. What has the carrier shown? | With the four facts below, `why excused(F)` cites 5.1.c.iii unconditionally. Missing notice, departure and arrival each sum to zero. `reduced(F)` also holds. | Require a witness for each measurement used. Keep a measured zero distinct from an absent row. Separate permission to halve compensation from exercise of that choice. |
+| [Hearsay](../cases/us-hearsay/rules.law), rule 105. Was the evidence admitted? | The mechanic's warning with a timely request gives `instruct(warning)` even while exclusion for defect awaits the other-provision question. Adding an admission finding to the ground changes the answer exactly when admission is false. | Distinguish offering, admitting and admissibility by purpose. A non-hearsay use may face another bar. Include an admitted use and an impermissible use in the instruction test. |
+| [Land charges](../cases/uk-land-charges/rules.law), §4. What has been established? | Even the empty record gives `binds(option,bank)`. Negating these two routes to voidness proves a much narrower statement than “binds” or “מחויב מכוח”. | Narrow both headings or supply a validity premise. Keep the single purchase explicit when using one completion time for several people. |
+| [Subsidiaries](../cases/uk-subsidiary/rules.law), §1159(1). Can a person link two companies? | Add `yes majority(N,S)` and `yes majority(H,N)`. The book derives `subsidiary(S,H)` through N, identified as a person in the scenarios. Checking company status at both ends of voting removes that result. | Guard all direct routes. Keep persons as potential nominees under (2). Also test a missing membership list separately from a certified empty list. |
+
+Reproduce the flight case with the reviewed rules and a built CLI.
+
+```sh
+book=$(mktemp)
+git show ad84251:cases/eu-flight/rules.law > "$book"
+cat >> "$book" <<'RECORD'
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+yes rerouted(F)
+RECORD
+.lake/build/bin/law why "$book" 'excused(F)'
+.lake/build/bin/law ask "$book" 'nothing(F)'
+rm "$book"
+```
+
+## Where two readings part
+
+**Gifts.** [Section 6](../cases/il-gift/SOURCE.md) says “המזכה אותו לקבלו”. The document entitles the recipient to receive the item. “Conferring title” in [gift](../views/gift), [parties](../views/parties) and [brief-gifts](../views/brief-gifts) puts a conclusion inside the evidence. Preserve the distinction in Hebrew too, e.g. “מסמך המזכה את המקבל לקבל את דבר המתנה”. In [gifts.parts](../examples/contexts/gifts.parts), `הסכמה(Bo,Ari,מלגה)` is always true despite no proposal. Completion is false. Guard the presumption by the relevant transaction or call it the absence of timely rejection. Section 3 concerns notice to the donor after learning of the gift. The expanded direction and clock matter even when the participants disappear from the sentence. Section 5(c) also asks whether the circumstances justify withdrawal. The broad conduct phrase omits its target and that judgment.
+
+**Agency.** In [§5(a)](../cases/il-agency/SOURCE.md) “הדרושה באופן סביר” qualifies the act. For the sale scenario, adding a disputed necessity test to the ordinary route changes `bound(sale)` exactly when necessity fails. Either make that assessment an input or state where it was bundled. `ratified_at(sale,2)` and acquisition at 1 already yield protection without `ratified(sale)`. Derive the fact from the event or check their agreement. Section 15(a) describes treating authority as continuing. The name `indemnity` suggests a further remedy.
+
+**Overtime.** The [two parses](../cases/me-overtime/SOURCE.md) attach “distribution” differently. Test someone packing only for distribution and doing no distributing. The current `packing` applies on both readings. Restricting packing under the dairy's parse to packing for shipment changes `protected(packer)` from false to true in [the open example](../examples/parts/readings.parts). This assumes distinct purposes. If one entails the other, state that. Selecting the drivers' parse and requiring exemption under every parse coincide only under additional conditions.
+
+**Preemption.** [The scenarios](../cases/us-preemption) deliberately report conflict after removing the state's sole positive compliance ground. This removes every way to satisfy the test. Making state compliance vacuous after repeal instead gives no conflict in either generic-maker record. Name the intended amendment. The reader also calls the open input an agency response while `brand_strengthened` describes the brand's action. Separate those actors before asking who can act independently.
+
+## Checks that transfer between books
+
+| Pattern | Test or boundary |
+| --- | --- |
+| Output amounts | [Massachusetts](../cases/survivorship/massachusetts.law) accepts `yes joint(5000)` but candidate 2500 is absent. With neither order established the sum passed is 0. [German allocation](../cases/de-appropriation/allocation.law) likewise credits 0 on a payment of 500 against equal-rank debts of 600 and 400 if those balances alone form `Amount`. Require conservation and uniqueness on the stated scope, following [delivery](../examples/typed/delivery.contract). Treat rounding as a separate choice. |
+| Dates and events | UK nullity accepts 2019 proceedings for a 2022 wedding. US amendment accepts 1919 ratification of a 1933 submission. Both check only an upper bound. Reject reversed event order and define anniversary conventions. In nullity §12(2), test whether `present(refusal)` already includes applicability to the couple. |
+| Reachability | CISG art. 20(2) mentions inability to deliver. Offer on day 1, holiday deadline 4, acceptance sent 3 and received 5 gives a contract. Requiring a blocked delivery to start the extension changes this exactly when delivery was possible. Test day resolution separately from simultaneous events. |
+| Electorates | In the contingent election, 13 Adams ballots including one from an absent state still win with the 1824 tallies. Counting present ballots changes the result. Three vice-presidential tallies 99, 84, 84 yield three runners. State a tie policy as explicitly as for the House. Tidewater correctly counts justices once per result and separately per ground. Reuse [strict majority](../library/decision/majority.lib) only where electorate, threshold and witness requirements agree. |
+| Priority and history | COLREGs tests priority by disabling the actual overtaking ground. Rule 13(d) additionally needs a history where bearing changes before clearance. Chess tracks White's lost castling rights but comparison of all possible moves also needs the opponent's rights. HTTP's single-response test concerns GET. The already-succeeded PUT case deliberately leaves a gap. |
+| Knowledge and action | Recusal's inquiry defines what the judge learns, and assumes no prior knowledge. Compare inquiry, permitted reliance and power to act separately, as in [review](../books/review.law). In [title](../books/title.law), add `yes filed(Ada,Cy,open)`. When `?first` holds both Bo and Cy own at noon. Choose exclusivity, priority or joint title explicitly. |
+
+## What a reader should be able to inspect
+
+* **The factual question, finding and legal result.** In [survival.parts](../examples/parts/survival.parts), the wife's later death depends on `?wife_later`, evidence establishing it is always absent, and deemed survival depends on `?letter_admitted`. Keep the three links. Check that each issue denotes the intended claim and that contrary findings are excluded only when the chosen standard requires it.
+* **The compared records.** [The charter](../examples/properties/charter.law) can give `unequal(Bea,Bea)` when Bea failed but resides locally. Another record keeps the exam result and changes residence. “Favors A over B” and “מעדיפה את א על פני ב” sound like a comparison within one record. Name the alternative record in both headings.
+* **The assumptions behind a reused rule.** A clock can order events without deciding which notice counts. An evidence library can collect admitted positions without selecting a proof standard. For each disputed choice, retain two small manifests, one separating record, and a client property that must survive the change. [The registry exercise](../examples/decision/README.md) shows why passing the shared contract alone cannot guarantee a permitted action.

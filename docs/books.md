@@ -43,6 +43,23 @@ Argument positions belong to a relation's signature. Role names belong to the cl
 
 Inside a clause, `paid(p)` reads a role and `paid(@Jo)` reads a constant. Evidence and command-line questions are ground, so use `paid(Jo)` there. Zero-argument predicates use `()`. All role bindings are explicit and a nested binder cannot shadow one already in scope. A `for` witness ranges over its entire declared domain, including members with no positive evidence. Include a positive membership test if the rule needs one.
 
+## Inspecting the record
+
+An omitted row in a closed input can decide a case. A missing measurement can also produce a zero through an empty sum. The [flight book](../cases/eu-flight/rules.law) requires an actual time reading before using a bound on it. The [book review](book-review.md) gives the earlier counterexample.
+
+```sh
+law=.lake/build/bin/law
+book=examples/parts/gift.parts
+"$law" audit "$book" דחה
+"$law" reopen "$book" 'דחה(טבעת)' 'response(Noa,Ari,טבעת,reject,3)' 'reasonable(טבעת,1,3)'
+```
+
+`audit BOOK [RELATION]` typechecks the declarations and inventories every tuple in the selected input tables before applying defaults. It separates explicit yes, explicit no, varying and unlisted cells. It lists rosters, assumptions and uses such as negation, summation and quantification. A relation restricts the review to its dependencies plus the assumptions. This works on drafts and includes inactive clauses. The size of the inventory depends on the products of the declared domains. A flagged default is a place to investigate.
+
+`reopen BOOK 'result(args)' 'input(args)' ...` tests the effect on one result. It rebuilds the original and a copy where each selected cell awaits an answer, then compares the admissible records, answers and grounds. Repeated uses of a cell share one key. The gift example has two unlisted cells. Reopening either one alone changes nothing. Reopening both allows a timely rejection at time 3 even when the first response fails. The report gives a record that demonstrates the change.
+
+Select distinct fixed cells, including implicit negatives in closed tables. The original must build. A missing required fact remains an error, and existing unsettled or computed evidence cannot be split by this command. The ordinary enumeration limit applies. Append `--json` to either command for structured results.
+
 ## Admissible records
 
 An `assume` line is a condition on input rows. It can bind roles, compare quantities and refer to shared findings through those rows. Several assumptions must hold together. An undeclared or missing input still fails validation. Derived conclusions, provision switches and provider answers cannot decide whether a record is admitted. A book admitting no record is rejected.
@@ -160,6 +177,12 @@ The rent is always 5. The second query adds the distinct amounts, so it returns 
 In a `value` query a call argument that is outside the scope of any binder names a constant. Use `@rent` to refer to the item even inside a binding named `rent`. The type of the argument is still checked. In a book, keep the explicit `@` on constants in calls.
 
 A relation such as `total(n:Amount)` still filters candidates in `Amount`. Its extension can be empty when the actual sum lies outside that type. Use `value` for an unrestricted result. If later rules need a role for the result, supply a sufficient domain and check coverage. The [telegram example](../cases/cisg-formation/rules.law) requires the end of the specified period to occur on the supplied calendar. The [payment tests](../cases/de-appropriation/payment.cases) sum the computed shares to check that all the money is accounted for.
+
+```sh
+.lake/build/bin/law value books/ledger.law 'sum i:Item, a:Amount (payable(i,a))' --into Amount
+```
+
+The optional final `--into TYPE` checks units and prints every attainable value with its condition. Here 5 fits and 9 falls outside `Amount` when `?journey` holds. The command exits with status 2 if any value is outside and 1 for an invalid query, including incompatible units. It leaves the type unchanged. To check the actual relation for missing or duplicate results, use a [contract](../cases/de-appropriation/allocation.contract) over its outputs.
 
 The engine compares integers directly. A date calendar, rounding rule or allocation convention must be supplied separately. See the [quorum book](../books/quorum.law) and the [corresponding Lean example](../Law/Examples/Quorum.lean).
 

@@ -71,3 +71,17 @@ yes three_fourths(XXI, conventions, 19331205)
 yes within_seven_years(XXI)
 ? ask prohibition(19330220) = always
 ? ask prohibition(19331205) = never
+
+== Ratification before submission does not meet the seven-year condition (rules)
+book rules.law
+yes submitted(XVIII,19190116)
+yes three_fourths(XVIII,legislatures,19171218)
+? ask timely(XVIII) = never
+? ask operative(XVIII,19200117) = never
+
+== Ratification before submission does not meet the seven-year condition (general)
+book general.law
+yes submitted(XVIII,19190116)
+yes three_fourths(XVIII,legislatures,19171218)
+? ask timely(XVIII) = never
+? ask operative(XVIII,19200117) = never

@@ -45,7 +45,7 @@ define voidable()
   under 12 Voidable ground for g:Ground if present(g) and not voids(g) and not void()
 define in_time()
   under "13(2)(a) Period recorded" if within_three_years()
-  under "13(2)(a) Three years from the marriage" for m:Date, p:Date if wedding(m) and instituted(p) and p <= m + 30000
+  under "13(2)(a) Three years from the marriage" for m:Date, p:Date if wedding(m) and instituted(p) and m <= p and p <= m + 30000
 define barred(g:Ground)
   under 13.1 Approbation if approbation() and unjust()
   under 13.2 Three years if limited(g) and not in_time() and not leave()

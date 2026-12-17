@@ -10,3 +10,7 @@ yes no_other_provision(first,warning)
 yes no_other_provision(second,warning)
 vary timely_request(first) = at_first
 vary timely_request(second) = not at_first
+yes admitted(first,warning)
+yes permissible(first,warning,notice)
+yes barred(first,warning,defect)
+yes barred(second,warning,defect)

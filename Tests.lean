@@ -896,6 +896,7 @@ private def contexts : IO Unit := do
   let nh ← checkContexts h hearing [["first"],["second"]]
   expect (ng == 48 && nh > 0) "empty slice comparison"
   let m ← get gift.build
+  check m "הסכמה(Bo,Ari,מלגה)" "never"
   check m "completed(טבעת)" "?ari_to_noa"
   check m "handed_over(טבעת)" "always"
   check m "הקניה(Ari,Dan,טבעת)" "?ari_to_dan"
@@ -1309,7 +1310,92 @@ private def amendments : IO Unit := do
       unless both do expect (answer.condition.eval on.contains == on.isEmpty) "wrong projected answer"
   IO.println "amendments · domains, quantifiers, changed reasons, roster and disjoint comparisons"
 
+private def readingStyles : IO Unit := do
+  let grammar ← IO.FS.readFile "views/grammar"
+  let terms := "language | en | he
+role x Person | the sender | השולח
+role y Person | the recipient | המקבל
+first | $1 signed | $1 חתם
+second | $2 addressed $1 | $1 קיבל פנייה מאת $2
+!second | $2 did not address $1 | $1 לא קיבל פנייה מאת $2
+subject first | 1 | 1
+subject second | 2 | 1
+out | $1 gave notice to $2 | $1 הודיע ל־$2"
+  let b ← get (Text.read "type Person = Ada, Bo
+input first(Person) closed
+input second(Person,Person) closed
+define out(x:Person,y:Person)
+under Same if first(x) and second(y,x)
+under Other if first(x) and second(x,y)
+under Negative if first(x) and not second(y,x)
+under Disjunction if first(x) or second(y,x)")
+  for lang in ["en","he"] do
+    let rows ← get (Prose.locatedColumn lang "sample" terms)
+    let v ← get (Prose.fromColumns lang grammar rows)
+    let compact := {v with style := ← get (Prose.Style.select "compact")}
+    let (page,blocks) ← get (compact.inspect b)
+    expect ((← get (v.variants b blocks)).length == 8) "missing reading style"
+    let pieces := blocks.flatMap (·.parts)
+    let [omitted] := pieces.filter (·.kind == "implicit") | throw (IO.userError "incorrect subject elision")
+    let (clause,slot) := if lang == "en" then ("c0",2) else ("c1",1)
+    expect (omitted.slot == slot && omitted.antecedent == s!"r0.{clause}.body.l.1" &&
+      omitted.target == "r0.head.1" && omitted.node == s!"r0.{clause}.body.r.{slot}") "lost subject"
+    expect (pieces.any fun p => p.change.any fun e =>
+      e.rules == ["coordination"] && e.keys.contains "subject second" && e.expanded.contains "‹")
+      "missing wording source"
+    let explicit := {v with style := ← get (Prose.Style.select "explicit")}
+    let long ← get (explicit.publish b)
+    expect (long != page && long.contains (v.word "neg")) "no explicit negative"
+    discard <| get (Text.checkRecovery b (← get (explicit.read page)))
+    discard <| get (Text.checkRecovery b (← get (compact.read long)))
+    expect ((v.sources.lookup "subject second").map Prose.EntrySource.line == some 8) "lost dictionary line"
+  let ambiguous ← get (Prose.vocabulary "en" grammar (terms ++ "\nother | addressed $1 | אחר $1"))
+  let reading := {ambiguous with style := ← get (Prose.Style.select "compact")}
+  let .error message := reading.publish b | throw (IO.userError "published ambiguous ellipsis")
+  expect (message.contains "ambiguous phrase") message
+  expect (Prose.Style.select "headings,unknown").toOption.isNone "unknown style accepted"
+  expect (Prose.vocabulary "en" grammar (terms.replace "2 | 1" "1 | 1")).toOption.isNone
+    "noninitial subject accepted"
+  IO.println "styles · per-language subjects, clause boundaries, all eight selections, sources and ambiguity"
+
+private def evidenceAudit : IO Unit := do
+  let g := (← Compose.load "examples/parts/gift.parts").book
+  let target ← get (Text.atom "דחה(טבעת)")
+  let reply ← get (Text.atom "response(Noa,Ari,טבעת,reject,3)")
+  let due ← get (Text.atom "reasonable(טבעת,1,3)")
+  let a ← get (Evidence.audit g (some target.name))
+  let some replies := a.tables.find? (·.name == "response") | throw (IO.userError "missing replies")
+  expect (replies.omitted == 160 && replies.yes == 1 && replies.varying == 1 &&
+    a.boundaries.any (·.kind == "every")) "omission count or assumption"
+  for change in [[reply],[due],[reply,due]] do
+    let r ← get (Evidence.reopen g target change)
+    let [x] := r.results | throw (IO.userError "no comparison")
+    expect (x.witness.isSome == (change.length == 2)) "joint default dependence"
+  let disputed ← get (Text.atom "reasonable(טבעת,1,2)")
+  expect (Evidence.reopen g target [disputed]).toOption.isNone "silently split a finding"
+  let record ← get (Text.read "type T = a,b,c
+input i(T) closed
+no i(a)
+yes i(b)
+define out()
+under Scope if every t:T (not i(t))")
+  let [t] := (← get (Evidence.audit record)).tables | throw (IO.userError "missing inventory")
+  expect (t.examples == ["i(c)"] && t.no == 1 && t.yes == 1) "explicit no confused with omission"
+  let incomplete := {record with inputs := record.inputs.map fun i => {i with mode := .required}}
+  discard <| get (Evidence.audit incomplete)
+  expect (Evidence.reopen incomplete ⟨"out",[]⟩ [⟨"i",["c"]⟩]).toOption.isNone
+    "reopening accepted a missing required input"
+  let modal ← get (Text.read "input p() closed
+define possible()
+under May if across some record (p())")
+  let r ← get (Evidence.reopen modal ⟨"possible",[]⟩ [⟨"p",[]⟩])
+  let [row] := r.results | throw (IO.userError "no modal comparison")
+  expect (row.disagreement.render == "always") "reopening changed only the current value"
+  IO.println "evidence · explicit and default negatives, joint reconsideration, required inputs and alternatives"
+
 def main : IO Unit := do
+  readingStyles
+  evidenceAudit
   focused
   amendments
   libraries

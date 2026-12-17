@@ -1,7 +1,9 @@
 # Exemption F. Drivers distribute perishable food and pack nothing.
 yes perishable()
 yes does(driver, distribution)
-yes does(packer, packing)
+yes does(packer, packing_for_shipment)
+# Illustrative contrast. Packing for distribution need not include shipping or distributing.
+yes does(dispatch_packer, packing_for_distribution)
 yes does(canner, canning)
 
 == the dispute: the drivers' right to overtime turns on the reading and on nothing else
@@ -10,7 +12,7 @@ vary distribution_separate() = oakhurst
 ? ask overtime(packer) = false
 ? ask overtime(canner) = false
 
-== ambiguity: the drivers are not exempt on every reading; the packers are
+== ambiguity: the drivers are not exempt on every reading; the shipment packer is
 vary distribution_separate() = oakhurst
 ? ask exempt(driver) --all oakhurst = never
 ? ask exempt(packer) --all oakhurst = always
@@ -19,16 +21,23 @@ vary distribution_separate() = oakhurst
 ? ask protected(canner) = never
 ? ask overtime(driver) --all oakhurst = never
 
+== Packing only for distribution separates the readings in the opposite direction
+vary distribution_separate() = oakhurst
+? ask exempt(dispatch_packer) = not oakhurst
+? ask overtime(dispatch_packer) = oakhurst
+? ask protected(dispatch_packer) = always
+
 == the holding: the narrow reading of the exemption
 no distribution_separate()
 ? ask overtime(driver) = always
+? ask protected(dispatch_packer) = never
 
-== the two readings as clauses: striking the disputed clause gives the drivers' reading
+== striking the independent distribution clause removes that ground for the driver
 vary distribution_separate() = oakhurst
 ? ask overtime(driver) --without F Distribution on its own = always
 ? ask overtime(driver) --vary F Distribution on its own = not (oakhurst and [F Distribution on its own])
 
-== If the broad reading is settled, the canon has no ambiguity to resolve
+== If the dairy reading is settled, the canon has no ambiguity to resolve
 yes distribution_separate()
 ? ask protected(driver) = never
 ? ask protected(driver) --without F Distribution on its own = always

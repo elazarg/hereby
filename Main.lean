@@ -4,10 +4,13 @@ import Law.Output
 open Law
 
 private def usage := "law [--lexicon FILE | --prose LANGUAGE TERMS] COMMAND ...
-law publish BOOK LANGUAGE TERMS
-law inspect BOOK LANGUAGE TERMS
+law publish BOOK LANGUAGE TERMS [--style STYLE]
+law inspect BOOK LANGUAGE TERMS [--style STYLE | --styles]
+STYLE = explicit, direct, compact or a comma-separated subset of negatives,headings,coordination
 law source BOOK
 law trace BOOK RELATION
+law audit BOOK [RELATION] [--json]
+law reopen BOOK 'result(args)' 'input(args)' ... [--json]
 law forget BOOK RESULT INPUT.ROLE ... [--json]
 law transcribe BOOK LEXICON
 law check BOOK
@@ -17,7 +20,7 @@ law verify BOOK [CONTRACT]
 law possible BOOK [--json]
 law run BOOK
 law ask BOOK 'result(args)' [--all finding | --some finding] [--vary label] [--without label] [--json | --full-json]
-law value BOOK 'quantity' [--vary label] [--without label]
+law value BOOK 'quantity' [--vary label] [--without label] [--into TYPE]
 law why BOOK 'result(args)' [--vary label] [--without label] [--json]
 law plan BOOK actions [report ...]
 law reports BOOK actions [report ...] [--json]
@@ -132,8 +135,9 @@ private def language (lang terms : String) : IO Prose.Vocabulary := do
     let a ← Compose.load (terms.drop 1).toString
     return ← a.vocabulary lang (← IO.FS.readFile "views/grammar")
   let paths := if ← System.FilePath.pathExists terms then [terms] else terms.splitOn ","
-  let tables ← paths.mapM fun (file : String) => IO.FS.readFile file
-  getResult (Prose.vocabularyFrom lang (← IO.FS.readFile "views/grammar") tables)
+  let tables ← paths.mapM fun (file : String) => do
+    getResult (Prose.locatedColumn lang file (← IO.FS.readFile file))
+  getResult (Prose.fromColumns lang (← IO.FS.readFile "views/grammar") tables.flatten)
 
 private inductive Reader where
   | notationBook (v : Text.Lexicon)
@@ -176,12 +180,18 @@ def main (args : List String) : IO UInt32 := do
   try
     if args == ["--help"] then IO.println usage; return 0
     let (read,args) ← reader args
-    if let [cmd,file,lang,terms] := args then
+    if let cmd :: file :: lang :: terms :: flags := args then
       if cmd == "publish" || cmd == "inspect" then
+        let style ← match flags with
+          | [] => pure ({} : Prose.Style)
+          | ["--style",name] => getResult (Prose.Style.select name)
+          | ["--styles"] => if cmd == "inspect" then pure {} else throw (IO.userError usage)
+          | _ => throw (IO.userError usage)
         let assembly ← loadSource read file
         let v ← if terms == "@" then
             assembly.vocabulary lang (← IO.FS.readFile "views/grammar")
           else language lang terms
+        let v := {v with style}
         let book := assembly.book
         let (page,blocks) ← getResult (v.inspect book)
         if cmd == "publish" then IO.print page
@@ -195,7 +205,10 @@ def main (args : List String) : IO UInt32 := do
               ("name",Lean.toJson i.mapping.aliasName),("sorts",Lean.toJson i.mapping.sorts),
               ("inputs",Lean.toJson i.mapping.inputs),("exports",Lean.toJson (i.rules.relations.map Relation.name)),
               ("properties",Lean.toJson (tests.map Relation.name))]
+          let variants ← if flags == ["--styles"] then getResult (v.variants book blocks) else pure []
           IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
+            ("language",Lean.toJson lang),("style",Lean.toJson style),("variants",Lean.toJson variants),
+            ("dictionary",Lean.toJson v.sources),
             ("concepts",Lean.toJson concepts),
             ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
         return 0
@@ -231,8 +244,41 @@ def main (args : List String) : IO UInt32 := do
       return if result.passed then 0 else 2
     if let "value" :: file :: term :: flags := args then
       let b := (← loadSource read file).book
-      let values ← getResult (b.value (← getResult (Text.measure term)) (← getResult (options flags)))
-      for (n,d) in values do IO.println s!"{n}  {d.render}"
+      let q ← getResult (Text.measure term)
+      let (flags,destination) := match flags.reverse with
+        | name :: "--into" :: rest => (rest.reverse, some name)
+        | _ => (flags,none)
+      let values ← getResult (b.value q (← getResult (options flags)))
+      let mut missing := false
+      let allowed ← destination.mapM fun name => do
+        let actual ← getResult (b.inferQuantity [] q)
+        let wanted ← getResult (b.measureOf name)
+        unless actual.comparable wanted do
+          throw (IO.userError s!"cannot put {actual.render} in {name} ({wanted.render})")
+        getResult (b.domain name)
+      for (n,d) in values do
+        let outside := allowed.any (!·.contains (toString n))
+        if outside then missing := true
+        let mark := if outside then "  outside " ++ destination.getD "" else ""
+        IO.println s!"{n}  {d.render}{mark}"
+      return if missing then 2 else 0
+    if let "audit" :: file :: rest := args then
+      let json := rest.getLast? == some "--json"
+      let root ← match (if json then rest.dropLast else rest) with
+        | [] => pure none
+        | [name] => pure (some name)
+        | _ => throw (IO.userError usage)
+      let result ← getResult (Evidence.audit (← loadSource read file).book root)
+      IO.println (if json then (Lean.toJson result).compress else result.render)
+      return 0
+    if let "reopen" :: file :: target :: rest := args then
+      let json := rest.getLast? == some "--json"
+      let cells ← getResult ((if json then rest.dropLast else rest).mapM Text.atom)
+      let r ← getResult (Evidence.reopen (← loadSource read file).book (← getResult (Text.atom target)) cells)
+      if json then IO.println (Output.reviewJson r).compress
+      else
+        for row in r.results do IO.println s!"{row.target}  {row.before.render} → {row.after.render}"
+        IO.println (Output.reviewText r)
       return 0
     if let ["source",file] := args then
       IO.print (← getResult (Text.write (← loadSource read file).book))

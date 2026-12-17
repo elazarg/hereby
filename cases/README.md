@@ -1,6 +1,6 @@
 # Source cases
 
-Nineteen real normative texts, each chosen because it is the plainest instance of something a rule language must get right. The expected answers are read off the cited text, never off the engine. The differential suite in `checks/` asks whether the new engine agrees with the old one on the old books. These cases ask whether it agrees with the law.
+Nineteen real normative texts, each chosen because it is the plainest instance of something a rule language must get right. The expected answers are read off the cited text, never off the engine. The differential suite in `checks/` asks whether the new engine agrees with the old one on the old books. These cases test the stated interpretations of the supplied excerpts. The [book review](../docs/book-review.md) records counterexamples and open choices.
 
 ```sh
 python3 -B cases/check.py                 # build, then run everything
@@ -8,7 +8,7 @@ python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 378 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text.
+There are 409 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text.
 
 ## What each source is here for
 
@@ -20,7 +20,7 @@ There are 378 executable checks and no pending expectations. Several scenarios s
 | `cisg-formation` | CISG arts 15 to 23 | Order of events where dispatch and receipt of one message matter to different rules. Ties. A period that rolls over holidays. |
 | `uk-subsidiary` | Companies Act 2006 s. 1159 | Recursion written in the statute, once positively and once under "no members except". |
 | `uk-nullity` | Matrimonial Causes Act 1973 ss. 11 to 13, 16 | Void against voidable. An order that changes the status only from its own date. Several grounds with different bars. |
-| `uk-land-charges` | Land Charges Act 1972 s. 4(5), (6) | An effect relative to a person: void against one purchaser, binding on another. |
+| `uk-land-charges` | Land Charges Act 1972 s. 4(5), (6) | An effect relative to a person: void against one purchaser, outside the specified grounds of voidness for another. |
 | `survivorship` | Law of Property Act 1925 s. 184; Mass. G.L. c. 190B s. 2-702 | Deeming where the fact cannot be known. Two laws on one question, and exactly where they part. |
 | `us-contingent-election` | U.S. Const. amend. XII, with the votes of 1825 and 1837 | Majorities and quorums over three different wholes. An exact half. The highest three. Real tallies. |
 | `us-amendment` | U.S. Const. art. V, amends. XVIII, XXI | Rules about rules: repeal, delayed commencement, a lapse clause, an entrenched subject. |
@@ -28,7 +28,7 @@ There are 378 executable checks and no pending expectations. Several scenarios s
 | `us-hearsay` | Federal Rules of Evidence 801(c), 802, 105 | A result relative to a purpose: the same statement is hearsay for one use and not for another. |
 | `us-preemption` | *Wyeth v. Levine*; *PLIVA v. Mensing* | Two sources of duty and one actor. Whether compliance is possible by the actor's own act, whatever others do. |
 | `us-tidewater` | *National Mutual Insurance v. Tidewater* | Votes of a named panel. A majority for the result with no majority for any reason. |
-| `me-overtime` | *O'Connor v. Oakhurst Dairy*; 26 M.R.S.A. § 664(3)(F) | Two readings of one sentence as an open question, and a canon that chooses between them. |
+| `me-overtime` | *O'Connor v. Oakhurst Dairy*; 26 M.R.S.A. § 664(3)(F) | Two parses with different exemptions. A canon tests whether an activity is exempt on every available reading. |
 | `colregs` | Collision Regulations, Rules 7, 13 to 18 | Duties owed by one party to another. "Notwithstanding". Doubt resolved by rule. A duty to hold that becomes a permission and then a duty to act. |
 | `http-preconditions` | RFC 9110 § 13.2.2 | A fixed order of evaluation in which an earlier field makes a later one irrelevant. Exactly one outcome in every world. |
 | `chess-castling` | FIDE Laws 3.8.2, 9.2 | A right lost for good against a right suspended. When two states that look alike are not the same. |
@@ -54,7 +54,7 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 **Priority between grounds.** The [collision case](colregs/collision.cases) checks the named application of Rule 13(a). When it is disabled, Rule 18 can apply even with the overtaking fact still present. Both answers and the identity of the restored ground are checked.
 
-**Numbers and records.** The [payment rules](de-appropriation/allocation.law) test an exact proportional allocation and a remainder that reaches a lower rank. The examples assume due balances, no designation and integral shares. Each test checks that the shares sum to the payment. The [telegram case](cisg-formation/formation.cases) extends a calendar and rejects one too short to contain the end of a period. The [search case](uk-land-charges/search.law) models one purchase, with completion during the stated day and closed days excluded. The [dated ratification record](us-amendment/legislatures.law) adds the other 47 states and tests the count on either side of the threshold.
+**Numbers and records.** The [payment rules](de-appropriation/allocation.law) test an exact proportional allocation and a remainder that reaches a lower rank. The examples assume due balances, no designation and integral shares. The [allocation contract](de-appropriation/allocation.contract) checks uniqueness and conservation. A deliberately sparse amount roster loses both shares of a payment and must fail conservation. The [telegram case](cisg-formation/formation.cases) extends a calendar and rejects one too short to contain the end of a period. The [search case](uk-land-charges/search.law) models one purchase, with completion during the stated day and closed days excluded. The [dated ratification record](us-amendment/legislatures.law) adds the other 47 states and tests the count on either side of the threshold.
 
 **Limits of the evidence and text.** A missing assessment of reasonable time leaves the contract result awaiting an answer. In the [hypothetical tie](us-contingent-election/tie.cases) two names straddle third place. The coverage guard leaves both undecided. It supplies no procedure for picking between them. The [recusal inquiry](us-recusal/inquiry.law) assumes no prior knowledge and a specified set of discoverable interests. It checks which actions work on all records giving the same answers, both inside the book and through the planner. The source does not prescribe this observation model.
 
@@ -69,6 +69,8 @@ Each case is a directory.
 - `*.cases` files hold scenarios.
 
 A scenario starts at `== title`. The lines that follow are facts in the book's own notation, added to `rules.law`. Facts above the first title are shared by every scenario in the file.
+
+A contract check uses a file relative to the scenario directory. `? verify allocation.contract = ok` requires all properties to pass. `? verify allocation.contract = fails conserved()` requires exactly that failure. Invalid input or a different failure cannot satisfy it.
 
 | Line | Meaning |
 | --- | --- |

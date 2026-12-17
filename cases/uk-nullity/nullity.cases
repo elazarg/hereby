@@ -52,3 +52,8 @@ vary instituted(20220228) = february
 vary instituted(20220302) = not february
 ? ask order() = february
 ? why barred(consent) = 13.2 Three years
+
+== Proceedings before the marriage do not fall in the period starting with the marriage
+yes wedding(20220228)
+yes instituted(20190301)
+? ask in_time() = never

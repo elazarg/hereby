@@ -12,3 +12,6 @@ hearsay | $1 is hearsay for $2 | $1 היא עדות שמיעה לצורך $2
 excluded | $1 is inadmissible for $2 | $1 אינה קבילה לצורך $2
 outside | using $1 for $2 falls outside the hearsay rule | השימוש ב־$1 לשם $2 אינו בגדר עדות שמיעה
 instruct | the court must limit the use of $1 and instruct the jury | על בית המשפט להגביל את השימוש ב־$1 ולהנחות את המושבעים
+admitted | the court admitted $1 | בית המשפט קיבל את $1 כראיה
+permissible | $1 is admissible for $2 | $1 קבילה לצורך $2
+barred | the use of $1 for $2 is barred | השימוש ב־$1 לשם $2 אסור

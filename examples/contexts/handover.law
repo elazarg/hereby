@@ -1,11 +1,10 @@
 # In this example the person handing over the item must be the proposed donor.
 # Intermediaries would need a separate ground.
 input delivered(sender:Person,receiver:Person,item:דבר) closed
-input proposed(giver:Person,recipient:Person,item:דבר) closed
 
 define נמסר(donor:Person,donee:Person,ד:דבר)
-  under "Direct handover" if proposed(donor,donee,ד) and delivered(donor,donee,ד)
+  under "Direct handover" if הוצע(donor,donee,ד) and delivered(donor,donee,ד)
 define handed_over(ד:דבר)
   under "Any handover" for a:Person,b:Person if delivered(a,b,ד)
 define completed(ד:דבר)
-  under "One proposed gift completed" for a:Person,b:Person if proposed(a,b,ד) and נגמרה(a,b,ד)
+  under "One proposed gift completed" for a:Person,b:Person if הוצע(a,b,ד) and נגמרה(a,b,ד)

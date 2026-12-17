@@ -1,5 +1,7 @@
 # Gift Law 1968 (Israel), in Hebrew. Expected answers are read off ss. 2, 3, 5, 6.
 lexicon ../../lexicons/he.txt
+כן הוצע(טבעת)
+כן הוצע(דירה)
 
 == s.6, s.3, s.2: a ring is handed over and the recipient says nothing
 כן בלי_דין_מיוחד(טבעת)
@@ -46,3 +48,6 @@ lexicon ../../lexicons/he.txt
 ? ask רשאי_לחזור(מלגה) = always
 ? why רשאי_לחזור(מלגה) = 5ג התנהגות מחפירה!
 ? ask רשאי_לחזור(מלגה) --without 5ג התנהגות מחפירה = never
+
+== s.3: no proposal to this recipient, so silence establishes no presumption
+? ask הסכמה(מלגה) = never

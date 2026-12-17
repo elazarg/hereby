@@ -49,3 +49,12 @@ vary established(wife, husband) = hers
 ? ask passes(husband, 4000) = not hers
 ? ask passes(wife, 8000) = hers
 ? ask passes(husband, 8000) = never
+
+== Every allowed opening balance has a representable half and whole
+vary joint(4000) = small
+vary joint(5000) = not small
+vary established(husband,wife) = proved
+? ask passes(wife,2000) = small and not proved
+? ask passes(husband,2500) = not small and not proved
+? ask passes(husband,5000) = not small and proved
+? ask passes(husband,4000) = small and proved

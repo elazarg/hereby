@@ -13,3 +13,6 @@ hearsay | $2 is hearsay for $3 at $1 | $2 היא עדות שמיעה לצורך 
 excluded | $2 is inadmissible for $3 at $1 | $2 אינה קבילה לצורך $3 ב־$1
 outside | using $2 for $3 at $1 falls outside the hearsay rule | השימוש ב־$2 לשם $3 ב־$1 אינו בגדר עדות שמיעה
 instruct | at $1 the court must limit the use of $2 and instruct the jury | ב־$1 על בית המשפט להגביל את השימוש ב־$2 ולהנחות את המושבעים
+admitted | at $1 the court admitted $2 | ב־$1 בית המשפט קיבל את $2 כראיה
+permissible | $2 is admissible for $3 at $1 | $2 קבילה לצורך $3 ב־$1
+barred | at $1 the use of $2 for $3 is barred | ב־$1 השימוש ב־$2 לשם $3 אסור

@@ -42,7 +42,7 @@ The [amendment review](../docs/amendments.md) supplies the comparisons and examp
 
 In **Conflicting duties** click “No action works for every response”. The linked clause first asks for an action, then tests that one action against each possible response. Click “for every admissible answer to” to inspect the scope. Select **Brand-name maker** and compare all three answers. The same open response can cease to matter.
 
-In **Overtime** the two ways of reading a list initially give different answers for the driver. The last rule applies a canon requiring exemption on every reading. Select **Broad reading** to settle the interpretation. The driver’s protection changes under the canon. The packer’s answer stays fixed.
+In **Overtime**, compare **Dairy reading** and **Drivers’ reading**. Is distribution a listed activity of its own, or a purpose of packing? The driver and someone packing solely for distribution trade places. The example treats packing for shipment as a separate activity. Select **Both readings** to see the last rule require exemption on every available reading. This protects both workers in dispute.
 
 ## Ask about the law
 
@@ -70,9 +70,37 @@ book=examples/parts/survival.parts
 
 The `@` form loads the client and library vocabularies. A comma-separated list selects explicit vocabulary tables. Each key must occur once. An assembled book's `inspect` output also includes `origins` linking declarations to component files. A key like `supply.r3` identifies the file that originally requested the input now defined by rule 3. The published page reads back as a single book. The manifest retains the division into parts.
 
-## Shorten a sentence
+## Reading styles
 
-In **Gifts** and **Hearsay**, switch between **Explicit roles** and **Short wording**. The heading stays explicit. In the short gift reading, select “was delivered as a gift” and follow **From heading** to either party. Switch the wording while comparing records. The comparison stays put.
+Each language has its own style. Try **Compact** English beside **Explicit** Hebrew in **Land charges**. Click the change count to inspect the next changed phrase. On “acquires a legal estate”, follow **From subject** to the person giving consideration. In **Gifts**, select “was delivered as a gift” and follow **From heading** to either party. Changing style keeps the record and the answers in place.
+
+| Style | Wording rules |
+| --- | --- |
+| Explicit | Keep every role visible and spell out logical negation where a positive phrase exists. |
+| Direct | Use the dictionary's direct negatives, such as “was not registered”. |
+| Compact | Also carry roles from a heading and share a repeated subject where licensed. |
+| Custom | Select any combination under **Choose wording rules**. |
+
+The browser starts in Compact and remembers each language separately. A link such as `?en=coordination,negatives&he=explicit#charges` selects the initial styles. You can highlight changes and hide the delimiters around names on screen. Those delimiters remain in the editable text. Select an input to see how many rows default to no, how many explicitly say no and which are unsettled. Select a role to inspect its roster.
+
+```sh
+law=.lake/build/bin/law
+book=cases/uk-land-charges/rules.law
+"$law" publish "$book" en views/charges --style compact > /tmp/charges.en
+"$law" --prose en views/charges source /tmp/charges.en
+"$law" inspect "$book" en views/charges --style negatives,coordination
+"$law" inspect "$book" en views/charges --styles
+```
+
+For `publish` and `inspect`, use `explicit`, `direct`, `compact` or a comma-separated subset of `negatives,headings,coordination`. Omitting the flag preserves the earlier printer default of `negatives,headings`. With `--styles`, the inspector checks all eight selections and returns changed blocks in `variants`. A changed phrase records its expanded wording, rules and keys in `change`. The `dictionary` maps those keys to the original file, line and spelling, even for a library term rebound by a client. A hidden role retains its binder. An inherited subject also has an `antecedent` pointing to its previous occurrence.
+
+In [charges](charges), `subject legal_estate | 1 | 1` licenses the first argument as the subject in both languages. Give a different slot number where the word order changes, or `-` to disable sharing in that language. This slot must lead the full positive template, which cannot have a mention or a short form. Both adjacent predicates of an `and` must license the same bound role. A literal, another person of the same type, an alternative or a change of scope breaks the chain.
+
+The reader tries every licensed interpretation, including the full and inherited forms. Style choices never resolve a collision. The printer rejects an ambiguous phrase or a page that fails to recover the original book. These checks protect the formal reading. A human still has to judge how a subject or a negation will be understood.
+
+### Shorten a sentence
+
+The `headings` rule uses short forms supplied by the book's vocabulary. The heading itself stays explicit. In **Hearsay**, check which hearing supplied the missing role, then inspect the separate judgments of admissibility by purpose and the act of admission.
 
 ```sh
 law=.lake/build/bin/law

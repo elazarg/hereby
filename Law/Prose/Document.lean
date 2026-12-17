@@ -11,6 +11,14 @@ structure MentionInfo where
   meaning : String
   deriving Lean.ToJson
 
+/-- The reader recovers the book from the words alone. These annotations
+    explain a change at the occurrence that licensed it. -/
+structure WordingChange where
+  rules : List String
+  keys : List String
+  expanded : String
+  deriving Lean.ToJson
+
 structure Piece where
   text : String
   node : String := ""
@@ -22,6 +30,8 @@ structure Piece where
   mention : Option MentionInfo := none
   typing : String := ""
   grammar : String := ""
+  change : Option WordingChange := none
+  antecedent : String := ""
   deriving Lean.ToJson
 
 abbrev Phrase := List Piece
@@ -50,7 +60,7 @@ private def wrap (yes : Bool) (s : Phrase) :=
 
 private def token (node kind code text : String) (target := "") (pattern := "") (slot := 0)
     (mention : Option MentionInfo := none) (typing grammar := "") : Phrase :=
-  if text.isEmpty then [] else [⟨text,node,kind,code,target,pattern,slot,mention,typing,grammar⟩]
+  if text.isEmpty then [] else [{text,node,kind,code,target,pattern,slot,mention,typing,grammar}]
 
 /-- A local name points at its binder, even when an adjacent clause or
     count happens to use the same spelling. -/
@@ -96,7 +106,8 @@ private def declaration (c : Context) (name : String) : Option (String × String
   let (r,i) ← c.book.relations.zipIdx.find? (·.1.name == name)
   return ("rule",s!"r{i}.head",r.roles.map Prod.snd)
 
-private def call (c : Context) (path : String) (a : Call) (neg := false) : Except String Phrase := do
+private def call (c : Context) (path : String) (a : Call) (neg := false)
+    (prior : Option (Term × String) := none) : Except String Phrase := do
   let key := (if neg then "!" else "") ++ a.name
   let some pattern := c.v.predicates.lookup key | throw s!"missing predicate {key}"
   let some (kind,target,sorts) := c.declaration a.name | throw s!"unknown relation {a.name}"
@@ -104,6 +115,14 @@ private def call (c : Context) (path : String) (a : Call) (neg := false) : Excep
     c.term s!"{path}.{i+1}" t (sorts[i]?.getD "") (i+1)
   let code := (if neg then "not " else "") ++ Text.callText a
   let full ← c.v.agreement.render pattern args.length (some a.args)
+  let direct := neg && (c.v.predicates.lookup a.name).isSome
+  let finish := fun (xs : Phrase) (extra : List String) (keys : List String) => do
+    let rules := (if direct then ["negatives"] else []) ++ extra
+    if rules.isEmpty then return xs
+    let expanded ← if direct then do pure (c.v.word "neg" ++ " (" ++ (← c.v.say a) ++ ")")
+                   else c.v.say a neg
+    let info : WordingChange := ⟨rules,(if direct then [a.name,key] else [key]) ++ keys,expanded⟩
+    return xs.map fun p => if p.node == path then {p with change := some info} else p
   let outer := fun (w : Agreement.Wording) (terms : List Phrase) => do
     let mut parts := []
     for (s,note) in w.pieces do
@@ -112,17 +131,28 @@ private def call (c : Context) (path : String) (a : Call) (neg := false) : Excep
       parts := parts ++ (← Vocabulary.fragment mark s terms)
     pure parts
   unless ((pattern.splitOn "$").length - 1) == args.length do throw s!"wrong arity for {key}"
+  if let some (t,source) := prior then
+    if let some (u,n) := c.v.subject a then
+      if t == u && !neg && c.v.style.coordination then
+        let parts ← outer full args
+        let subject :: rest := parts | throw "missing subject"
+        unless subject.slot == n do throw s!"unexpected subject of {key}"
+        let omitted := {subject with text := "",kind := "implicit",antecedent := source}
+        let rest := rest.modifyHead fun p => {p with text := p.text.trimAsciiStart.toString}
+        return ← finish (omitted :: rest) ["coordination"] ["subject " ++ key]
   if let some (bound,short) := c.v.abbreviations.lookup key then
     let fromHead := bound.all fun t => match t with
       | .role x => ((c.binders.lookup x).getD "").contains ".head."
       | _ => false
-    if fromHead && a.args.take bound.length == bound then
+    if c.v.style.headings && fromHead && a.args.take bound.length == bound then
       let omitted := (args.take bound.length).flatten.map fun p =>
         {p with text := "",kind := "implicit"}
       let rest := a.args.drop bound.length
       let brief ← c.v.agreement.render short rest.length (some rest)
-      return omitted ++ (← outer brief (args.drop bound.length))
-  let some m := c.v.mentions.lookup key | return ← outer full args
+      let entry := String.intercalate " " ("short" :: key :: bound.filterMap fun
+        | .role x => some x | _ => none)
+      return ← finish (omitted ++ (← outer brief (args.drop bound.length))) ["headings"] [entry]
+  let some m := c.v.mentions.lookup key | return ← finish (← outer full args) [] []
   -- A mention has its own occurrence. Its terms keep their original binders
   -- and slot numbers, even when the wording moves them into another order.
   let mut innerTerms := #[]
@@ -141,7 +171,7 @@ private def call (c : Context) (path : String) (a : Call) (neg := false) : Excep
   let info := MentionInfo.mk m.slots (← c.v.say inner)
   let quoted := fun s => token (path ++ ".claim") "claim" (Text.callText inner) s link m.pattern 0 (some info)
   let part := fun s => do outer (← c.v.agreement.render s args.length (some a.args)) args
-  return (← part m.left) ++ (← Vocabulary.fillWith quoted m.pattern innerArgs.toList) ++ (← part m.right)
+  finish ((← part m.left) ++ (← Vocabulary.fillWith quoted m.pattern innerArgs.toList) ++ (← part m.right)) [] []
 
 private def equality (c : Context) (path : String) (x y : Term) (neg : Bool) :
     Except String Phrase := do
@@ -201,12 +231,21 @@ private def condition (c : Context) (path : String) (level : Nat) (q : Formula)
       plain " (" ++ (← condition inner right 0 body) ++ plain ")"
   | .neg body =>
     if let .call a := body then
-      if (c.v.predicates.lookup ("!" ++ a.name)).isSome then return ← c.call path a true
+      if (c.v.predicates.lookup ("!" ++ a.name)).isSome then
+        if c.v.style.negatives || (c.v.predicates.lookup a.name).isNone then return ← c.call path a true
+        -- Keep the predicate and its slots aligned with the direct negative.
+        return token (path ++ ".not") "neg" (Text.formulaText q) (c.v.word "neg") ++
+          plain " (" ++ (← c.call path a) ++ plain ")"
     return op "neg" ++ plain " (" ++ (← condition c left 0 body) ++ plain ")"
   | .and x y =>
-    let gap := if lines then "\n  " else " "
-    return wrap (level > 2) ((← condition c left 2 x lines) ++ plain gap ++ op "and" ++
-      plain " " ++ (← condition c right 3 y))
+    let prior := (c.v.lastSubject x).map fun (t,n) =>
+      (t, (if x matches .and .. then left ++ ".r" else left) ++ "." ++ toString n)
+    let rhs ← match y with
+      | .call a => c.call right a false prior
+      | _ => condition c right 3 y
+    let joined := rhs.any (!·.antecedent.isEmpty)
+    let gap := if lines && !joined then "\n  " else " "
+    return wrap (level > 2) ((← condition c left 2 x lines) ++ plain gap ++ op "and" ++ plain " " ++ rhs)
   | .or x y =>
     return wrap (level > 1) ((← condition c left 3 x) ++ plain " " ++ op "or" ++
       plain " " ++ (← condition c right 3 y))

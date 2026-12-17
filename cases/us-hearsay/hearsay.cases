@@ -16,6 +16,9 @@ yes offered(testimony, defect)
 ? ask hearsay(testimony, defect) = never
 
 == 105: admitted for one purpose only, the court must instruct on timely request
+yes admitted(warning)
+yes permissible(warning,notice)
+yes barred(warning,defect)
 vary timely_request() = asked
 ? ask instruct(warning) = asked
 ? ask instruct(testimony) = never
@@ -28,3 +31,19 @@ vary timely_request() = asked
 yes no_other_provision(warning)
 ? ask excluded(warning, defect) = always
 ? ask excluded(warning, notice) = never
+
+== Two offers and a timely request leave admission and permissible use unsettled
+yes timely_request()
+? ask instruct(warning) = never
+
+== The court has to admit the evidence and there must be a bar for another purpose
+vary admitted(warning) = admission
+yes permissible(warning,notice)
+vary barred(warning,defect) = bar
+yes timely_request()
+? ask instruct(warning) = admission and bar
+
+== A use cannot be both permissible and barred in this record
+yes permissible(warning,notice)
+yes barred(warning,notice)
+? check = error no admissible world

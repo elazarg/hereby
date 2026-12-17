@@ -9,6 +9,11 @@ role y Year | year Y | שנה ג
 role t Time | time T | מועד א
 role s Time | time S | מועד ב
 value John | John | ג׳ון
+subject son | 1 | 1
+subject alive | 1 | 1
+subject candidate | 1 | 1
+subject older | 1 | 1
+subject king | 1 | 1
 son | $1 is a son of $2 | $1 הוא בן של $2
 born | $1 was born in $2 | $1 נולד ב־$2
 alive | $1 is alive at $2 | $1 בחיים במועד $2

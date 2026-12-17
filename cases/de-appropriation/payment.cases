@@ -49,6 +49,7 @@ yes paid(500)
 ? value sum d:Debt, k:Amount (credited(d,k)) = 500
 ? ask credited(rent,250) = never
 ? ask credited(loan,100) = never
+? verify allocation.contract = ok
 
 == Pay the higher rank first and carry the remainder to the next
 type Amount = 100, 600, 700, 900
@@ -61,3 +62,12 @@ yes paid(700)
 ? value sum d:Debt, k:Amount (credited(d,k)) = 700
 ? ask credited(loan,700) = never
 ? why credited(loan,100) = 366.2 Proportional remainder [p=700, b=900]!
+? verify allocation.contract = ok
+
+== Keeping only the original balances loses both shares and fails conservation
+type Amount = 400, 600
+type Payment = 500
+yes owes(rent,600)
+yes owes(tax,400)
+yes paid(500)
+? verify allocation.contract = fails conserved()

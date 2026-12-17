@@ -64,3 +64,10 @@ yes held(H,S,51)
 yes electorate(S,100)
 yes held(H,S,50)
 ? ask subsidiary(S,H) = never
+
+== A person may hold votes but cannot be the intermediate company
+yes majority(N,S)
+yes majority(H,N)
+? ask subsidiary(S,N) = never
+? ask subsidiary(N,H) = never
+? ask subsidiary(S,H) = never

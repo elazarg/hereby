@@ -9,8 +9,12 @@ define predeceased(x:Person, y:Person)
   under 2-702.a Deemed to have predeceased if not x = y and not established(x,y)
 
 # 2-702(c): a joint account, where neither co-owner is established to have survived the other
-type Amount = 4000, 5000, 8000
-input joint(Amount) closed
+type Balance = 4000, 5000, 8000
+type Amount = 2000, 2500, 4000, 5000, 8000
+unit Balance = currency
+unit Amount = currency
+input joint(Balance) closed
+assume count w:Balance (joint(w)) <= 1
 define passes(x:Person, a:Amount)
-  under "2-702(c) Half as if each had survived" for w:Amount if joint(w) and not established(@husband,@wife) and not established(@wife,@husband) and 2 * a = w
-  under "Survivor takes the whole" for y:Person if not x = y and joint(a) and established(x,y)
+  under "2-702(c) Half as if each had survived" for w:Balance if joint(w) and not established(@husband,@wife) and not established(@wife,@husband) and 2 * a = w
+  under "Survivor takes the whole" for y:Person, w:Balance if not x = y and joint(w) and a = w and established(x,y)

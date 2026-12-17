@@ -10,8 +10,14 @@ input offered(Statement, Purpose) closed
 # 802: a federal statute, these rules or other Supreme Court rules provide otherwise.
 # Those provisions are outside this book.
 input no_other_provision(Statement) closed
-# 105
+# 105, purpose branch. Admission is an act. The two judgments of
+# admissibility take account of all relevant rules, including those outside
+# this book. An omitted judgment establishes neither conclusion.
+input admitted(Statement) closed
+input permissible(Statement, Purpose) closed
+input barred(Statement, Purpose) closed
 input timely_request() closed
+assume every s:Statement (every p:Purpose (not (permissible(s,p) and barred(s,p))))
 
 define hearsay(s:Statement, p:Purpose)
   under 801.c Hearsay if out_of_court(s) and offered(s,p) and matter_asserted(s,p)
@@ -20,4 +26,4 @@ define excluded(s:Statement, p:Purpose) when no_other_provision(s)
 define outside(s:Statement, p:Purpose)
   under 801.c Not hearsay if offered(s,p) and not hearsay(s,p)
 define instruct(s:Statement)
-  under 105 Restrict to proper scope for p:Purpose, q:Purpose if outside(s,p) and hearsay(s,q) and timely_request()
+  under 105 Restrict to proper scope for p:Purpose, q:Purpose if admitted(s) and permissible(s,p) and barred(s,q) and timely_request()

@@ -6,7 +6,7 @@ role a Person | person A | אדם א
 role b Person | person B | אדם ב
 value טבעת | the ring | הטבעת
 נמסר | $1 delivered $3 to $2 as a gift | $1 מסר את $3 ל־$2 כמתנה
-נמסר_מסמך | $1 delivered a document conferring title to $3 on $2 | $1 מסר ל־$2 מסמך המקנה את $3
+נמסר_מסמך | $1 delivered a document entitling $2 to receive $3 | $1 מסר ל־$2 מסמך המזכה אותו לקבל את $3
 ברשות_המקבל | $2 already possesses $3 offered by $1 | $3 שמציע $1 כבר ברשות $2
 הודעת_הנותן | $1 gave $2 notice of the gift of $3 | $1 הודיע ל־$2 על מתן $3
 בלי_דין_מיוחד | no special law governs the transfer of $1 | אין בדין אחר הוראות מיוחדות להקניית $1
@@ -25,7 +25,7 @@ value טבעת | the ring | הטבעת
 נגמרה | the gift of $3 from $1 to $2 is complete | מתנת $3 מאת $1 ל־$2 נגמרה
 התחייבות | the undertaking by $1 to give $3 to $2 is established | נוצרה התחייבות של $1 לתת את $3 ל־$2
 רשאי_לחזור | $1 may withdraw the promise of $3 to $2 | $1 רשאי לחזור בו מההתחייבות לתת את $3 ל־$2
-proposed | $1 proposed giving $3 to $2 | $1 הציע לתת את $3 ל־$2
+הוצע | $1 proposed giving $3 to $2 | $1 הציע לתת את $3 ל־$2
 handed_over | someone handed over $1 | $1 נמסר לידי אדם
 completed | a proposed gift of $1 is complete | מתנה מוצעת של $1 נגמרה
 learned | $1 learned at $4 that $2 proposed giving $3 | ל־$1 נודע ב־$4 על הצעת $2 לתת את $3

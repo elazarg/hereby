@@ -100,6 +100,8 @@ define safe(d:District, a:Decision)
 
 The result is `(§Correction ∧ §Independent access)`. A second copy of a possibly mistaken entry adds no information.
 
+The [interaction experiment](experiments/interaction/README.md) derives what each participant knows from their own actions and observations. It checks the permit book against the resulting histories and asks when the effect of a filing becomes common knowledge.
+
 ## Read and amend a rule
 
 ```sh

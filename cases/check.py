@@ -254,6 +254,10 @@ class Scenario:
         test, some = formula(want, free), False
         for bits in itertools.product([False, True], repeat=len(free)):
             values = dict(zip(free, bits))
+            if self.admitted is not None and not any(
+                    all(k not in values or values[k] == b for k, b in world.items())
+                    for world in self.admitted):
+                continue
             x, y = evaluate(first, values), evaluate(second, values)
             some = some or x != y
             if (x != y) != test(values):

@@ -1,0 +1,10 @@
+# The same keeper under a statute with a second, disputed ground.
+# Whether release alone suffices is a question of law.
+input released()
+input knew()
+vary released() = released
+vary knew() = knew
+
+define liable()
+  under "Release with knowledge" if released() and knew()
+  under "Strict release" if released()

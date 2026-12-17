@@ -1,0 +1,239 @@
+import Law
+import Weights.Judgments
+import Weights.Merge
+
+/-! Events of a book, read together in every admissible record. The
+    kernel lists the records and attaches no weight to any of them. This
+    file merges the records that answer every listed event alike, and
+    proves that the merged question is the question about the records. -/
+namespace Weights
+open Law
+
+/-- What `Model.enumerate` lists when it answers. -/
+def records {α : Type} (m : Model) (ports : List Wire)
+    (project : List Parameter → State Wire Bool → α) (o : Options) : List α :=
+  let query := m.focus ports o
+  (Decision.settings query.parameters).filterMap fun on => do
+    let w := Decision.overlay query.parameters on.contains o.base
+    guard (m.admissible.eval w)
+    return project on (query.run w)
+
+/-- An enumeration that answers lists exactly the settings of its
+    parameters that the assumptions admit, in the order of the settings. -/
+theorem enumerate_ok {α : Type} {m : Model} {ports : List Wire}
+    {project : List Parameter → State Wire Bool → α} {o : Options}
+    {ps : List Parameter} {rows : List α}
+    (h : m.enumerate ports project o = .ok (ps,rows)) :
+    ps = (m.focus ports o).parameters ∧ rows = records m ports project o := by
+  unfold Model.enumerate at h
+  simp only [bind,Except.bind,pure,Except.pure,throw,throwThe,MonadExceptOf.throw] at h
+  repeat' (split at h)
+  all_goals first
+    | contradiction
+    | (injection h with h; injection h with h1 h2; exact ⟨h1.symm,h2.symm⟩)
+
+private theorem guarded {α : Type} (c : Prop) [Decidable c] (x a : α) :
+    (do guard c; return x : Option α) = some a ↔ c ∧ x = a := by
+  by_cases h : c
+  · simp [h,guard]
+  · simp only [h,false_and,iff_false]
+    intro e
+    simp only [guard,ite_false] at e
+    have e' : (none : Option α) = some a := e
+    cases e'
+
+theorem mem_records {α : Type} (m : Model) (ports : List Wire)
+    (project : List Parameter → State Wire Bool → α) (o : Options) (a : α) :
+    a ∈ records m ports project o ↔
+      ∃ on ∈ Decision.settings (m.focus ports o).parameters,
+        m.admissible.eval (Decision.overlay (m.focus ports o).parameters on.contains o.base) = true ∧
+        project on ((m.focus ports o).run
+          (Decision.overlay (m.focus ports o).parameters on.contains o.base)) = a := by
+  simp only [records,List.mem_filterMap,guarded]
+
+/-- The listed events answered in every admissible record, and the
+    distinct patterns of answers. A pattern stands for the records that
+    answer every event the same way. -/
+structure Table where
+  parameters : List Parameter
+  events : List Wire
+  rows : List (List Parameter × List Bool)
+  patterns : List (List Bool)
+  covered : ∀ r ∈ rows, r.2 ∈ patterns
+  reached : ∀ p ∈ patterns, p ∈ rows.map Prod.snd
+  distinct : patterns.Nodup
+
+/-- Events must be read in one call. Two tables need not list the same
+    records, and a judgment about an event of one says nothing in the other. -/
+def Table.read (m : Model) (events : List Wire) (o : Options := {}) : Except String Table :=
+  match m.enumerate events (fun on state => (on,events.map state)) o with
+  | .error e => .error e
+  | .ok (ps,rows) =>
+    if distinct : ((rows.map Prod.snd).eraseDups).Nodup then
+      .ok ⟨ps,events,rows,(rows.map Prod.snd).eraseDups,
+        fun r mem => List.mem_eraseDups.mpr (List.mem_map.mpr ⟨r,mem,rfl⟩),
+        fun _ mem => List.mem_eraseDups.mp mem,distinct⟩
+    else .error "a pattern of answers is listed twice"
+
+theorem Table.read_ok {m : Model} {events : List Wire} {o : Options} {t : Table}
+    (h : Table.read m events o = .ok t) :
+    m.enumerate events (fun on state => (on,events.map state)) o = .ok (t.parameters,t.rows) ∧
+      t.events = events := by
+  unfold Table.read at h
+  split at h
+  · contradiction
+  · next ps rows found =>
+    split at h
+    · injection h with h
+      subst h
+      exact ⟨found,rfl⟩
+    · contradiction
+
+private theorem overlay_filter (xs : List Parameter) (v base : Parameter → Bool) :
+    Decision.overlay xs (xs.filter v).contains base = Decision.overlay xs v base := by
+  funext k
+  by_cases hk : k ∈ xs <;> simp [Decision.overlay,hk]
+
+private theorem answers (m : Model) (events : List Wire) (o : Options) (w : Parameter → Bool) :
+    events.map ((m.focus events o).run w) = events.map (m.run w) :=
+  List.map_congr_left fun k hk => Model.focus_correct m events o w k hk
+
+/-- Every assignment the assumptions admit is a row, with the events
+    answered as the whole model answers them there. -/
+theorem Table.complete {m : Model} {events : List Wire} {o : Options} {t : Table}
+    (h : Table.read m events o = .ok t) (v : Parameter → Bool)
+    (ok : m.admissible.eval (Decision.overlay t.parameters v o.base) = true) :
+    (t.parameters.filter v,events.map (m.run (Decision.overlay t.parameters v o.base))) ∈ t.rows := by
+  obtain ⟨ps,rows⟩ := enumerate_ok (Table.read_ok h).1
+  rw [rows,mem_records]
+  rw [ps] at ok ⊢
+  refine ⟨_,Decision.filter_mem_settings _ v,?_,?_⟩
+  · rw [overlay_filter]; exact ok
+  · rw [overlay_filter,answers]
+
+/-- Every row is an assignment the assumptions admit, answered likewise. -/
+theorem Table.sound {m : Model} {events : List Wire} {o : Options} {t : Table}
+    (h : Table.read m events o = .ok t) :
+    ∀ r ∈ t.rows, ∃ on ∈ Decision.settings t.parameters,
+      m.admissible.eval (Decision.overlay t.parameters on.contains o.base) = true ∧
+      r = (on,events.map (m.run (Decision.overlay t.parameters on.contains o.base))) := by
+  obtain ⟨ps,rows⟩ := enumerate_ok (Table.read_ok h).1
+  intro r mem
+  rw [rows,mem_records] at mem
+  obtain ⟨on,listed,ok,eq⟩ := mem
+  rw [ps]
+  refine ⟨on,listed,ok,?_⟩
+  rw [← eq,answers]
+
+def Table.n (t : Table) : Nat := t.patterns.length
+
+/-- The pattern of the record in row `k`. -/
+def Table.place (t : Table) (k : Nat) : Nat := t.patterns.idxOf (t.rows.getD k ([],[])).2
+
+/-- One record with the pattern `i`. -/
+def Table.pick (t : Table) (i : Nat) : Nat := (t.rows.map Prod.snd).idxOf (t.patterns.getD i [])
+
+theorem Table.placed (t : Table) : ∀ k, k < t.rows.length → t.place k < t.n := by
+  intro k lt
+  have row : t.rows.getD k ([],[]) = t.rows[k] := by simp [List.getD_eq_getElem?_getD,lt]
+  exact List.idxOf_lt_length_of_mem (t.covered _ (by rw [row]; exact List.getElem_mem lt))
+
+theorem Table.picked (t : Table) :
+    ∀ i, i < t.n → t.pick i < t.rows.length ∧ t.place (t.pick i) = i := by
+  intro i lt
+  have lt' : i < t.patterns.length := lt
+  have pattern : t.patterns.getD i [] = t.patterns[i] := by simp [List.getD_eq_getElem?_getD,lt']
+  have found : (t.rows.map Prod.snd).idxOf t.patterns[i] < (t.rows.map Prod.snd).length :=
+    List.idxOf_lt_length_of_mem (t.reached _ (List.getElem_mem lt'))
+  have spot : t.pick i = (t.rows.map Prod.snd).idxOf t.patterns[i] := by rw [Table.pick,pattern]
+  have inside : t.pick i < t.rows.length := by
+    rw [spot]
+    rw [List.length_map] at found
+    exact found
+  refine ⟨inside,?_⟩
+  have row : t.rows.getD (t.pick i) ([],[]) = t.rows[t.pick i] := by
+    simp [List.getD_eq_getElem?_getD,inside]
+  have same : (t.rows[t.pick i]).2 = t.patterns[i] := by
+    have here := List.getElem_idxOf found
+    rw [List.getElem_map] at here
+    simp only [spot]
+    exact here
+  simp only [Table.place,row,same]
+  exact t.distinct.idxOf_getElem i lt'
+
+/-- An answer found on the patterns is the answer for the admissible
+    records taken one by one. `always` and `never` quantify over every
+    weighting of the records, however many records share a pattern. -/
+theorem Table.faithful (t : Table) (q : Question) (size : q.n = t.n) :
+    ((∀ w, q.admits w → q.passes w) ↔
+      ∀ μ, (q.spread t.place t.rows.length).admits μ → (q.spread t.place t.rows.length).passes μ) ∧
+    ((∀ w, q.admits w → ¬ q.passes w) ↔
+      ∀ μ, (q.spread t.place t.rows.length).admits μ → ¬ (q.spread t.place t.rows.length).passes μ) :=
+  q.merged t.place t.pick t.rows.length (by rw [size]; exact t.placed) (by rw [size]; exact t.picked)
+
+def cell (name : String) (args : List String := []) : Wire := .cell ⟨name,args⟩
+
+def finding (name : String) : Wire := .param (.finding name)
+
+/-- One clause applying to a conclusion, apart from its other grounds. -/
+def ground (label name : String) (args : List String := []) : Wire := .ground ⟨label,⟨name,args⟩,[]⟩
+
+private def describe : Wire → String
+  | .cell a => a.text
+  | .param p => toString p
+  | .ground g => s!"{g.label} for {g.head}"
+  | .copy .. => "a private question"
+
+/-- The patterns in which a listed event holds. An event that was not
+    read with the others has no answer in these records. -/
+def Table.event (t : Table) (w : Wire) : Except String Event := do
+  let some j := t.events.idxOf? w | throw s!"{describe w} was not read with the other events"
+  return fun r => (t.patterns.getD r []).getD j false
+
+/-- The weight for and against one finding of fact. -/
+structure Odds where
+  finding : String
+  yes : Nat
+  no : Nat
+  source : String
+  deriving Repr, DecidableEq
+
+/-- Findings weighed one at a time, and the reason they may be multiplied. -/
+structure Separate where
+  odds : List Odds
+  apart : String := ""
+  deriving Repr, DecidableEq
+
+/-- The weight of each pattern when every dimension of the table is a
+    finding with stated odds and the findings are stated to be unrelated.
+    Nothing is assumed. A dimension without a weight, a multiplication
+    nobody vouched for, and assumptions that tie the findings together are
+    each refused. -/
+def Table.weigh (t : Table) (s : Separate) : Except String (List Nat) := do
+  for x in s.odds do
+    if x.source.isEmpty then throw s!"{x.finding} — a weight needs a source"
+    if x.yes + x.no == 0 then throw s!"{x.finding} — a weight needs a positive total"
+    unless t.parameters.contains (.finding x.finding) do
+      throw s!"{x.finding} — none of these events depends on it"
+  unless (s.odds.map (·.finding)).eraseDups.length == s.odds.length do
+    throw "a finding is weighed twice"
+  for p in t.parameters do
+    match p with
+    | .finding name =>
+      unless s.odds.any (·.finding == name) do throw s!"{name} — no weight was stated"
+    | other => throw s!"{other} — only a named finding takes a weight, state a judgment about this"
+  if s.odds.length > 1 && s.apart.isEmpty then
+    throw "multiplying weights needs a source for treating the findings as unrelated"
+  unless t.parameters.eraseDups.length == t.parameters.length &&
+      t.rows.length == 2 ^ t.parameters.length do
+    throw "the assumptions exclude some combinations, so separate weights would not keep their stated shares"
+  let mass := fun (on : List Parameter) => t.parameters.foldl (fun total p =>
+    match p with
+    | .finding name => match s.odds.find? (·.finding == name) with
+      | some x => total * (if on.contains p then x.yes else x.no)
+      | none => 0
+    | _ => 0) 1
+  return (List.range t.n).map fun i =>
+    ((t.rows.filter fun r => t.patterns.idxOf r.2 == i).map fun r => mass r.1).sum
+
+end Weights

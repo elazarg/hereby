@@ -1,0 +1,9 @@
+# Passage needs deep water and a pilot on duty. The roster is not on file.
+input deep()
+input pilot() open
+vary deep() = deep
+
+define available()
+  under "Deep water with a pilot" if deep() and pilot()
+define blocked()
+  under "Deep water without a pilot" if deep() and not pilot()

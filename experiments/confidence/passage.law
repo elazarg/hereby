@@ -1,0 +1,14 @@
+# Nobody has measured the gate. Each scout leaves a note saying it is
+# clear or blocked. A note is wrong when its scout slipped.
+type Scout = Ira, Mo
+input clear()
+input slipped(Scout)
+vary clear() = clear
+vary slipped(Ira) = slipIra
+vary slipped(Mo) = slipMo
+
+define says(s:Scout)
+  under "True note" if clear() and not slipped(s)
+  under "False note" if not clear() and slipped(s)
+define passable()
+  under "Open gate" if clear()

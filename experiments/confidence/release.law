@@ -1,0 +1,9 @@
+# A keeper is liable for releasing a parcel while knowing that the
+# claimant was not its owner. Neither element is settled.
+input released()
+input knew()
+vary released() = released
+vary knew() = knew
+
+define liable()
+  under "Release with knowledge" if released() and knew()

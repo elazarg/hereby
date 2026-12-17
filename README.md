@@ -161,6 +161,7 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 - [Writing books and running queries](docs/books.md) covers evidence, witnesses, recursion, aggregates, coverage and the command line.
 - [Meaning and verification](docs/kernel.md) gives the proof boundary, the comparison with the first generation and the limits of this implementation.
 - [Metatheory](experiments/metatheory/README.md) continues as independent research. The executable has no dependency on it.
+- [Confidence](experiments/confidence/README.md) asks what stated judgments about shares of weighted records settle. The kernel lists the records and gives none of them a weight.
 - [The previous generation](archive/v1/README.md) is a separate Lake project. The tag `v1` preserves its original layout. The [conditional experiment](archive/v1/experiments/conditional/README.md) and [Bayesian evidence experiments](archive/v1/experiments/confidence/README.md) live with the code they use.
 
 Run `bash checks/compare.sh` for the differential suite. Run `python3 -B cases/check.py` for the [nineteen source cases](cases/README.md).

@@ -1,0 +1,23 @@
+# Ten scouts each leave a note. The convoy asks what most of them say.
+type Scout = s0, s1, s2, s3, s4, s5, s6, s7, s8, s9
+input clear()
+input slipped(Scout)
+vary clear() = clear
+vary slipped(s0) = slip0
+vary slipped(s1) = slip1
+vary slipped(s2) = slip2
+vary slipped(s3) = slip3
+vary slipped(s4) = slip4
+vary slipped(s5) = slip5
+vary slipped(s6) = slip6
+vary slipped(s7) = slip7
+vary slipped(s8) = slip8
+vary slipped(s9) = slip9
+
+define says(s:Scout)
+  under "True note" if clear() and not slipped(s)
+  under "False note" if not clear() and slipped(s)
+define most()
+  under "More than half" if 2 * count s:Scout (says(s)) > size Scout
+define passable()
+  under "Open gate" if clear()

@@ -23,6 +23,12 @@ The mapping comes from the [Lean printer](../Law/Prose/Document.lean). It assign
 
 The JSON contains the checked `page`, its ordered `blocks` and compact `source` lines. Each block has a source origin. A piece with a node identifies an occurrence, its kind and its expression. A target points to a declaration or binder. Predicate pieces carry their vocabulary pattern, and each argument carries its slot number. These locations describe this edition of the generated text. Whitespace and grouping punctuation can be plain text.
 
+## Compare two scopes of uncertainty
+
+In **Conflicting duties** click “No action works for every response”. The linked clause first asks for an action, then tests that one action against each possible response. Click “for every admissible answer to” to inspect the scope. Select **Brand-name maker** and compare all three answers. The same open response can cease to matter.
+
+In **Overtime** the two ways of reading a list initially give different answers for the driver. The last rule applies a canon requiring exemption on every reading. Select **Broad reading** to settle the interpretation. The driver’s protection changes under the canon. The packer’s answer stays fixed.
+
 ## Follow a definition across files
 
 In **Survivorship**, “the evidence establishes that” asks for an input. The short book has no facts about the times of death. Choose **Explore definitions** to open a separate example record. “Survived” now leads to the comparison of death times. “The evidence establishes that” leads to a different rule. Follow the proof standard to the rule for admitted support, then a report to its record. Toggle **Unopposed support** and **Any support** to see which answers change. Each question at the top links to its definition.

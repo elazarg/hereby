@@ -11,8 +11,8 @@ BOOKS = [
     ("hearsay", "Hearsay", None, None),
     ("charges", "Land charges", "cases/uk-land-charges/rules.law", "Read the conditions for each kind of purchaser separately."),
     ("gift", "Gifts", None, None),
-    ("preemption", "Conflicting duties", "cases/us-preemption/rules.law", "The last ground asks whether any single action satisfies both duties."),
-    ("overtime", "Overtime", "cases/me-overtime/rules.law", "The final ground for exemption depends on the reading of the list."),
+    ("preemption", "Conflicting duties", None, None),
+    ("overtime", "Overtime", None, None),
     ("ledger", "Ledger", "books/ledger.law", "The total counts every payable item, even when two amounts depend on the same finding."),
 ]
 
@@ -116,6 +116,9 @@ def compare(folder, name, original):
 
 
 def build(folder, name, title, path, note):
+    if name in ALTERNATIVES:
+        manifests, note, questions = ALTERNATIVES[name]
+        return expanded(folder, name, title, None, manifests, [name], note, questions)
     if name in CONTEXTS:
         return contextual(folder, name, title)
     if path == "Lean":
@@ -164,6 +167,23 @@ DEFINITIONS = [
 ]
 
 
+ALTERNATIVES = {
+    "preemption": (
+        ["generic", "brand"],
+        "The agency response is open. Compare a conflict in the current record with the lack of a single action that works for every response. Try changing the manufacturer.",
+        [("Strengthening satisfies both duties", "lawful(strengthen)"),
+         ("No action works in this record", "conflict()"),
+         ("No action works for every response", "preempted()")]),
+    "overtime": (
+        ["readings", "broad"],
+        "A driver distributes perishable goods. A packer packs them. Compare the ordinary test with a rule requiring exemption on every admissible reading. Then settle the disputed reading.",
+        [("The driver is exempt", "exempt(driver)"),
+         ("The ordinary rule protects the driver", "overtime(driver)"),
+         ("The narrow construction protects the driver", "protected(driver)"),
+         ("The narrow construction protects the packer", "protected(packer)")]),
+}
+
+
 CONTEXTS = {
     "gift": (
         "gifts", ["parties", "delivery", "order"],
@@ -210,7 +230,8 @@ def expanded(folder, name, title, base, manifests, tables, note, questions):
                 raise ValueError(f"expected one definition for {target}")
             item["answers"].append([question, target, answer, heads.pop()])
         editions.append(item)
-    labels = {"responses": ["Judgment", "One time unit"], "survival": ["Unopposed support", "Any support"]}
+    labels = {"preemption": ["Generic maker", "Brand-name maker"], "overtime": ["Both readings", "Broad reading"],
+              "responses": ["Judgment", "One time unit"], "survival": ["Unopposed support", "Any support"]}
     return dict(id=name, title=title, path=editions[0]["path"], note=note, base=base,
                 labels=labels.get(name), editions=editions)
 

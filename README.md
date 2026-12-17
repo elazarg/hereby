@@ -26,6 +26,23 @@ covered()  (if ?d then (¬?pass ∨ ?s) else (?pass ∧ ?s))
 
 Quantifying over the pass gives **`?d ∧ ?s`**. A notice naming both works in either reading. Asking about either *particular* ground with the same quantifier gives `never`. The difference comes from where the witness is chosen. See the complete [market book](books/market.law).
 
+## When the law asks about alternatives
+
+A rule can ask whether there is one action that works whatever another party does. In the [manufacturer example](cases/us-preemption/rules.law) the manufacturer chooses the action while the response remains open.
+
+```text
+define preempted()
+  under "No independent compliance" if not some a:Action (across every (brand_strengthened()) (lawful(a)))
+```
+
+```sh
+"$law" ask examples/parts/generic.parts 'conflict()'
+"$law" ask examples/parts/generic.parts 'preempted()'
+"$law" ask examples/parts/brand.parts 'preempted()'
+```
+
+The first answer is `¬?agency`. The second is `always`. The third is `never`. The [guide](docs/books.md#alternatives-inside-a-rule) explains the order of the two choices, how settled facts behave and how to refer to a particular ground.
+
 ## What can the clerk do?
 
 ```sh

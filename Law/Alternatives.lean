@@ -7,20 +7,20 @@ namespace Law.Alternatives
 
 open Decision
 
-private def isProvision : Parameter → Bool
-  | .provision _ => true
+private def heldFixed : Parameter → Bool
+  | .provision _ | .fixed .. => true
   | _ => false
 
-/-- A complete alternative can change any answer in the record. All
-    provisions, including those varied by the outer query, stay fixed. -/
+/-- A complete alternative can change any unsettled answer in the record.
+    Provisions and edits to settled inputs stay fixed. -/
 def record (alternative base : Parameter → Bool) (p : Parameter) :=
-  if isProvision p then base p else alternative p
+  if heldFixed p then base p else alternative p
 
 def recordParameters (part : Program.Slice Wire) (allowed : Expr Parameter) :=
   let roots := part.inputs.toList.filterMap fun k => do
     let .param p := k | none
     return p
-  ((roots ++ allowed.vars).filter fun p => !(isProvision p)).eraseDups
+  ((roots ++ allowed.vars).filter fun p => !(heldFixed p)).eraseDups
 
 /-- Only three things matter about a proposed alternative. -/
 def observe (steps : Circuit) (allowed : Expr Parameter) (body : Expr Wire)
@@ -40,12 +40,12 @@ theorem record_complete (steps : Circuit) (allowed : Expr Parameter) (body : Exp
   intro part ps
   have agree (p : Parameter) (hp : Wire.param p ∈ part.inputs ∨ p ∈ allowed.vars) :
       overlay ps v w p = record v w p := by
-    have mem : p ∈ ps ↔ isProvision p = false := by
+    have mem : p ∈ ps ↔ heldFixed p = false := by
       simp only [ps,recordParameters,List.mem_eraseDups,List.mem_filter,List.mem_append,
         Bool.not_eq_true']
       refine ⟨fun h => h.2, fun h => ⟨?_,h⟩⟩
       exact hp.imp_left fun h => List.mem_filterMap.mpr ⟨.param p,by simpa using h,rfl⟩
-    cases h : isProvision p <;> simp [overlay,record,mem,h]
+    cases h : heldFixed p <;> simp [overlay,record,mem,h]
   have same (k : Wire) (hk : k ∈ body.vars ++ reports) :
       Program.run part.steps (fun t => (Model.input t).eval (overlay ps v w)) k =
       Program.run steps (fun t => (Model.input t).eval (record v w)) k := by

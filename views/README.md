@@ -2,7 +2,7 @@
 
 The publication target is a [`Law.Book`](../Law/Syntax.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare 21 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script runs the engine while building it. Switching editions in the browser selects previously checked results.
+To compare 21 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script builds the guided examples and embeds a compiled program for each edition. The explorer runs those programs locally, including when the browser is offline.
 
 ## Browse the collection
 
@@ -10,7 +10,36 @@ Filter the [collection](catalogue.py) by topic or by whether an example draws on
 
 The address identifies the selected edition. For example, `#overtime/drivers` opens the drivers’ reading. **Jump to a definition** moves to a predicate by name. On questions with interactive controls, a successful answer can also show the direct grounds and their witnesses. Following a ground takes you to that clause in both languages.
 
-In **Aiding an attempt** (`#sentencing`), keep one year selected. Change the reference from the completed offence to the principal at this stage (`#sentencing/attempt`). Watch the helper’s lower bound and the answer to the first question. The [two interpretations](../docs/properties.md#can-a-helper-face-a-higher-minimum-sentence) use the same hypothetical record. The builder checks all 48 cells under both readings and checks the witness returned by `why` independently. The first plotted year is distinct from the presence of a statutory minimum.
+## Explore any book
+
+Open **Explore all results** in any guided example, or pin a defined phrase and choose **Explore results**. The result menu includes every declared conclusion. Select a row or matrix cell to see its direct grounds. Follow a clause back to the text. Pin a result to compare several relations while editing the same record.
+
+- **Aiding an attempt** (`#sentencing`) opens directly on `available`. Raise the minimum to 6. With the completed offence as reference, the pinned `floor_reversal(attempt)` now has two witnesses, 1 and 2. Switch to the principal at this stage (`#sentencing/attempt`) and both disappear. Choose **Both readings** to find which result depends on the interpretation. The [auditor](../examples/properties/bounds.law) defines the tests. The [record](../examples/properties/sentence-record.law) lists the positive whole years in scope. A first available term alone says nothing about the presence of a statutory minimum.
+- **One registry slot** (`#registry/ties?explore=double_authorization`). Choose **Always no**. A counterexample gives enough settings to obtain two approvals. Select **Apply** to inspect that case. Switch to strict majority and repeat the check. Changing editions starts a new exploration.
+- **Ledger** (`#ledger?explore=payable`). Choose **If … then …** and test fuel → meals. The two items depend on the same journey. There is no setting in which fuel is payable and meals are not payable for the same amount. Try rent → meals instead.
+
+**Always yes** searches for a negative answer and **Always no** searches for a positive answer over the displayed arguments and matching records. **If … then …** fixes all other arguments, substitutes two values for one role, and searches for a single admissible record where the first tuple holds and the second fails. The count is of rows with a counterexample. Several records may witness the same failure. More complex properties belong in the book as ordinary definitions.
+
+**Yes** and **No** hold throughout the remaining admissible records. **Depends** offers choices sufficient to replay either answer. An impossible combination of settings shows an error and clears the results. Edits to facts and provisions are local and shared across the readings examined by a rule. Selecting a finding filters the outer query. For example, an `across` rule can still examine alternative findings. The original text stays visible below. The address identifies the book, edition, result and any named reading. Reloading resets other edits and filters.
+
+### A standalone copy without a dictionary
+
+```sh
+python3 -B views/audit.py books/ledger.law
+python3 -B views/audit.py examples/properties/sentencing.parts --out .lake/terms.html
+```
+
+The first command writes `.lake/explore/index.html`. Both use the same controls as the collection. They need no catalogue entry, natural language vocabulary or named questions. The standalone page links directly to the compact source. Run `.lake/build/bin/law explore BOOK` for just the [portable program](../Law/Explore.lean).
+
+Every displayed program contains the record, including closed-world defaults. Only share a page if the reader may see its complete contents. The catalogue is a set of public examples.
+
+### What the browser checks
+
+Lean checks, grounds and schedules each book. The export assigns a register to every parameter and every write. A read refers to the latest preceding write, including inside a recursive component or a replay. The exported assumption test still constrains edited inputs. A unary table with an explicit `count … = 1` assumption and only settled cells gets one selector. The remaining settled facts have checkboxes. If lifting the settled facts would prevent compilation, the explorer explains the restriction and uses the checked program with those facts locked.
+
+The [browser interpreter](circuit.js) evaluates signed thresholds with exact integers. When a gate cannot decide a result yet, it selects one unsettled parameter and checks both values everywhere that parameter occurs. Each witness records enough choices to ensure the answer and admissibility. The search is bounded and reports exhaustion separately. It does not assign probabilities or promise minimal witnesses.
+
+After building the collection, run `node views/check-explore.cjs`. The [reference](Reference.lean) rebuilds printed books with the ordinary compiler and evaluates every output and ground over the relevant settings. The test compares these with the browser interpreter, including witness bindings, and recompiles examples with changed facts. This is a differential test. The [Lean proofs](../docs/kernel.md) cover the kernel, leaving JSON export and browser execution outside their scope.
 
 ## Inspect a phrase
 

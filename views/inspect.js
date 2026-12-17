@@ -334,6 +334,19 @@ function describe(word){
   }
   slots.hidden=!slots.childElementCount;
   const target=findWord(p.target,lang);
+  const explore=byId('exploreRule');
+  const head=target?.part;
+  const name=head?.kind==='rule'&&head.node===head.target?head.code.split('(')[0]:null;
+  explore.hidden=!name;
+  explore.onclick=()=>{
+    dismiss();
+    const panel=byId('explorer');
+    if(panel.choose){
+      panel.choose(name);
+      panel.scrollIntoView({block:'start'});
+      focusOn(panel.querySelector('select[aria-label=Result]'));
+    }else window.location.hash=window.location.hash.split('?')[0]+'?explore='+encodeURIComponent(name);
+  };
   const jump=byId('jump');
   jump.hidden=!p.target || target===word || p.node===p.target;
   jump.textContent=p.mention?'Go to fact definition':target?(p.kind==='role'?'Go to binding':'Go to rule'):(p.kind==='input'?'Go to input':'Go to type');

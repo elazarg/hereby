@@ -15,7 +15,7 @@ structure Domains where
   gained : Tree
 
 def domains (m n : Model) : Except String Domains := do
-  let ps := (m.admissible.vars ++ n.admissible.vars).eraseDups
+  let ps := (m.domainParameters ++ n.domainParameters).eraseDups
   let common ← m.commonDomain n
   let only := fun (l r : Model) => decideOn ps {} fun w =>
     l.admissible.eval w && !r.admissible.eval w

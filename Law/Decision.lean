@@ -272,6 +272,7 @@ structure Options where
   someOf : List String := []
 
 def Options.base (o : Options) : Parameter → Bool
+  | .fixed _ value => value
   | .provision l => !o.repeal.contains l
   | _ => false
 
@@ -280,15 +281,21 @@ structure Model.Query where
   parameters : List Parameter
   run : (Parameter → Bool) → State Wire Bool
 
+/-- Edits default to the supplied value. They remain fixed when projecting
+    the assumptions, just as they do in the answers those assumptions guard. -/
+def Model.domainParameters (m : Model) : List Parameter :=
+  (m.admissible.vars.filter fun p => !(p matches .fixed ..)).eraseDups
+
 def Model.focus (m : Model) (ports : List Wire) (o : Options := {}) : Query :=
   let part := Program.slice m.circuit ports
   let xs := part.inputs.toList.filterMap fun k => do
     let .param p := k | none
+    guard (!(p matches .fixed ..))
     if let .provision l := p then guard (o.vary.contains l)
     return p
   -- Split on the direct inputs first. A finding that only appears in
   -- an assumption need not displace a direct explanation.
-  let extra := m.admissible.vars.eraseDups.filter fun p => !xs.contains p
+  let extra := m.domainParameters.filter fun p => !xs.contains p
   let order := fun (x y : Parameter) => decide (toString x ≤ toString y)
   ⟨xs.mergeSort order ++ extra.mergeSort order, fun w =>
     Program.run part.steps (fun k => (input k).eval w)⟩
@@ -403,7 +410,7 @@ def Model.answer (m : Model) (a : Atom) (o : Options := {}) : Except String Answ
   let names := o.hide ++ o.someOf
   let free := (Options.partition names f.parameters).2
   -- Only the parameters of the original assumption can affect its projection.
-  let (hidden,kept) := Options.partition names m.admissible.vars.eraseDups
+  let (hidden,kept) := Options.partition names m.domainParameters
   let domain := Decision.project (fun w => m.admissible.eval w) kept hidden o.base
   return ⟨a,free,o,domain,condition⟩
 
@@ -429,7 +436,7 @@ theorem Decision.separate_correct {X : Type} [DecidableEq X]
   rfl
 
 def Model.commonDomain (m n : Model) : Except String (Decision Parameter) :=
-  decideOn (m.admissible.vars ++ n.admissible.vars).eraseDups {}
+  decideOn (m.domainParameters ++ n.domainParameters).eraseDups {}
     (fun w => m.admissible.eval w && n.admissible.eval w)
 
 /-- An absent clause application contributes false. Only use this on

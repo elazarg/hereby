@@ -1,0 +1,133 @@
+// Run from the repository root after building the self-contained reader.
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const {investigate,runCircuit}=require('./circuit.js');
+
+const html=fs.readFileSync('.lake/audit/index.html','utf8');
+const data=JSON.parse(html.split('const data = ')[1].split(';\nconst byId')[0]);
+const work=fs.mkdtempSync(path.join(os.tmpdir(),'law-explore-'));
+const cases=[];
+function include(name,source,model,edit=()=>{}){
+  const file=path.join(work,name+'.law');
+  fs.writeFileSync(file,source);
+  if(!model)model=JSON.parse(execFileSync('.lake/build/bin/law',['explore',file]));
+  const pins=model.params.map(p=>p.initial);
+  edit(pins,model);
+  cases.push({name,file,model,pins});
+}
+function paramName(p){
+  switch(p.kind){
+    case 'pending':return 'awaiting '+p.name;
+    case 'finding':return '?'+p.name;
+    case 'provider':return p.name+' awaiting '+p.key;
+  }
+}
+let worlds=0,tests=0;
+function compare({name,model,pins},reference){
+  const cells=model.relations.flatMap(r=>r.rows.map(row=>[r.name,row.args]));
+  const rows=model.relations.flatMap(r=>r.rows);
+  const grounds=rows.flatMap((row,i)=>row.grounds.map(g=>[cells[i][0],[row.args,[g.label,g.witnesses]]]));
+  assert.deepEqual(reference.cells,cells,name);
+  assert.deepEqual(reference.grounds,grounds,name);
+  const ports=rows.map(row=>row.port).concat(rows.flatMap(row=>row.grounds.map(g=>g.port)));
+  const indices=reference.params.map(n=>model.params.findIndex(p=>paramName(p)===n));
+  assert(!indices.includes(-1),name);
+  const records=[];
+  for(const [mask,expected] of reference.rows.entries()){
+    const fixed=pins.map(v=>v??false);
+    indices.forEach((i,j)=>fixed[i]=!!(mask&(1<<(indices.length-1-j))));
+    const {allowed,registers}=runCircuit(model,fixed);
+    assert.equal(allowed,expected!==null,name);
+    if(!allowed)continue;
+    assert.deepEqual(ports.map(i=>registers[i]),expected,name+' world '+mask);
+    records.push({fixed,expected});
+    worlds++;tests+=ports.length;
+  }
+  const ask=investigate(model,pins);
+  ports.forEach((port,k)=>{
+    const a=ask(port);
+    for(const flag of [false,true]){
+      const path=a[flag?'yes':'no'];
+      assert.equal(!!path,records.some(r=>r.expected[k]===flag),name+' possibility at '+k);
+      if(path){
+        const matches=records.filter(r=>path.every(([i,v])=>r.fixed[i]===v));
+        assert(matches.length&&matches.every(r=>r.expected[k]===flag),name+' witness at '+k);
+      }
+    }
+  });
+}
+
+try{
+  for(const b of data)b.editions.forEach((e,i)=>{
+    assert.equal(e.explore.warning,null,b.id);
+    include(b.id+i,e.source,e.explore);
+  });
+  const {explore:m,source}=data.find(b=>b.id==='sentencing').editions[0];
+  const [lo,hi]=m.fields;
+  const edit=(min,max)=>(pins,model)=>{
+    for(const [ids,value] of [[lo,min],[hi,max]])
+      for(const i of ids)pins[i]=Number(model.params[i].args[0])===value;
+  };
+  for(const [min,max] of [[2,12],[5,11],[6,12],[7,7],[1,1]]){
+    const updated=source.replace(/yes minimum\(\d+\)/,'yes minimum('+min+')')
+                        .replace(/yes maximum\(\d+\)/,'yes maximum('+max+')');
+    include('bounds-'+min,updated,m,edit(min,max));
+  }
+  const pins=m.params.map(p=>p.initial);
+  edit(6,12)(pins,m);
+  const reversal=m.relations.find(r=>r.name==='floor_reversal').rows.find(r=>r.args[0]==='attempt');
+  const ask=investigate(m,pins);
+  assert.equal(ask(reversal.port).kind,'depends');
+  assert.deepEqual(reversal.grounds.filter(g=>ask(g.port).yes).map(g=>g.witnesses),[[['t','1']],[['t','2']]]);
+  const invalid=pins.slice();
+  edit(6,3)(invalid,m);
+  assert.equal(investigate(m,invalid)(true).kind,'empty');
+  const without=pins.slice();
+  without[m.params.findIndex(p=>p.name==='More leniency for the principal')]=false;
+  assert.equal(investigate(m,without)(reversal.port).kind,'no');
+
+  // Compare a changed settled input with a freshly compiled book. Keep
+  // the finding variable inside both kinds of replay, even when pinned.
+  const modal=[
+    'input fixed() closed','yes fixed()','input p()','vary p() = x',
+    'assume fixed() or p()','define all_fixed()',
+    '  under Shared if across every (fixed()) (fixed())',
+    'define all_p()','  under Disputed if across every record (p())',
+    'define some_p()','  under Possible if across some (p()) (not p())'
+  ].join('\n');
+  include('modal',modal);
+  const original=cases.at(-1).model;
+  include('modal-edit',modal.replace('yes fixed()','no fixed()'),original,pins=>{
+    pins[original.params.findIndex(p=>p.kind==='fixed')]=false;
+  });
+  const result=original.relations[1].rows[0].port;
+  assert.equal(investigate(original,original.params.map(p=>p.initial??true))(result).kind,'no');
+  const constrained=cases.at(-1).pins;
+  assert.equal(investigate(original,constrained)(result).kind,'yes');
+
+  // A fixed guard can be essential to stratification. Retain the checked
+  // original model and report the restriction in the portable program.
+  include('guarded-cycle','input active() closed\ndefine result()\n  under Conditional if active() and not result()\n');
+  assert.match(cases.at(-1).model.warning,/cycle/);
+  assert(!cases.at(-1).model.params.some(p=>p.kind==='fixed'));
+
+  const output=execFileSync('lake',['env','lean','--run','views/Reference.lean',...cases.map(c=>c.file)],
+                            {encoding:'utf8',maxBuffer:64*1024*1024});
+  const refs=output.trim().split('\n').map(line=>JSON.parse(line));
+  assert.equal(refs.length,cases.length);
+  cases.forEach((c,i)=>compare(c,refs[i]));
+  console.log(cases.length+' books and edits · '+worlds+' admissible records · '+tests+' cells and applications');
+
+  // A choice shared by two rows cannot be set differently on each side.
+  const ledger=data.find(b=>b.id==='ledger').editions[0].explore;
+  const pay=ledger.relations.find(r=>r.name==='payable');
+  const bill=item=>pay.rows.find(r=>r.args[0]===item&&r.args[1]==='2').port;
+  assert.equal(investigate(ledger,ledger.params.map(p=>p.initial))
+    (['&',bill('fuel'),['!',bill('meals')]]).kind,'no');
+  const exact={version:1,params:[],allowed:true,code:[
+    ['>','9007199254740992',['9007199254740993'],true],
+    ['<','-9007199254740992',['-9007199254740993'],true]]};
+  assert.deepEqual(runCircuit(exact,[]).registers,[true,true]);
+  assert.throws(()=>investigate(m,pins,1)(reversal.port),/limit/);
+}finally{fs.rmSync(work,{recursive:true,force:true})}

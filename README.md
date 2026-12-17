@@ -146,6 +146,8 @@ The Hebrew page says that A is younger than B. The English page says that B is o
 
 Run `python3 -B views/audit.py` to build the [bilingual reader](views/README.md) in `.lake/audit/index.html`. Search the collection in either language. Try **Aiding an attempt** to [test a sentencing property](docs/properties.md#can-a-helper-face-a-higher-minimum-sentence) under two readings, or **Council majority** and **One registry slot** to replay an amendment. Hover or tap a phrase to see the shared expression and its argument bindings. Ctrl-click or ⌘-click to follow a definition.
 
+Choose **Explore all results** to change facts, disable clauses or find a counterexample to an implication between two rows. To [explore your own book](views/README.md#explore-any-book) without a vocabulary or custom interface, run `python3 -B views/audit.py books/ledger.law` with your path in place of `books/ledger.law`. Open `.lake/explore/index.html`.
+
 Choose a [reading style](views/README.md#reading-styles) independently for each language. In **Land charges**, compare Compact English with Explicit Hebrew. Click the change count to see the full phrase, the vocabulary entry responsible and where a missing subject came from. Every style must read back as the same book.
 
 ## Open up a definition

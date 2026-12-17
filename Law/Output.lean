@@ -10,6 +10,7 @@ abbrev Fields := List (String × Json)
 private def parameter : Parameter → String × Json
   | .pending a => ("pending", toJson a.text)
   | .finding name => ("finding", toJson name)
+  | .fixed a _ => ("fixed", toJson a.text)
   | .provision label => ("provision", toJson label)
   | .provider key subject => ("provider", Json.mkObj
       [("key", toJson key.text), ("subject", toJson subject.text)])

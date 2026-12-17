@@ -25,6 +25,8 @@ structure Ground where
 inductive Parameter where
   | finding (name : String)
   | pending (cell : Atom)
+  /-- A settled input left adjustable by a client, shared across all alternatives. -/
+  | fixed (cell : Atom) (initial : Bool)
   | provision (label : String)
   | provider (key subject : Atom)
   deriving Repr, DecidableEq, Hashable
@@ -37,6 +39,7 @@ instance : ToString Parameter where
   toString
     | .finding n => "?" ++ n
     | .pending a => s!"awaiting {a}"
+    | .fixed a _ => s!"fixed {a}"
     | .provision l => "§" ++ l
     | .provider k a => s!"{a} awaiting {k}"
 

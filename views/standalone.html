@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore a lawbook</title>
+<style>
+:root{--ink:#142f33;--teal:#096859;--line:#d7dfd7;--paper:#fbfaf6;--muted:#506369}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:12px 4vw 40px}
+button,select{font:inherit;background:white;color:inherit;border:1px solid #a5b7b3;border-radius:5px;cursor:pointer}
+button:hover,select:hover{box-shadow:0 0 0 2px #09685950}
+small{font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--teal)}
+h1,h2{font:normal 32px Georgia,serif}h2{font-size:24px}table{width:100%}
+pre{overflow:auto;padding:15px;background:#f0f2ed;font-size:14px;line-height:1.6}
+pre span{display:block;min-height:1.6em}pre span:focus{background:#ffedbf}
+[hidden]{display:none!important}
+/*EXPLORE_CSS*/
+</style>
+<main><h1></h1><section id="explorer" aria-label="Explore the book"></section>
+<h2>Source record and rules</h2><pre tabindex="-1"></pre></main>
+<script>
+const book=/*BOOK*/{};
+document.title=document.querySelector('h1').textContent=book.title;
+const add=(parent,tag,text,cls='')=>{
+  const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el;
+};
+/*CIRCUIT*/
+/*EXPLORE*/
+const source=document.querySelector('pre');
+const lines=book.source.split('\n').map(text=>add(source,'span',text));
+function jump(button,kind,name){
+  const needle=kind==='rule'?'define '+name+'(':'under "'+name+'"';
+  const dest=lines.find(el=>el.textContent.trimStart().startsWith(needle))||source;
+  dest.tabIndex=-1;dest.focus();dest.scrollIntoView({block:'center'});
+}
+mountExplorer(document.getElementById('explorer'),book.model,{
+  base:'#book',params:new URLSearchParams(location.hash.split('?')[1]),jump
+});
+</script></html>

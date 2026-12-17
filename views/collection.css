@@ -56,25 +56,6 @@ footer{margin:48px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 #answers .choice button{padding:7px 11px;text-decoration:none;color:var(--ink);background:white;border:1px solid #99ada6}
 #answers .choice button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
 #answers .choice button:hover{box-shadow:0 0 0 2px #09685940}
-#diagram{max-width:880px;--gap:3px;--bar:#26796b;margin:6px 0 15px;background:white;border:1px solid var(--line);padding:14px 22px 2px;border-radius:7px}
-#diagram .legend{font-size:13px;margin:0 0 6px}
-#diagram .axis,#diagram .termRow{display:grid;align-items:center;gap:var(--gap);font-size:14px;font-variant-numeric:tabular-nums}
-#diagram .axis{grid-template-columns:165px repeat(12,minmax(0,1fr)) 155px;color:var(--muted)}
-#diagram .axis button{color:var(--ink);text-align:center;padding:5px 0;text-decoration:none}
-#diagram .axis button:hover{background:#e1ede5}
-#diagram .axis button[aria-pressed=true]{background:var(--ink);color:white}
-.termRow{grid-template-columns:165px minmax(0,1fr) 155px;margin:9px 0}
-.termRow:nth-child(4){border-top:1px solid var(--line);padding-top:9px}
-.termLabel{text-align:right;color:var(--muted);font-size:13px}
-.track{display:grid;gap:var(--gap);grid-template-columns:repeat(12,1fr)}
-.track span{height:16px;border-radius:2px;background:#e9edea;cursor:pointer}
-.track span.permitted{background:var(--bar)}
-.track span.chosen{outline:2px solid var(--ink);outline-offset:1px}
-#diagram .feedback{border-left:3px solid var(--teal);background:#edf5f0;margin:12px 0 0;padding:9px 12px;font-size:15px}
-#diagram .exception{border-color:#b16a17;background:#fff4da}
-#diagram details{border-top:0;padding:2px 0 11px;font-size:14px}
-#diagram summary{color:var(--teal)}
-#diagram .extract p{font-size:16px;color:var(--ink)}
 @media(max-width:940px){
   .intro{display:grid;grid-template-columns:minmax(0,1fr);margin:24px 0 14px;gap:18px}
   .searchBox{width:100%}
@@ -107,15 +88,6 @@ footer{margin:48px 0 0;padding-top:14px;border-top:1px solid var(--line)}
   .contextLine{font-size:13px;margin:13px 0 10px}
   #hebrew{font-size:19px}
   #ruleHead{scroll-margin:85px}
-  #diagram{padding:10px 10px 0}
-  #diagram .termRow{grid-template-columns:1fr auto;gap:4px;font-size:13px}
-  #diagram .axis{grid-template-columns:repeat(12,minmax(0,1fr))}
-  #diagram .axis span{grid-column:1/-1;font-size:12px}
-  #diagram .axis button{min-height:32px}
-  .track{grid-row:2;grid-column:1/-1}
-  .track span{height:19px}
-  .termLabel{font-size:12px}
-  #diagram .feedback{font-size:14px}
   #answers .choice{display:grid;width:100%;grid-template-columns:1fr 1fr}
   #answers .choice span{grid-column:1/-1}
   #answers .choice button{padding:6px 8px;height:100%;text-align:center}

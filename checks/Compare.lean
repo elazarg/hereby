@@ -71,6 +71,7 @@ private def check (x : Exchange.Example) : Except String (Nat × Nat × Nat) := 
     let facts := Std.HashSet.ofList (row.facts.map fun a => (Lean.toJson a).compress)
     let w := fun (p : Parameter) => match p with
       | .finding n => facts.contains n
+      | .fixed _ b => b
       | .provision _ => true
       | .provider .. | .pending _ => false
     let actual := m.run w

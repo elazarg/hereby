@@ -8,6 +8,7 @@ A world gives a Boolean value to every parameter. The following identities deter
 | --- | --- | --- |
 | Finding | Name shared across input cells | What must we learn? |
 | Pending finding | Unlisted tuple of an explicitly open input | Which assessment is missing? |
+| Adjustable settled input (explorer) | Cell and starting value | What if the record supplied a different fact? |
 | Provision | Clause label shared across all its applications | What would repeal change? |
 | Provider | Coverage key and subject tuple | Which uncovered answer matters? |
 
@@ -23,7 +24,7 @@ Negation, counting and summation interpret the entire expression in the same wor
 
 ### Which alternatives are in scope?
 
-A list of input cells selects the distinct finding parameters in their evidence. The keyword `record` selects all parameters except provision switches. Write `w[v]` for the world obtained by replacing the selected parameters by assignment `v`. Each occurrence of a replaced parameter sees the same value. Let `A` be the admissibility test and `Q` the question. Write `L` and `R` for the vectors of answers to the left and right calls after `matching`. Ordinary reports repeat the same call on both sides. The empty vectors agree everywhere.
+A list of input cells selects the distinct finding parameters in their evidence. The keyword `record` selects findings, pending findings and provider answers. Provisions and edits to settled inputs stay fixed. Write `w[v]` for the world obtained by replacing the selected parameters by assignment `v`. Each occurrence of a replaced parameter sees the same value. Let `A` be the admissibility test and `Q` the question. Write `L` and `R` for the vectors of answers to the left and right calls after `matching`. Ordinary reports repeat the same call on both sides. The empty vectors agree everywhere.
 
 ```text
 across every    ∀ v, A(w[v]) → R(w[v]) = L(w) → Q(w[v])
@@ -85,7 +86,7 @@ The caller can vary or repeal provisions explicitly. The traversal rejects hidde
 | `Expr.eval_specialize` | Simplification preserves evaluation in every world agreeing with the fixed inputs. |
 | [`Stratum.correct`](../Law/Stratum.lean) | A component with distinct heads, distinct application targets and the stated edge restriction computes the least solution of its rule equations. Every application wire reports exactly whether its clause holds at that solution. |
 | [`Alternatives.replay_correct`](../Law/Alternatives.lean) | Reading a private register after replay agrees with running the same steps on the replaced inputs, provided the steps leave parameter ports alone. |
-| `Alternatives.record_complete` | Replacing only reachable record parameters, including those in the assumptions, preserves the admissibility, observation and answer of a full replacement with the same provision switches. |
+| `Alternatives.record_complete` | Replacing only reachable record parameters, including those in the assumptions, preserves the admissibility, observation and answer of a full replacement with the same provision switches and settled inputs. |
 | `Alternatives.eval_agreement`, `Alternatives.universal`, `Alternatives.existential` | Agreement tests equality of report vectors. Given correct answers and observations at the replay ports, the final gates quantify over admissible matching replacements. |
 | `Program.slice_correct`, `Model.focus_correct` | The selected assignments give the same result at every requested port. The two initial states need only agree on the inputs of the slice. |
 | `Program.run_correct`, `Program.compile_correct` | The sparse evaluator and compiled expressions both agree with the functional assignment semantics. |
@@ -103,6 +104,8 @@ The caller can vary or repeal provisions explicitly. The traversal rejects hidde
 The component proof includes the finite iteration bound and the single-pass case. It takes the structural conditions as hypotheses. Parsing, grounding, graph construction, component selection and ordering, isolation of replay scopes, query parameter ordering, [amendment alignment](amendments.md), grouping, obstruction and optimal tree search are tested. A proof relating these implementations end to end remains open. The engine has no dependency on the metatheory. The [realization package](../experiments/realization/README.md) imports both projects and proves links for specified readings of a book. [What does a book represent?](realization.md) explains the mathematical questions.
 
 ## What we compare
+
+The [interactive reader](../views/README.md#explore-any-book) retains settled facts as adjustable parameters when the unspecialized book can be linked. Both the original and editable model must pass the scheduler. The original record must pass the ordinary validation checks too. Run `python3 -B views/audit.py` and then `node views/check-explore.cjs` to compare the exported computation with ordinary specialized evaluation.
 
 The [source cases](../cases/README.md) exercise the CLI against independent expected answers. Run `python3 -B cases/check.py` for that suite.
 

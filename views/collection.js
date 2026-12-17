@@ -8,7 +8,7 @@ const indexed=data.map(book=>{
   const entries=book.editions.map((e,i)=>{
     const body=[book.labels?.[i],e.source,...(e.answers||[]).map(([q])=>q)];
     for(const lang of ['en','he'])
-      for(const b of [...e[lang],...e.styles[lang].blocks])body.push(b.text);
+      for(const b of [...e[lang],...e.styles[lang].blocks])body.push(b.parts.map(p=>p.text).join(''));
     return normalizeText(body.join(' '));
   });
   return {book,title:normalizeText(title.join(' ')),entries};

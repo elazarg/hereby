@@ -61,6 +61,7 @@ private def Question.resolve (facts : Std.HashMap Atom (Expr Parameter))
         if cells.contains a then throw s!"across expects an input, found {a}"
         let some e := facts[a]? | throw s!"missing {a}"
         for p in e.vars do
+          if p matches .fixed .. then continue
           unless p.isFinding do throw s!"across expects a finding at {a}"
           unless names.contains p do names := p :: names
       return names

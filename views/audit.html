@@ -195,6 +195,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 #wording .entry{font:12px/1.5 ui-monospace,monospace;color:var(--muted)}
 @media(max-width:740px){#level,#ruleList{gap:12px}#level>div{display:grid;gap:3px;align-content:start}#level select{display:block;margin:4px 0 0;max-width:100%}#level .changes{text-align:left;padding:0}#styles fieldset label{padding-left:20px;text-indent:-20px}}
 /*COLLECTION_CSS*/
+/*EXPLORE_CSS*/
 </style>
 <main>
 <header>
@@ -228,7 +229,9 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <div class="buttons" id="buttons" role="group" aria-label="Edition">
 <button id="original">Original</button><button id="edited">Amendment</button></div></div>
 <p id="note"></p>
-<div id="actions"><a id="more" hidden></a><button id="toRules">Read the rules ↓</button><button id="toSource">Inspect the record ↓</button></div>
+<div id="actions"><a id="mode"></a><a id="more" hidden></a><button id="toRules">Read the rules ↓</button><button id="toSource">Inspect the record ↓</button></div>
+<section id="explorer" aria-label="Explore the book" hidden></section>
+<details id="annotation" hidden></details>
 <details id="concepts" hidden>
 <summary id="shared"></summary>
 <div id="instances"></div>
@@ -244,7 +247,6 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <section id="answers" hidden>
 <small id="answerTitle">Answers from the example record</small>
 <div id="switches"></div>
-<div id="diagram" hidden></div>
 <table><thead><tr><th>Follow a question to its rule</th><th id="beforeHeading" hidden>Original</th><th id="answerKind">Holds when</th></tr></thead><tbody id="queries" aria-live="polite"></tbody></table>
 <p id="record"></p>
 </section>
@@ -285,7 +287,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <div id="wording" hidden></div>
 <div id="patterns"></div><div id="slots"></div>
 <span id="hint">Click to pin · Ctrl / ⌘ + click or F12 to follow</span>
-<div class="tools"><button id="jump">Definition</button><button id="otherPhrase" hidden></button><button id="line"></button><button id="next">Next use</button></div>
+<div class="tools"><button id="jump">Definition</button><button id="otherPhrase" hidden></button><button id="exploreRule" hidden>Explore results</button><button id="line"></button><button id="next">Next use</button></div>
 </aside>
 <button id="back" hidden>↩ Back to reading</button>
 <script>
@@ -299,6 +301,8 @@ const add = (parent, tag, text, cls='') => {
 /*REVIEW*/
 /*COLLECTION*/
 /*OUTCOMES*/
+/*CIRCUIT*/
+/*EXPLORE*/
 function showAudit(audit) {
   const section=byId('audit');
   if(section.data===audit)return;
@@ -416,8 +420,6 @@ function showAnswers(e) {
   choices.replaceChildren();
   showReview(e);
   byId('answers').classList.toggle('compare',!!e.amendment);
-  byId('answerTitle').textContent=e.sentences?'Test the two readings':'Answers from the example record';
-  const draw=sentenceChart(e.sentences);
   if(!e.answers)return;
   const switches=new Map(), facts=new Map();
   byId('answerKind').textContent=e.amendment?'Amended':e.findings.length?'Answer':'Holds when';
@@ -479,7 +481,6 @@ function showAnswers(e) {
     const read=tree=>evaluate(tree,node=>
       node.finding?facts.get(node.finding).checked:switches.get(node.provision).checked);
     const allowed=e.domain===undefined||read(e.domain);
-    if(draw)draw(read);
     for(const {row,answer,original,out,impact,delta,why,grounds} of results){
       const value=read(answer);
       if(why)directGrounds(why,grounds,read,allowed);
@@ -497,8 +498,7 @@ function showAnswers(e) {
   };
   for(const input of choices.querySelectorAll('input'))input.onchange=update;
   update();
-  byId('record').textContent=e.sentences?'The test compares the least and most severe options available at each stage. Choose a question to inspect the test itself.':
-    e.remember?'The same choices are kept when you switch the rule.':e.choice?'Each choice selects a possible record.':facts.size&&switches.size?'The first switch sets a fact. Crossed-out grounds are disabled.':facts.size?'Change the fact above to test another record.':switches.size?'Unchecked grounds are disabled in both readings.':
+  byId('record').textContent=e.remember?'The same choices are kept when you switch the rule.':e.choice?'Each choice selects a possible record.':facts.size&&switches.size?'The first switch sets a fact. Crossed-out grounds are disabled.':facts.size?'Change the fact above to test another record.':switches.size?'Unchecked grounds are disabled in both readings.':
     [...e.records,'? marks an open finding'].join('  ·  ');
 }
 function linkTo(book,index) {
@@ -510,6 +510,28 @@ function render(b,which) {
   document.title=b.title+' · Law';
   bookHeader(b);
   byId('pick').value=b.id;byId('title').textContent=b.title;byId('note').textContent=b.note;
+  const {params,slug}=routeParts(), exploring=!!e.start||params.has('explore');
+  const mode=byId('mode'), panel=byId('explorer');
+  mode.textContent=exploring?'Back to guided questions':'Explore all results →';
+  mode.href=linkTo(b,which)+(exploring?'':'?explore');
+  mode.hidden=!!e.start;
+  byId('reader').classList.toggle('exploring',exploring);
+  panel.replaceChildren();
+  panel.hidden=!exploring;
+  const note=byId('annotation');
+  note.replaceChildren();note.hidden=!e.annotation;
+  if(e.annotation){
+    const a=e.annotation;
+    add(note,'summary',a.title);
+    add(note,'p',a.summary);
+    for(const text of a.extracts){
+      const p=add(note,'p',text);
+      p.lang='he';p.dir='rtl';
+    }
+    const link=add(note,'a',a.citation+' ↗');
+    link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';
+    add(note,'p',a.scope);
+  }
   showAudit(b.audit);
   byId('buttons').hidden=b.editions.length<2;
   byId('effects').hidden=!b.diff;
@@ -519,7 +541,7 @@ function render(b,which) {
     const button=index<2?byId(index?'edited':'original'):add(buttons,'button','','extra');
     button.textContent=b.labels?.[index]||(index?'Amendment':'Original');
     button.setAttribute('aria-pressed',index===which);
-    button.onclick=()=>{location.hash=linkTo(b,index)};
+    button.onclick=()=>{location.hash=linkTo(b,index)+(exploring?'?explore='+encodeURIComponent(routeParts().params.get('explore')||''):'')};
   });
   const related=data.find(other=>other.base===b.id||other.id===b.base);
   const more=byId('more');
@@ -538,7 +560,23 @@ function render(b,which) {
   showConcepts(b,e);
   byId('path').textContent=e.path||b.path;
   showInquiry(e.plan);
-  showAnswers(e);
+  panel.choose=null;
+  if(exploring){
+    byId('switches').replaceChildren();
+    if(!e.start)byId('note').textContent=b.question;
+    const parts=e.en.flatMap(block=>block.parts);
+    const phrases=new Map();
+    for(const block of e.en){
+      const h=block.parts.find(p=>p.kind==='rule'&&p.node===p.target);
+      if(h)phrases.set(h.code.split('(')[0],block.parts
+        .filter(p=>p.node===h.node||p.node.startsWith(h.node+'.')).map(p=>p.text).join(''));
+    }
+    const jump=(button,kind,name)=>{
+      const p=parts.find(p=>p.kind===kind&&(kind==='label'?p.code===name:p.target===p.node&&p.code.startsWith(name+'(')));
+      if(p)navigate(button,findWord(p.node,'en'));
+    };
+    panel.choose=mountExplorer(panel,e.explore,{preset:e.start,base:linkTo(b,which),slug,params,jump,phrases});
+  }else showAnswers(e);
   if(!b.diff) return;
   const survival=b.id==='survivorship';
   byId('question').textContent=survival?'Does the wife count as having survived?':'Is a quorum present?';

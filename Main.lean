@@ -1,5 +1,6 @@
 import Law
 import Law.Output
+import Law.Explore
 
 open Law
 
@@ -8,6 +9,7 @@ law publish BOOK LANGUAGE TERMS [--style STYLE]
 law inspect BOOK LANGUAGE TERMS [--style STYLE | --styles]
 STYLE = explicit, direct, compact or a comma-separated subset of negatives,headings,coordination
 law source BOOK
+law explore BOOK
 law trace BOOK RELATION
 law audit BOOK [RELATION] [--json]
 law reopen BOOK 'result(args)' 'input(args)' ... [--json]
@@ -262,6 +264,10 @@ def main (args : List String) : IO UInt32 := do
         let mark := if outside then "  outside " ++ destination.getD "" else ""
         IO.println s!"{n}  {d.render}{mark}"
       return if missing then 2 else 0
+    if let ["explore", file] := args then
+      let b := (← loadSource read file).book
+      IO.println (← getResult (Explore.ofBook b)).compress
+      return 0
     if let "audit" :: file :: rest := args then
       let json := rest.getLast? == some "--json"
       let root ← match (if json then rest.dropLast else rest) with

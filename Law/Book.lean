@@ -134,7 +134,7 @@ private def table (b : Book) (r : Relation) : Grounding Table := do
 /-- Conditions on input rows constrain the possible records. Restrict
     their vocabulary before grounding. Switching a clause cannot remove
     a world from consideration. -/
-private def constraint (b : Book) (inputs : List (Atom × Expr Parameter)) :
+private def assumptionsOn (b : Book) (inputs : List (Atom × Expr Parameter)) :
     Except String (Expr Parameter) := do
   if b.assumptions.isEmpty then return .lit true
   let facts := Std.HashMap.ofList inputs
@@ -144,7 +144,11 @@ private def constraint (b : Book) (inputs : List (Atom × Expr Parameter)) :
   let q := Expr.all qs
   for a in q.vars do
     unless facts.contains a do throw s!"missing {a}"
-  let allowed := q.subst (fun a => facts.getD a (.lit false))
+  return q.subst (fun a => facts.getD a (.lit false))
+
+private def constraint (b : Book) (inputs : List (Atom × Expr Parameter)) :
+    Except String (Expr Parameter) := do
+  let allowed ← b.assumptionsOn inputs
   let ps := allowed.vars.eraseDups
   for p in ps do
     unless p.isFinding do throw "assumptions can depend only on findings"
@@ -188,6 +192,21 @@ private def buildWith (checked : CheckedBook) (query : Grounding α)
 
 def build (b : Book) : Except String Model := do
   return (← buildWith (← b.elaborate) (pure ())).1
+
+/-- Keep settled facts adjustable without turning them into findings. Validate
+    the source record first, then retain the full assumption test for edits. -/
+def editableModel (b : Book) : Except String (Model × Option String) := do
+  discard <| b.elaborate
+  let record ← b.record
+  let (tables,questions) ← (b.relations.mapM b.table).run #[]
+  let allowed ← (b.constraint record).mapError fun msg => s!"assumptions — {msg}"
+  let original ← link record tables questions allowed
+  let inputs := record.map fun (a,e) => match e with
+    | .lit v => (a,Expr.var (.fixed a v))
+    | _ => (a,e)
+  match link inputs tables questions (← b.assumptionsOn inputs) with
+  | .ok m => return (m,none)
+  | .error reason => return (original,some reason)
 
 /-- Check the whole book and emit only the components required for these
     public tuples. The model exports their grounds and all supplied inputs.

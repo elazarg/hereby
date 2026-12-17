@@ -88,6 +88,33 @@ The first line asks for one action that works in every admissible response. The 
 
 The [overtime example](../cases/me-overtime/rules.law) tests `not across every (...) (exempt(w))`. A single non-exempt reading suffices. Requiring `across every (...) (not exempt(w))` would demand that all readings agree on non-exemption.
 
+### What may a decision depend on?
+
+`across every record (Q)` varies all unsettled answers together, including open inputs and provider answers outside coverage. Settled evidence and the current provision switches stay fixed. Add `matching` to compare only records giving the same yes or no answers to a list of calls. Inputs and derived relations can both serve as reports. A report can hide the facts that produced it.
+
+```text
+across some record matching (district()) (eligible())
+across every record matching (district(), extract(d)) (correct(a))
+across every (cleared(@East), cleared(@West)) matching (extract(d)) (correct(a))
+```
+
+The first asks whether eligibility is still possible given the address report. The second asks whether a particular decision is safe after both reports. The third varies only the two entries, leaving the address fixed even though it is absent from the report list. Use whole records when the listed answers should be the only information available about unsettled facts.
+
+In the [permit book](../books/inquiry.law), work backwards from the second line above, which defines `safe(d,a)`. Earlier in the procedure, the clerk knows the district but has yet to see the chosen extract.
+
+```text
+define request(d:District)
+  under "After the address" if across every record matching (district()) (some a:Decision (safe(d,a)))
+define adaptive()
+  under "Choose after asking" if across every record (some d:District (request(d)))
+define fixed()
+  under "Choose in advance" if some d:District (across every record (request(d)))
+```
+
+The local answer for `request(East)` is `?livesEast`. Each district has a suitable request, so `adaptive()` is always true. No single register serves both districts, so `fixed()` is never true. In longer procedures, list every answer the decision-maker can still use at each step. An earlier observation is remembered only if the later test includes it or can infer it.
+
+A report here is a yes or no test. To model a withheld answer separately from a negative answer, include a test for availability as well as a test for the disclosed value. [Independent review](../books/review.law) uses both. Its `authorized` rule separately describes the power to depart from an incorrect entry. The [recusal example](../cases/us-recusal/inquiry.law) checks whether observations about interests suffice even when an appearance question remains unsettled.
+
 ### Which provision applies?
 
 `applies "13.a Overtaking vessel" give_way(y,x)` tests a particular ground for the named head and arguments. The provision must be enabled, the head covered and at least one witness successful. The [collision rules](../cases/colregs/rules.law) use its negation to give a specific clause priority. Disabling that clause can restore the ordinary duty even though the overtaking fact remains true. A different ground for the same head cannot block the ordinary duty through this test. Cycles through `applies` or `across` are rejected.
@@ -157,6 +184,7 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 "$law" ask books/mandate.law 'review(Wed)' --vary 'Route B'
 "$law" plan books/triple.law safe
 "$law" reports books/triple.law safe isA isB isC
+"$law" inquire books/inquiry.law correct east west district
 ```
 
 - `forget BOOK RESULT INPUT.ROLE ...` checks whether projection loses any answers to RESULT, returning an example pair when it does. Use a one-based position for an unnamed argument, such as `delivered.2`. Use `--json` last for structured output. The experiment enumerates up to 16 Boolean parameters including all varied input rows. See [context and projection](definitions.md#can-a-record-discard-a-role).
@@ -171,6 +199,7 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 - `why` shows direct, potentially live applications before quantification. Look up an intermediate tuple to follow the chain. A provider answer alone has no clause application.
 - `plan BOOK ACTION REPORT...` treats every tuple of ACTION as a candidate. Each report reveals the set of true tuples in that relation. The result lists every safe action per observation or an inclusion-minimal group of cases with no common action.
 - `reports BOOK ACTION REPORT...` returns a condition on which of the listed reports suffice. It does not decide who may lawfully release a report. Supply the permitted menu.
+- `inquire BOOK ACTION REPORT...` searches for a sequence of requests with the fewest reports in the worst case. Each request returns a relation’s entire set of true tuples, possibly empty. Each costs one and leaves the record unchanged. A later request can use all previous replies. A leaf lists all safe actions. The supplied order breaks ties. With `--json` the result is `null` for no policy, otherwise an object with `maxRequests` and a `tree`. A node has either `actions` or an `ask` name and `branches` with `signal` and `then`.
 - `distinguish BOOK OTHER 'tuple(...)'` shares equally named findings, enables all clauses and gives a condition for disagreement plus one example when possible. Every completion of the example path is admitted by both books. Agreement concerns only shared records. An empty intersection gives an error.
 - `transcribe BOOK DICTIONARY` emits the book in another vocabulary. Use `--lexicon DICTIONARY` before the command to set the input vocabulary. Each dictionary line maps one default keyword to one token. Unmapped keywords retain their spelling. Duplicates and ambiguous spellings are rejected.
 

@@ -28,3 +28,6 @@ someCases | for some admissible answer to | לתשובה אפשרית כלשהי
 whether | whether | האם
 clause | clause | סעיף
 supports | supports | מבסס את הקביעה
+allRecords | for every admissible record | לכל תיעוד אפשרי לפי ההנחות
+someRecords | for some admissible record | לתיעוד אפשרי כלשהו לפי ההנחות
+matching | agreeing with this one on | התואם לתיעוד הנוכחי בשאלה

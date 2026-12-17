@@ -150,11 +150,21 @@ private def condition (c : Context) (path : String) (level : Nat) (q : Formula)
     let link := token left "application" label ("“" ++ label ++ "”") s!"r{i}.c{j}.label"
     return op "clause" ++ plain " " ++ link ++ plain " " ++ op "supports" ++
       plain " (" ++ (← c.call right a) ++ plain ")"
-  | .across all sources body =>
-    let keys ← sources.zipIdx.mapM fun (a,i) => do
-      return op "whether" ++ plain " " ++ (← c.call s!"{left}.{i}" a)
-    return op (if all then "allCases" else "someCases") ++ plain " (" ++
-      (keys.intersperse (plain ", ")).flatten ++ plain ") " ++ op "holds" ++
+  | .across all sources body reports =>
+    let questions := fun (id kind : String) (xs : List Call) => do
+      let keys ← xs.zipIdx.mapM fun (a,i) => do
+        let key := s!"{id}.{i}"
+        let marker := token key kind (Text.callText a) (c.v.word "whether")
+        return marker ++ plain " " ++ (← c.call (key ++ ".test") a)
+      return plain " (" ++ (keys.intersperse (plain ", ")).flatten ++ plain ")"
+    let range ← match sources with
+      | some inputs => do pure (op (if all then "allCases" else "someCases") ++ (← questions left "whether" inputs))
+      | none => pure (op (if all then "allRecords" else "someRecords"))
+    let view ← if reports.isEmpty then pure [] else do
+      let id := path ++ ".view"
+      let marker := token id "matching" ("matching " ++ Text.callsText reports) (c.v.word "matching")
+      pure (plain " " ++ marker ++ (← questions id "report" reports))
+    return range ++ view ++ plain " " ++ op "holds" ++
       plain " (" ++ (← condition c right 0 body) ++ plain ")"
   | .equal a b => c.equality path a b false
   | .neg (.equal a b) => c.equality path a b true

@@ -6,7 +6,7 @@ namespace Law.Text
 
 private def symbols := ["(",")",",",":","=","<",">","+","*"]
 private def keys := ["type","extend","input","closed","open","assume","yes","no","vary","define","when","under",
-  "for","if","and","or","not","some","every","across","applies","count","sum","size"]
+  "for","if","and","or","not","some","every","across","record","matching","applies","count","sum","size"]
 
 structure Lexicon where
   words : List (String × String) := []
@@ -130,6 +130,11 @@ private def comparison : Parse Comparison := do
 
 private def reserved := ["not","every","some","across","applies","count","sum","size"]
 
+private def calls (where_ : String) : Parse (List Call) := do
+  let xs ← args do call (← word)
+  if xs.isEmpty then throw s!"{where_} needs at least one cell"
+  return xs
+
 private def quotedLabel : Parse String := do
   let raw ← literal []
   let name := ((raw.drop 1).dropEnd 1).toString.replace "\"\"" "\""
@@ -171,9 +176,9 @@ private partial def factor : Parse Formula := do
   if ← eat "across" then
     let all ← eat "every"
     unless all do need "some"
-    let sources ← args do call (← word)
-    if sources.isEmpty then throw "across needs at least one input"
-    return .across all sources (← parenthesized)
+    let sources ← if ← eat "record" then pure none else some <$> calls "across"
+    let reports ← if ← eat "matching" then calls "matching" else pure []
+    return .across all sources (← parenthesized) reports
   if ← eat "applies" then return .applies (← quotedLabel) (← call (← word))
   if (← peek "every") || (← peek "some") then
     let all ← eat "every"

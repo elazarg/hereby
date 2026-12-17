@@ -61,6 +61,32 @@ policy exists (visible)
 
 The third command returns `(visible ∨ letter)`. Either report suffices. The `cleared` report says one release occurred, which is already certain. The [three-action book](books/triple.law) shows why looking only for incompatible *pairs* of cases fails.
 
+## Which question comes first?
+
+A permit depends on clearance in the applicant’s home district. The two registers can disagree. Which reports must the clerk request?
+
+```sh
+"$law" reports books/inquiry.law correct east west district
+"$law" inquire books/inquiry.law correct east west district
+```
+
+A fixed list needs **all three**. With follow-up questions, **two** suffice. Ask for the district, then consult only its register. The engine discovers this order from the acceptable decisions and the three reports.
+
+The [book](books/inquiry.law) independently tests what the clerk can do at each step. In the rule below, `d` is the register already selected. A decision is safe if it is correct in every admissible record with the same two replies.
+
+```text
+define safe(d:District, a:Decision)
+  under "After the extract" if across every record matching (district(), extract(d)) (correct(a))
+```
+
+[Independent review](books/review.law) separates access to information from authority to act. Try varying both powers.
+
+```sh
+"$law" ask books/review.law 'independent()' --vary Correction --vary 'Independent access'
+```
+
+The result is `(§Correction ∧ §Independent access)`. A second copy of a possibly mistaken entry adds no information.
+
 ## Read and amend a rule
 
 ```sh

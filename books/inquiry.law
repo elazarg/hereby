@@ -1,0 +1,38 @@
+# A permit office has two registers. Exactly one district governs.
+# A clerk can request the district and individual extracts. Each request
+# returns one answer. An extract from the wrong district may say anything.
+type District = East, West
+type Decision = grant, refuse
+input eastern()
+input cleared(District)
+vary eastern() = livesEast
+vary cleared(East) = eastEntry
+vary cleared(West) = westEntry
+
+define district()
+  under "Address report" if eastern()
+define east()
+  under "Eastern extract" if cleared(@East)
+define west()
+  under "Western extract" if cleared(@West)
+define extract(d:District)
+  under "Read East" if d = @East and east()
+  under "Read West" if d = @West and west()
+
+define eligible()
+  under "Eastern residents" if eastern() and cleared(@East)
+  under "Western residents" if not eastern() and cleared(@West)
+define correct(a:Decision)
+  under "Grant if eligible" if a = @grant and eligible()
+  under "Refuse otherwise" if a = @refuse and not eligible()
+
+# Work backwards. The final decision can use both answers. The choice
+# of register has to work before the clerk has seen its contents.
+define safe(d:District, a:Decision)
+  under "After the extract" if across every record matching (district(), extract(d)) (correct(a))
+define request(d:District)
+  under "After the address" if across every record matching (district()) (some a:Decision (safe(d,a)))
+define adaptive()
+  under "Choose after asking" if across every record (some d:District (request(d)))
+define fixed()
+  under "Choose in advance" if some d:District (across every record (request(d)))

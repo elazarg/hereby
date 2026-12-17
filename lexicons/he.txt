@@ -22,3 +22,5 @@ size גודל
 assume הנחה
 across על־פני
 applies חל
+record תיעוד
+matching בהתאמה

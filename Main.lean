@@ -17,6 +17,7 @@ law value BOOK 'quantity' [--vary label] [--without label]
 law why BOOK 'result(args)' [--vary label] [--without label]
 law plan BOOK actions [report ...]
 law reports BOOK actions [report ...]
+law inquire BOOK actions [report ...] [--json]
 law distinguish BOOK OTHER 'result(args)'"
 
 private def options : List String → Except String Law.Options
@@ -46,6 +47,19 @@ private def decisionJson : Decision Parameter → Lean.Json
       | .provider key subject => ("provider", Lean.Json.mkObj
           [("key", Lean.toJson key.text), ("subject", Lean.toJson subject.text)])
     Lean.Json.mkObj [key, ("no", decisionJson l), ("yes", decisionJson r)]
+
+private partial def inquiryText (indent : String) : Choice.Inquiry → List String
+  | .act actions => [s!"{indent}choose from {actions}"]
+  | .ask name branches =>
+    [s!"{indent}ask {name}"] ++ branches.flatMap fun (signal,child) =>
+      s!"{indent}  true tuples {signal}" :: inquiryText (indent ++ "    ") child
+
+private partial def inquiryJson : Choice.Inquiry → Lean.Json
+  | .act actions => Lean.Json.mkObj [("actions", Lean.toJson (actions.map Atom.text))]
+  | .ask name branches =>
+    let replies := branches.map fun (signal,child) =>
+      Lean.Json.mkObj [("signal", Lean.toJson (signal.map Atom.text)),("then",inquiryJson child)]
+    Lean.Json.mkObj [("ask",Lean.toJson name),("branches",Lean.toJson replies)]
 
 private def query (m : Model) (args : List String) : Except String (List String) := do
   match args with
@@ -82,6 +96,14 @@ private def query (m : Model) (args : List String) : Except String (List String)
           s!"    [{facts}] allows {c.good}"
       else [s!"  {signal} → {row.actions}"]
     return s!"{header} ({fields})" :: body
+  | "inquire" :: action :: names => do
+    let json := names.getLast? == some "--json"
+    let p ← Choice.prepare m action (if json then names.dropLast else names)
+    let some (depth,tree) ← p.inquire | return [if json then "null" else "no policy"]
+    if json then
+      return [(Lean.Json.mkObj [("maxRequests",Lean.toJson depth),("tree",inquiryJson tree)]).compress]
+    let unit := if depth == 1 then "request" else "requests"
+    return s!"minimum worst case {depth} {unit}" :: inquiryText "" tree
   | "reports" :: action :: names => do
     let p ← Choice.prepare m action names
     return [(← p.disclosures names).render]

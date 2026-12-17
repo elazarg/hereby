@@ -9,7 +9,8 @@ namespace Law
 mutual
 def Formula.references : Formula → List String
   | .call a | .applies _ a => [a.name]
-  | .across _ sources p => sources.map Call.name ++ p.references
+  | .across _ sources p reports =>
+    (sources.getD [] ++ reports).map Call.name ++ p.references
   | .equal .. => []
   | .neg p | .quantify _ _ _ p => p.references
   | .and p q | .or p q => p.references ++ q.references

@@ -9,7 +9,8 @@ mutual
 private def Formula.mapCalls (f : Call → Call) : Formula → Formula
   | .call a => .call (f a)
   | .applies label a => .applies label (f a)
-  | .across all sources p => .across all (sources.map f) (p.mapCalls f)
+  | .across all sources p reports =>
+    .across all (sources.map (·.map f)) (p.mapCalls f) (reports.map f)
   | .equal x y => .equal x y
   | .neg p => .neg (p.mapCalls f)
   | .and p q => .and (p.mapCalls f) (q.mapCalls f)

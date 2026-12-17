@@ -1,0 +1,40 @@
+# One officer records a determination. A reviewer must issue a final
+# order. The entry may be wrong. Two separate provisions allow relying
+# on the original and issuing an order contrary to the entry.
+type Officer = Dana, Eli
+type Order = pay, withhold
+input entitled()
+input entered()
+vary entitled() = original
+vary entered() = entry
+
+define faithful(o:Order)
+  under "Pay the entitled" if o = @pay and entitled()
+  under "Withhold otherwise" if o = @withhold and not entitled()
+define executes(o:Order)
+  under "Positive entry" if o = @pay and entered()
+  under "Negative entry" if o = @withhold and not entered()
+define authorized(o:Order)
+  under "Execution" if executes(o)
+  under "Correction" if not executes(o)
+
+# The recorder retains the original. An independent reviewer's access
+# depends on an additional provision. Reading a duplicate adds no facts.
+define original_available(w:Officer, r:Officer)
+  under "Personal record" if w = r
+  under "Independent access" if not w = r
+define original_report(w:Officer, r:Officer)
+  under "Original determination" if original_available(w,r) and entitled()
+define duplicate()
+  under "Second copy" if entered()
+
+define safe(w:Officer, r:Officer, o:Order)
+  under "Safe order" if across every record matching (entered(), original_available(w,r), original_report(w,r)) (authorized(o) and faithful(o))
+define reliable(w:Officer, r:Officer)
+  under "Reliable review" if across every record (some o:Order (safe(w,r,o)))
+define independent()
+  under "Separate officers" if some w:Officer (some r:Officer (not w = r and reliable(w,r)))
+define from_copy(o:Order)
+  under "Two copies" if across every record matching (entered(), duplicate()) (authorized(o) and faithful(o))
+define implements(o:Order)
+  under "Execute the entry" if across every record matching (entered()) (authorized(o) and executes(o))

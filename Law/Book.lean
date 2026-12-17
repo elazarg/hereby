@@ -20,7 +20,9 @@ mutual
 inductive Formula where
   | call (a : Call)
   | applies (label : String) (head : Call)
-  | across (all : Bool) (sources : List Call) (body : Formula)
+  /-- A list selects specific input findings. With no list, range over
+      complete records. In either case the reports must keep their values. -/
+  | across (all : Bool) (sources : Option (List Call)) (body : Formula) (reports : List Call := [])
   | equal (x y : Term)
   | neg (q : Formula)
   | and (p q : Formula)
@@ -166,9 +168,10 @@ private def ground (b : Book) (env : Env) : Formula → Grounding (Expr Atom)
   | .call a => return .var (← b.instantiate env a)
   | .applies label head => do
     ask (.applies label (← b.instantiate env head))
-  | .across all sources body => do
-    let cells ← sources.mapM (fun a => do return ← b.instantiate env a)
-    ask (.across all cells (← ground b env body))
+  | .across all sources body reports => do
+    let calls := fun (xs : List Call) => xs.mapM (b.instantiate env)
+    let cells ← sources.mapM (m := Except String) calls
+    ask (.across all cells (← ground b env body) (← calls reports))
   | .equal x y => do
     let some sort := known env x <|> known env y | throw "equality needs a bound role"
     return .lit ((← b.resolve env sort x) == (← b.resolve env sort y))

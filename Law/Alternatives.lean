@@ -1,11 +1,62 @@
 import Law.Decision
 
 /-! A rule can ask a question of an earlier stratum in other records.
-    Only the nominated findings move. The admissibility test and the
-    question see the same replacement, including all its aliases. -/
+    Selected inputs or the whole record can vary. Compare reports before
+    testing the body, using the same replacement for every alias. -/
 namespace Law.Alternatives
 
 open Decision
+
+private def isProvision : Parameter → Bool
+  | .provision _ => true
+  | _ => false
+
+/-- A complete alternative can change any answer in the record. All
+    provisions, including those varied by the outer query, stay fixed. -/
+def record (alternative base : Parameter → Bool) (p : Parameter) :=
+  if isProvision p then base p else alternative p
+
+def recordParameters (part : Program.Slice Wire) (allowed : Expr Parameter) :=
+  let roots := part.inputs.toList.filterMap fun k => do
+    let .param p := k | none
+    return p
+  ((roots ++ allowed.vars).filter fun p => !(isProvision p)).eraseDups
+
+/-- Only three things matter about a proposed alternative. -/
+def observe (steps : Circuit) (allowed : Expr Parameter) (body : Expr Wire)
+    (reports : List Wire) (w : Parameter → Bool) :=
+  let state := Program.run steps (fun k => (Model.input k).eval w)
+  (allowed.eval w, reports.map state.read, body.eval state)
+
+/-- Varying only the selected roots and running only the selected writes
+    gives exactly the admissibility, reports and result of a full record
+    replacement on the complete program. No independence is assumed. -/
+theorem record_complete (steps : Circuit) (allowed : Expr Parameter) (body : Expr Wire)
+    (reports : List Wire) (v w : Parameter → Bool) :
+    let part := Program.slice steps (body.vars ++ reports)
+    let ps := recordParameters part allowed
+    observe part.steps allowed body reports (overlay ps v w) =
+      observe steps allowed body reports (record v w) := by
+  intro part ps
+  have agree (p : Parameter) (hp : Wire.param p ∈ part.inputs ∨ p ∈ allowed.vars) :
+      overlay ps v w p = record v w p := by
+    have mem : p ∈ ps ↔ isProvision p = false := by
+      simp only [ps,recordParameters,List.mem_eraseDups,List.mem_filter,List.mem_append,
+        Bool.not_eq_true']
+      refine ⟨fun h => h.2, fun h => ⟨?_,h⟩⟩
+      exact hp.imp_left fun h => List.mem_filterMap.mpr ⟨.param p,by simpa using h,rfl⟩
+    cases h : isProvision p <;> simp [overlay,record,mem,h]
+  have same (k : Wire) (hk : k ∈ body.vars ++ reports) :
+      Program.run part.steps (fun t => (Model.input t).eval (overlay ps v w)) k =
+      Program.run steps (fun t => (Model.input t).eval (record v w)) k := by
+    apply Program.slice_correct steps (body.vars ++ reports) _ _ _ k hk
+    intro t ht
+    cases t with
+    | param p => exact agree p (.inl ht)
+    | _ => rfl
+  exact Prod.ext (allowed.eval_congr (fun p hp => agree p (.inr hp)))
+    (Prod.ext (List.map_congr_left fun k hk => same k (List.mem_append_right _ hk))
+      (body.eval_congr (fun k hk => same k (List.mem_append_left _ hk))))
 
 /-- Replay the prerequisites in private registers. Every occurrence of a
     parameter, including in a nested question, sees the same replacement.
@@ -39,11 +90,30 @@ theorem replay_correct (scope : Nat) (hidden on : List Parameter) (steps : Circu
     | param p => simp [view, read, Ne.symm (constant s (by simp) p)]; split <;> rfl
     | _ => simp [view, read, Expr.eval_subst, Expr.eval]; rfl
 
+/-- Compare the reports themselves, including negative answers. Two
+    different sets of raw findings may give exactly the same report. -/
+def agreement (reports : List Wire) (see : Wire → Expr Wire) : Expr Wire :=
+  .all (reports.map fun k =>
+    .any [.all [.var k, see k], .all [.neg (.var k), .neg (see k)]])
+
+theorem eval_agreement (reports : List Wire) (see : Wire → Expr Wire) (env : Wire → Bool) :
+    (agreement reports see).eval env = true ↔
+      reports.map (fun k => (see k).eval env) = reports.map env := by
+  induction reports with
+  | nil => simp [agreement]
+  | cons k ks ih =>
+    simp only [List.map_cons, List.cons.injEq, ← ih]
+    have eq : (Expr.any [.all [.var k, see k], .all [.neg (.var k), .neg (see k)]]).eval env =
+        true ↔ (see k).eval env = env k := by
+      cases h : env k <;> cases e : (see k).eval env <;> simp [Expr.eval,h,e]
+    simp only [agreement, List.map_cons, Expr.eval_all, List.mem_cons, forall_eq_or_imp, eq]
+
 def reduce (scope : Nat) (all : Bool) (hidden : List Parameter)
-    (allowed : Expr Parameter) (q : Expr Wire) : Expr Wire :=
+    (allowed : Expr Parameter) (q : Expr Wire) (reports : List Wire := []) : Expr Wire :=
   let terms := (settings hidden).map fun on =>
     let see := read scope hidden on
-    let guard := allowed.subst fun p => see (.param p)
+    let admitted := allowed.subst fun p => see (.param p)
+    let guard := Expr.all [admitted, agreement reports see]
     let answer := q.subst see
     if all then Expr.any [.neg guard, answer] else Expr.all [guard, answer]
   if all then Expr.all terms else Expr.any terms
@@ -67,43 +137,55 @@ private theorem replace (xs : List Parameter) (v w : Parameter → Bool) :
   funext p
   by_cases hp : p ∈ xs <;> simp [overlay,hp]
 
-/-- Given the values at the replay ports, the final gate implements the
-    mathematical quantifier over arbitrary assignments, restricted to the
-    admissible ones. Other findings and all switches retain their values. -/
+private theorem observed (scope : Nat) (hidden on : List Parameter)
+    (reports : List Wire) (env : Wire → Bool) :
+    (agreement reports (read scope hidden on)).eval env = true ↔
+      reports.map (view scope hidden on env) = reports.map env :=
+  eval_agreement ..
+
+/-- Given the answers and observations at the replay ports, the universal
+    test holds exactly when the body holds in every admitted alternative
+    indistinguishable by the listed reports. With no reports this is the
+    unrestricted universal test. -/
 theorem universal (scope : Nat) (hidden : List Parameter) (allowed : Expr Parameter)
-    (q : Expr Wire) (env : Wire → Bool) (answer : (Parameter → Bool) → Bool)
+    (q : Expr Wire) (reports : List Wire) (env : Wire → Bool)
+    (answer : (Parameter → Bool) → Bool) (signal : (Parameter → Bool) → List Bool)
     (ok : ∀ on ∈ settings hidden, q.eval (view scope hidden on env) =
-      answer (overlay hidden on.contains (fun p => env (.param p)))) :
-    (reduce scope true hidden allowed q).eval env = true ↔
+      answer (overlay hidden on.contains (fun p => env (.param p))))
+    (obs : ∀ on ∈ settings hidden, reports.map (view scope hidden on env) =
+      signal (overlay hidden on.contains (fun p => env (.param p)))) :
+    (reduce scope true hidden allowed q reports).eval env = true ↔
       ∀ v, let w := overlay hidden v (fun p => env (.param p))
-           allowed.eval w = true → answer w = true := by
-  simp [reduce, Expr.eval, admissible, eval_read]
+           allowed.eval w = true → signal w = reports.map env → answer w = true := by
+  simp [-List.map_inj_left, reduce, Expr.eval, admissible, eval_read, ← Bool.not_eq_true, observed]
   constructor
-  · intro h v hv
+  · intro h v hv hs
     have mem := filter_mem_settings hidden v
     have pass := h _ mem
-    rw [ok _ mem,replace] at pass
-    simpa [hv] using pass
+    simpa [ok _ mem,obs _ mem,replace,hv,hs] using pass
   · intro h on mem
-    rw [ok on mem]
+    rw [ok on mem,obs on mem]
     specialize h on.contains
     grind
 
 theorem existential (scope : Nat) (hidden : List Parameter) (allowed : Expr Parameter)
-    (q : Expr Wire) (env : Wire → Bool) (answer : (Parameter → Bool) → Bool)
+    (q : Expr Wire) (reports : List Wire) (env : Wire → Bool)
+    (answer : (Parameter → Bool) → Bool) (signal : (Parameter → Bool) → List Bool)
     (ok : ∀ on ∈ settings hidden, q.eval (view scope hidden on env) =
-      answer (overlay hidden on.contains (fun p => env (.param p)))) :
-    (reduce scope false hidden allowed q).eval env = true ↔
+      answer (overlay hidden on.contains (fun p => env (.param p))))
+    (obs : ∀ on ∈ settings hidden, reports.map (view scope hidden on env) =
+      signal (overlay hidden on.contains (fun p => env (.param p)))) :
+    (reduce scope false hidden allowed q reports).eval env = true ↔
       ∃ v, let w := overlay hidden v (fun p => env (.param p))
-           allowed.eval w = true ∧ answer w = true := by
+           (allowed.eval w = true ∧ signal w = reports.map env) ∧ answer w = true := by
   simp only [reduce, Bool.false_eq_true, ↓reduceIte, Expr.eval_any_map, Expr.eval_all,
-    List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, admissible, eval_read]
+    List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, admissible, eval_read, observed]
   constructor
   · rintro ⟨on,mem,h⟩
-    rw [ok on mem] at h
+    rw [ok on mem,obs on mem] at h
     exact ⟨on.contains,h⟩
   · rintro ⟨v,h⟩
     have mem := filter_mem_settings hidden v
-    exact ⟨_,mem,by simpa only [ok _ mem,replace] using h⟩
+    exact ⟨_,mem,by simpa only [ok _ mem,obs _ mem,replace] using h⟩
 
 end Law.Alternatives

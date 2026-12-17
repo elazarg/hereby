@@ -246,6 +246,119 @@ define product()
   reject "type U = a\ninput p()\ndefine q()\nunder Missing if 0 * count x:U (p()) >= 0" "missing p()"
   IO.println "arithmetic · book and Lean quorum, complements, offsets and validation"
 
+/-- Compare the quantifiers in a book with grouping complete records by
+    their reports. Check the entire set of actions, including empty replies. -/
+private def observations (name action : String) (names : List String) : IO Unit := do
+  let b ← get (Text.read (← IO.FS.readFile s!"books/{name}.law"))
+  let m ← get b.build
+  let some r := b.relations.find? (·.name == action) | throw (IO.userError action)
+  let body := Formula.call ⟨action,r.roles.map (Term.role ·.1)⟩
+  for selected in Decision.settings names do
+    let p ← get (Choice.prepare m action selected)
+    let reports := (m.outputs.filter (selected.contains ·.name)).map fun a =>
+      Call.mk a.name (a.args.map Term.value)
+    let add := fun label all =>
+      Relation.mk label r.roles [⟨label,[],.across all none body reports⟩] none
+    let n ← get {b with relations := b.relations ++ [add "sure" true, add "possible" false]}.build
+    let rows := p.plan
+    for c in p.cases do
+      let state := n.run (fun k => Law.Options.base {} k || c.facts.contains k)
+      let some row := rows.find? (·.signal == c.reports) | throw (IO.userError "missing signal")
+      for a in p.menu do
+        let possible := p.cases.any fun t => t.reports == c.reports && t.good.contains a
+        expect (state (.cell ⟨"sure",a.args⟩) == row.actions.contains a &&
+                state (.cell ⟨"possible",a.args⟩) == possible) s!"{name} {selected} {a}"
+
+/-- Independent oracle for every Boolean decision on three bits. A pair
+    of fixed reports may fail even when the second can depend on the first. -/
+private def binaryInquiries : IO Unit := do
+  let axes := ["x","y","z"]
+  let worlds := Decision.settings axes
+  let yes : Atom := ⟨"yes",[]⟩
+  let no : Atom := ⟨"no",[]⟩
+  for winning in Decision.settings worlds do
+    let constant := fun (ws : List (List String)) =>
+      ws.all winning.contains || ws.all (!winning.contains ·)
+    let after := fun (ws : List (List String)) (key : String) (done : List (List String) → Bool) =>
+      [true,false].all fun b => done (ws.filter fun w => w.contains key == b)
+    let one := fun ws => axes.any fun key => after ws key constant
+    let expected := if constant worlds then 0 else if one worlds then 1
+      else if axes.any (fun key => after worlds key one) then 2 else 3
+    let cases := worlds.map fun w =>
+      Choice.Case.mk [] (w.map fun k => ⟨k,[]⟩) [if winning.contains w then yes else no]
+    let p : Choice.Problem := ⟨[],[yes,no],cases,axes⟩
+    let some (n,t) ← get p.inquire | throw (IO.userError "missing decision tree")
+    expect (n == expected && (n == 0 || !p.valid (n-1) t)) s!"wrong depth on {winning}"
+
+private def inquiry : IO Unit := do
+  observations "dispatch" "deliver" ["eastern","northern","western"]
+  observations "filing" "feasible" ["visible","cleared","letter"]
+  observations "triple" "safe" ["isA","isB","isC"]
+  let m ← load "inquiry"
+  check m "request(East)" "?livesEast"
+  check m "request(West)" "¬?livesEast"
+  check m "adaptive()" "always"
+  check m "fixed()" "never"
+  check m "adaptive()" "never" {repeal := ["Western extract"]}
+  let names := ["east","west","district"]
+  let p ← get (Choice.prepare m "correct" names)
+  let fixed ← get (p.disclosures names)
+  for subset in Decision.settings names do
+    expect (fixed.eval subset.contains == (subset.length == 3)) "wrong fixed menu"
+  let some (2,t@(.ask "district" _)) ← get p.inquire | throw (IO.userError "ask district first")
+  expect (!{p with available := ["east","west"]}.valid 2 t) "accepted forbidden report"
+  expect (← get (← get (Choice.prepare m "correct" ["district","east"])).inquire).isNone "missing west"
+  let d ← load "dispatch"
+  let some (1, .ask _ branches) ← get (← get (Choice.prepare d "deliver" ["deliver"])).inquire
+    | throw (IO.userError "one complete report should suffice")
+  expect (branches.length == 3) "lost a reply"
+  let reviewer ← load "review"
+  check reviewer "independent()" "(§Correction ∧ §Independent access)"
+    {vary := ["Correction","Independent access"]}
+  check reviewer "from_copy(pay)" "never"
+  check reviewer "implements(pay)" "?entry"
+  let mandate ← get (parse ((← IO.FS.readFile "books/mandate.law") ++ "
+define possible()
+  under Possible if across some record (effective(@Thu))
+define guaranteed()
+  under Guaranteed if across every record (effective(@Thu))
+define reported()
+  under Known if across every record matching (effective(@Thu)) (effective(@Thu))
+define partial_scope()
+  under OnlyWednesday if across every (begins(@Wed)) (effective(@Thu))"))
+  check mandate "possible()" "always"
+  check mandate "guaranteed()" "never"
+  for q in ["reported()","partial_scope()"] do
+    check mandate q "effective(Thu) awaiting covered(Thu)"
+  -- No source, report or action mentions z. To change both x and y
+  -- together an admissible alternative must still be able to change z.
+  let correlated ← get (parse "input x() open
+input y() open
+input z() open
+assume (x() and y() and z()) or (not x() and not y() and not z())
+define joint()
+  under Joint if across some record (x())
+define local_change()
+  under Local if across some (x(),y()) (x())
+define agree()
+  under Observed if across every record matching (y()) (x())")
+  check correlated "joint()" "always"
+  check correlated "local_change()" "awaiting z()"
+  check correlated "agree()" "awaiting y()"
+  let b ← get (Text.read "type Case = A, B
+input x() open
+define local_answer()
+  under Seen if across every (x()) matching (x()) (x())")
+  let ctx ← get (b.inContext [("c","Case")])
+  check (← get ctx.build) "local_answer(A)" "awaiting x(A)"
+  let intro := "input p() closed\ndefine x()\nunder R if across every record matching "
+  reject (intro ++ "(x()) (p())") "cycle"
+  reject (intro ++ "() (p())") "at least one"
+  reject (intro ++ "(no_such()) (p())") "undeclared relation"
+  reject (intro ++ "(p(@a)) (p())") "expects 0 arguments"
+  binaryInquiries
+  IO.println "inquiry · all 256 binary decisions, report menus, constrained records and provider scope"
+
 private def choices : IO Unit := do
   let filing ← load "filing"
   let p ← get (Choice.prepare filing "feasible" ["visible","cleared","letter"])
@@ -604,6 +717,14 @@ private def inspection : IO Unit := do
   expect (phrases.any fun p => p.kind == "input" && p.text.contains "money or money’s worth")
     "a quoted connective split a predicate"
   expect (!phrases.any (·.kind == "or")) "a word inside an input became a logical alternative"
+  let (permit,_) ← languages "inquiry"
+  let book ← get (Text.read (← IO.FS.readFile "books/inquiry.law"))
+  let (_,blocks) ← get (permit.inspect book)
+  let pieces := blocks.flatMap (·.parts)
+  let some view := pieces.find? (·.kind == "matching") | throw (IO.userError "missing report list")
+  expect (view.code == "matching (district(), extract(d))") "report list included the decision"
+  let reports := pieces.filter fun p => p.kind == "report" && p.node.startsWith (view.node ++ ".")
+  expect (reports.map (·.code) == ["district()","extract(d)"]) "report scopes conflated"
   IO.println "inspector · paired predicates, argument permutations, lexical scope and quoted connectives"
 
 private def publication : IO Unit := do
@@ -619,7 +740,8 @@ private def publication : IO Unit := do
       let b ← get (Text.read (← IO.FS.readFile f.path) lex)
       discard <| get (Text.write b)
   for (path,terms) in (samples.map fun (dir,t) => ("cases/" ++ dir ++ "/rules.law",t)) ++
-      [("books/quorum.law","quorum"),("books/ledger.law","ledger")] do
+      [("books/quorum.law","quorum"),("books/ledger.law","ledger"),
+       ("books/inquiry.law","inquiry"),("books/review.law","review")] do
     let lex := if terms == "gift" then gift else {}
     let b ← get (Text.read (← IO.FS.readFile path) lex)
     let (en,he) ← languages terms
@@ -631,6 +753,13 @@ private def publication : IO Unit := do
     discard <| get back.build
     if terms == "survivorship" then get (Text.checkRecovery Examples.Survivorship.book b)
     if terms == "quorum" then get (Text.checkRecovery Examples.Quorum.book b)
+  let mixed ← get (Text.read "input eastern() open
+define district()
+  under Possible if across some record matching (eastern()) (eastern())
+  under Local if across every (eastern()) matching (eastern()) (eastern())")
+  let (en,he) ← languages "inquiry"
+  for lang in [en,he] do
+    get (Text.checkRecovery mixed (← get (lang.read (← get (lang.publish mixed)))))
   let quoted := "input x() closed\ndefine y()\nunder \"5(1)(c) for # if \"\"paid\"\"\" if x() # note"
   let (quotedBook,out) ← get (Text.transcribe quoted {} gift)
   let (back,src) ← get (Text.transcribe out gift {})
@@ -704,4 +833,5 @@ def main : IO Unit := do
   arithmetic
   recursion
   choices
+  inquiry
   circuits

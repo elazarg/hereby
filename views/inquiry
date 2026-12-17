@@ -1,0 +1,21 @@
+language | en | he
+role d District | district D | מחוז א
+role a Decision | decision A | החלטה א
+value East | East | מזרח
+value West | West | מערב
+value grant | approval | אישור
+value refuse | refusal | סירוב
+eastern | the applicant lives in the east | מקום המגורים במזרח
+!eastern | the applicant lives in the west | מקום המגורים במערב
+cleared | the register for $1 shows clearance | במרשם של $1 רשום שניתן אישור מקדים
+district | the address report says east | בדיווח על הכתובת מצוין מזרח
+east | the eastern extract shows clearance | בתמצית המרשם המזרחי מופיע אישור מקדים
+west | the western extract shows clearance | בתמצית המרשם המערבי מופיע אישור מקדים
+extract | the extract from $1 shows clearance | בתמצית המרשם של $1 מופיע אישור מקדים
+eligible | the applicant qualifies for a permit | יש זכאות להיתר
+!eligible | the applicant does not qualify for a permit | אין זכאות להיתר
+correct | $1 is the correct decision | $1 היא ההחלטה הנכונה
+safe | the address report together with the extract from $1 warrants $2 | הדיווח על הכתובת בצירוף תמצית המרשם של $1 מצדיק את $2
+request | given the address report, the extract from $1 will settle the decision | לפי הדיווח על הכתובת די בתמצית המרשם של $1 כדי להכריע
+adaptive | the clerk can always decide by choosing a register after learning the address | הפקיד יכול תמיד להכריע אם יבחר מרשם לאחר בירור הכתובת
+fixed | the clerk can always decide by choosing one register in advance | הפקיד יכול תמיד להכריע אם יבחר מרשם אחד מראש

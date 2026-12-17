@@ -37,31 +37,34 @@ structure Table where
 /-- Private intermediate questions. A clause reference asks about one
     ground head, including all witnesses for that clause alone. -/
 inductive Question where
-  | across (all : Bool) (sources : List Atom) (body : Expr Atom)
+  | across (all : Bool) (sources : Option (List Atom)) (body : Expr Atom) (reports : List Atom)
   | applies (label : String) (head : Atom)
 
 def Question.key (n : Nat) : Atom := ⟨"",[toString n]⟩
 
 private structure Gate where
   question : Expr Wire
-  hidden : List Parameter := []
+  -- No source list means every relevant record parameter.
+  hidden : Option (List Parameter) := some []
   all : Bool := true
+  reports : List Wire := []
 
 private def Question.resolve (facts : Std.HashMap Atom (Expr Parameter))
     (cells : Std.HashMap Atom Definition) (known : Atom → Option Bool)
     (q : Question) : Except String Gate := do
   match q with
-  | .across all sources body =>
-    if sources.isEmpty then throw "across needs at least one input"
-    let mut hidden := []
-    for a in sources do
-      if cells.contains a then throw s!"across expects an input, found {a}"
-      let some e := facts[a]? | throw s!"missing {a}"
-      for p in e.vars do
-        unless p.isFinding do throw s!"across expects a finding at {a}"
-        unless hidden.contains p do hidden := p :: hidden
-    if hidden.length > 16 then throw s!"across needs {hidden.length} findings, enumeration limit is 16"
-    return ⟨(body.specialize known).subst (fun k => .var (.cell k)),hidden,all⟩
+  | .across all sources body reports =>
+    let hidden ← sources.mapM fun inputs => do
+      if inputs.isEmpty then throw "across needs at least one input"
+      let mut names := []
+      for a in inputs do
+        if cells.contains a then throw s!"across expects an input, found {a}"
+        let some e := facts[a]? | throw s!"missing {a}"
+        for p in e.vars do
+          unless p.isFinding do throw s!"across expects a finding at {a}"
+          unless names.contains p do names := p :: names
+      return names
+    return ⟨(body.specialize known).subst (fun k => .var (.cell k)),hidden,all,reports.map Wire.cell⟩
   | .applies label head =>
     let some d := cells[head]? | throw s!"expected a defined relation for {head}"
     let hits := d.rules.filter (·.origin.label == label)
@@ -69,32 +72,26 @@ private def Question.resolve (facts : Std.HashMap Atom (Expr Parameter))
     return {question := .any (hits.map fun r => (d.application r).value)}
 
 private def Gate.deps (g : Gate) : List Read :=
-  g.question.vars.filterMap fun k => do
+  (g.question.vars ++ g.reports).filterMap fun k => do
     let .cell a := k | none
     return ⟨a,true⟩
 
-/-- Work backwards from the requested ports. Keep writes by occurrence,
-    since the same cell may be updated in each round of a fixed point. -/
-private def prerequisites (code : Array (Assignment Wire)) (q : Expr Wire) : Circuit := Id.run do
-  let mut live := Std.HashSet.ofList q.vars
-  let mut steps := []
-  for h : i in [:code.size] do
-    let s := code[code.size - i - 1]'(by have : i < code.size := h.upper; omega)
-    unless live.contains s.target do continue
-    steps := s :: steps
-    live := live.erase s.target
-    for k in s.value.vars do live := live.insert k
-  return steps
-
 private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
-    (code : Array (Assignment Wire)) : Array (Assignment Wire) := Id.run do
-  if g.hidden.isEmpty then return code.push ⟨.cell target,g.question⟩
-  let steps := prerequisites code g.question
+    (code : Array (Assignment Wire)) : Except String (Array (Assignment Wire)) := do
+  let direct : Assignment Wire := ⟨.cell target,g.question⟩
+  if g.hidden == some [] then return code.push direct
+  let ports := g.question.vars ++ g.reports
+  let part := Program.slice code.toList ports
+  let hidden := match g.hidden with
+    | some ps => ps
+    | none => Alternatives.recordParameters part allowed
+  if hidden.isEmpty then return code.push direct
+  if hidden.length > 16 then throw s!"across needs {hidden.length} parameters, enumeration limit is 16"
   let scope := code.size
   let mut out := code
-  for on in Decision.settings g.hidden do
-    out := out ++ (Alternatives.replay scope g.hidden on steps).toArray
-  let q := Alternatives.reduce scope g.all g.hidden allowed g.question
+  for on in Decision.settings hidden do
+    out := out ++ (Alternatives.replay scope hidden on part.steps).toArray
+  let q := Alternatives.reduce scope g.all hidden allowed g.question g.reports
   return out.push ⟨.cell target,q⟩
 
 /-- Edges point to prerequisites. Tarjan's algorithm emits a component
@@ -119,7 +116,7 @@ private def schedule (ds : List Definition) (cells : Std.HashMap Atom Definition
         recursive := true
     if let [a] := component then
       if let some g := extra[a]? then
-        code := g.emit a allowed code
+        code ← g.emit a allowed code
         continue
     let members ← component.mapM fun a => do
       let some d := cells[a]? | throw s!"unknown component member {a}"
@@ -145,7 +142,9 @@ def link (facts : List (Atom × Expr Parameter)) (tables : List Table)
     if available.contains a then throw s!"more than one definition of {a}"
     available := available.insert a
   for q in questions do
-    if let .across _ _ body := q then
+    if let .across _ _ body reports := q then
+      for a in reports do
+        unless available.contains a do throw s!"missing {a} in matching reports"
       for a in body.vars do
         unless available.contains a do throw s!"missing {a} inside across"
   let names := tables.map Table.name

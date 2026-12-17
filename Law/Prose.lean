@@ -36,6 +36,14 @@ private def scopeBody (v : Vocabulary) (s : String) (all := false) : Except Stri
   unless s.startsWith marker do throw s!"expected {marker} after a binding"
   ungroup (s.drop marker.length).toString
 
+private def questions (v : Vocabulary) (s : String) : Except String (List Call) := do
+  let first := v.word "whether" ++ " "
+  let keys ← ungroup s
+  unless keys.startsWith first do throw "expected a question"
+  ((keys.drop first.length).toString.splitOn (", " ++ first)).mapM fun text => do
+    let .call a ← v.atom text | throw "expected a positive predicate"
+    return a
+
 mutual
 private partial def parseCondition (v : Vocabulary) (s : String) : Except String Formula := do
   if let some (x,y) := splitAtWord s (v.word "or") then
@@ -55,18 +63,20 @@ private partial def parseCondition (v : Vocabulary) (s : String) : Except String
       | throw "expected a labelled clause application"
     let .call a ← v.atom (← ungroup tail) | throw "expected a positive head"
     return .applies label a
-  for (key,all) in [("allCases",true),("someCases",false)] do
-    let marker := v.word key ++ " "
-    if s.startsWith marker then
-      let some (inputs,body) := splitAtWord (s.drop marker.length).toString (v.word "holds")
+  for (key,all,whole) in [("allRecords",true,true),("someRecords",false,true),
+      ("allCases",true,false),("someCases",false,false)] do
+    let marker := v.word key
+    if !marker.isEmpty && s.startsWith (marker ++ " ") then
+      let some (scope,body) := splitAtWord s (v.word "holds")
         | throw "expected a scoped question about alternatives"
-      let first := v.word "whether" ++ " "
-      let keys ← ungroup inputs
-      unless keys.startsWith first do throw "expected an input question"
-      let sources ← ((keys.drop first.length).toString.splitOn (", " ++ first)).mapM fun text => do
-        let .call a ← v.atom text | throw "expected a positive input"
-        return a
-      return .across all sources (← parseCondition v (← ungroup body))
+      let (inputs,reports) ← match splitAtWord scope (v.word "matching") with
+        | some (inputs,view) => do pure (inputs, ← v.questions view)
+        | none => pure (scope,[])
+      let sources ← if whole then do
+          unless inputs == marker do throw "unexpected text after record quantifier"
+          pure none
+        else some <$> v.questions (inputs.drop (marker.length+1)).toString
+      return .across all sources (← parseCondition v (← ungroup body)) reports
   for (key,all) in [("every",true),("some",false),("none",false)] do
     let marker := v.word key ++ " "
     if s.startsWith marker then

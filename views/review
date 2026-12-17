@@ -1,0 +1,22 @@
+language | en | he
+role w Officer | recording officer | פקיד רושם
+role r Officer | reviewing officer | פקיד בודק
+role o Order | order O | הוראה א
+value pay | order to pay | הוראה לשלם
+value withhold | order to withhold | הוראה לעכב תשלום
+entitled | the original determination awards payment | ההכרעה המקורית מזכה בתשלום
+!entitled | the original determination denies payment | ההכרעה המקורית שוללת תשלום
+entered | the entry awards payment | הרישום מזכה בתשלום
+!entered | the entry denies payment | הרישום שולל תשלום
+faithful | $1 follows the original determination | $1 תואמת את ההכרעה המקורית
+executes | $1 gives effect to the entry | $1 מבצעת את הרשום
+!executes | $1 departs from the entry | $1 חורגת מן הרשום
+authorized | the office may issue $1 | הלשכה רשאית לתת את $1
+original_available | $2 may consult the original held by $1 | $2 רשאי לעיין במקור שבידי $1
+original_report | $2 learns from the original held by $1 that payment was awarded | $2 למד מן המקור שבידי $1 שנפסק תשלום
+duplicate | a second copy of the entry awards payment | בעותק נוסף של הרישום מופיעה זכאות לתשלום
+safe | $2 can justify $3 on review of the work of $1 | $2 יכול להצדיק את $3 בבדיקת עבודתו של $1
+reliable | $2 can always issue the right order when reviewing $1 | $2 יכול תמיד לתת את ההוראה הנכונה בבדיקת עבודתו של $1
+independent | independent review can always produce the right order | בדיקה עצמאית יכולה תמיד להביא להוראה הנכונה
+from_copy | two copies of the entry justify $1 | שני עותקים של הרישום מצדיקים את $1
+implements | the entry alone suffices to execute it by issuing $1 | די ברישום לבדו כדי לבצעו באמצעות $1

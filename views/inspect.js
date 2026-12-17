@@ -16,8 +16,12 @@ const glossary = {
   or: ['Alternative', 'At least one side must hold. Both may hold.'],
   neg: ['Negation', 'The entire condition in parentheses must be false.'],
   some: ['Existential test', 'At least one value of the role must satisfy the condition.'],
+  allRecords: ['Every admissible record', 'Check the condition in all records allowed by the assumptions and any matching reports. The same provisions stay in force.'],
+  someRecords: ['Some admissible record', 'At least one record allowed by the assumptions and any matching reports must satisfy the condition.'],
+  matching: ['Permitted information', 'Keep only records giving the same answers to these questions as the current record. The underlying facts can differ.'],
   allCases: ['All admissible alternatives', 'Vary the findings behind the named inputs together. The condition must hold in every setting allowed by the assumptions.'],
   someCases: ['Some admissible alternative', 'At least one allowed setting of these findings must satisfy the condition.'],
+  report: ['Observed answer', 'Match this report in both records. A no answer carries information too. Follow the next phrase to see how this answer is obtained.'],
   whether: ['Input in question', 'A settled input stays fixed. Every other use of the same finding changes with it.'],
   holds: ['Scope', 'The condition in parentheses is tested in each alternative.'],
   clause: ['Clause reference', 'This names a specific ground for the following conclusion.'],
@@ -193,6 +197,10 @@ function describe(word){
       title='Rule definition';
       detail='This phrase names the result. The labeled grounds below define when it holds.';
     }
+  }
+  if((p.kind==='input'||p.kind==='rule') && /\.view\.\d+\.test$/.test(p.node)){
+    title+=' · observed answer';
+    detail+=' Matching compares the answer to this test. Two records can agree here for different reasons.';
   }
   if(p.mention){
     title+=p.target?' · separate fact':' · wording only';

@@ -7,6 +7,63 @@ namespace Law.Choice
 section
 variable {W A S X : Type}
 
+/-- Every situation has an action safe at its observation exactly when a
+    single response function works everywhere. Values off the realized
+    observations can be arbitrary. -/
+theorem uniform_iff [Inhabited A] (worlds : List W) (menu : List A)
+    (good : W → A → Prop) (see : W → S) :
+    (∀ w ∈ worlds, ∃ a ∈ menu, ∀ t ∈ worlds, see t = see w → good t a) ↔
+      ∃ f : S → A, ∀ w ∈ worlds, f (see w) ∈ menu ∧ good w (f (see w)) := by
+  classical
+  constructor
+  · intro h
+    let works := fun s a => a ∈ menu ∧ ∀ t ∈ worlds, see t = s → good t a
+    let f := fun s => if e : ∃ a, works s a then e.choose else default
+    refine ⟨f, fun w hw => ?_⟩
+    have e : ∃ a, works (see w) a := h w hw
+    simp only [f,dite_eq_left e]
+    exact ⟨e.choose_spec.1,e.choose_spec.2 w hw rfl⟩
+  · rintro ⟨f,h⟩ w hw
+    refine ⟨_,(h w hw).1,fun t ht eq => ?_⟩
+    rw [← eq]
+    exact (h t ht).2
+
+/-- A request may depend on the initial report. The action may also use
+    the reply. The test on the left works backwards from the last action.
+    The two functions on the right never receive the hidden world. -/
+theorem inquiry_iff {R V : Type} [Inhabited R] [Inhabited A]
+    (worlds : List W) (requests : List R) (menu : List A)
+    (see : W → S) (reply : W → R → V) (good : W → R → A → Prop) :
+    (∀ w ∈ worlds, ∃ r ∈ requests, ∀ t ∈ worlds, see t = see w →
+      ∃ a ∈ menu, ∀ u ∈ worlds, see u = see t → reply u r = reply t r → good u r a) ↔
+    ∃ (ask : S → R) (act : S × V → A), ∀ w ∈ worlds,
+      let r := ask (see w)
+      let a := act (see w,reply w r)
+      r ∈ requests ∧ a ∈ menu ∧ good w r a := by
+  let ready := fun t r => ∃ a ∈ menu, ∀ u ∈ worlds,
+    see u = see t → reply u r = reply t r → good u r a
+  rw [uniform_iff worlds requests ready see]
+  constructor
+  · rintro ⟨ask,h⟩
+    let later := fun w => (see w,reply w (ask (see w)))
+    let works := fun w a => good w (ask (see w)) a
+    have next : ∀ t ∈ worlds, ∃ a ∈ menu, ∀ u ∈ worlds, later u = later t → works u a := by
+      intro t ht
+      obtain ⟨a,ha,ok⟩ := (h t ht).2
+      refine ⟨a,ha,fun u hu same => ?_⟩
+      obtain ⟨first,second⟩ := Prod.mk.inj same
+      unfold works
+      rw [first] at second ⊢
+      exact ok u hu first second
+    obtain ⟨act,done⟩ := (uniform_iff worlds menu works later).mp next
+    exact ⟨ask,act,fun w hw => ⟨(h w hw).1,done w hw⟩⟩
+  · rintro ⟨ask,act,h⟩
+    refine ⟨ask,fun t ht => ⟨(h t ht).1,_,(h t ht).2.1,?_⟩⟩
+    intro u hu first second
+    have ok := (h u hu).2.2
+    rw [first,second] at ok
+    exact ok
+
 def enough (worlds : List W) (menu : List A) (good : W → A → Bool) (see : W → S) :=
   ∀ s ∈ worlds.map see, ∃ a ∈ menu, ∀ w ∈ worlds, see w = s → good w a = true
 
@@ -30,12 +87,13 @@ structure Case where
   facts : List Parameter
   reports : List Atom
   good : List Atom
-  deriving DecidableEq
+  deriving DecidableEq, Hashable
 
 structure Problem where
   parameters : List Parameter
   menu : List Atom
   cases : List Case
+  available : List String := []
 
 structure Row where
   signal : List Atom
@@ -62,7 +120,7 @@ def prepare (m : Model) (action : String) (reports : List String) : Except Strin
     let holds := fun a => run (.cell a)
     return Case.mk w (signals.filter holds) (menu.filter holds)
   if cases.isEmpty then throw "no admissible world"
-  return ⟨ps,menu,cases⟩
+  return ⟨ps,menu,cases,reports.eraseDups⟩
 
 private def groups (p : Problem) (useReport : String → Bool) :=
   p.cases.foldl (fun (acc : Std.HashMap (List Atom) (List Case)) c =>
@@ -95,5 +153,67 @@ def Problem.disclosures (p : Problem) (names : List String) : Except String (Dec
   if names.length + p.parameters.length > 16 then throw "report and case enumeration limit is 16 bits"
   return Decision.tabulate (fun selected =>
     (groups p selected).toList.all fun (_,cs) => !(safe p.menu cs).isEmpty) names (fun _ => false)
+
+/-- A report returns the complete list of its true tuples. An empty
+    reply is information. A leaf offers all actions safe on that path. -/
+inductive Inquiry where
+  | act (actions : List Atom)
+  | ask (report : String) (branches : List (List Atom × Inquiry))
+
+/-- The interpreter receives only the answers it requests. The checking
+    budget also rules out a request after the claimed maximum depth. -/
+def Inquiry.run (permitted : List String) (reply : String → List Atom) :
+    Nat → Inquiry → Option (List Atom)
+  | _, .act actions => some actions
+  | 0, .ask .. => none
+  | n+1, .ask name branches => do
+    guard (permitted.contains name)
+    let next ← branches.lookup (reply name)
+    run permitted reply n next
+
+def Problem.valid (p : Problem) (budget : Nat) (tree : Inquiry) : Bool :=
+  p.cases.all fun c =>
+    let reply := fun name => c.reports.filter (·.name == name)
+    match tree.run p.available reply budget with
+    | none => false
+    | some actions => !actions.isEmpty && actions.all (fun a => p.menu.contains a && c.good.contains a)
+
+/-- A history matters only through the remaining cases and budget.
+    Querying a report already answered can never split those cases. -/
+private abbrev Failed := Std.HashSet (Nat × List Case)
+
+private def search (p : Problem) : Nat → StateM Failed (Option Inquiry)
+  | 0 => do
+    let actions := safe p.menu p.cases
+    return if actions.isEmpty then none else some (.act actions)
+  | n+1 => do
+    let key := (n,p.cases)
+    if (← get).contains key then return none
+    let actions := safe p.menu p.cases
+    unless actions.isEmpty do return some (.act actions)
+    for name in p.available do
+      let parts := groups p (· == name)
+      if parts.size < 2 then continue
+      let mut branches := #[]
+      for (signal,cs) in parts do
+        let some branch ← search {p with cases := cs.reverse} n | break
+        branches := branches.push (signal,branch)
+      if branches.size == parts.size then
+        let ordered := branches.toList.mergeSort fun a b => toString a.1 ≤ toString b.1
+        return some (.ask name ordered)
+    modify (·.insert key)
+    return none
+
+/-- Minimize the worst-case number of reports, assuming unit cost and
+    no change to the record when reading a report. Ties follow menu order.
+    A fixed plan with all reports gives an upper bound or proves failure. -/
+def Problem.inquire (p : Problem) : Except String (Option (Nat × Inquiry)) := do
+  if (groups p p.available.contains).toList.any (fun (_,cs) => (safe p.menu cs).isEmpty) then
+    return none
+  for depth in [:p.available.length + 1] do
+    if let some tree := (search p depth).run' ∅ then
+      unless p.valid depth tree do throw "inquiry failed replay"
+      return some (depth,tree)
+  throw "no inquiry found despite a feasible fixed plan"
 
 end Law.Choice

@@ -15,6 +15,9 @@ def callText (a : Call) :=
   escape a.name ["some","every","across","applies","count","sum","size","not"] ++
     "(" ++ String.intercalate ", " (a.args.map termText) ++ ")"
 
+def callsText (xs : List Call) :=
+  "(" ++ String.intercalate ", " (xs.map callText) ++ ")"
+
 def rolesText (xs : Binding) :=
   String.intercalate ", " (xs.map fun (x,s) => escape x ++ ":" ++ escape s)
 
@@ -35,9 +38,10 @@ mutual
 def formulaText : Formula → String
   | .call a => callText a
   | .applies label a => "applies " ++ quoted label ++ " " ++ callText a
-  | .across all sources q =>
-    (if all then "across every (" else "across some (") ++
-      String.intercalate ", " (sources.map callText) ++ ") (" ++ formulaText q ++ ")"
+  | .across all sources q reports =>
+    let range := (sources.map callsText).getD "record"
+    let view := if reports.isEmpty then "" else " matching " ++ callsText reports
+    (if all then "across every " else "across some ") ++ range ++ view ++ " (" ++ formulaText q ++ ")"
   | .equal x y => termText x ++ " = " ++ termText y
   | .neg q => "not " ++ formulaText q
   | .and p q => "(" ++ formulaText p ++ " and " ++ formulaText q ++ ")"

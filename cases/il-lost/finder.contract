@@ -1,0 +1,12 @@
+# Check the public results against the original evidence. A correct library
+# attached to the wrong duty can satisfy its own partition and fail here.
+define finder.met(subject:Item)
+define finder.unmet(subject:Item)
+define exception(i:Item)
+  under "No duty to discharge in the exception" if not abandoned_for_value(i) or (not finder.met(i) and not finder.unmet(i))
+define return_suffices(i:Item)
+  under "A return needs no report" if abandoned_for_value(i) or not returned_to_owner(i) or finder.met(i)
+define notice_suffices(i:Item)
+  under "A prompt report needs no return" if abandoned_for_value(i) or not notified_police(i) or not prompt(i) or finder.met(i)
+define neither(i:Item)
+  under "No other route for this duty" if abandoned_for_value(i) or returned_to_owner(i) or (notified_police(i) and prompt(i)) or finder.unmet(i)

@@ -244,17 +244,18 @@ def main (args : List String) : IO UInt32 := do
           let source ← getResult (Text.sourceLines book)
           let signatures := book.inputs.map (fun i => ("input." ++ i.name,i.roles)) ++
             book.relations.zipIdx.map (fun (r,i) => (s!"r{i}.head",r.roles))
+          let refs := book.relations.map fun r => (r.name,r.references)
           let concepts := assembly.instances.map fun i =>
             let tests := (i.contract.getD {}).relations.filter (!·.clauses.isEmpty)
             Lean.Json.mkObj [("identity",Lean.toJson i.template.identity),
               ("name",Lean.toJson i.mapping.aliasName),("sorts",Lean.toJson i.mapping.sorts),
-              ("inputs",Lean.toJson i.mapping.inputs),("exports",Lean.toJson (i.rules.relations.map Relation.name)),
+              ("inputs",Lean.toJson i.mapping.inputs),("context",Lean.toJson i.context),("exports",Lean.toJson (i.rules.relations.map Relation.name)),
               ("properties",Lean.toJson (tests.map Relation.name))]
           let variants ← if flags == ["--styles"] then getResult (v.variants book blocks) else pure []
           IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
             ("language",Lean.toJson lang),("style",Lean.toJson style),("variants",Lean.toJson variants),
             ("dictionary",Lean.toJson v.sources),("readings",Lean.toJson assembly.readings),
-            ("concepts",Lean.toJson concepts),
+            ("concepts",Lean.toJson concepts),("references",Lean.toJson refs),
             ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
         return 0
     if let "types" :: file :: rest := args then

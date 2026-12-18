@@ -112,6 +112,27 @@ def variants(doc, origins, language):
     return dict(versions=versions, blocks=blocks, dictionary=dictionary)
 
 
+def references(doc):
+    """Check predicate links against calls in Lean, independently of wording."""
+    heads = {name: f"r{i}.head" for i, (name, _) in enumerate(doc["references"])}
+    calls = {key: [] for key in heads.values()}
+    for block in doc["blocks"]:
+        if block["kind"] == "assume":
+            continue
+        key = block["origin"].split(".")[0] + ".head"
+        for p in block["parts"]:
+            if p["kind"] in ("input", "rule") and p["node"] != p["target"] and not p["mention"]:
+                calls[key].append(p["target"])
+    graph = {}
+    for name, refs in doc["references"]:
+        key = heads[name]
+        targets = [heads.get(ref, "input." + ref) for ref in refs]
+        if set(calls[key]) != set(targets):
+            raise ValueError(f"unpaired references in {name}: {calls[key]} versus {targets}")
+        graph[key] = dict(name=name, reads=targets)
+    return graph
+
+
 def edition(folder, name, path, *flags, terms=None):
     terms = terms or "views/" + name
     source = run(LAW, *flags, "source", path)
@@ -122,11 +143,15 @@ def edition(folder, name, path, *flags, terms=None):
     for lang in ("en", "he"):
         doc = json.loads(run(LAW, *flags, "inspect", path, lang, terms, "--styles"))
         origins, lines = zip(*doc["source"])
+        graph = references(doc)
+        if graph != result.setdefault("references", graph):
+            raise ValueError(f"reference graph changed in {lang}")
         result["styles"][lang] = variants(doc, origins, lang)
         if "\n".join(lines) + "\n" != source:
             raise ValueError("source locations disagree with the source printer")
         if lang == "en" and doc["concepts"]:
             result["concepts"] = doc["concepts"]
+            result["path"] = str(path)
             run(LAW, "verify", path)
         result["origins"] = origins
         result["signatures"] = dict(doc["signatures"])
@@ -267,13 +292,18 @@ def build(folder, name, title, path, note):
 # are questions about these examples, not claims about a legal standard.
 DEFINITIONS = [
     ("lost", "Lost property", None, ["lost"], None,
-     "The finder took each item. The watch was reported to the police. A key was found on someone else’s premises. The occupier asked for it. Vary the assessment of abandonment and whether the occupier received it.",
-     [("The finder may hand the watch to police", "may_hand_to_police(שעון)"),
+     "The finder reported the watch to the police without returning it. Vary promptness, then the demand. The key was found on another person’s premises. Try returning it even when the finder’s duty is inapplicable. The tests concern conduct up to review, with no decision on liability.",
+     [("The duty under §2(a) applies to the watch", "finder_duty(שעון)"),
+      ("The finder fulfilled that duty for the watch", "finder.met(שעון)"),
+      ("The finder may hand the watch to police", "may_hand_to_police(שעון)"),
       ("The finder must hand the watch to police", "must_hand_to_police(שעון)"),
-      ("The finder must return the key or report it", "return_or_report(מפתח)"),
-      ("The finder must tell the occupier about the key", "notify_occupier(מפתח)"),
+      ("The duty under §2(a) applies to the key", "finder_duty(מפתח)"),
+      ("The finder fulfilled that duty for the key", "finder.met(מפתח)"),
+      ("That duty applies to the key and remains unmet", "finder.unmet(מפתח)"),
+      ("The finder must tell the occupier about the key", "must_notify_occupier(מפתח)"),
       ("The occupier is treated as finder of the key", "occupier_is_finder(מפתח)")],
-     [("demanded", "Police demanded the watch"), ("abandoned", "Presume abandonment because the key has little value"),
+     [("timely", "The report about the watch was prompt"), ("demanded", "Police demanded the watch"),
+      ("returned", "The finder returned the key to its owner"), ("abandoned", "Presume abandonment because the key has little value"),
       ("received", "The occupier received the key")]),
     ("contracts", "Withdrawing an offer or acceptance", None, ["contracts"], None,
      "The offer was already delivered. Compare two independent tests of withdrawal by notice. For the sale, the offeror’s withdrawal arrives just as acceptance is sent. The offeree’s withdrawal arrives with the acceptance. For the lease, the offeror’s withdrawal arrives earlier.",
@@ -288,7 +318,7 @@ DEFINITIONS = [
       ("All three readings meet the requirement for changing section 4", "amendment()")],
      [("in_favour", "In favour"), ("abstained", "Abstained")], "The disputed vote at the second reading"),
     ("agency", "Authority and ratification", None, ["agency"], None,
-     "The agent compromised without express authority. Vary ratification and the third party’s response. The buyer acquired a right in good faith for value before any ratification. The model takes the ordinary need for the act and the absence of further restrictions as given.",
+     "The agent compromised without express authority. Vary ratification and the third party’s response. The buyer acquired a right in good faith for value before any ratification. One dated event establishes ratification. The model assumes no further limits on the mandate.",
      [("The agent had authority to compromise", "scope(compromise)"),
       ("The third party has a choice under section 6(b)", "option(compromise)"),
       ("The compromise binds the principal", "bound(compromise)"),
@@ -331,10 +361,10 @@ DEFINITIONS = [
 ALTERNATIVES = {
     "preemption": (
         ["generic", "brand"],
-        "Whether the original label carries a stronger warning is open. Compare a conflict in the current record with the lack of a single action that works for every response. Try changing the manufacturer.",
+        "Whether the original label carries a stronger warning is open. Compare a conflict in the current record with the lack of a single action that works under both possible labels. Try changing the manufacturer.",
         [("Strengthening satisfies both duties", "lawful(strengthen)"),
          ("No action works in this record", "conflict()"),
-         ("No action works for every response", "preempted()")]),
+         ("No single action works under both possible labels", "preempted()")]),
     "overtime": (
         ["readings", "broad", "drivers"],
         "Does “distribution” stand alone or describe what the packing is for? Compare a driver, a shipment packer and someone packing only for distribution. The last test requires exemption on every available reading. Then settle the disputed reading.",
@@ -356,7 +386,7 @@ CONTEXTS = {
          ("Both participants", ["delivered.sender", "delivered.receiver"])]),
     "hearsay": (
         "hearings", ["hearings"],
-        "The same warning is offered for two purposes at the first hearing and only one at the second. Only the first court admits it. There it is admissible for notice and barred as proof of defect. A timely request is made at exactly one hearing.",
+        "The same warning is offered for two purposes at the first hearing and only one at the second. Only the first court admits it. There it is admissible for notice and barred as proof of defect. A timely request about the warning is made at exactly one hearing. Vary each of the court’s two acts independently.",
         [("An instruction is required", "instruct"), ("A statement is hearsay", "hearsay")],
         [("Hearing of the request", ["timely_request.hearing"])]),
 }
@@ -374,8 +404,13 @@ def contextual(folder, name, title):
         item["choice"] = dict(title="Who hands over the ring?", options=[(caption, [key]) for key, caption in options])
     else:
         answers(item, path, [("The first hearing requires an instruction", "instruct(first,warning)"),
-                             ("The second hearing requires an instruction", "instruct(second,warning)")],
-                findings=[("at_first", "The request was made at the first hearing instead of the second")])
+                             ("The second hearing requires an instruction", "instruct(second,warning)"),
+                             ("The first court performed both acts", "proper_response(first,warning)"),
+                             ("The first court fulfilled an applicable duty", "court.met(first,warning)"),
+                             ("An applicable duty remains unmet at the first hearing", "court.unmet(first,warning)")],
+                findings=[("at_first", "The request was made at the first hearing instead of the second"),
+                          ("limited", "The first court restricted use to the proper scope"),
+                          ("directed", "The first court instructed the jury accordingly")])
     reports = [[json.loads(run(LAW, "forget", path, relation, *cols, "--json"))
                 for _, cols in omissions] for _, relation in questions]
     return dict(id=name, title=title, path=path, note=note,

@@ -1,6 +1,6 @@
 # Source cases
 
-Twenty-two real normative texts, each chosen because it is the plainest instance of something a rule language must get right. The expected answers are read off the cited text, never off the engine. The differential suite in `checks/` asks whether the new engine agrees with the old one on the old books. These cases test the stated interpretations of the supplied excerpts. The [book review](../docs/book-review.md) records counterexamples and open choices.
+Twenty-two real normative texts, each chosen because it is the plainest instance of something a rule language must get right. The expected answers are read off the cited text, never off the engine. The differential suite in `checks/` asks whether the new engine agrees with the old one on the old books. These cases test the stated interpretations of the supplied excerpts. The [formalization guide](../docs/formalization.md) explains how to test a new encoding. The [book review](../docs/book-review.md) records counterexamples and open choices.
 
 ```sh
 python3 -B cases/check.py                 # build, then run everything
@@ -8,7 +8,7 @@ python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 446 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text.
+There are 495 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text.
 
 ## What each source is here for
 
@@ -18,7 +18,7 @@ There are 446 executable checks and no pending expectations. Several scenarios s
 | `il-agency` | Agency Law 1965 (Israel) | Powers: authority, ratification, termination. A third party's election as someone else's variable, and what the principal can secure whatever that choice is. |
 | `il-contracts` | Contracts (General Part) Law 1973 (Israel) | A tie bars one withdrawal but allows another. Giving notice and receiving it are different events. |
 | `il-knesset` | Basic Law: The Knesset (Israel) | A change at one of three readings can defeat an entrenched majority even while an ordinary majority survives. |
-| `il-lost` | Lost Property Law 1973 (Israel) | Reporting, demand and receipt change permissions, duties and who counts as the finder. |
+| `il-lost` | Lost Property Law 1973 (Israel) | A single duty with alternative ways to perform it. A late report still activates a different rule. |
 | `eu-flight` | Regulation (EC) 261/2004 arts 5 to 7; *Sturgeon* | Brackets and boundary words ("at least", "less than", "not exceed"). A required fact that is missing. A court's reading as a clause that can be switched. |
 | `cisg-formation` | CISG arts 15 to 23 | Order of events where dispatch and receipt of one message matter to different rules. Ties. A period that rolls over holidays. |
 | `uk-subsidiary` | Companies Act 2006 s. 1159 | Recursion written in the statute, once positively and once under "no members except". |
@@ -28,7 +28,7 @@ There are 446 executable checks and no pending expectations. Several scenarios s
 | `us-contingent-election` | U.S. Const. amend. XII, with the votes of 1825 and 1837 | Majorities and quorums over three different wholes. An exact half. The highest three. Real tallies. |
 | `us-amendment` | U.S. Const. art. V, amends. XVIII, XXI | Rules about rules: repeal, delayed commencement, a lapse clause, an entrenched subject. |
 | `us-recusal` | 28 U.S.C. § 455 | A duty that turns on what the duty-bearer knows. A waiver allowed for one ground and not another. Cure by a later act. |
-| `us-hearsay` | Federal Rules of Evidence 801(c), 802, 105 | A result relative to a purpose: the same statement is hearsay for one use and not for another. |
+| `us-hearsay` | Federal Rules of Evidence 801(c), 802, 105 | Hearsay depends on purpose. A duty triggered by a request about a particular statement requires two acts. |
 | `us-preemption` | *Wyeth v. Levine*; *PLIVA v. Mensing* | Two sources of duty and one actor. Whether compliance is possible by the actor's own act, whatever others do. |
 | `us-tidewater` | *National Mutual Insurance v. Tidewater* | Votes of a named panel. A majority for the result with no majority for any reason. |
 | `me-overtime` | *O'Connor v. Oakhurst Dairy*; 26 M.R.S.A. § 664(3)(F) | Two parses with different exemptions. A canon tests whether an activity is exempt on every available reading. |
@@ -49,6 +49,8 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 ## What the cases found
 
+**Performance.** [Lost property](il-lost/assessment.parts) and [limited admission](us-hearsay/assessment.parts) bind the same library to different rules. Run the manifests for the combined questions. A bare rules file defines applicability and qualifying conduct separately. The [finder contract](il-lost/finder.contract) checks the connection directly from evidence, including records where nothing about the return is known.
+
 **Repeal and recursion.** The two general repeal checks in [the amendment case](us-amendment/amendment.cases) are permanent regressions. In [general.law](us-amendment/general.law), the operative status of XVIII depends on XXI. The condition `a = @XVIII` rules out the reverse dependency. Scheduling each article at each moment separately also allows [state-dependent powers](../books/title.law).
 
 **Correlated findings.** The [survivorship](survivorship/survivorship.cases) and [voting](us-tidewater/tidewater.cases) cases use assumptions. Each states independently which combinations of findings must remain possible. The checks cover mutual exclusion, exactly one vote, inconsistent evidence, and quantification over the admitted records.
@@ -59,7 +61,7 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 **Numbers and records.** The [payment rules](de-appropriation/allocation.law) test an exact proportional allocation and a remainder that reaches a lower rank. The examples assume due balances, no designation and integral shares. The [allocation contract](de-appropriation/allocation.contract) checks uniqueness and conservation. A deliberately sparse amount roster loses both shares of a payment and must fail conservation. The [telegram case](cisg-formation/formation.cases) extends a calendar and rejects one too short to contain the end of a period. The [search case](uk-land-charges/search.law) models one purchase, with completion during the stated day and closed days excluded. The [dated ratification record](us-amendment/legislatures.law) adds the other 47 states and tests the count on either side of the threshold.
 
-**Limits of the evidence and text.** A missing assessment of reasonable time leaves the contract result awaiting an answer. In the [hypothetical tie](us-contingent-election/tie.cases) two names straddle third place. The coverage guard leaves both undecided. It supplies no procedure for picking between them. The [recusal inquiry](us-recusal/inquiry.law) assumes no prior knowledge and a specified set of discoverable interests. It checks which actions work on all records giving the same answers, both inside the book and through the planner. The source does not prescribe this observation model.
+**Limits of the evidence and text.** A missing assessment of reasonable time leaves the contract result awaiting an answer. In the [hypothetical ties](us-contingent-election/tie.cases) two names straddle third place for the House or second place for the Senate. Each coverage guard leaves the disputed names undecided. It supplies no procedure for picking between them. The [recusal inquiry](us-recusal/inquiry.law) assumes no prior knowledge and a specified set of discoverable interests. It checks which actions work on all records giving the same answers, both inside the book and through the planner. The source does not prescribe this observation model.
 
 **Remaining friction.** A relation still ranges over a declared finite domain. Use `value` to compute a number without listing its possible results. Calendar conventions and rounding are explicit modeling choices. The labels that `applies` and `--without` refer to are unique to a clause. An enactment spanning multiple clauses may need multiple switches.
 
@@ -80,7 +82,8 @@ A contract check uses a file relative to the scenario directory. `? verify alloc
 | `? ask r(a) [--all f or --some f] [--without label] [--vary label] = always` | The answer is exactly `always`, or `never`. |
 | `? admissible = not (f and g)` | Check every complete record against this expected domain. Place this before conditional checks in the same scenario. |
 | `? ask r(a) = f and not g` | The answer is this condition on the scenario's findings. The runner reads the returned decision tree at every admissible assignment. Closing the source evidence first could change the alternatives seen inside the rule. A varied clause is written `[label]`. |
-| `? ask r(a) = awaiting key(a)` | The book is silent until the key is settled. |
+| `? ask r(a) = pending cell(a)` | The result equals precisely that missing open input. Use `not pending cell(a)` for its complement. |
+| `? ask r(a) = awaiting key(a)` | The result equals the outside answer for `r(a)` under this coverage key. Use `awaiting key(a) for s(a)` when the outside answer concerns another subject. Both forms allow a leading `not`. |
 | `? ask r(a) = error text` | The book is rejected with this text. |
 | `? value sum i:Item, a:Amount (paid(i,a)) = 500` | The quantity has one fixed value in all admissible records. |
 | `? why r(a) = label [x=v]!; label` | Exactly these grounds can apply. `!` marks one that applies in every world. |

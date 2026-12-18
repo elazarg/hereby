@@ -5,6 +5,9 @@ type Act = sale, compromise, repair
 # s.3(a): an agency for this subject was conferred
 input agency(Act) closed
 # s.5(a): court proceedings, compromise, waiver and gratuitous acts need express authorization
+# No further limits on the mandate in these scenarios.
+input reasonably_required(Act) open
+category reasonably_required = Assessment
 input reserved(Act) closed
 input express(Act) closed
 # s.5(b): urgent, unforeseen, reasonably required to safeguard the principal's affairs
@@ -18,7 +21,6 @@ input agent_knew_end(Act) closed
 input third_knew_end(Act) closed
 input third_knew_excess(Act) closed
 # s.6(a), (b)
-input ratified(Act) closed
 input third_learned(Act) closed
 # the third party's own choice under s.6(b): hold the agent, or withdraw
 input declined(Act) closed
@@ -28,13 +30,20 @@ type Person = buyer, heir
 type Time = 1, 2, 3
 point Time = tick
 input acquired(Person, Act, Time) closed
+# One operative ratification per act. Knowledge is factive here.
 input ratified_at(Act, Time) closed
+category ratified_at = Event
+assume every a:Act (count r:Time (ratified_at(a,r)) <= 1)
+assume every a:Act (not third_learned(a) or some r:Time (ratified_at(a,r)))
+
+define ratified(a:Act)
+  under "6(a) Ratification occurred" for r:Time if ratified_at(a,r)
 
 define protected(p:Person, a:Act)
   under "6(a) Right acquired before the ratification" for t:Time, r:Time if acquired(p,a,t) and ratified_at(a,r) and t < r
 define scope(a:Act)
-  under 5a Reasonably required if agency(a) and not reserved(a)
-  under 5a Express authorization if agency(a) and reserved(a) and express(a)
+  under 5a Reasonably required if agency(a) and not reserved(a) and reasonably_required(a)
+  under 5a Express authorization if agency(a) and express(a)
   under 5b Urgent action if agency(a) and urgent(a)
 define terminated(a:Act)
   under 14a End of agency if ended(a) and not secures(a)
@@ -47,5 +56,5 @@ define bound(a:Act)
   under 2 Act of the agent if scope(a) and not terminated(a)
   under 6a Ratification if not scope(a) and ratified(a) and not refused(a)
   under 15b Treated as continuing if scope(a) and terminated(a) and not third_knew_end(a) and not refused(a)
-define indemnity(a:Act)
+define may_rely_on_mandate(a:Act)
   under 15a Agent unaware of the end if scope(a) and terminated(a) and not agent_knew_end(a)

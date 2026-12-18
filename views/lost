@@ -1,5 +1,6 @@
 language | en | he
 role i Item | the lost item | האבידה
+role subject Item | the item under review | האבידה הנדונה
 noun role i | singular | definite
 abandoned_for_value | the circumstances justify presuming that the owner gave up $1 because of its low value | בנסיבות העניין יש להניח שבעל $1 התייאש ממנה בשל ערכה המועט
 !abandoned_for_value | the circumstances do not justify presuming that the owner gave up $1 because of its low value | בנסיבות העניין אין להניח שבעל $1 התייאש ממנה בשל ערכה המועט
@@ -8,9 +9,14 @@ police_request | the police demanded delivery of $1 | המשטרה דרשה את
 on_premises | $1 was found on another person’s premises | $1 נמצאה ברשותו של אדם אחר
 occupier_request | the occupier requested delivery of $1 | בעל הרשות דרש את מסירת $1
 received_by_occupier | the occupier took possession of $1 | בעל הרשות קיבל את $1 לידיו
-return_or_report | the finder must return $1 to its owner or promptly notify the police | המוצא חייב להשיב את $1 לבעליה או להודיע עליה בהקדם למשטרה
+returned_to_owner | the finder returned $1 to its owner | המוצא השיב את $1 לבעליה
+prompt | the notice about $1 was prompt | ההודעה על $1 נמסרה בהקדם
+finder_duty | the finder’s duty under section 2(a) applies to $1 | חובת המוצא לפי סעיף 2(א) חלה על $1
+qualifying_act | the finder’s conduct regarding $1 meets the standard in section 2(a) | מעשי המוצא בעניין $1 תואמים את הנדרש בסעיף 2(א)
+finder.met | the finder fulfilled the duty under section 2(a) for $1 | המוצא קיים את חובתו לפי סעיף 2(א) בעניין $1
+finder.unmet | the finder has yet to fulfil the applicable duty under section 2(a) for $1 | המוצא טרם קיים את חובתו לפי סעיף 2(א) בעניין $1
 may_hand_to_police | the finder may deliver $1 to the police | המוצא רשאי למסור את $1 למשטרה
 must_hand_to_police | the finder must deliver $1 to the police | המוצא חייב למסור את $1 למשטרה
-notify_occupier | the finder must notify the occupier about $1 | המוצא חייב להודיע לבעל הרשות על $1
-hand_to_occupier | the finder must deliver $1 to the occupier | המוצא חייב למסור את $1 לבעל הרשות
+must_notify_occupier | the finder must notify the occupier about $1 | המוצא חייב להודיע לבעל הרשות על $1
+must_hand_to_occupier | the finder must deliver $1 to the occupier | המוצא חייב למסור את $1 לבעל הרשות
 occupier_is_finder | the occupier is deemed to be the finder of $1 | רואים את בעל הרשות כמי שמצא את $1

@@ -1,8 +1,15 @@
+no abandoned_for_value(שעון)
+no returned_to_owner(שעון)
 yes notified_police(שעון)
+vary prompt(שעון) = timely
 vary police_request(שעון) = demanded
+
 yes on_premises(מפתח)
 vary abandoned_for_value(מפתח) = abandoned
+vary returned_to_owner(מפתח) = returned
+no notified_police(מפתח)
 yes occupier_request(מפתח)
 vary received_by_occupier(מפתח) = received
+
 yes on_premises(ארנק)
 yes received_by_occupier(ארנק)

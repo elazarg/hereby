@@ -889,7 +889,7 @@ private def contexts : IO Unit := do
   let hearing := (← Compose.load "examples/contexts/hearings.parts").book
   let lex ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
   let g ← get (Text.read (← IO.FS.readFile "cases/il-gift/rules.law") lex)
-  let h ← get (Text.read (← IO.FS.readFile "cases/us-hearsay/rules.law"))
+  let h := (← Compose.load "cases/us-hearsay/assessment.parts").book
   let people := (gift.domains.lookup "Person").getD []
   let pairs := people.flatMap fun x => people.map fun y => [x,y]
   let ng ← checkContexts g gift pairs ["בלי_דין_מיוחד"]
@@ -914,10 +914,10 @@ private def contexts : IO Unit := do
   expect (keep.records == 3 && keep.summaries == 1 && keep.difference.isNone) "lost a handover"
   let request ← get (Projection.check hearing "instruct" ["timely_request.hearing"])
   let some d := request.difference | throw (IO.userError "lost the hearing")
-  expect (d.summary == ["timely_request()"] && d.question == "instruct(first, warning)" &&
+  expect (d.summary == ["timely_request(warning)"] && d.question == "instruct(first, warning)" &&
     d.first.holds != d.second.holds) "bad hearing witness"
   let safe ← get (Projection.check hearing "hearsay" ["timely_request.1"])
-  expect (safe.difference.isNone && safe.summaries == 1) "the request changed hearsay"
+  expect (safe.difference.isNone && safe.summaries == 4) "the request changed hearsay"
   expect (Projection.check hearing "outside" ["timely_request.typo"]).toOption.isNone "unknown role"
   let grammar ← IO.FS.readFile "views/grammar"
   let terms ← ["parties","delivery","order","brief-gifts"].mapM fun f => IO.FS.readFile ("views/" ++ f : String)
@@ -1179,6 +1179,33 @@ under All if x = x"
   bad (make (← get (Text.read (source ++ "\ninput all.extra()"))) [a]) "inside decision.majority"
   bad (make (← get (Text.read (source.replace "yesVote(Member,Motion)" "yesVote(Motion,Member)"))) [a])
     "signature mismatch"
+  -- The same concept can be used with and without an outer key. A
+  -- contract using unredeclared ports must follow the client key too.
+  let lost ← Compose.load "examples/parts/lost.parts"
+  let hearing ← Compose.load "examples/contexts/hearings.parts"
+  get (Library.checkIdentities (lost.instances ++ hearing.instances))
+  for assembly in [lost,hearing] do
+    let [(_,report)] ← get assembly.verify | throw (IO.userError "missing duty contract")
+    expect (report.passed && report.properties.length == 2) "duty contract missed its context"
+  let hm ← get hearing.book.build
+  check hm "court.met(second,warning)" "never"
+  check hm "court.unmet(second,warning)" "never"
+  let duty ← Library.load "library/performance.lib"
+  let ports := [("Subject","Item"),("required","finder_duty"),("conforms","qualifying_act")]
+  bad (duty.useAs "q" ports [("subject","Item")]) "duplicate role"
+  let localBook ← get (Text.read (← IO.FS.readFile "cases/il-lost/rules.law"))
+  bad (make localBook [← get (duty.useAs "q" ports [("other","Item")])]) "signature mismatch"
+  let swappedPorts := [("Subject","Item"),("required","qualifying_act"),("conforms","finder_duty")]
+  bad (make localBook [← get (duty.useAs "q" swappedPorts)]) "expected Obligation"
+  -- Two obligations can have the same signature. Only a separate client
+  -- property notices that we assessed return against a police demand.
+  let wrong := ports.map fun (k,v) => (k,if k == "required" then "must_hand_to_police" else v)
+  let misbound ← get (make localBook [← get (duty.useAs "finder" wrong)])
+  let spec ← get (Text.read (← IO.FS.readFile "cases/il-lost/finder.contract"))
+  expect ((← get misbound.verify).all (·.2.passed)) "library has a defective partition"
+  let verdict ← get ((← get misbound.book.elaborate).verify spec)
+  expect (!verdict.passed && verdict.lines.any (·.contains "return_suffices("))
+    "client failed to detect the wrong duty"
   let altered ← get (Text.read ((← IO.FS.readFile "library/decision/majority.law").replace " > " " >= "))
   let t' := {t with rules := altered}
   let weaker ← get (t'.useAs "loose" fewer)

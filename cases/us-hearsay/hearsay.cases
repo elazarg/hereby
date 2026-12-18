@@ -1,3 +1,4 @@
+book assessment.parts
 # FRE 801(c), 802, 105. A mechanic told the driver "your brakes are bad".
 # Offered to prove the brakes were bad (defect), and to prove the driver had been told (notice).
 yes out_of_court(warning)
@@ -19,7 +20,7 @@ yes offered(testimony, defect)
 yes admitted(warning)
 yes permissible(warning,notice)
 yes barred(warning,defect)
-vary timely_request() = asked
+vary timely_request(warning) = asked
 ? ask instruct(warning) = asked
 ? ask instruct(testimony) = never
 
@@ -33,17 +34,47 @@ yes no_other_provision(warning)
 ? ask excluded(warning, notice) = never
 
 == Two offers and a timely request leave admission and permissible use unsettled
-yes timely_request()
+yes timely_request(warning)
 ? ask instruct(warning) = never
 
 == The court has to admit the evidence and there must be a bar for another purpose
 vary admitted(warning) = admission
 yes permissible(warning,notice)
 vary barred(warning,defect) = bar
-yes timely_request()
+yes timely_request(warning)
 ? ask instruct(warning) = admission and bar
 
 == A use cannot be both permissible and barred in this record
 yes permissible(warning,notice)
 yes barred(warning,notice)
 ? check = error no admissible world
+
+== A request concerning testimony cannot trigger the duty for the warning
+yes admitted(warning)
+yes permissible(warning,notice)
+yes barred(warning,defect)
+yes timely_request(testimony)
+? ask instruct(warning) = never
+? ask court.unmet(warning) = never
+
+== A restriction alone or an instruction alone leaves the applicable duty unmet
+yes admitted(warning)
+yes permissible(warning,notice)
+yes barred(warning,defect)
+vary timely_request(warning) = request
+vary restricted(warning) = limited
+vary instructed(warning) = directed
+? ask proper_response(warning) = limited and directed
+? ask court.met(warning) = request and limited and directed
+? ask court.unmet(warning) = request and not (limited and directed)
+? ask court.met(warning) --without 105 Restrict to proper scope = never
+? ask court.unmet(warning) --without 105 Restrict to proper scope = never
+
+== An instruction about the other statement cannot complete this response
+yes admitted(warning)
+yes permissible(warning,notice)
+yes barred(warning,defect)
+yes timely_request(warning)
+yes restricted(warning)
+yes instructed(testimony)
+? ask court.met(warning) = pending instructed(warning)

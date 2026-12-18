@@ -76,10 +76,11 @@ yes reaches(offer,1)
 yes fixed(3)
 ? ask contract() = never
 
-== 20(2): the last day is a holiday at the offeror's place, so the next business day is in time
+== 20(2): the holiday prevents delivery on the last day, so the next business day is in time
 yes reaches(offer,1)
 yes fixed(4)
 yes holiday(4)
+yes blocked_by_holiday(4)
 yes holiday(5)
 yes sent(acceptance,3)
 vary reaches(acceptance,6) = monday
@@ -110,7 +111,7 @@ vary objects() = objection
 yes reaches(offer,1)
 yes sent(acceptance,2)
 yes reaches(acceptance,4)
-? ask contract() = awaiting reasonable_time()
+? ask contract() = pending reasonable_time()
 
 == No deadline and an adverse assessment
 yes reaches(offer,1)
@@ -136,4 +137,28 @@ yes telegram_period(10)
 == Each message arrives at most once
 yes reaches(offer,1)
 yes reaches(offer,2)
+? check = error no admissible world
+
+== The same holiday can leave the original deadline intact
+yes reaches(offer,1)
+yes fixed(4)
+yes holiday(4)
+vary blocked_by_holiday(4) = blocked
+yes sent(acceptance,3)
+yes reaches(acceptance,5)
+? ask deadline(4) = not blocked
+? ask deadline(5) = blocked
+? ask contract() = blocked
+
+== The calendar alone cannot settle delivery
+yes reaches(offer,1)
+yes fixed(4)
+yes holiday(4)
+yes sent(acceptance,3)
+yes reaches(acceptance,5)
+? ask contract() = pending blocked_by_holiday(4)
+
+== The same message cannot arrive before dispatch
+yes sent(acceptance,4)
+yes reaches(acceptance,3)
 ? check = error no admissible world

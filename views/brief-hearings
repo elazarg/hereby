@@ -3,10 +3,12 @@ short out_of_court hearing | $1 was made outside the current testimony | $1 נא
 short offered hearing | $1 is offered for $2 | $1 מוגשת לשם $2
 short matter_asserted hearing | $2 is to prove the truth of what $1 asserts | $2 היא להוכיח את אמיתות תוכנה של $1
 short no_other_provision hearing | no other provision governs $1 | אין הוראה אחרת החלה על $1
-short timely_request hearing | a timely request was made | הוגשה בקשה במועד
+short timely_request hearing | a timely request was made concerning $1 | הוגשה במועד בקשה בעניין $1
 short hearsay hearing | $1 is hearsay for $2 | $1 היא עדות שמיעה לצורך $2
 short !hearsay hearing | $1 is not hearsay for $2 | $1 אינה עדות שמיעה לצורך $2
 short outside hearing | using $1 for $2 falls outside the hearsay rule | השימוש ב־$1 לשם $2 אינו בגדר עדות שמיעה
 short admitted hearing | the court admitted $1 | בית המשפט קיבל את $1 כראיה
 short permissible hearing | $1 is admissible for $2 | $1 קבילה לצורך $2
 short barred hearing | the use of $1 for $2 is barred | השימוש ב־$1 לשם $2 אסור
+short restricted hearing | the court restricted the use of $1 to its proper scope | בית המשפט הגביל את השימוש ב־$1 להיקף המותר
+short instructed hearing | the court instructed the jury on the proper use of $1 | בית המשפט הנחה את המושבעים בדבר השימוש המותר ב־$1

@@ -8,9 +8,17 @@ yes offered(first,warning,notice)
 yes offered(second,warning,defect)
 yes no_other_provision(first,warning)
 yes no_other_provision(second,warning)
-vary timely_request(first) = at_first
-vary timely_request(second) = not at_first
+vary timely_request(first,warning) = at_first
+vary timely_request(second,warning) = not at_first
 yes admitted(first,warning)
 yes permissible(first,warning,notice)
 yes barred(first,warning,defect)
 yes barred(second,warning,defect)
+vary restricted(first,warning) = limited
+vary instructed(first,warning) = directed
+no restricted(first,testimony)
+no instructed(first,testimony)
+no restricted(second,warning)
+no instructed(second,warning)
+no restricted(second,testimony)
+no instructed(second,testimony)

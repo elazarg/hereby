@@ -14,6 +14,8 @@ Ask **what would have to change for this definition to change?** Then ask for tw
 
 A legal definition can be shared across many books and still belong to one enactment. Include that enactment as a book so its grounds and authority remain identifiable. A proof standard explicitly stated by a provision likewise belongs there. The standards below are illustrative choices. Nothing in the shared evidence rules chooses one.
 
+See [Does the book mean what the reader thinks it means?](formalization.md) for tests of a duty, two ways of performing it and a second rule that reuses one of the acts.
+
 ## What can stay implicit?
 
 Take “the ring was delivered”. There are several ways to make that precise.
@@ -31,7 +33,7 @@ A namespace distinguishes two declarations. A context identifies which people, h
 
 Append `sharing INPUT ...` to keep particular inputs common across contexts. The gift example assumes that special-law coverage depends on the item alone. External calls to other components retain their own signatures. Observations in a record use full arguments. The expansion takes the product of the context domains. Restrict a question to proposed transactions if other combinations have no significance. Use `source` to see the full law.
 
-The [hearing example](../examples/contexts/hearings.parts) puts the original rules under `within hearing:Hearing`. Even the zero-argument `timely_request()` now takes a hearing. A request in the second hearing cannot trigger an instruction at the first. Tests compare the full law with 48 individual gift cases and 64 individual hearing cases, including the clause applications and coverage choices.
+The [hearing example](../examples/contexts/hearings.parts) puts the original rules under `within hearing:Hearing`. The request identifies both a hearing and a statement. A request in the second hearing cannot trigger the duty at the first. A request concerning testimony cannot trigger it for the warning. The shared performance definition and its contract receive the same key. Tests compare the full law with 48 individual gift cases and 256 individual hearing cases, including the clause applications and coverage choices.
 
 **Short wording** is a separate operation. It can omit the pair in one sentence when its heading supplies exactly those roles. Both readings recover the full book, including the argument order. See the [printer and reader example](../views/README.md#shorten-a-sentence).
 
@@ -114,7 +116,7 @@ A `.parts` file lists ordinary text fragments and bindings, one per line. For pa
 
 ## Where to look next
 
-The 22 primary `cases/*/rules.law` files contain 156 input declarations and 123 defined relations, counting each book separately. This inventory suggests a question for each book. The examples above expand selected boundaries.
+The 22 primary `cases/*/rules.law` files contain 161 input declarations and 129 defined relations, counting each book separately. This inventory suggests a question for each book. The examples above expand selected boundaries.
 
 | Book | Question to uncover | Candidate location |
 | --- | --- | --- |

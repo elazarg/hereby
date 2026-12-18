@@ -67,3 +67,9 @@ vary absent(GA) = georgia_away
 
 == quorum from the roster of states alone
 ? ask quorate() = always
+
+== The thirteenth selection counts only when the state is represented
+yes ballot(NY, Adams)
+vary absent(NY) = away
+? ask quorate() = always
+? ask chosen(Adams) = not away

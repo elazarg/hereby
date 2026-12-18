@@ -68,7 +68,10 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
   border-radius:10px;box-shadow:0 9px 32px #0e373126;padding:14px 16px;width:min(395px,calc(100vw - 24px));
   font-size:14px;max-height:calc(100dvh - 20px);overflow:auto;overflow-wrap:anywhere}
 #popup.preview{pointer-events:none}
-#popup.preview .tools,#popup.preview #close{display:none}
+#references{border-block-start:1px solid var(--line);margin-top:8px;padding-top:5px}
+#references div{display:flex;align-items:baseline;gap:4px 6px;flex-wrap:wrap;margin:5px 0}
+#references button{font:13px/1.45 ui-monospace,monospace;color:var(--teal);padding:3px 7px;overflow-wrap:anywhere;max-width:100%}
+#popup.preview #references,#popup.preview .tools,#popup.preview #close{display:none}
 #slots{display:grid;gap:3px;margin:8px 0}
 #slots div{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:10px;padding:2px 6px;font-size:13px;background:#f5f6f2}
 #slots bdi:first-child,#slots bdi:last-child{font:13px/1.5 ui-monospace,monospace;color:var(--teal)}
@@ -342,6 +345,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <div id="groundName" hidden></div><div id="owner" hidden></div>
 <div id="claimView" hidden></div>
 <p id="explanation"></p>
+<div id="references" hidden></div>
 <div id="evidence" hidden></div>
 <div id="wording" hidden></div>
 <div id="patterns"></div><div id="slots"></div>
@@ -460,6 +464,7 @@ function showConcepts(book,e) {
   for(const c of e.concepts){
     const item=add(list,'article','');
     add(item,'strong',c.identity+' as '+c.name);
+    if(c.context.length)add(item,'p','Within '+c.context.map(([role,type])=>role+' · '+type).join(', '));
     const refs=add(item,'p','Defines ');
     for(const name of c.exports){
       const link=add(refs,'button',name);

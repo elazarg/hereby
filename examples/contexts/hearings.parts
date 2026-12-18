@@ -1,2 +1,8 @@
 book ../../cases/us-hearsay/rules.law within hearing:Hearing
 record requests.law
+use ../../library/performance.lib as court expect duty.performance@1 within hearing:Hearing
+bind court.Subject Statement
+bind court.required instruct
+bind court.conforms proper_response
+terms ../../views/hearings
+terms ../../views/brief-hearings

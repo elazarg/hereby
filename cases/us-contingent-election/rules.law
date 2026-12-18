@@ -19,6 +19,7 @@ yes person(Smith)
 # votes counted for each line; not_voting carries the rest of the whole number
 input tally(Body, Line, V) closed
 input absent(State) closed
+# A ballot records the state’s selection. Only a represented state can cast it.
 input ballot(State, Line) closed
 
 assume every b:Body (every c:Line (count v:V (tally(b,c,v)) <= 1))
@@ -39,11 +40,17 @@ define finalist(c:Line) when rank_settled(c)
 define quorate()
   under 12 Two thirds of the states if 3 * count s:State (not absent(s)) >= 2 * size State
 define chosen(c:Line)
-  under 12 Majority of all the states if finalist(c) and quorate() and 2 * count s:State (ballot(s,c)) > size State
+  under 12 Majority of all the states if finalist(c) and quorate() and 2 * count s:State (not absent(s) and ballot(s,c)) > size State
 define president(c:Line)
   under 12 Electors of the President if majority(@for_president,c)
   under 12 House of Representatives if chosen(c)
-define runner(c:Line)
+# Leave the effect of a tie across the Senate cutoff to a provider too.
+# The extract does not resolve our choice of people versus distinct totals.
+define vice_rank_settled(c:Line)
+  under "No Senate selection required" if not person(c) or some x:Line (majority(@for_vice,x))
+  under "Below the Senate cut" if count d:Line (above(@for_vice,d,c)) >= 2
+  under "Whole Senate group fits" if count d:Line (above(@for_vice,d,c) or (person(d) and some w:V (tally(@for_vice,c,w) and tally(@for_vice,d,w)))) <= 2
+define runner(c:Line) when vice_rank_settled(c)
   under 12 Two highest numbers if person(c) and not some d:Line (majority(@for_vice,d)) and some w:V (tally(@for_vice,c,w)) and count d:Line (above(@for_vice,d,c)) < 2
 define seated()
   under 12 Two thirds of the Senators if some x:Line (some n:V (tally(@in_senate,x,n))) and 3 * sum x:Line, v:V (person(x) and tally(@in_senate,x,v)) >= 2 * sum x:Line, v:V (tally(@in_senate,x,v))

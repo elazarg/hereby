@@ -1,0 +1,6 @@
+book rules.law
+use ../../library/performance.lib as finder expect duty.performance@1
+bind finder.Subject Item
+bind finder.required finder_duty
+bind finder.conforms qualifying_act
+terms ../../views/lost

@@ -2,6 +2,7 @@
 
 == s.2, s.5(a): a sale within the agency binds the principal
 yes agency(sale)
+yes reasonably_required(sale)
 ? ask bound(sale) = always
 ? why bound(sale) = 2 Act of the agent!
 ? ask option(sale) = never
@@ -9,9 +10,10 @@ yes agency(sale)
 == s.5(a): a compromise needs express authorization; s.6: ratification and the third party's choice
 yes agency(compromise)
 yes reserved(compromise)
-vary ratified(compromise) = ratify
+vary ratified_at(compromise,2) = ratify
 vary third_learned(compromise) = learned
 vary declined(compromise) = decline
+? admissible = not learned or ratify
 # Not bound without ratification. After it, the third party can still escape
 # until the ratification comes to their knowledge.
 ? ask bound(compromise) = ratify and (learned or not decline)
@@ -23,7 +25,7 @@ vary declined(compromise) = decline
 yes agency(compromise)
 yes reserved(compromise)
 yes third_knew_excess(compromise)
-vary ratified(compromise) = ratify
+vary ratified_at(compromise,2) = ratify
 vary declined(compromise) = decline
 ? ask option(compromise) = never
 ? ask bound(compromise) = ratify
@@ -38,18 +40,20 @@ yes urgent(repair)
 
 == s.14(a), s.15: the agency ended before the sale; each party's knowledge has its own effect
 yes agency(sale)
+yes reasonably_required(sale)
 yes ended(sale)
 vary agent_knew_end(sale) = agent
 vary third_knew_end(sale) = third
 vary declined(sale) = decline
 ? ask bound(sale) = not third and not (agent and decline)
 ? ask option(sale) = agent and not third
-? ask indemnity(sale) = not agent
+? ask may_rely_on_mandate(sale) = not agent
 # The third party's knowledge is the only thing the agent's protection ignores.
-? ask indemnity(sale) --all third = not agent
+? ask may_rely_on_mandate(sale) --all third = not agent
 
 == s.14(b): an authorization that secures the agent's own right does not end
 yes agency(sale)
+yes reasonably_required(sale)
 yes ended(sale)
 yes secures(sale)
 yes third_knew_end(sale)
@@ -59,10 +63,45 @@ yes third_knew_end(sale)
 == s.6(a) proviso: ratification does not reach back over a right acquired before it
 yes agency(compromise)
 yes reserved(compromise)
-yes ratified(compromise)
 yes ratified_at(compromise, 2)
 yes acquired(buyer, compromise, 1)
 yes acquired(heir, compromise, 3)
 ? ask bound(compromise) = always
 ? ask protected(buyer, compromise) = always
 ? ask protected(heir, compromise) = never
+
+== s.5(a): an ordinary act needs a separate assessment of necessity
+yes agency(sale)
+vary reasonably_required(sale) = necessary
+? ask scope(sale) = necessary
+? ask bound(sale) = necessary
+
+== Missing evidence on the ordinary route
+yes agency(sale)
+? ask bound(sale) = pending reasonably_required(sale)
+
+== On this reading, express authority is sufficient without ordinary necessity
+yes agency(sale)
+yes express(sale)
+no reasonably_required(sale)
+? ask scope(sale) = always
+
+== Moving the one ratification across the purchase changes priority but not its occurrence
+yes agency(compromise)
+yes reserved(compromise)
+yes acquired(buyer,compromise,2)
+vary ratified_at(compromise,1) = early
+vary ratified_at(compromise,3) = not early
+? ask ratified(compromise) = always
+? ask bound(compromise) = always
+? ask protected(buyer,compromise) = not early
+
+== Knowledge of an event for a different act is insufficient
+yes ratified_at(sale,1)
+yes third_learned(compromise)
+? check = error no admissible world
+
+== One ratification cannot have two dates
+yes ratified_at(compromise,1)
+yes ratified_at(compromise,2)
+? check = error no admissible world

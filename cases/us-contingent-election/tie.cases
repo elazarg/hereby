@@ -21,3 +21,11 @@ yes tally(for_president, Clay, 41)
 yes tally(for_president, Adams, 84)
 yes tally(for_president, Adams, 99)
 ? check = error no admissible world
+
+== A tie across second place leaves the scope of the Senate choice unsettled
+yes tally(for_vice, Johnson, 99)
+yes tally(for_vice, Granger, 84)
+yes tally(for_vice, Tyler, 84)
+? ask runner(Johnson) = always
+? ask runner(Granger) = awaiting vice_rank_settled(Granger)
+? ask runner(Tyler) = awaiting vice_rank_settled(Tyler)

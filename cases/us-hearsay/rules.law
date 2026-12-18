@@ -16,7 +16,11 @@ input no_other_provision(Statement) closed
 input admitted(Statement) closed
 input permissible(Statement, Purpose) closed
 input barred(Statement, Purpose) closed
-input timely_request() closed
+input timely_request(Statement) closed
+input restricted(Statement) open
+category restricted = Event
+input instructed(Statement) open
+category instructed = Event
 assume every s:Statement (every p:Purpose (not (permissible(s,p) and barred(s,p))))
 
 define hearsay(s:Statement, p:Purpose)
@@ -26,4 +30,8 @@ define excluded(s:Statement, p:Purpose) when no_other_provision(s)
 define outside(s:Statement, p:Purpose)
   under 801.c Not hearsay if offered(s,p) and not hearsay(s,p)
 define instruct(s:Statement)
-  under 105 Restrict to proper scope for p:Purpose, q:Purpose if admitted(s) and permissible(s,p) and barred(s,q) and timely_request()
+  under 105 Restrict to proper scope for p:Purpose, q:Purpose if admitted(s) and permissible(s,p) and barred(s,q) and timely_request(s)
+category instruct = Obligation
+define proper_response(s:Statement)
+  under "105 Both acts" if restricted(s) and instructed(s)
+category proper_response = Conduct

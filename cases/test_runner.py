@@ -40,6 +40,19 @@ define accepted()
         self.compare = "distinguish after.law accepted() = filing"
         self.reports = "reports action accepted = accepted"
 
+    def test_unsettled_answer_checks_kind_polarity_subject_and_other_inputs(self):
+        line = "ask accepted() = pending filed()"
+        pending = {"pending": "filed()", "yes": True, "no": False}
+        provider = {"provider": {"key": "filed()", "subject": "accepted()"}, "yes": True, "no": False}
+        for tree in [provider, {**pending, "yes": False, "no": True},
+                     {**pending, "yes": {"finding": "extra", "yes": True, "no": False}}]:
+            with patch.object(self.scenario, "json_result", return_value=tree), self.assertRaises(check.Failure):
+                self.scenario.run(self.folder, line)
+        with patch.object(self.scenario, "json_result", return_value=provider):
+            self.scenario.run(self.folder, "ask accepted() = awaiting filed()")
+            with self.assertRaises(check.Failure):
+                self.scenario.run(self.folder, "ask accepted() = awaiting filed() for withdrawn()")
+
     def test_unmodified(self):
         self.scenario.run(self.folder, self.compare)
         self.scenario.run(self.folder, self.reports)

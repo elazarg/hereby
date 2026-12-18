@@ -201,11 +201,24 @@ class Scenario:
             if want[5:].strip() not in err + out:
                 raise Failure("another error: %s" % (err or out))
             return
-        got = self.verdict(tmp, lines, query, flags)
-        if want.startswith("awaiting"):
-            if want not in got:
-                raise Failure("expected %s, got %s" % (want, got))
+        # A question can turn on the absence of a fact. Checking the
+        # printed key alone would also accept the opposite answer, or one
+        # that needs a second fact. A provider additionally owns a subject.
+        single = re.fullmatch(r"(not )?(pending|awaiting) (.+)", want)
+        if single:
+            negative, kind, key = single.groups()
+            tree = self.json_result("ask", self.write(tmp, lines), query, *flags)
+            atom = lambda text: re.sub(r"\s*,\s*", ", ", text)
+            expected = {"yes": not negative, "no": bool(negative)}
+            if kind == "pending":
+                expected["pending"] = atom(key)
+            else:
+                gate, _, subject = key.partition(" for ")
+                expected["provider"] = {"key": atom(gate), "subject": atom(subject or query)}
+            if tree != expected:
+                raise Failure("expected %s, got %s" % (expected, tree))
             return
+        got = self.verdict(tmp, lines, query, flags)
         if want in ("always", "never"):
             if got != want:
                 raise Failure("expected %s, got %s" % (want, got))

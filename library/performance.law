@@ -1,0 +1,11 @@
+# One duty per instance, assessed on the conduct up to the review point.
+# The client supplies the alternatives, timing, exceptions and parties.
+input required(Subject)
+category required = Obligation
+input conforms(Subject)
+category conforms = Conduct
+
+define met(subject:Subject)
+  under "Required conduct occurred" if required(subject) and conforms(subject)
+define unmet(subject:Subject)
+  under "Required conduct missing at review" if required(subject) and not conforms(subject)

@@ -4,7 +4,7 @@
 - [Section 2(a), consolidated text](https://he.wikisource.org/wiki/חוק_השבת_אבידה#סעיף_2)
 - [Section 2(b), statute as enacted](https://fs.knesset.gov.il/7/law/7_lsr_209702.pdf#page=1)
 - [Section 3, Ministry of Justice reproduction](https://www.gov.il/BlobFolder/reports/hofesh-abituy-kobi/he/parshanot_Restoration_of_lost_property_michael_wygoda.pdf#page=153)
-- Each example starts with a lost movable taken by the finder. The low-value exception requires a judgment about presumed abandonment. The book tests the duties at their triggering events and the effect of receipt. It does not advance time or adjudicate ownership.
+- Each example starts with a lost movable taken by the finder. The low-value exception requires a judgment about presumed abandonment. The [assembled example](assessment.parts) checks performance up to review for §2(a). Promptness is assessed for the first notice. Sections 2(b) and 3 cover the triggers and effect of receipt only. Each item fixes one original finder and owner. There is no timeline of successive finders or decision on liability or ownership.
 
 ## 2. חובת המוצא
 

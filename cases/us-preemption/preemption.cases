@@ -1,7 +1,7 @@
 # Impossibility pre-emption: can the manufacturer comply with both laws by its own act?
 
 == Wyeth: the brand-name maker can strengthen its warning unilaterally, so compliance is not impossible
-vary brand_strengthened() = agency
+vary brand_strengthened() = stronger_label
 ? ask lawful(strengthen) = true
 ? ask conflict() = false
 ? ask preempted() = never
@@ -9,28 +9,28 @@ vary brand_strengthened() = agency
 
 == PLIVA: the generic maker's only lawful act depends on someone else
 yes generic()
-vary brand_strengthened() = agency
-? ask lawful(strengthen) = agency
+vary brand_strengthened() = stronger_label
+? ask lawful(strengthen) = stronger_label
 ? ask lawful(keep) = false
-? ask conflict() = not agency
+? ask conflict() = not stronger_label
 # "whether the private party could independently do under federal law what state law requires of it"
-? ask lawful(strengthen) --all agency = never
-? ask lawful(strengthen) --some agency = always
+? ask lawful(strengthen) --all stronger_label = never
+? ask lawful(strengthen) --some stronger_label = always
 ? ask preempted() = always
 ? why preempted() = No independent compliance!
 ? plan lawful = none
 
-== PLIVA: knowing what the agency did does not help where nothing lawful remains
+== PLIVA: knowing what the brand-name maker did does not help where nothing lawful remains
 yes generic()
-vary brand_strengthened() = agency
+vary brand_strengthened() = stronger_label
 ? plan lawful conflict = none
 
 == the conflict comes from the federal duty of sameness, and from nothing else
 yes generic()
-vary brand_strengthened() = agency
+vary brand_strengthened() = stronger_label
 ? ask conflict() --without Sameness Same label as the brand = always
 ? ask conflict() --without State law Adequate warning = always
-? ask conflict() --vary CBE Change before approval = not agency
+? ask conflict() --vary CBE Change before approval = not stronger_label
 
 == One fixed decision by the other party
 yes generic()
@@ -39,6 +39,6 @@ yes brand_strengthened()
 
 == The status of the manufacturer remains open
 vary generic() = copy
-vary brand_strengthened() = agency
-? ask conflict() = copy and not agency
+vary brand_strengthened() = stronger_label
+? ask conflict() = copy and not stronger_label
 ? ask preempted() = copy

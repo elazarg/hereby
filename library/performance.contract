@@ -1,0 +1,7 @@
+# An inapplicable duty has neither status, including for voluntary acts.
+define met(subject:Subject)
+define unmet(subject:Subject)
+define partition(subject:Subject)
+  under "Every applicable duty gets exactly one status" if (not required(subject) and not met(subject) and not unmet(subject)) or (required(subject) and (met(subject) or unmet(subject)) and not (met(subject) and unmet(subject)))
+define direction(subject:Subject)
+  under "Only conforming conduct counts as performance" if (not met(subject) or conforms(subject)) and (not unmet(subject) or not conforms(subject))

@@ -1,0 +1,65 @@
+# Does the book mean what the reader thinks it means?
+
+Start with **two records the reader expects to distinguish**, and one change that should leave the answer alone. Write the question, the expected result and the relevant passage before writing the rules. Run the examples against the assembled book. A name can suggest a connection between facts that no rule actually makes.
+
+## Follow one notice
+
+In the [lost-property excerpt](../cases/il-lost/SOURCE.md), consider a finder who took a watch, did not return it and did notify the police. The exception does not apply. Change only the assessment of promptness.
+
+| Question | Prompt | Late | Undecided |
+| --- | --- | --- | --- |
+| Does the §2(a) duty apply? | Yes | Yes | Yes |
+| Has the finder performed that duty? | Yes | No | Depends on promptness |
+| Does §2(b) permit delivery to the police? | Yes | Yes | Yes |
+| Does §2(b) require delivery? | If demanded | If demanded | If demanded |
+
+These are expectations for the [selected reading](../cases/il-lost/rules.law). The first two questions once shared a single phrase in a dictionary. The only test was the exception. No change to the evidence about notice could have affected that answer.
+
+The [assembly](../examples/parts/lost.parts) now asks three distinct questions.
+
+1. **Applicability.** `finder_duty(i)` tests the exception. A person can owe something they have yet to do.
+2. **Content.** `qualifying_act(i)` tests `returned_to_owner(i) or (notified_police(i) and prompt(i))`. The **same** notice triggers the delivery rules. A return needs no notice. A judgment of promptness cannot create a notice.
+3. **Performance.** The [shared definition](../library/performance.law) checks both applicability and conduct for the same subject. When the exception applies, even a voluntary return leaves both `finder.met(i)` and `finder.unmet(i)` false.
+
+The watch record varies promptness and demand independently. For the key, vary return and the exception. The wallet has missing evidence. Try the [guided example](https://elazarg.github.io/law/#lost?case=1), or run these after `lake build law`.
+
+```sh
+law=.lake/build/bin/law
+book=examples/parts/lost.parts
+"$law" trace "$book" finder.met
+"$law" ask "$book" 'finder.met(שעון)'             # ?timely
+"$law" ask "$book" 'must_hand_to_police(שעון)'    # ?demanded
+"$law" ask "$book" 'finder.met(מפתח)'             # ¬?abandoned ∧ ?returned
+"$law" ask "$book" 'finder.met(ארנק)'             # missing evidence
+"$law" verify "$book"
+"$law" verify cases/il-lost/assessment.parts cases/il-lost/finder.contract
+```
+
+**At review** is a deliberate limit. A negative performance answer says nothing by itself about expiry, excuse, violation, sanction or the discharge of another duty. The finder and owner are fixed per item. The assessment concerns the first police report. There is no invented number of hours. Sections 2(b) and 3 cover triggers and the effect of receipt. Following the duties through changes of finder would need parties and events over time.
+
+## Give each distinction a home
+
+| Author's question | How to test it |
+| --- | --- |
+| What identifies one occurrence? | Try a second hearing, item, party, jurisdiction or time. Change one fact there. The first case should usually stay fixed. Carry the key through the rules with [context](definitions.md#what-can-stay-implicit) or add the missing role explicitly. |
+| Is a fact being recorded twice? | Try asserting only the dated event. Derive occurrence with a witness. If a date really can be unknown, represent possible dates or make the time-dependent result await evidence. Never rely on a sample record repeating a switch. |
+| Is this the event, a report about it, or a finding that establishes it? | Hold the event fixed and change admission or the standard of proof. Test conflict and silence separately. The [survival example](../examples/parts/survival.parts) keeps actual order, proof and the legal result distinct. |
+| Is an exception a negative result or an end to this book's authority? | Negate the result. If the book should still be silent, use a coverage guard. A missing observation in scope belongs to an open input. An incomplete mandatory record should fail validation. |
+| Can the reader choose between acts? | For “A or B” test neither, each alone and both. For “A and B” test both partial responses. Separate actual conduct from the options available before acting. Use [planning](books.md) when one choice must work across several records. |
+| What happens if a ground is struck? | Check the answer and the remaining grounds, including exceptions and fallback rules. Withdrawing the sole definition of compliant conduct leaves no recognized conduct. Removing a duty instead removes both performance statuses. State which amendment is intended. |
+| Can the answer fall outside a finite type? | Try zero, a tie and a result missing from the roster. Require witnesses for measurements, check the unit, and test uniqueness or conservation independently. See [allocation](../cases/de-appropriation/allocation.contract). |
+| Which questions are intentionally unresolved? | Record the assessment boundary and alternative readings. Check the space of admissible records independently so an assumption cannot remove a counterexample unnoticed. |
+
+In [Rule 105](../cases/us-hearsay/SOURCE.md), the response requires **both** a restriction and an instruction. The [same library](../examples/contexts/hearings.parts) assesses that conjunction separately for each hearing and statement. A request in one hearing cannot trigger a duty in another. A response concerning testimony cannot satisfy a duty concerning the warning. The inputs judge whether each act had the proper scope. The example covers the purpose branch only.
+
+## Review the words independently
+
+In the reader, enable **Explain** and select the connective itself. In lost property, “or if” and “או אם” open the disjunction, including the promptness requirement on just the second branch. Select the notice to see its direct users. Follow the performance rule into the shared definitions. These links show possible calls in the rules. Use `why` for the grounds that actually apply to a tuple.
+
+A phrase can stay atomic when the book receives a single judgment and every intended question is insensitive to its internal alternatives. In [land charges](../cases/uk-land-charges/rules.law), “money or money’s worth” is one supplied classification. The model cannot tell which form of consideration was given. Split it if a new question needs that distinction. A successful bilingual round trip preserves whatever the author encoded, including any mistaken boundary.
+
+## Try an incorrect binding
+
+The importer rejects a fact wired to a port that requires an obligation. Two different obligations about the same item can still have exactly the same type. [The tests](../Tests.lean) deliberately connect the duty to deliver on demand to the conduct for §2(a). The library contract still passes. The [client contract](../cases/il-lost/finder.contract) fails because the finder can return the item with no police demand. This test uses the original inputs and public outcomes independently of the intermediate definitions.
+
+For a new book, keep the passage and the chosen interpretation together, add separating examples to the [case suite](../cases/README.md), and write a client property where several clauses must agree. State which changes should break the property. Verification ranges over the admitted records and finite rosters of this assembly. The choice of questions and fidelity to the source remain review work.

@@ -6,6 +6,7 @@ A shared definition fixes a computation. The importing book specifies what its p
 | --- | --- | --- |
 | [decision.majority@1](decision/majority.lib) | More than half the eligible voters favour the proposal | Voters, proposals, eligibility and affirmative votes |
 | [decision.half@1](decision/half.lib) | At least half of a nonempty electorate favour the proposal | The same four bindings |
+| [duty.performance@1](performance.lib) | An applicable duty is met exactly when the conduct conforms. An inapplicable duty has neither status. | Subject, obligation and conduct at a common review point |
 | [order.strict@1](order.lib) | Strict ascending order on a numeric scale | The scale, the timestamps and the choice of events |
 | [evidence.admitted@1](evidence.lib) | Support, opposition and disagreement among admitted sources | Sources, issues, admissibility and positions on each issue |
 | [example.unopposed@1](../examples/parts/unopposed.lib) | A finding requires unopposed support | The evidence for and against a claim |
@@ -76,6 +77,21 @@ Each parameter needs one explicit binding, even when the spellings coincide. A b
 The alias belongs to the importing book. It qualifies local domains, outputs and labels. Reusing a template twice under different aliases gives independent labels, so `--without 'vote.Strict majority'` disables that instance alone. Clients can mention qualified names in rules, queries and contracts. A matching `supply` can connect an existing named input to an imported definition. All rules ultimately enter the same type checker, grounding and dependency schedule. Binding a parameter cannot make an invalid cycle executable.
 
 The optional `expect` checks the declared identity when loading a file. Change the version when changing the formal definition or its promises. Within an assembly and across the books passed to `concepts`, the checker compares the formal parameters, parsed rules and contracts of identical IDs before substitution. It ignores paths, comments and wording. Even a renamed clause can change a repeal question, so it counts as a change here. This check is local to the compared files. There is no global registry, authenticity check or proof of equivalence of differently written rules. Keep the sources under version control.
+
+## Carry the context through a shared definition
+
+The [two hearings](../examples/contexts/hearings.parts) use the same duty assessment as [lost property](../examples/parts/lost.parts). In a hearing, each obligation concerns one statement. Each assessment must also stay in its own hearing.
+
+```text
+use ../../library/performance.lib as court expect duty.performance@1 within hearing:Hearing
+bind court.Subject Statement
+bind court.required instruct
+bind court.conforms proper_response
+```
+
+Append `within role:Type ...` after the optional identity. The key prefixes all input ports, outputs and properties of this instance, including calls made directly by its contract. Supply matching named roles on the client predicates. The template identity stays the same. Use `concepts` to see the new signatures and `verify` to check each context. A use without `within` keeps its original signatures.
+
+When a key adds roles, supply the full phrases in the importing book's vocabulary. The compiler skips the original template vocabulary for that use because the old argument slots have moved. The hearing example also supplies [short forms](../views/brief-hearings) licensed by the heading.
 
 ## Read and translate
 

@@ -6,6 +6,7 @@ role t Time | the time of acquisition | מועד הרכישה
 role r Time | the time of ratification | מועד האישור
 noun role a | singular | definite
 agency | the mandate covers the subject of $1 | נושא $1 נכלל בשליחות
+reasonably_required | $1 is reasonably required to carry out the mandate | $1 דרושה באופן סביר לביצועו התקין של נושא השליחות
 reserved | $1 requires express authority | $1 טעונה הרשאה מפורשת
 !reserved | $1 requires no express authority | $1 אינה טעונה הרשאה מפורשת
 express | the principal expressly authorized $1 | השולח הרשה במפורש את עשיית $1
@@ -34,4 +35,4 @@ option | the third party has the choice under section 6(b) in respect of $1 | ל
 refused | the third party exercised that choice in respect of $1 | הצד השלישי מימש את הברירה לגבי $1
 !refused | the third party has not exercised that choice in respect of $1 | הצד השלישי לא מימש את הברירה לגבי $1
 bound | $1 binds the principal | $1 מחייבת את השולח
-indemnity | the agent may treat the mandate as continuing in relation to the principal for $1 | כלפי השולח רשאי השלוח לראות את השליחות כנמשכת לעניין $1
+may_rely_on_mandate | the agent may treat the mandate as continuing in relation to the principal for $1 | כלפי השולח רשאי השלוח לראות את השליחות כנמשכת לעניין $1

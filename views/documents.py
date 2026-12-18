@@ -13,8 +13,8 @@ import hashlib
 # A section has a heading prefix, printed number, caption and related definitions.
 DOCUMENTS = {
     "lost": ("he", "מדינת ישראל", "חוק השבת אבידה, תשל״ג–1973", [
-        ("2. ", "2", None, "return_or_report may_hand_to_police must_hand_to_police"),
-        ("3. ", "3", None, "notify_occupier hand_to_occupier occupier_is_finder"),
+        ("2. ", "2", None, "finder_duty qualifying_act may_hand_to_police must_hand_to_police"),
+        ("3. ", "3", None, "must_notify_occupier must_hand_to_occupier occupier_is_finder"),
     ]),
     "contracts": ("he", "מדינת ישראל", "חוק החוזים (חלק כללי), תשל״ג–1973", [
         ("3. ", "3", None, "locked can_revoke"),
@@ -30,9 +30,9 @@ DOCUMENTS = {
         ("2. ", "2", None, "bound"),
         ("3. ", "3", None, "scope"),
         ("5. ", "5", None, "scope"),
-        ("6. ", "6", None, "protected option refused bound"),
+        ("6. ", "6", None, "ratified protected option refused bound"),
         ("14. ", "14", None, "terminated"),
-        ("15. ", "15", None, "indemnity option bound"),
+        ("15. ", "15", None, "may_rely_on_mandate option bound"),
     ]),
     "gift": ("he", "מדינת ישראל", "חוק המתנה, תשכ״ח–1968", [
         ("1. ", "1", None, ""),
@@ -52,8 +52,8 @@ DOCUMENTS = {
         ("17 ", "17", "Interpretation", ""),
     ]),
     "hearsay": ("en", "United States", "Federal Rules of Evidence", [
-        ("Rule 105. ", "105", None, "instruct outside"),
-        ("Rule 801. ", "801", "Definitions That Apply to This Article", "hearsay"),
+        ("Rule 105. ", "105", None, "instruct proper_response"),
+        ("Rule 801. ", "801", "Definitions That Apply to This Article", "hearsay outside"),
         ("Rule 802. ", "802", None, "excluded"),
     ]),
     "flight": ("en", "European Union", "Regulation (EC) No 261/2004", [

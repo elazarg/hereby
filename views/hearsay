@@ -6,12 +6,15 @@ out_of_court | $1 was made outside the current testimony | $1 נאמרה מחו�
 offered | $1 is offered for $2 | $1 מוגשת לשם $2
 matter_asserted | $2 is to prove the truth of what $1 asserts | $2 היא להוכיח את אמיתות תוכנה של $1
 no_other_provision | no other provision governs $1 | אין הוראה אחרת החלה על $1
-timely_request | a timely request was made | הוגשה בקשה במועד
+timely_request | a timely request was made concerning $1 | הוגשה במועד בקשה בעניין $1
 hearsay | $1 is hearsay for $2 | $1 היא עדות שמיעה לצורך $2
 !hearsay | $1 is not hearsay for $2 | $1 אינה עדות שמיעה לצורך $2
 excluded | $1 is inadmissible for $2 | $1 אינה קבילה לצורך $2
 outside | using $1 for $2 falls outside the hearsay rule | השימוש ב־$1 לשם $2 אינו בגדר עדות שמיעה
-instruct | the court must limit the use of $1 and instruct the jury | על בית המשפט להגביל את השימוש ב־$1 ולהנחות את המושבעים
+instruct | the court’s duty under Rule 105 applies to $1 | חובת בית המשפט לפי כלל 105 חלה על $1
 admitted | the court admitted $1 | בית המשפט קיבל את $1 כראיה
 permissible | $1 is admissible for $2 | $1 קבילה לצורך $2
 barred | the use of $1 for $2 is barred | השימוש ב־$1 לשם $2 אסור
+proper_response | the court’s response to $1 conforms to Rule 105 | פעולות בית המשפט בעניין $1 תואמות את הנדרש בכלל 105
+restricted | the court restricted the use of $1 to its proper scope | בית המשפט הגביל את השימוש ב־$1 להיקף המותר
+instructed | the court instructed the jury on the proper use of $1 | בית המשפט הנחה את המושבעים בדבר השימוש המותר ב־$1

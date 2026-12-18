@@ -57,6 +57,26 @@ function valueClauses(blocks,lang){
   return result;
 }
 
+// For a single ground with two independent alternatives, repeat the
+// conditional at the disjunction. Only positive atoms joined by AND
+// inside a branch can safely lose all grouping punctuation here.
+function alternativeLayout(block,lang){
+  const {parts,origin}=block,body=origin+'.body';
+  const token=parts.find(p=>p.node===body&&p.kind==='or');
+  const join=locales[lang].orIf;
+  if(!token||!join||parts[0].kind!=='label'||
+     parts.some(p=>p.node&&p!==token&&p.kind!=='label'&&
+       (!p.node.startsWith(body+'.')||p.mention||p.antecedent||
+        !['input','rule','role','value','and'].includes(p.kind)||p.code.startsWith('not '))))return;
+  const atoms=side=>parts.filter(p=>p.node.startsWith(body+'.'+side));
+  const left=atoms('l'),right=atoms('r');
+  if(!left.length||!right.length)return;
+  const expanded=parts.slice(1).map(p=>p.text).join('').trim();
+  return {...block,parts:[parts[0],parts[1],...parts.slice(2).filter(p=>
+    p.node||!['(',')'].includes(p.text.trim())).filter((p,i,a)=>
+      !(p.text===' '&&a[i+1]===token)).map(p=>p===token?{...p,text:join,expanded}:p)]};
+}
+
 // A lone negative condition can supply "unless" at the sentence boundary.
 // Keep the printed negation's own identity, separate from the positive call.
 function clauseLayout(edition,blocks,lang){
@@ -67,6 +87,8 @@ function clauseLayout(edition,blocks,lang){
   for(const [i,block] of lines.entries()){
     const head=lines[i-1];
     if(block.kind!=='clause'||head.kind!=='heading'||lines[i+1]?.kind==='clause')continue;
+    const alternatives=alternativeLayout(block,lang);
+    if(alternatives){lines[i]=alternatives;continue}
     const full=explicit.has(i)?styles.blocks[explicit.get(i)]:edition[lang][i];
     const id=block.origin+'.body',parts=full.parts;
     const neg=parts.findIndex(p=>p.node===id+'.not'&&p.kind==='neg');

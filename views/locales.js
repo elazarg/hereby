@@ -2,6 +2,7 @@
 // projection of the same rules, never a translation of the quoted statute.
 const locales={
   en:{name:'English',dir:'ltr',library:'Library',source:'Source',model:'Rules',ask:'Ask',inspect:'Explain',
+    reads:'Tests directly',readBy:'Used by these rules',
     fullForm:'Full condition',definitions:'Definitions',index:'All definitions',implementation:'Interpretations',libraryGroup:'Shared definitions',
     options:'Reading options',language:'Language',original:'Source language',translation:'Translated rules',
     draft:'Unofficial translation',translated:'Translation',shortTranslation:'Text',parallel:'Rules side by side',label:'Selected text',fiction:'Illustrative rules',generated:'Generated from rules',
@@ -10,7 +11,7 @@ const locales={
     code:'View formal rules and record',typeset:'Use natural phrasing for conditions and quantities',example:'Example',
     explainText:'Follow a link under a section to see how it was modelled. Links are editorial and may cover only part of the text.',
     explainModel:'Select a phrase for its meaning. Ctrl or ⌘ + click follows a definition.',
-    valueIntro:'is as follows —',prefix:'if',unless:'unless',one:'if any of the following holds —',match:'There must be a choice of',same:'For that same choice, also require',
+    valueIntro:'is as follows —',prefix:'if',orIf:', or if',unless:'unless',one:'if any of the following holds —',match:'There must be a choice of',same:'For that same choice, also require',
     nouns:'Use names for uniquely determined roles',unique:'Unique by assumption',
     assumptions:'Assumptions',all:'Any',answers:'Answers',alternatives:'All readings',
     hint:'Find a question or enter a relation…',try:'Try',empty:'No matching question. Try a word from the rules.',
@@ -20,6 +21,7 @@ const locales={
     help:'Yes applies in every matching record. No applies in none. Depends means both are possible.',
     shortcut:'Press Q to ask',guide:'Choose a question',reading:'Reading',more:'Show more',facts:'Record'},
   he:{name:'עברית',dir:'rtl',shortText:'מקור',shortRules:'כללים',library:'ספרייה',source:'נוסח המקור',model:'כללי המודל',ask:'שאלה',inspect:'הסברים',
+    reads:'תנאים שנבדקים ישירות',readBy:'כללים המשתמשים בביטוי',
     fullForm:'התנאי המלא',definitions:'הגדרות',index:'כל ההגדרות',implementation:'פרשנויות',libraryGroup:'הגדרות משותפות',
     options:'אפשרויות קריאה',language:'שפה',original:'שפת המקור',translation:'תרגום הכללים',
     draft:'תרגום לא רשמי',translated:'תרגום',parallel:'כללים בשתי השפות',label:'קטעים נבחרים',fiction:'כללים לדוגמה',generated:'נוסח שנוצר מן הכללים',
@@ -28,7 +30,7 @@ const locales={
     code:'הצגת הקוד והנתונים',typeset:'ניסוח טבעי של תנאים וכמויות',example:'דוגמה',
     explainText:'הקישורים מתחת לכל סעיף מובילים לכללים במודל. הקישור נעשה בעריכה ועשוי להתייחס רק לחלק מהסעיף.',
     explainModel:'בחרו ביטוי להסבר. לחיצה עם Ctrl או ⌘ מובילה להגדרה.',
-    letters:'אבגדהוזחטיכלמנסעפצקרשת',valueIntro:'ייקבע כך —',prefix:'אם',unless:'זולת אם',one:'אם מתקיים לפחות אחד מאלה —',match:'יש בחירה של',same:'לאותה בחירה נדרש גם',
+    letters:'אבגדהוזחטיכלמנסעפצקרשת',valueIntro:'ייקבע כך —',prefix:'אם',orIf:', או אם',unless:'זולת אם',one:'אם מתקיים לפחות אחד מאלה —',match:'יש בחירה של',same:'לאותה בחירה נדרש גם',
     nouns:'שימוש בשמות לתפקידים שנקבעים באופן יחיד',unique:'נקבע ביחידות לפי ההנחה',
     assumptions:'הנחות',all:'הכול',answers:'תשובות',alternatives:'כל הפרשנויות',
     hint:'חיפוש שאלה או הקלדת ביטוי…',try:'לדוגמה',empty:'לא נמצאה שאלה מתאימה. נסו מילה מתוך הכללים.',

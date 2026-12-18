@@ -1,7 +1,11 @@
+book assessment.parts
+
 == The alternative duty turns on presumed abandonment for the stated reason
+no abandoned_for_value(שעון)
+no notified_police(מפתח)
 vary abandoned_for_value(מפתח) = abandoned
-? ask return_or_report(מפתח) = not abandoned
-? ask return_or_report(שעון) = always
+? ask finder_duty(מפתח) = not abandoned
+? ask finder_duty(שעון) = always
 ? ask may_hand_to_police(מפתח) = never
 ? ask must_hand_to_police(מפתח) = never
 
@@ -17,9 +21,55 @@ yes on_premises(ארנק)
 yes abandoned_for_value(ארנק)
 vary occupier_request(ארנק) = requested
 vary received_by_occupier(ארנק) = received
-? ask return_or_report(ארנק) = never
-? ask notify_occupier(ארנק) = always
-? ask hand_to_occupier(ארנק) = requested
+? ask finder_duty(ארנק) = never
+? ask must_notify_occupier(ארנק) = always
+? ask must_hand_to_occupier(ארנק) = requested
 ? ask occupier_is_finder(ארנק) = received
-? ask notify_occupier(מפתח) = never
-? why notify_occupier(ארנק) = 3 Notice to occupier!
+? ask must_notify_occupier(מפתח) = never
+? why must_notify_occupier(ארנק) = 3 Notice to occupier!
+
+== One duty with two routes. Promptness alone cannot make a notice happen.
+no abandoned_for_value(שעון)
+vary returned_to_owner(שעון) = returned
+vary notified_police(שעון) = reported
+vary prompt(שעון) = timely
+yes police_request(שעון)
+? ask finder_duty(שעון) = always
+? ask qualifying_act(שעון) = returned or (reported and timely)
+? ask finder.met(שעון) = returned or (reported and timely)
+? ask finder.unmet(שעון) = not returned and not (reported and timely)
+? ask may_hand_to_police(שעון) = reported
+? ask must_hand_to_police(שעון) = reported
+? ask finder.met(שעון) --without 2(a) Return or report = never
+? ask finder.unmet(שעון) --without 2(a) Return or report = never
+? ask must_hand_to_police(שעון) --without 2(a) Return or report = reported
+
+== Conduct can qualify without discharging any duty
+yes abandoned_for_value(מפתח)
+yes returned_to_owner(מפתח)
+? ask qualifying_act(מפתח) = always
+? ask finder.met(מפתח) = never
+? ask finder.unmet(מפתח) = never
+
+== A missing assessment is not a finding that the notice came too late
+yes notified_police(שעון)
+no abandoned_for_value(שעון)
+no abandoned_for_value(מפתח)
+no notified_police(מפתח)
+no returned_to_owner(שעון)
+? ask finder.met(שעון) = pending prompt(שעון)
+? ask finder.unmet(שעון) = not pending prompt(שעון)
+? ask may_hand_to_police(שעון) = always
+? ask finder.met(מפתח) = pending returned_to_owner(מפתח)
+
+== A prompt report suffices even with no evidence about return
+yes notified_police(שעון)
+no abandoned_for_value(שעון)
+yes prompt(שעון)
+? ask finder.met(שעון) = always
+? ask finder.unmet(שעון) = never
+
+== Missing facts about section 2(a) stay open. Test the client bindings too.
+? ask may_hand_to_police(שעון) = pending notified_police(שעון)
+? ask finder_duty(שעון) = not pending abandoned_for_value(שעון)
+? verify finder.contract = ok

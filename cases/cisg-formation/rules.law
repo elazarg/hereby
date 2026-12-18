@@ -20,6 +20,8 @@ input reasonable_time() open
 input telegram_period(Period) closed
 # Article 20(2): holiday or non-business day at the offeror's place of business
 input holiday(Day) closed
+# Could the notice not be delivered at the address because of that holiday?
+input blocked_by_holiday(Day) open
 # Article 19: the reply alters the offer, materially or not, and the offeror objects without undue delay
 input alters() closed
 input material() closed
@@ -29,6 +31,7 @@ input confirms() closed
 
 assume every m:Message (count d:Day (sent(m,d)) <= 1)
 assume every m:Message (count d:Day (reaches(m,d)) <= 1)
+assume every m:Message (every s:Day (every r:Day (not sent(m,s) or not reaches(m,r) or s <= r)))
 assume count d:Day (fixed(d)) + count t:Period (telegram_period(t)) <= 1
 # A stated period must fit the calendar in this record.
 assume every t:Period (not telegram_period(t) or some s:Day (sent(@offer,s) and some d:Day (d = s + t)))
@@ -49,10 +52,17 @@ define ended(a:Day)
 define running(d:Day)
   under 18.2 Time fixed if fixed(d)
   under "20.1 Period from dispatch" for s:Day, t:Period if telegram_period(t) and sent(@offer,s) and d = s + t
-  under 20.2 Last day a holiday for p:Day if (d = p + 1) and running(p) and holiday(p)
+# The impediment is required only on the original last day. Once started,
+# the extension continues to the first business day.
+define extended(d:Day)
+  under "20.2 Delivery prevented" for p:Day if d = p + 1 and running(p) and holiday(p) and blocked_by_holiday(p)
+  under "20.2 Next business day" for p:Day if d = p + 1 and extended(p) and holiday(p)
+define deadline(d:Day)
+  under "18.2 Original deadline" if running(d) and not (holiday(d) and blocked_by_holiday(d))
+  under "20.2 Extended deadline" if extended(d) and not holiday(d)
 define lapsed(a:Day)
   under "18.2 Beyond a reasonable time" if not some d:Day (running(d)) and not reasonable_time()
-  under 18.2 After the time fixed for l:Day if running(l) and not holiday(l) and (l < a)
+  under 18.2 After the time fixed for l:Day if deadline(l) and l < a
 define assent(a:Day)
   under 18.1 Acceptance if reaches(@acceptance,a) and not rejected(a)
 define retracted(a:Day)

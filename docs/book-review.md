@@ -1,4 +1,26 @@
-# Book review at `ad84251`
+# Reviewing the meaning of a lawbook
+
+## Current review
+
+The [formalization guide](formalization.md) turns this review into a procedure for authors. The checks concern the interpretations of the supplied excerpts. They do not establish that an encoding is the only plausible reading or certify the underlying law.
+
+I surveyed the input boundaries of the 22 primary case files, reviewed the published English and Hebrew predicate phrases for hidden logical structure, and ran the scenarios and the reader checks. The closest comparisons with the excerpts concerned duties, notice, ratification, deadlines and voting. Across the primary rules files 151 inputs are closed, nine open and one mandatory. An unlisted row in a closed table counts as false. Verify that the record justifies that convention, particularly for evidence about other people's actions.
+
+| Test | Change and remaining boundary |
+| --- | --- |
+| [Lost property](../cases/il-lost/lost.cases) | The single §2(a) duty can be performed in either of two ways. A late report can trigger §2(b). Return, notice, promptness and the exception are open when omitted. Premises, demands and occupier receipt use a complete record. Transfer of later duties is outside this example. |
+| [Limited admission](../cases/us-hearsay/hearsay.cases) | A request identifies the statement. Both restriction and instruction are needed for performance. In the [two hearings](../examples/contexts/hearings.parts) the same key travels through the library contract. Timeliness and the proper scope of each act are supplied judgments. |
+| [Agency](../cases/il-agency/agency.cases) | One operative ratification per act. A dated event supplies occurrence and priority. Learning of ratification presupposes that event. For the ordinary route, reasonable necessity is a distinct assessment. This reading treats express authority as sufficient within the mandate and assumes no other limitations. It models a complete event log. An undated ratification would need possible dates or another representation. The agent's continued reliance is no longer called indemnity. |
+| [Formation](../cases/cisg-formation/formation.cases) | A holiday on the original deadline must prevent delivery for the extension to start. Thereafter it runs to the first business day. Dispatch cannot follow arrival for the same message. Day precision still hides order within a day. |
+| [Contingent election](../cases/us-contingent-election/house.cases) | Ballots record selections. An absent state's selection cannot count toward a majority of all states. A tie across the Senate cutoff leaves the contested places to an outside decision, like the House cutoff. The book does not pick a tie procedure or coordinate the provider's answers into a slate. |
+| [Preemption](../cases/us-preemption/preemption.cases) | The open fact is the contents of the original label. A distinct agency decision would require another choice. The repeal experiment still removes the sole recognized route to compliance. |
+| [Land charges](../cases/uk-land-charges/rules.law) | “Money or money’s worth” stays one input judgment in both languages. The [registration example](../examples/parts/charges.parts) expands the order of events instead. Which consideration was given remains unanswerable. |
+
+The library extension is small. A client can give an imported definition a context using `within`. The book language already expresses the two conduct tests with ordinary `or`, `and` and binding. The kernel assigns no universal consequence to a category such as `Obligation`. The shared library can classify performance once the book has supplied applicability and conduct. It cannot identify the intended pair on its own. The deliberately wrong binding in [Tests.lean](../Tests.lean) makes this limit executable.
+
+**Still open.** Roles such as fixed participants, event histories and omitted evidence require decisions about each book's scope. In particular, claiming a violation after the time for performance has expired requires an account of time and exceptions. Comparing histories requires a criterion for which past distinctions must survive. [Where to look next](definitions.md#where-to-look-next) lists a question for each source. The earlier findings below are preserved as a record of what motivated the changes.
+
+## Earlier review at `ad84251`
 
 The strongest tests separate a change in the rule from a change in the information supplied to it. The largest gaps occur where **a missing row acquires a substantive meaning**. In `cases/**/*.law`, 153 of 156 input declarations are closed, counting Hebrew declarations and counting each source file once. This works well for an enumerated list of ballots. It deserves an explicit justification for notice, dates and proof.
 
@@ -12,7 +34,7 @@ The observations below preserve the results at `ad84251`. The current corpus has
 
 **Overtime** now keeps the two parses and a worker who packs only for distribution. Neither exemption covers all the activities covered by the other. The canon can therefore produce an outcome that selecting either parse for everyone cannot. The [reader](../views/README.md#reading-styles) lets reviewers change phrasing independently of that choice. The [evidence commands](books.md#inspecting-the-record) help find omissions and test them in combination.
 
-Open questions include agency necessity and ratification, delivery on a holiday, electoral ties and attendance, competing transfers, and how much history a state description needs. Each requires an explicit interpretation or a scope decision. A successful round trip alone cannot decide one.
+The current review above revisits agency, delivery on a holiday, electoral ties and attendance. Competing transfers and the necessary extent of history remain open. Each requires an explicit interpretation or a scope decision. A successful round trip alone cannot decide one.
 
 ## First regressions to add
 

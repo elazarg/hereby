@@ -194,6 +194,7 @@ private structure Request where
   file : String
   aliasName : String
   expected : Option String
+  context : Binding
   location : String
 
 /-- Only the manifest loader reads files. Components themselves use the
@@ -213,11 +214,11 @@ def load (path : System.FilePath) : IO Assembly := do
     match words with
     | [] => continue
     | "use" :: file :: "as" :: name :: tail =>
-      let expected ← match tail with
-        | [] => pure none
-        | ["expect",identity] => pure (some identity)
-        | _ => throw (IO.userError s!"{loc} — expected use FILE as NAME [expect CONCEPT]")
-      requests := requests.push ⟨file,name,expected,loc⟩
+      let (expected,rest) := match tail with
+        | "expect" :: identity :: more => (some identity,more)
+        | _ => (none,tail)
+      let context ← checked loc (contextRoles rest)
+      requests := requests.push ⟨file,name,expected,context,loc⟩
     | ["bind",key,target] =>
       let owner :: param := key.splitOn "." | throw (IO.userError s!"{loc} — expected instance.parameter")
       if owner.isEmpty || param.isEmpty then throw (IO.userError s!"{loc} — expected instance.parameter")
@@ -254,7 +255,7 @@ def load (path : System.FilePath) : IO Assembly := do
     if let some expected := r.expected then
       unless t.identity == expected do throw (IO.userError s!"{r.location} — expected {expected}, got {t.identity}")
     let args := bindings.toList.filterMap fun (name,pair) => if name == r.aliasName then some pair else none
-    checked r.location (t.useAs r.aliasName args)
+    checked r.location (t.useAs r.aliasName args r.context)
   let a ← checked path.toString (withLibraries parts.toList supply.toList extend.toList instances)
   let mut readings := []
   for (loc,issue,args) in catalogues do

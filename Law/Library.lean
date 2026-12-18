@@ -1,4 +1,4 @@
-import Law.Instantiate
+import Law.Context
 import Law.Contract
 
 /-! A concept has an identity independent of a file path, a client and
@@ -18,9 +18,11 @@ structure Instance where
   mapping : Mapping
   rules : Book
   contract : Option Book
+  context : Binding := []
 
 def Instance.description (i : Instance) :=
-  i.template.identity ++ " as " ++ i.mapping.aliasName
+  i.template.identity ++ " as " ++ i.mapping.aliasName ++
+    if i.context.isEmpty then "" else " within " ++ Text.rolesText i.context
 
 private def identifier (s : String) : Bool :=
   !s.isEmpty && !s.toList.any (fun c => c.isWhitespace || "#(),=<>+*@:\"\\$".contains c)
@@ -63,7 +65,8 @@ private def Template.validate (t : Template) : Except String Unit := do
       throw s!"unknown contract output {r.name}"
 
 /-- A name cannot pick up a declaration in a surrounding client by accident. -/
-def Template.useAs (t : Template) (aliasName : String) (bindings : Binding) :
+def Template.useAs (t : Template) (aliasName : String) (bindings : Binding)
+    (context : Binding := []) :
     Except String Instance := do
   t.validate
   if !identifier aliasName || aliasName.contains '.' then throw s!"invalid instance name {aliasName}"
@@ -77,9 +80,13 @@ def Template.useAs (t : Template) (aliasName : String) (bindings : Binding) :
     if (bindings.lookup name).isNone then throw s!"missing binding for {aliasName}.{name}"
   let (sorts,inputs) := bindings.partition fun (k,_) => t.sorts.contains k
   let m : Mapping := ⟨aliasName,sorts,inputs⟩
-  let rules ← m.instantiate t.rules
-  let contract ← t.contract.mapM m.instantiate
-  return ⟨t,m,rules,contract⟩
+  -- Carry the client key through every port, including direct references
+  -- from properties. Keep the unmodified template for identity checks.
+  let rules ← (← m.instantiate t.rules).inContext context
+  let ports := rules.inputs.map Input.name ++ rules.relations.map Relation.name
+  let contract ← t.contract.mapM fun spec => do
+    (← m.instantiate spec).inContext context (ports := ports)
+  return ⟨t,m,rules,contract,context⟩
 
 /-- Formal annotations constrain the client. Only local declarations
     are added to its book. In particular a binding adds no new facts. -/

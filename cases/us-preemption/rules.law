@@ -1,7 +1,7 @@
 # Wyeth v. Levine, 555 U.S. 555 (2009); PLIVA, Inc. v. Mensing, 564 U.S. 604 (2011);
 # 21 CFR 314.70(c)(6)(iii)(A). Passages in SOURCE.md.
 # Two sources of duty and one actor. The question is what the actor can do
-# alone, whatever the agency and the brand-name maker do.
+# alone, under both possible labels. No agency decision is modelled.
 type Action = keep, strengthen
 # the manufacturer makes a generic copy
 input generic() closed

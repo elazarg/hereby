@@ -25,7 +25,7 @@ lexicon ../../lexicons/he.txt
 
 == s.6 last limb: another law has special provisions for land, so this Law is silent
 כן נמסר(דירה)
-? ask נגמרה(דירה) = awaiting בלי_דין_מיוחד(דירה)
+? ask נגמרה(דירה) = awaiting בלי_דין_מיוחד(דירה) for הקניה(דירה)
 
 == s.5(a): an oral promise is no undertaking
 כן הובטח(מלגה)

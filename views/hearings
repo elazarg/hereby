@@ -7,12 +7,18 @@ out_of_court | $2 was made outside the testimony at $1 | $2 נאמרה מחוץ 
 offered | $2 is offered for $3 at $1 | $2 מוגשת לשם $3 ב־$1
 matter_asserted | at $1 the purpose $3 is to prove the truth of what $2 asserts | ב־$1 המטרה $3 היא להוכיח את אמיתות תוכנה של $2
 no_other_provision | no other provision governs $2 at $1 | אין הוראה אחרת החלה על $2 ב־$1
-timely_request | a timely request was made at $1 | הוגשה בקשה במועד ב־$1
+timely_request | a timely request concerning $2 was made at $1 | ב־$1 הוגשה במועד בקשה בעניין $2
 hearsay | $2 is hearsay for $3 at $1 | $2 היא עדות שמיעה לצורך $3 ב־$1
 !hearsay | $2 is not hearsay for $3 at $1 | $2 אינה עדות שמיעה לצורך $3 ב־$1
 excluded | $2 is inadmissible for $3 at $1 | $2 אינה קבילה לצורך $3 ב־$1
 outside | using $2 for $3 at $1 falls outside the hearsay rule | השימוש ב־$2 לשם $3 ב־$1 אינו בגדר עדות שמיעה
-instruct | at $1 the court must limit the use of $2 and instruct the jury | ב־$1 על בית המשפט להגביל את השימוש ב־$2 ולהנחות את המושבעים
+instruct | at $1 the court’s duty under Rule 105 applies to $2 | ב־$1 חובת בית המשפט לפי כלל 105 חלה על $2
 admitted | at $1 the court admitted $2 | ב־$1 בית המשפט קיבל את $2 כראיה
 permissible | $2 is admissible for $3 at $1 | $2 קבילה לצורך $3 ב־$1
 barred | at $1 the use of $2 for $3 is barred | ב־$1 השימוש ב־$2 לשם $3 אסור
+proper_response | at $1 the court’s response to $2 conforms to Rule 105 | ב־$1 פעולות בית המשפט בעניין $2 תואמות את הנדרש בכלל 105
+restricted | at $1 the court restricted the use of $2 to its proper scope | ב־$1 בית המשפט הגביל את השימוש ב־$2 להיקף המותר
+instructed | at $1 the court instructed the jury on the proper use of $2 | ב־$1 בית המשפט הנחה את המושבעים בדבר השימוש המותר ב־$2
+role subject Statement | the evidence in question | הראיה הנדונה
+court.met | at $1 the court fulfilled its duty under Rule 105 regarding $2 | ב־$1 בית המשפט קיים את חובתו לפי כלל 105 בעניין $2
+court.unmet | at $1 the court has yet to fulfil its duty under Rule 105 regarding $2 | ב־$1 בית המשפט טרם קיים את חובתו לפי כלל 105 בעניין $2

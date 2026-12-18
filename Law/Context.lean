@@ -8,15 +8,17 @@ namespace Law
 
 /-- Elaboration happens before assembly, so a supplied definition receives
     the same context as the input it replaces. Evidence is always supplied
-    with explicit keys in the outer record. -/
-def Book.inContext (b : Book) (key : Binding) (shared : List String := []) : Except String Book := do
+    with explicit keys in the outer record. A contract can also refer to
+    ports of its own instance without redeclaring their signatures. -/
+def Book.inContext (b : Book) (key : Binding) (shared : List String := [])
+    (ports : List String := []) : Except String Book := do
   unless shared.Nodup do throw "repeated shared input"
   for name in shared do
     unless b.inputs.any (·.name == name) do throw s!"unknown shared input {name}"
   if key.isEmpty then return b
   unless b.evidence.isEmpty do throw "move evidence to a record with explicit context arguments"
   unless (key.map Prod.fst).Nodup do throw "duplicate context role"
-  let names := (b.inputs.map Input.name).filter (!shared.contains ·) ++ b.relations.map Relation.name
+  let names := (b.inputs.map Input.name).filter (!shared.contains ·) ++ b.relations.map Relation.name ++ ports
   let args := key.map fun (x,_) => Term.role x
   let extend := fun (a : Call) =>
     if names.contains a.name then {a with args := args ++ a.args} else a

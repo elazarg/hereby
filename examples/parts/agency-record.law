@@ -1,14 +1,13 @@
 yes agency(compromise)
 yes reserved(compromise)
-vary ratified(compromise) = ratify
 vary third_learned(compromise) = learned
 vary declined(compromise) = decline
 yes acquired(buyer,compromise,1)
 vary ratified_at(compromise,2) = ratify
 yes agency(sale)
+yes reasonably_required(sale)
 yes ended(sale)
 yes agent_knew_end(sale)
 yes agency(repair)
 yes reserved(repair)
 yes urgent(repair)
-assume not third_learned(@compromise) or ratified(@compromise)

@@ -255,11 +255,45 @@ function showClaim(word){
   };
   return outer;
 }
+// Structural references are independent of the displayed language and
+// of which grounds happen to be live in the example record.
+function showReferences(word){
+  const box=byId('references'),{part:p,lang}=word;
+  box.replaceChildren();
+  box.hidden=true;
+  if(!['input','rule'].includes(p.kind)||p.mention)return;
+  const graph=styledEdition.references;
+  const current=graph[p.target];
+  const users=Object.keys(graph).filter(id=>graph[id].reads.includes(p.target));
+  function row(title,ids){
+    if(!ids.length)return;
+    const group=add(box,'div','');
+    add(group,'small',t(title,lang));
+    for(const id of ids){
+      const rule=graph[id];
+      const name=rule?.name||id.slice('input.'.length);
+      const link=add(group,'button',name);
+      link.dir='ltr';
+      // For inputs go to the actual test in this definition. That keeps
+      // its arguments, polarity and current wording available to inspect.
+      const dest=rule?findWord(id,lang):words.find(w=>w.lang===lang&&
+        w.part.kind==='input'&&w.part.target===id&&
+        w.part.node.startsWith(parentOf(p.target)+'.'));
+      link.title=rule?phrase(styledEdition,lang,name):dest?.part.code||name;
+      link.onclick=()=>navigate(word.el,dest,id);
+    }
+  }
+  setLanguage(box,lang);
+  row('reads',current?.reads||[]);
+  row('readBy',users);
+  box.hidden=!box.childElementCount;
+}
 function describe(word){
   const {part:p,origin,lang}=word;
   let [title,detail]=glossary[p.kind];
   const parent=p.slot && findWord(parentOf(p.node),lang);
   const outer=showClaim(word);
+  showReferences(word);
   if(parent){
     const field=signatures[parent.part.target]?.[p.slot-1]?.[0];
     detail='Argument '+p.slot+(field?' ('+field+')':'')+' in '+parent.part.code+'. '+detail;

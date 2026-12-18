@@ -1,0 +1,5 @@
+book rules.law
+use ../../library/performance.lib as court expect duty.performance@1
+bind court.Subject Statement
+bind court.required instruct
+bind court.conforms proper_response

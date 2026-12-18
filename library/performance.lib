@@ -1,0 +1,4 @@
+concept duty.performance@1
+sorts Subject
+rules performance.law
+contract performance.contract

@@ -8,9 +8,9 @@
 | 1. Review the books | Are omissions, identities and result ranges intentional? | Reviewed all 22 primary books. [Decisions](milestones.md) |
 | 2. Preserve the meaning of an answer | Can a second reader reproduce a reported change, including a change of scope or reason? | [Versioned snapshots and replay](amendments.md#saving-and-replaying-a-result) |
 | 3. Share domain calculations | Can two books rely on one calculation while stating different rules? | [Civil periods](../examples/calendar/README.md) applied to two sources |
-| 4. Compare independent implementations | Can we say precisely where another implementation agrees? | Optional, requires a willing client |
+| 4. Compare independent implementations | Can we say precisely where another implementation agrees? | [SQLite pilot](../examples/calendar/README.md#an-independent-calculation) on 38 records |
 
-Milestones 1 and 2 define the first stability target. A calendar, a Python package, a faster backend and a proof of the whole compiler can each wait. Fix correctness failures at any stage. Keep experimental work independently runnable.
+Milestones 1 and 2 define the first stability target. The calendar and comparison are bounded pilots. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package, a faster backend and a proof of the whole compiler remain separate proposals.
 
 ## 0 · Reproduce the baseline
 
@@ -21,11 +21,11 @@ bash checks/stability.sh
 bash checks/stability.sh --all
 ```
 
-The default builds the executable, runs the Lean tests, tests the source-case runner, replays all [source cases](../cases/README.md) in strict mode and checks the [decision examples](../examples/decision/README.md) and [calendars](../examples/calendar/README.md). Strict mode fails on empty selections, unexecuted expectations and known gaps. Use the ordinary case runner while developing a new example.
+The default builds the executable, runs the Lean tests and tests the source-case runner. It replays all [source cases](../cases/README.md) in strict mode and checks the [decision examples](../examples/decision/README.md) and [calendars](../examples/calendar/README.md). Strict mode fails on empty selections, unexecuted expectations and known gaps. Use the ordinary case runner while developing a new example.
 
-Add `--legacy` for the [comparison with the archived engine](kernel.md#what-we-compare) and `--reader` to regenerate the local [reader](../views/README.md) and test it in Chromium. The reader checks need Node, the Playwright module and its Chromium browser or a compatible executable selected with `CHROMIUM`. `--all` includes both. These checks do not publish anything or run the separate research packages.
+Add `--legacy` for the [comparison with the archived engine](kernel.md#what-we-compare) and `--reader` to regenerate the local [reader](../views/README.md) and test it in Chromium. The reader checks need Node, the Playwright module and its Chromium browser or a compatible executable selected with `CHROMIUM`. The reader checks also exercise the independent snapshot verifier. Add `--external` for the SQLite comparison. It needs Python with SQLite date modifiers `floor` and `ceiling`. The option `--all` includes all three groups. These checks do not publish anything or run the separate research packages.
 
-The initial full run covers 509 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The first review increased coverage from 509 to 617 source expectations. The current suite has 620 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
 ## 1 · Review the books before expanding them
 

@@ -19,3 +19,21 @@ For an optional adjustment supply `--roll FILE` with one line per calendar date,
 - The calendar provider supplies at most one endpoint per start. The [contract](../../library/time/window.contract) checks coherence and the relationship between inclusive and exclusive comparisons on the finite rosters. It cannot check whether a provider applied the intended convention. The tests regenerate the client tables and compare the rows, including the one-day extension in the legislative record.
 - The book supplies the event roles and asks the library for a comparison. A missing event awaits the book's coverage decision. A missing calendar entry leaves a provider answer keyed by the start date and the comparison being requested. Check the contract too. It rejects competing endpoints and endpoints before their start.
 - The calculation has no rule for suspension, interruption, local time of day or which agency's opening schedule governs. Those require more information about the events and the source.
+
+## An independent calculation
+
+The [comparison](compare.py) asks whether an observation date falls in the inclusive period. The left side uses generated calendar rows and the ordinary imported Law rules. The right side gives SQLite ISO dates, a year increment and an explicit `floor` or `ceiling` modifier. SQLite computes its own endpoint and the range test in memory. No client receives the other's endpoint. The modifier choices are checked empirically on this roster. Use Python with a SQLite build supporting those date modifiers.
+
+```sh
+python3 -B examples/calendar/compare.py
+python3 -B examples/calendar/compare.py exclusive
+python3 -B examples/calendar/compare.py missing
+python3 -B examples/calendar/compare.py disjoint
+python3 -B examples/calendar/compare.py --check
+```
+
+There are 38 records. Each key consists of the start, the observation, the number of years and the leap-day convention. The adapter maps each date and convention in both directions and checks that the cases stay distinct. The pilot compares only the Boolean result and availability. It makes no claim about shared reasons, procedure, holiday adjustments or the legal reading of a deadline.
+
+The baseline should agree. The three deliberate changes return a nonzero status and JSON with a replayed example for each kind of difference. An exclusive endpoint should change ten answers. Removing calendar coverage on one side and inputs on the other leaves 24 shared cases, six only in Law and eight only in SQL. Two disjoint nonempty sets give no comparison. A null result means the side lacks an answer. Use `--check` for a single regression command that expects these differences.
+
+The regression compares individual records with a separately written list of expected cutoffs. This matters because delaying an inclusive deadline by one day also changes ten answers. It changes the wrong dates in the opposite direction.

@@ -214,4 +214,4 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 
 The [book review](docs/book-review.md) gives counterexamples where fluent wording or missing evidence can conceal a modeling choice. [Inspect the record](docs/books.md#inspecting-the-record) with `audit`, reopen selected facts together with `reopen` or check a computed result against a finite type with `value ... --into`.
 
-Run `bash checks/stability.sh` for the Lean tests, the [22 source cases](cases/README.md), the runner checks and amendment replays. Add `--legacy` for the archived comparison, `--reader` for the browser checks or `--all` for both. See the [prerequisites](docs/roadmap.md#0--reproduce-the-baseline).
+Run `bash checks/stability.sh` for the Lean tests, the [22 source cases](cases/README.md), the runner checks and amendment replays. Add `--legacy` for the archived comparison, `--reader` for replay and browser checks, `--external` for the [SQLite pilot](examples/calendar/README.md#an-independent-calculation) or `--all` for all three. See the [prerequisites](docs/roadmap.md#0--reproduce-the-baseline).

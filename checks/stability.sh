@@ -4,12 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 reader=false
 legacy=false
+external=false
 for arg in "$@"; do
   case "$arg" in
     --reader) reader=true ;;
     --legacy) legacy=true ;;
-    --all) reader=true; legacy=true ;;
-    *) echo "usage: bash checks/stability.sh [--reader] [--legacy] [--all]" >&2; exit 2 ;;
+    --external) external=true ;;
+    --all) reader=true; legacy=true; external=true ;;
+    *) echo "usage: bash checks/stability.sh [--reader] [--legacy] [--external] [--all]" >&2; exit 2 ;;
   esac
 done
 
@@ -31,4 +33,7 @@ if "$reader"; then
   python3 -B views/audit.py
   node views/check-explore.cjs
   node views/check-reader.cjs
+fi
+if "$external"; then
+  python3 -B examples/calendar/compare.py --check
 fi

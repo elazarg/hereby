@@ -91,7 +91,7 @@ private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
     | some ps => ps
     | none => Alternatives.recordParameters part allowed
   if hidden.isEmpty then return code.push direct
-  if hidden.length > 16 then throw s!"across needs {hidden.length} parameters, enumeration limit is 16"
+  if hidden.length > Decision.maxParameters then throw s!"across needs {hidden.length} parameters, enumeration limit is {Decision.maxParameters}"
   let scope := code.size
   let mut out := code
   for on in Decision.settings hidden do

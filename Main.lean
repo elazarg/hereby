@@ -200,11 +200,12 @@ private def snapshotStatus (message : String) : String := Id.run do
           !context.startsWith "unknown ") then detail else message
     | _ => message
   let count := match msg.splitOn " " with
-    | ["query","needs",n,"Boolean","parameters,","enumeration","limit","is","16"]
-    | ["across","needs",n,"parameters,","enumeration","limit","is","16"]
-    | ["comparison","needs",n,"parameters,","enumeration","limit","is","16"] => n.toNat?
+    | ["query","needs",n,"Boolean","parameters,","enumeration","limit","is",limit]
+    | ["across","needs",n,"parameters,","enumeration","limit","is",limit]
+    | ["comparison","needs",n,"parameters,","enumeration","limit","is",limit] =>
+      if limit == toString Decision.maxParameters then n.toNat? else none
     | _ => none
-  return if count.any (· > 16) then "limit" else "invalid"
+  return if count.any (· > Decision.maxParameters) then "limit" else "invalid"
 
 private def snapshot (read : Reader) (args : List String) : IO UInt32 := do
   let header := [("format",Lean.toJson "law.snapshot/1"),("operation",Lean.toJson args.head?)]

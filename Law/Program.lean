@@ -56,6 +56,57 @@ def retain (s : Assignment K) (rest : Slice K) : Slice K :=
 def slice (steps : Program K) (ports : List K) : Slice K :=
   steps.foldr retain ⟨[],.ofList ports⟩
 
+/-- A closed expression can still be a count or weighted comparison. -/
+private def constant (e : Expr K) : Option Bool :=
+  if e.vars.isEmpty then some (e.eval fun _ => false) else none
+
+omit [DecidableEq K] [Hashable K] in
+private theorem constant_correct (e : Expr K) (env : K → Bool) (v : Bool)
+    (h : constant e = some v) : e.eval env = v := by
+  unfold constant at h
+  split at h
+  · next he =>
+    rw [← Option.some.inj h]
+    apply Expr.eval_congr
+    simp [List.isEmpty_iff.mp he]
+  · contradiction
+
+/-- Propagate known inputs through the writes in order. A new unknown
+    must shadow both an earlier constant and any initial value. -/
+private def propagate (known : K → Option Bool) (writes : Std.HashMap K (Option Bool)) :
+    Program K → Program K → Program K
+  | [], acc => acc.reverse
+  | step :: rest, acc =>
+    let e := step.value.specialize fun k => writes.getD k (known k)
+    propagate known (writes.insert step.target (constant e)) rest ({step with value := e} :: acc)
+
+private theorem propagate_acc (known : K → Option Bool)
+    (writes : Std.HashMap K (Option Bool)) (steps acc : Program K) :
+    propagate known writes steps acc = acc.reverse ++ propagate known writes steps [] := by
+  induction steps generalizing writes acc with
+  | nil => simp [propagate]
+  | cons s rest ih =>
+    rw [propagate, propagate, ih, ih _ [_]]
+    simp
+
+private theorem propagate_correct (known : K → Option Bool)
+    (writes : Std.HashMap K (Option Bool)) (steps : Program K) (env : K → Bool)
+    (agree : ∀ k b, writes.getD k (known k) = some b → env k = b) (k : K) :
+    denote (propagate known writes steps []) env k = denote steps env k := by
+  induction steps generalizing writes env with
+  | nil => rfl
+  | cons s rest ih =>
+    rw [propagate, propagate_acc, List.reverse_singleton, List.singleton_append, denote, denote, ih]
+    · simp [Expr.eval_specialize _ _ env agree]
+    · intro x b h
+      rw [Std.HashMap.getD_insert] at h
+      by_cases hx : x = s.target
+      · subst x
+        simp only [↓reduceIte]
+        exact constant_correct _ env b (by simpa using h)
+      · simp [hx,Ne.symm hx] at h ⊢
+        exact agree x b h
+
 def compile (steps : Program K) (input : K → Expr X) : State K (Expr X) :=
   fill Expr.subst input ∅ steps
 
@@ -108,6 +159,19 @@ theorem slice_correct (steps : Program K) (ports : List K) (u v : K → Bool)
       intro x hx
       have ne : x ≠ s.target := fun e => live (e ▸ hx)
       simpa [ne] using agree x hx
+
+/-- Constant propagation can make a whole dependency irrelevant. Slice
+    again so that the remaining computation can be run for many inputs. -/
+def residual (steps : Program K) (ports : List K) (known : K → Option Bool) : Program K :=
+  (slice (propagate known ∅ steps []) ports).steps
+
+theorem residual_correct (steps : Program K) (ports : List K) (known : K → Option Bool)
+    (env : K → Bool) (agree : ∀ k b, known k = some b → env k = b) (k : K) (hk : k ∈ ports) :
+    run (residual steps ports known) env k = run steps env k := by
+  unfold residual
+  rw [slice_correct _ _ env env (fun _ _ => rfl) k hk, run_correct, run_correct]
+  apply propagate_correct
+  simpa using agree
 
 theorem compile_correct (steps : Program K) (input : K → Expr X) (env : X → Bool) (k : K) :
     (compile steps input k).eval env =

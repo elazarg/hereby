@@ -10,6 +10,15 @@ inductive Decision (X : Type) where
   deriving Repr, DecidableEq
 
 namespace Decision
+
+/-- Bound a single enumeration. Independent queries have independent budgets. -/
+def maxParameters : Nat := 16
+def maxSettings : Nat := 2 ^ maxParameters
+
+private def checkSize (n : Nat) : Except String Unit := do
+  if n > maxParameters then
+    throw s!"query needs {n} Boolean parameters, enumeration limit is {maxParameters}"
+
 variable {X : Type}
 
 def eval (env : X → Bool) : Decision X → Bool
@@ -309,6 +318,38 @@ theorem Model.focus_correct (m : Model) (ports : List Wire) (o : Options)
     (m.focus ports o).run w k = m.run w k :=
   Program.slice_correct m.circuit ports _ _ (fun _ _ => rfl) k hk
 
+/-- Prepare repeated evaluations for one set of interventions. Keep the
+    original parameter roster, even if a coverage test becomes constant. -/
+def Model.prepare (m : Model) (ports : List Wire) (o : Options := {}) : Query :=
+  let q := m.focus ports o
+  -- For one or two runs the extra pass can cost more than it saves.
+  if q.parameters.length < 2 || q.parameters.length > Decision.maxParameters then q else
+  let known := fun k => match k with
+    | .param p => if q.parameters.contains p then none else some (o.base p)
+    | _ => some false
+  {q with steps := Program.residual q.steps ports known}
+
+theorem Model.prepare_parameters (m : Model) (ports : List Wire) (o : Options) :
+    (m.prepare ports o).parameters = (m.focus ports o).parameters := by
+  simp only [prepare]
+  split <;> rfl
+
+theorem Model.prepare_correct (m : Model) (ports : List Wire) (o : Options)
+    (w : Parameter → Bool) (fixed : ∀ p ∉ (m.focus ports o).parameters, w p = o.base p)
+    (k : Wire) (hk : k ∈ ports) : (m.prepare ports o).run w k = m.run w k := by
+  rw [← m.focus_correct ports o w k hk]
+  simp only [prepare]
+  split
+  · rfl
+  apply Program.residual_correct _ _ _ _ _ k hk
+  intro x b h
+  cases x with
+  | param p =>
+    by_cases hp : p ∈ (m.focus ports o).parameters
+    · simp [hp] at h
+    · simpa [input, Expr.eval, fixed p hp] using (by simpa [hp] using h : o.base p = b)
+  | _ => simpa [input,Expr.eval] using h
+
 def Model.parameters (m : Model) (ports : List Wire) (o : Options := {}) :=
   (m.focus ports o).parameters
 
@@ -341,9 +382,9 @@ def Model.enumerate (m : Model) (ports : List Wire)
     | .cell a => unless writes.contains port do throw s!"missing {a}"
     | .ground g => unless writes.contains port do throw s!"missing ground {g.label} for {g.head}"
     | .copy .. => throw "private replay port"
-  let query := m.focus ports o
+  let query := m.prepare ports o
   let ps := query.parameters
-  if ps.length > 16 then throw s!"query needs {ps.length} Boolean parameters, enumeration limit is 16"
+  Decision.checkSize ps.length
   let rows := (Decision.settings ps).filterMap fun on => do
     let w := Decision.overlay ps on.contains o.base
     guard (m.admissible.eval w)
@@ -357,7 +398,7 @@ def Options.partition (names : List String) (xs : List Parameter) :=
 /-- The evaluator reports a resource limit separately from a verdict. -/
 def decideOn (xs : List Parameter) (o : Options) (f : (Parameter → Bool) → Bool)
     (allowed : Expr Parameter := .lit true) : Except String (Decision Parameter) := do
-  if xs.length > 16 then throw s!"query needs {xs.length} Boolean parameters, enumeration limit is 16"
+  Decision.checkSize xs.length
   let solve := fun (names : List String) (test : (Parameter → Bool) → Bool) => do
     let (hidden,kept) := Options.partition names xs
     if let .lit true := allowed then return Decision.residual test kept hidden o.base
@@ -386,15 +427,16 @@ theorem Model.residual_correct (m : Model) (port : Wire) (kept hidden : List Par
 def Model.checkTarget (m : Model) (a : Atom) : Except String Unit := do
   unless m.outputs.contains a do throw s!"unknown result {a}"
 
-private def Model.decidePort (m : Model) (q : Wire) (o : Options) :
-    Except String (Decision Parameter) :=
-  let f := m.focus [q] o
-  decideOn f.parameters o (fun w => f.run w q) m.admissible
+private def Model.decidePort (m : Model) (port : Wire) (o : Options) :
+    Except String (List Parameter × Decision Parameter) := do
+  let q := m.prepare [port] o
+  let d ← decideOn q.parameters o (fun w => q.run w port) m.admissible
+  return (q.parameters,d)
 
 def Model.ask (m : Model) (a : Atom) (o : Options := {}) : Except String (Decision Parameter) := do
   m.checkTarget a
   m.checkOptions o
-  m.decidePort (.cell a) o
+  return (← m.decidePort (.cell a) o).2
 
 /-- A condition travels with its domain. The decision may have arbitrary
     values outside the projected domain. -/
@@ -408,11 +450,9 @@ structure Answer where
 def Model.answer (m : Model) (a : Atom) (o : Options := {}) : Except String Answer := do
   m.checkTarget a
   m.checkOptions o
-  let k := Wire.cell a
-  let f := m.focus [k] o
-  let condition ← decideOn f.parameters o (fun w => f.run w k) m.admissible
+  let (ps,condition) ← m.decidePort (.cell a) o
   let names := o.hide ++ o.someOf
-  let free := (Options.partition names f.parameters).2
+  let free := (Options.partition names ps).2
   -- Only the parameters of the original assumption can affect its projection.
   let (hidden,kept) := Options.partition names m.domainParameters
   let domain := Decision.project (fun w => m.admissible.eval w) kept hidden o.base
@@ -431,7 +471,7 @@ def Model.why (m : Model) (a : Atom) (o : Options := {}) :
       let state := q.run o.base
       return gs.map fun g => (g, .result (state (.ground g)))
   gs.mapM fun g => do
-    return (g, ← m.decidePort (.ground g) o)
+    return (g, (← m.decidePort (.ground g) o).2)
 
 /-- Compare two Boolean functions only on their common domain. Keeping the
     guard inside the tree ensures *every* completion of a witness is valid. -/
@@ -457,7 +497,7 @@ def Model.separatePort (m n : Model) (q : Wire) : Except String (Decision Parame
   let left := m.focus [q]
   let right := n.focus [q]
   let ps := (left.parameters ++ right.parameters).eraseDups
-  if ps.length > 16 then throw s!"query needs {ps.length} Boolean parameters, enumeration limit is 16"
+  Decision.checkSize ps.length
   return Decision.separate (fun w => m.admissible.eval w && n.admissible.eval w)
     (fun w => left.run w q) (fun w => right.run w q) ps (Options.base {})
 

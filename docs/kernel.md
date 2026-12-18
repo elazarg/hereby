@@ -89,6 +89,7 @@ The caller can vary or repeal provisions explicitly. The traversal rejects hidde
 | `Alternatives.record_complete` | Replacing only reachable record parameters, including those in the assumptions, preserves the admissibility, observation and answer of a full replacement with the same provision switches and settled inputs. |
 | `Alternatives.eval_agreement`, `Alternatives.universal`, `Alternatives.existential` | Agreement tests equality of report vectors. Given correct answers and observations at the replay ports, the final gates quantify over admissible matching replacements. |
 | `Program.slice_correct`, `Model.focus_correct` | The selected assignments give the same result at every requested port. The two initial states need only agree on the inputs of the slice. |
+| `Program.residual_correct`, `Model.prepare_correct`, `Model.prepare_parameters` | Propagating fixed values and slicing again preserves each requested result when inputs outside the query’s parameter list keep their declared defaults or interventions. The parameter list stays unchanged. |
 | `Program.run_correct`, `Program.compile_correct` | The sparse evaluator and compiled expressions both agree with the functional assignment semantics. |
 | `Model.correct`, `Model.grounds_correct` | In every world each wire and the list of supported applications agree between compilation and execution. |
 | `Decision.tabulate_correct` | The reduced decision gives the original function with the listed parameters set by the reader and all others fixed at the base. |
@@ -120,6 +121,10 @@ The [source cases](../cases/README.md) exercise the CLI against independent expe
 ## Limits and next experiments
 
 A focused query stores its selected instructions. Lean callers use `query.run world` to obtain one state and then read as many ports as needed. On a settled record, `why` uses one state for all direct applications of the tuple. If the applications depend on open parameters it still decides them separately, so unrelated witnesses need no joint enumeration.
+
+For repeated evaluations, `Model.prepare` starts from `Model.focus`. It substitutes the fixed inputs, including provision switches, in instruction order. An instruction becomes known if its simplified expression has no remaining inputs. A later write can make the same cell unknown again. A second backwards pass removes work that can no longer affect the requested results. In the [ratification example](../cases/us-amendment/ratifications.parts), this avoids recounting the same votes for each possible outside answer from the calendar.
+
+Preparation keeps the original input list for enumeration, reporting and comparison. For example, a calendar with every requested date still has fallback answers in the record. The calculation can skip reading them when the calendar supplies those dates. A change to the calendar or its enabled provisions requires a fresh preparation. Saved programs retain the original instructions for independent replay.
 
 Exact enumeration is the reference backend. Queries allow up to 16 reachable Boolean parameters, including the parameters of the assumptions and the report menu in a disclosure search. Checking satisfiability of the assumptions at build time uses the same bound. Each nested alternative query can replay its dependencies up to once per assignment of its own selected findings, also limited to 16. Several levels multiply the work. A product of weighted sums can require one conjunction per pair of contributions. These are resource considerations. Grounding and recursion can become large before enumeration. Use small explicit domains.
 

@@ -143,7 +143,7 @@ def Problem.plan (p : Problem) : List Row :=
     and alternative ways to reveal a sufficient distinction. -/
 def Problem.disclosures (p : Problem) (names : List String) : Except String (Decision String) := do
   let names := names.eraseDups
-  if names.length + p.parameters.length > 16 then throw "report and case enumeration limit is 16 bits"
+  if names.length + p.parameters.length > Decision.maxParameters then throw s!"report and case enumeration limit is {Decision.maxParameters} bits"
   return Decision.tabulate (fun selected =>
     (groups p selected).toList.all fun (_,cs) => !(safe p.menu cs).isEmpty) names (fun _ => false)
 

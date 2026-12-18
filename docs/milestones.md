@@ -40,9 +40,11 @@ The [shared division](../library/quantity/README.md) takes the payment order fro
 
 The fresh review passed 36 unchanged Hammurabi and Aquinas checks, 62 calendar checks and 13 allocation contract probes. An independent arithmetic comparison matched 106,080 checks on 7,072 small records, including a sparse roster. The reviewer also supplied a record where two asserted threshold dates allowed the earlier one to start the clock. Both repeal variants now distinguish conflicting assertions from a choice between mutually exclusive dates.
 
-The added coverage questions exposed a whole-relation limit in the snapshot checker. It now reconstructs the [inputs to each observation](amendments.md#saving-and-replaying-a-result) from the saved programs. A test uses 55 independent tuple inputs and one shared admission constraint. A modified answer on the last tuple and a witness assigning an incorrect outcome to a lost record both fail replay.
+The added coverage questions exposed a whole-relation limit in the snapshot checker. It now reconstructs the [inputs to each observation](amendments.md#saving-and-replaying-a-result) from the saved programs. A test uses 55 independent tuple inputs, one of which also controls admission. A modified answer on the last tuple and a witness assigning an incorrect outcome to a lost record both fail replay. A separate check rejects a single question with one free and sixteen quantified inputs.
 
 **Follow-up decision.** Close the shared calculation review. All 82 checks across four amendment assemblies passed on rerun. The replay reviewer confirmed the comparison covering 262,144 records across 18 inputs, replayed the offside example and checked that ten damaged reports were rejected. The limit of 16 inputs still applies to each group enumerated together.
+
+**Calculation cost.** The ratification question `prohibition(19200117)` used to repeat the same vote count at 32,768 settings. [Query preparation](kernel.md#what-lean-establishes) now propagates the fixed values once, retaining the original parameter list and saved instructions. A separate comparison of the executables before and after preparation found identical snapshots for 549 answers, 40 explanations and three expected errors in the source suite. The independent reader also replayed all 589 successful snapshots.
 
 ## 4 · Outside comparison
 

@@ -94,7 +94,7 @@ structure Report where
 private def compare (m n : Model) (port : Wire) (common before after : Tree) : Except String Change := do
   if common == .result false || before == after then return ⟨before,after,.result false,none⟩
   let keys := (common.reads ++ before.reads ++ after.reads).eraseDups
-  if keys.length > 16 then throw s!"comparison needs {keys.length} parameters, enumeration limit is 16"
+  if keys.length > Decision.maxParameters then throw s!"comparison needs {keys.length} parameters, enumeration limit is {Decision.maxParameters}"
   let diff := Decision.separate common.eval before.eval after.eval keys (Options.base {})
   return ⟨before,after,diff,← replayPort m n port diff⟩
 

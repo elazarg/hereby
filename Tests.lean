@@ -1401,6 +1401,37 @@ yes owes(loan,2)\n"
   reject (source.replace "unit Payment = EUR" "unit Payment = day") "cannot compare"
   IO.println "allocation · two clients, eight amounts, roster gaps, rank, units and a reversed priority"
 
+private def prepared : IO Unit := do
+  let b ← get (Text.read "type T = a, b
+input seen(T) closed
+yes seen(a)
+define complete()
+under Calendar if count t:T (seen(t)) = 1
+define reached(t:T) when complete()
+under Report if seen(t)
+define found()
+under One if some t:T (reached(t))
+under Echo if found()")
+  let m ← get b.build
+  let a := Atom.mk "found" []
+  let k := Wire.cell a
+  let q := m.prepare [k]
+  expect (q.parameters.length == 2 && q.steps.length == 1)
+    "covered inputs should remain in the record but drop out of the calculation"
+  for o in [Law.Options.mk [] [] [] [], {repeal := ["Calendar"]}, {vary := ["Calendar"]},
+      {repeal := ["Report"]}, {vary := ["Report","Calendar"]}] do
+    let ports := k :: m.grounds.map Wire.ground
+    let ps := m.parameters ports o
+    let (keys,rows) ← get (m.enumerate ports (fun on s => (on,ports.map s.read)) o)
+    expect (ps == keys && rows.length == 2^ps.length) "preparation changed the assignment space"
+    for (on,values) in rows do
+      let w := Decision.overlay ps on.contains o.base
+      expect (values == ports.map (m.run w).read) "preparation changed an application"
+    let ans ← get (m.answer a o)
+    let ref ← get (decideOn (m.parameters [k] o) o (fun w => m.run w k) m.admissible)
+    expect (ans.condition == ref && (← get (m.ask a o)) == ref) "prepared answer differs"
+  IO.println "preparation · coverage, counts, repeated writes, variation and repeal"
+
 private def focused : IO Unit := do
   let base := "define certain()\nunder Plain if 1 = 1\n"
   let roster := String.intercalate ", " ((List.range 17).map fun i => s!"p{i}")
@@ -1693,6 +1724,7 @@ def main : IO Unit := do
   readingStyles
   evidenceAudit
   focused
+  prepared
   amendments
   libraries
   allocations

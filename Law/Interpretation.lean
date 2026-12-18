@@ -58,7 +58,7 @@ private def align (a b : Compose.Assembly) (varying : List String) : Except Stri
 private def profiles (topics : List Topic) : Except String (List (Profile × List (String × Bool))) := do
   let mut rows := [([],[])]
   for t in topics do
-    if rows.length * t.variants.length > 65536 then throw "too many reading combinations"
+    if rows.length * t.variants.length > Decision.maxSettings then throw "too many reading combinations"
     rows := rows.flatMap fun (ids,pins) => t.variants.map fun v =>
       (ids ++ [(t.issue.id,v.id)],pins ++ v.settings)
   return rows
@@ -101,8 +101,8 @@ def compare (books : List Compose.Assembly) (target : Atom) (issues : List Strin
   let programs ← books.mapM fun b => casesFor b target varying
   let fixed := (programs.flatMap Prod.fst).eraseDups
   let cases := programs.flatMap Prod.snd
-  if fixed.length > 16 || 2 ^ fixed.length * cases.length > 65536 then
-    throw "comparison exceeds 65536 combinations of readings and shared settings"
+  if fixed.length > Decision.maxParameters || 2 ^ fixed.length * cases.length > Decision.maxSettings then
+    throw s!"comparison exceeds {Decision.maxSettings} combinations of readings and shared settings"
   unless (Std.HashSet.ofList (cases.map Case.profile)).size == cases.length do
     throw "overlapping reading profiles across books"
   let based := Options.base {}

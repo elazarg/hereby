@@ -105,6 +105,12 @@ try {
   corrupt(q,s=>s.result.condition=false);
   corrupt(q,s=>s.result.grounds[0].label='Another');
   corrupt(q,s=>s.result.parameters[0].provider.subject='review(Thu)');
+  const routes=s=>s.books[0].program.relations.find(r=>r.name==='review').rows[0].grounds;
+  corrupt(q,s=>routes(s)[0].witnesses=s.result.grounds[0].witnesses=[['x','A'],['x','B']]);
+  corrupt(q,s=>{
+    routes(s).push(routes(s)[0]);
+    s.result.grounds.push(s.result.grounds[0]);
+  });
   read('invalid','ask',book('input x()\ndefine ok()\n  under Test if x()'),'ok()');
   read('inconsistent','ask',book(src+'assume p() and not p()'),'ok()');
   for(const name of ['no admissible world','enumeration limit is 16'])
@@ -125,6 +131,15 @@ try {
   const terms=many.slice(0,17);
   read('limit','ask',book(terms.map(t=>'input '+t+'() open').join('\n')+
     '\ndefine ok()\n  under Test if '+terms.map(t=>t+'()').join(' or ')),'ok()');
+  // A supplied question must have the same bound even when each half
+  // of the quantifier partition would fit on its own.
+  const oversized=structuredClone(branch);
+  const model=oversized.books[0].program;
+  model.params=terms.map(name=>({kind:'finding',name}));
+  model.code=[['|',...terms.keys()]];
+  model.relations.find(r=>r.name==='ok').rows=[{args:[],grounds:[],port:terms.length}];
+  Object.assign(oversized.result,{some:terms.slice(1),parameters:[{finding:terms[0]}],condition:true});
+  assert.throws(()=>check(oversized),/limited to 16/);
   console.log('Verified '+total+' snapshots and checked rejection of damaged reports.');
 } finally {
   fs.rmSync(dir,{recursive:true,force:true});

@@ -45,6 +45,9 @@ function tree(node, state) {
 function rows(m) {
   return unique(m.relations.flatMap(r => r.rows.map(a => [r.name+'('+a.args.join(', ')+')',a])));
 }
+function groundPorts(row) {
+  return unique(row.grounds.map(g=>[ground(g),g.port]));
+}
 // Reject a damaged program before reducing a single boolean. In JavaScript
 // a missing register can silently count as false, or disappear from an AND.
 function validateProgram(m) {
@@ -76,17 +79,25 @@ function validateProgram(m) {
   expr(m.allowed,n);
   m.code.forEach((x,i)=>expr(x,n+i));
   const port=x=>address(x,n+m.code.length,n);
+  function bindings(pairs) {
+    unique(pairs.map(pair=>{
+      assert(Array.isArray(pair)&&pair.length===2&&pair.every(x=>typeof x==='string'&&x),'invalid binding');
+      return pair;
+    }));
+  }
   unique(m.relations.map(r=>[r.name,r]));
   for(const r of m.relations) {
     assert(typeof r.name==='string'&&r.name.length>0,'relation name');
-    unique(r.roles.map(pair=>{
-      assert(Array.isArray(pair)&&pair.length===2&&pair.every(x=>typeof x==='string'&&x),'role declaration');
-      return pair;
-    }));
+    bindings(r.roles);
     for(const row of r.rows) {
       assert(row.args.length===r.roles.length&&row.args.every(x=>typeof x==='string'),'tuple arity');
       port(row.port);
-      for(const g of row.grounds)port(g.port);
+      for(const g of row.grounds) {
+        port(g.port);
+        assert(typeof g.label==='string'&&g.label.length>0,'ground label');
+        bindings(g.witnesses);
+      }
+      groundPorts(row);
     }
   }
 }
@@ -112,8 +123,11 @@ function run(m,state,options={}) {
   assert.equal(typeof allowed,'boolean');
   return allowed ? registers : null;
 }
-function each(keys,test) {
+function checkBound(keys) {
   assert(keys.length<=16,'independent replay limited to 16 joint parameters');
+}
+function each(keys,test) {
+  checkBound(keys);
   for(let n=0;n<2**keys.length;n++)
     test(new Map(keys.map((k,i)=>[k,Boolean(n & (1<<i))])));
 }
@@ -140,23 +154,27 @@ function question(op,r,m) {
   for(const name of [...r.all,...r.some])assert(m.params.some(p=>p.kind==='finding'&&p.name===name),'unknown finding');
   for(const name of [...r.vary,...r.without])assert(m.provisions.includes(name),'unknown provision');
   assert(!r.vary.some(name=>r.without.includes(name)),'both varied and disabled');
-  const ids=keys(m,r), visible=ids.filter(k=>!hidden.has(k));
+  const ids=keys(m,r);
+  checkBound(ids);
+  const visible=ids.filter(k=>!hidden.has(k)), quantified=ids.filter(k=>hidden.has(k));
   sameKeys(r.parameters.map(key),visible);
-  const reasons=row.grounds.map(ground);
+  const applications=[];
   if(op==='why') {
     assert.equal(hidden.size,0);
-    sameKeys(r.grounds.map(ground),reasons);
+    const ports=groundPorts(row);
+    sameKeys(r.grounds.map(ground),ports.keys());
+    for(const g of r.grounds)applications.push([g.condition,ports.get(ground(g))]);
   } else assert(!('grounds' in r));
   decisions(visible,[r.domain,r.condition,...(r.grounds||[]).map(g=>g.condition)]);
   let count=0;
   each(visible,state=>{
     const answers=[];
-    each(ids.filter(k=>hidden.has(k)),extra=>{
+    each(quantified,extra=>{
       const registers=run(m,new Map([...state,...extra]),r);
       if(!registers)return;
       answers.push(registers[row.port]);
-      if(op==='why')for(const g of r.grounds)
-        assert.equal(tree(g.condition,state),registers[row.grounds[reasons.indexOf(ground(g))].port]);
+      for(const [condition,port] of applications)
+        assert.equal(tree(condition,state),registers[port]);
     });
     assert.equal(tree(r.domain,state),answers.length>0);
     if(!answers.length)return;
@@ -206,7 +224,7 @@ function review(r,programs) {
     if(!groups.has(id))groups.set(id,{support,tests:[]});
     const {tests}=groups.get(id);
     tests.push([x,a.get(t).port,b.get(t).port]);
-    const [l,h]=[a,b].map(m=>unique(m.get(t).grounds.map(g=>[ground(g),g.port])));
+    const [l,h]=[a,b].map(m=>groundPorts(m.get(t)));
     const reported=unique(x.grounds.map(g=>[ground(g),g]));
     for(const k of new Set([...l.keys(),...h.keys()])) {
       tests.push([reported.get(k),l.get(k),h.get(k)]);

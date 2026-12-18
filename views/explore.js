@@ -1,6 +1,6 @@
 // Both the bilingual desk and the single-book page use this component.
 // A guide can select the starting result, watches and initial reading.
-function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new Map(),editions=[]}){
+function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new Map(),editions=[],onUpdate,onAddress}){
   const {relations,params:inputs}=model;
   const relation=name=>relations.find(r=>r.name===name);
   if(!relations.length){add(panel,'p','This book defines no results.');return}
@@ -44,7 +44,7 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
   };
   function address(){
     const args=new URLSearchParams();
-    if(!preset.relation||table!==start)args.set('explore',table.name);
+    if(onAddress||!preset.relation||table!==start)args.set('explore',table.name);
     let alt='';
     for(const [i,g] of groups.entries()){
       const id=g.get(pins);
@@ -55,7 +55,9 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
       }else args.set('reading.'+g.topic.issue.id,id);
     }
     if(check.value==='readings')args.set('compare','readings');
-    history.replaceState(null,'',base+alt+(args.size?'?'+args:''));
+    const url=base+alt+(args.size?'?'+args:'');
+    if(onAddress)onAddress(url);
+    else history.replaceState(null,'',url);
   }
 
   const head=add(panel,'div','','exp-head');
@@ -171,10 +173,11 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
   const watched=add(panel,'div','','exp-watch');
   let ask,selected,filter=[],axis=-1,from,to;
   const axes=()=>table.roles.map((role,j)=>[j,describeRole(role)]).filter(([j])=>values(j).length>1);
-  function choose(r){
+  function choose(r,args){
     table=r;
     pick.value=r.name;
-    filter=[];selected=null;axis=-1;
+    filter=args||[];selected=null;axis=-1;
+    if(args)check.value='';
     if(check.value!=='readings')check.value='';
     configure();address();draw();
   }
@@ -424,8 +427,9 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
     const edited=entries.filter(p=>p.initial!==undefined&&pins[p.i]!==p.initial).length;
     status.textContent=edited?edited+' changed cell'+(edited===1?'':'s')+' · Source unchanged':'Original facts and provisions';
     ask=investigate(model,pins);
+    onUpdate?.({ask,pins,groups,modified:pins.some((v,i)=>v!==initial[i])});
     address();draw();
   }
   configure();refresh();
-  return name=>{if(relation(name))choose(relation(name))};
+  return (name,args)=>{if(relation(name))choose(relation(name),args)};
 }

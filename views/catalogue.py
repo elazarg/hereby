@@ -1,6 +1,7 @@
 """Reading order, questions and citations for the bilingual collection."""
 
 from pathlib import Path
+from documents import document
 # Keep a short title for navigation. Each question points to a specific
 # comparison the reader can make. A missing source denotes a fictional book.
 SOURCES = {
@@ -12,6 +13,20 @@ SOURCES = {
     "survival": ("England and Wales · Law of Property Act §184", "survivorship/SOURCE-lpa.md"),
     "hearsay": ("United States · Evidence Rules 105, 801–802", "us-hearsay/SOURCE.md"),
     "flight": ("EU · Regulation 261/2004", "eu-flight/SOURCE.md"),
+}
+
+# A noun names the second argument given the first. The renderer also
+# requires the appropriate exact-one assumption and a safe clause shape.
+NOUNS = {
+    "responses": {
+        "donor": {"en": "the donor of $1", "he": "הנותן של $1",
+                  "short": {"en": "the donor", "he": "הנותן"}},
+        "recipient": {"en": "the intended recipient of $1", "he": "המקבל המיועד של $1",
+                      "short": {"en": "the intended recipient", "he": "המקבל המיועד"}},
+    },
+    "survival": {
+        "died": {"en": "the time of death of $1", "he": "מועד הפטירה של $1"},
+    },
 }
 
 TOPICS = {
@@ -60,13 +75,20 @@ def catalogue(books):
         for name, hebrew, question, source in entries:
             book = remaining.pop(name)
             book.update(topic=topic, section=title, hebrew=hebrew, question=question)
+            book["titles"] = {"en": book["title"], "he": hebrew}
+            book["nouns"] = NOUNS.get(name, {})
             if source:
                 cite, path = SOURCES[source]
+                book["document"] = document(source, path, book)
                 if not path.startswith("https://"):
                     if not (Path("cases") / path).is_file():
                         raise ValueError(f"missing excerpt {path}")
                     path = "https://github.com/elazarg/law/blob/main/cases/" + path
                 book.update(cite=cite, url=path)
+            book["language"] = book.get("document", {}).get("lang", "en")
+            for edition in book["editions"]:
+                if book["language"] not in edition["styles"]:
+                    raise ValueError(f"no original-language model for {name}")
             n = len(book["editions"])
             if n > 1:
                 slugs = book.get("slugs") or ["", "amendment"]

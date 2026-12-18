@@ -4,27 +4,56 @@ The publication target is a [`Law.Book`](../Law/Syntax.lean). It retains the rol
 
 To compare 21 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script builds the guided examples and embeds a compiled program for each edition. The explorer runs those programs locally, including when the browser is offline.
 
+## Read a document
+
+A plain book link opens one language, with explanations off. The eleven source-based examples open on supplied passages. The ten illustrative books open on their projected rules. **Text** and **Rules** switch between those layers. The running title identifies the layer. Print uses the paper alone. The menu **…** includes size, the book list, definition lookup, checks on wording and the formal record.
+
+Try **#responses**.
+
+1. The original Hebrew text of the Gift Law includes all eight sections. Enable **הסברים** and follow the link about a timely reply under section 3. The links are editorial. They make no claim that the model implements an entire section or that the evaluator parsed the quoted text.
+2. In the model, select a phrase to inspect its role, definition or origin. Ctrl-click or ⌘-click follows the definition. Escape dismisses an explanation, then retraces a jump. Turning off **Explain** restores ordinary text selection without hover popups.
+3. The language menu offers a single other language or a parallel view of the rules. An available text translation stays at the same section. Otherwise the menu labels the alternative as translated rules. The next book starts in its own language. Technical details and the guided exercises are in English.
+4. Press **Q** or select **שאלה**. Find a phrase such as הסכמה, choose a question and select its arguments. The input also accepts a full call like `הסכמה(טבעת)`. Use `*` for any value in one position. **#responses?ask=הסכמה(טבעת)** opens that question directly. Names and values in a call are the book's identifiers. Free words search the question list.
+5. Expand a result to see possible direct grounds and examples of settings for a conditional answer. Follow a ground back to its clause. **Record & checks** uses the same circuit and choices as **Ask**. **Guided example** has its own scenario controls.
+
+The [passage catalogue](documents.py) selects existing excerpts and checks that every linked result exists in each edition. Section captions and grouping of judicial extracts are editorial aids. The [draft translations](translations/) cover the Gift Law, the quoted Penal Law fragments and section 184 of the Law of Property Act. The builder checks the source digest, section keys and number of paragraphs. These checks detect drift. Translation accuracy still needs human review.
+
+### What the reader can shorten
+
+There are two distinct operations. The Lean printer supplies the [checked wording styles](#reading-styles). The reader can then typeset the same occurrences as a conclusion followed by its conditions. When a leading sequence of positive calls binds witnesses, the remaining tests are for that same choice. There must be a match. Turning this conjunction into an implication inside the existential would admit a nonmatch.
+
+The [binding layout](bindings.js) handles a narrower case too. With an assumption `∀x. count y. R(x,y) = 1`, the phrase “the R of x” can stand for the unique y in `∃y. R(x,y) ∧ P(y)`. This needs an authored noun, the key from the heading and visible uses in the remaining test. The reader checks binder identities. It never infers uniqueness from a sample, an upper bound or a name. See **#responses?rule=נמסר** and **#survival?rule=actually_survived**. Explain shows the witnesses, the shortened sentence and links to the assumptions. The two layout switches in **…** are independent of the checked styles. Layout and noun substitution are browser conveniences outside the Lean round trip.
+
+### Language and audience
+
+Document language, display language and the naming conventions of a particular audience serve different purposes. [Locale adapters](locales.js) provide direction, controls and wording for the reader. The [catalogue](catalogue.py) supplies document titles and context-specific nouns. The current published projections use English and Hebrew vocabularies. Another language needs the corresponding checked prose support as well as a reader adapter.
+
+For future generated examples, an audience vocabulary could supply a pool of names per type, such as ראובן and שמעון for anonymous people, and שעון קיר for an object. Assign names once per typed identity across the entire comparison, including counterexamples and their witnesses. Keep role descriptions separate, since the same person can occupy different roles. Preserve supplied names, expose the underlying identifiers, avoid collisions and fall back to unambiguous numbered terms. This is a design note. No generated aliases are assigned today.
+
+With Playwright and Chromium available, run `node views/check-reader.cjs` after the build. The optional browser checks cover every edition, query round trips, missing or weakened uniqueness assumptions, Hebrew and English navigation, printing and phone layouts. The offline page itself has no Playwright dependency.
+
+
 ## Browse the collection
 
-Filter the [collection](catalogue.py) by topic or by whether an example draws on a cited text. Search either language, an expression such as `floor_reversal`, a clause label or a source title. Press `/` to search from a book. Press Enter to open a single match. Return through the header to recover the filters. The arrows step through matching examples when there are at least two. The menu lists the full collection.
+Filter the [collection](catalogue.py) by topic or by whether an example draws on a cited text. Search either language, an expression such as `floor_reversal`, a clause label or a source title. Press `/` to search from a book. Press Enter to open a single match. Return through the header to recover the filters. Open **…** to step through the matches or pick a book from the full collection.
 
-The address identifies the selected edition. For example, `#overtime/drivers` opens the drivers’ reading. **Jump to a definition** moves to a predicate by name. On questions with interactive controls, a successful answer can also show the direct grounds and their witnesses. Following a ground takes you to that clause in both languages.
+The address identifies the selected edition. For example, `#overtime/drivers` opens the drivers’ reading. **Jump to a definition** moves to a predicate by name. On questions with interactive controls, a successful answer can also show the direct grounds and their witnesses. Following a ground takes you to that clause in the current view.
 
 ## Explore any book
 
-Open **Explore all results** in any guided example, or pin a defined phrase and choose **Explore results**. The result menu includes every declared conclusion. Select a row or matrix cell to see its direct grounds. Follow a clause back to the text. Pin a result to compare several relations while editing the same record.
+Open **Ask → Record & checks** in any example, or pin a defined phrase and choose **Ask**. The result menu includes every declared conclusion. Select a row or matrix cell to see its direct grounds. Follow a clause back to the text. Pin a result to compare several relations while editing the same record.
 
-- **Aiding an attempt** (`#sentencing`) opens directly on `available`. Raise the minimum to 6. With the completed offence as reference, the pinned `floor_reversal(attempt)` now has two witnesses, 1 and 2. Switch to the principal at this stage (`#sentencing/attempt`) and both disappear. Choose **Both readings** to find which result depends on the interpretation. The [auditor](../examples/properties/bounds.law) defines the tests. The [record](../examples/properties/sentence-record.law) lists the positive whole years in scope. A first available term alone says nothing about the presence of a statutory minimum.
+- **Aiding an attempt** (`#sentencing?explore=available`) opens directly on `available`. Raise the minimum to 6. With the completed offence as reference, the pinned `floor_reversal(attempt)` now has two witnesses, 1 and 2. Switch to the principal at this stage (`#sentencing/attempt`) and both disappear. Choose **Both readings** to find which result depends on the interpretation. The [auditor](../examples/properties/bounds.law) defines the tests. The [record](../examples/properties/sentence-record.law) lists the positive whole years in scope. A first available term alone says nothing about the presence of a statutory minimum.
 - **One registry slot** (`#registry/ties?explore=double_authorization`). Choose **Always no**. A counterexample gives enough settings to obtain two approvals. Select **Apply** to inspect that case. Switch to strict majority and repeat the check. Changing editions starts a new exploration.
 - **Ledger** (`#ledger?explore=payable`). Choose **If … then …** and test fuel → meals. The two items depend on the same journey. There is no setting in which fuel is payable and meals are not payable for the same amount. Try rent → meals instead.
 
 **Always yes** searches for a negative answer and **Always no** searches for a positive answer over the displayed arguments and matching records. **If … then …** fixes all other arguments, substitutes two values for one role, and searches for a single admissible record where the first tuple holds and the second fails. The count is of rows with a counterexample. Several records may witness the same failure. More complex properties belong in the book as ordinary definitions.
 
-**Yes** and **No** hold throughout the remaining admissible records. **Depends** offers choices sufficient to replay either answer. An impossible combination of settings shows an error and clears the results. Edits to facts and provisions are local and shared across the readings examined by a rule. Selecting a finding filters the outer query. For example, an `across` rule can still examine alternative findings. The original text stays visible below. The address identifies the book, edition, result and any named reading. Reloading resets other edits and filters.
+**Yes** and **No** hold throughout the remaining admissible records. **Depends** offers choices sufficient to replay either answer. An impossible combination of settings shows an error and clears the results. Edits to facts and provisions are local and shared across the readings examined by a rule. Selecting a finding filters the outer query. For example, an `across` rule can still examine alternative findings. Close the panel to return to the original text. The address identifies the book, edition, result and any named reading. Reloading resets other edits and filters.
 
 ### Compare readings
 
-Expand **Source & readings** to see the disputed passage, the positions attributed to each party or author, their reasons and the linked clause labels. A search for a passage ID, proponent or quoted phrase also finds the example in the collection.
+In **Guided example**, expand **Source & readings** to see the disputed passage, the positions attributed to each party or author, their reasons and the linked clause labels. A search for a passage ID, proponent or quoted phrase also finds the example in the collection.
 
 In the explorer choose **Check → Compare readings**. The comparison holds the other inputs equal, including any local edits. It searches only records admitted on both sides. Each difference shows one direction of disagreement and enough choices to replay it on their common domain. For rows that agree, **Both · Depends** means the answer can still change with the shared facts.
 
@@ -55,7 +84,7 @@ After building the collection, run `node views/check-explore.cjs`. The [referenc
 
 ## Inspect a phrase
 
-Hover, click or tap the words between the names. Both readings highlight the same part of the rule. Click to pin the explanation. Ctrl-click or ⌘-click follows a definition. With the keyboard, use Tab to reach a phrase, Enter to inspect, F12 or Ctrl-Enter to follow it and Escape to dismiss or return.
+Enable **Explain** in the rules view and hover, click or tap a phrase. In parallel mode both readings highlight the same part of the rule. Click to pin the explanation. Ctrl-click or ⌘-click follows a definition. With the keyboard, use Tab to reach a phrase, Enter to inspect, F12 or Ctrl-Enter to follow it and Escape to dismiss or return.
 
 - In **Delivery charges**, select “owes” to see a verb agreeing with the sender. The Hebrew column uses its own agreement table. Select the minus sign to inspect the duration, then multiplication to see the resulting currency. See [types and grammar](../docs/types.md).
 - Blue phrases test input facts. In **Survivorship**, select “is older than”. The entire phrase with two slots denotes `elder(y, x)`. Hebrew presents the slots in reverse order. Follow the phrase to its input declaration and evidence.
@@ -103,7 +132,7 @@ In **Succession to the crown**, change whether Ari survives John. This chooses a
 
 In **Which register to ask**, select a district and a reply. Change the district. The clerk must obtain a new extract before issuing a decision. The page walks the tree returned by `inquire --json`. The fixed list comes from `reports`. The table below shows conditions derived independently by the rules in the book. Follow the first row to see which reports are available at each step. In either language, inspect “agreeing with this one on” and each report that follows it.
 
-In **Independent review**, turn off access to the original. The recording officer still has the original determination. Now turn off the power to correct the entry. The page evaluates the book’s `--vary` answers at the selected switches and strikes through the disabled grounds in both languages. The source remains intact.
+In **Independent review**, turn off access to the original. The recording officer still has the original determination. Now turn off the power to correct the entry. The page evaluates the book’s `--vary` answers at the selected switches and strikes through the disabled switches in the guided example. The source remains intact.
 
 ## Follow a definition across files
 

@@ -20,7 +20,7 @@ function storedStyle(lang) {
 }
 function displayBlocks(edition) {
   const blocks={};
-  for(const lang of ['en','he']){
+  for(const lang of Object.keys(edition.styles)){
     const styles=edition.styles[lang];
     const list=edition[lang].slice();
     for(const [i,j] of styles.versions[activeRules(lang).join(',')])list[i]=styles.blocks[j];
@@ -34,7 +34,7 @@ function changesOf(blocks){
   return changed;
 }
 function styleSummary(edition,shown){
-  for(const lang of ['en','he']){
+  for(const lang of Object.keys(edition.styles)){
     const {preset,examples,checks}=styleControls[lang];
     const selected=activeRules(lang).join(',');
     preset.value=Object.keys(presets).find(k=>presets[k].join(',')===selected)||'custom';
@@ -66,9 +66,10 @@ function updateStyle(lang) {
     history.replaceState(null,'',url);
   }
   showBook(styledBook,styledEdition);
+  refreshSheet();
   byId('switches').querySelector('input')?.dispatchEvent(new Event('change'));
 }
-for(const [lang,title] of [['en','English'],['he','עברית']]){
+for(const [lang,{name:title}] of Object.entries(locales)){
   const box=add(byId('level'),'div','');
   const label=add(box,'label',title+' ');
   const preset=add(label,'select','');
@@ -107,7 +108,7 @@ function traceWording(p,lang) {
   if(!p.change)return;
   add(panel,'small',p.change.rules.map(k=>wordingRules[k]).join(' · '));
   const phrase=add(panel,'div',p.change.expanded);
-  phrase.lang=lang;phrase.dir=lang==='he'?'rtl':'ltr';
+  setLanguage(phrase,lang);
   const entries=styledEdition.styles[lang].dictionary;
   for(const key of p.change.keys){
     const row=entries[key];

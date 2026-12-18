@@ -5,13 +5,19 @@ const search=byId('search'), sourced=byId('sourced'), pick=byId('pick');
 const normalizeText=s=>s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’'״“”‹›]/g,'');
 const indexed=data.map(book=>{
   const title=[book.title,book.question,book.hebrew,book.cite,book.section,book.id,book.note];
+  if(book.document){
+    for(const doc of [book.document,...Object.values(book.document.translations)]){
+      title.push(doc.title,doc.jurisdiction);
+      for(const s of doc.sections)title.push(s.title,...s.paragraphs);
+    }
+  }
   const entries=book.editions.map((e,i)=>{
     const body=[book.labels?.[i],e.source,...(e.answers||[]).map(([q])=>q)];
     for(const {issue} of e.explore.readings||[]){
       body.push(...Object.values(issue.passage),issue.id,issue.question);
       for(const choice of issue.choices)body.push(choice.title,choice.byWhom,choice.reason,choice.reference);
     }
-    for(const lang of ['en','he'])
+    for(const lang of Object.keys(e.styles))
       for(const b of [...e[lang],...e.styles[lang].blocks])body.push(b.parts.map(p=>p.text).join(''));
     return normalizeText(body.join(' '));
   });
@@ -62,8 +68,10 @@ function filterBooks(save=true){
     const row=add(list,'a','','bookRow');
     row.href=linkTo(b,index);
     const name=add(row,'div','','bookTitle');
-    add(name,'strong',b.title);
-    add(name,'bdi',b.hebrew).lang='he';
+    const native=b.language;
+    const titleNode=add(name,'strong',b.document?.title||b.titles[native]);
+    setLanguage(titleNode,native);
+    if(b.document)add(name,'bdi',b.titles[native]).lang=native;
     const question=add(row,'div',b.question,'prompt');
     if(index)add(question,'span','Matched in '+(b.labels?.[index]||'Amendment'),'match');
     const meta=add(row,'div','','meta');
@@ -82,7 +90,7 @@ byId('resetFilters').onclick=()=>{
 };
 let focusSearch=false;
 document.addEventListener('keydown',evt=>{
-  if(evt.ctrlKey||evt.metaKey||evt.altKey||evt.target.matches('input,select,textarea'))return;
+  if(desk.open||evt.ctrlKey||evt.metaKey||evt.altKey||evt.target.matches('input,select,textarea'))return;
   if(evt.key==='/'){
     evt.preventDefault();
     if(byId('collection').hidden){focusSearch=true;location.hash=collectionHash}
@@ -98,8 +106,8 @@ function openCollection(params){
   topic=topics.has(params.get('topic'))?params.get('topic'):'';
   search.value=params.get('q')||'';
   sourced.checked=params.get('texts')==='1';
-  byId('homeLabel').textContent='Parallel readings';
-  document.title='Law · Parallel readings';
+  byId('homeLabel').textContent='Library';
+  document.title='Law · Library';
   filterBooks(false);
   if(focusSearch){search.select();focusSearch=false}
 }
@@ -144,22 +152,22 @@ function showDefinitions(e){
   };
 }
 byId('toRules').onclick=()=>{
-  byId('ruleHead').scrollIntoView();
-  focusOn(byId('readTitle'));
+  desk.close();changeView({original:false});
 };
 byId('toSource').onclick=()=>{
   const record=lines.find(line=>line.dataset.origin.startsWith('fact.'))||lines[0];
   navigate(byId('toSource'),null,record.dataset.origin);
 };
 function route(){
+  if(desk.open)desk.close();
   const {id,slug,params}=routeParts();
   const b=data.find(x=>x.id===id);
   byId('collection').hidden=byId('languageNames').hidden=!!b;
   byId('reader').hidden=byId('bookNav').hidden=!b;
   byId('details').open=false;
+  window.scrollTo(0,0);
   if(b){
     const which=Math.max(0,b.slugs?.indexOf(slug)??0);
     render(b,which);
   }else openCollection(params);
-  window.scrollTo(0,0);
 }

@@ -134,8 +134,6 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 #switches:not(:empty){display:flex;gap:10px 28px;flex-wrap:wrap;padding:10px 0}
 #switches label{display:flex;align-items:center;gap:7px;cursor:pointer}
 #switches input{accent-color:var(--teal);width:17px;height:17px}
-.pair.disabled{background:#f6f0e7;text-decoration:line-through;text-decoration-color:#856341}
-.pair.disabled .label::after{content:" · off";color:#7d481d}
 @media(max-width:740px){
   #steps{display:grid}
   #steps strong{font-size:18px;margin-bottom:8px}
@@ -196,6 +194,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 @media(max-width:740px){#level,#ruleList{gap:12px}#level>div{display:grid;gap:3px;align-content:start}#level select{display:block;margin:4px 0 0;max-width:100%}#level .changes{text-align:left;padding:0}#styles fieldset label{padding-left:20px;text-indent:-20px}}
 /*COLLECTION_CSS*/
 /*EXPLORE_CSS*/
+/*READER_CSS*/
 </style>
 <main>
 <header>
@@ -204,15 +203,22 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <path d="M2 3 Q10 2 16 6 Q22 2 30 3 V23 Q22 22 16 26 Q10 22 2 23 Z M16 6 V26 M6 9 L12 10 M6 14 L12 15 M26 9 L20 10 M26 14 L20 15"/></svg>
 <span>Law</span><span class="eyebrow" id="homeLabel">Parallel readings</span></a>
 <div id="languageNames">English <span>·</span> <bdi lang="he">עברית</bdi></div>
-<nav id="bookNav" aria-label="Choose an example" hidden>
-<a id="previous" aria-label="Previous example">‹</a>
-<select aria-label="Example" id="pick"></select>
-<a id="following" aria-label="Next example">›</a>
+<nav id="bookNav" hidden>
+<div class="segment">
+<button id="readSource"></button><button id="readModel"></button>
+</div>
+<div class="controls">
+<label id="languages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span id="languageLabel"></span>
+<select id="language"></select></label>
+<button id="insight"><svg viewBox="0 0 24 24"><path d="m15 3 6 6-9 9-6-6zM7 13l-4 4 4 1 2-2M3 21h14"/></svg><span></span></button>
+<button id="ask"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span></span></button>
+<button id="options"><svg viewBox="0 0 24 24" stroke-width="3"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+</div>
 </nav></header>
 <section id="collection" hidden>
 <div class="intro">
-<div><h1>Explore the lawbooks</h1>
-<p>Choose a question and trace the answer in both languages.</p></div>
+<div><h1>Law library</h1>
+<p>Read a text, inspect its rules or ask about a case.</p></div>
 <label class="searchBox">
 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input id="search" type="search" dir="auto" placeholder="Search either language or a rule…" aria-label="Search examples, questions, sources and rules" autocomplete="off"><kbd>/</kbd></label>
@@ -224,14 +230,31 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <div id="results"></div>
 </section>
 <article id="reader" hidden>
+<section id="sheet">
+<div id="running"><span id="jurisdiction"></span><a id="citation" target="_blank" rel="noopener noreferrer"></a></div>
+<h1 id="paperTitle"></h1>
+<div id="subtitle"></div>
+<div id="guidance" hidden></div>
+<div id="passages"></div>
+<section id="text" class="quiet hideTerms" hidden></section>
+<div id="imprint"></div>
+</section>
+<details id="details" hidden><summary>Inspect the rules and evidence</summary><p id="path"></p><pre id="source"></pre></details>
+<dialog id="desk" aria-labelledby="deskTitle">
+<div class="deskHead"><strong id="deskTitle"></strong><button id="closeDesk">×</button></div>
+<nav id="tabs"><button data-tab="quick"></button><button data-tab="lab"></button><button data-tab="case"></button></nav>
+<section id="quick"></section>
+<div id="lab" lang="en" dir="ltr"><section id="explorer" aria-label="Explore the book"></section></div>
+<section id="case" lang="en" dir="ltr">
 <div class="contextLine"><a id="section"></a><span> / </span><span id="provenance"></span></div>
 <div class="top"><div><h1 id="title"></h1><bdi lang="he" id="hebrew"></bdi></div>
 <div class="buttons" id="buttons" role="group" aria-label="Edition">
 <button id="original">Original</button><button id="edited">Amendment</button></div></div>
 <p id="note"></p>
+<p class="scenarioHint">The guided example has its own controls. Ask and Record &amp; checks share a separate record.</p>
 <div id="actions"><a id="mode"></a><a id="more" hidden></a><button id="toRules">Read the rules ↓</button><button id="toSource">Inspect the record ↓</button></div>
 <div id="readings"></div>
-<section id="explorer" aria-label="Explore the book" hidden></section>
+
 <details id="annotation" hidden></details>
 <details id="concepts" hidden>
 <summary id="shared"></summary>
@@ -251,7 +274,23 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <table><thead><tr><th>Follow a question to its rule</th><th id="beforeHeading" hidden>Original</th><th id="answerKind">Holds when</th></tr></thead><tbody id="queries" aria-live="polite"></tbody></table>
 <p id="record"></p>
 </section>
-<div id="ruleHead"><h2 tabindex="-1" id="readTitle">Rules in parallel</h2><select id="jumpList" aria-label="Jump to a definition"></select></div>
+<section class="comparison" id="effects">
+<div><small>Effect of the amendment</small><h3 id="question"></h3><p id="meaning"></p><p id="condition"></p><code id="difference"></code></div>
+<table id="worlds" aria-label="Answers under each edition"></table>
+</section>
+<nav id="nextBooks" aria-label="More examples"></nav>
+</section>
+<section id="settings">
+<div id="shelf">
+<a id="previous" aria-label="Previous example">‹</a>
+<select aria-label="Example" id="pick"></select>
+<a id="following" aria-label="Next example">›</a>
+</div>
+<div id="printRow"><button id="shrink">A−</button><button id="enlarge">A+</button><button id="print"></button></div>
+<label id="layoutOption"><input id="typeset" type="checkbox" checked> <span></span></label>
+<label id="nounOption"><input id="nouns" type="checkbox" checked> <span></span></label>
+<button id="showCode"></button>
+<div lang="en" dir="ltr"><div id="ruleHead"><h2 tabindex="-1" id="readTitle">Model wording</h2><select id="jumpList" aria-label="Jump to a definition"></select></div>
 <section class="guide" aria-label="How to inspect the rules">
 <div class="key"><span class="input">Input phrase</span><span class="rule">Defined rule</span>
 <span class="claim" id="claimKey" hidden>Claim mentioned</span><span class="role">‹Role›</span><span class="value">‹Value›</span><span class="logic">Logic</span>
@@ -264,31 +303,30 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <details id="customize"><summary>Choose wording rules</summary>
 <div id="ruleList"></div>
 <div class="paper"><label><input type="checkbox" id="markChanges">Highlight wording changes</label>
-<label><input type="checkbox" id="hideTerms">Hide ‹ › around names on screen</label></div>
+<label><input type="checkbox" id="hideTerms" checked>Hide ‹ › around names on screen</label></div>
 <p>Each combination reads back to the same rules and record. Select a change to see the full wording. Dimmed rules have no example here.</p>
 </details>
 </section>
-<section id="text" aria-live="polite"></section>
-<section class="comparison" id="effects">
-<div><small>Effect of the amendment</small><h3 id="question"></h3><p id="meaning"></p><p id="condition"></p><code id="difference"></code></div>
-<table id="worlds" aria-label="Answers under each edition"></table>
+</div>
 </section>
-<details id="details"><summary>Inspect the rules and evidence</summary><p id="path"></p><pre id="source"></pre></details>
-<nav id="nextBooks" aria-label="More examples"></nav>
+</dialog>
 </article>
-<footer>Each page was read back and checked against its source structure. The wording comes from the supplied vocabularies. The examples are finite models of selected provisions.</footer>
+<footer>The model wording is checked against the rules. The cited texts are supplied separately. The wording comes from the supplied vocabularies. The examples are finite models of selected provisions.</footer>
 </main>
 <aside id="popup" hidden role="dialog" aria-labelledby="kind">
 <button id="close" aria-label="Close inspector">×</button>
-<small id="kind"></small><div id="owner" hidden></div>
+<small id="kind"></small>
+<p id="gloss" hidden></p>
 <code id="code" dir="ltr"></code>
+<div class="tools"><button id="jump">Definition</button><button id="otherPhrase" hidden></button><button id="exploreRule" hidden>Explore results</button><button id="line"></button><button id="next">Next use</button></div>
+<div id="owner" hidden></div>
 <div id="claimView" hidden></div>
 <p id="explanation"></p>
 <div id="evidence" hidden></div>
 <div id="wording" hidden></div>
 <div id="patterns"></div><div id="slots"></div>
 <span id="hint">Click to pin · Ctrl / ⌘ + click or F12 to follow</span>
-<div class="tools"><button id="jump">Definition</button><button id="otherPhrase" hidden></button><button id="exploreRule" hidden>Explore results</button><button id="line"></button><button id="next">Next use</button></div>
+
 </aside>
 <button id="back" hidden>↩ Back to reading</button>
 <script>
@@ -297,6 +335,7 @@ const byId = id => document.getElementById(id);
 const add = (parent, tag, text, cls='') => {
   const e=document.createElement(tag); e.className=cls; e.textContent=text; parent.append(e); return e;
 };
+/*LOCALES*/
 /*INSPECTOR*/
 /*STYLES*/
 /*REVIEW*/
@@ -305,6 +344,9 @@ const add = (parent, tag, text, cls='') => {
 /*CIRCUIT*/
 /*READINGS*/
 /*EXPLORE*/
+/*BINDINGS*/
+/*QUERY*/
+/*READER*/
 function showAudit(audit) {
   const section=byId('audit');
   if(section.data===audit)return;
@@ -432,6 +474,7 @@ function showAnswers(e) {
     input.checked=selections.get(key)??!e.remember;
     input.addEventListener('change',()=>selections.set(key,input.checked));
     input.title=name;
+    if(map===switches)label.classList.add('groundSwitch');
     label.append(caption);
     map.set(name,input);
   }
@@ -495,12 +538,11 @@ function showAnswers(e) {
         else delta.replaceChildren();
       }
     }
-    for(const {part,el} of words)if(part.kind==='label'&&switches.has(part.code))
-      el.closest('.pair').classList.toggle('disabled',!switches.get(part.code).checked);
+    for(const link of queries.querySelectorAll('.reasons button'))link.dir='auto';
   };
   for(const input of choices.querySelectorAll('input'))input.onchange=update;
   update();
-  byId('record').textContent=e.remember?'The same choices are kept when you switch the rule.':e.choice?'Each choice selects a possible record.':facts.size&&switches.size?'The first switch sets a fact. Crossed-out grounds are disabled.':facts.size?'Change the fact above to test another record.':switches.size?'Unchecked grounds are disabled in both readings.':
+  byId('record').textContent=e.remember?'The same choices are kept when you switch the rule.':e.choice?'Each choice selects a possible record.':facts.size&&switches.size?'The first switch sets a fact. Uncheck a ground to disable it in this example.':facts.size?'Change the fact above to test another record.':switches.size?'Unchecked grounds are disabled in this example.':
     [...e.records,'? marks an open finding'].join('  ·  ');
 }
 function linkTo(book,index) {
@@ -512,14 +554,12 @@ function render(b,which) {
   document.title=b.title+' · Law';
   bookHeader(b);
   byId('pick').value=b.id;byId('title').textContent=b.title;byId('note').textContent=b.note;
-  const {params,slug}=routeParts(), exploring=!!e.start||params.has('explore');
+  const {params,slug}=routeParts();
   const mode=byId('mode'), panel=byId('explorer');
-  mode.textContent=exploring?'Back to guided questions':'Explore all results →';
-  mode.href=linkTo(b,which)+(exploring?'':'?explore');
-  mode.hidden=!!e.start;
-  byId('reader').classList.toggle('exploring',exploring);
+  mode.textContent='Explore all results →';
+  mode.href=linkTo(b,which)+'?explore';
+  mode.onclick=evt=>{evt.preventDefault();openDesk('lab')};
   panel.replaceChildren();
-  panel.hidden=!exploring;
   const note=byId('annotation');
   note.replaceChildren();note.hidden=!e.annotation;
   if(e.annotation){
@@ -545,8 +585,8 @@ function render(b,which) {
     button.setAttribute('aria-pressed',index===which);
     button.onclick=()=>{
       const query=routeParts().params;
-      const compare=query.get('compare')==='readings'?'&compare=readings':'';
-      location.hash=linkTo(b,index)+(exploring?'?explore='+encodeURIComponent(query.get('explore')||'')+compare:'');
+      if(byId('case').hidden===false)query.set('case','1');
+      location.hash=linkTo(b,index)+(query.size?'?'+query:'');
     };
   });
   const related=data.find(other=>other.base===b.id||other.id===b.base);
@@ -572,19 +612,9 @@ function render(b,which) {
     if(p)navigate(button,findWord(p.node,'en'));
   };
   showReadings(byId('readings'),e.explore,jump);
-  panel.choose=null;
-  if(exploring){
-    byId('switches').replaceChildren();
-    if(!e.start)byId('note').textContent=b.question;
-    const phrases=new Map();
-    for(const block of e.en){
-      const h=block.parts.find(p=>p.kind==='rule'&&p.node===p.target);
-      if(h)phrases.set(h.code.split('(')[0],block.parts
-        .filter(p=>p.node===h.node||p.node.startsWith(h.node+'.')).map(p=>p.text).join(''));
-    }
-    panel.choose=mountExplorer(panel,e.explore,{preset:e.start,base:linkTo(b,which),slug,params,jump,phrases,editions:b.editions});
-  }else showAnswers(e);
-  if(!b.diff) return;
+  showAnswers(e);
+  startReader(b,e,which,params,slug,jump);
+  if(!b.diff)return;
   const survival=b.id==='survivorship';
   byId('question').textContent=survival?'Does the wife count as having survived?':'Is a quorum present?';
   byId('meaning').textContent=survival?

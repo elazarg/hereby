@@ -144,7 +144,7 @@ The school motion now passes. The bridge passes either way, on different grounds
 
 The Hebrew page says that A is younger than B. The English page says that B is older than A. Reading either restores the same roles, clause label and rule. Edit the sentence to reverse the two people and `distinguish` can find a record where the result changes.
 
-Run `python3 -B views/audit.py` to build the [bilingual reader](views/README.md) in `.lake/audit/index.html`. Search the collection in either language. Try **Aiding an attempt** to [test a sentencing property](docs/properties.md#can-a-helper-face-a-higher-minimum-sentence) under two readings, or **Council majority** and **One registry slot** to replay an amendment. Hover or tap a phrase to see the shared expression and its argument bindings. Ctrl-click or ⌘-click to follow a definition.
+Run `python3 -B views/audit.py` to build the [bilingual reader](views/README.md) in `.lake/audit/index.html`. Search the collection in either language. Try **Aiding an attempt** to [test a sentencing property](docs/properties.md#can-a-helper-face-a-higher-minimum-sentence) under two readings, or **Council majority** and **One registry slot** to replay an amendment. Open **Rules** and enable **Explain** to inspect an expression and its argument bindings. Press **Q** to ask a question. Ctrl-click or ⌘-click to follow a definition.
 
 Choose **Explore all results** to change facts, disable clauses or find a counterexample to an implication between two rows. To [explore your own book](views/README.md#explore-any-book) without a vocabulary or custom interface, run `python3 -B views/audit.py books/ledger.law` with your path in place of `books/ledger.law`. Open `.lake/explore/index.html`.
 

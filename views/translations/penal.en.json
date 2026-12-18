@@ -1,0 +1,13 @@
+{
+  "source": "e99db50d8e7579e5c16b1232e44133a179ace35fbdae35880a4bc6fe4ef89456",
+  "title": "Penal Law",
+  "jurisdiction": "State of Israel",
+  "sections": [
+    ["27", "Attempt", [
+      "A provision prescribing a mandatory penalty or a minimum penalty for an offence shall not apply to an attempt to commit it."
+    ]],
+    ["32(3)", "Assistance · Extract", [
+      "The penalty shall be no less than half the minimum penalty"
+    ]]
+  ]
+}

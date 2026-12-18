@@ -1,4 +1,3 @@
-.exploring :is(#answers,#effects,#impact,#audit,#inquiryPanel){display:none}
 #mode{font-weight:650}
 #annotation{border:0;font-size:14px;padding:0 0 15px}
 #annotation summary{color:var(--teal)}

@@ -1,0 +1,50 @@
+# A call comes from one of four districts. Six teams each have two home
+# districts. The dispatcher may receive any one local team's call sign.
+type District = A, B, C, D
+type Team = AB, AC, AD, BC, BD, CD
+input local(Team,District) closed
+yes local(AB,A)
+yes local(AB,B)
+yes local(AC,A)
+yes local(AC,C)
+yes local(AD,A)
+yes local(AD,D)
+yes local(BC,B)
+yes local(BC,C)
+yes local(BD,B)
+yes local(BD,D)
+yes local(CD,C)
+yes local(CD,D)
+
+# Each team can also attend one more district under the amendment.
+input extra(Team,District) closed
+yes extra(AB,D)
+yes extra(AC,B)
+yes extra(AD,C)
+yes extra(BC,D)
+yes extra(BD,C)
+yes extra(CD,A)
+
+input amended()
+input call(District)
+vary call(A) = a
+vary call(B) = b
+vary call(C) = c
+vary call(D) = d
+assume count d:District (call(d)) = 1
+
+input suggested(Team)
+vary suggested(AB) = ab
+vary suggested(AC) = ac
+vary suggested(AD) = ad
+vary suggested(BC) = bc
+vary suggested(BD) = bd
+vary suggested(CD) = cd
+assume count t:Team (suggested(t)) = 1
+assume every t:Team (not suggested(t) or some d:District (call(d) and local(t,d)))
+
+define send(t:Team)
+  under "Local team" for d:District if call(d) and local(t,d)
+  under "Expanded area" for d:District if amended() and call(d) and extra(t,d)
+define signal(t:Team)
+  under "Local call sign" if not amended() and suggested(t)

@@ -1,0 +1,6 @@
+# Fictional instructions to the clerk
+# A mark is returned for Di when the office confirms the status of Di's claim.
+input release_reading()
+define mark()
+  under "Mark confirms release" if release_reading() and letter()
+  under "Mark confirms outstanding claim" if not release_reading() and not letter()

@@ -1,0 +1,4 @@
+[
+  {"signal": [], "act": "feasible(Di)"},
+  {"signal": ["mark()"], "act": "feasible(Cy)"}
+]

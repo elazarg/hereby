@@ -1,0 +1,21 @@
+{
+  "passage": {
+    "id": "filing.form", "citation": "Fictional filing instructions",
+    "jurisdiction": "Example", "source": "form.law",
+    "excerpt": "A mark is returned for Di when the office confirms the status of Di's claim."
+  },
+  "id": "mark", "kind": "interpretation",
+  "question": "Which status does a mark confirm?",
+  "choices": [
+    {
+      "id": "release", "title": "Released", "byWhom": "Clerk",
+      "status": "Hypothetical", "reason": "The office confirms the release on record.",
+      "reference": "Fictional filing instructions", "grounds": ["Mark confirms release"]
+    },
+    {
+      "id": "due", "title": "Outstanding", "byWhom": "Holder",
+      "status": "Hypothetical", "reason": "The office confirms an outstanding claim.",
+      "reference": "Fictional filing instructions", "grounds": ["Mark confirms outstanding claim"]
+    }
+  ]
+}

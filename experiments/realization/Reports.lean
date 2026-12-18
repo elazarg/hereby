@@ -46,26 +46,10 @@ private theorem as_list {B : Type} {F : Set B} (hf : F.Finite) :
     ∃ file : List B, F = {s | s ∈ file} := by
   exact ⟨hf.toFinset.toList, by ext; simp⟩
 
-/-- On a finite file only finitely many reports occur. Keep one action
-per realized reply to shrink even an infinite menu to a list. -/
-private theorem finite_menu {L : S → Set A} {M : Set A} (file : List S)
-    (ok : D.channel.Solves L {s | s ∈ file} M) :
-    ∃ menu : List A, {a | a ∈ menu} ⊆ M ∧ D.channel.Solves L {s | s ∈ file} {a | a ∈ menu} := by
-  let active := {j | ({s | s ∈ file} ∩ D.channel.cell j).Nonempty}
-  have fin : active.Finite := by
-    apply (file.flatMap D.replies).finite_toSet.subset
-    rintro j ⟨s, hs, hj⟩
-    exact List.mem_flatMap.mpr ⟨s, hs, hj⟩
-  let _ := fin.fintype
-  choose act mem safe using fun j : active ↦ ok j j.property
-  obtain ⟨menu, eq⟩ := as_list (Set.finite_range act)
-  refine ⟨menu, ?_⟩
-  rw [← eq]
-  exact ⟨by rintro _ ⟨j, rfl⟩; exact mem j,
-    fun j h ↦ ⟨act ⟨j,h⟩, Set.mem_range_self _, safe ⟨j,h⟩⟩⟩
-
 variable [DecidableEq J]
 
+/-- Any loss on a finite file, even with an infinite menu, contains
+a loss on a subfile and submenu that can both be given as lists. -/
 private theorem transfer_iff :
     (∀ file menu, (D.policy good file menu).eval p = true →
       (K.policy good file menu).eval p = true) ↔
@@ -74,11 +58,11 @@ private theorem transfer_iff :
   simp only [eval_iff]
   constructor
   · intro h F hf M ok
-    obtain ⟨file, rfl⟩ := as_list hf
-    obtain ⟨menu, sub, yes⟩ := D.finite_menu file ok
-    intro i hi
-    obtain ⟨x, hx, safe⟩ := h file menu yes i hi
-    exact ⟨x, sub hx, safe⟩
+    by_contra bad
+    obtain ⟨B, _, hb, _, N, _, hn, _, yes, no⟩ := ok.separating_subsets bad (.inl hf)
+    obtain ⟨file, rfl⟩ := as_list hb
+    obtain ⟨menu, rfl⟩ := as_list hn
+    exact no (h file menu yes)
   · exact fun h file _ ↦ h _ file.finite_toSet _
 
 /-- K preserves every policy success of D iff each essential group

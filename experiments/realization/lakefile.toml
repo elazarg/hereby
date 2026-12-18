@@ -12,7 +12,7 @@ path = "../.."
 [[require]]
 name = "metatheory"
 git = "https://github.com/elazarg/normative-metatheory.git"
-rev = "658ae6165d7f54b36e6da936056bbfb509dd64ea"
+rev = "6cf939b75696d303c315d3983de2cc86168f8778"
 
 [[lean_lib]]
 name = "Realization"

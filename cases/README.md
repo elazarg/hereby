@@ -9,36 +9,51 @@ python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 509 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode.
+There are 617 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
+
+```sh
+(export LC_ALL=C; cd cases && grep -cH '^?' */*.cases | tr : ' ' > baseline.txt)
+git diff cases/baseline.txt
+```
+
+Each source name below links to a review of its evidence, the distinction tested and a question left outside the model.
 
 ## What each source is here for
 
 | Case | Source | The aspect it alone covers |
 | --- | --- | --- |
-| `il-gift` | Gift Law 1968 (Israel), in Hebrew | Another language end to end, with a round trip. A presumption. A residual clause that makes the Law silent where another law governs. |
-| `il-agency` | Agency Law 1965 (Israel) | Powers: authority, ratification, termination. A third party's election as someone else's variable, and what the principal can secure whatever that choice is. |
-| `il-contracts` | Contracts (General Part) Law 1973 (Israel) | A tie bars one withdrawal but allows another. Giving notice and receiving it are different events. |
-| `il-knesset` | Basic Law: The Knesset (Israel) | A change at one of three readings can defeat an entrenched majority even while an ordinary majority survives. |
-| `il-lost` | Lost Property Law 1973 (Israel) | A single duty with alternative ways to perform it. A late report still activates a different rule. |
-| `eu-flight` | Regulation (EC) 261/2004 arts 5 to 7; *Sturgeon* | Brackets and boundary words ("at least", "less than", "not exceed"). A required fact that is missing. A court's reading as a clause that can be switched. |
-| `cisg-formation` | CISG arts 15 to 23 | Order of events where dispatch and receipt of one message matter to different rules. Ties. A period that rolls over holidays. |
-| `uk-subsidiary` | Companies Act 2006 s. 1159 | Recursion written in the statute, once positively and once under "no members except". |
-| `uk-nullity` | Matrimonial Causes Act 1973 ss. 11 to 13, 16 | Void against voidable. An order that changes the status only from its own date. Several grounds with different bars. |
-| `uk-land-charges` | Land Charges Act 1972 s. 4(5), (6) | An effect relative to a person: void against one purchaser, outside the specified grounds of voidness for another. |
-| `survivorship` | Law of Property Act 1925 s. 184; Mass. G.L. c. 190B s. 2-702 | Deeming where the fact cannot be known. Two laws on one question, and exactly where they part. |
-| `us-contingent-election` | U.S. Const. amend. XII, with the votes of 1825 and 1837 | Majorities and quorums over three different wholes. An exact half. The highest three. Real tallies. |
-| `us-amendment` | U.S. Const. art. V, amends. XVIII, XXI | Rules about rules: repeal, delayed commencement, a lapse clause, an entrenched subject. |
-| `us-recusal` | 28 U.S.C. § 455 | A duty that turns on what the duty-bearer knows. A waiver allowed for one ground and not another. Cure by a later act. |
-| `us-hearsay` | Federal Rules of Evidence 801(c), 802, 105 | Hearsay depends on purpose. A duty triggered by a request about a particular statement requires two acts. |
-| `us-preemption` | *Wyeth v. Levine*; *PLIVA v. Mensing* | Two sources of duty and one actor. Whether compliance is possible by the actor's own act, whatever others do. |
-| `us-tidewater` | *National Mutual Insurance v. Tidewater* | Votes of a named panel. A majority for the result with no majority for any reason. |
-| `me-overtime` | *O'Connor v. Oakhurst Dairy*; 26 M.R.S.A. § 664(3)(F) | Two parses with different exemptions. A canon tests whether an activity is exempt on every available reading. |
-| `colregs` | Collision Regulations, Rules 7, 13 to 18 | Duties owed by one party to another. "Notwithstanding". Doubt resolved by rule. A duty to hold that becomes a permission and then a duty to act. |
-| `http-preconditions` | RFC 9110 § 13.2.2 | A fixed order of evaluation in which an earlier field makes a later one irrelevant. Exactly one outcome in every world. |
-| `chess-castling` | FIDE Laws 3.8.2, 9.2 | A right lost for good against a right suspended. When two states that look alike are not the same. |
-| `de-appropriation` | BGB § 366 | A cascade of criteria, each applied only among equals on the earlier ones, ending in proportion. |
+| [`il-gift`](il-gift/REVIEW.md) | Gift Law 1968 (Israel), in Hebrew | Another language end to end, with a round trip. A presumption. A residual clause that makes the Law silent where another law governs. |
+| [`il-agency`](il-agency/REVIEW.md) | Agency Law 1965 (Israel) | Powers: authority, ratification, termination. A third party's election as someone else's variable, and what the principal can secure whatever that choice is. |
+| [`il-contracts`](il-contracts/REVIEW.md) | Contracts (General Part) Law 1973 (Israel) | A tie bars one withdrawal but allows another. Giving notice and receiving it are different events. |
+| [`il-knesset`](il-knesset/REVIEW.md) | Basic Law: The Knesset (Israel) | A change at one of three readings can defeat an entrenched majority even while an ordinary majority survives. |
+| [`il-lost`](il-lost/REVIEW.md) | Lost Property Law 1973 (Israel) | A single duty with alternative ways to perform it. A late report still activates a different rule. |
+| [`eu-flight`](eu-flight/REVIEW.md) | Regulation (EC) 261/2004 arts 5 to 7; *Sturgeon* | Brackets and boundary words ("at least", "less than", "not exceed"). A required fact that is missing. A court's reading as a clause that can be switched. |
+| [`cisg-formation`](cisg-formation/REVIEW.md) | CISG arts 15 to 23 | Order of events where dispatch and receipt of one message matter to different rules. Ties. A period that rolls over holidays. |
+| [`uk-subsidiary`](uk-subsidiary/REVIEW.md) | Companies Act 2006 s. 1159 | Recursion written in the statute, once positively and once under "no members except". |
+| [`uk-nullity`](uk-nullity/REVIEW.md) | Matrimonial Causes Act 1973 ss. 11 to 13, 16 | Void against voidable. An order that changes the status only from its own date. Several grounds with different bars. |
+| [`uk-land-charges`](uk-land-charges/REVIEW.md) | Land Charges Act 1972 s. 4(5), (6) | An effect relative to a person: void against one purchaser, outside the specified grounds of voidness for another. |
+| [`survivorship`](survivorship/REVIEW.md) | Law of Property Act 1925 s. 184; Mass. G.L. c. 190B s. 2-702 | Deeming where the fact cannot be known. Two laws on one question, and exactly where they part. |
+| [`us-contingent-election`](us-contingent-election/REVIEW.md) | U.S. Const. amend. XII, with the votes of 1825 and 1837 | Majorities and quorums over three different wholes. An exact half. The highest three. Real tallies. |
+| [`us-amendment`](us-amendment/REVIEW.md) | U.S. Const. art. V, amends. XVIII, XXI | Rules about rules: repeal, delayed commencement, a lapse clause, an entrenched subject. |
+| [`us-recusal`](us-recusal/REVIEW.md) | 28 U.S.C. § 455 | A duty that turns on what the duty-bearer knows. A waiver allowed for one ground and not another. Cure by a later act. |
+| [`us-hearsay`](us-hearsay/REVIEW.md) | Federal Rules of Evidence 801(c), 802, 105 | Hearsay depends on purpose. A duty triggered by a request about a particular statement requires two acts. |
+| [`us-preemption`](us-preemption/REVIEW.md) | *Wyeth v. Levine*; *PLIVA v. Mensing* | Two sources of duty and one actor. Whether compliance is possible by the actor's own act, whatever others do. |
+| [`us-tidewater`](us-tidewater/REVIEW.md) | *National Mutual Insurance v. Tidewater* | Votes of a named panel. A majority for the result with no majority for any reason. |
+| [`me-overtime`](me-overtime/REVIEW.md) | *O'Connor v. Oakhurst Dairy*; 26 M.R.S.A. § 664(3)(F) | Two parses with different exemptions. A canon tests whether an activity is exempt on every available reading. |
+| [`colregs`](colregs/REVIEW.md) | Collision Regulations, Rules 7, 13 to 18 | Duties owed by one party to another. "Notwithstanding". Doubt resolved by rule. A duty to hold that becomes a permission and then a duty to act. |
+| [`http-preconditions`](http-preconditions/REVIEW.md) | RFC 9110 § 13.2.2 | A fixed order of evaluation in which an earlier field makes a later one irrelevant. One outcome unless the prior-success exception leaves it unsettled. |
+| [`chess-castling`](chess-castling/REVIEW.md) | FIDE Laws 3.8.2, 9.2 | A right lost for good against a right suspended. When two states that look alike are not the same. |
+| [`de-appropriation`](de-appropriation/REVIEW.md) | BGB § 366 | A cascade of criteria, each applied only among equals on the earlier ones, ending in proportion. |
 
 Aspects that recur everywhere are tested once on purpose and otherwise ride along. A disputed fact that turns the answer into a condition appears in every case. Alternative grounds and the listing of the ground that decides are checked in `uk-nullity`, exceptions to exceptions in `il-gift` and `eu-flight`, correlated unknowns in `cisg-formation` and `chess-castling`.
+
+## Changes to records
+
+- For [written acceptance](cisg-formation/REVIEW.md), include the dispatch date when recording receipt. A missing date made a revocation appear early.
+- For [company ownership](uk-subsidiary/REVIEW.md), certify each complete register with `complete_roll`. Use [tallies.parts](uk-subsidiary/tallies.parts) for measured votes and the primary book for a supplied majority.
+- For a [Senate tally](us-contingent-election/REVIEW.md), include present nonvoters if the votes alone fall short of quorum. The majority denominator includes everyone.
+- For the [joint account](survivorship/REVIEW.md), supply consistent findings about the order of deaths. The model still allows mutual deemed predecease.
+- For [collision rules](colregs/REVIEW.md), supply earlier overtaking and subsequent clearance where relevant.
 
 ## Period assessments and dates
 

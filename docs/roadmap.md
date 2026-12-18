@@ -4,8 +4,8 @@
 
 | Milestone | Decision it enables | State |
 | --- | --- | --- |
-| 0. Reproduce the baseline | Can we tell whether a change broke a known example? | Available locally |
-| 1. Review the books | Are omissions, identities and result ranges intentional? | Two timing examples completed. Next priority |
+| 0. Reproduce the baseline | Can we tell whether a change broke a known example? | Checked and hardened |
+| 1. Review the books | Are omissions, identities and result ranges intentional? | Reviewed all 22 primary books. [Decisions](milestones.md) |
 | 2. Preserve the meaning of an answer | Can a second reader reproduce a reported change, including a change of scope or reason? | Partial support in the CLI |
 | 3. Share domain calculations | Can two books rely on one calculation while stating different rules? | Pilots proposed |
 | 4. Compare independent implementations | Can we say precisely where another implementation agrees? | Optional, requires a willing client |

@@ -78,3 +78,13 @@ yes timely_request(warning)
 yes restricted(warning)
 yes instructed(testimony)
 ? ask court.met(warning) = pending instructed(warning)
+
+== A permitted use of testimony cannot supply a permitted use of the warning
+yes admitted(warning)
+yes timely_request(warning)
+yes barred(warning,defect)
+yes permissible(testimony,defect)
+vary permissible(warning,notice) = allowed
+? ask outside(warning,notice) = always
+? ask instruct(warning) = allowed
+? ask outside(testimony,notice) = never

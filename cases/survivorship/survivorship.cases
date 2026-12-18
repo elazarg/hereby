@@ -58,3 +58,10 @@ vary established(husband,wife) = proved
 ? ask passes(husband,2500) = not small and not proved
 ? ask passes(husband,5000) = not small and proved
 ? ask passes(husband,4000) = small and proved
+? verify shares.contract = ok
+
+== Two incompatible survival findings cannot distribute one account twice
+yes joint(8000)
+yes established(husband,wife)
+yes established(wife,husband)
+? check = error no admissible world

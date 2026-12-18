@@ -44,3 +44,8 @@ yes ayes(שנייה,61)
 yes nays(שנייה,59)
 yes abstentions(שנייה,1)
 ? ask amendment() = error no admissible
+
+== A missing abstention tally cannot stand for zero
+yes ayes(שנייה,61)
+yes nays(שנייה,59)
+? check = error no admissible world

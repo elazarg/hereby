@@ -73,3 +73,17 @@ yes prompt(שעון)
 ? ask may_hand_to_police(שעון) = pending notified_police(שעון)
 ? ask finder_duty(שעון) = not pending abandoned_for_value(שעון)
 ? verify finder.contract = ok
+
+== Returning the key and reporting it leave the watch duty outstanding
+no abandoned_for_value(שעון)
+no returned_to_owner(שעון)
+no notified_police(שעון)
+no abandoned_for_value(מפתח)
+yes returned_to_owner(מפתח)
+yes notified_police(מפתח)
+yes prompt(מפתח)
+yes police_request(שעון)
+? ask finder.unmet(שעון) = always
+? ask finder.met(מפתח) = always
+? ask must_hand_to_police(שעון) = never
+? ask must_hand_to_police(מפתח) = never

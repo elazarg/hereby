@@ -82,3 +82,47 @@ yes present(if_match)
 vary already_succeeded() = done
 ? ask undetermined() = done
 ? ask single() = not done
+
+== A failed date check on HEAD prevents performance
+yes origin()
+yes method(HEAD)
+vary present(if_modified_since) = date
+yes present(range)
+yes present(if_range)
+yes holds(if_range)
+yes range_applicable()
+? ask respond(304) = date
+? ask respond(perform) = not date
+? ask respond(206) = never
+? ask single() = always
+
+== On GET a failed date check takes priority over a usable range
+yes origin()
+yes method(GET)
+vary present(if_modified_since) = date
+yes present(range)
+yes present(if_range)
+yes holds(if_range)
+yes range_applicable()
+? ask respond(304) = date
+? ask respond(206) = not date
+? ask single() = always
+
+== A fresh validator still needs an applicable range
+yes origin()
+yes method(GET)
+yes present(range)
+yes present(if_range)
+yes holds(if_range)
+vary range_applicable() = applicable
+? ask respond(206) = applicable
+? ask respond(200) = not applicable
+
+== A prior success only affects a failed lost update check
+yes origin()
+yes method(PUT)
+yes already_succeeded()
+yes present(if_none_match)
+vary present(if_unmodified_since) = date
+? ask undetermined() = date
+? ask respond(412) = not date

@@ -42,3 +42,9 @@ assume count q:Question (accepts(@Jackson,q)) = 1
 ? ask judgment() --all state --all power = always
 ? why judgment() = Majority on the result [n=5]!
 ? ask reasoned() = never
+
+== Accepting both grounds still supplies only one vote for judgment
+yes accepts(Jackson,state)
+yes accepts(Jackson,power)
+? why judgment() = Majority on the result [n=5]!
+? ask reasoned() = never

@@ -2,9 +2,13 @@
 
 ## Current review
 
+Each entry in the [source inventory](../cases/README.md#what-each-source-is-here-for) now links to a review with its evidence boundary, tests and limitations. See [record changes](../cases/README.md#changes-to-records) before reusing older scenarios.
+
+The title example exposes a different boundary. File transfers from Ada to Bo and Cy at the same time. Both are effective under the modeled power, so both can own at noon. [The test](../Tests.lean) preserves that counterexample. A client requiring a single holder needs a priority, invalidation or dispute rule. Assuming away concurrent filings would conceal the question.
+
 The [formalization guide](formalization.md) turns this review into a procedure for authors. The checks concern the interpretations of the supplied excerpts. They do not establish that an encoding is the only plausible reading or certify the underlying law.
 
-I surveyed the input boundaries of the 22 primary case files, reviewed the published English and Hebrew predicate phrases for hidden logical structure, and ran the scenarios and the reader checks. The closest comparisons with the excerpts concerned duties, notice, ratification, deadlines and voting. Across the primary rules files 146 inputs are closed, eleven open and one mandatory. An unlisted row in a closed table counts as false. Verify that the record justifies that convention, particularly for evidence about other people's actions.
+I surveyed the input boundaries of the 22 primary case files, reviewed the published English and Hebrew predicate phrases for hidden logical structure, and ran the scenarios and the reader checks. The closest comparisons with the excerpts concerned duties, notice, ratification, deadlines and voting. Across the primary rules files 148 inputs are closed, eleven open and one mandatory. An unlisted row in a closed table counts as false. Verify that the record justifies that convention, particularly for evidence about other people's actions.
 
 | Test | Change and remaining boundary |
 | --- | --- |

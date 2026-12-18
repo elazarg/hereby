@@ -51,3 +51,21 @@ lexicon ../../lexicons/he.txt
 
 == s.3: no proposal to this recipient, so silence establishes no presumption
 ? ask הסכמה(מלגה) = never
+
+== Rejection of the apartment leaves the ring proposal intact
+כן בלי_דין_מיוחד(טבעת)
+כן נמסר_מסמך(טבעת)
+כן דחה(דירה)
+משתנה דחה(טבעת) = דחייה
+? ask הסכמה(דירה) = never
+? ask הסכמה(טבעת) = not דחייה
+? ask הקניה(טבעת) = always
+? why הקניה(טבעת) = 6 מסירת מסמך!
+? ask נגמרה(טבעת) = not דחייה
+
+== Financial deterioration can justify withdrawal after reliance
+כן הובטח(מלגה)
+כן בכתב(מלגה)
+כן שינה_מצבו(מלגה)
+משתנה הרעה_ניכרת(מלגה) = הרעה
+? ask רשאי_לחזור(מלגה) = הרעה

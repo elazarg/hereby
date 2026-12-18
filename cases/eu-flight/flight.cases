@@ -153,3 +153,45 @@ vary elected_reduction(F) = choose
 ? ask may_reduce(F) = always
 ? ask compensation(F,125) = choose
 ? ask compensation(F,250) = not choose
+
+== At seven days the two hour departure allowance applies
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+yes informed(F,7)
+yes rerouted(F)
+yes earlier(F,2)
+yes later(F,3)
+? ask excused(F) = always
+? verify amount.contract = ok
+
+== The same offer with three days of notice leaves entitlement intact
+no intra(F)
+yes distance(F,1200)
+yes cancelled(F)
+yes informed(F,3)
+yes rerouted(F)
+yes earlier(F,2)
+yes later(F,3)
+? ask excused(F) = never
+? ask compensation(F,250) = always
+? verify amount.contract = ok
+
+== Two grounds for the middle bracket still yield one award
+yes intra(F)
+yes distance(F,2800)
+yes cancelled(F)
+yes rerouted(F)
+yes elected_reduction(F)
+vary later(F,3) = three
+vary later(F,4) = not three
+? ask compensation(F,200) = three
+? ask compensation(F,400) = not three
+? verify amount.contract = ok
+
+== A missing distance leaves entitlement without an amount
+no intra(F)
+yes cancelled(F)
+? ask entitled(F) = always
+? ask nothing(F) = never
+? verify amount.contract = fails covered(F)

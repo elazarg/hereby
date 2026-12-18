@@ -162,3 +162,47 @@ yes reaches(acceptance,5)
 yes sent(acceptance,4)
 yes reaches(acceptance,3)
 ? check = error no admissible world
+
+== A received written acceptance needs a dispatch date
+yes reasonable_time()
+yes reaches(offer,1)
+yes reaches(revocation,3)
+yes reaches(acceptance,4)
+? check = error no admissible world
+
+== Revocation arriving on the dispatch day misses the cutoff
+yes reasonable_time()
+yes reaches(offer,1)
+yes reaches(revocation,3)
+vary sent(acceptance,3) = together
+vary sent(acceptance,4) = not together
+yes reaches(acceptance,4)
+? admissible = true
+? ask revoked(3) = not together
+? ask concluded(4) = together
+
+== Dispatch before a fixed deadline leaves receipt decisive
+yes reaches(offer,1)
+yes sent(acceptance,3)
+yes fixed(4)
+# Article 18(2) uses the reasonable-time assessment only without a fixed period.
+no reasonable_time()
+vary reaches(acceptance,4) = lastday
+vary reaches(acceptance,5) = not lastday
+? ask contract() = lastday
+? ask concluded(4) = lastday
+? ask concluded(5) = never
+
+== The identified reply cannot have been sent the day before receipt of this offer
+yes sent(acceptance,1)
+yes reaches(offer,2)
+yes reaches(acceptance,4)
+yes reasonable_time()
+? check = error no admissible world
+
+== The reply may be sent on the day the offer arrives
+yes sent(acceptance,2)
+yes reaches(offer,2)
+yes reaches(acceptance,4)
+yes reasonable_time()
+? ask contract() = always

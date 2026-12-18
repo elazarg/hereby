@@ -21,8 +21,8 @@ value טבעת | the ring | הטבעת
 !שינה_מצבו | $2 has not changed position in reliance on the promise of $3 by $1 | $2 לא שינה את מצבו בהסתמך על התחייבות $1 לתת את $3
 ויתר_בכתב | $1 waived in writing the right to withdraw the promise of $3 to $2 | $1 ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $3 ל־$2
 !ויתר_בכתב | $1 has not waived in writing the right to withdraw the promise of $3 to $2 | $1 לא ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $3 ל־$2
-התנהגות_מחפירה | $2 engaged in disgraceful conduct relevant to the promise of $3 by $1 | התנהגות $2 מחפירה לעניין התחייבות $1 לתת את $3
-הרעה_ניכרת | the financial position of $1 deteriorated substantially in connection with the promise of $3 to $2 | חלה הרעה ניכרת במצבו הכלכלי של $1 לעניין ההתחייבות לתת את $3 ל־$2
+התנהגות_מחפירה | disgraceful conduct by $2 toward “$1 or a member of the donor’s family” justified withdrawal of the promise of $3 | התנהגות מחפירה של $2 “כלפי $1 או כלפי בן משפחת הנותן” הצדיקה חזרה מההתחייבות לתת את $3
+הרעה_ניכרת | a substantial deterioration in the financial position of $1 justified withdrawal of the promise of $3 to $2 | הרעה ניכרת במצבו הכלכלי של $1 הצדיקה חזרה מההתחייבות לתת את $3 ל־$2
 הסכמה | $2 is presumed to consent to the gift of $3 from $1 | חזקה על $2 שהסכים לקבל מאת $1 את $3
 הקניה | title to $3 passes from $1 to $2 | הבעלות ב־$3 עוברת מ־$1 ל־$2
 נגמרה | the gift of $3 from $1 to $2 is complete | מתן $3 מאת $1 ל־$2 הושלם

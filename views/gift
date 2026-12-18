@@ -14,8 +14,8 @@ role ד דבר | the gift | המתנה
 !שינה_מצבו | the recipient has not changed position in reliance on $1 | המקבל לא שינה את מצבו בהסתמך על $1
 ויתר_בכתב | the donor waived in writing the right to withdraw the promise of $1 | הנותן ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $1
 !ויתר_בכתב | the donor has not waived in writing the right to withdraw the promise of $1 | הנותן לא ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $1
-התנהגות_מחפירה | the recipient of $1 engaged in disgraceful conduct | מקבל $1 התנהג התנהגות מחפירה
-הרעה_ניכרת | the financial position of the donor of $1 deteriorated substantially | חלה הרעה ניכרת במצבו הכלכלי של נותן $1
+התנהגות_מחפירה | disgraceful conduct by the recipient of $1 toward “the donor or a member of the donor’s family” justified withdrawal | התנהגות מחפירה של מקבל $1 “כלפי הנותן או כלפי בן משפחתו” הצדיקה חזרה מההתחייבות
+הרעה_ניכרת | a substantial deterioration in the financial position of the donor of $1 justified withdrawal | הרעה ניכרת במצבו הכלכלי של נותן $1 הצדיקה חזרה מההתחייבות
 הסכמה | the recipient is presumed to consent to $1 | חזקה על המקבל שהסכים לקבל את $1
 הקניה | title to $1 passes to the recipient | $1 מוקנית למקבל
 נגמרה | the transfer of $1 is complete | הקניית $1 הושלמה

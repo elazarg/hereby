@@ -55,3 +55,24 @@ yes alike(4,6)
 yes alike(6,4)
 ? ask claim(6) = always
 ? ask claim(4) = never
+
+== A piece between king and rook blocks one move
+yes between(queenside, 3)
+? ask may_castle(queenside, 3) = never
+? ask may_castle(kingside, 3) = always
+? ask may_castle(queenside, 4) = always
+
+== A capture available only on the first visit changes the count
+yes alike(1,1)
+yes alike(4,4)
+yes alike(6,6)
+yes alike(1,4)
+yes alike(4,1)
+yes alike(1,6)
+yes alike(6,1)
+yes alike(4,6)
+yes alike(6,4)
+vary en_passant(1) = capture
+? ask same(1,6) = not capture
+? ask same(4,6) = always
+? ask claim(6) = not capture

@@ -13,6 +13,7 @@ cannot yet express. It is counted and never executed.
 """
 import argparse
 import itertools, json, os, re, subprocess, sys, tempfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.environ.get("LAW", os.path.join(ROOT, ".lake", "build", "bin", "law"))
@@ -195,7 +196,9 @@ class Scenario:
 
     def ask(self, tmp, query, flags, want):
         lines = self.source(self.base)
-        if want.startswith("error"):
+        if want == "error":
+            raise Failure("expected error text")
+        if want.startswith("error "):
             code, out, err = law(["ask", self.write(tmp, lines), query] + flags, self.lex)
             if code == 0:
                 raise Failure("expected an error, got %s" % out)
@@ -252,6 +255,9 @@ class Scenario:
             raise Failure("symbolic answer %s disagrees with its leaves" % symbolic)
 
     def why(self, tmp, query, flags, want):
+        expected = [] if want == "none" else [g.strip() for g in want.split(";")]
+        if any(not g or g == "none" for g in expected):
+            raise Failure("expected a list of grounds or none")
         code, out, err = law(["why", self.write(tmp, self.source(self.base)), query] + flags, self.lex)
         if code != 0:
             raise Failure(err or out)
@@ -259,7 +265,6 @@ class Scenario:
         for row in out.split("\n")[1:]:
             ground, _, condition = row.strip().rpartition("  ")
             got[ground.strip()] = condition.strip()
-        expected = [g.strip() for g in want.split(";") if g.strip() and g.strip() != "none"]
         names = {g.rstrip("!").strip() for g in expected}
         if set(got) != names:
             raise Failure("expected grounds %s, got %s" % (sorted(names), sorted(got)))
@@ -276,6 +281,8 @@ class Scenario:
         return out.startswith("policy exists")
 
     def plan(self, tmp, action, reports, want):
+        if want not in ("policy", "none"):
+            raise Failure("expected policy or none")
         got = self.policy(tmp, action, reports)
         if got != (want == "policy"):
             raise Failure("expected %s, got %s" % (want, "policy" if got else "none"))
@@ -332,6 +339,8 @@ class Scenario:
 
     def roundtrip(self, tmp, want):
         """Transcribe to the default vocabulary and back. Nothing may change."""
+        if want != "same":
+            raise Failure("expected roundtrip = same")
         lines = self.source(self.base)
         code, plain, err = law(["transcribe", self.write(tmp, lines), "-"], self.lex)
         if code != 0:
@@ -341,31 +350,39 @@ class Scenario:
             raise Failure(err or back)
         if back.strip() != "\n".join(lines).strip():
             raise Failure("the book changed in transcription")
-        runs = [law(["run", self.write(tmp, lines)], self.lex)[1],
-                law(["run", self.write(tmp, plain.split("\n"), "plain")])[1]]
-        if runs[0] != runs[1] or not runs[0]:
+        code, original, err = law(["run", self.write(tmp, lines)], self.lex)
+        if code:
+            raise Failure("original run failed: " + (err or original))
+        code, translated, err = law(["run", self.write(tmp, plain.split("\n"), "plain")])
+        if code:
+            raise Failure("transcribed run failed: " + (err or translated))
+        if not original or original != translated:
             raise Failure("the transcribed book gives other answers")
 
     def build(self, tmp, want):
+        if want != "ok" and not want.startswith("error "):
+            raise Failure("expected check = ok or check = error TEXT")
         code, out, err = law(["check", self.write(tmp, self.source(self.base))], self.lex)
-        if want.startswith("ok"):
+        if want == "ok":
             if code != 0:
                 raise Failure(err or out)
             return
         needle = want[len("error"):].strip()
         if code == 0:
             raise Failure("expected the book to be rejected")
-        if needle and needle not in err + out:
+        if needle not in err + out:
             raise Failure("rejected for another reason: %s" % (err or out))
 
     def run(self, tmp, line):
         split = line.rpartition if line.startswith("value ") else line.partition
-        command, _, want = split(" = ")
-        if not command:
+        command, separator, want = split(" = ")
+        if not separator or not command.strip() or not want.strip():
             raise Failure("missing expectation in: " + line)
         want = want.strip()
         kind, _, rest = command.strip().partition(" ")
         parts = rest.split()
+        if kind in ("check", "roundtrip", "admissible") and parts:
+            raise Failure("unexpected arguments to " + kind)
         if kind == "value":
             code, out, err = law(["value", self.write(tmp, self.source(self.base)), rest], self.lex)
             if code or out.split() != [want, "always"]:
@@ -393,6 +410,8 @@ class Scenario:
                 args += [key, value.strip()]
             (self.ask if kind == "ask" else self.why)(tmp, m.group(1), args, want)
         elif kind == "plan":
+            if not parts:
+                raise Failure("missing action for plan")
             self.plan(tmp, parts[0], parts[1:], want)
         elif kind == "inquire":
             policy = self.json_result("inquire", self.write(tmp, self.source(self.base)), *parts)
@@ -440,13 +459,39 @@ def read(case, path):
     return scenarios + [current]
 
 
+def check_baseline(here, selection, observed):
+    """An unfiltered run must also notice when a whole source disappeared."""
+    try:
+        lines = (Path(here) / "baseline.txt").read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        raise Failure("cannot read cases/baseline.txt: " + exc.strerror) from exc
+    expected = {}
+    for number, line in enumerate(lines, 1):
+        match = re.fullmatch(r"([^/\s]+/[^/\s]+\.cases)\s+([0-9]+)", line)
+        if not match or match[1] in expected:
+            raise Failure("invalid or duplicate entry in cases/baseline.txt at line %d" % number)
+        expected[match[1]] = int(match[2])
+    problems = []
+    for path in sorted(expected.keys() | observed.keys()):
+        if selection and path.split("/")[0] not in selection:
+            continue
+        if path not in observed:
+            problems.append("%s missing (expected %d checks)" % (path, expected[path]))
+        elif path not in expected:
+            problems.append("%s added (%d checks)" % (path, observed[path]))
+        elif observed[path] != expected[path]:
+            problems.append("%s expected %d checks, found %d" % (path, expected[path], observed[path]))
+    if problems:
+        raise Failure("Coverage differs from cases/baseline.txt:\n  " + "\n  ".join(problems))
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="Replay the source cases.")
     parser.add_argument("cases", nargs="*")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--no-build", action="store_true")
     parser.add_argument("--strict", action="store_true",
-                        help="require executable checks in each selected case and no gaps or pending items")
+                        help="require baseline coverage, executable checks in each selected case and no gaps or pending items")
     args = parser.parse_intermixed_args(argv)
     verbose = args.verbose
     here = os.path.join(ROOT, "cases")
@@ -461,6 +506,7 @@ def main(argv):
         subprocess.run(["lake", "build", "law"], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     total = [0, 0, 0, 0]
     empty = []
+    observed = {}
     for name in cases:
         if args.cases and name not in args.cases:
             continue
@@ -469,7 +515,9 @@ def main(argv):
         passed, failed, pending, gaps, closed = 0, [], 0, 0, []
         with tempfile.TemporaryDirectory() as tmp:
             for f in files:
-                for s in read(case, os.path.join(case, f)):
+                scenarios = read(case, os.path.join(case, f))
+                observed[name + "/" + f] = sum(len(s.checks) for s in scenarios)
+                for s in scenarios:
                     pending += len(s.pending)
                     for line in s.gaps:
                         try:
@@ -507,6 +555,12 @@ def main(argv):
     print("%-26s %d passed, %d failed, %d gaps, %d pending" % ("total", *total))
     if args.strict and empty:
         print("No executable checks for " + ", ".join(empty), file=sys.stderr)
+    if args.strict:
+        try:
+            check_baseline(here, args.cases, observed)
+        except Failure as e:
+            print(e, file=sys.stderr)
+            return 1
     return int(bool(total[1] or (args.strict and (empty or total[2] or total[3]))))
 
 

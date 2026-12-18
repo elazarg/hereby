@@ -20,7 +20,7 @@ yes kind(B, power)
 ? ask give_way(A, B) = never
 ? why give_way(B, A) = 18 Responsibilities between vessels [k=power, l=sailing]!
 
-== 13(c), 13(d), 15: doubt about overtaking turns the crossing rule round
+== 13(c), 15: doubt about overtaking turns the crossing rule round
 yes kind(A, power)
 yes kind(B, power)
 yes risk()
@@ -29,6 +29,28 @@ vary doubt_astern(A, B) = unsure
 ? ask give_way(A, B) = unsure
 ? ask give_way(B, A) = not unsure
 ? ask give_way(B, A) --without 13.a Overtaking vessel = always
+
+== A changed bearing preserves the earlier duty until clearance
+yes kind(A, power)
+yes kind(B, power)
+yes was_overtaking(A, B)
+yes risk()
+yes to_starboard(B, A)
+vary past_and_clear(A, B) = clear
+? ask overtaking(A, B) = not clear
+? ask give_way(A, B) = not clear
+? ask give_way(B, A) = clear
+? ask give_way(B, A) --without 13.d Until past and clear = always
+
+== Without an earlier overtaking the crossing rule applies throughout
+yes kind(A, power)
+yes kind(B, power)
+yes risk()
+yes to_starboard(B, A)
+vary past_and_clear(A, B) = clear
+? ask overtaking(A, B) = never
+? ask give_way(A, B) = never
+? ask give_way(B, A) = always
 
 == 7(a), 15: the crossing rule needs risk of collision, and doubt about the risk is risk
 yes kind(A, power)

@@ -144,6 +144,12 @@ def edition(folder, name, path, *flags, terms=None):
         doc = json.loads(run(LAW, *flags, "inspect", path, lang, terms, "--styles"))
         origins, lines = zip(*doc["source"])
         graph = references(doc)
+        for block in doc["blocks"]:
+            for p in block["parts"]:
+                if p["kind"] == "input" and not p["mention"]:
+                    table = result["tables"].get(p["target"].removeprefix("input."))
+                    if not table or table["policy"] not in ("closed", "open", "required"):
+                        raise ValueError(f"{name}/{lang} has no evidence policy for {p['target']}")
         if graph != result.setdefault("references", graph):
             raise ValueError(f"reference graph changed in {lang}")
         result["styles"][lang] = variants(doc, origins, lang)

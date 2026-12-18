@@ -57,3 +57,21 @@ yes entered(option,3)
 yes completion(17)
 vary registry_shut(4) = closed
 ? ask binds(option,bank) = not closed
+
+== Entry on the completion date misses the cutoff
+yes completion(10)
+vary entered(option,3) = earlier
+vary entered(option,10) = not earlier
+? ask registered_before_completion(option) = earlier
+? ask binds(option,bank) = earlier
+
+== A priority notice for the mortgage protects only that entry
+yes certificate(1)
+yes entered(option,3)
+yes entered(mortgage,3)
+yes completion(10)
+yes priority(mortgage,1)
+? ask disregarded(option) = always
+? ask disregarded(mortgage) = never
+? ask binds(option,bank) = never
+? ask binds(mortgage,bank) = always

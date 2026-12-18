@@ -42,3 +42,13 @@ vary generic() = copy
 vary brand_strengthened() = stronger_label
 ? ask conflict() = copy and not stronger_label
 ? ask preempted() = copy
+
+== The same generic maker faces a fixed weaker label
+yes generic()
+no brand_strengthened()
+? ask federal(keep) = always
+? ask state_duty(keep) = never
+? ask federal(strengthen) = never
+? ask state_duty(strengthen) = always
+? ask conflict() = always
+? ask preempted() = always

@@ -23,3 +23,23 @@ yes tally(in_senate, Granger, 23)
 yes tally(in_senate, not_voting, 3)
 ? ask seated() = always
 ? ask vice_president(Johnson) = never
+
+== The same 33 votes out of 56 suffice with five present nonvoters but not four
+yes tally(in_senate, Johnson, 33)
+yes tally(in_senate, not_voting, 23)
+vary present_nonvoters(4) = not fifth
+vary present_nonvoters(5) = fifth
+? ask majority(in_senate, Johnson) = always
+? ask seated() = fifth
+? ask vice_president(Johnson) = fifth
+
+== The roll of votes alone can leave attendance unresolved
+yes tally(in_senate, Johnson, 33)
+yes tally(in_senate, not_voting, 23)
+? ask vice_president(Johnson) = awaiting attendance_known() for seated()
+
+== More nonvoters present than recorded is an inconsistent return
+yes tally(in_senate, Johnson, 33)
+yes tally(in_senate, not_voting, 3)
+yes present_nonvoters(4)
+? check = error no admissible world

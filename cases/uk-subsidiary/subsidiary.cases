@@ -31,12 +31,16 @@ yes majority(D,C)
 ? ask subsidiary(C,C) = never
 
 == 1159(2): a nominee's share does not break whole ownership; a stranger's does
+yes complete_roll(S)
 yes member(H,S)
 yes member(N,S)
 vary behalf(N,H) = nominee
 ? ask wholly(S,H) = nominee
 
 == 1159(2): two tiers, with a nominee of the middle company
+yes complete_roll(S)
+yes complete_roll(T)
+yes complete_roll(U)
 yes member(H,S)
 yes member(S,T)
 yes member(M,T)
@@ -49,13 +53,41 @@ yes member(X,U)
 ? ask wholly(U,H) --without 1159.2 No members except = never
 
 == 1159(2): two companies that own each other are not thereby wholly owned by a third
+yes complete_roll(C)
+yes complete_roll(D)
 yes member(C,D)
 yes member(D,C)
 ? ask wholly(C,D) = always
 ? ask wholly(C,H) = never
 ? ask wholly(D,H) = never
 
+== A missing register leaves whole ownership unsettled
+? ask wholly(S,H) = awaiting complete_roll(S) for members_allowed(S,H)
+? ask wholly(S,S) = never
+? ask wholly(N,H) = never
+
+== An explicitly empty register satisfies the member test
+yes complete_roll(S)
+? ask wholly(S,H) = always
+? ask subsidiary(S,H) = never
+
+== A complete register can depend on an incomplete one upstream
+yes complete_roll(T)
+yes member(S,T)
+yes member(H,S)
+? ask wholly(T,H) = awaiting complete_roll(S) for members_allowed(S,H)
+
+== A nominee can qualify as a member without transferring votes
+yes complete_roll(S)
+yes member(N,S)
+yes behalf(N,H)
+yes majority(N,S)
+? ask wholly(S,H) = always
+? ask voting(H,S) = never
+? ask subsidiary(S,H) = never
+
 == 1159(1)(a) a majority from the voting rights held
+book tallies.parts
 yes electorate(S,100)
 yes held(H,S,51)
 ? ask subsidiary(S,H) = always
@@ -65,7 +97,45 @@ yes electorate(S,100)
 yes held(H,S,50)
 ? ask subsidiary(S,H) = never
 
+== An assessment cannot override an even split
+yes electorate(S,100)
+yes held(H,S,50)
+yes majority(H,S)
+? check = error not an input majority
+
+== A holder has only one tally in each company
+yes electorate(S,100)
+yes held(H,S,50)
+yes held(H,S,51)
+? check = error no admissible world
+
+== A company has only one electorate
+yes electorate(S,100)
+yes electorate(S,51)
+yes held(H,S,50)
+? check = error no admissible world
+
+== A holding needs a matching electorate large enough to contain it
+yes electorate(T,100)
+yes electorate(S,50)
+yes held(H,S,51)
+? check = error no admissible world
+
+== Disjoint holdings cannot create two majorities in the same register
+yes electorate(S,100)
+yes held(H,S,51)
+yes held(T,S,51)
+? check = error no admissible world
+
+== Two disjoint holdings can divide all rights equally
+yes electorate(S,100)
+yes held(H,S,50)
+yes held(T,S,50)
+? ask subsidiary(S,H) = never
+? ask subsidiary(S,T) = never
+
 == A person may hold votes but cannot be the intermediate company
+book rules.law
 yes majority(N,S)
 yes majority(H,N)
 ? ask subsidiary(S,N) = never

@@ -18,3 +18,7 @@ assume count w:Balance (joint(w)) <= 1
 define passes(x:Person, a:Amount)
   under "2-702(c) Half as if each had survived" for w:Balance if joint(w) and not established(@husband,@wife) and not established(@wife,@husband) and 2 * a = w
   under "Survivor takes the whole" for y:Person, w:Balance if not x = y and joint(w) and a = w and established(x,y)
+
+# These are findings of a strict death order, distinct from the two legal
+# presumptions of predecease which can both hold in the absence of proof.
+assume every x:Person (every y:Person (not (established(x,y) and established(y,x))))

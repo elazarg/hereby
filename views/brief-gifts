@@ -8,8 +8,8 @@ short הובטח donor donee | $1 was promised | הובטח לתת את $1
 short בכתב donor donee | the promise of $1 was in writing | ההתחייבות לתת את $1 נעשתה בכתב
 short !שינה_מצבו donor donee | the donee has not changed position in reliance on the promise of $1 | המקבל לא שינה את מצבו בהסתמך על ההתחייבות לתת את $1
 short !ויתר_בכתב donor donee | the donor has not waived in writing the right to withdraw the promise of $1 | הנותן לא ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $1
-short התנהגות_מחפירה donor donee | the donee of $1 engaged in disgraceful conduct | מקבל $1 התנהג התנהגות מחפירה
-short הרעה_ניכרת donor donee | the financial position of the donor of $1 deteriorated substantially | חלה הרעה ניכרת במצבו הכלכלי של נותן $1
+short התנהגות_מחפירה donor donee | disgraceful conduct by the recipient of $1 toward “the donor or a member of the donor’s family” justified withdrawal | התנהגות מחפירה של מקבל $1 “כלפי הנותן או כלפי בן משפחתו” הצדיקה חזרה מההתחייבות
+short הרעה_ניכרת donor donee | a substantial deterioration in the financial position of the donor of $1 justified withdrawal | הרעה ניכרת במצבו הכלכלי של נותן $1 הצדיקה חזרה מההתחייבות
 short הסכמה donor donee | consent to the gift of $1 is presumed | קיימת חזקת הסכמה לקבלת $1
 short הקניה donor donee | title to $1 passes | הבעלות ב־$1 עוברת
 short התחייבות donor donee | the undertaking to give $1 is established | קיימת התחייבות לתת את $1

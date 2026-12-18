@@ -1,0 +1,9 @@
+unit Euro = EUR
+define compensation(f:Flight,e:Euro)
+define entitled(f:Flight)
+define unique(f:Flight)
+  under "At most one award" if count e:Euro (compensation(f,e)) <= 1
+define covered(f:Flight)
+  under "Each entitlement has an award" if not entitled(f) or some e:Euro (compensation(f,e))
+define justified(f:Flight)
+  under "Each award requires entitlement" if entitled(f) or not some e:Euro (compensation(f,e))

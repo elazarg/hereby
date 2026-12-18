@@ -105,3 +105,14 @@ yes third_learned(compromise)
 yes ratified_at(compromise,1)
 yes ratified_at(compromise,2)
 ? check = error no admissible world
+
+== A right acquired at ratification falls outside the earlier rights proviso
+yes agency(compromise)
+yes reserved(compromise)
+yes ratified_at(compromise,2)
+yes acquired(buyer,sale,1)
+yes acquired(heir,compromise,1)
+yes acquired(buyer,compromise,2)
+? ask protected(buyer,compromise) = never
+? ask protected(heir,compromise) = always
+? ask bound(compromise) = always

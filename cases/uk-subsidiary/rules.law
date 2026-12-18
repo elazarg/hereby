@@ -12,18 +12,16 @@ yes company(D)
 # holder, company
 input majority(Party, Party) closed
 input member(Party, Party) closed
+# The register for this company lists every member, even if it is empty.
+input complete_roll(Party) closed
 input appoints(Party, Party) closed
 input controls(Party, Party) closed
 # nominee, principal
 input behalf(Party, Party) closed
 
-# A scenario can state the majority directly or supply a tally.
-type Votes = 50, 51, 100
-input held(Party,Party,Votes) closed
-input electorate(Party,Votes) closed
+# Use tallies.parts to calculate the majority from voting rights instead.
 define voting(h:Party,s:Party)
   under Majority recorded if majority(h,s)
-  under Majority measured if some n:Votes (electorate(s,n) and some v:Votes (held(h,s,v) and 2 * v > n))
 
 define subsidiary(s:Party, h:Party)
   under 1159.1.a Voting majority if company(s) and company(h) and not s = h and voting(h,s)
@@ -35,5 +33,7 @@ define permitted(m:Party, h:Party)
   under 1159.2 Its wholly-owned subsidiary if wholly(m,h)
   under 1159.2 On behalf of that other if behalf(m,h)
   under 1159.2 On behalf of its wholly-owned subsidiary for w:Party if behalf(m,w) and wholly(w,h)
+define members_allowed(s:Party, h:Party) when complete_roll(s)
+  under 1159.2 Member list if every m:Party (not member(m,s) or permitted(m,h))
 define wholly(s:Party, h:Party)
-  under 1159.2 No members except if company(s) and company(h) and not s = h and every m:Party (not member(m,s) or permitted(m,h))
+  under 1159.2 No members except if company(s) and company(h) and not s = h and members_allowed(s,h)

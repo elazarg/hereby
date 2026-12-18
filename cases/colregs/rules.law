@@ -18,6 +18,10 @@ yes yields(fishing, restricted)
 # 13(b): coming up from more than 22.5 degrees abaft the other's beam; 13(c): in doubt whether she is
 input astern(Vessel, Vessel) closed
 input doubt_astern(Vessel, Vessel) closed
+# 13(d). The observer supplies the earlier classification and final clearance
+# for this encounter, separately from the current bearing.
+input was_overtaking(Vessel, Vessel) closed
+input past_and_clear(Vessel, Vessel) closed
 # 14(b), (c)
 input reciprocal() closed
 input doubt_reciprocal() closed
@@ -36,6 +40,7 @@ define danger()
 define overtaking(x:Vessel, y:Vessel)
   under 13.b Abaft the beam if astern(x,y)
   under 13.c Doubt assumed if doubt_astern(x,y)
+  under 13.d Until past and clear if was_overtaking(x,y) and not past_and_clear(x,y)
 define meeting()
   under 14.b Head-on if reciprocal()
   under 14.c Doubt assumed head-on if doubt_reciprocal()

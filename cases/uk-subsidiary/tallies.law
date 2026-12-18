@@ -1,0 +1,11 @@
+# Voting rights already attributed to each holder for one company register.
+type Votes = 50, 51, 100
+input held(Party,Party,Votes) closed
+input electorate(Party,Votes) closed
+assume every s:Party (count n:Votes (electorate(s,n)) <= 1)
+assume every h:Party (every s:Party (count v:Votes (held(h,s,v)) <= 1))
+assume every h:Party (every s:Party (every v:Votes (not held(h,s,v) or some n:Votes (electorate(s,n) and v <= n))))
+# This register counts disjoint voting rights after attribution.
+assume every s:Party (every n:Votes (not electorate(s,n) or sum h:Party, v:Votes (held(h,s,v)) <= n))
+define majority(h:Party,s:Party)
+  under Majority measured for n:Votes, v:Votes if electorate(s,n) and held(h,s,v) and 2 * v > n

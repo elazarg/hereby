@@ -1,6 +1,6 @@
 # CISG Part II, Articles 15 to 23. Full text in SOURCE.md.
-# One offer. Each communication has a day of dispatch and a day on which it
-# "reaches" the addressee (Article 24). Different rules read different ends.
+# One offer and a possible written acceptance. Article 16 reads dispatch.
+# Article 18 reads when the acceptance reaches the addressee (Article 24).
 # Days are numbers, so earlier, later and the next day are comparisons.
 type Message = offer, withdrawal, revocation, rejection, acceptance, retraction
 type Day = 1, 2, 3, 4, 5, 6, 7
@@ -32,6 +32,10 @@ input confirms() closed
 assume every m:Message (count d:Day (sent(m,d)) <= 1)
 assume every m:Message (count d:Day (reaches(m,d)) <= 1)
 assume every m:Message (every s:Day (every r:Day (not sent(m,s) or not reaches(m,r) or s <= r)))
+# Without the dispatch date, a revocation could wrongly count as early.
+assume every r:Day (not reaches(@acceptance,r) or some s:Day (sent(@acceptance,s)))
+# The record identifies the reply with this offer. Day precision permits a tie.
+assume every r:Day (every s:Day (not reaches(@offer,r) or not sent(@acceptance,s) or r <= s))
 assume count d:Day (fixed(d)) + count t:Period (telegram_period(t)) <= 1
 # A stated period must fit the calendar in this record.
 assume every t:Period (not telegram_period(t) or some s:Day (sent(@offer,s) and some d:Day (d = s + t)))

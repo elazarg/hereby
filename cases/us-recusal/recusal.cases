@@ -36,6 +36,28 @@ vary divests(spouse) = sells
 vary affected() = stake
 ? ask disqualified() = stake or not sells
 
+== Selling a different holding leaves the known interest in place
+yes owns(spouse)
+yes knows(spouse)
+yes owns(child)
+yes late()
+yes divests(child)
+? ask disqualified() = always
+
+== Selling the known holding cures only its own ground
+yes owns(spouse)
+yes knows(spouse)
+yes owns(child)
+yes late()
+yes divests(spouse)
+vary knows(child) = aware
+? ask disqualified() = aware
+
+== Knowledge about another holder cannot supply a missing finding
+yes owns(spouse)
+yes knows(child)
+? ask disqualified() = never
+
 == Observe only what the inquiry reveals
 book inquiry.parts
 yes discoverable(spouse)

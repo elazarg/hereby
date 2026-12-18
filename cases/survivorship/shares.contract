@@ -1,0 +1,6 @@
+# A single account is distributed once. Test the award independently of its formula.
+unit Balance = currency
+unit Amount = currency
+define passes(x:Person, a:Amount)
+define accounted()
+  under "Each unit passes once" if sum x:Person, a:Amount (passes(x,a)) = sum w:Balance (joint(w))

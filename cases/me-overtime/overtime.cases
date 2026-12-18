@@ -41,3 +41,10 @@ vary distribution_separate() = oakhurst
 yes distribution_separate()
 ? ask protected(driver) = never
 ? ask protected(driver) --without F Distribution on its own = always
+
+== Both tasks together establish exemption under either reading
+yes does(driver, packing_for_distribution)
+vary distribution_separate() = oakhurst
+? ask exempt(driver) = always
+? ask protected(driver) = never
+? ask protected(dispatch_packer) = always

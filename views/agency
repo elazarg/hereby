@@ -27,8 +27,8 @@ declined | the third party chose a remedy under section 6(b) in respect of $1 | 
 acquired | $1 acquired a right in connection with $2 for value in good faith at $3 | $1 רכש בתום לב ובתמורה זכות בקשר ל־$2 בזמן $3
 ratified_at | the principal ratified $1 at $2 | השולח אישר את $1 בזמן $2
 protected | ratification of $2 may not prejudice the right acquired by $1 | אין באישור $2 כדי לפגוע בזכות שרכש $1
-scope | the agent is authorized to perform $1 | השלוח מוסמך לעשות את $1
-!scope | the agent lacks authority to perform $1 | השלוח אינו מוסמך לעשות את $1
+scope | $1 falls within the scope of the mandate | $1 בגדר ההרשאה
+!scope | $1 falls outside the scope of the mandate | $1 מחוץ לגדר ההרשאה
 terminated | the mandate ended before $1 | השליחות הסתיימה לפני $1
 !terminated | the mandate was still in force at the time of $1 | השליחות עמדה בתוקפה בשעת $1
 option | the third party has the choice under section 6(b) in respect of $1 | לצד השלישי נתונה הברירה לפי סעיף 6(ב) לגבי $1

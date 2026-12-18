@@ -41,6 +41,14 @@ define accepted()
         self.compare = "distinguish after.law accepted() = filing"
         self.reports = "reports action accepted = accepted"
 
+    def test_admissible_and_why_reject_unused_text(self):
+        for line in ("admissible ignored = true", "why accepted() = ;",
+                     "why accepted() = none; Disputed filing"):
+            with self.subTest(line=line), patch.object(check, "law") as cli:
+                with self.assertRaises(check.Failure):
+                    self.scenario.run(self.folder, line)
+                cli.assert_not_called()
+
     def test_unsettled_answer_checks_kind_polarity_subject_and_other_inputs(self):
         line = "ask accepted() = pending filed()"
         pending = {"pending": "filed()", "yes": True, "no": False}
@@ -63,6 +71,8 @@ define accepted()
     def test_strict_run_rejects_empty_pending_and_known_gaps(self):
         case = self.folder / "cases" / "sample"
         case.mkdir(parents=True)
+        baseline = case.parent / "baseline.txt"
+        baseline.write_text("")
         source = case / "test.cases"
         def run_line(tmp, line):
             if line == "gap":
@@ -74,11 +84,68 @@ define accepted()
                 return check.main(["sample", "--no-build", *flags])
             self.assertEqual(replay("--strict"), 1)
             source.write_text("? good\n")
+            baseline.write_text("sample/test.cases 1\n")
             self.assertEqual(replay("--strict"), 0)
             for marker in ("!", "~"):
                 source.write_text("? good\n" + marker + " gap\n")
                 self.assertEqual(replay(), 0)
                 self.assertEqual(replay("--strict"), 1)
+
+    def test_strict_baseline_matches_selected_files_and_counts(self):
+        root = self.folder / "cases"
+        sample = root / "sample"
+        sample.mkdir(parents=True)
+        baseline = root / "baseline.txt"
+        (sample / "one.cases").write_text("? good\n")
+        (sample / "two.cases").write_text("? good\n== second\n? good\n")
+        with patch.object(check, "ROOT", str(self.folder)), patch("sys.stdout", io.StringIO()), \
+                patch.object(check.Scenario, "run"):
+            def replay(status, *flags):
+                with patch("sys.stderr", new_callable=io.StringIO) as errors:
+                    self.assertEqual(check.main(["--no-build", *flags]), status)
+                    return errors.getvalue()
+
+            replay(0)  # Exploratory runs need no manifest.
+            self.assertIn("cannot read cases/baseline.txt", replay(1, "--strict"))
+            entries = "sample/one.cases 1\nsample/two.cases 2\n"
+            baseline.write_text(entries)
+            replay(0, "--strict")
+            baseline.write_text(entries + "lost/all.cases 1\n")
+            self.assertIn("lost/all.cases missing", replay(1, "--strict"))
+            replay(0, "--strict", "sample")
+            # Trading a check between files keeps the total unchanged.
+            baseline.write_text("sample/one.cases 2\nsample/two.cases 1\n")
+            errors = replay(1, "--strict", "sample")
+            self.assertIn("sample/one.cases expected 2 checks, found 1", errors)
+            self.assertIn("sample/two.cases expected 1 checks, found 2", errors)
+            baseline.write_text(entries)
+            (sample / "one.cases").rename(sample / "new.cases")
+            errors = replay(1, "--strict")
+            self.assertIn("sample/one.cases missing", errors)
+            self.assertIn("sample/new.cases added", errors)
+            replay(0)
+            for extra in ("sample/one.cases 1", "sample/bad.cases nope"):
+                baseline.write_text(entries + extra)
+                self.assertIn("baseline.txt at line 3", replay(1, "--strict"))
+
+    def test_malformed_expectations_fail_before_calling_law(self):
+        for line in ("check", "check = ", "check = typo", "check = okay", "check = error",
+                     "check unused = ok", "ask accepted() = error", "plan action",
+                     "plan = policy", "plan action = typo", "roundtrip", "roundtrip = bogus"):
+            with self.subTest(line=line), patch.object(check, "law") as law:
+                with self.assertRaises(check.Failure):
+                    self.scenario.run(self.folder, line)
+                law.assert_not_called()
+
+    def test_roundtrip_requires_both_runs_to_succeed(self):
+        text = (self.folder / "before.law").read_text()
+        transcribe = (0, text, "")
+        good, bad = (0, "matching", ""), (1, "matching", "interrupted")
+        for first, second in [(bad, bad), (bad, good), (good, bad)]:
+            replies = [transcribe, transcribe, first, second]
+            with patch.object(check, "law", side_effect=replies), \
+                    self.assertRaisesRegex(check.Failure, "run failed: interrupted"):
+                self.scenario.run(self.folder, "roundtrip = same")
 
     def test_unmodified(self):
         self.scenario.run(self.folder, self.compare)

@@ -18,6 +18,14 @@ yes person(Smith)
 
 # votes counted for each line; not_voting carries the rest of the whole number
 input tally(Body, Line, V) closed
+# Of those recorded as not voting, how many attended? An omitted count
+# matters only when the votes cast do not already establish a quorum.
+type Attendance = 0, 3, 4, 5, 16, 23
+unit Attendance = 1
+unit V = 1
+input present_nonvoters(Attendance) closed
+assume count n:Attendance (present_nonvoters(n)) <= 1
+assume every n:Attendance (not present_nonvoters(n) or n <= sum v:V (tally(@in_senate,@not_voting,v)))
 input absent(State) closed
 # A ballot records the state’s selection. Only a represented state can cast it.
 input ballot(State, Line) closed
@@ -52,8 +60,11 @@ define vice_rank_settled(c:Line)
   under "Whole Senate group fits" if count d:Line (above(@for_vice,d,c) or (person(d) and some w:V (tally(@for_vice,c,w) and tally(@for_vice,d,w)))) <= 2
 define runner(c:Line) when vice_rank_settled(c)
   under 12 Two highest numbers if person(c) and not some d:Line (majority(@for_vice,d)) and some w:V (tally(@for_vice,c,w)) and count d:Line (above(@for_vice,d,c)) < 2
-define seated()
-  under 12 Two thirds of the Senators if some x:Line (some n:V (tally(@in_senate,x,n))) and 3 * sum x:Line, v:V (person(x) and tally(@in_senate,x,v)) >= 2 * sum x:Line, v:V (tally(@in_senate,x,v))
+define attendance_known()
+  under "Participation suffices" if 3 * sum x:Line, v:V (person(x) and tally(@in_senate,x,v)) >= 2 * sum x:Line, v:V (tally(@in_senate,x,v))
+  under "Attendance return" if some n:Attendance (present_nonvoters(n))
+define seated() when attendance_known()
+  under 12 Two thirds of the Senators if some x:Line (some n:V (tally(@in_senate,x,n))) and 3 * (sum x:Line, v:V (person(x) and tally(@in_senate,x,v)) + sum n:Attendance (present_nonvoters(n))) >= 2 * sum x:Line, v:V (tally(@in_senate,x,v))
 define vice_president(c:Line)
   under 12 Electors of the Vice-President if majority(@for_vice,c)
   under 12 Senate if runner(c) and seated() and majority(@in_senate,c)

@@ -553,6 +553,10 @@ private def recursion : IO Unit := do
   check title "owns(Bo,close)" "never"
   check title "owns(Cy,close)" "never" {repeal := ["Power"]}
   let src ← IO.FS.readFile "books/title.law"
+  -- The power clause alone gives no priority between simultaneous filings.
+  let two ← get (parse (src ++ "\nyes filed(Ada,Cy,open)"))
+  check two "owns(Cy,noon)" "always"
+  check two "owns(Bo,noon)" "?first"
   reject (src ++ "\nyes next(close,open)") "cycle"
   reject "type T = a, b\ndefine p(x:T)\nunder Bad if x = @a and not p(@a)" "p(a)"
   reject "input loop()\nvary loop() = edge\ndefine p()\nunder Open if loop() and not p()" "cycle"

@@ -1,0 +1,13 @@
+# Ratification, operation and repeal
+
+## Scope
+
+[Article V and the two amendments](SOURCE.md) are read for one article, proposed mode and observation date at a time. The book separates ratification, lapse, operation and repeal. A hypothetical article tests the consent proviso. The general variant also subjects the repealing article to repeal.
+
+## Evidence
+
+The record stipulates complete tables of proposed modes, threshold crossings, lapse clauses, deprivations and consents. A missing assessment for the seven-year period remains open. The [dated version](dated.parts) requires a single submission and an identifiable crossing in the proposed mode to settle that question. [Individual ratifications](ratifications.parts) derive the crossing from a dated legislative record for XVIII only. Unlisted states on that roll have yet to ratify at its cutoff.
+
+## Checks
+
+Compare “A threshold crossing alone leaves the assessment unsettled” with “section 3 from the dates” in [the records](amendment.cases). The same threshold date supports a definite outcome once submission is known. An earlier submission can defeat operation despite ratification. The examples use the listed anniversaries and do not decide whether a later attempt to extend a deadline would be valid.

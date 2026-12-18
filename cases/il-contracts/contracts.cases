@@ -32,3 +32,13 @@ yes acceptance_notice(שירות,3)
 == An extra date cannot supply a convenient witness
 yes arrived(מכר,4)
 ? ask can_retract(מכר) = error no admissible
+
+== The same notices concern either the sale or the lease
+vary offer_notice(מכר,1) = sale
+vary offer_notice(שכירות,1) = not sale
+vary acceptance_notice(מכר,2) = sale
+vary acceptance_notice(שכירות,2) = not sale
+? ask can_revoke(מכר) = sale
+? ask can_retract(מכר) = sale
+? ask can_revoke(שכירות) = not sale
+? ask can_retract(שכירות) = not sale

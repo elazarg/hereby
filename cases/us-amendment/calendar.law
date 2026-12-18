@@ -1,0 +1,10 @@
+# Gregorian anniversary, 7 years, leap convention feb28, no adjustment.
+type Cutoff = 19241218, 19260116, 19270116, 19270117, 19400220, 19401205
+point Cutoff = yyyymmdd
+input anniversary(Date, Cutoff) closed
+yes anniversary(19171218, 19241218)
+yes anniversary(19190116, 19260116)
+yes anniversary(19200116, 19270116)
+yes anniversary(19200117, 19270117)
+yes anniversary(19330220, 19400220)
+yes anniversary(19331205, 19401205)

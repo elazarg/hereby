@@ -10,4 +10,4 @@ The record stipulates complete tables of proposed modes, threshold crossings, la
 
 ## Checks
 
-Compare “A threshold crossing alone leaves the assessment unsettled” with “section 3 from the dates” in [the records](amendment.cases). The same threshold date supports a definite outcome once submission is known. An earlier submission can defeat operation despite ratification. The examples use the listed anniversaries and do not decide whether a later attempt to extend a deadline would be valid.
+Compare “A threshold crossing alone leaves the assessment unsettled” with “section 3 from the dates” in [the records](amendment.cases). The same threshold date supports a definite outcome once submission is known. An earlier submission can defeat operation despite ratification. The seven-year comparison uses the supplied [calendar](calendar.law). The one-year commencement example uses an integer offset on its limited roster. The examples use the listed anniversaries and do not decide whether a later attempt to extend a deadline would be valid.

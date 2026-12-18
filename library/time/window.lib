@@ -1,0 +1,4 @@
+concept calendar.window@1
+sorts Date Cutoff
+rules window.law
+contract window.contract

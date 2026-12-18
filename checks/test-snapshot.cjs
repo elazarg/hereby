@@ -65,6 +65,8 @@ try {
   assert.equal(check(separate,binding(separate)).comparison,'no common tuples');
   const council=valid('review','examples/decision/council.parts','examples/decision/council-half.parts','vote.passed');
   assert.equal(check(council,binding(council)).changedGrounds,3);
+  valid('ask','cases/uk-nullity/dated.parts','period.through(20190301,20220301)');
+  valid('review','cases/us-amendment/dated.parts','cases/us-amendment/general-dated.parts','operative');
   for(const [op,flag] of [['ask','--all'],['ask','--some'],['why','--vary'],['why','--without']])
     valid(op,'books/market.law','covered()',flag,op==='ask'?'pass':'8.4 At least one');
   valid('ask',b,'ok()','--all','x');

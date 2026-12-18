@@ -6,3 +6,10 @@ record legislatures.law
 supply three_fourths
 extend State
 extend Date
+book calendar.law
+use ../../library/time/window.lib as period expect calendar.window@1
+bind period.Date Date
+bind period.Cutoff Cutoff
+bind period.endpoint anniversary
+record extra-date.law
+extend Cutoff

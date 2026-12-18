@@ -1,7 +1,7 @@
 chess-castling/castling.cases 22
 cisg-formation/formation.cases 36
 colregs/collision.cases 31
-de-appropriation/payment.cases 28
+de-appropriation/payment.cases 31
 eu-flight/flight.cases 46
 http-preconditions/precedence.cases 28
 il-agency/agency.cases 33

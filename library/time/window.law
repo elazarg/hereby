@@ -1,0 +1,12 @@
+# The two rosters share a civil date axis. A calendar supplies the
+# final date. The client chooses whether that date is included.
+point Date = yyyymmdd
+point Cutoff = yyyymmdd
+input endpoint(Date,Cutoff)
+
+define identified(s:Date)
+  under "One endpoint on or after the start" if count e:Cutoff (endpoint(s,e)) = 1 and some e:Cutoff (endpoint(s,e) and s <= e)
+define through(s:Date,t:Date) when identified(s)
+  under "Through the last day" for e:Cutoff if endpoint(s,e) and s <= t and t <= e
+define until(s:Date,t:Date) when identified(s)
+  under "Up to the last day exclusively" for e:Cutoff if endpoint(s,e) and s <= t and t < e

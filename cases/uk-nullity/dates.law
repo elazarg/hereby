@@ -1,5 +1,5 @@
 # Exactly one marriage and one institution date are needed to decide the
-# period here. Adding 30000 encodes anniversaries on this sample roster only.
+# period here. The client includes the calendar’s last day.
 type Date = 20190301, 20220228, 20220301, 20220302
 point Date = yyyymmdd
 input wedding(Date) closed
@@ -10,4 +10,4 @@ assume count d:Date (instituted(d)) <= 1
 define period_dated()
   under "Both dates supplied" for m:Date, p:Date if wedding(m) and instituted(p)
 define within_three_years() when period_dated()
-  under "13(2)(a) Three years from the marriage" for m:Date, p:Date if wedding(m) and instituted(p) and m <= p and p <= m + 30000
+  under "13(2)(a) Three years from the marriage" for m:Date, p:Date if wedding(m) and instituted(p) and period.through(m,p)

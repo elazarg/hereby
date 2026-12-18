@@ -1,0 +1,9 @@
+# Missing calendar entries are gaps in coverage. Conflicting entries
+# and reversed periods are also errors in the supplied calendar.
+define identified(s:Date)
+define through(s:Date,t:Date)
+define until(s:Date,t:Date)
+define coherent(s:Date)
+  under "Every supplied endpoint is usable" if not some e:Cutoff (endpoint(s,e)) or identified(s)
+define boundary(s:Date,t:Date)
+  under "The endpoint is the only difference" if not identified(s) or ((not until(s,t) or through(s,t)) and (not through(s,t) or until(s,t) or some e:Cutoff (endpoint(s,e) and e = t)) and (not some e:Cutoff (endpoint(s,e) and t = e) or (through(s,t) and not until(s,t))))

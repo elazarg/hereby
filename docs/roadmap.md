@@ -7,7 +7,7 @@
 | 0. Reproduce the baseline | Can we tell whether a change broke a known example? | Checked and hardened |
 | 1. Review the books | Are omissions, identities and result ranges intentional? | Reviewed all 22 primary books. [Decisions](milestones.md) |
 | 2. Preserve the meaning of an answer | Can a second reader reproduce a reported change, including a change of scope or reason? | [Versioned snapshots and replay](amendments.md#saving-and-replaying-a-result) |
-| 3. Share domain calculations | Can two books rely on one calculation while stating different rules? | Pilots proposed |
+| 3. Share domain calculations | Can two books rely on one calculation while stating different rules? | [Civil periods](../examples/calendar/README.md) applied to two sources |
 | 4. Compare independent implementations | Can we say precisely where another implementation agrees? | Optional, requires a willing client |
 
 Milestones 1 and 2 define the first stability target. A calendar, a Python package, a faster backend and a proof of the whole compiler can each wait. Fix correctness failures at any stage. Keep experimental work independently runnable.
@@ -21,7 +21,7 @@ bash checks/stability.sh
 bash checks/stability.sh --all
 ```
 
-The default builds the executable, runs the Lean tests, tests the source-case runner, replays all [source cases](../cases/README.md) in strict mode and checks the [decision examples](../examples/decision/README.md). Strict mode fails on empty selections, unexecuted expectations and known gaps. Use the ordinary case runner while developing a new example.
+The default builds the executable, runs the Lean tests, tests the source-case runner, replays all [source cases](../cases/README.md) in strict mode and checks the [decision examples](../examples/decision/README.md) and [calendars](../examples/calendar/README.md). Strict mode fails on empty selections, unexecuted expectations and known gaps. Use the ordinary case runner while developing a new example.
 
 Add `--legacy` for the [comparison with the archived engine](kernel.md#what-we-compare) and `--reader` to regenerate the local [reader](../views/README.md) and test it in Chromium. The reader checks need Node, the Playwright module and its Chromium browser or a compatible executable selected with `CHROMIUM`. `--all` includes both. These checks do not publish anything or run the separate research packages.
 
@@ -40,7 +40,7 @@ Work through the [source inventory](definitions.md#where-to-look-next) in order 
 
 Use `audit` and `reopen` to find consequential defaults. A complete table is appropriate for a stipulated roll of votes. An incomplete history of notices needs a different justification. Any assumption excluding a difficult case needs a reason independent of the property being tested. Put client requirements in a [contract](types.md) and show that a plausible wrong binding or missing value fails it.
 
-**First completed pair.** [Nullity and amendment periods](../cases/README.md#period-assessments-and-dates) accept either a supplied judgment or an assessment derived from dates. Source scenarios test the dates and the chosen endpoint. Separately, [the projection test](../Tests.lean) feeds the computed assessment to the simpler book. It checks every original conclusion and direct application over 80 settings of three example assemblies. This establishes agreement on the selected downstream questions. It cannot validate the calendar convention.
+**First completed pair.** [Nullity and amendment periods](../cases/README.md#period-assessments-and-dates) accept either a supplied judgment or an assessment derived from dates. Source scenarios test the dates and the chosen endpoint. Separately, [the projection test](../Tests.lean) feeds the computed assessment to the simpler book. It checks every original conclusion and direct application over 576 settings of three example assemblies. This establishes agreement on the selected downstream questions. It cannot validate the calendar convention.
 
 **Exit.** Each primary case has a review entry, an explicit evidence boundary and a pair of records exposing its most consequential distinction. Every discovered error has a regression. Record an intentional simplification with an example of a question it cannot answer. Check that the generated reading exposes the same boundary in every published language.
 

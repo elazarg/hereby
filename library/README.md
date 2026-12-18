@@ -7,6 +7,7 @@ A shared definition fixes a computation. The importing book specifies what its p
 | [decision.majority@1](decision/majority.lib) | More than half the eligible voters favour the proposal | Voters, proposals, eligibility and affirmative votes |
 | [decision.half@1](decision/half.lib) | At least half of a nonempty electorate favour the proposal | The same four bindings |
 | [duty.performance@1](performance.lib) | An applicable duty is met exactly when the conduct conforms. An inapplicable duty has neither status. | Subject, obligation and conduct at a common review point |
+| [calendar.window@1](time/window.lib) | Two [civil period](../examples/calendar/README.md) comparisons with an included or excluded endpoint | A start and observation roster, a cutoff roster on the same axis and a calendar mapping starts to endpoints |
 | [order.strict@1](order.lib) | Strict ascending order on a numeric scale | The scale, the timestamps and the choice of events |
 | [evidence.admitted@1](evidence.lib) | Support, opposition and disagreement among admitted sources | Sources, issues, admissibility and positions on each issue |
 | [example.unopposed@1](../examples/parts/unopposed.lib) | A finding requires unopposed support | The evidence for and against a claim |

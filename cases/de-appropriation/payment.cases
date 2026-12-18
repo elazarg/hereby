@@ -71,3 +71,13 @@ yes owes(rent,600)
 yes owes(tax,400)
 yes paid(500)
 ? verify allocation.contract = fails conserved()
+
+== Half a unit per debt needs a precision or rounding decision
+type Amount = 1, 2
+type Payment = 1
+yes owes(rent,2)
+yes owes(tax,2)
+yes paid(1)
+? ask credited(rent,1) = never
+? ask credited(tax,1) = never
+? verify allocation.contract = fails conserved()

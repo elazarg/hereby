@@ -751,13 +751,21 @@ private def agreement : IO Unit := do
 /-- Feed the old book just the answers to its original questions. Its
     conclusions and its clause applications must still agree, including
     their witnesses, for every admissible setting of this example. -/
-private def projection (book detailed : Book) (supply : String) : IO Nat := do
+private def projection (book detailed : Book) (supply : String) (interfaceOnly := false) : IO Nat := do
   let expanded ← get detailed.build
   let names := book.inputs.map Input.name
   let external := detailed.evidence.filter fun row => names.contains row.1.name
   let supplied := expanded.outputs.filter fun a => names.contains a.name
   expect (supplied.any (·.name == supply)) s!"missing {supply}"
-  let ps := expanded.parameters (expanded.outputs.map Wire.cell)
+  -- The interface includes original conclusions, direct grounds, and
+  -- answers supplied to the old book. Private library queries can have
+  -- independent coverage cells that none of these observations reads.
+  let publicNames := book.relations.map Relation.name
+  let answers := expanded.outputs.filter (publicNames.contains ·.name)
+  let grounds := expanded.grounds.filter (publicNames.contains ·.head.name)
+  let ports := if interfaceOnly then (supplied ++ answers).map Wire.cell ++ grounds.map Wire.ground
+    else expanded.outputs.map Wire.cell
+  let ps := expanded.parameters ports
   expect (ps.length ≤ 16) "too many settings for projection"
   let mut checked := 0
   for bits in Decision.settings ps do
@@ -782,7 +790,7 @@ private def periods : IO Unit := do
     let summary ← get (Text.read (← IO.FS.readFile (root ++ base ++ ".law")))
     let dated := (← Compose.load (root ++ assembly ++ ".parts")).book
     let facts ← get (Text.read record)
-    projection summary {dated with evidence := dated.evidence ++ facts.evidence} supplied
+    projection summary {dated with evidence := dated.evidence ++ facts.evidence} supplied (interfaceOnly := true)
   let uk ← comparePeriod "uk-nullity" "rules" "dated" "within_three_years"
     "yes present(consent)
 vary leave() = granted
@@ -801,7 +809,7 @@ yes lapse_clause(XXI)
 yes three_fourths(XXI,conventions,19331205)
 vary submitted(XXI,19330220) = timely
 vary submitted(XXI,19171218) = not timely")
-  expect (checks == 80) "changed number of period projections"
+  expect (checks == 576) "changed number of period projections"
   IO.println s!"periods · {checks} settings, including incomplete dates, leave and repeal"
 
 private def parts : IO Unit := do

@@ -1,6 +1,5 @@
 # This record is limited to XVIII and legislative ratifications.
 point Day = yyyymmdd
-point Date = yyyymmdd
 input ratified(State, Day) closed
 assume every s:State (count d:Day (ratified(s,d)) <= 1)
 define threshold(t:Date)

@@ -1,0 +1,11 @@
+# One submission and one threshold crossing in the proposed mode are
+# needed for the comparison. The crossing can itself be a derived result.
+# Adding 70000 encodes anniversaries on this sample roster only.
+input submitted(Article, Date) closed
+assume every a:Article (count d:Date (submitted(a,d)) <= 1)
+assume every a:Article (count m:Mode (mode(a,m)) <= 1)
+
+define period_dated(a:Article)
+  under "Both dates identified" if some s:Date (submitted(a,s)) and count r:Date (some m:Mode (mode(a,m) and three_fourths(a,m,r))) = 1
+define within_seven_years(a:Article) when period_dated(a)
+  under "Section 3 Within seven years of submission" for s:Date, m:Mode, r:Date if submitted(a,s) and mode(a,m) and three_fourths(a,m,r) and s <= r and r <= s + 70000

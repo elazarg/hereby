@@ -1,4 +1,5 @@
 """The runner must reject a damaged CLI result even if other commands work."""
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -52,6 +53,32 @@ define accepted()
             self.scenario.run(self.folder, "ask accepted() = awaiting filed()")
             with self.assertRaises(check.Failure):
                 self.scenario.run(self.folder, "ask accepted() = awaiting filed() for withdrawn()")
+
+    def test_unknown_selection_fails_before_build(self):
+        with patch("sys.stderr", new_callable=io.StringIO) as errors, self.assertRaises(SystemExit) as stop:
+            check.main(["uk-nullity", "missing-study", "--no-build"])
+        self.assertEqual(stop.exception.code, 2)
+        self.assertIn("missing-study", errors.getvalue())
+
+    def test_strict_run_rejects_empty_pending_and_known_gaps(self):
+        case = self.folder / "cases" / "sample"
+        case.mkdir(parents=True)
+        source = case / "test.cases"
+        def run_line(tmp, line):
+            if line == "gap":
+                raise check.Failure("expected gap")
+
+        with patch.object(check, "ROOT", str(self.folder)), patch("sys.stdout", io.StringIO()), \
+                patch("sys.stderr", io.StringIO()), patch.object(check.Scenario, "run", side_effect=run_line):
+            def replay(*flags):
+                return check.main(["sample", "--no-build", *flags])
+            self.assertEqual(replay("--strict"), 1)
+            source.write_text("? good\n")
+            self.assertEqual(replay("--strict"), 0)
+            for marker in ("!", "~"):
+                source.write_text("? good\n" + marker + " gap\n")
+                self.assertEqual(replay(), 0)
+                self.assertEqual(replay("--strict"), 1)
 
     def test_unmodified(self):
         self.scenario.run(self.folder, self.compare)

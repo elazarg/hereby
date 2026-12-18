@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the curated source cases against the `law` command.
 
-    python3 -B cases/check.py [case ...] [--no-build] [--verbose]
+    python3 -B cases/check.py [case ...] [--no-build] [--verbose] [--strict]
 
 A case is a directory holding one or more `*.cases` files. The format is
 described in cases/README.md. Expected answers come from the cited source,
@@ -11,6 +11,7 @@ engine is known to fail today: it runs, counts as a gap, and is reported the
 day it passes. A line starting with `~` records an expectation the notation
 cannot yet express. It is counted and never executed.
 """
+import argparse
 import itertools, json, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -440,15 +441,28 @@ def read(case, path):
 
 
 def main(argv):
-    verbose = "--verbose" in argv
-    if "--no-build" not in argv:
-        subprocess.run(["lake", "build", "law"], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    parser = argparse.ArgumentParser(description="Replay the source cases.")
+    parser.add_argument("cases", nargs="*")
+    parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--no-build", action="store_true")
+    parser.add_argument("--strict", action="store_true",
+                        help="require executable checks in each selected case and no gaps or pending items")
+    args = parser.parse_intermixed_args(argv)
+    verbose = args.verbose
     here = os.path.join(ROOT, "cases")
-    chosen = [a for a in argv if not a.startswith("--")]
-    cases = sorted(d for d in os.listdir(here) if os.path.isdir(os.path.join(here, d)))
+    cases = sorted(d for d in os.listdir(here) if os.path.isdir(os.path.join(here, d))
+                   and not d.startswith(".") and d != "__pycache__")
+    unknown = set(args.cases) - set(cases)
+    if unknown:
+        parser.error("unknown case: " + ", ".join(sorted(unknown)))
+    if not cases:
+        parser.error("no source cases found")
+    if not args.no_build:
+        subprocess.run(["lake", "build", "law"], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     total = [0, 0, 0, 0]
+    empty = []
     for name in cases:
-        if chosen and name not in chosen:
+        if args.cases and name not in args.cases:
             continue
         case = os.path.join(here, name)
         files = sorted(f for f in os.listdir(case) if f.endswith(".cases"))
@@ -473,6 +487,8 @@ def main(argv):
                                 print("  ok    %s · %s" % (s.name, line))
                         except Failure as e:
                             failed.append("%s · %s\n      %s" % (s.name, line, e))
+        if not passed and not failed:
+            empty.append(name)
         if not files:
             state = "no executable cases yet"
         else:
@@ -489,7 +505,9 @@ def main(argv):
             print("  NOW PASSES, move from ! to ?  " + c)
         total = [total[0] + passed, total[1] + len(failed) + len(closed), total[2] + gaps, total[3] + pending]
     print("%-26s %d passed, %d failed, %d gaps, %d pending" % ("total", *total))
-    return 1 if total[1] else 0
+    if args.strict and empty:
+        print("No executable checks for " + ", ".join(empty), file=sys.stderr)
+    return int(bool(total[1] or (args.strict and (empty or total[2] or total[3]))))
 
 
 if __name__ == "__main__":

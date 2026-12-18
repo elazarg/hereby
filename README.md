@@ -4,6 +4,8 @@ Write a finite set of rules. Ask what follows, which facts or provisions the ans
 
 The starting point is an ordinary question about a tuple. The answer is a condition. A clause application has its own condition, so the reason can change even when the answer stays the same.
 
+The [design](docs/design.md) explains what a book represents, where each kind of definition belongs and how far an answer can be trusted. The [roadmap](docs/roadmap.md) describes the stability target and the tests for extending it.
+
 ## Try it
 
 Use the Lean version in `lean-toolchain`. The main package has no external library dependencies.
@@ -210,4 +212,4 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 
 The [book review](docs/book-review.md) gives counterexamples where fluent wording or missing evidence can conceal a modeling choice. [Inspect the record](docs/books.md#inspecting-the-record) with `audit`, reopen selected facts together with `reopen` or check a computed result against a finite type with `value ... --into`.
 
-Run `bash checks/compare.sh` for the differential suite. Run `python3 -B cases/check.py` for the [22 source cases](cases/README.md), `python3 -B cases/test_runner.py` to check the runner and `python3 -B examples/decision/check.py` to replay the amendments.
+Run `bash checks/stability.sh` for the Lean tests, the [22 source cases](cases/README.md), the runner checks and amendment replays. Add `--legacy` for the archived comparison, `--reader` for the browser checks or `--all` for both. See the [prerequisites](docs/roadmap.md#0--reproduce-the-baseline).

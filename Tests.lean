@@ -752,7 +752,7 @@ private def projection (book detailed : Book) (supply : String) : IO Nat := do
   let names := book.inputs.map Input.name
   let external := detailed.evidence.filter fun row => names.contains row.1.name
   let supplied := expanded.outputs.filter fun a => names.contains a.name
-  expect (!supplied.isEmpty) s!"missing {supply}"
+  expect (supplied.any (·.name == supply)) s!"missing {supply}"
   let ps := expanded.parameters (expanded.outputs.map Wire.cell)
   expect (ps.length ≤ 16) "too many settings for projection"
   let mut checked := 0
@@ -769,6 +769,36 @@ private def projection (book detailed : Book) (supply : String) : IO Nat := do
     checked := checked + 1
   expect (checked > 0) s!"empty comparison for {supply}"
   return checked
+
+/-- Replacing a period assessment with a calculation must preserve every
+    downstream answer and direct ground, even when the dates are incomplete. -/
+private def periods : IO Unit := do
+  let comparePeriod := fun (folder base assembly supplied record : String) => do
+    let root := "cases/" ++ folder ++ "/"
+    let summary ← get (Text.read (← IO.FS.readFile (root ++ base ++ ".law")))
+    let dated := (← Compose.load (root ++ assembly ++ ".parts")).book
+    let facts ← get (Text.read record)
+    projection summary {dated with evidence := dated.evidence ++ facts.evidence} supplied
+  let uk ← comparePeriod "uk-nullity" "rules" "dated" "within_three_years"
+    "yes present(consent)
+vary leave() = granted
+vary wedding(20190301) = documented
+vary instituted(20220301) = anniversary
+vary instituted(20220302) = not anniversary"
+  let mut checks := uk
+  for (base,assembly) in [("rules","dated"),("general","general-dated")] do
+    checks := checks + (← comparePeriod "us-amendment" base assembly "within_seven_years"
+      "yes mode(XVIII,legislatures)
+yes lapse_clause(XVIII)
+yes three_fourths(XVIII,legislatures,19190116)
+vary submitted(XVIII,19171218) = filed
+yes mode(XXI,conventions)
+yes lapse_clause(XXI)
+yes three_fourths(XXI,conventions,19331205)
+vary submitted(XXI,19330220) = timely
+vary submitted(XXI,19171218) = not timely")
+  expect (checks == 80) "changed number of period projections"
+  IO.println s!"periods · {checks} settings, including incomplete dates, leave and repeal"
 
 private def parts : IO Unit := do
   let lex ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
@@ -1520,6 +1550,7 @@ def main : IO Unit := do
   inspectClaims
   contexts
   parts
+  periods
   publication
   validation
   conditions

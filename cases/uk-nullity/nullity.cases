@@ -17,12 +17,14 @@ vary final() = order
 
 == 13(2): lack of consent, pleaded after three years; leave lifts the bar
 yes present(consent)
+no within_three_years()
 vary leave() = granted
 ? ask order() = granted
 
 == 12(b), 12(f), 13(2), 13(3): two grounds, one barred twice, the other not limited in time
 yes present(refusal)
 yes present(pregnancy)
+no within_three_years()
 ? ask order() = always
 ? why order() = 12 Annulment [g=refusal]!
 ? ask barred(pregnancy) = always
@@ -45,8 +47,19 @@ yes unjust()
 ? why order() = 11 Declaration [g=age]!
 ? ask married(before) = never
 
+== Silence about the period is not a finding that proceedings were late
+yes present(consent)
+? ask in_time() = pending within_three_years()
+? ask order() = pending within_three_years()
+
+== With leave the missing assessment is immaterial
+yes present(consent)
+yes leave()
+? ask order() = always
+
 == 13(2)(a): married 1 March 2019; proceedings one day before, or one day after, the third anniversary
 yes present(consent)
+book dated.parts
 yes wedding(20190301)
 vary instituted(20220228) = february
 vary instituted(20220302) = not february
@@ -57,3 +70,27 @@ vary instituted(20220302) = not february
 yes wedding(20220228)
 yes instituted(20190301)
 ? ask in_time() = never
+
+== The dated source covers the anniversary itself in this reading
+yes wedding(20190301)
+yes instituted(20220301)
+? ask in_time() = always
+? why within_three_years() = 13(2)(a) Three years from the marriage [m=20190301, p=20220301]!
+
+== A missing filing date leaves the comparison outside its coverage
+yes present(consent)
+yes wedding(20190301)
+? ask in_time() = awaiting period_dated() for within_three_years()
+? ask order() = awaiting period_dated() for within_three_years()
+
+== The dated source cannot also take a verdict as evidence
+yes wedding(20190301)
+yes instituted(20220302)
+yes within_three_years()
+? check = error not an input within_three_years
+
+== Two filing dates do not identify a single filing
+yes wedding(20190301)
+yes instituted(20220228)
+yes instituted(20220302)
+? check = error no admissible world

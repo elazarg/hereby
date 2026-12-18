@@ -1,0 +1,76 @@
+# Stabilizing Law
+
+**First make an existing book safe to question, change and compare.** The near-term deliverable is a finite reference implementation with inspectable assumptions and reproducible answers. The [design](design.md) sets out the domains and boundaries. This plan orders work by what can invalidate a result.
+
+| Milestone | Decision it enables | State |
+| --- | --- | --- |
+| 0. Reproduce the baseline | Can we tell whether a change broke a known example? | Available locally |
+| 1. Review the books | Are omissions, identities and result ranges intentional? | Two timing examples completed. Next priority |
+| 2. Preserve the meaning of an answer | Can a second reader reproduce a reported change, including a change of scope or reason? | Partial support in the CLI |
+| 3. Share domain calculations | Can two books rely on one calculation while stating different rules? | Pilots proposed |
+| 4. Compare independent implementations | Can we say precisely where another implementation agrees? | Optional, requires a willing client |
+
+Milestones 1 and 2 define the first stability target. A calendar, a Python package, a faster backend and a proof of the whole compiler can each wait. Fix correctness failures at any stage. Keep experimental work independently runnable.
+
+## 0 · Reproduce the baseline
+
+Run from the repository root with the pinned Lean toolchain and Python 3.
+
+```sh
+bash checks/stability.sh
+bash checks/stability.sh --all
+```
+
+The default builds the executable, runs the Lean tests, tests the source-case runner, replays all [source cases](../cases/README.md) in strict mode and checks the [decision examples](../examples/decision/README.md). Strict mode fails on empty selections, unexecuted expectations and known gaps. Use the ordinary case runner while developing a new example.
+
+Add `--legacy` for the [comparison with the archived engine](kernel.md#what-we-compare) and `--reader` to regenerate the local [reader](../views/README.md) and test it in Chromium. The reader checks need Node, the Playwright module and its Chromium browser or a compatible executable selected with `CHROMIUM`. `--all` includes both. These checks do not publish anything or run the separate research packages.
+
+The initial full run covers 509 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+
+## 1 · Review the books before expanding them
+
+Work through the [source inventory](definitions.md#where-to-look-next) in order of risk. For each book record the question it answers, the reading and its source, the unit of observation, who supplies each judgment, which lists are complete and what a result promises. Keep this beside the book in ordinary prose. Use an executable scenario for each consequential distinction.
+
+| Start here | Probe | Required evidence |
+| --- | --- | --- |
+| Time and proof | Remove a date, supply a conflicting assessment, move the event one step across a boundary | The answer follows the declared source of the judgment. Show which input remains unsettled and a case where it no longer matters. |
+| Notices, transfers and hearings | Change only the person, object or proceeding. File two transfers at the same time in the [title example](../books/title.law). | Identify the intended key. Expose multiple successors or justify an exclusion. Test that an unrelated record cannot discharge the obligation. |
+| Amounts and thresholds | Remove a candidate result, repeat one ground, force a tie | Check existence, uniqueness or conservation where promised. The [ledger](../books/ledger.law) counts the rent once even with two grounds. |
+| Readings, observation and power | Keep the act fixed and change only the reading, a report or the actor's authority | Separate the act, its effect, a possible breach and what the actor can establish. Retain indistinguishable records requiring different actions. |
+
+Use `audit` and `reopen` to find consequential defaults. A complete table is appropriate for a stipulated roll of votes. An incomplete history of notices needs a different justification. Any assumption excluding a difficult case needs a reason independent of the property being tested. Put client requirements in a [contract](types.md) and show that a plausible wrong binding or missing value fails it.
+
+**First completed pair.** [Nullity and amendment periods](../cases/README.md#period-assessments-and-dates) accept either a supplied judgment or an assessment derived from dates. Source scenarios test the dates and the chosen endpoint. Separately, [the projection test](../Tests.lean) feeds the computed assessment to the simpler book. It checks every original conclusion and direct application over 80 settings of three example assemblies. This establishes agreement on the selected downstream questions. It cannot validate the calendar convention.
+
+**Exit.** Each primary case has a review entry, an explicit evidence boundary and a pair of records exposing its most consequential distinction. Every discovered error has a regression. Record an intentional simplification with an example of a question it cannot answer. Check that the generated reading exposes the same boundary in every published language.
+
+## 2 · Preserve the meaning of an answer
+
+Start with [amendment review](amendments.md). Today a changed answer on a common tuple has a replay. Changes confined to a direct ground or to the admitted records have conditions but lack their own replayed examples.
+
+1. Specify a small versioned result format for a question and for a comparison. Preserve the assembly and record revision, target and units, assumptions, parameter identities, quantifiers and switches, admissible domain and condition. Make validation errors, inconsistent evidence, uncovered cells and resource limits distinguishable.
+2. Compare rosters and admitted records first. Retain examples for each nonempty difference, including a disjoint comparison. For a lost record show the original outcome and the rejection on the other side. An added tuple needs its identity and roster change. It has no prior verdict.
+3. Replay changed direct grounds even when the answer stays fixed. Keep clause label, target and witnesses distinct from the editorial identity of a provision across versions. Test a label rename, a changed witness and a changed premise behind an unchanged direct ground. Require explicit correspondence when names change meaning.
+4. Re-evaluate examples on the original models. Replacing a varying input with a constant can change what a rule over alternatives sees. Keep the fixed record and the chosen setting separate.
+
+**Exit.** A small independent reader can reconstruct each distinction from saved results. It rejects a corrupted example, an incompatible version and a comparison with unjustified alignment. A no-overlap result cannot be mistaken for universal agreement. The CLI and the reader agree on the same fixtures.
+
+Until then treat the current JSON as revision-specific. Document incompatible changes with a before/after fixture and migration instructions. Once versioned, keep fixtures for each supported version and announce changes of meaning with a new version. Wording, layout and internal circuit shape stay free to evolve.
+
+## 3 · Share calculations where the conventions agree
+
+Start with one pair of reviewed books. For time, distinguish order, elapsed days, civil anniversaries and business calendars. A book selects the triggering event, endpoint and exceptions. A calendar supplies the dated operations and states its coverage. Test an exact boundary, a leap day, a closed day and an exhausted calendar. For quantities, start from the [allocation checks](../cases/de-appropriation/allocation.contract). Make precision, rounding stage and remainder explicit before considering new numeric primitives.
+
+**Exit per library.** Two independent clients can bind it with checked units and explicit conventions. A change of convention affects only the intended scenarios. A missing entry or unrepresentable result stays visible. Keep bespoke judgments in their books until these conditions hold.
+
+## 4 · Compare one outside implementation
+
+Use one agreed calculation with a finite input range. Map records in both directions, specify the observations and report uncovered inputs on either side. Compare results on the overlap, replay a mismatch, then deliberately introduce a boundary error and a missing input. A client that produces only an amount can agree on amounts while supplying no evidence about grounds.
+
+**Exit.** Someone else can reproduce the comparison, see exactly what it excludes and obtain the same counterexample. Decide on wider integration from that trial. Licensing and distribution are separate decisions for the repository owner. No client language is a dependency of the kernel.
+
+## Parallel research
+
+- **Assurance.** Target the gap between the generated schedule and the hypotheses of the [stratum theorem](kernel.md#what-lean-establishes). Track parsing, grounding, alignment and rendering separately. Keep [metatheory correspondences](realization.md) conditional on their interpretations.
+- **Scale.** Measure grounding, nested alternatives and enumeration separately on fixed questions. Compare any [faster search](../experiments/bitsets/README.md) with enumeration on overlapping sizes and replay its examples. Preserve domain and grounds wherever claimed. The reference limit remains 16 reachable Boolean parameters per enumeration.
+- **Other questions.** Keep weights, interaction, symmetry and preservation in [experiments](../experiments). Promote a result when a real book needs it, the required assumptions can be stated at the boundary and a small independent check can catch an incorrect answer.

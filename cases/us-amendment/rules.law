@@ -9,8 +9,9 @@
 # relations, although no single article at any moment depends on itself.
 type Article = XVIII, XXI, Z
 type Mode = legislatures, conventions
-# Dates are written yyyymmdd, so one year later is the date plus 10000.
+# Adding 10000 encodes the first anniversary on this sample roster only.
 type Date = 19171218, 19190116, 19200116, 19200117, 19330220, 19331205
+point Date = yyyymmdd
 type State = Delaware
 
 # "as the one or the other Mode of Ratification may be proposed by the Congress"
@@ -19,9 +20,8 @@ input mode(Article, Mode) closed
 input three_fourths(Article, Mode, Date) closed
 # section 3 of XVIII and of XXI
 input lapse_clause(Article) closed
-input within_seven_years(Article) closed
-# the date Congress submitted the article to the states
-input submitted(Article, Date) closed
+# The dated assemblies replace this assessment with the comparison.
+input within_seven_years(Article) open
 # Article V, last proviso
 input deprives(Article, State) closed
 input consents(Article, State) closed
@@ -33,8 +33,7 @@ define valid(a:Article, t:Date)
 define inoperative(a:Article)
   under Section 3 Seven years if lapse_clause(a) and not timely(a)
 define timely(a:Article)
-  under Section 3 Period recorded if within_seven_years(a)
-  under Section 3 Within seven years of submission for s:Date, m:Mode, r:Date if submitted(a,s) and mode(a,m) and three_fourths(a,m,r) and s <= r and r <= s + 70000
+  under Section 3 Within the period if within_seven_years(a)
 define repealed(a:Article, t:Date)
   under XXI.1 Repeal if a = @XVIII and valid(@XXI,t) and not inoperative(@XXI)
 define operative(a:Article, t:Date)

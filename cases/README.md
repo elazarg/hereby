@@ -4,11 +4,12 @@ Twenty-two real normative texts, each chosen because it is the plainest instance
 
 ```sh
 python3 -B cases/check.py                 # build, then run everything
+python3 -B cases/check.py --strict        # also reject empty cases, known gaps and pending checks
 python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 495 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text.
+There are 509 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode.
 
 ## What each source is here for
 
@@ -38,6 +39,20 @@ There are 495 executable checks and no pending expectations. Several scenarios s
 | `de-appropriation` | BGB § 366 | A cascade of criteria, each applied only among equals on the earlier ones, ending in proportion. |
 
 Aspects that recur everywhere are tested once on purpose and otherwise ride along. A disputed fact that turns the answer into a condition appears in every case. Alternative grounds and the listing of the ground that decides are checked in `uk-nullity`, exceptions to exceptions in `il-gift` and `eu-flight`, correlated unknowns in `cisg-formation` and `chess-castling`.
+
+## Period assessments and dates
+
+The [nullity](uk-nullity/nullity.cases) and [amendment](us-amendment/amendment.cases) examples each have two ways to answer a timing question. Earlier versions accepted both at once. A positive assessment could override contrary dates, and missing evidence could count as lateness.
+
+| Evidence available | Nullity | Amendment |
+| --- | --- | --- |
+| A supplied assessment | `rules.law` takes `within_three_years()` | `rules.law` and `general.law` take `within_seven_years(Article)` |
+| Dates for the comparison | [dated.parts](uk-nullity/dated.parts) | [dated.parts](us-amendment/dated.parts) or [general-dated.parts](us-amendment/general-dated.parts) |
+| Dates of individual votes | | [ratifications.parts](us-amendment/ratifications.parts) derives the threshold date too |
+
+To migrate an assessment record, state a negative finding explicitly with `no`. Omission leaves it pending. For a dated record, select the corresponding manifest with `book dated.parts` in a scenario, or use `law source cases/uk-nullity/dated.parts` to produce a flat book before appending evidence. Remove assertions of the assessment itself. Each dated assembly supplies that definition and rejects a second answer as input.
+
+The new direct grounds for `in_time` and `timely` refer to the assessment. Ask `why` about `within_three_years()` or `within_seven_years(XVIII)` in a dated assembly to see the date witnesses. An incomplete comparison awaits `period_dated`. A separate ground such as leave can still settle the outcome. The examples include the anniversary in the period and use integer offsets on the listed dates only. They supply no general calendar convention.
 
 ## Left out
 

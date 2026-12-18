@@ -57,7 +57,30 @@ function valueClauses(blocks,lang){
   return result;
 }
 
-function phrasesFor(block,lang){
+// A lone negative condition can supply "unless" at the sentence boundary.
+// Keep the printed negation's own identity, separate from the positive call.
+function clauseLayout(edition,blocks,lang){
+  const functions=functionsOf(edition,lang);
+  const lines=blocks.map(block=>phrasesFor(block,lang,functions));
+  if(!byId('typeset').checked||!locales[lang].unless)return lines;
+  const styles=edition.styles[lang],explicit=new Map(styles.versions['']);
+  for(const [i,block] of lines.entries()){
+    const head=lines[i-1];
+    if(block.kind!=='clause'||head.kind!=='heading'||lines[i+1]?.kind==='clause')continue;
+    const full=explicit.has(i)?styles.blocks[explicit.get(i)]:edition[lang][i];
+    const id=block.origin+'.body',parts=full.parts;
+    const neg=parts.findIndex(p=>p.node===id+'.not'&&p.kind==='neg');
+    if(neg<0||parts.slice(1,neg).some(p=>p.node)||parts[neg+1]?.text.trim()!=='('||
+       parts.at(-2).text.trim()!==')'||!parts.some(p=>p.node===id&&['input','rule'].includes(p.kind)))continue;
+    const expanded=parts.slice(1).map(p=>p.text).join('').trim();
+    lines[i-1]={...head,unless:true};
+    lines[i]={...block,parts:[...parts.slice(0,neg),{...parts[neg],text:t('unless',lang)+' ',expanded},
+      ...parts.slice(neg+2,-2),parts.at(-1)]};
+  }
+  return lines;
+}
+
+function phrasesFor(block,lang,functions=new Map()){
   const {parts,origin}=block;
   const ui=locales[lang],grammar=ui.quantity;
   if(!grammar||block.kind!=='clause'||!byId('typeset').checked)return block;
@@ -85,6 +108,70 @@ function phrasesFor(block,lang){
     const form=grammar.frames.get(p.pattern);
     const fill=text=>text?.replace(/\$(\d+)/g,(_,slot)=>clean(args[Number(slot)-1]));
     return {p,args,form,fill};
+  }
+  // Remove a trailing preposition and its argument as a unit. Retain
+  // every other slot, including its original navigation target.
+  function withoutLast(id,suffix,binding){
+    const pred=call(id),terms=under(id);
+    const last=terms.pop(),connector=terms.pop();
+    if(!pred||!last||last.target!==binding||last!==pred.args.at(-1)||
+      connector?.node!==id||!connector.text.endsWith(suffix)||
+      terms.some(p=>p.kind==='implicit'||p.target===binding))return;
+    const text=connector.text.slice(0,-suffix.length);
+    if(text)terms.push(emit(connector,text));
+    if(terms.some(p=>p.node===id))return terms;
+  }
+  // ∃t,u. A(t) ∧ B(u) ∧ t < u [∧ C]. Both events still have to
+  // occur. Neither variable can escape into another test or argument.
+  function events(){
+    const x=at(origin+'.w.0','role'),y=at(origin+'.w.1','role');
+    if(!x||!y||at(origin+'.w.2')||x.typing!==y.typing||
+      !/^point \S+ = (tick|day)$/.test(x.typing))return;
+    const segment=comparison(body+'.r')?body:body+'.l';
+    const op=comparison(segment+'.r');
+    if(!op||!grammar.timeOrder?.[op.kind]||!at(segment,'and')||!at(segment+'.l','and')||
+      at(op.node+'.l','role')?.target!==x.node||at(op.node+'.r','role')?.target!==y.node)return;
+    if([x,y].some(v=>parts.filter(p=>p.target===v.node).length!==3))return;
+    const first=withoutLast(segment+'.l.l',grammar.timeSuffix,x.node);
+    const second=withoutLast(segment+'.l.r',grammar.timeSuffix,y.node);
+    if(!first||!second)return;
+    const tail=segment===body?[]:parts.slice(parts.indexOf(at(body,'and')),-1);
+    if(segment!==body&&(!at(body,'and')||tail.some(p=>p.kind==='implicit')))return;
+    if(tail.length)tail[0]=emit(tail[0],' '+tail[0].text.trim()+' ');
+    return [...first,emit(op,grammar.timeOrder[op.kind]),...second,...tail];
+  }
+  // A sum of one amount is that amount. This relies on an exact-one
+  // assumption for every key, never on a sample containing a single row.
+  function amountName(id){
+    const amount=at(id+'.amount','role'),test=call(id+'.r');
+    if(!at(id,'sum')||!amount||at(id+'.l')||!functions.has(test?.p.target)||
+      test.args.length!==2||!test.args[0].target.startsWith(origin.split('.')[0]+'.head.'))return;
+    const words=withoutLast(id+'.r',grammar.copula,amount.node);
+    if(words)return words.map(p=>({...p,assumption:functions.get(test.p.target)}));
+  }
+  function totals(op){
+    if(op?.kind!=='gt'||at(origin+'.w'))return;
+    const left=times(body+'.l'),first=amountName(left.term);
+    if(!first)return;
+    let second;
+    if(left.factor==='1')second=amountName(body+'.r');
+    else{
+      const limit=constant(body+'.r');
+      if(!/^\d+$/.test(limit)||!/^0*[1-9]\d*$/.test(left.factor)||
+        BigInt(limit)%BigInt(left.factor)!==0n)return;
+      // The derived bound belongs to the comparison. A click should
+      // explain the scaling rather than identify "60" as the literal 120.
+      const threshold=BigInt(limit)/BigInt(left.factor);
+      return [...first,emit(op,grammar.larger+threshold)];
+    }
+    if(second)return [...first,emit(op,grammar.larger),...second];
+  }
+  function universal(){
+    const x=at(body+'.l','role'),test=call(body+'.r');
+    if(!at(body,'every')||at(origin+'.w')||!x||test?.args.length!==1||test.args[0].target!==x.node)return;
+    const term=grammar.each?.get(clean(x));
+    if(term)return under(body+'.r').map(p=>p===test.args[0]?
+      {...emit(at(body,'every'),term),grammar:p.grammar}:p);
   }
   // Compare by target and by binding, allowing a renamed count variable.
   // Equal cardinalities in this particular record would not suffice.
@@ -181,8 +268,11 @@ function phrasesFor(block,lang){
   const tail=at(body,'and')&&comparison(body+'.r');
   const ratio=root?fraction(root):tail&&fraction(tail,body+'.l');
   const limit=tail&&bound(tail);
+  const wording=events()||totals(root)||universal();
   let result=parts;
-  if(ratio||limit){
+  if(wording){
+    result=[parts[0],{node:'',kind:'',text:' '},...wording.map(p=>({...p,layout:true})),parts.at(-1)];
+  }else if(ratio||limit){
     const tokens=ratio||limit;
     // Keep the label. The entire clause body, including any closing
     // punctuation of a count, is consumed.

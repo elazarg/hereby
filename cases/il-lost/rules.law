@@ -1,0 +1,22 @@
+# Each item is a lost movable that the original finder has found and taken.
+# The low-value exception is a judgment about the owner's presumed abandonment.
+type Item = שעון, מפתח, ארנק
+input abandoned_for_value(Item) closed
+input notified_police(Item) closed
+input police_request(Item) closed
+input on_premises(Item) closed
+input occupier_request(Item) closed
+input received_by_occupier(Item) closed
+
+define return_or_report(i:Item)
+  under "2(a) Return or report" if not abandoned_for_value(i)
+define may_hand_to_police(i:Item)
+  under "2(b) Permission after notice" if notified_police(i)
+define must_hand_to_police(i:Item)
+  under "2(b) Police demand" if notified_police(i) and police_request(i)
+define notify_occupier(i:Item)
+  under "3 Notice to occupier" if on_premises(i)
+define hand_to_occupier(i:Item)
+  under "3 Demand by occupier" if on_premises(i) and occupier_request(i)
+define occupier_is_finder(i:Item)
+  under "3 Receipt by occupier" if on_premises(i) and received_by_occupier(i)

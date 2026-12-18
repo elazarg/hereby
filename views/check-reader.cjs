@@ -19,7 +19,7 @@ async function run(browser){
     path:linkTo(b,i).slice(1),i,source:!!b.document,lang:b.language
   }))));
   assert.equal(await page.locator('#results h2').count(),5);
-  for(const [id,expected] of [['il',['gift','responses','sentencing']],['us',['hearsay','overtime','preemption']]]){
+  for(const [id,expected] of [['il',['agency','contracts','gift','knesset','lost','responses','sentencing']],['us',['hearsay','overtime','preemption']]]){
     await page.goto(url+'#library?region='+id);
     await page.waitForFunction(id=>region===id,id);
     assert.deepEqual(await page.evaluate(()=>matches.map(b=>b.id).sort()),expected);
@@ -74,6 +74,75 @@ async function run(browser){
     assert.deepEqual(problems,[],path);
   }
   console.log('Checked reading and questions in '+books.length+' editions.');
+  await go('contracts');
+  assert.match(await page.innerText('#text'),/לפני שהניצע נתן הודעת קיבול/);
+  assert.match(await page.innerText('#text'),/לא יאוחר מהמועד שבו/);
+  assert(await page.evaluate(()=>{
+    const b=structuredClone(view.e.en.find(b=>b.origin==='r1.c0'));
+    const before=phrasesFor(b,'en');
+    if(before===b||!before.parts.some(p=>p.target==='r0.head'))return false;
+    const rebound=structuredClone(b);
+    rebound.parts.find(p=>p.node.endsWith('.body.l.r.r')).target=b.origin+'.w.0';
+    for(const p of b.parts)if(p.kind==='role')p.typing='unit Time = tick';
+    return phrasesFor(b,'en')===b&&phrasesFor(rebound,'en')===rebound;
+  }));
+  await click('#browse');
+  assert(await visible('#libraryTree'));
+  assert.equal(await page.locator('#branches details.current .treeBook').count(),7);
+  await click('#moveTree');
+  assert.equal(await page.inputValue('#treeSide'),'right');
+  await page.selectOption('#language','en');
+  assert.equal(await page.getAttribute('body','data-side'),'right');
+  await page.reload();
+  await page.waitForSelector('#libraryTree');
+  assert.equal(await page.getAttribute('body','data-side'),'right');
+  await click('#branches button[aria-controls=contents-knesset]');
+  await click('#contents-knesset a[data-rule=majority]');
+  await page.waitForFunction(()=>view.book.id==='knesset');
+  assert.equal(await page.getAttribute('#contents-knesset [aria-current]','data-rule'),'majority');
+  assert.match(await page.innerText('#text'),/עולה על 60/);
+  assert.match(await page.innerText('#text'),/בכל קריאה/);
+  assert(await page.evaluate(()=>{
+    const e=structuredClone(view.e);
+    const b=e.en.find(x=>x.origin==='r1.c0');
+    if(phrasesFor(b,'en',functionsOf(e,'en'))===b)return false;
+    for(const a of e.en.filter(x=>x.kind==='assume'))
+      for(const p of a.parts)if(p.kind==='eq')p.kind='le';
+    return phrasesFor(b,'en',functionsOf(e,'en'))===b;
+  }));
+  await click('#insight');
+  await click('#text [data-origin="r1.c0"] [lang=he] .input');
+  await click('#wording button');
+  assert(await visible('#supplement [data-key=assume]'));
+  assert(!await visible('#libraryTree'));
+  await click('#back');
+  assert(await visible('#libraryTree'));
+  await click('#closeTree');
+  await click('#options');
+  await page.selectOption('#treeSide','left');
+  await page.keyboard.press('Escape');
+  await page.goto(url+'#knesset?case=1');
+  await page.waitForSelector('#switches .choice');
+  const tallies=()=>page.locator('#queries td>code').allTextContents();
+  assert.deepEqual(await tallies(),['Yes','Yes','Yes']);
+  await click('#switches .choice button:last-child');
+  assert.deepEqual(await tallies(),['Yes','No','No']);
+  await page.keyboard.press('Escape');
+  await go('agency');
+  assert.match(await page.innerText('#text'),/לפני שהשולח אישר/);
+  await go('lost');
+  assert.match(await page.innerText('#text'),/למשטרה זולת אם/);
+  await page.setViewportSize({width:390,height:760});
+  await click('#browse');
+  assert(await visible('#treeShade'));
+  await page.keyboard.press('Escape');
+  assert(!await visible('#libraryTree'));
+  await click('#browse');
+  await click('#branches a[href="#agency"]');
+  await page.waitForFunction(()=>view.book.id==='agency');
+  assert(!await visible('#libraryTree'));
+  assert(!await page.evaluate(()=>document.querySelector('main').inert));
+  await page.setViewportSize({width:1280,height:760});
   await go('sentencing');
   const paper=await page.innerText('#text');
   assert.match(paper,/נמוך ממחציתו/);

@@ -1,0 +1,37 @@
+language | en | he
+value compromise | the compromise | הפשרה
+role a Act | the act | הפעולה
+role p Person | the other person | האדם האחר
+role t Time | the time of acquisition | מועד הרכישה
+role r Time | the time of ratification | מועד האישור
+noun role a | singular | definite
+agency | the mandate covers the subject of $1 | נושא $1 נכלל בשליחות
+reserved | $1 requires express authority | $1 טעונה הרשאה מפורשת
+!reserved | $1 requires no express authority | $1 אינה טעונה הרשאה מפורשת
+express | the principal expressly authorized $1 | השולח הרשה במפורש את עשיית $1
+urgent | $1 was an urgent, unforeseen measure reasonably necessary to safeguard the principal’s interests | $1 הייתה דחופה, בלתי צפויה ונחוצה באופן סביר לשמירת ענייני השולח
+ended | a ground for terminating the mandate arose before $1 | לפני $1 קמה עילה לסיום השליחות
+secures | the mandate for $1 secures a dependent right of the protected party | ההרשאה ל־$1 ניתנה להבטחת זכות התלויה בביצוע השליחות
+!secures | the exception for a secured right does not apply to $1 | על $1 לא חל הסייג בדבר הבטחת זכות התלויה בביצוע השליחות
+agent_knew_end | the agent knew when performing $1 that the mandate had ended | השלוח ידע בשעת $1 על סיום השליחות
+!agent_knew_end | the agent was unaware when performing $1 that the mandate had ended | השלוח לא ידע בשעת $1 על סיום השליחות
+third_knew_end | the third party knew at the time of $1 that the mandate had ended | הצד השלישי ידע בשעת $1 על סיום השליחות
+!third_knew_end | the third party was unaware at the time of $1 that the mandate had ended | הצד השלישי לא ידע בשעת $1 על סיום השליחות
+third_knew_excess | the third party knew that the agent lacked authority for $1 | הצד השלישי ידע בשעת $1 שאין לשלוח הרשאה לעשותה
+!third_knew_excess | the third party was unaware that the agent lacked authority for $1 | הצד השלישי לא ידע בשעת $1 שאין לשלוח הרשאה לעשותה
+ratified | the principal ratified $1 | השולח אישר את $1 בדיעבד
+third_learned | the third party learned that $1 had been ratified | נודע לצד השלישי על אישור $1
+!third_learned | the third party has yet to learn that $1 was ratified | טרם נודע לצד השלישי על אישור $1
+declined | the third party chose a remedy under section 6(b) in respect of $1 | הצד השלישי בחר בסעד לפי סעיף 6(ב) לגבי $1
+acquired | $1 acquired a right in connection with $2 for value in good faith at $3 | $1 רכש בתום לב ובתמורה זכות בקשר ל־$2 בזמן $3
+ratified_at | the principal ratified $1 at $2 | השולח אישר את $1 בזמן $2
+protected | ratification of $2 may not prejudice the right acquired by $1 | אין באישור $2 כדי לפגוע בזכות שרכש $1
+scope | the agent is authorized to perform $1 | השלוח מוסמך לעשות את $1
+!scope | the agent lacks authority to perform $1 | השלוח אינו מוסמך לעשות את $1
+terminated | the mandate ended before $1 | השליחות הסתיימה לפני $1
+!terminated | the mandate was still in force at the time of $1 | השליחות עמדה בתוקפה בשעת $1
+option | the third party has the choice under section 6(b) in respect of $1 | לצד השלישי נתונה הברירה לפי סעיף 6(ב) לגבי $1
+refused | the third party exercised that choice in respect of $1 | הצד השלישי מימש את הברירה לגבי $1
+!refused | the third party has not exercised that choice in respect of $1 | הצד השלישי לא מימש את הברירה לגבי $1
+bound | $1 binds the principal | $1 מחייבת את השולח
+indemnity | the agent may treat the mandate as continuing in relation to the principal for $1 | כלפי השולח רשאי השלוח לראות את השליחות כנמשכת לעניין $1

@@ -149,6 +149,13 @@ function showBook(book,edition) {
   const other=alternative&&displayBlocks(alternative);
   if(other)for(const lang of Object.keys(other))other[lang]=valueClauses(other[lang],lang);
   const names=new Map(Object.keys(shown).map(l=>[l,roleNames(edition,book.nouns,l)]));
+  function layout(blocks,e){
+    for(const [lang,list] of Object.entries(blocks)){
+      blocks[lang]=clauseLayout(e,list,lang);
+    }
+  }
+  layout(shown,edition);
+  if(other)layout(other,alternative);
   let number=0,clause=0,count=0;
   const groups=new Map();
   for(const [i,block] of edition.en.entries()){
@@ -170,8 +177,8 @@ function showBook(book,edition) {
     if(block.kind==='heading')count=edition.en.filter(b=>b.origin.startsWith(block.origin+'.c')).length;
     if(block.kind==='clause'&&count===1)pair.classList.add('only');
     for(const lang of Object.keys(shown)){
-      const line=phrasesFor(shown[lang][i],lang);
-      paragraph(pair,line,lang,other?.[lang][i]&&phrasesFor(other[lang][i],lang).parts);
+      const line=shown[lang][i];
+      paragraph(pair,line,lang,other?.[lang][i]?.parts);
       const cell=pair.lastElementChild;
       annotateLayout(line,cell,lang,count);
       const compact=nameBindings(line,names.get(lang),locales[lang]);
@@ -344,6 +351,10 @@ function describe(word){
     panel.hidden=false;
     add(panel,'small',t('fullForm',lang));
     setLanguage(add(panel,'div',p.expanded),lang);
+    if(p.assumption){
+      const link=add(panel,'button',t('unique',lang)+' ↗','textAction');
+      link.onclick=()=>navigate(word.el,findWord(p.assumption,lang));
+    }
   }
   const patterns=byId('patterns');
   patterns.replaceChildren();

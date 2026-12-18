@@ -1,0 +1,12 @@
+language | en | he
+role r Reading | this reading | קריאה זו
+noun role r | singular | construct
+role y Votes | votes in favour | מספר התומכים
+role n Votes | votes against | מספר המתנגדים
+role a Votes | abstentions | מספר הנמנעים
+ayes | the number voting in favour at $1 is $2 | מספר המצביעים בעד ב־$1 הוא $2
+nays | the number voting against at $1 is $2 | מספר המצביעים נגד ב־$1 הוא $2
+abstentions | the number abstaining at $1 is $2 | מספר הנמנעים ב־$1 הוא $2
+ordinary | absent a special rule, the proposal has the required majority at $1 | בהיעדר הוראה אחרת בחוק יש להצעה רוב ב־$1
+majority | a majority of all members of the Knesset supports the proposal at $1 | רוב חברי הכנסת תומכים בהצעה ב־$1
+amendment | the required majority for amending section 4 has been obtained | הושג הרוב הדרוש לשינוי סעיף 4

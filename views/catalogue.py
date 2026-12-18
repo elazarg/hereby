@@ -6,7 +6,7 @@ from documents import document
 # comparison the reader can make. A missing source denotes a fictional book.
 # Region is independent of both the language and the source citation.
 REGIONS = {
-    "il": ("Israel · ישראל", {"gift", "penal"}),
+    "il": ("Israel · ישראל", {"gift", "penal", "lost", "agency", "contracts", "knesset"}),
     "us": ("United States", {"overtime", "preemption", "hearsay"}),
     "ew": ("England and Wales", {"charges", "survival"}),
     "eu": ("European Union", {"flight"}),
@@ -14,6 +14,10 @@ REGIONS = {
 }
 
 SOURCES = {
+    "lost": ("Israel · Lost Property Law §§2–3", "il-lost/SOURCE.md"),
+    "agency": ("Israel · Agency Law §§2–3, 5–6, 14–15", "il-agency/SOURCE.md"),
+    "contracts": ("Israel · Contracts (General Part) Law §§3, 10", "il-contracts/SOURCE.md"),
+    "knesset": ("Israel · Basic Law: The Knesset §§3–4, 25, 46", "il-knesset/SOURCE.md"),
     "penal": ("Israel · Penal Law §§27, 32, 34D", "https://www.btl.gov.il/Laws1/00_0080_000000.pdf#page=7"),
     "overtime": ("Maine · O’Connor v. Oakhurst Dairy", "me-overtime/SOURCE.md"),
     "preemption": ("United States · Wyeth and PLIVA", "us-preemption/SOURCE.md"),
@@ -51,12 +55,16 @@ TOPICS = {
         ("flight", "ראיות לסערה", "Does a crew report establish an exception to flight compensation?", "flight"),
     ]),
     "time": ("Transactions and time", [
+        ("contracts", "חזרה מן ההצעה ומן הקיבול", "What if a withdrawal arrives at exactly the same time as the other notice?", "contracts"),
+        ("lost", "השבת אבידה", "When does permission to give a lost item to the police become a duty?", "lost"),
         ("gift", "מתנות", "Can we leave out the recipient and still tell whether a gift took effect?", "gift"),
         ("responses", "הסכמה וזמן סביר", "When does a rejection reach the donor in time?", "gift"),
         ("charges", "שעבודי מקרקעין", "Can a charge be void against one purchaser and survive a challenge by another?", "charges"),
         ("registration", "מועד הרישום", "Does registration at the moment of completion count as early enough?", "charges"),
     ]),
     "voting": ("Voting and authority", [
+        ("knesset", "הרוב הדרוש בכנסת", "Can 60 votes in favour and 58 against suffice for one decision but not another?", "knesset"),
+        ("agency", "היקף השליחות ואישור בדיעבד", "Can a third party still withdraw after the principal ratifies the act?", "agency"),
         ("quorum", "מניין חוקי", "Can changing “at least” to “more than” leave every vote unchanged?", None),
         ("council", "רוב במועצה", "Which motions change if abstentions stop counting or ties pass?", None),
         ("trustees", "תוכניות מתחרות", "Can two competing plans both win a majority?", None),

@@ -1,0 +1,11 @@
+yes ayes(ראשונה,61)
+yes nays(ראשונה,59)
+yes abstentions(ראשונה,0)
+yes ayes(שלישית,62)
+yes nays(שלישית,58)
+yes abstentions(שלישית,0)
+vary ayes(שנייה,61) = in_favour
+vary ayes(שנייה,60) = abstained
+yes nays(שנייה,58)
+vary abstentions(שנייה,1) = in_favour
+vary abstentions(שנייה,2) = abstained

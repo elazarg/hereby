@@ -26,6 +26,7 @@ input declined(Act) closed
 # s.6(a) proviso: a right another person acquired in good faith and for value, and when
 type Person = buyer, heir
 type Time = 1, 2, 3
+point Time = tick
 input acquired(Person, Act, Time) closed
 input ratified_at(Act, Time) closed
 

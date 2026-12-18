@@ -1,0 +1,63 @@
+:root{--tree-width:292px}
+#browse,#libraryTree button{border:0;background:none;color:var(--teal);box-shadow:none}
+#browse{display:flex;align-items:center;gap:7px;padding:8px;flex:none}
+#browse svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round}
+#browse span,#moveTree{font-size:14px}
+#browse:hover,#browse[aria-expanded=true],#libraryTree button:hover,#branches a:hover{background:#e7eeeb}
+#languageNames{margin-left:auto}
+body[data-side=right] #browse{order:2}
+header:has(#bookNav:not([hidden])) #browse span{display:none}
+#treeChoice{display:flex;align-items:center;justify-content:space-between;gap:.8em;margin:0 0 16px}
+#treeSide{font-size:15px;padding:4px 10px}
+#libraryTree{background:var(--paper);color:var(--ink);position:fixed;inset:0 auto 0 0;z-index:7;width:min(var(--tree-width),90vw);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 0 0 1px var(--line)}
+body[data-side=right] #libraryTree{inset:0 0 0 auto}
+body.docked[data-side=left]{padding-left:var(--tree-width)}
+body.docked[data-side=right]{padding-right:var(--tree-width)}
+.treeBar{position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line);background:var(--paper);height:var(--bar);display:flex;align-items:center;padding:0 10px 0 18px;gap:4px;font-size:16px}
+#moveTree{margin-inline-start:auto;padding:5px 7px}
+#closeTree{font-size:23px;line-height:1;padding:6px}
+#branches{padding:12px 10px 30px}
+#branches details{margin:0;border:0;border-bottom:1px solid var(--line);padding:6px 0;background:none;box-shadow:none}
+#branches summary,.treeRow,.treeRules a{display:flex;align-items:center;gap:5px;line-height:1.4}
+#branches summary{padding:9px 10px;cursor:pointer;font:600 14px/1.5 system-ui,sans-serif}
+#branches summary::-webkit-details-marker{display:none}
+#branches summary span{margin-inline-start:auto;color:var(--muted);font-size:.93em;font-weight:400}
+#branches summary:before,.treeRow button:before{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 7px 0 1px}
+#libraryTree[dir=rtl] :is(.treeRow button,#branches summary):before{transform:rotate(135deg)}
+#libraryTree #branches details[open]>summary:before,#libraryTree #branches .treeRow button[aria-expanded=true]:before{transform:rotate(45deg)}
+#branches .treeRow button{width:29px;flex:none;padding:8px 4px;color:var(--muted);font:14px/1.4 system-ui,sans-serif}
+.treeRow button:before{margin:0}
+.treeBook{margin-inline-start:8px;font-size:15px}
+.treeRow{gap:0}
+.treeRow a{flex:1;padding:8px 7px;text-align:start;line-height:1.35}
+#branches a{color:inherit;text-decoration:none;border-radius:5px}
+#branches a:lang(he){font-size:17px}
+#branches .current>summary,#branches a[aria-current]{color:var(--teal)}
+#branches a[aria-current]{background:#dfebe6;font-weight:600}
+.treeRules{margin:2px 7px 8px;font:15px/1.38 var(--serif);border-inline-start:1px solid var(--line);color:#475354}
+.treeRules a{align-items:baseline;padding:6px 8px;overflow-wrap:anywhere}
+.treeRules a span:first-child{flex:none;min-width:1.35em;color:var(--teal);font:12px system-ui,sans-serif}
+#treeShade{position:fixed;inset:0;z-index:6;background:#10272252}
+body:has(#treeShade:not([hidden])){overflow:hidden}
+@media(min-width:1121px) and (max-width:1430px){
+ body.docked #bookNav #languageLabel,body.docked #homeLabel,body.docked #definitions span{display:none}
+ body.docked header:has(#bookNav:not([hidden])){gap:12px;padding-inline:16px}
+ body.docked #sheet{padding-inline:5vw}
+}
+@media(max-width:1150px){
+ header:has(#bookNav:not([hidden])){gap:10px}
+}
+@media(max-width:740px){
+ #browse span{display:none}
+ #browse{padding:5px}
+ header:has(#bookNav:not([hidden])){gap:5px}
+}
+@media(max-width:390px){
+ header:has(#bookNav:not([hidden])) #home svg{width:22px}
+ #bookNav .controls{gap:0}
+ #bookNav button,#bookNav #options,#bookNav #definitions,#languages{padding-inline:4px}
+}
+@media print{
+ #browse,#libraryTree,#treeShade{display:none!important}
+ body.docked{padding:0!important}
+}

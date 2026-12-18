@@ -1,0 +1,14 @@
+language | en | he
+role o Offer | the offer | ההצעה
+role t Time | the withdrawal time | מועד החזרה
+role u Time | the relevant time | המועד הקובע
+irrevocable | the offeror stipulated that $1 was irrevocable | המציע קבע כי $1 היא ללא חזרה
+deadline | the offeror set a deadline for accepting $1 | המציע קבע מועד לקיבול $1
+sent | the offeree gave notice of acceptance of $1 at $2 | הניצע נתן הודעת קיבול של $1 בזמן $2
+arrived | notice of acceptance of $1 reached the offeror at $2 | הודעת הקיבול של $1 נמסרה למציע בזמן $2
+offer_notice | notice withdrawing $1 reached the offeree at $2 | הודעת החזרה מן $1 נמסרה לניצע בזמן $2
+acceptance_notice | notice withdrawing acceptance of $1 reached the offeror at $2 | הודעת החזרה מקיבול $1 נמסרה למציע בזמן $2
+locked | the offeror may no longer withdraw $1 after delivery to the offeree | המציע אינו רשאי לחזור בו מן $1 לאחר שנמסרה לניצע
+!locked | withdrawal of $1 after delivery is not barred by its terms | תנאי $1 אינם מונעים חזרה ממנה לאחר מסירתה
+can_revoke | the offeror may withdraw $1 by notice to the offeree | המציע רשאי לחזור בו מן $1 בהודעה לניצע
+can_retract | the offeree may withdraw acceptance of $1 by notice to the offeror | הניצע רשאי לחזור בו מקיבול $1 בהודעה למציע

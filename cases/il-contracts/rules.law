@@ -1,0 +1,24 @@
+# Separate hypothetical tests of the two withdrawals. The offer has already
+# reached the offeree. Acceptance is by notice and is both given and received.
+type Offer = מכר, שכירות, שירות
+type Time = 1, 2, 3, 4
+point Time = tick
+input irrevocable(Offer) closed
+input deadline(Offer) closed
+input sent(Offer, Time) closed
+input arrived(Offer, Time) closed
+input offer_notice(Offer, Time) closed
+input acceptance_notice(Offer, Time) closed
+assume every o:Offer (count t:Time (sent(o,t)) = 1)
+assume every o:Offer (count t:Time (arrived(o,t)) = 1)
+assume every o:Offer (count t:Time (offer_notice(o,t)) <= 1)
+assume every o:Offer (count t:Time (acceptance_notice(o,t)) <= 1)
+assume every o:Offer (every t:Time (every u:Time (not sent(o,t) or not arrived(o,u) or t <= u)))
+
+define locked(o:Offer)
+  under "3(b) Irrevocable offer" if irrevocable(o)
+  under "3(b) Fixed deadline" if deadline(o)
+define can_revoke(o:Offer)
+  under "3(a) Before acceptance is given" for t:Time, u:Time if offer_notice(o,t) and sent(o,u) and t < u and not locked(o)
+define can_retract(o:Offer)
+  under "10 No later than receipt" for t:Time, u:Time if acceptance_notice(o,t) and arrived(o,u) and t <= u

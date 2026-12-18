@@ -1,0 +1,34 @@
+yes sent(מכר,2)
+yes arrived(מכר,3)
+yes sent(שכירות,2)
+yes arrived(שכירות,2)
+yes sent(שירות,3)
+yes arrived(שירות,4)
+
+== Ties have different consequences. The relevant events are giving and receipt.
+yes offer_notice(מכר,2)
+yes acceptance_notice(מכר,3)
+? ask can_revoke(מכר) = never
+? ask can_retract(מכר) = always
+? ask can_retract(שכירות) = never
+? why can_retract(מכר) = 10 No later than receipt [t=3, u=3]!
+
+== An earlier notice still cannot undo an offer with either bar
+yes offer_notice(מכר,1)
+vary deadline(מכר) = fixed
+vary irrevocable(מכר) = barred
+? ask locked(מכר) = fixed or barred
+? ask can_revoke(מכר) = not fixed and not barred
+? ask can_revoke(מכר) --without 3(b) Fixed deadline = not barred
+
+== Receipt after the other notice is too late, even if the messages were close
+yes acceptance_notice(מכר,4)
+yes offer_notice(שירות,2)
+yes acceptance_notice(שירות,3)
+? ask can_retract(מכר) = never
+? ask can_revoke(שירות) = always
+? ask can_retract(שירות) = always
+
+== An extra date cannot supply a convenient witness
+yes arrived(מכר,4)
+? ask can_retract(מכר) = error no admissible

@@ -1,6 +1,6 @@
 # Source cases
 
-Nineteen real normative texts, each chosen because it is the plainest instance of something a rule language must get right. The expected answers are read off the cited text, never off the engine. The differential suite in `checks/` asks whether the new engine agrees with the old one on the old books. These cases test the stated interpretations of the supplied excerpts. The [book review](../docs/book-review.md) records counterexamples and open choices.
+Twenty-two real normative texts, each chosen because it is the plainest instance of something a rule language must get right. The expected answers are read off the cited text, never off the engine. The differential suite in `checks/` asks whether the new engine agrees with the old one on the old books. These cases test the stated interpretations of the supplied excerpts. The [book review](../docs/book-review.md) records counterexamples and open choices.
 
 ```sh
 python3 -B cases/check.py                 # build, then run everything
@@ -8,7 +8,7 @@ python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 409 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text.
+There are 446 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text.
 
 ## What each source is here for
 
@@ -16,6 +16,9 @@ There are 409 executable checks and no pending expectations. Several scenarios s
 | --- | --- | --- |
 | `il-gift` | Gift Law 1968 (Israel), in Hebrew | Another language end to end, with a round trip. A presumption. A residual clause that makes the Law silent where another law governs. |
 | `il-agency` | Agency Law 1965 (Israel) | Powers: authority, ratification, termination. A third party's election as someone else's variable, and what the principal can secure whatever that choice is. |
+| `il-contracts` | Contracts (General Part) Law 1973 (Israel) | A tie bars one withdrawal but allows another. Giving notice and receiving it are different events. |
+| `il-knesset` | Basic Law: The Knesset (Israel) | A change at one of three readings can defeat an entrenched majority even while an ordinary majority survives. |
+| `il-lost` | Lost Property Law 1973 (Israel) | Reporting, demand and receipt change permissions, duties and who counts as the finder. |
 | `eu-flight` | Regulation (EC) 261/2004 arts 5 to 7; *Sturgeon* | Brackets and boundary words ("at least", "less than", "not exceed"). A required fact that is missing. A court's reading as a clause that can be switched. |
 | `cisg-formation` | CISG arts 15 to 23 | Order of events where dispatch and receipt of one message matter to different rules. Ties. A period that rolls over holidays. |
 | `uk-subsidiary` | Companies Act 2006 s. 1159 | Recursion written in the statute, once positively and once under "no members except". |

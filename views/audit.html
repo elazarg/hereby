@@ -195,9 +195,19 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 /*COLLECTION_CSS*/
 /*EXPLORE_CSS*/
 /*READER_CSS*/
+/*TREE_CSS*/
 </style>
+<div id="treeShade" hidden></div>
+<nav id="libraryTree" aria-labelledby="treeHeading" hidden>
+<div class="treeBar"><strong id="treeHeading"></strong>
+<button id="moveTree"></button><button id="closeTree">×</button></div>
+<div id="branches"></div>
+</nav>
 <main>
 <header>
+<button id="browse" aria-controls="libraryTree" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+<span></span></button>
 <a id="home" href="#library" title="Browse all examples">
 <svg width="30" height="27" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
 <path d="M2 3 Q10 2 16 6 Q22 2 30 3 V23 Q22 22 16 26 Q10 22 2 23 Z M16 6 V26 M6 9 L12 10 M6 14 L12 15 M26 9 L20 10 M26 14 L20 15"/></svg>
@@ -296,6 +306,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <a id="following" aria-label="Next example">›</a>
 </div>
 <div id="printRow"><button id="shrink">A−</button><button id="enlarge">A+</button><button id="print"></button></div>
+<label id="treeChoice"><span></span> <select id="treeSide"><option value="left"></option><option value="right"></option></select></label>
 <label id="layoutOption"><input id="typeset" type="checkbox" checked> <span></span></label>
 <label id="nounOption"><input id="nouns" type="checkbox" checked> <span></span></label>
 <button id="showCode"></button>
@@ -358,6 +369,7 @@ const add = (parent, tag, text, cls='') => {
 /*REFERENCE*/
 /*QUERY*/
 /*READER*/
+/*TREE*/
 function showAudit(audit) {
   const section=byId('audit');
   if(section.data===audit)return;

@@ -1,0 +1,13 @@
+yes sent(מכר,2)
+yes arrived(מכר,3)
+yes offer_notice(מכר,2)
+yes acceptance_notice(מכר,3)
+yes sent(שכירות,2)
+yes arrived(שכירות,3)
+yes offer_notice(שכירות,1)
+vary deadline(שכירות) = fixed
+yes acceptance_notice(שכירות,4)
+yes sent(שירות,3)
+yes arrived(שירות,4)
+yes irrevocable(שירות)
+yes offer_notice(שירות,1)

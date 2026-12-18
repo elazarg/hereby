@@ -27,8 +27,8 @@ function bindingBoundary(block){
 }
 // Recognize exactly ∀x. count y. R(x,y) = 1. Match operator and binder
 // identities, not printed words or the cardinality of the current record.
-function roleNames(edition,nouns,lang){
-  const names=new Map();
+function functionsOf(edition,lang){
+  const keys=new Map();
   for(const block of edition[lang]){
     if(block.kind!=='assume')continue;
     const node=block.origin+'.body';
@@ -39,9 +39,16 @@ function roleNames(edition,nouns,lang){
         at('.r.l.r.1','role')?.target!==node+'.l'||
         at('.r.l.r.2','role')?.target!==node+'.r.l.l'||
         block.parts.some(p=>p.node===test.node+'.3'))continue;
-    const noun=nouns[test.target.slice('input.'.length)];
+    keys.set(test.target,block.origin);
+  }
+  return keys;
+}
+function roleNames(edition,nouns,lang){
+  const names=new Map();
+  for(const [target,origin] of functionsOf(edition,lang)){
+    const noun=nouns[target.slice('input.'.length)];
     const template=noun?.[lang];
-    if(template?.includes('$1'))names.set(test.target,{template,short:noun.short?.[lang],origin:block.origin});
+    if(template?.includes('$1'))names.set(target,{template,short:noun.short?.[lang],origin});
   }
   return names;
 }

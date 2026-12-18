@@ -1,0 +1,46 @@
+yes ayes(ראשונה,61)
+yes nays(ראשונה,59)
+yes abstentions(ראשונה,0)
+yes ayes(שלישית,62)
+yes nays(שלישית,58)
+yes abstentions(שלישית,0)
+
+== The one disputed vote in the second reading determines the whole test
+vary ayes(שנייה,61) = yesvote
+vary ayes(שנייה,60) = abstain
+yes nays(שנייה,58)
+vary abstentions(שנייה,1) = yesvote
+vary abstentions(שנייה,2) = abstain
+? admissible = (yesvote and not abstain) or (abstain and not yesvote)
+? ask ordinary(שנייה) = always
+? ask majority(שנייה) = yesvote
+? ask amendment() = yesvote
+? ask amendment() --all yesvote --all abstain = never
+
+== More votes in favour than against, even with more abstentions than ayes
+yes ayes(שנייה,2)
+yes nays(שנייה,1)
+yes abstentions(שנייה,4)
+? ask ordinary(שנייה) = always
+? ask majority(שנייה) = never
+? ask amendment() = never
+
+== Equal numbers do not meet the default majority
+yes ayes(שנייה,60)
+yes nays(שנייה,60)
+yes abstentions(שנייה,0)
+? ask ordinary(שנייה) = never
+? ask majority(שנייה) = never
+
+== No one casts a decisive vote
+yes ayes(שנייה,0)
+yes nays(שנייה,0)
+yes abstentions(שנייה,120)
+? ask ordinary(שנייה) = never
+? ask amendment() = never
+
+== Even abstentions count against the size of the house
+yes ayes(שנייה,61)
+yes nays(שנייה,59)
+yes abstentions(שנייה,1)
+? ask amendment() = error no admissible

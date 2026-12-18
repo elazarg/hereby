@@ -1,0 +1,16 @@
+language | en | he
+role i Item | the lost item | האבידה
+noun role i | singular | definite
+abandoned_for_value | the circumstances justify presuming that the owner gave up $1 because of its low value | בנסיבות העניין יש להניח שבעל $1 התייאש ממנה בשל ערכה המועט
+!abandoned_for_value | the circumstances do not justify presuming that the owner gave up $1 because of its low value | בנסיבות העניין אין להניח שבעל $1 התייאש ממנה בשל ערכה המועט
+notified_police | the finder notified the police about $1 | המוצא הודיע למשטרה על $1
+police_request | the police demanded delivery of $1 | המשטרה דרשה את מסירת $1
+on_premises | $1 was found on another person’s premises | $1 נמצאה ברשותו של אדם אחר
+occupier_request | the occupier requested delivery of $1 | בעל הרשות דרש את מסירת $1
+received_by_occupier | the occupier took possession of $1 | בעל הרשות קיבל את $1 לידיו
+return_or_report | the finder must return $1 to its owner or promptly notify the police | המוצא חייב להשיב את $1 לבעליה או להודיע עליה בהקדם למשטרה
+may_hand_to_police | the finder may deliver $1 to the police | המוצא רשאי למסור את $1 למשטרה
+must_hand_to_police | the finder must deliver $1 to the police | המוצא חייב למסור את $1 למשטרה
+notify_occupier | the finder must notify the occupier about $1 | המוצא חייב להודיע לבעל הרשות על $1
+hand_to_occupier | the finder must deliver $1 to the occupier | המוצא חייב למסור את $1 לבעל הרשות
+occupier_is_finder | the occupier is deemed to be the finder of $1 | רואים את בעל הרשות כמי שמצא את $1

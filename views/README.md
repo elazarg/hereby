@@ -2,13 +2,15 @@
 
 The publication target is a [`Law.Book`](../Law/Syntax.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare 21 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script builds the guided examples and embeds a compiled program for each edition. The explorer runs those programs locally, including when the browser is offline.
+To compare 25 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script builds the guided examples and embeds a compiled program for each edition. The explorer runs those programs locally, including when the browser is offline.
 
 ## Read a document
 
-A plain book link opens the automatic projection of the rules in the book's own language. The eleven examples with cited passages offer **Source** for comparison. The running title identifies the layer. Print uses the paper alone. The menu **…** includes size, the book list, definition lookup, checks on wording and the formal record.
+A plain book link opens the automatic projection of the rules in the book's own language. The fifteen examples with cited passages offer **Source** for comparison. The running title identifies the layer. Print uses the paper alone. The menu **…** includes size, the book list, definition lookup, checks on wording and the formal record.
 
 **Definitions** opens a side panel or a drawer on a small screen. The builder uses each rule's component of origin to separate the main book from shared definitions, interpretations and record assumptions. When an example consists of an imported rule and an implementation, the main document shows the results that other rules do not call. In **#council**, this keeps the voting rule on the page. Follow “the electorate” to see who counts.
+
+The menu button opens a browsing tree. Expand a region, then a book, to reach its numbered rules. The active edition supplies the rule links. Move the panel to the other side with its header button or **…** → **Browsing panel**. The side is a browser preference shared across books and languages. On a wide screen the tree can stay open as you read. On a phone it closes after navigation.
 
 Try **#responses**.
 
@@ -29,6 +31,15 @@ The [reader](phrasing.js) recognizes patterns in the printer's expression tree a
 In **#sentencing** the first two rules carry a value directly from a condition into the conclusion. The reader can name the quantity once when every clause passes through that same slot unchanged. The test against half a minimum retains the requirement that a minimum exists. Inspect a shortened comparison to see the full condition. Disable natural phrasing in **…** to see the printer's wording throughout. These display choices are automatic given the vocabulary. Unrecognized structures retain the explicit form. The Lean round trip checks the underlying publication only.
 
 The [binding layout](bindings.js) handles a narrower case too. With an assumption `∀x. count y. R(x,y) = 1`, the phrase “the R of x” can stand for the unique y in `∃y. R(x,y) ∧ P(y)`. This needs an authored noun, the key from the heading and visible uses in the remaining test. The reader checks binder identities. It never infers uniqueness from a sample, an upper bound or a name. See **#responses?rule=נמסר** and **#survival?rule=actually_survived**. Explain shows the witnesses, the shortened sentence and links to the assumptions. The two layout switches in **…** are independent of the checked styles. Layout and noun substitution are browser conveniences outside the Lean round trip.
+
+### Comparing the Hebrew projections
+
+The [Israeli collection](https://elazarg.github.io/law/#library?region=il) includes seven examples drawn from six laws. Each example covers selected provisions. **Source** opens the corresponding Hebrew passages. All seven also have an English rule projection.
+
+- [Lost property](https://elazarg.github.io/law/#lost) uses “זולת אם” for a single negative condition. The negation stays inspectable. The disjunction between return and notice belongs to one obligation in the vocabulary. The book does not test which action fulfilled it.
+- [Withdrawal](https://elazarg.github.io/law/#contracts) distinguishes the time the offeree gives notice from the time the offeror receives it. In the sale example both withdrawals tie with the relevant event. Ask `can_revoke(מכר)` and `can_retract(מכר)` to compare the two independent tests.
+- [Agency](https://elazarg.github.io/law/#agency) uses the same temporal construction for a right acquired before ratification. The reader recognizes two positive event predicates ending in time arguments on the same declared tick or day axis. Both events remain required. If either time is used elsewhere, the reader keeps both variables explicit.
+- [Voting](https://elazarg.github.io/law/#knesset) names a tally directly only when the assumptions require exactly one value per key. Inspect “מספר המצביעים בעד” to follow that assumption. The comparison against half of 120 uses exact integer arithmetic. In **Guided example**, change the second reading from 61 to 60 votes in favour. Only one of the two thresholds still passes.
 
 ### Language and audience
 

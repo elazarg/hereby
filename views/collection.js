@@ -56,6 +56,7 @@ function filterBooks(save=true){
   if(search.value.trim())params.set('q',search.value.trim());
   if(sourced.checked)params.set('texts','1');
   collectionHash='#library'+(params.size?'?'+params:'');
+  if(save)browseTree.select(null,region);
   if(save)history.replaceState(null,'',collectionHash);
   byId('home').href=collectionHash;
   const terms=normalizeText(search.value).split(/\s+/).filter(Boolean);
@@ -187,4 +188,5 @@ function route(){
     const which=Math.max(0,b.slugs?.indexOf(slug)??0);
     render(b,which);
   }else openCollection(params);
+  browseTree.select(b,region);
 }

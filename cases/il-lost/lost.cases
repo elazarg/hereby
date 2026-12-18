@@ -1,0 +1,25 @@
+== The alternative duty turns on presumed abandonment for the stated reason
+vary abandoned_for_value(מפתח) = abandoned
+? ask return_or_report(מפתח) = not abandoned
+? ask return_or_report(שעון) = always
+? ask may_hand_to_police(מפתח) = never
+? ask must_hand_to_police(מפתח) = never
+
+== A report permits delivery and a demand then requires it
+yes notified_police(שעון)
+vary police_request(שעון) = demand
+? ask may_hand_to_police(שעון) = always
+? ask must_hand_to_police(שעון) = demand
+? ask must_hand_to_police(שעון) --without 2(b) Permission after notice = demand
+
+== The premises rule has no low-value exception. Receipt and demand are distinct.
+yes on_premises(ארנק)
+yes abandoned_for_value(ארנק)
+vary occupier_request(ארנק) = requested
+vary received_by_occupier(ארנק) = received
+? ask return_or_report(ארנק) = never
+? ask notify_occupier(ארנק) = always
+? ask hand_to_occupier(ארנק) = requested
+? ask occupier_is_finder(ארנק) = received
+? ask notify_occupier(מפתח) = never
+? why notify_occupier(ארנק) = 3 Notice to occupier!

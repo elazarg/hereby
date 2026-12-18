@@ -10,7 +10,7 @@ const locales={
     code:'View formal rules and record',typeset:'Use natural phrasing for conditions and quantities',example:'Example',
     explainText:'Follow a link under a section to see how it was modelled. Links are editorial and may cover only part of the text.',
     explainModel:'Select a phrase for its meaning. Ctrl or ⌘ + click follows a definition.',
-    valueIntro:'is as follows —',prefix:'if',one:'if any of the following holds —',match:'There must be a choice of',same:'For that same choice, also require',
+    valueIntro:'is as follows —',prefix:'if',unless:'unless',one:'if any of the following holds —',match:'There must be a choice of',same:'For that same choice, also require',
     nouns:'Use names for uniquely determined roles',unique:'Unique by assumption',
     assumptions:'Assumptions',all:'Any',answers:'Answers',alternatives:'All readings',
     hint:'Find a question or enter a relation…',try:'Try',empty:'No matching question. Try a word from the rules.',
@@ -28,7 +28,7 @@ const locales={
     code:'הצגת הקוד והנתונים',typeset:'ניסוח טבעי של תנאים וכמויות',example:'דוגמה',
     explainText:'הקישורים מתחת לכל סעיף מובילים לכללים במודל. הקישור נעשה בעריכה ועשוי להתייחס רק לחלק מהסעיף.',
     explainModel:'בחרו ביטוי להסבר. לחיצה עם Ctrl או ⌘ מובילה להגדרה.',
-    letters:'אבגדהוזחטיכלמנסעפצקרשת',valueIntro:'ייקבע כך —',prefix:'אם',one:'אם מתקיים לפחות אחד מאלה —',match:'יש בחירה של',same:'לאותה בחירה נדרש גם',
+    letters:'אבגדהוזחטיכלמנסעפצקרשת',valueIntro:'ייקבע כך —',prefix:'אם',unless:'זולת אם',one:'אם מתקיים לפחות אחד מאלה —',match:'יש בחירה של',same:'לאותה בחירה נדרש גם',
     nouns:'שימוש בשמות לתפקידים שנקבעים באופן יחיד',unique:'נקבע ביחידות לפי ההנחה',
     assumptions:'הנחות',all:'הכול',answers:'תשובות',alternatives:'כל הפרשנויות',
     hint:'חיפוש שאלה או הקלדת ביטוי…',try:'לדוגמה',empty:'לא נמצאה שאלה מתאימה. נסו מילה מתוך הכללים.',
@@ -55,7 +55,7 @@ locales.he.joinRoles=parts=>{
   const joined=parts.slice();
   for(const [i,p] of parts.entries()){
     const prev=parts[i-1];
-    if(p.kind!=='role'||!prev||!/[בלכמ]־$/.test(prev.text)||
+    if(!['role','every'].includes(p.kind)||!prev||!/[בלכמ]־$/.test(prev.text)||
        !['Noun phrase · definite','Noun phrase · construct'].includes(p.grammar))continue;
     joined[i-1]={...prev,text:prev.text.slice(0,-1)};
     if(p.grammar.endsWith('definite')&&!prev.text.endsWith('מ־')){
@@ -109,6 +109,8 @@ locales.he.gloss=p=>{
 // No provision text, relation names, or outcomes enter this table.
 locales.en.quantity={
   copula:' is ',
+  timeSuffix:' at ',timeOrder:{lt:' before ',le:' no later than when '},
+  larger:' exceeds ',each:new Map([['this reading','each reading']]),
   frames:new Map([
     ['the member for $1 is present',{before:'members are present for',count:'the number of seats whose members are present'}],
     ['the member for $1 is absent',{count:'the number of seats whose members are absent'}],
@@ -136,6 +138,8 @@ locales.en.quantity={
 };
 locales.he.quantity={
   copula:' הוא ',
+  timeSuffix:' בזמן ',timeOrder:{lt:' לפני ש',le:' לא יאוחר מהמועד שבו '},
+  larger:' עולה על ',each:new Map([['קריאה זו','כל קריאה']]),
   frames:new Map([
     ['נציג $1 נוכח',{before:'נוכחים נציגיהם של',count:'מספר המושבים שנציגיהם נוכחים'}],
     ['נציג $1 נעדר',{count:'מספר המושבים שנציגיהם נעדרים'}],

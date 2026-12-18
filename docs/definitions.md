@@ -114,7 +114,7 @@ A `.parts` file lists ordinary text fragments and bindings, one per line. For pa
 
 ## Where to look next
 
-The nineteen primary `cases/*/rules.law` files contain 133 input declarations and 104 defined relations, counting each book separately. This inventory suggests a question for each book. The examples above expand selected boundaries.
+The 22 primary `cases/*/rules.law` files contain 156 input declarations and 123 defined relations, counting each book separately. This inventory suggests a question for each book. The examples above expand selected boundaries.
 
 | Book | Question to uncover | Candidate location |
 | --- | --- | --- |
@@ -123,6 +123,9 @@ The nineteen primary `cases/*/rules.law` files contain 133 input declarations an
 | Gift | Did the rejection reach the right person in time? | Directed communication, local timeliness, original presumption |
 | Land charges | Did registration coincide with completion? | Shared order and a transaction clock |
 | CISG formation | Can a message sent before a deadline arrive after it? | Send and receipt events, then local calendar rules |
+| Lost property | What justifies presuming abandonment because of low value? | Observations about the item and a separate judgment |
+| Withdrawal | Did a message reach the intended person? | Addressed events and a delivery rule |
+| Knesset | Does the proposal change an entrenched section? | A characterization of the proposal distinct from the vote count |
 | Agency | Who had learned of termination when the agent acted? | Person-specific notice history and a local knowledge test |
 | Nullity | Which event starts the three-year period? | Calendar arithmetic and a provision selecting the start |
 | Amendment | Would a different deadline or denominator change ratification? | Shared arithmetic and locally chosen dates and voters |

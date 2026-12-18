@@ -266,6 +266,36 @@ def build(folder, name, title, path, note):
 # Each displayed answer is a query against an assembled book. The titles
 # are questions about these examples, not claims about a legal standard.
 DEFINITIONS = [
+    ("lost", "Lost property", None, ["lost"], None,
+     "The finder took each item. The watch was reported to the police. A key was found on someone else’s premises. The occupier asked for it. Vary the assessment of abandonment and whether the occupier received it.",
+     [("The finder may hand the watch to police", "may_hand_to_police(שעון)"),
+      ("The finder must hand the watch to police", "must_hand_to_police(שעון)"),
+      ("The finder must return the key or report it", "return_or_report(מפתח)"),
+      ("The finder must tell the occupier about the key", "notify_occupier(מפתח)"),
+      ("The occupier is treated as finder of the key", "occupier_is_finder(מפתח)")],
+     [("demanded", "Police demanded the watch"), ("abandoned", "Presume abandonment because the key has little value"),
+      ("received", "The occupier received the key")]),
+    ("contracts", "Withdrawing an offer or acceptance", None, ["contracts"], None,
+     "The offer was already delivered. Compare two independent tests of withdrawal by notice. For the sale, the offeror’s withdrawal arrives just as acceptance is sent. The offeree’s withdrawal arrives with the acceptance. For the lease, the offeror’s withdrawal arrives earlier.",
+     [("The offeror can withdraw the sale offer", "can_revoke(מכר)"),
+      ("The offeree can withdraw acceptance of that offer", "can_retract(מכר)"),
+      ("The offeror can withdraw the lease offer", "can_revoke(שכירות)")],
+     [("fixed", "The offeror set a deadline to accept the lease")]),
+    ("knesset", "Voting in the Knesset", None, ["knesset"], None,
+     "Test the same hypothetical votes against the ordinary majority and the requirement for changing section 4. There are 61 votes in favour at the first reading and 62 at the third. At the second, one vote separates 60 from 61. This tests the numbers alone.",
+     [("The second reading clears the ordinary threshold", "ordinary(שנייה)"),
+      ("The second reading has a majority of all members", "majority(שנייה)"),
+      ("All three readings meet the requirement for changing section 4", "amendment()")],
+     [("in_favour", "In favour"), ("abstained", "Abstained")], "The disputed vote at the second reading"),
+    ("agency", "Authority and ratification", None, ["agency"], None,
+     "The agent compromised without express authority. Vary ratification and the third party’s response. The buyer acquired a right in good faith for value before any ratification. The model takes the ordinary need for the act and the absence of further restrictions as given.",
+     [("The agent had authority to compromise", "scope(compromise)"),
+      ("The third party has a choice under section 6(b)", "option(compromise)"),
+      ("The compromise binds the principal", "bound(compromise)"),
+      ("Ratification leaves the buyer’s acquired right intact", "protected(buyer,compromise)"),
+      ("The urgent repair binds the principal", "bound(repair)")],
+     [("ratify", "The principal ratified"), ("learned", "The third party learned of ratification"),
+      ("decline", "The third party chose a remedy if available")]),
     ("survival", "Evidence of survival", "survivorship", ["survival", "alternative"],
      None,
      "A log says the husband died last. A letter disputes it. Try two illustrative proof standards on the same evidence. The open questions are when the wife died and whether the letter is admitted.",
@@ -478,14 +508,16 @@ def decision(folder, name, title):
     return dict(id=name, title=title, note=note, labels=labels, editions=editions, slugs=slugs)
 
 
-def expanded(folder, name, title, base, manifests, tables, note, questions):
+def expanded(folder, name, title, base, manifests, tables, note, questions, findings=(), choice=None):
     editions = []
     for manifest in manifests:
         path = "examples/parts/" + manifest + ".parts"
         terms = ",".join("views/" + table for table in tables) if tables else "@"
         item = edition(folder, name, path, terms=terms)
         item["path"] = path
-        answers(item, path, questions)
+        answers(item, path, questions, findings=findings)
+        if choice:
+            item["choice"] = dict(title=choice, options=[(label, [key]) for key, label in findings])
         editions.append(item)
     labels = {"preemption": ["Generic maker", "Brand-name maker"], "overtime": ["Both readings", "Dairy reading", "Drivers’ reading"],
               "responses": ["Judgment", "One time unit"], "survival": ["Unopposed support", "Any support"]}
@@ -500,6 +532,7 @@ def render_html(payload):
     for token, file in [("INSPECTOR", "inspect.js"), ("STYLES", "styles.js"), ("REVIEW", "review.js"),
                         ("COLLECTION", "collection.js"), ("COLLECTION_CSS", "collection.css"),
                         ("READER", "reader.js"), ("READER_CSS", "reader.css"), ("QUERY", "query.js"),
+                        ("TREE", "tree.js"), ("TREE_CSS", "tree.css"),
                         ("PHRASING", "phrasing.js"), ("REFERENCE", "reference.js"),
                         ("BINDINGS", "bindings.js"), ("LOCALES", "locales.js"),
                         ("OUTCOMES", "outcomes.js"), ("CIRCUIT", "circuit.js"),

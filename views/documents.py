@@ -12,6 +12,28 @@ import hashlib
 # Each entry gives source language, running title, document title, and sections.
 # A section has a heading prefix, printed number, caption and related definitions.
 DOCUMENTS = {
+    "lost": ("he", "מדינת ישראל", "חוק השבת אבידה, תשל״ג–1973", [
+        ("2. ", "2", None, "return_or_report may_hand_to_police must_hand_to_police"),
+        ("3. ", "3", None, "notify_occupier hand_to_occupier occupier_is_finder"),
+    ]),
+    "contracts": ("he", "מדינת ישראל", "חוק החוזים (חלק כללי), תשל״ג–1973", [
+        ("3. ", "3", None, "locked can_revoke"),
+        ("10. ", "10", None, "can_retract"),
+    ]),
+    "knesset": ("he", "מדינת ישראל", "חוק־יסוד: הכנסת", [
+        ("3. ", "3", None, "majority"),
+        ("4. ", "4", None, "majority amendment"),
+        ("25. ", "25", None, "ordinary"),
+        ("46. ", "46", None, "amendment"),
+    ]),
+    "agency": ("he", "מדינת ישראל", "חוק השליחות, תשכ״ה–1965", [
+        ("2. ", "2", None, "bound"),
+        ("3. ", "3", None, "scope"),
+        ("5. ", "5", None, "scope"),
+        ("6. ", "6", None, "protected option refused bound"),
+        ("14. ", "14", None, "terminated"),
+        ("15. ", "15", None, "indemnity option bound"),
+    ]),
     "gift": ("he", "מדינת ישראל", "חוק המתנה, תשכ״ח–1968", [
         ("1. ", "1", None, ""),
         ("2. ", "2", None, "נגמרה"),

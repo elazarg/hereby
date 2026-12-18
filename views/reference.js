@@ -6,6 +6,7 @@ function showReference(key){
   view.ref=key;
   const open=key!=null;
   reference.hidden=!open;
+  browseTree.layout();
   byId('definitions').setAttribute('aria-expanded',open);
   byId('definitionList').hidden=!!key;
   byId('refIndex').hidden=!key;

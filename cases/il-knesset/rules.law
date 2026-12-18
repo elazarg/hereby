@@ -1,0 +1,19 @@
+# Two threshold tests of the same tallies. The first is the default only
+# in the absence of a special rule. The second concerns a change to §4.
+type Reading = ראשונה, שנייה, שלישית
+type Votes = 0, 1, 2, 3, 4, 58, 59, 60, 61, 62, 120
+unit Votes = 1
+input ayes(Reading, Votes) closed
+input nays(Reading, Votes) closed
+input abstentions(Reading, Votes) closed
+assume every r:Reading (count y:Votes (ayes(r,y)) = 1)
+assume every r:Reading (count n:Votes (nays(r,n)) = 1)
+assume every r:Reading (count a:Votes (abstentions(r,a)) = 1)
+assume every r:Reading (sum y:Votes (ayes(r,y)) + sum n:Votes (nays(r,n)) + sum a:Votes (abstentions(r,a)) <= 120)
+
+define ordinary(r:Reading)
+  under "25 Participants excluding abstentions" if sum y:Votes (ayes(r,y)) > sum n:Votes (nays(r,n))
+define majority(r:Reading)
+  under "3 and 4 Majority of members" if 2 * sum y:Votes (ayes(r,y)) > 120
+define amendment()
+  under "46 Each of the three readings" if every r:Reading (majority(r))

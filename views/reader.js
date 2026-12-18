@@ -6,7 +6,8 @@ function headOf(e,lang,name){
 }
 function phrase(e,lang,name){
   const block=headOf(e,lang,name);
-  return block.parts.filter(p=>p.kind!=='heading').map(p=>p.text).join('').replace(/[‹›]/g,'').trim();
+  const parts=locales[lang].joinRoles?.(block.parts)||block.parts;
+  return parts.filter(p=>p.kind!=='heading').map(p=>p.text).join('').replace(/[‹›]/g,'').trim();
 }
 function renderPassages(doc){
   const body=byId('passages');
@@ -43,7 +44,7 @@ function annotateLayout(block,cell,lang,count){
     const lead=spans.filter(el=>el.word.part.kind==='heading');
     mark(lead[0],null,'intro');
     const ending=block.valueHead||t(count>1?'one':'prefix',lang);
-    mark(lead.at(-1),' '+ending+' ','if');
+    mark(lead.at(-1),block.unless?null:' '+ending+' ','if');
     if(lang==='en')cell.classList.add('sentence');
   }
   if(block.kind!=='clause')return;
@@ -74,6 +75,7 @@ function refreshSheet(){
   setLanguage(sheet,lang);
   setLanguage(byId('bookNav'),lang);
   setLanguage(desk,lang);
+  browseTree.localize(lang);
   byId('homeLabel').textContent=ui.library;
   byId('readSource').hidden=!doc;
   byId('readModel').hidden=!doc;

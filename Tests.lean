@@ -1335,6 +1335,72 @@ under L if applies \"K\" known(x) and sum y:P, n:Coin (seen(y)) - 1:Coin >= 0:Co
       discard <| get (v.publish assembly.book)
   IO.println "libraries · qualified bindings, nested syntax, independent switches, contracts and two languages"
 
+/-- Exercise the same allocation rules against two independent clients.
+    The reference payment calculation uses integer division with remainder. -/
+private def allocations : IO Unit := do
+  let account ← Compose.load "cases/survivorship/split.parts"
+  let payment ← Compose.load "cases/de-appropriation/allocation.parts"
+  get (Library.checkIdentities (payment.instances ++ account.instances))
+  let failures := fun (a : Compose.Assembly) => do
+    let [(_,v)] ← get a.verify | throw (IO.userError "missing allocation contract")
+    return v.properties.filterMap fun
+      | .failed t _ => some t.name
+      | _ => none
+  expect (← failures account).isEmpty "account failed allocation checks"
+  let spec ← get (Text.read (← IO.FS.readFile "cases/survivorship/split.contract"))
+  let test := fun (a : Compose.Assembly) => do
+    return (← get ((← get a.book.elaborate).verify spec)).passed
+  expect (← test account) "independent half and whole rule disagrees"
+  -- Use a well-typed but reversed priority port throughout the instance,
+  -- including its contract. Only the independent client should object.
+  let [instance₁] := account.instances | throw (IO.userError "missing distribution")
+  let bindings := instance₁.mapping.sorts ++ instance₁.mapping.inputs.map fun (key,value) =>
+    (key, if key == "ahead" then "reversed" else value)
+  let inverted ← get (instance₁.template.useAs "division" bindings)
+  let bodies ← ["massachusetts","entitlement","account"].mapM fun name =>
+    IO.FS.readFile ("cases/survivorship/" ++ name ++ ".law" : String)
+  let client ← get (Text.read (String.intercalate "\n" bodies ++
+    "\ndefine reversed(x:Person,y:Person)\nunder Wrong if established(y,x)"))
+  let alternate ← get (Compose.withLibraries [⟨.book,"account",client⟩] [] [] [inverted])
+  expect (← failures alternate).isEmpty "reversing priority broke the partition"
+  expect (!(← test alternate)) "account comparison missed swapped priority"
+  let source ← get (Text.write payment.book)
+  let make := fun (record : String) => do
+    let b ← get (Text.read (source ++ "\n" ++ record))
+    return {payment with book := b}
+  let sample ← Compose.load "cases/de-appropriation/split.parts"
+  expect (← failures sample).isEmpty "ordinary split failed"
+  let basis := "extend Amount = 1, 2, 3
+extend Payment = 1, 2, 3, 4, 5, 6, 7, 8
+yes due(rent)
+yes due(tax)
+yes due(loan)
+yes less_secure(rent,loan)
+yes less_secure(tax,loan)
+yes owes(rent,3)
+yes owes(tax,2)
+yes owes(loan,2)\n"
+  for p in [:8] do
+    let a ← make (basis ++ s!"yes paid({p})")
+    let m ← get a.book.build
+    let bad ← failures a
+    let total := min p 5
+    let fractional := total % 5 != 0
+    expect (bad.contains "division.represented" == fractional &&
+      bad.contains "division.balanced" == fractional && (fractional || bad.isEmpty)) s!"unexpected checks at {p}"
+    for (who,n,d) in [("rent",total * 3,5),("tax",total * 2,5),("loan",p - total,1)] do
+      let exact := n % d == 0
+      check m s!"division.positive({who})" (if n > 0 then "always" else "never")
+      check m s!"division.missing({who})" (if exact then "never" else "always")
+      for k in [:4] do
+        check m s!"credited({who},{k})" (if k > 0 && exact && k == n / d then "always" else "never")
+  let cycle ← make (basis ++ "yes paid(3)\nyes less_secure(loan,rent)")
+  expect ((← failures cycle).contains "division.ranked") "invalid rank was silently accepted"
+  let excess ← make (basis ++ "yes paid(8)")
+  expect ((← failures excess).contains "division.one_pool") "excess payment had no diagnostic"
+  reject (source.replace "unit Payment = EUR" "unit Payment = day") "cannot compare"
+  IO.println "allocation · two clients, eight amounts, roster gaps, rank, units and a reversed priority"
+
 private def focused : IO Unit := do
   let base := "define certain()\nunder Plain if 1 = 1\n"
   let roster := String.intercalate ", " ((List.range 17).map fun i => s!"p{i}")
@@ -1629,6 +1695,7 @@ def main : IO Unit := do
   focused
   amendments
   libraries
+  allocations
   typedBooks
   agreement
   assumptions

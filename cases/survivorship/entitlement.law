@@ -1,0 +1,4 @@
+# Each of the two joint owners would receive the whole balance as survivor.
+# Proof of survival gives that person priority. Without proof they tie.
+define as_survivor(x:Person,b:Balance)
+  under "Each owner as survivor" if joint(b)

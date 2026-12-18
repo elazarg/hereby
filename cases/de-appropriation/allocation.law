@@ -1,15 +1,15 @@
-# Partial payment of due debts, no designation. Only debts with a
-# positive recorded balance participate. The record supplies the amounts.
-input owes(Debt, Amount) closed
-input paid(Payment) closed
+# One partial payment of due debts. Each scenario extends these rosters.
+type Amount = 0
+type Payment = 0
 unit Amount = EUR
 unit Payment = EUR
+input owes(Debt, Amount) closed
+input paid(Payment) closed
 assume count p:Payment (paid(p)) = 1
 assume every d:Debt (count b:Amount (owes(d,b)) <= 1)
 assume every d:Debt (every b:Amount (not owes(d,b) or (due(d) and b > 0)))
 
-define peer(d:Debt, e:Debt)
-  under "Same rank" if not ahead(d,e) and not ahead(e,d)
+# A designation takes the transaction outside the statutory allocation.
 define credited(d:Debt, k:Amount)
-  under "366.2 Entire rank paid" for p:Payment, b:Amount if not determined() and paid(p) and owes(d,b) and k = b and p >= sum e:Debt, v:Amount (owes(e,v) and (ahead(e,d) or peer(d,e)))
-  under "366.2 Proportional remainder" for p:Payment, b:Amount if not determined() and paid(p) and owes(d,b) and k > 0 and k < b and p * b = b * sum e:Debt, v:Amount (owes(e,v) and ahead(e,d)) + k * sum e:Debt, v:Amount (owes(e,v) and peer(d,e))
+  under "366.2 Entire rank paid" for p:Payment, b:Amount if not determined() and paid(p) and owes(d,b) and k = b and division.share(d,k)
+  under "366.2 Proportional remainder" for p:Payment, b:Amount if not determined() and paid(p) and owes(d,b) and k < b and division.share(d,k)

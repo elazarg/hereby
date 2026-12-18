@@ -1,0 +1,13 @@
+book rules.law
+book allocation.law
+record split.law
+extend Payment
+extend Amount
+use ../../library/quantity/exact.lib as division expect allocation.exact@1
+bind division.Party Debt
+bind division.Fund Payment
+bind division.Claim Amount
+bind division.Award Amount
+bind division.pool paid
+bind division.ceiling owes
+bind division.ahead ahead

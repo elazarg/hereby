@@ -1,0 +1,4 @@
+concept allocation.exact@1
+sorts Party Fund Claim Award
+rules exact.law
+contract exact.contract

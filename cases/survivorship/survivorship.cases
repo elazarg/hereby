@@ -65,3 +65,10 @@ yes joint(8000)
 yes established(husband,wife)
 yes established(wife,husband)
 ? check = error no admissible world
+
+== Allocation as an independent check on all three possible findings
+book split.parts
+? ask division.share(husband,5000) = his
+? ask division.share(wife,2500) = not his and not hers
+? ask division.missing(wife) = never
+? verify split.contract = ok

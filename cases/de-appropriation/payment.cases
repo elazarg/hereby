@@ -37,9 +37,9 @@ yes older(tax, rent)
 ? ask redeemed_first(tax) = not pledge_released
 
 == Equal ranks split the payment by balances
-book rules.law allocation.law
-type Amount = 100, 200, 250, 300, 400, 500, 600
-type Payment = 500
+book allocation.parts
+extend Amount = 100, 200, 250, 300, 400, 500, 600
+extend Payment = 500
 yes owes(rent,600)
 yes owes(tax,400)
 yes paid(500)
@@ -52,8 +52,8 @@ yes paid(500)
 ? verify allocation.contract = ok
 
 == Pay the higher rank first and carry the remainder to the next
-type Amount = 100, 600, 700, 900
-type Payment = 700
+extend Amount = 100, 600, 700, 900
+extend Payment = 700
 yes owes(rent,600)
 yes owes(loan,900)
 yes paid(700)
@@ -65,19 +65,35 @@ yes paid(700)
 ? verify allocation.contract = ok
 
 == Keeping only the original balances loses both shares and fails conservation
-type Amount = 400, 600
-type Payment = 500
+extend Amount = 400, 600
+extend Payment = 500
 yes owes(rent,600)
 yes owes(tax,400)
 yes paid(500)
+? ask division.missing(rent) = always
+? ask division.missing(tax) = always
+? ask division.missing(loan) = never
 ? verify allocation.contract = fails conserved()
 
 == Half a unit per debt needs a precision or rounding decision
-type Amount = 1, 2
-type Payment = 1
+extend Amount = 1, 2
+extend Payment = 1
 yes owes(rent,2)
 yes owes(tax,2)
 yes paid(1)
 ? ask credited(rent,1) = never
 ? ask credited(tax,1) = never
 ? verify allocation.contract = fails conserved()
+? ask division.positive(rent) = always
+? ask division.missing(rent) = always
+
+== A ten-euro payment splits exactly at the same ratio
+extend Amount = 5, 10, 20
+extend Payment = 10
+yes owes(rent,20)
+yes owes(tax,20)
+yes paid(10)
+? ask credited(rent,5) = always
+? ask credited(tax,5) = always
+? ask division.missing(rent) = never
+? verify allocation.contract = ok

@@ -17,6 +17,7 @@ type State = Delaware
 
 # "as the one or the other Mode of Ratification may be proposed by the Congress"
 input mode(Article, Mode) closed
+assume every a:Article (count m:Mode (mode(a,m)) <= 1)
 # the moment at which three fourths of the states had ratified in that mode
 input three_fourths(Article, Mode, Date) closed
 # section 3 of XVIII and of XXI
@@ -29,7 +30,11 @@ input consents(Article, State) closed
 
 define entrenched(a:Article)
   under V Equal suffrage in the Senate for s:State if deprives(a,s) and not consents(a,s)
-define valid(a:Article, t:Date)
+# No crossing in the selected mode is a definite negative. Competing
+# dates leave the threshold unsettled for both operation and commencement.
+define crossing_clear(a:Article)
+  under "Single crossing in the proposed mode" if count r:Date (some m:Mode (mode(a,m) and three_fourths(a,m,r))) <= 1
+define valid(a:Article, t:Date) when crossing_clear(a)
   under V Ratified in the proposed mode for m:Mode, r:Date if mode(a,m) and three_fourths(a,m,r) and not (t < r) and not entrenched(a)
 define inoperative(a:Article)
   under Section 3 Seven years if lapse_clause(a) and not timely(a)

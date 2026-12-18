@@ -6,7 +6,7 @@
 
 ## Evidence
 
-The record stipulates complete tables of proposed modes, threshold crossings, lapse clauses, deprivations and consents. A missing assessment for the seven-year period remains open. The [dated version](dated.parts) requires a single submission and an identifiable crossing in the proposed mode to settle that question. [Individual ratifications](ratifications.parts) derive the crossing from a dated legislative record for XVIII only. Unlisted states on that roll have yet to ratify at its cutoff.
+The record stipulates complete tables of proposed modes, threshold crossings, lapse clauses, deprivations and consents. Each proposed article has at most one mode. No threshold crossing in that mode gives a negative answer on validity. Two conflicting dates leave validity awaiting `crossing_clear`. A single unsettled date can instead be represented with two rows varying in opposite directions on the same finding. In that case the clock starts at the one crossing in each admissible record. A missing assessment for the seven-year period remains open. The [dated version](dated.parts) requires a single submission and an identifiable crossing in the proposed mode to settle that question. [Individual ratifications](ratifications.parts) derive the crossing from a dated legislative record for XVIII only. Unlisted states on that roll have yet to ratify at its cutoff.
 
 ## Checks
 

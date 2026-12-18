@@ -1,0 +1,20 @@
+# One pool of money and at most one positive ceiling per participant.
+# Higher ranks have priority. Within one rank the ceilings are the weights.
+input pool(Fund)
+input ceiling(Party,Claim)
+input ahead(Party,Party)
+
+define participant(x:Party)
+  under "A recorded claim" if some b:Claim (ceiling(x,b))
+define tied(x:Party,y:Party)
+  under "Equal rank" if not ahead(x,y) and not ahead(y,x)
+
+# Compute the amount available at x's rank without enumerating candidates
+# for that intermediate balance. An empty result can mean zero OR a gap.
+define positive(x:Party)
+  under "Some money reaches this claim" for p:Fund if pool(p) and participant(x) and p > sum y:Party, v:Claim (ceiling(y,v) and ahead(y,x))
+define share(x:Party,k:Award)
+  under "Entire rank covered" for p:Fund, b:Claim if pool(p) and ceiling(x,b) and k = b and p >= sum y:Party, v:Claim (ceiling(y,v) and (ahead(y,x) or tied(y,x)))
+  under "Exact proportion of the remainder" for p:Fund, b:Claim if pool(p) and ceiling(x,b) and k > 0 and k < b and k * sum y:Party, v:Claim (ceiling(y,v) and tied(y,x)) = (p - sum y:Party, v:Claim (ceiling(y,v) and ahead(y,x))) * b
+define missing(x:Party)
+  under "Positive share without a matching amount" if positive(x) and not some k:Award (share(x,k))

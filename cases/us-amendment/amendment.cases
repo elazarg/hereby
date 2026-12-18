@@ -111,10 +111,47 @@ yes three_fourths(XVIII,legislatures,19171218)
 ? ask timely(XVIII) = never
 ? ask operative(XVIII,19200117) = never
 
-
 == A supplied seven-year judgment cannot settle an unreported first anniversary
 book rules.law
 yes three_fourths(XVIII,legislatures,19190116)
 yes within_seven_years(XVIII)
 ? ask prohibition(19190116) = never
 ? ask prohibition(19200117) = not pending first.through(19190116, 19200117)
+
+== assessed period: competing dates cannot establish an early start
+book assessed.parts
+yes within_seven_years(XVIII)
+yes three_fourths(XVIII,legislatures,19190116)
+yes three_fourths(XVIII,legislatures,19200116)
+? ask valid(XVIII,19200117) = awaiting crossing_clear(XVIII) for valid(XVIII,19200117)
+? ask prohibition(19200117) = awaiting crossing_clear(XVIII) for valid(XVIII,19200117)
+
+== assessed period: one disputed crossing fixes both clocks
+yes within_seven_years(XVIII)
+vary three_fourths(XVIII,legislatures,19190116) = early
+vary three_fourths(XVIII,legislatures,19200116) = not early
+yes three_fourths(XVIII,conventions,19171218)
+? ask crossing_clear(XVIII) = always
+? ask valid(XVIII,19200117) = always
+? ask prohibition(19200117) = early
+
+== general-assessed period: competing dates cannot establish an early start
+book general-assessed.parts
+yes within_seven_years(XVIII)
+yes three_fourths(XVIII,legislatures,19190116)
+yes three_fourths(XVIII,legislatures,19200116)
+? ask valid(XVIII,19200117) = awaiting crossing_clear(XVIII) for valid(XVIII,19200117)
+? ask prohibition(19200117) = awaiting crossing_clear(XVIII) for valid(XVIII,19200117)
+
+== general-assessed period: one disputed crossing fixes both clocks
+yes within_seven_years(XVIII)
+vary three_fourths(XVIII,legislatures,19190116) = early
+vary three_fourths(XVIII,legislatures,19200116) = not early
+yes three_fourths(XVIII,conventions,19171218)
+? ask crossing_clear(XVIII) = always
+? ask valid(XVIII,19200117) = always
+? ask prohibition(19200117) = early
+
+== Congress selects one mode for each article in this record
+yes mode(XVIII,conventions)
+? check = error no admissible world

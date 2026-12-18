@@ -1,7 +1,7 @@
 chess-castling/castling.cases 22
 cisg-formation/formation.cases 36
 colregs/collision.cases 31
-de-appropriation/payment.cases 31
+de-appropriation/payment.cases 40
 eu-flight/flight.cases 46
 http-preconditions/precedence.cases 28
 il-agency/agency.cases 33
@@ -10,11 +10,11 @@ il-gift/gift.cases 27
 il-knesset/votes.cases 14
 il-lost/lost.cases 38
 me-overtime/overtime.cases 21
-survivorship/survivorship.cases 27
+survivorship/survivorship.cases 31
 uk-land-charges/charges.cases 21
 uk-nullity/nullity.cases 29
 uk-subsidiary/subsidiary.cases 39
-us-amendment/amendment.cases 37
+us-amendment/amendment.cases 48
 us-contingent-election/house.cases 17
 us-contingent-election/senate.cases 13
 us-contingent-election/tie.cases 11

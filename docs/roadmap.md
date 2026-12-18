@@ -7,10 +7,10 @@
 | 0. Reproduce the baseline | Can we tell whether a change broke a known example? | Checked and hardened |
 | 1. Review the books | Are omissions, identities and result ranges intentional? | Reviewed all 22 primary books. [Decisions](milestones.md) |
 | 2. Preserve the meaning of an answer | Can a second reader reproduce a reported change, including a change of scope or reason? | [Versioned snapshots and replay](amendments.md#saving-and-replaying-a-result) |
-| 3. Share domain calculations | Can two books rely on one calculation while stating different rules? | [Civil periods](../examples/calendar/README.md) applied to two sources |
+| 3. Share domain calculations | Can two books rely on one calculation while stating different rules? | [Civil periods](../examples/calendar/README.md) and [exact shares](../library/quantity/README.md), each used by two sources |
 | 4. Compare independent implementations | Can we say precisely where another implementation agrees? | [SQLite pilot](../examples/calendar/README.md#an-independent-calculation) on 38 records |
 
-Milestones 1 and 2 define the first stability target. The calendar and comparison are bounded pilots. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package, a faster backend and a proof of the whole compiler remain separate proposals.
+Milestones 1 and 2 define the first stability target. The two shared calculations have explicit conventions and independent client checks. The outside comparison remains a bounded pilot. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package, a faster backend and a proof of the whole compiler remain separate proposals.
 
 ## 0 · Reproduce the baseline
 
@@ -25,7 +25,7 @@ The default builds the executable, runs the Lean tests and tests the source-case
 
 Add `--legacy` for the [comparison with the archived engine](kernel.md#what-we-compare) and `--reader` to regenerate the local [reader](../views/README.md) and test it in Chromium. The reader checks need Node, the Playwright module and its Chromium browser or a compatible executable selected with `CHROMIUM`. The reader checks also exercise the independent snapshot verifier. Add `--external` for the SQLite comparison. It needs Python with SQLite date modifiers `floor` and `ceiling`. The option `--all` includes all three groups. These checks do not publish anything or run the separate research packages.
 
-The first review increased coverage from 509 to 617 source expectations. The current suite has 629 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The first review increased coverage from 509 to 617 source expectations. The current suite has 653 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
 ## 1 · Review the books before expanding them
 
@@ -60,6 +60,8 @@ Treat JSON outside the snapshot envelope as revision-specific. Document incompat
 ## 3 · Share calculations where the conventions agree
 
 Start with one pair of reviewed books. For time, distinguish order, elapsed days, civil anniversaries and business calendars. A book selects the triggering event, endpoint and exceptions. A calendar supplies the dated operations and states its coverage. Test an exact boundary, a leap day, a closed day and an exhausted calendar. For quantities, start from the [allocation checks](../cases/de-appropriation/allocation.contract). Make precision, rounding stage and remainder explicit before considering new numeric primitives.
+
+The [two calculations](milestones.md#3--shared-computations) expose different gaps. An uncertified endpoint leaves the period test awaiting an answer. An exact fraction may have no representative on an integer roster. The latter has a positive amount due and a failed representability check. Filling that gap by rounding or treating it as zero would change the allocation.
 
 **Exit per library.** Two independent clients can bind it with checked units and explicit conventions. A change of convention affects only the intended scenarios. A missing entry or unrepresentable result stays visible. Keep bespoke judgments in their books until these conditions hold.
 

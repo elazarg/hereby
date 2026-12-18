@@ -1,0 +1,11 @@
+book massachusetts.law
+interpretation entitlement.law
+record account.law
+use ../../library/quantity/exact.lib as division expect allocation.exact@1
+bind division.Party Person
+bind division.Fund Balance
+bind division.Claim Balance
+bind division.Award Amount
+bind division.pool joint
+bind division.ceiling as_survivor
+bind division.ahead established

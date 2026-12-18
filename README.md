@@ -130,6 +130,8 @@ d=examples/decision
 
 A council and a trust share one definition of a strict majority. Each supplies its own electorate. The park motion changes outcome exactly when Bo abstains. [Shared concepts](library/README.md) explains identities, parameter bindings, contracts and reusable language tables. The [trust example](examples/decision/README.md) shows how two valid majorities can jointly defeat a separate safeguard.
 
+[Exact allocation](library/quantity/README.md) uses the same calculation for a payment and an independent check on a joint account. Ask `division.missing(rent)` when a payment appears to give the creditor nothing. A positive share can be impossible to express at the selected precision.
+
 ## What changes if a tie can win?
 
 ```sh

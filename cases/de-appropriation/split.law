@@ -1,0 +1,12 @@
+# No designation. The invoice has no balance. The loan ranks last.
+type Amount = 100, 200, 300, 400, 500, 600
+type Payment = 500, 600
+yes due(loan)
+yes due(rent)
+yes due(tax)
+yes less_secure(rent,loan)
+yes less_secure(tax,loan)
+yes owes(rent,600)
+yes owes(tax,400)
+yes owes(loan,300)
+yes paid(500)

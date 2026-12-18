@@ -1,0 +1,5 @@
+# Compare the local rule with the computation on the same record.
+define same_shares(x:Person,a:Amount)
+  under "Both methods give the same amount to each owner" if (passes(x,a) and division.share(x,a)) or (not passes(x,a) and not division.share(x,a))
+define complete_distribution(x:Person)
+  under "An absent credit must mean zero" if not division.missing(x)

@@ -1,0 +1,3 @@
+yes joint(5000)
+vary established(husband,wife) = his
+vary established(wife,husband) = hers

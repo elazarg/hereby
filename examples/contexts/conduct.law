@@ -1,0 +1,9 @@
+# One incident can have several targets. The family link runs to the donor.
+input acted(actor:Person,incident:מעשה) closed
+input directed(incident:מעשה,target:Person) closed
+input family(member:Person,relativeOf:Person) closed
+
+define כלפי_הנותן(donor:Person,donee:Person,מ:מעשה)
+  under "Conduct toward the donor" if acted(donee,מ) and directed(מ,donor)
+define כלפי_בן_משפחה(donor:Person,donee:Person,מ:מעשה)
+  under "Conduct toward a family member" for relative:Person if acted(donee,מ) and directed(מ,relative) and family(relative,donor)

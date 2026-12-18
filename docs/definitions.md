@@ -116,7 +116,7 @@ A `.parts` file lists ordinary text fragments and bindings, one per line. For pa
 
 ## Where to look next
 
-The 22 primary `cases/*/rules.law` files contain 160 input declarations and 131 defined relations, counting each book separately. This inventory excludes the optional providers in other files. It suggests a question for each book. The examples above expand selected boundaries.
+The 22 primary `cases/*/rules.law` files contain 163 input declarations and 131 defined relations, counting each book separately. This inventory excludes the optional providers in other files. It suggests a question for each book. The examples above expand selected boundaries.
 
 | Book | Question to uncover | Candidate location |
 | --- | --- | --- |

@@ -21,7 +21,17 @@ value טבעת | the ring | הטבעת
 !שינה_מצבו | $2 has not changed position in reliance on the promise of $3 by $1 | $2 לא שינה את מצבו בהסתמך על התחייבות $1 לתת את $3
 ויתר_בכתב | $1 waived in writing the right to withdraw the promise of $3 to $2 | $1 ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $3 ל־$2
 !ויתר_בכתב | $1 has not waived in writing the right to withdraw the promise of $3 to $2 | $1 לא ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $3 ל־$2
-התנהגות_מחפירה | disgraceful conduct by $2 toward “$1 or a member of the donor’s family” justified withdrawal of the promise of $3 | התנהגות מחפירה של $2 “כלפי $1 או כלפי בן משפחת הנותן” הצדיקה חזרה מההתחייבות לתת את $3
+role מ מעשה | conduct | ההתנהגות
+role relative Person | person C | האדם הנוגע בדבר
+התנהגות_מחפירה | $4 by $2 in connection with the gift of $3 from $1 was disgraceful | $4 של $2 בעניין מתן $3 מאת $1 היתה מחפירה
+כלפי_הנותן | $3 was directed by $2 toward $1 | $3 הופנתה בידי $2 כלפי $1
+כלפי_בן_משפחה | $3 was directed by $2 toward a member of $1’s family | $3 הופנתה בידי $2 כלפי בן משפחתו של $1
+subject כלפי_הנותן | 3 | 3
+subject כלפי_בן_משפחה | 3 | 3
+מצדיק_חזרה | $4 justified withdrawal of the promise of $3 by $1 to $2 | $4 הצדיקה את חזרת $1 מההתחייבות לתת את $3 ל־$2
+acted | $1 engaged in $2 | $2 היא התנהגותו של $1
+directed | $1 was directed toward $2 | $1 כוונה כלפי $2
+family | $1 is a member of $2’s family | $1 הוא בן משפחתו של $2
 הרעה_ניכרת | a substantial deterioration in the financial position of $1 justified withdrawal of the promise of $3 to $2 | הרעה ניכרת במצבו הכלכלי של $1 הצדיקה חזרה מההתחייבות לתת את $3 ל־$2
 הסכמה | $2 is presumed to consent to the gift of $3 from $1 | חזקה על $2 שהסכים לקבל מאת $1 את $3
 הקניה | title to $3 passes from $1 to $2 | הבעלות ב־$3 עוברת מ־$1 ל־$2

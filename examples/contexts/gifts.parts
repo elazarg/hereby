@@ -1,7 +1,10 @@
 book ../../cases/il-gift/rules.law lexicon ../../lexicons/he.txt within donor:Person donee:Person sharing בלי_דין_מיוחד
 interpretation handover.law
 interpretation rejection.law
+interpretation conduct.law
 library ../../library/order.law
 record ring.law
 supply נמסר
 supply דחה
+supply כלפי_הנותן
+supply כלפי_בן_משפחה

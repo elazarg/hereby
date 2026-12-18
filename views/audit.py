@@ -386,7 +386,7 @@ ALTERNATIVES = {
 CONTEXTS = {
     "gift": (
         "gifts", ["parties", "delivery", "order"],
-        "Ari proposes giving the ring to Noa or Dan. Dan rejects it. In this example the giver must hand the ring to the intended recipient. Try hiding a participant.",
+        "Ari proposes giving the ring to Noa or Dan. Dan rejects it. In this example the giver must hand the ring to the intended recipient. Try hiding a participant. In a separate promise of a scholarship, Noa’s conduct concerns Dan, a member of Ari’s family. The record judges that conduct disgraceful and sufficient to justify withdrawal.",
         [("A gift is completed", "completed"), ("Someone hands over the item", "handed_over")],
         [("Receiver", ["delivered.receiver"]), ("Sender", ["delivered.sender"]),
          ("Both participants", ["delivered.sender", "delivered.receiver"])]),
@@ -406,7 +406,10 @@ def contextual(folder, name, title):
     if name == "gift":
         options = [("ari_to_noa", "Ari to Noa"), ("ari_to_dan", "Ari to Dan"), ("bo_to_noa", "Bo to Noa")]
         answers(item, path, [("Someone hands over the ring", "handed_over(טבעת)"),
-                             ("The gift of the ring takes effect", "completed(טבעת)")], findings=options)
+                             ("The gift of the ring takes effect", "completed(טבעת)"),
+                             ("Noa’s conduct was directed toward Ari", "כלפי_הנותן(Ari,Noa,ראשון)"),
+                             ("Noa’s conduct was directed toward a member of Ari’s family", "כלפי_בן_משפחה(Ari,Noa,ראשון)"),
+                             ("Ari may withdraw the scholarship promise", "רשאי_לחזור(Ari,Noa,מלגה)")], findings=options)
         item["choice"] = dict(title="Who hands over the ring?", options=[(caption, [key]) for key, caption in options])
     else:
         answers(item, path, [("The first hearing requires an instruction", "instruct(first,warning)"),

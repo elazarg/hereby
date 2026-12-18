@@ -359,8 +359,9 @@ function describe(word){
   }
   if(p.change?.rules.includes('coordination')){
     title+=' · shared subject';
-    detail='The preceding conjunct supplies the subject. '+detail;
-  }else if(p.change?.rules.includes('headings')){
+    detail='The preceding phrase supplies the subject. '+detail;
+  }
+  if(p.change?.rules.includes('headings')){
     title+=' · short wording';
     detail='The highlighted roles come from the heading. '+detail;
   }

@@ -131,15 +131,16 @@ private def call (c : Context) (path : String) (a : Call) (neg := false)
       parts := parts ++ (← Vocabulary.fragment mark s terms)
     pure parts
   unless ((pattern.splitOn "$").length - 1) == args.length do throw s!"wrong arity for {key}"
-  if let some (t,source) := prior then
-    if let some (u,n) := c.v.subject a then
-      if t == u && !neg && c.v.style.coordination then
-        let parts ← outer full args
-        let subject :: rest := parts | throw "missing subject"
-        unless subject.slot == n do throw s!"unexpected subject of {key}"
-        let omitted := {subject with text := "",kind := "implicit",antecedent := source}
-        let rest := rest.modifyHead fun p => {p with text := p.text.trimAsciiStart.toString}
-        return ← finish (omitted :: rest) ["coordination"] ["subject " ++ key]
+  let coordinate := fun (hidden parts : Phrase) (rules keys : List String) => do
+    if let some (t,source) := prior then
+      if let some (u,n) := c.v.subject a then
+        if t == u && !neg && c.v.style.coordination then
+          let subject :: rest := parts | throw "missing subject"
+          unless subject.slot == n do throw s!"unexpected subject of {key}"
+          let omitted := {subject with text := "",kind := "implicit",antecedent := source}
+          let rest := rest.modifyHead fun p => {p with text := p.text.trimAsciiStart.toString}
+          return ← finish (hidden ++ omitted :: rest) (rules ++ ["coordination"]) (keys ++ ["subject " ++ key])
+    finish (hidden ++ parts) rules keys
   if let some (bound,short) := c.v.abbreviations.lookup key then
     let fromHead := bound.all fun t => match t with
       | .role x => ((c.binders.lookup x).getD "").contains ".head."
@@ -151,8 +152,8 @@ private def call (c : Context) (path : String) (a : Call) (neg := false)
       let brief ← c.v.agreement.render short rest.length (some rest)
       let entry := String.intercalate " " ("short" :: key :: bound.filterMap fun
         | .role x => some x | _ => none)
-      return ← finish (omitted ++ (← outer brief (args.drop bound.length))) ["headings"] [entry]
-  let some m := c.v.mentions.lookup key | return ← finish (← outer full args) [] []
+      return ← coordinate omitted (← outer brief (args.drop bound.length)) ["headings"] [entry]
+  let some m := c.v.mentions.lookup key | return ← coordinate [] (← outer full args) [] []
   -- A mention has its own occurrence. Its terms keep their original binders
   -- and slot numbers, even when the wording moves them into another order.
   let mut innerTerms := #[]
@@ -237,18 +238,18 @@ private def condition (c : Context) (path : String) (level : Nat) (q : Formula)
         return token (path ++ ".not") "neg" (Text.formulaText q) (c.v.word "neg") ++
           plain " (" ++ (← c.call path a) ++ plain ")"
     return op "neg" ++ plain " (" ++ (← condition c left 0 body) ++ plain ")"
-  | .and x y =>
-    let prior := (c.v.lastSubject x).map fun (t,n) =>
+  | .and x y | .or x y =>
+    let chain := q matches .and ..
+    let prior := (c.v.lastSubject x chain).map fun (t,n) =>
       (t, (if x matches .and .. then left ++ ".r" else left) ++ "." ++ toString n)
     let rhs ← match y with
       | .call a => c.call right a false prior
       | _ => condition c right 3 y
     let joined := rhs.any (!·.antecedent.isEmpty)
-    let gap := if lines && !joined then "\n  " else " "
-    return wrap (level > 2) ((← condition c left 2 x lines) ++ plain gap ++ op "and" ++ plain " " ++ rhs)
-  | .or x y =>
-    return wrap (level > 1) ((← condition c left 3 x) ++ plain " " ++ op "or" ++
-      plain " " ++ (← condition c right 3 y))
+    let gap := if chain && lines && !joined then "\n  " else " "
+    let lhs ← condition c left (if chain then 2 else 3) x (chain && lines)
+    return wrap (level > (if chain then 2 else 1))
+      (lhs ++ plain gap ++ op (if chain then "and" else "or") ++ plain " " ++ rhs)
   | .compare cmp l r =>
     let some (key,_) := comparisons.find? (·.2 == cmp) | throw "unknown comparison"
     return (← quantity c left 0 l) ++ plain " " ++ op key ++ plain " " ++ (← quantity c right 0 r)

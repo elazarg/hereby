@@ -59,7 +59,8 @@ mutual
 private partial def parseCondition (v : Vocabulary) (s : String)
     (previous : Option Term := none) : Except String Formula := do
   if let some (x,y) := splitAtWord s (v.word "or") then
-    return .or (← parseCondition v x) (← parseCondition v y)
+    let left ← parseCondition v x
+    return .or left (← parseCondition v y ((v.lastSubject left false).map Prod.fst))
   if let some (x,y) := splitAtWord s (v.word "and") then
     let left ← parseCondition v x
     return .and left (← parseCondition v y ((v.lastSubject left).map Prod.fst))

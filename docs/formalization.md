@@ -2,6 +2,18 @@
 
 Start with **two records the reader expects to distinguish**, and one change that should leave the answer alone. Write the question, the expected result and the relevant passage before writing the rules. Run the examples against the assembled book. A name can suggest a connection between facts that no rule actually makes.
 
+## Expand the words shared by alternatives
+
+In [Gift Law §5(c)](../cases/il-gift/SOURCE.md), “כלפי הנותן או כלפי בן־משפחתו” shares a description of the conduct. Read the phrase twice, once with each target. A single [clause](../cases/il-gift/rules.law) can bind an incident `m` and require
+
+```text
+undertaking(g) and disgraceful(g,m)
+  and (toward_donor(m) or toward_family_member(m))
+  and justifies_withdrawal(g,m)
+```
+
+Both branches refer to the same incident. Giving each test an independent witness would let one incident supply the conduct and another supply the target. The [tests](../cases/il-gift/gift.cases) separate those incidents and vary the two targets and the justification independently. The [expanded definitions](../examples/contexts/conduct.law) also make the affected person available to a question. Keep the connective in the rule wherever it changes what can be asked. Shorten the repeated description in the [projection](../views/README.md#reading-styles).
+
 ## Follow one notice
 
 In the [lost-property excerpt](../cases/il-lost/SOURCE.md), consider a finder who took a watch, did not return it and did notify the police. The exception does not apply. Change only the assessment of promptness.

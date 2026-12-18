@@ -9,7 +9,7 @@ python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 620 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
+There are 627 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
 
 ```sh
 (export LC_ALL=C; cd cases && grep -cH '^?' */*.cases | tr : ' ' > baseline.txt)
@@ -49,6 +49,7 @@ Aspects that recur everywhere are tested once on purpose and otherwise ride alon
 
 ## Changes to records
 
+- For [gifts](il-gift/REVIEW.md), replace the old combined `התנהגות_מחפירה(דבר)` finding with the incident, the assessment of disgraceful conduct, the relevant target or targets and the justification for this withdrawal. The old Boolean alone cannot tell you which target to enter. See the [two examples](il-gift/gift.cases).
 - For [written acceptance](cisg-formation/REVIEW.md), include the dispatch date when recording receipt. A missing date made a revocation appear early.
 - For [company ownership](uk-subsidiary/REVIEW.md), certify each complete register with `complete_roll`. Use [tallies.parts](uk-subsidiary/tallies.parts) for measured votes and the primary book for a supplied majority.
 - For a [Senate tally](us-contingent-election/REVIEW.md), include present nonvoters if the votes alone fall short of quorum. The majority denominator includes everyone.

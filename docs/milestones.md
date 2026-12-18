@@ -10,11 +10,13 @@ Mishnah garment and offside passed 31 of 31. The review identified silent succes
 
 ## 1 · Book review
 
-All [22 source reviews](../cases/README.md#what-each-source-is-here-for) cover identity, evidence, a pair of scenarios and a question left outside the model. The suite grew from 509 to 617 checks. The projection audit checks the evidence policy behind each input occurrence in English and Hebrew. The gift example now says that the specified conduct or financial deterioration justified withdrawal. This remains one supplied judgment in each case.
+All [22 source reviews](../cases/README.md#what-each-source-is-here-for) cover identity, evidence, a pair of scenarios and a question left outside the model. The suite grew from 509 to 617 checks. The projection audit checks the evidence policy behind each input occurrence in English and Hebrew. The initial gift example took one judgment per ground. A [subsequent revision](../cases/il-gift/REVIEW.md) separates the two possible targets of conduct and keeps one incident across the tests. Financial deterioration and its justification still enter together.
 
 Geneva and road priority passed 37 of 38 unchanged. The road fixture used a shorthand that names the outer question as the subject of an unavailable answer. The missing answer belonged to an intermediate relation. The reviewer verified all 38 with that one subject made explicit in memory. Kept strict subject matching and recorded the stale fixture here.
 
 Accepted the reviewer's counterexamples for overallocated disjoint voting rights and a response dispatched before receipt of its offer. The two affected books passed 75 checks after correction, including exact ties. Restricted the HTTP uniqueness claim to the covered cases. The title example deliberately retains competing transfers and tests both owners. Selecting one would require a priority rule. This closes the review for the stated scope.
+
+**Gift follow-up.** The [new scenarios](../cases/il-gift/gift.cases) bring the source suite to 627 expectations. The reviewer compared both incident witnesses and the outcome over 2,048 settings. Mishnah passed 13 unchanged checks. All 23 canon kinship checks passed after adding the existing unit annotation `unit Degree = Steps` in memory. The unmodified canon fixture compares incompatible units.
 
 ## 2 · Saved answers and amendments
 

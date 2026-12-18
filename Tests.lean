@@ -948,6 +948,13 @@ private def contexts : IO Unit := do
   check m "דחה(Ari,Dan,טבעת)" "always"
   check m "דחה(Dan,Ari,טבעת)" "never"
   check m "דחה(Ari,Noa,טבעת)" "never"
+  check m "רשאי_לחזור(Ari,Noa,מלגה)" "always"
+  check m "כלפי_הנותן(Ari,Noa,ראשון)" "never"
+  check m "כלפי_הנותן(Dan,Noa,ראשון)" "always"
+  check m "כלפי_בן_משפחה(Ari,Noa,ראשון)" "always"
+  check m "כלפי_בן_משפחה(Bo,Noa,ראשון)" "never"
+  check m "כלפי_בן_משפחה(Ari,Bo,ראשון)" "never"
+  check m "כלפי_בן_משפחה(Ari,Noa,שני)" "never"
   let cols := ["delivered.sender","delivered.receiver"]
   for dropped in [cols,[cols.head!],[cols.getLast!]] do
     let r ← get (Projection.check gift "completed" dropped)
@@ -973,6 +980,19 @@ private def contexts : IO Unit := do
     let inherited := ps.filter fun p => p.node.startsWith (hand.node ++ ".") && p.kind == "implicit"
     expect (inherited.map (·.slot) == [1,2] && inherited.all (·.target.contains ".head."))
       "implicit arguments lost their binders"
+    let compact := {v with style := ← get (Prose.Style.select "compact")}
+    let (reading,short) ← get (compact.inspect gift)
+    discard <| get (Text.checkRecovery gift (← get (v.read reading)))
+    let some branch := short.find? (fun b => b.parts.any (·.code == "5ג התנהגות מחפירה"))
+      | throw (IO.userError "missing conduct ground")
+    let some op := branch.parts.find? (·.kind == "or") | throw (IO.userError "lost disjunction")
+    let edited := reading.replace (" " ++ op.text ++ " ") (" " ++ v.word "and" ++ " ")
+    let amended ← get (v.read edited)
+    check (← get amended.build) "רשאי_לחזור(Ari,Noa,מלגה)" "never"
+    let rhs := branch.parts.filter (·.node.startsWith (op.node ++ ".r"))
+    expect (rhs.any (fun p => p.change.any fun e => e.rules == ["headings","coordination"]) &&
+      rhs.any (fun p => p.slot == 3 && p.antecedent == op.node ++ ".l.3") &&
+      (rhs.filter (·.kind == "implicit")).map (·.slot) == [1,2,3]) "lost shared incident or parties"
     let testBook ← get (Text.read "type Person = Ada, Bo
 type דבר = טבעת
 input delivered(sender:Person,receiver:Person,item:דבר) closed
@@ -1403,7 +1423,10 @@ define out(x:Person,y:Person)
 under Same if first(x) and second(y,x)
 under Other if first(x) and second(x,y)
 under Negative if first(x) and not second(y,x)
-under Disjunction if first(x) or second(y,x)")
+under Disjunction if first(x) or second(y,x)
+under Reversed if first(x) or second(x,y)
+under Mixed if first(y) and first(x) or second(y,x)
+under Denial if not first(x) or second(y,x)")
   for lang in ["en","he"] do
     let rows ← get (Prose.locatedColumn lang "sample" terms)
     let v ← get (Prose.fromColumns lang grammar rows)
@@ -1411,10 +1434,14 @@ under Disjunction if first(x) or second(y,x)")
     let (page,blocks) ← get (compact.inspect b)
     expect ((← get (v.variants b blocks)).length == 8) "missing reading style"
     let pieces := blocks.flatMap (·.parts)
-    let [omitted] := pieces.filter (·.kind == "implicit") | throw (IO.userError "incorrect subject elision")
+    let [omitted,alternative] := pieces.filter (·.kind == "implicit") | throw (IO.userError "incorrect subject elision")
     let (clause,slot) := if lang == "en" then ("c0",2) else ("c1",1)
     expect (omitted.slot == slot && omitted.antecedent == s!"r0.{clause}.body.l.1" &&
       omitted.target == "r0.head.1" && omitted.node == s!"r0.{clause}.body.r.{slot}") "lost subject"
+    let branch := if lang == "en" then "c3" else "c4"
+    expect (alternative.node == s!"r0.{branch}.body.r.{slot}" &&
+      alternative.antecedent == s!"r0.{branch}.body.l.1" && alternative.target == "r0.head.1")
+      "disjunction mixed subjects or crossed a compound branch"
     expect (pieces.any fun p => p.change.any fun e =>
       e.rules == ["coordination"] && e.keys.contains "subject second" && e.expanded.contains "‹")
       "missing wording source"
@@ -1431,6 +1458,10 @@ under Disjunction if first(x) or second(y,x)")
   expect (Prose.Style.select "headings,unknown").toOption.isNone "unknown style accepted"
   expect (Prose.vocabulary "en" grammar (terms.replace "2 | 1" "1 | 1")).toOption.isNone
     "noninitial subject accepted"
+  expect (Prose.vocabulary "en" grammar (terms ++ "\nshort second x | $1 spoke | $1 דיבר")).toOption.isSome
+    "rejected a short form preserving the subject"
+  expect (Prose.vocabulary "he" grammar (terms ++ "\nshort second x | $1 spoke | $1 דיבר")).toOption.isNone
+    "a heading hid the licensed subject"
   IO.println "styles · per-language subjects, clause boundaries, all eight selections, sources and ambiguity"
 
 private def evidenceAudit : IO Unit := do

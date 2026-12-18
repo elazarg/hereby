@@ -218,8 +218,11 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
   for (name,n) in subjects do
     let some p := predicates.lookup name | throw s!"unknown subject predicate {name}"
     unless !name.startsWith "!" && p.startsWith ("$" ++ toString n ++ " ") &&
-        (mentions.lookup name).isNone && (shortForms.lookup name).isNone do
+        (mentions.lookup name).isNone do
       throw s!"subject {name} needs a leading slot {n} in a full positive phrase without a mention"
+    if let some (bound,short) := shortForms.lookup name then
+      unless bound.length < n && short.startsWith ("$" ++ toString (n - bound.length) ++ " ") do
+        throw s!"short form {name} must lead with the same subject slot {n}"
   unless ((roles.map Prod.snd) ++ values.map Prod.snd).Nodup do throw "ambiguous name in vocabulary"
   unless (roles.map fun e => e.1.1).Nodup do throw "each role must have one sort in this vocabulary"
   unless (sorts.map Prod.snd).Nodup do throw "ambiguous type name"
@@ -247,7 +250,7 @@ def abbreviations (v : Vocabulary) :=
   v.shortForms.filterMap fun (name,bound,s) =>
     if bound.all v.headingRoles.contains then some (name,bound.map Term.role,s) else none
 
-/-- Only an adjacent affirmative conjunct may supply a subject. A name
+/-- Only an adjacent positive call may supply a subject. A name
     shared across two different scopes is never a licence for omission. -/
 def subject (v : Vocabulary) (a : Call) : Option (Term × Nat) := do
   let n ← v.subjects.lookup a.name
@@ -255,8 +258,12 @@ def subject (v : Vocabulary) (a : Call) : Option (Term × Nat) := do
   guard (t matches .role _)
   return (t,n)
 
-def lastSubject (v : Vocabulary) : Formula → Option (Term × Nat)
-  | .call a | .and _ (.call a) => v.subject a
+/-- A disjunction can coordinate two calls. A conjunction can also
+    continue a chain. Never carry a subject between compound alternatives. -/
+def lastSubject (v : Vocabulary) (q : Formula) (chain := true) : Option (Term × Nat) :=
+  match q with
+  | .call a => v.subject a
+  | .and _ (.call a) => if chain then v.subject a else none
   | _ => none
 
 def word (v : Vocabulary) (k : String) := (v.grammar.lookup k).getD ""

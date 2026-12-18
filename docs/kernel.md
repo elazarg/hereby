@@ -119,6 +119,8 @@ The [source cases](../cases/README.md) exercise the CLI against independent expe
 
 ## Limits and next experiments
 
+A focused query stores its selected instructions. Lean callers use `query.run world` to obtain one state and then read as many ports as needed. On a settled record, `why` uses one state for all direct applications of the tuple. If the applications depend on open parameters it still decides them separately, so unrelated witnesses need no joint enumeration.
+
 Exact enumeration is the reference backend. Queries allow up to 16 reachable Boolean parameters, including the parameters of the assumptions and the report menu in a disclosure search. Checking satisfiability of the assumptions at build time uses the same bound. Each nested alternative query can replay its dependencies up to once per assignment of its own selected findings, also limited to 16. Several levels multiply the work. A product of weighted sums can require one conjunction per pair of contributions. These are resource considerations. Grounding and recursion can become large before enumeration. Use small explicit domains.
 
 The planner makes one final choice. The caller supplies the permitted reports. Adaptive inquiries count one unit per report and assume a stable record. Search can be exponential in the menu size even with few findings. Unequal costs, requests that alter the record and authority to request a report that depends on earlier replies require further modelling. The [registry](../books/registry.law) already represents state at explicitly named times. A general strategy for several turns would require an additional account of permitted decisions and transitions.

@@ -279,7 +279,12 @@ def Options.base (o : Options) : Parameter → Bool
 /-- The evaluator of a focused query is only defined for its selected ports. -/
 structure Model.Query where
   parameters : List Parameter
-  run : (Parameter → Bool) → State Wire Bool
+  steps : Circuit
+
+/-- Keep the slice as data. Storing a function field returning the single-field
+    State allows compiled code to delay the entire run until *each* read. -/
+def Model.Query.run (q : Model.Query) (w : Parameter → Bool) : State Wire Bool :=
+  Program.run q.steps (fun k => (Model.input k).eval w)
 
 /-- Edits default to the supplied value. They remain fixed when projecting
     the assumptions, just as they do in the answers those assumptions guard. -/
@@ -297,8 +302,7 @@ def Model.focus (m : Model) (ports : List Wire) (o : Options := {}) : Query :=
   -- an assumption need not displace a direct explanation.
   let extra := m.domainParameters.filter fun p => !xs.contains p
   let order := fun (x y : Parameter) => decide (toString x ≤ toString y)
-  ⟨xs.mergeSort order ++ extra.mergeSort order, fun w =>
-    Program.run part.steps (fun k => (input k).eval w)⟩
+  ⟨xs.mergeSort order ++ extra.mergeSort order, part.steps⟩
 
 theorem Model.focus_correct (m : Model) (ports : List Wire) (o : Options)
     (w : Parameter → Bool) (k : Wire) (hk : k ∈ ports) :
@@ -418,7 +422,15 @@ def Model.why (m : Model) (a : Atom) (o : Options := {}) :
     Except String (List (Ground × Decision Parameter)) := do
   m.checkTarget a
   m.checkOptions o
-  (m.grounds.filter (·.head == a)).mapM fun g => do
+  let gs := m.grounds.filter (·.head == a)
+  -- On a settled record every witness can read the same final state.
+  -- Otherwise keep each witness's own support, ordering and size bound.
+  if gs.length > 1 && o.hide.isEmpty && o.someOf.isEmpty then
+    let q := m.focus (gs.map Wire.ground) o
+    if q.parameters.isEmpty && m.admissible.eval o.base then
+      let state := q.run o.base
+      return gs.map fun g => (g, .result (state (.ground g)))
+  gs.mapM fun g => do
     return (g, ← m.decidePort (.ground g) o)
 
 /-- Compare two Boolean functions only on their common domain. Keeping the

@@ -1338,6 +1338,25 @@ private def focused : IO Unit := do
       "input x() closed\nassume x()","define p()\nunder P if unknown()"] do
     let invalid ← get (Text.read (base ++ more))
     expect (invalid.buildFor [k]).toOption.isNone "focus hid an invalid book"
+  let grouped ← get (Text.read "type T = a, b, c
+input found(T) closed
+yes found(b)
+define match()
+under Named for t:T if found(t)
+under Echo if match()")
+  let all ← get grouped.build
+  let subject := Atom.mk "match" []
+  for o in [Law.Options.mk [] [] [] [], {repeal := ["Named"]}, {vary := ["Named"]}] do
+    let hits ← get (all.why subject o)
+    expect (hits.length == 4) "lost a witness"
+    for (g,d) in hits do
+      let gate := Wire.ground g
+      let ref ← get (decideOn (all.parameters [gate] o) o (fun w => all.run w gate) all.admissible)
+      expect (ref == d) s!"joint witness evaluation changed {g.label}"
+  let independent ← get (Text.read (s!"type P = {roster}\ninput test(P) open\n" ++
+    "define inspected()\nunder Individual for p:P if test(p)"))
+  let many ← get independent.build
+  expect ((← get (many.why ⟨"inspected",[]⟩)).length == 17) "applied a joint limit to independent grounds"
   let recursive ← get (Text.read "input seed()
 vary seed() = bit
 define p()

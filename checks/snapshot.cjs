@@ -177,9 +177,34 @@ function review(r,programs) {
   sameKeys(r.removed,[...a.keys()].filter(k=>!b.has(k)));
   sameKeys(r.added,[...b.keys()].filter(k=>!a.has(k)));
   assert([...targets.keys(),...r.removed,...r.added].every(k=>k.startsWith(r.relation+'(')));
+  // Enumerate admission once. Its answer cannot depend on parameters
+  // read only by particular outcomes. Count those free completions exactly.
   const domain={common:0,lost:0,gained:0}, changes=new Set();
-  const tests=[];
+  const admission=[...new Set(programs.flatMap(m=>keys(m,{},[])))];
+  decisions(admission,[r.beforeDomain,r.afterDomain,r.domain,r.lost,r.gained]);
+  each(admission,state=>{
+    const l=run(left,state), h=run(right,state);
+    assert.equal(tree(r.beforeDomain,state),!!l);
+    assert.equal(tree(r.afterDomain,state),!!h);
+    assert.equal(tree(r.domain,state),!!l&&!!h);
+    assert.equal(tree(r.lost,state),!!l&&!h);
+    assert.equal(tree(r.gained,state),!!h&&!l);
+    if(l&&h)domain.common++; else if(l)domain.lost++; else if(h)domain.gained++;
+  });
+  for(const field of Object.keys(domain)) {
+    const n=BigInt(domain[field]) << BigInt(ids.length-admission.length);
+    domain[field]=n<=Number.MAX_SAFE_INTEGER?Number(n):n.toString();
+  }
+  // A tuple and its grounds need only the inputs reachable on either
+  // side of that tuple, including the two admission tests. Equal supports
+  // reuse one replay. Never infer the support from the report being checked.
+  const groups=new Map();
   for(const [t,x] of targets) {
+    const ports=row=>[row.port,...row.grounds.map(g=>g.port)];
+    const support=[...new Set([...keys(left,{},ports(a.get(t))),...keys(right,{},ports(b.get(t)))])].sort();
+    const id=JSON.stringify(support);
+    if(!groups.has(id))groups.set(id,{support,tests:[]});
+    const {tests}=groups.get(id);
     tests.push([x,a.get(t).port,b.get(t).port]);
     const [l,h]=[a,b].map(m=>unique(m.get(t).grounds.map(g=>[ground(g),g.port])));
     const reported=unique(x.grounds.map(g=>[ground(g),g]));
@@ -189,33 +214,28 @@ function review(r,programs) {
     }
     assert.equal(reported.size,0,'unknown ground');
   }
-  decisions(ids,[r.beforeDomain,r.afterDomain,r.domain,r.lost,r.gained]);
-  for(const [x] of tests)if(x)decisions(ids,[x.before,x.after,x.disagreement]);
   const read=(bits,port)=>port===undefined ? false : bits[port];
-  each(ids,state=>{
-    const l=run(left,state), h=run(right,state);
-    assert.equal(tree(r.beforeDomain,state),!!l);
-    assert.equal(tree(r.afterDomain,state),!!h);
-    assert.equal(tree(r.domain,state),!!l&&!!h);
-    assert.equal(tree(r.lost,state),!!l&&!h);
-    assert.equal(tree(r.gained,state),!!h&&!l);
-    if(l&&h)domain.common++; else if(l)domain.lost++; else if(h)domain.gained++;
-    for(const [x,i,j] of tests) {
-      const changed=!!l && !!h && read(l,i)!==read(h,j);
-      if(!x){assert(!changed,'missing ground change');continue}
-      if(l)assert.equal(tree(x.before,state),read(l,i));
-      if(h)assert.equal(tree(x.after,state),read(h,j));
-      assert.equal(tree(x.disagreement,state),changed);
-      if(changed)changes.add(x);
-    }
-  });
+  for(const {support,tests} of groups.values()) {
+    for(const [x] of tests)if(x)decisions(support,[x.before,x.after,x.disagreement]);
+    each(support,state=>{
+      const l=run(left,state), h=run(right,state);
+      for(const [x,i,j] of tests) {
+        const changed=!!l && !!h && read(l,i)!==read(h,j);
+        if(!x){assert(!changed,'missing ground change');continue}
+        if(l)assert.equal(tree(x.before,state),read(l,i));
+        if(h)assert.equal(tree(x.after,state),read(h,j));
+        assert.equal(tree(x.disagreement,state),changed);
+        if(changed)changes.add(x);
+      }
+    });
+  }
   function replay(w,condition) {
     const state=unique(w.settings.map(p=>[key(p),p.value]));
     for(const [k,v] of state)assert(ids.includes(k)&&typeof v==='boolean','bad witness binding');
     assert(tree(condition,state),'witness outside difference');
     return programs.map(m=>run(m,state));
   }
-  for(const [x,i,j] of tests)if(x) {
+  for(const {tests} of groups.values())for(const [x,i,j] of tests)if(x) {
     if('label' in x)assert(changes.has(x),'spurious ground');
     if(!changes.has(x)){assert.equal(x.witness,null);continue}
     const required=new Set([...keys(left,{},[i]),...keys(right,{},[j])]);

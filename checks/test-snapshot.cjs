@@ -109,7 +109,20 @@ try {
   read('inconsistent','ask',book(src+'assume p() and not p()'),'ok()');
   for(const name of ['no admissible world','enumeration limit is 16'])
     read('invalid','ask',a,'ok()','--without',name);
-  const terms=Array.from({length:17},(_,i)=>'p'+i);
+  // Independent tuple inputs may collectively exceed the enumeration
+  // bound. One shared input still controls admission on every tuple.
+  const many=Array.from({length:55},(_,i)=>'p'+i);
+  const scoped=(values,guard)=>book('type T = '+values.join(', ')+
+    '\ninput f(T) open\ndefine ok(t:T)\nunder Present if f(t)\n'+guard);
+  const large=compare(scoped(many,''),scoped(many,'assume f(@p0)'));
+  const checked=check(large,binding(large));
+  assert.equal(checked.common,String(2n**54n));
+  assert.equal(checked.lost,checked.common);
+  assert.equal(checked.gained,0);
+  corrupt(large,s=>s.result.results[3].before=s.result.results[4].before);
+  corrupt(large,s=>s.result.results[54].after=false);
+  corrupt(large,s=>s.result.lostWitness.before['ok(p5)']=true);
+  const terms=many.slice(0,17);
   read('limit','ask',book(terms.map(t=>'input '+t+'() open').join('\n')+
     '\ndefine ok()\n  under Test if '+terms.map(t=>t+'()').join(' or ')),'ok()');
   console.log('Verified '+total+' snapshots and checked rejection of damaged reports.');

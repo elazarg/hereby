@@ -33,7 +33,9 @@ private def parameter (uses : Std.HashMap Parameter (Array String)) : Parameter 
   | .pending a => Json.mkObj [("kind",toJson "pending"), ("name",toJson a.text)]
   | .provider k a => Json.mkObj [("kind",toJson "provider"), ("name",toJson a.text), ("key",toJson k.text)]
 
-private def program (b : Book) (m : Model) (warning : Option String) : Except String Json := do
+/-- Serialize exactly the evaluated program. Snapshots retain settled
+    inputs, while the interactive editor can also offer adjustable ones. -/
+def ofModel (b : Book) (m : Model) (warning : Option String := none) : Except String Json := do
   let mut uses : Std.HashMap Parameter (Array String) := ∅
   for (a,e) in b.evidence do
     for p in e.vars.eraseDups do
@@ -83,6 +85,6 @@ private def program (b : Book) (m : Model) (warning : Option String) : Except St
     the original program, explicitly reporting why facts cannot be edited. -/
 def ofBook (b : Book) : Except String Json := do
   let (m,warning) ← b.editableModel
-  program b m warning
+  ofModel b m warning
 
 end Law.Explore

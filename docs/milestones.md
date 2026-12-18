@@ -15,3 +15,9 @@ All [22 source reviews](../cases/README.md#what-each-source-is-here-for) cover i
 Geneva and road priority passed 37 of 38 unchanged. The road fixture used a shorthand that names the outer question as the subject of an unavailable answer. The missing answer belonged to an intermediate relation. The reviewer verified all 38 with that one subject made explicit in memory. Kept strict subject matching and recorded the stale fixture here.
 
 Accepted the reviewer's counterexamples for overallocated disjoint voting rights and a response dispatched before receipt of its offer. The two affected books passed 75 checks after correction, including exact ties. Restricted the HTTP uniqueness claim to the covered cases. The title example deliberately retains competing transfers and tests both owners. Selecting one would require a priority rule. This closes the review for the stated scope.
+
+## 2 · Saved answers and amendments
+
+McBoyle and Benedict passed 46 of 48 unchanged. The two older expectations in the latter used the outer question as the missing subject. One also omitted another finding affecting the answer. The reviewer checked both truth tables in memory and confirmed all 48 with the more precise expectations. The independent reader checked 119 snapshots of questions, grounds and comparisons drawn from the two sources.
+
+The reviewer hid a changed answer by claiming the same tuple as both removed and added. The checker now reconstructs all three sets from the two programs. It also rejects impossible switch combinations, missing revision fields and unknown findings. Tests distinguish real failures from a clause name that happens to end with the same diagnostic. The [regressions](../checks/test-snapshot.cjs) exercise these mutations. The interchange guarantee covers the saved computational question. Source attribution, semantic alignment and trust in the supplied program remain separate review tasks.

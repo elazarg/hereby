@@ -1,0 +1,88 @@
+// Negative tests for the public reader and the Lean export together.
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const {spawnSync} = require('node:child_process');
+const {binding,check} = require('./snapshot.cjs');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(),'law-snapshot-'));
+let index=0, total=0;
+function book(source) {
+  const p=path.join(dir,String(index++)+'.law');
+  fs.writeFileSync(p,source+'\n');
+  return p;
+}
+function read(status,...args) {
+  const r=spawnSync('.lake/build/bin/law',['snapshot',...args],{encoding:'utf8',maxBuffer:16*1024*1024});
+  assert.equal(r.status,status==='ok'?0:1,r.stderr||r.stdout.slice(0,300));
+  const s=JSON.parse(r.stdout);
+  assert.equal(s.status,status,s.diagnostic);
+  total++;
+  if(status!=='ok'){assert(!s.result && s.diagnostic);return}
+  check(s,s.operation==='review'?binding(s):undefined);
+  return s;
+}
+const valid=(...args)=>read('ok',...args);
+function corrupt(s,edit) {
+  const bad=structuredClone(s);
+  edit(bad);
+  assert.throws(()=>check(bad,s.operation==='review'?binding(s):undefined));
+}
+try {
+  const p='input p()\nvary p() = x\n', src=p+'define ok()\n  under Base if p()\n';
+  const a=book(src), b=book(src+'assume p()'), c=book(src+'assume not p()');
+  const compare=(x,y)=>valid('review',x,y,'ok');
+  const narrowed=compare(a,b), split=compare(b,c);
+  assert.equal(check(split,binding(split)).comparison,'disjoint');
+  assert.deepEqual(narrowed.result.lostWitness.before,{'ok()':false});
+  assert.throws(()=>check(narrowed));
+  assert.throws(()=>check(narrowed,binding(split)));
+  corrupt(split,s=>s.result.lostWitness.after={'ok()':false});
+  corrupt(split,s=>s.result.gainedWitness=null);
+  corrupt(split,s=>s.result.domain=true);
+  corrupt(split,s=>s.result.alignment.shared=[]);
+  corrupt(split,s=>s.books[0].source=src);
+  const renamed=compare(a,book(src.replace('Base','New')));
+  assert.equal(renamed.result.results[0].witness,null);
+  assert.equal(renamed.result.results[0].grounds.length,2);
+  corrupt(renamed,s=>s.result.results[0].grounds.pop());
+  corrupt(renamed,s=>s.result.results[0].grounds[0].witness.before=false);
+  const inside=t=>book(p+'define reason()\n  under '+t+' if p()\ndefine ok()\n  under Same if reason()');
+  assert.equal(compare(inside('One'),inside('Two')).result.results[0].grounds.length,0);
+  const proof=k=>book('type T = a, b\ninput names(T) closed\nyes names('+k+')\n'+
+    'define ok()\n  under Same for t:T if names(t)');
+  assert.equal(compare(proof('a'),proof('b')).result.results[0].grounds.length,2);
+  const replay=compare(a,book(src.replace('if p()', 'if across some record (not p())')));
+  assert.equal(replay.result.results[0].witness.after,true);
+  corrupt(replay,s=>s.result.results[0].witness.settings[0].value=true);
+  corrupt(replay,s=>Object.assign(s.result,{results:[],removed:['ok()'],added:['ok()']}));
+  const switches=valid('ask',a,'ok()','--vary','Base');
+  corrupt(switches,s=>s.result.without=['Base']);
+  corrupt(switches,s=>s.result.all=['ghost']);
+  corrupt(switches,s=>s.result.without=['ghost']);
+  compare(a,book(src.replace('= x','= y')));
+  const roster=vals=>book('type T = '+vals+'\ndefine ok(t:T)\n  under Member if t = t');
+  const separate=compare(roster('a'),roster('b'));
+  assert.equal(check(separate,binding(separate)).comparison,'no common tuples');
+  const council=valid('review','examples/decision/council.parts','examples/decision/council-half.parts','vote.passed');
+  assert.equal(check(council,binding(council)).changedGrounds,3);
+  for(const [op,flag] of [['ask','--all'],['ask','--some'],['why','--vary'],['why','--without']])
+    valid(op,'books/market.law','covered()',flag,op==='ask'?'pass':'8.4 At least one');
+  valid('ask',b,'ok()','--all','x');
+  valid('why',book('input f() open\ndefine ok()\n  under Test if not f()'),'ok()');
+  const q=valid('why','books/mandate.law','review(Thu)');
+  corrupt(q,s=>s.format='law.snapshot/99');
+  for(const k of ['source','interface','libraries'])corrupt(q,s=>delete s.books[0][k]);
+  corrupt(q,s=>s.result.condition=false);
+  corrupt(q,s=>s.result.grounds[0].label='Another');
+  corrupt(q,s=>s.result.parameters[0].provider.subject='review(Thu)');
+  read('invalid','ask',book('input x()\ndefine ok()\n  under Test if x()'),'ok()');
+  read('inconsistent','ask',book(src+'assume p() and not p()'),'ok()');
+  for(const name of ['no admissible world','enumeration limit is 16'])
+    read('invalid','ask',a,'ok()','--without',name);
+  const terms=Array.from({length:17},(_,i)=>'p'+i);
+  read('limit','ask',book(terms.map(t=>'input '+t+'() open').join('\n')+
+    '\ndefine ok()\n  under Test if '+terms.map(t=>t+'()').join(' or ')),'ok()');
+  console.log('Verified '+total+' snapshots and checked rejection of damaged reports.');
+} finally {
+  fs.rmSync(dir,{recursive:true,force:true});
+}

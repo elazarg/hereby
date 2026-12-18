@@ -90,7 +90,7 @@ For a fixed book, let **D** be the admissible settings of the free parameters af
 | A value lies outside its candidate type | Preserve the computed value and report the range problem. Check output relations for existence and uniqueness where promised. |
 | Evaluation exceeds a resource bound | Report which operation could not finish. No result was established. |
 
-Today `ask --full-json` supplies the domain and condition. `why --json` includes direct grounds before quantification. `review` compares common outputs on the intersection and reports records lost and gained separately. The [command guide](books.md) describes the different formats. These interfaces have no general versioned interchange guarantee yet.
+Today `ask --full-json` supplies the domain and condition. `why --json` includes direct grounds before quantification. `review` compares common outputs on the intersection and reports records lost and gained separately. The [command guide](books.md) describes the different formats. Use a [versioned snapshot](amendments.md#saving-and-replaying-a-result) to preserve a query or comparison for replay.
 
 ### The same case under a second description
 

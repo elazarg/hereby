@@ -56,11 +56,20 @@ private def alignment (a : Review.Alignment) : String × Json :=
   ("alignment",Json.mkObj [("shared",keys a.shared),("beforeOnly",keys a.beforeOnly),
     ("afterOnly",keys a.afterOnly)])
 
+private def settings (xs : List (Parameter × Bool)) :=
+  toJson (xs.map fun (p,b) => Json.mkObj [parameter p,("value",toJson b)])
+
 private def witness : Option Review.Witness → Json
   | none => .null
   | some w =>
-    let entries := w.settings.map fun (p,b) => Json.mkObj [parameter p,("value",toJson b)]
-    Json.mkObj [("settings",toJson entries),("before",toJson w.before),("after",toJson w.after)]
+    Json.mkObj [("settings",settings w.settings),("before",toJson w.before),("after",toJson w.after)]
+
+private def scopeWitness (lost : Bool) : Option Review.ScopeWitness → Json
+  | none => .null
+  | some w =>
+    let outcomes := Json.mkObj (w.outcomes.map fun (a,b) => (a.text,toJson b))
+    Json.mkObj [("settings",settings w.settings),("before",if lost then outcomes else .null),
+      ("after",if lost then .null else outcomes)]
 
 def comparisonJson (m n : Model) (a : Atom) : Except String Json := do
   let change ← m.distinguish n a
@@ -71,22 +80,33 @@ def comparisonJson (m n : Model) (a : Atom) : Except String Json := do
 
 private def change (c : Review.Change) : Fields :=
   [("before",decisionJson c.before),("after",decisionJson c.after),
-   ("disagreement",decisionJson c.disagreement)]
+   ("disagreement",decisionJson c.disagreement),("witness",witness c.witness)]
 
 def reviewJson (r : Review.Report) : Json :=
   let rows := r.results.map fun x =>
     let grounds := x.grounds.map fun (g,c) => Json.mkObj (ground g ++ change c)
-    Json.mkObj (change x.toChange ++ [("target",toJson x.target.text),
-      ("witness",witness x.witness),("grounds",toJson grounds)])
+    Json.mkObj (change x.toChange ++ [("target",toJson x.target.text),("grounds",toJson grounds)])
   Json.mkObj (domains r.domains ++ [alignment r.alignment,("relation",toJson r.relation),
+    ("lostWitness",scopeWitness true r.lostWitness),("gainedWitness",scopeWitness false r.gainedWitness),
     ("removed",toJson (r.removed.map Atom.text)),("added",toJson (r.added.map Atom.text)),
     ("results",toJson rows)])
+
+private def settingText (xs : List (Parameter × Bool)) :=
+  let bits := String.intercalate ", " (xs.map fun (p,b) => s!"{p}={b}")
+  if bits.isEmpty then "" else "[" ++ bits ++ "]  "
+
+private def replayText (w : Review.Witness) :=
+  s!"{settingText w.settings}{w.before} → {w.after}"
 
 def reviewText (r : Review.Report) : String := Id.run do
   let d := r.domains
   let same := d.lost == .result false && d.gained == .result false
   let mut lines := #[r.relation ++ if same then " · same admissible records" else " · record domain changed"]
   if !same then lines := lines.push s!"  lost {d.lost.render} · gained {d.gained.render}"
+  for (kind,example?) in [("lost",r.lostWitness),("gained",r.gainedWitness)] do
+    if let some w := example? then
+      let answers := String.intercalate ", " (w.outcomes.map fun (a,b) => s!"{a}={b}")
+      lines := lines.push s!"  {kind} example  {settingText w.settings}{answers} · excluded on the other side"
   for (kind,ps) in [("shared",r.alignment.shared), ("before only",r.alignment.beforeOnly),
       ("after only",r.alignment.afterOnly)] do
     if !ps.isEmpty then lines := lines.push s!"  {kind}  {String.intercalate ", " (ps.map toString)}"
@@ -101,13 +121,12 @@ def reviewText (r : Review.Report) : String := Id.run do
         else s!"differs when {x.disagreement.render}"
       lines := lines.push s!"{x.target}  {status}"
       if let some w := x.witness then
-        let bits := String.intercalate ", " (w.settings.map fun (p,b) => s!"{p}={b}")
-        let exampleText := if bits.isEmpty then "" else "[" ++ bits ++ "]  "
-        lines := lines.push s!"  {exampleText}{w.before} → {w.after}"
+        lines := lines.push ("  " ++ replayText w)
       for (g,c) in x.grounds do
         let ws := if g.witnesses.isEmpty then "" else
           " [" ++ String.intercalate ", " (g.witnesses.map fun (k,v) => k ++ "=" ++ v) ++ "]"
         lines := lines.push s!"  {g.label}{ws}  {c.before.render} → {c.after.render}"
+        if let some w := c.witness then lines := lines.push ("    " ++ replayText w)
   return String.intercalate "\n" lines.toList
 
 end Law.Output

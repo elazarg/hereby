@@ -28,6 +28,8 @@ covered()  (if ?d then (¬?pass ∨ ?s) else (?pass ∧ ?s))
 
 Quantifying over the pass gives **`?d ∧ ?s`**. A notice naming both works in either reading. Asking about either *particular* ground with the same quantifier gives `never`. The difference comes from where the witness is chosen. See the complete [market book](books/market.law).
 
+Use [a snapshot](docs/amendments.md#saving-and-replaying-a-result) to save a question or comparison with the assembled books. A separate checker tests the answer and its examples against the saved programs, including records that only one version admits.
+
 ## Does the book mean what its words suggest?
 
 In [Lost property](https://elazarg.github.io/law/#lost?case=1), make the police notice late. The finder has yet to perform the duty for the watch. Permission to deliver to the police remains. Enable **Explain** to follow the same notice through both rules. The [formalization guide](docs/formalization.md) shows how to test the connection and how a well-typed book could get it wrong.

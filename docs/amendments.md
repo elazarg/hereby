@@ -50,8 +50,41 @@ The amendment loses exactly `¬?x`. On the remaining records both versions say y
 | `removed`, `added` | Tuple names absent from the new or original roster. |
 | `results` | One row per common tuple. Read `before` and `after` on their respective domains. The `disagreement` tree is false outside the intersection. |
 | `witness` | Settings for this tuple and replayed outcomes, or `null` if no common record separates the answers. |
-| `grounds` | Changed direct applications with their own before, after and disagreement trees. |
+| `grounds` | Changed direct applications with their own before, after and disagreement trees and replayed witness. |
 
 Each tree is a Boolean or a typed parameter with `no` and `yes` branches. A review compares finite rosters under the supplied assumptions. Check the client's requirements separately with `verify` and the available decisions with `plan` or `reports`. A clause may satisfy its own contract and still leave the client without a permitted action.
 
 See [Review.lean](../Law/Review.lean) for the comparison, [Output.lean](../Law/Output.lean) for the interchange format and [the kernel guide](kernel.md) for the proof boundary and enumeration limits.
+
+## Saving and replaying a result
+
+Use `snapshot` to retain a complete query for another reader. It accepts `ask`, `why` and `review` with their usual query options. The example below uses the repository root and a temporary directory.
+
+```sh
+law=.lake/build/bin/law
+work=$(mktemp -d)
+"$law" snapshot why books/mandate.law 'review(Thu)' > "$work/question.json"
+node checks/snapshot.cjs "$work/question.json"
+"$law" snapshot review examples/decision/council.parts examples/decision/council-half.parts vote.passed > "$work/report.json"
+node checks/snapshot.cjs "$work/report.json" --propose > "$work/alignment.json"
+cat "$work/alignment.json"
+```
+
+Review the correspondence before accepting it. The proposal lists the relation, ordered revisions and shared and one-sided identities. The council comparison has no unsettled facts. In a disputed case, check that each shared key still means the same thing, and each one-sided parameter really is unconstrained on the other side. Inspect the role bindings, labels and common roster values too. When meanings differ, qualify names or write two explicit adapters and regenerate the comparison. Retain the reviewed file separately. Once accepted, replay with
+
+```sh
+node checks/snapshot.cjs "$work/report.json" "$work/alignment.json"
+```
+
+This gives one changed answer and three changed direct applications. A verdict-only consumer misses two of those applications at the bridge. A proposed correspondence carries no authority of its own. Supplying it is an explicit acceptance of identity by name. Each revision is a SHA-256 digest of the JSON array of canonical source, interface and ordered library descriptions, serialized with JavaScript `JSON.stringify`. It pins those inputs, without certifying the judgment that the mapping is appropriate.
+
+### Format law.snapshot/1
+
+The envelope carries `format`, `operation` and `status`. Success includes `books` in command order and `result`. Each book has the canonical assembled `source` including evidence and assumptions, its `interface` including inferred units, `libraries` with bound concept identities and a focused version 1 `program`. Keep the snapshot private when the record is private. Flattening preserves executable meaning. Retain the original files separately for editorial attribution, translations, contract review and version lineage.
+
+- An answer uses the [full question fields](books.md) including the projected domain, free parameters and options. A `why` also includes all direct applications before quantification.
+- A comparison uses the fields above. Each changed ground has its own `witness` with the truth of the application. This can change when the enclosing tuple has a null witness.
+- `lostWitness` and `gainedWitness` are null exactly when their difference is empty. Each example records the settings, an object mapping every tuple on the admitting side to its Boolean outcome and null on the excluded side. A false value and exclusion have different meanings. The same fields are available as additive changes in ordinary `review --json`.
+- A handled query failure has a diagnostic, a nonzero exit and status `invalid`, `inconsistent` or `limit`. The latter two identify the current no-world and enumeration diagnostics. Process failure or unreadable output supplies no answer. An open cell or uncovered subject appears inside a successful result.
+
+The [independent checker](../checks/snapshot.cjs) uses the [reader interpreter](../views/circuit.js) without invoking Lean. It enumerates at most 16 **joint** free and quantified bits per saved question or comparison, a stricter bound than comparing individual tuples. It checks admissibility, projections, every outcome and ground difference, and replays each witness. Disjoint domains and disjoint rosters get separate reports. The checker assumes the saved program came from the given source. It checks the report against that program and cannot authenticate a jointly replaced program and result. Use trusted local files. Incompatible changes to these meanings require a new format version. [Tests](../checks/test-snapshot.cjs) exercise both correct and corrupted examples.

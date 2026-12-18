@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 0. Reproduce the baseline | Can we tell whether a change broke a known example? | Checked and hardened |
 | 1. Review the books | Are omissions, identities and result ranges intentional? | Reviewed all 22 primary books. [Decisions](milestones.md) |
-| 2. Preserve the meaning of an answer | Can a second reader reproduce a reported change, including a change of scope or reason? | Partial support in the CLI |
+| 2. Preserve the meaning of an answer | Can a second reader reproduce a reported change, including a change of scope or reason? | [Versioned snapshots and replay](amendments.md#saving-and-replaying-a-result) |
 | 3. Share domain calculations | Can two books rely on one calculation while stating different rules? | Pilots proposed |
 | 4. Compare independent implementations | Can we say precisely where another implementation agrees? | Optional, requires a willing client |
 
@@ -46,7 +46,7 @@ Use `audit` and `reopen` to find consequential defaults. A complete table is app
 
 ## 2 · Preserve the meaning of an answer
 
-Start with [amendment review](amendments.md). Today a changed answer on a common tuple has a replay. Changes confined to a direct ground or to the admitted records have conditions but lack their own replayed examples.
+The original [amendment review](amendments.md) replayed only changed answers. The [milestone review](milestones.md) covers the new examples for changed reasons and admitted records.
 
 1. Specify a small versioned result format for a question and for a comparison. Preserve the assembly and record revision, target and units, assumptions, parameter identities, quantifiers and switches, admissible domain and condition. Make validation errors, inconsistent evidence, uncovered cells and resource limits distinguishable.
 2. Compare rosters and admitted records first. Retain examples for each nonempty difference, including a disjoint comparison. For a lost record show the original outcome and the rejection on the other side. An added tuple needs its identity and roster change. It has no prior verdict.
@@ -55,7 +55,7 @@ Start with [amendment review](amendments.md). Today a changed answer on a common
 
 **Exit.** A small independent reader can reconstruct each distinction from saved results. It rejects a corrupted example, an incompatible version and a comparison with unjustified alignment. A no-overlap result cannot be mistaken for universal agreement. The CLI and the reader agree on the same fixtures.
 
-Until then treat the current JSON as revision-specific. Document incompatible changes with a before/after fixture and migration instructions. Once versioned, keep fixtures for each supported version and announce changes of meaning with a new version. Wording, layout and internal circuit shape stay free to evolve.
+Treat JSON outside the snapshot envelope as revision-specific. Document incompatible changes with a before/after fixture and migration instructions. Once versioned, keep fixtures for each supported version and announce changes of meaning with a new version. Wording, layout and internal circuit shape stay free to evolve.
 
 ## 3 · Share calculations where the conventions agree
 

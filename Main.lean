@@ -30,7 +30,8 @@ law plan BOOK actions [report ...]
 law reports BOOK actions [report ...] [--json]
 law inquire BOOK actions [report ...] [--json]
 law distinguish BOOK OTHER 'result(args)' [--json]
-law review BOOK OTHER relation [--json]"
+law review BOOK OTHER relation [--json]
+law snapshot (ask BOOK 'result(args)' OPTIONS | why BOOK 'result(args)' OPTIONS | review BOOK OTHER relation)"
 
 private def options : List String → Except String Law.Options
   | [] => return {}
@@ -180,6 +181,63 @@ private def reader (args : List String) : IO (Reader × List String) := do
   | "--prose" :: lang :: terms :: rest => return (.paragraphs (← language lang terms),rest)
   | _ => return (.notationBook {},args)
 
+/-- A snapshot retains the executable revision, including the original
+    findings and assumptions. No file lookup is needed to read the record. -/
+private def revision (a : Compose.Assembly) (m : Model) : Except String Lean.Json := do
+  let b ← a.book.elaborate
+  return Lean.Json.mkObj [("source", Lean.toJson (← Text.write a.book)),
+    ("program",(← Explore.ofModel a.book m).setObjVal! "provisions" (Lean.toJson m.provisions)),
+    ("interface",Lean.toJson (← Text.write b.contract)),
+    ("libraries",Lean.toJson (a.instances.map Library.Instance.description))]
+
+-- Only recognize the evaluator's own diagnostic shapes. Arbitrary clause
+-- text or a path ending in these words is still an input error.
+private def snapshotStatus (message : String) : String := Id.run do
+  if message == "no admissible world" || message == "assumptions — no admissible world" then return "inconsistent"
+  let msg := match message.splitOn " — " with
+    | [context,detail] =>
+      if context == "assumptions" || (context.endsWith ")" && context.contains "(" &&
+          !context.startsWith "unknown ") then detail else message
+    | _ => message
+  let count := match msg.splitOn " " with
+    | ["query","needs",n,"Boolean","parameters,","enumeration","limit","is","16"]
+    | ["across","needs",n,"parameters,","enumeration","limit","is","16"]
+    | ["comparison","needs",n,"parameters,","enumeration","limit","is","16"] => n.toNat?
+    | _ => none
+  return if count.any (· > 16) then "limit" else "invalid"
+
+private def snapshot (read : Reader) (args : List String) : IO UInt32 := do
+  let header := [("format",Lean.toJson "law.snapshot/1"),("operation",Lean.toJson args.head?)]
+  try
+    let (books, result) ← match args with
+      | ["review",file,other,name] => do
+        let l ← loadSource read file
+        let r ← loadSource read other
+        let (m,n) ← getResult (Review.models l r name)
+        let report ← getResult (Review.review m n name)
+        pure ([(l,m),(r,n)],Output.reviewJson report)
+      | op :: file :: q :: flags => do
+        unless op == "ask" || op == "why" do throw (IO.userError usage)
+        let a ← loadSource read file
+        let o ← getResult (options flags)
+        let target ← getResult (Text.atom q)
+        let m ← getResult (a.book.buildFor [target])
+        let answer ← getResult (m.answer target o)
+        if op == "why" && !(o.hide.isEmpty && o.someOf.isEmpty) then
+          throw (IO.userError "why shows the grounds before quantification")
+        let grounds ← if op == "why" then some <$> getResult (m.why target o) else pure none
+        pure ([(a,m)],Output.answerJson answer grounds)
+      | _ => throw (IO.userError usage)
+    let sources ← getResult (books.mapM (fun (a,m) => revision a m))
+    IO.println (Lean.Json.mkObj (header ++ [("status",Lean.toJson "ok"),
+      ("books",Lean.toJson sources),("result",result)])).compress
+    return 0
+  catch e =>
+    let message := e.toString
+    IO.println (Lean.Json.mkObj (header ++ [("status",Lean.toJson (snapshotStatus message)),
+      ("diagnostic",Lean.toJson message)])).compress
+    return 1
+
 private def readingQuery (read : Reader) (args : List String) : IO Unit := do
   let json := args.getLast? == some "--json"
   let (files,flags) := (if json then args.dropLast else args).span (!·.startsWith "--")
@@ -222,6 +280,7 @@ def main (args : List String) : IO UInt32 := do
   try
     if args == ["--help"] then IO.println usage; return 0
     let (read,args) ← reader args
+    if let "snapshot" :: rest := args then return ← snapshot read rest
     if let "readings" :: flags := args then
       readingQuery read flags
       return 0

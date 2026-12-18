@@ -1346,16 +1346,22 @@ private def amendments : IO Unit := do
   expect (Review.ofBooks {book := donor} {book := donee} "ok").toOption.isNone
     "different role signatures compared as one output"
   expect (r.domains.lost.render == "¬?x" && r.domains.gained.render == "never") "record loss"
+  expect (r.lostWitness.any (fun w => w.settings == [(.finding "x",false)] &&
+    w.outcomes == [(head,false)]) && r.gainedWitness.isNone) "missing or invalid lost record"
   let [row] := r.results | throw (IO.userError "missing common target")
   expect (row.witness.isNone && row.grounds.isEmpty && row.after.render == "always") "false disagreement"
   let empty ← get (Review.review limited excluded "ok")
   expect (empty.domains.common.render == "never" && empty.domains.gained.render == "¬?x" &&
     empty.domains.lost.render == "?x") "disjoint domains"
+  expect (empty.lostWitness.any (·.outcomes == [(head,true)]) &&
+    empty.gainedWitness.any (·.outcomes == [(head,false)])) "disjoint replay"
   expect (limited.distinguish excluded head).toOption.isNone "reported disjoint agreement"
   let renamed ← get (parse (src.replace "Original" "Replacement"))
   let [same] := (← get (Review.review full renamed "ok")).results | throw (IO.userError "no review")
   expect (same.witness.isNone && same.grounds.length == 2 &&
-    same.grounds.all (·.2.disagreement.render == "?x")) "ground-only amendment"
+    same.grounds.all (fun (g,c) => c.disagreement.render == "?x" && c.witness.any (fun w =>
+      w.before == (g.label == "Original") && w.before != w.after &&
+      w.settings == [(.finding "x",true)]))) "ground-only amendment"
   let roster := fun members => parse ("type T = " ++ members ++
     "\ndefine allowed(t:T)\nunder Ordinary if t = t")
   let diff ← get (Review.review (← get (roster "a,b")) (← get (roster "b,c")) "allowed")

@@ -9,7 +9,7 @@ python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 627 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
+There are 629 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
 
 ```sh
 (export LC_ALL=C; cd cases && grep -cH '^?' */*.cases | tr : ' ' > baseline.txt)
@@ -62,13 +62,13 @@ The [nullity](uk-nullity/nullity.cases) and [amendment](us-amendment/amendment.c
 
 | Evidence available | Nullity | Amendment |
 | --- | --- | --- |
-| A supplied assessment | `rules.law` takes `within_three_years()` | `rules.law` and `general.law` take `within_seven_years(Article)` |
+| A supplied assessment | `rules.law` takes `within_three_years()` | [assessed.parts](us-amendment/assessed.parts) or [general-assessed.parts](us-amendment/general-assessed.parts) takes `within_seven_years(Article)` |
 | Dates for the comparison | [dated.parts](uk-nullity/dated.parts) | [dated.parts](us-amendment/dated.parts) or [general-dated.parts](us-amendment/general-dated.parts) |
 | Dates of individual votes | | [ratifications.parts](us-amendment/ratifications.parts) derives the threshold date too |
 
 To migrate an assessment record, state a negative finding explicitly with `no`. Omission leaves it pending. For a dated record, select the corresponding manifest with `book dated.parts` in a scenario, or use `law source cases/uk-nullity/dated.parts` to produce a flat book before appending evidence. Remove assertions of the assessment itself. Each dated assembly supplies that definition and rejects a second answer as input.
 
-The new direct grounds for `in_time` and `timely` refer to the assessment. Ask `why` about `within_three_years()` or `within_seven_years(XVIII)` in a dated assembly to see the date witnesses. An incomplete comparison awaits `period_dated`. A separate ground such as leave can still settle the outcome. The three- and seven-year tests include the anniversary from a [finite Gregorian calendar](../examples/calendar/README.md). The separate one-year commencement test still uses an integer offset on the listed dates.
+The new direct grounds for `in_time` and `timely` refer to the assessment. Ask `why` about `within_three_years()` or `within_seven_years(XVIII)` in a dated assembly to see the date witnesses. An incomplete comparison awaits `period_dated`. A separate ground such as leave can still settle the outcome. The three- and seven-year tests include the anniversary from a [finite Gregorian calendar](../examples/calendar/README.md). The separate one-year waiting period starts at ratification and includes its anniversary. Each amendment manifest binds the same library a second time where needed. A bare amendment rules file requires an assessment of `first.through(start, observation)` as well. Missing rows are pending.
 
 ## Left out
 

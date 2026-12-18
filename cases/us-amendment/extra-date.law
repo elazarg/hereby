@@ -1,2 +1,4 @@
 type Cutoff = 19260115
 yes anniversary(19190115, 19260115)
+type FirstCutoff = 19200115
+yes first_anniversary(19190115, 19200115)

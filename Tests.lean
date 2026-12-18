@@ -765,13 +765,33 @@ private def projection (book detailed : Book) (supply : String) (interfaceOnly :
   let grounds := expanded.grounds.filter (publicNames.contains ·.head.name)
   let ports := if interfaceOnly then (supplied ++ answers).map Wire.cell ++ grounds.map Wire.ground
     else expanded.outputs.map Wire.cell
-  let ps := expanded.parameters ports
-  expect (ps.length ≤ 16) "too many settings for projection"
+  let parameters := expanded.parameters ports
+  -- A library may expose one outside answer per pair of dates. In a
+  -- covered period none is reachable. Check each distinct guard over
+  -- all admissible records before omitting its inactive fallback bits.
+  let mut covered := []
+  if interfaceOnly then
+    let guards := parameters.filterMap fun
+      | .provider gate _ => some gate
+      | _ => none
+    for gate in guards.eraseDups do
+      if expanded.outputs.contains gate then
+        if (← get (expanded.ask gate)) == .result true then covered := gate :: covered
+  let ps := parameters.filter fun
+    | .provider gate _ => !covered.contains gate
+    | _ => true
+  expect (ps.length ≤ 16) s!"too many settings for projection of {supply} ({ps.length} parameters)"
   let mut checked := 0
   for bits in Decision.settings ps do
     let w := fun p => Law.Options.base {} p || bits.contains p
     unless expanded.admissible.eval w do continue
     let actual := expanded.run w
+    unless covered.isEmpty do
+      let flip := expanded.run fun p => match p with
+        | .provider gate _ => covered.contains gate || w p
+        | _ => w p
+      for port in ports do
+        expect (flip port == actual port) s!"covered fallback changed {repr port}"
     let evidence := external ++ supplied.map fun a => (a,Expr.lit (actual (.cell a)))
     let old ← get ({book with evidence} : Book).build
     let expected := old.run w
@@ -809,7 +829,7 @@ yes lapse_clause(XXI)
 yes three_fourths(XXI,conventions,19331205)
 vary submitted(XXI,19330220) = timely
 vary submitted(XXI,19171218) = not timely")
-  expect (checks == 576) "changed number of period projections"
+  expect (uk == 16 && checks == 48) s!"changed number of period projections to {checks}"
   IO.println s!"periods · {checks} settings, including incomplete dates, leave and repeal"
 
 private def parts : IO Unit := do

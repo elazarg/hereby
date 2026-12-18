@@ -28,19 +28,46 @@ class CalendarTest(unittest.TestCase):
     def test_clients(self):
         for name, years, parts in [
             ("uk-nullity", 3, ["dated"]),
-            ("us-amendment", 7, ["dated", "general-dated", "ratifications"]),
+            ("us-amendment", 7, ["assessed", "general-assessed", "dated", "general-dated", "ratifications"]),
         ]:
             folder = ROOT / "cases" / name
             for part in parts:
                 path = folder / (part + ".parts")
-                self.assertIn("verified period.boundary", law("verify", path))
+                verified = law("verify", path)
                 source = law("source", path).splitlines()
                 starts = next(x.split(" = ")[1].split(", ") for x in source if x.startswith("type Date = "))
-                expected = table(starts, years, "feb28").splitlines()
-                self.assertCountEqual([x for x in expected if x.startswith("yes ")],
-                                      [x for x in source if x.startswith("yes anniversary(")])
-                if part == "dated":
-                    self.assertEqual((folder / "calendar.law").read_text().splitlines(), expected)
+                clocks = []
+                if not part.endswith("assessed"):
+                    clocks.append(("period", years, "calendar.law", "Cutoff", "anniversary"))
+                if name == "us-amendment":
+                    clocks.append(("first", 1, "first-year.law", "FirstCutoff", "first_anniversary"))
+                for alias, span, file, cutoff, endpoint in clocks:
+                    self.assertIn(f"verified {alias}.boundary", verified)
+                    expected = table(starts, span, "feb28", cutoff=cutoff, endpoint=endpoint).splitlines()
+                    self.assertCountEqual([x for x in expected if x.startswith("yes ")],
+                                          [x for x in source if x.startswith(f"yes {endpoint}(")])
+                    if part == "dated":
+                        self.assertEqual((folder / file).read_text().splitlines(), expected)
+
+    def test_separate_clocks(self):
+        # Hold the threshold and submission fixed. Exercise a missing
+        # calendar row and move just the end of the waiting year.
+        source = law("source", ROOT / "cases/us-amendment/dated.parts") + """
+yes mode(XVIII,legislatures)
+yes submitted(XVIII,19171218)
+yes three_fourths(XVIII,legislatures,19190116)
+yes lapse_clause(XVIII)
+"""
+        row = "yes first_anniversary(19190116, 19200116)"
+        self.assertIn(row, source)
+        path = self.work / "comparison.law"
+        for replacement, answer in [(row, True), (row.replace("19200116", "19210116"), False),
+                                    ("", {"provider": {"key": "first.identified(19190116)",
+                                                       "subject": "first.through(19190116, 19200117)"},
+                                          "yes": False, "no": True})]:
+            path.write_text(source.replace(row, replacement))
+            self.assertEqual(law("ask", path, "timely(XVIII)"), "always")
+            self.assertEqual(json.loads(law("ask", path, "prohibition(19200117)", "--json")), answer)
 
     def fixture(self, record):
         (self.work / "test.law").write_text(

@@ -8,7 +8,7 @@ The title example exposes a different boundary. File transfers from Ada to Bo an
 
 The [formalization guide](formalization.md) turns this review into a procedure for authors. The checks concern the interpretations of the supplied excerpts. They do not establish that an encoding is the only plausible reading or certify the underlying law.
 
-I surveyed the input boundaries of the 22 primary case files, reviewed the published English and Hebrew predicate phrases for hidden logical structure, and ran the scenarios and the reader checks. The closest comparisons with the excerpts concerned duties, notice, ratification, deadlines and voting. Across the primary rules files 151 inputs are closed, eleven open and one mandatory. An unlisted row in a closed table counts as false. Verify that the record justifies that convention, particularly for evidence about other people's actions.
+I surveyed the input boundaries of the 22 primary case files, reviewed the published English and Hebrew predicate phrases for hidden logical structure, and ran the scenarios and the reader checks. The closest comparisons with the excerpts concerned duties, notice, ratification, deadlines and voting. Across the primary rules files 151 inputs are closed, twelve open and one mandatory. An unlisted row in a closed table counts as false. Verify that the record justifies that convention, particularly for evidence about other people's actions.
 
 | Test | Change and remaining boundary |
 | --- | --- |

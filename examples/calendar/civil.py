@@ -39,7 +39,7 @@ def roll(day, calendar):
     return None
 
 
-def table(starts, years, leap, calendar=None):
+def table(starts, years, leap, calendar=None, *, cutoff="Cutoff", endpoint="anniversary"):
     labels = sorted(set(starts))
     if not labels:
         raise ValueError("empty start roster")
@@ -48,11 +48,12 @@ def table(starts, years, leap, calendar=None):
     # Keep the nominal endpoints in the finite type even if the calendar runs out.
     dates = set(nominal.values()) | {d for d in ends.values() if d}
     policy = "first certified open day" if calendar is not None else "no adjustment"
-    lines = [f"# Gregorian anniversary, {years} years, leap convention {leap}, {policy}.",
-             "type Cutoff = " + ", ".join(sorted(stamp(d) for d in dates)),
-             "point Cutoff = yyyymmdd", "input anniversary(Date, Cutoff) closed"]
+    period = "1 year" if years == 1 else f"{years} years"
+    lines = [f"# Gregorian anniversary, {period}, leap convention {leap}, {policy}.",
+             f"type {cutoff} = " + ", ".join(sorted(stamp(d) for d in dates)),
+             f"point {cutoff} = yyyymmdd", f"input {endpoint}(Date, {cutoff}) closed"]
     for start, end in ends.items():
-        lines.append(f"yes anniversary({start}, {stamp(end)})" if end else f"# Uncovered start {start}")
+        lines.append(f"yes {endpoint}({start}, {stamp(end)})" if end else f"# Uncovered start {start}")
     return "\n".join(lines) + "\n"
 
 

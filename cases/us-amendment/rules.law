@@ -9,9 +9,10 @@
 # relations, although no single article at any moment depends on itself.
 type Article = XVIII, XXI, Z
 type Mode = legislatures, conventions
-# Adding 10000 encodes the first anniversary on this sample roster only.
 type Date = 19171218, 19190116, 19200116, 19200117, 19330220, 19331205
 point Date = yyyymmdd
+# The year of waiting and the seven-year submission period have different starts.
+input first.through(Date, Date) open
 type State = Delaware
 
 # "as the one or the other Mode of Ratification may be proposed by the Congress"
@@ -39,4 +40,4 @@ define repealed(a:Article, t:Date)
 define operative(a:Article, t:Date)
   under V Part of this Constitution if valid(a,t) and not inoperative(a) and not repealed(a,t)
 define prohibition(t:Date)
-  under XVIII.1 After one year for m:Mode, r:Date if operative(@XVIII,t) and mode(@XVIII,m) and three_fourths(@XVIII,m,r) and t > r + 10000
+  under XVIII.1 After one year for m:Mode, r:Date if operative(@XVIII,t) and mode(@XVIII,m) and three_fourths(@XVIII,m,r) and r < t and not first.through(r,t)

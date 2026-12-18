@@ -13,3 +13,10 @@ bind period.Cutoff Cutoff
 bind period.endpoint anniversary
 record extra-date.law
 extend Cutoff
+book first-year.law
+use ../../library/time/window.lib as first expect calendar.window@1
+bind first.Date Date
+bind first.Cutoff FirstCutoff
+bind first.endpoint first_anniversary
+supply first.through
+extend FirstCutoff

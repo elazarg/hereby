@@ -4,6 +4,8 @@ yes lapse_clause(XVIII)
 yes mode(XXI, conventions)
 yes lapse_clause(XXI)
 
+book assessed.parts
+
 == the record: ratified January 1919, in force a year later, repealed December 1933
 yes three_fourths(XVIII, legislatures, 19190116)
 yes within_seven_years(XVIII)
@@ -87,7 +89,7 @@ yes submitted(XVIII,19171218)
 ? ask prohibition(19200117) = always
 
 == the same record with repeal stated generally: a repealing article is itself open to repeal
-book general.law
+book general-assessed.parts
 yes three_fourths(XVIII, legislatures, 19190116)
 yes within_seven_years(XVIII)
 yes three_fourths(XXI, conventions, 19331205)
@@ -108,3 +110,11 @@ yes submitted(XVIII,19190116)
 yes three_fourths(XVIII,legislatures,19171218)
 ? ask timely(XVIII) = never
 ? ask operative(XVIII,19200117) = never
+
+
+== A supplied seven-year judgment cannot settle an unreported first anniversary
+book rules.law
+yes three_fourths(XVIII,legislatures,19190116)
+yes within_seven_years(XVIII)
+? ask prohibition(19190116) = never
+? ask prohibition(19200117) = not pending first.through(19190116, 19200117)

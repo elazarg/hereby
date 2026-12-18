@@ -1,0 +1,10 @@
+# Gregorian anniversary, 1 year, leap convention feb28, no adjustment.
+type FirstCutoff = 19181218, 19200116, 19210116, 19210117, 19340220, 19341205
+point FirstCutoff = yyyymmdd
+input first_anniversary(Date, FirstCutoff) closed
+yes first_anniversary(19171218, 19181218)
+yes first_anniversary(19190116, 19200116)
+yes first_anniversary(19200116, 19210116)
+yes first_anniversary(19200117, 19210117)
+yes first_anniversary(19330220, 19340220)
+yes first_anniversary(19331205, 19341205)

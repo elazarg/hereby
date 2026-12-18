@@ -30,7 +30,7 @@ The offside comparison also exposed repeated evaluation of a settled record. Its
 
 ## 3 · Shared computations
 
-The two dated books now use [one civil window](../examples/calendar/README.md) with supplied calendar tables. Enumerating every internal library result exceeded the reference bound, even for dates irrelevant to either client. The projection test follows all original outputs, their direct applications and all supplied assessments, including the assumptions. This gives 576 settings with the new calendar keys. The original 39 comparisons of other assemblies still exercise their complete output lists.
+The two dated books now use [one civil window](../examples/calendar/README.md) with supplied calendar tables. Enumerating every internal library result exceeded the reference bound, even for dates irrelevant to either client. The projection test follows all original outputs, their direct applications and all supplied assessments, including the assumptions. The initial run included 576 settings with the new calendar keys. The original 39 comparisons of other assemblies still exercise their complete output lists.
 
 The reviewer passed 36 of 36 unchanged checks on Hammurabi and Aquinas and 95 on the affected source books. Additional probes covered 2100, a calendar gap in each client, a reversed cutoff and an unrelated ground that still permits the order. Accepted the shared period calculation. The [half-unit payment](../cases/de-appropriation/REVIEW.md#precision) added three checks bringing the source suite to 620. Left the choice of rounding and residual allocation to each client.
 

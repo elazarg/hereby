@@ -25,7 +25,7 @@ The default builds the executable, runs the Lean tests and tests the source-case
 
 Add `--legacy` for the [comparison with the archived engine](kernel.md#what-we-compare) and `--reader` to regenerate the local [reader](../views/README.md) and test it in Chromium. The reader checks need Node, the Playwright module and its Chromium browser or a compatible executable selected with `CHROMIUM`. The reader checks also exercise the independent snapshot verifier. Add `--external` for the SQLite comparison. It needs Python with SQLite date modifiers `floor` and `ceiling`. The option `--all` includes all three groups. These checks do not publish anything or run the separate research packages.
 
-The first review increased coverage from 509 to 617 source expectations. The current suite has 627 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The first review increased coverage from 509 to 617 source expectations. The current suite has 629 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
 ## 1 · Review the books before expanding them
 
@@ -40,7 +40,7 @@ Work through the [source inventory](definitions.md#where-to-look-next) in order 
 
 Use `audit` and `reopen` to find consequential defaults. A complete table is appropriate for a stipulated roll of votes. An incomplete history of notices needs a different justification. Any assumption excluding a difficult case needs a reason independent of the property being tested. Put client requirements in a [contract](types.md) and show that a plausible wrong binding or missing value fails it.
 
-**First completed pair.** [Nullity and amendment periods](../cases/README.md#period-assessments-and-dates) accept either a supplied judgment or an assessment derived from dates. Source scenarios test the dates and the chosen endpoint. Separately, [the projection test](../Tests.lean) feeds the computed assessment to the simpler book. It checks every original conclusion and direct application over 576 settings of three example assemblies. This establishes agreement on the selected downstream questions. It cannot validate the calendar convention.
+**First completed pair.** [Nullity and amendment periods](../cases/README.md#period-assessments-and-dates) accept either a supplied judgment or an assessment derived from dates. Source scenarios test the dates and the chosen endpoint. Separately, [the projection test](../Tests.lean) feeds the computed assessment to the simpler book. It checks every original conclusion and direct application over 48 settings of three assemblies after separately checking their calendar coverage. This establishes agreement on the selected downstream questions. It cannot validate the calendar convention.
 
 **Exit.** Each primary case has a review entry, an explicit evidence boundary and a pair of records exposing its most consequential distinction. Every discovered error has a regression. Record an intentional simplification with an example of a question it cannot answer. Check that the generated reading exposes the same boundary in every published language.
 

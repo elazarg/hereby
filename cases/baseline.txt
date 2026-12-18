@@ -14,7 +14,7 @@ survivorship/survivorship.cases 27
 uk-land-charges/charges.cases 21
 uk-nullity/nullity.cases 29
 uk-subsidiary/subsidiary.cases 39
-us-amendment/amendment.cases 35
+us-amendment/amendment.cases 37
 us-contingent-election/house.cases 17
 us-contingent-election/senate.cases 13
 us-contingent-election/tie.cases 11

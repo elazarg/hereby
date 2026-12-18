@@ -500,6 +500,7 @@ def render_html(payload):
     for token, file in [("INSPECTOR", "inspect.js"), ("STYLES", "styles.js"), ("REVIEW", "review.js"),
                         ("COLLECTION", "collection.js"), ("COLLECTION_CSS", "collection.css"),
                         ("READER", "reader.js"), ("READER_CSS", "reader.css"), ("QUERY", "query.js"),
+                        ("PHRASING", "phrasing.js"), ("REFERENCE", "reference.js"),
                         ("BINDINGS", "bindings.js"), ("LOCALES", "locales.js"),
                         ("OUTCOMES", "outcomes.js"), ("CIRCUIT", "circuit.js"),
                         ("READINGS", "readings.js"), ("EXPLORE", "explore.js"), ("EXPLORE_CSS", "explore.css")]:

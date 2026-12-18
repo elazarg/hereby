@@ -16,7 +16,7 @@ function renderPassages(doc){
   for(const s of doc.sections){
     const section=add(body,'section','','passage');
     const head=add(section,'h2','');
-    if(s.number)add(head,'bdi',s.number+(Number(s.number)?'.':''),'number').dir='ltr';
+    if(s.number)add(head,'bdi',s.number+(Number(s.number)?'.':''),'number').dir=locales[doc.lang].dir;
     add(head,'span',s.title);
     const content=add(section,'div','','body');
     for(const text of s.paragraphs)add(content,'p',text);
@@ -42,7 +42,8 @@ function annotateLayout(block,cell,lang,count){
   if(block.kind==='heading'){
     const lead=spans.filter(el=>el.word.part.kind==='heading');
     mark(lead[0],null,'intro');
-    mark(lead.at(-1),' '+t(count>1?'one':'prefix',lang),'if');
+    const ending=block.valueHead||t(count>1?'one':'prefix',lang);
+    mark(lead.at(-1),' '+ending+' ','if');
     if(lang==='en')cell.classList.add('sentence');
   }
   if(block.kind!=='clause')return;
@@ -92,24 +93,34 @@ function refreshSheet(){
   byId('ask').setAttribute('aria-label',ui.ask);
   byId('options').title=ui.options;
   byId('options').setAttribute('aria-label',ui.options);
+  for(const option of byId('language').options){
+    const l=option.value;
+    if(l==='parallel')continue;
+    const label=l===view.native?'original':showText&&doc.translations[l]?'draft':'translation';
+    option.textContent=locales[l].name+' · '+t(label,view.native);
+  }
   byId('language').value=parallel?'parallel':lang;
   byId('language').setAttribute('aria-label',ui.language);
   byId('languageLabel').textContent=parallel?ui.parallel:ui.name;
   byId('passages').hidden=!showText;
   reading.hidden=showText;
-  setInspection(explain&&!showText);
-  reading.classList.toggle('named',byId('nouns').checked&&!literal);
-  reading.classList.toggle('quiet',!explain||!byId('colors').checked);
-  reading.classList.toggle('parallel',parallel);
-  reading.classList.toggle('typeset',!literal);
-  sheet.classList.toggle('explaining',explain);
+  for(const pane of panes){
+    pane.classList.toggle('named',byId('nouns').checked&&!literal);
+    pane.classList.toggle('parallel',parallel);
+    for(const el of pane.querySelectorAll('.pair[data-index]')){
+      const i=el.dataset.index;
+      el.dataset.number=ui.letters?.[i-1]||i;
+    }
+    pane.classList.toggle('typeset',!literal);
+    for(const el of pane.querySelectorAll('.pair>[lang]'))el.hidden=!parallel&&el.lang!==lang;
+  }
+  byId('reader').classList.toggle('explaining',explain);
+  setLanguage(byId('guidance'),lang);
   sheet.classList.toggle('wide',parallel);
-  byId('guidance').hidden=!explain;
-  byId('guidance').textContent=showText?ui.explainText:ui.explainModel;
-  for(const el of reading.querySelectorAll('.pair>[lang]'))el.hidden=!parallel&&el.lang!==lang;
+  byId('insight').title=showText?ui.explainText:ui.explainModel;
+  referenceMenu();
+  syncInspection();
   byId('paperTitle').textContent=title;
-  const assumptions=reading.querySelector('.assumptionHead');
-  if(assumptions)assumptions.textContent=ui.assumptions;
   byId('jurisdiction').textContent=showText?passage.jurisdiction:doc?ui.generated:ui.fiction;
   const cite=byId('citation');
   cite.hidden=!b.url;
@@ -121,7 +132,7 @@ function refreshSheet(){
     add(sub,'span',doc.full?name:ui.label+' · '+name);
   }
   else if(lang!==view.native)add(sub,'span',ui.translation);
-  if(!showText&&b.editions.length>1){
+  if(!showText&&which){
     const editions=add(sub,'button',b.labels?.[which]||(which?'Amendment':'Original'),'editionLink');
     editions.dir='auto';editions.onclick=()=>openDesk('case');
   }
@@ -136,7 +147,7 @@ function refreshSheet(){
     button.setAttribute('aria-label',button.title);
   }
   byId('layoutOption').querySelector('span').textContent=ui.typeset;
-  byId('nounOption').hidden=!reading.querySelector('.substitution');
+  byId('nounOption').hidden=!panes.some(p=>p.querySelector('.substitution'));
   byId('nounOption').querySelector('span').textContent=ui.nouns;
   byId('showCode').textContent=ui.code;
   for(const tab of byId('tabs').children)tab.textContent=ui[tab.dataset.tab];
@@ -147,6 +158,7 @@ function changeView(next){
   const index=anchor&&Array.from(anchor.parentNode.children).indexOf(anchor);
   const same=view.showText===next.showText||next.showText===undefined;
   dismiss();trail.length=0;clearJump();
+  if(next.showText)view.ref=null;
   Object.assign(view,next);
   refreshSheet();
   if(same&&anchor&&scrollY>0){
@@ -155,7 +167,7 @@ function changeView(next){
   }
   else window.scrollTo(0,0);
 }
-byId('readSource').onclick=()=>changeView({showText:true,parallel:false,
+byId('readSource').onclick=()=>changeView({showText:true,ref:null,parallel:false,
   lang:view.book.document.translations[view.lang]?view.lang:view.native});
 byId('readModel').onclick=()=>changeView({showText:false});
 byId('language').onchange=evt=>{
@@ -165,7 +177,11 @@ byId('language').onchange=evt=>{
   changeView({showText,parallel:chosen==='parallel',lang:chosen==='parallel'?view.native:chosen});
 };
 byId('insight').onclick=()=>changeView({explain:!view.explain});
-byId('nouns').onchange=byId('typeset').onchange=()=>changeView({});
+byId('nouns').onchange=()=>changeView({});
+byId('typeset').onchange=()=>{
+  showBook(view.book,view.e);
+  refreshSheet();
+};
 byId('ask').onclick=()=>openDesk('quick');
 byId('options').onclick=()=>openDesk('settings');
 byId('closeDesk').onclick=()=>desk.close();
@@ -178,14 +194,14 @@ byId('print').onclick=()=>{desk.close();window.print()};
 for(const [id,step] of [['shrink',-10],['enlarge',10]]){
   byId(id).onclick=()=>{
     scale=Math.max(80,Math.min(160,scale+step));
-    sheet.style.setProperty('--zoom',scale/100);
+    byId('reader').style.setProperty('--zoom',scale/100);
   };
 }
 byId('showCode').onclick=()=>navigate(byId('options'),null,lines[0].dataset.origin);
 for(const button of byId('tabs').children)button.onclick=()=>openDesk(button.dataset.tab);
 
 function openDesk(tab){
-  dismiss();
+  dismiss();preview(false);
   if(tab==='lab'||tab==='quick')view.ensureExplorer();
   desk.dataset.tab=tab;
   byId('tabs').hidden=tab==='settings';
@@ -210,14 +226,12 @@ document.addEventListener('keydown',evt=>{
 function startReader(book,e,which,params,slug,jump){
   const native=book.language;
   const base=linkTo(book,which);
-  view={book,e,which,native,lang:native,explain:false,showText:!!book.document,parallel:false,base};
+  view={book,e,which,native,lang:native,explain:false,showText:false,parallel:false,ref:null,peek:false,base};
   byId('details').hidden=true;
   const language=byId('language');
   language.replaceChildren();
   for(const lang of [native,...Object.keys(e.styles).filter(l=>l!==native)]){
-    const label=lang===native?'original':book.document?.translations[lang]?'draft':'translation';
-    const option=add(language,'option',locales[lang].name+' · '+t(label,native));
-    option.value=lang;
+    add(language,'option','').value=lang;
   }
   add(language,'option',t('parallel',native)).value='parallel';
   renderPassages(book.document);
@@ -242,8 +256,9 @@ function startReader(book,e,which,params,slug,jump){
   }else if(params.has('rule')){
     const block=headOf(e,native,params.get('rule'));
     if(block){
-      changeView({showText:false});
-      findWord(headingPart(block).node,native).el.closest('.pair').scrollIntoView({block:'center'});
+      if(e.primary.includes(block.origin)){
+        findWord(headingPart(block).node,native).el.closest('.pair').scrollIntoView({block:'center'});
+      }else showReference(block.origin);
     }
   }
 }

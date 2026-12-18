@@ -4,6 +4,15 @@ from pathlib import Path
 from documents import document
 # Keep a short title for navigation. Each question points to a specific
 # comparison the reader can make. A missing source denotes a fictional book.
+# Region is independent of both the language and the source citation.
+REGIONS = {
+    "il": ("Israel · ישראל", {"gift", "penal"}),
+    "us": ("United States", {"overtime", "preemption", "hearsay"}),
+    "ew": ("England and Wales", {"charges", "survival"}),
+    "eu": ("European Union", {"flight"}),
+    "examples": ("Illustrative books", {None}),
+}
+
 SOURCES = {
     "penal": ("Israel · Penal Law §§27, 32, 34D", "https://www.btl.gov.il/Laws1/00_0080_000000.pdf#page=7"),
     "overtime": ("Maine · O’Connor v. Oakhurst Dairy", "me-overtime/SOURCE.md"),
@@ -75,6 +84,8 @@ def catalogue(books):
         for name, hebrew, question, source in entries:
             book = remaining.pop(name)
             book.update(topic=topic, section=title, hebrew=hebrew, question=question)
+            [(region, label)] = [(k, label) for k, (label, keys) in REGIONS.items() if source in keys]
+            book.update(region=region, regionName=label)
             book["titles"] = {"en": book["title"], "he": hebrew}
             book["nouns"] = NOUNS.get(name, {})
             if source:
@@ -87,6 +98,16 @@ def catalogue(books):
                 book.update(cite=cite, url=path)
             book["language"] = book.get("document", {}).get("lang", "en")
             for edition in book["editions"]:
+                # A composed book can consist solely of a library result
+                # and its implementation. Publish the root in that case.
+                heads = [b["origin"] for b in edition["en"] if b["kind"] == "heading"]
+                kinds = {key: edition["parts"].get(key, "book").split(" · ")[0] for key in heads}
+                main = [key for key in heads if kinds[key] == "book"]
+                if not main:
+                    calls = {p["target"] for b in edition["en"] for p in b["parts"]
+                             if p["kind"] == "rule" and p["node"] != p["target"]}
+                    main = [key for key in heads if key + ".head" not in calls] or heads
+                edition["primary"] = main
                 if book["language"] not in edition["styles"]:
                     raise ValueError(f"no original-language model for {name}")
             n = len(book["editions"])

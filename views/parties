@@ -1,7 +1,10 @@
 language | en | he
-role donor Person | donor | נותן
-role donee Person | donee | מקבל
-role ד דבר | item | דבר המתנה
+role donor Person | the donor | הנותן
+role donee Person | the recipient | המקבל
+role ד דבר | the item | דבר המתנה
+noun role donor | singular | definite
+noun role donee | singular | definite
+noun role ד | singular | construct
 role a Person | person A | אדם א
 role b Person | person B | אדם ב
 value טבעת | the ring | הטבעת
@@ -20,9 +23,9 @@ value טבעת | the ring | הטבעת
 !ויתר_בכתב | $1 has not waived in writing the right to withdraw the promise of $3 to $2 | $1 לא ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $3 ל־$2
 התנהגות_מחפירה | $2 engaged in disgraceful conduct relevant to the promise of $3 by $1 | התנהגות $2 מחפירה לעניין התחייבות $1 לתת את $3
 הרעה_ניכרת | the financial position of $1 deteriorated substantially in connection with the promise of $3 to $2 | חלה הרעה ניכרת במצבו הכלכלי של $1 לעניין ההתחייבות לתת את $3 ל־$2
-הסכמה | $2 is presumed to consent to the gift of $3 from $1 | חזקה על $2 שהסכים לקבל את $3 מ־$1 במתנה
+הסכמה | $2 is presumed to consent to the gift of $3 from $1 | חזקה על $2 שהסכים לקבל מאת $1 את $3
 הקניה | title to $3 passes from $1 to $2 | הבעלות ב־$3 עוברת מ־$1 ל־$2
-נגמרה | the gift of $3 from $1 to $2 is complete | מתנת $3 מאת $1 ל־$2 נגמרה
+נגמרה | the gift of $3 from $1 to $2 is complete | מתן $3 מאת $1 ל־$2 הושלם
 התחייבות | the undertaking by $1 to give $3 to $2 is established | נוצרה התחייבות של $1 לתת את $3 ל־$2
 רשאי_לחזור | $1 may withdraw the promise of $3 to $2 | $1 רשאי לחזור בו מההתחייבות לתת את $3 ל־$2
 הוצע | $1 proposed giving $3 to $2 | $1 הציע לתת את $3 ל־$2

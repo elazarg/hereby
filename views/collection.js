@@ -1,10 +1,11 @@
 // Hash routes work from an offline copy too. The query before the hash
 // belongs to the bilingual wording preferences.
+const regions=new Map(data.map(b=>[b.region,b.regionName]));
 const topics=new Map(data.map(b=>[b.topic,b.section]));
 const search=byId('search'), sourced=byId('sourced'), pick=byId('pick');
 const normalizeText=s=>s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’'״“”‹›]/g,'');
 const indexed=data.map(book=>{
-  const title=[book.title,book.question,book.hebrew,book.cite,book.section,book.id,book.note];
+  const title=[book.title,book.regionName,book.question,book.hebrew,book.cite,book.section,book.id,book.note];
   if(book.document){
     for(const doc of [book.document,...Object.values(book.document.translations)]){
       title.push(doc.title,doc.jurisdiction);
@@ -23,13 +24,19 @@ const indexed=data.map(book=>{
   });
   return {book,title:normalizeText(title.join(' ')),entries};
 });
-let topic='',collectionHash='#library',matches=data;
+let region='',topic='',collectionHash='#library',matches=data;
 const routeParts=()=>{
   const [path,raw]=location.hash.slice(1).split('?');
   const [id,slug]=path.split('/');
   return {id,slug,params:new URLSearchParams(raw)};
 };
 const goBook=b=>linkTo(b,0);
+const regionButtons=new Map();
+for(const [id,title] of [['','All regions'],...regions]){
+  const button=add(byId('regions'),'button',title);
+  button.onclick=()=>{region=id;filterBooks()};
+  regionButtons.set(id,button);
+}
 const topicButtons=new Map();
 for(const [id,title] of [['','All topics'],...topics]){
   const button=add(byId('topics'),'button',title);
@@ -44,6 +51,7 @@ for(const [id,title] of topics){
 pick.onchange=()=>{location.hash=pick.value};
 function filterBooks(save=true){
   const params=new URLSearchParams();
+  if(region)params.set('region',region);
   if(topic)params.set('topic',topic);
   if(search.value.trim())params.set('q',search.value.trim());
   if(sourced.checked)params.set('texts','1');
@@ -51,33 +59,41 @@ function filterBooks(save=true){
   if(save)history.replaceState(null,'',collectionHash);
   byId('home').href=collectionHash;
   const terms=normalizeText(search.value).split(/\s+/).filter(Boolean);
-  topicButtons.forEach((button,id)=>button.setAttribute('aria-pressed',topic===id));
+  regionButtons.forEach((button,id)=>button.setAttribute('aria-pressed',region===id));
+  topicButtons.forEach((button,id)=>{
+    button.setAttribute('aria-pressed',topic===id);
+    button.hidden=!!(id&&region&&id!==topic&&!data.some(b=>b.topic===id&&b.region===region));
+  });
   const list=byId('results');
   list.replaceChildren();
   matches=[];
-  let previous;
-  for(const {book:b,title,entries} of indexed){
-    if((topic && b.topic!==topic)||(sourced.checked && !b.cite))continue;
-    const index=entries.findIndex(body=>terms.every(term=>title.includes(term)||body.includes(term)));
-    if(index<0)continue;
-    matches.push(b);
-    if(previous!==b.topic){
-      previous=b.topic;
-      add(list,'h2',b.section);
+  const groups=region?topics.keys():regions.keys();
+  for(const group of groups){
+    let started=false;
+    for(const {book:b,title,entries} of indexed){
+      if((region&&region!==b.region)||(group!==(region?b.topic:b.region)))continue;
+      if((topic && b.topic!==topic)||(sourced.checked && !b.cite))continue;
+      const index=entries.findIndex(body=>terms.every(term=>title.includes(term)||body.includes(term)));
+      if(index<0)continue;
+      matches.push(b);
+      if(!started){
+        started=true;
+        add(list,'h2',region?b.section:b.regionName);
+      }
+      const row=add(list,'a','','bookRow');
+      row.href=linkTo(b,index);
+      const name=add(row,'div','','bookTitle');
+      const native=b.language;
+      const titleNode=add(name,'strong',b.titles[native]);
+      setLanguage(titleNode,native);
+      if(b.document)add(name,'bdi',b.document.title).lang=native;
+      const question=add(row,'div',b.question,'prompt');
+      if(index)add(question,'span','Matched in '+(b.labels?.[index]||'Amendment'),'match');
+      const meta=add(row,'div','','meta');
+      add(meta,'span',b.cite||'Fictional example');
+      if(b.editions.length>1)add(meta,'span',b.editions.length+' editions');
+      add(row,'span','→','arrow').setAttribute('aria-hidden','true');
     }
-    const row=add(list,'a','','bookRow');
-    row.href=linkTo(b,index);
-    const name=add(row,'div','','bookTitle');
-    const native=b.language;
-    const titleNode=add(name,'strong',b.document?.title||b.titles[native]);
-    setLanguage(titleNode,native);
-    if(b.document)add(name,'bdi',b.titles[native]).lang=native;
-    const question=add(row,'div',b.question,'prompt');
-    if(index)add(question,'span','Matched in '+(b.labels?.[index]||'Amendment'),'match');
-    const meta=add(row,'div','','meta');
-    add(meta,'span',b.cite||'Fictional example');
-    if(b.editions.length>1)add(meta,'span',b.editions.length+' editions');
-    add(row,'span','→','arrow').setAttribute('aria-hidden','true');
   }
   const n=matches.length;
   byId('count').textContent=(n===data.length?n:n+' of '+data.length)+' examples';
@@ -86,7 +102,7 @@ function filterBooks(save=true){
 }
 search.oninput=sourced.onchange=()=>filterBooks();
 byId('resetFilters').onclick=()=>{
-  topic='';search.value='';sourced.checked=false;filterBooks();search.focus();
+  region='';topic='';search.value='';sourced.checked=false;filterBooks();search.focus();
 };
 let focusSearch=false;
 document.addEventListener('keydown',evt=>{
@@ -103,6 +119,7 @@ search.onkeydown=evt=>{
 function openCollection(params){
   if(active)dismiss();
   trail.length=0;clearJump();
+  region=regions.has(params.get('region'))?params.get('region'):'';
   topic=topics.has(params.get('topic'))?params.get('topic'):'';
   search.value=params.get('q')||'';
   sourced.checked=params.get('texts')==='1';
@@ -152,7 +169,7 @@ function showDefinitions(e){
   };
 }
 byId('toRules').onclick=()=>{
-  desk.close();changeView({original:false});
+  desk.close();changeView({showText:false});
 };
 byId('toSource').onclick=()=>{
   const record=lines.find(line=>line.dataset.origin.startsWith('fact.'))||lines[0];

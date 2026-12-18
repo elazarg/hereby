@@ -181,8 +181,8 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 #styles fieldset label{display:block;padding:3px 0}
 #styles .unused{color:var(--muted)}
 #styles .paper{display:flex;flex-wrap:wrap;gap:6px 24px}
-#text .delimiter{pointer-events:none}
-#text.hideTerms .delimiter{font-size:0}
+:is(#text,#supplement) .delimiter{pointer-events:none}
+:is(#text,#supplement).hideTerms .delimiter{display:none}
 #styles input{margin:0 8px 0 0}
 #styles p{font-size:14px;margin:4px 0}
 .markChanges .rephrased:not(.hot):not(.jump){background:#fceec3}
@@ -205,9 +205,10 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <div id="languageNames">English <span>·</span> <bdi lang="he">עברית</bdi></div>
 <nav id="bookNav" hidden>
 <div class="segment">
-<button id="readSource"></button><button id="readModel"></button>
+<button id="readModel"></button><button id="readSource"></button>
 </div>
 <div class="controls">
+<button id="definitions" aria-controls="reference"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM14 4v16M6 9h5M6 13h5"/></svg><span></span></button>
 <label id="languages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span id="languageLabel"></span>
 <select id="language"></select></label>
 <button id="insight"><svg viewBox="0 0 24 24"><path d="m15 3 6 6-9 9-6-6zM7 13l-4 4 4 1 2-2M3 21h14"/></svg><span></span></button>
@@ -218,11 +219,12 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <section id="collection" hidden>
 <div class="intro">
 <div><h1>Law library</h1>
-<p>Read a text, inspect its rules or ask about a case.</p></div>
+<p>Read the rules, compare a source or ask about a case.</p></div>
 <label class="searchBox">
 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input id="search" type="search" dir="auto" placeholder="Search either language or a rule…" aria-label="Search examples, questions, sources and rules" autocomplete="off"><kbd>/</kbd></label>
 </div>
+<div id="regions" role="group" aria-label="Filter by region"></div>
 <div id="topics" role="group" aria-label="Filter by topic"></div>
 <div class="summaryRow"><span id="count" aria-live="polite"></span>
 <label><input id="sourced" type="checkbox"> Based on legal texts only</label>
@@ -230,15 +232,22 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <div id="results"></div>
 </section>
 <article id="reader" hidden>
+<div id="guidance" hidden></div>
 <section id="sheet">
 <div id="running"><span id="jurisdiction"></span><a id="citation" target="_blank" rel="noopener noreferrer"></a></div>
 <h1 id="paperTitle"></h1>
 <div id="subtitle"></div>
-<div id="guidance" hidden></div>
+
 <div id="passages"></div>
 <section id="text" class="quiet hideTerms" hidden></section>
 <div id="imprint"></div>
 </section>
+<aside id="reference" aria-labelledby="referenceTitle" hidden>
+<div class="refHead"><strong id="referenceTitle"></strong><button id="closeReference">×</button></div>
+<div id="definitionList"></div>
+<button id="refIndex" hidden></button>
+<div id="supplement" class="quiet hideTerms"></div>
+</aside>
 <details id="details" hidden><summary>Inspect the rules and evidence</summary><p id="path"></p><pre id="source"></pre></details>
 <dialog id="desk" aria-labelledby="deskTitle">
 <div class="deskHead"><strong id="deskTitle"></strong><button id="closeDesk">×</button></div>
@@ -319,7 +328,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <p id="gloss" hidden></p>
 <code id="code" dir="ltr"></code>
 <div class="tools"><button id="jump">Definition</button><button id="otherPhrase" hidden></button><button id="exploreRule" hidden>Explore results</button><button id="line"></button><button id="next">Next use</button></div>
-<div id="owner" hidden></div>
+<div id="groundName" hidden></div><div id="owner" hidden></div>
 <div id="claimView" hidden></div>
 <p id="explanation"></p>
 <div id="evidence" hidden></div>
@@ -345,6 +354,8 @@ const add = (parent, tag, text, cls='') => {
 /*READINGS*/
 /*EXPLORE*/
 /*BINDINGS*/
+/*PHRASING*/
+/*REFERENCE*/
 /*QUERY*/
 /*READER*/
 function showAudit(audit) {

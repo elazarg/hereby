@@ -18,12 +18,32 @@ async function run(browser){
   const books=await page.evaluate(()=>data.flatMap(b=>b.editions.map((e,i)=>({
     path:linkTo(b,i).slice(1),i,source:!!b.document,lang:b.language
   }))));
+  assert.equal(await page.locator('#results h2').count(),5);
+  for(const [id,expected] of [['il',['gift','responses','sentencing']],['us',['hearsay','overtime','preemption']]]){
+    await page.goto(url+'#library?region='+id);
+    await page.waitForFunction(id=>region===id,id);
+    assert.deepEqual(await page.evaluate(()=>matches.map(b=>b.id).sort()),expected);
+    await page.getByRole('button',{name:'Interpretation',exact:true}).click();
+    assert.equal(await page.locator('.bookRow').count(),id==='il'?1:2);
+    if(id==='il'){
+      await click('.bookRow');
+      await page.waitForSelector('#text');
+      await click('#home');
+      await page.waitForSelector('#results');
+      assert.equal(await page.locator('.bookRow').count(),1);
+    }
+  }
+  await click('#resetFilters');
   for(const {path,i,source,lang} of books){
     await go(path);
     await page.waitForFunction(i=>view.which===i,i);
     assert.equal(await page.getAttribute('#sheet','lang'),lang,path);
-    assert.equal(await visible('#passages'),source,path);
-    assert.equal(await visible('#text'),!source,path);
+    assert.equal(await visible('#readSource'),source,path);
+    assert(!await visible('#passages'),path);
+    assert(await visible('#text .pair[data-kind=heading]'),path);
+    assert(!await visible('#reference'),path);
+    assert(!await visible('#guidance'),path);
+    assert.doesNotMatch(await page.innerText('#sheet'),/\.law\b|Ctrl|‹|›/,path);
     assert(!await visible('#desk'),path);
     assert(!await visible('#popup'),path);
     const problems=await page.evaluate(()=>{
@@ -39,7 +59,9 @@ async function run(browser){
           if(!parsed||parsed.table!==r||String(parsed.args)!==String(row.args))issues.push(call);
         }
       }
-      changeView({showText:false});
+      if(reading.querySelectorAll('.ruleGroup').length!==e.primary.length)issues.push('missing rule');
+      if(document.querySelectorAll('.pair').length!==e.en.length)issues.push('incomplete supplementary rules');
+      if(byId('sheet').contains(byId('guidance')))issues.push('instructions in document');
       if(reading.querySelector('[role=button]'))issues.push('interactive by default');
       openDesk('quick');
       for(const r of e.explore.relations){
@@ -52,6 +74,70 @@ async function run(browser){
     assert.deepEqual(problems,[],path);
   }
   console.log('Checked reading and questions in '+books.length+' editions.');
+  await go('sentencing');
+  const paper=await page.innerText('#text');
+  assert.match(paper,/נמוך ממחציתו/);
+  assert.match(paper,/ייקבע כך/);
+  assert.equal(await page.locator('#text .ruleGroup').count(),5);
+  assert.equal(await page.locator('#text [data-origin="r1.c0"]').getAttribute('data-number'),'א');
+  assert(await page.evaluate(()=>{
+    // Reusing the value in a guard or taking it from a different binding
+    // must keep the output slot explicit in every branch of the rule.
+    const blocks=structuredClone(view.e.en);
+    const clause=blocks.find(b=>b.origin==='r1.c1');
+    clause.parts.find(p=>p.target==='r1.head.2').target='other';
+    return !valueClauses(blocks,'en').find(b=>b.origin==='r1').valueHead;
+  }));
+  const rate='#text [lang=he] [data-node="r2.c1.body.r"]';
+  await page.hover(rate);
+  assert(!await visible('#popup'));
+  await page.keyboard.down('Control');
+  assert(await visible('#guidance'));
+  assert(await visible('#reader.inspecting'));
+  assert.equal(await page.innerText('#text'),paper);
+  await page.keyboard.up('Control');
+  assert(!await visible('#reader.inspecting'));
+  assert(!await visible('#popup'));
+  await click('#insight');
+  await click(rate);
+  assert.match(await page.innerText('#wording'),/2 ×/);
+  assert(await visible('#owner'));
+  await click('#close');
+  await click('#options');
+  await click('#typeset');
+  await page.keyboard.press('Escape');
+  assert.match(await page.innerText('#text'),/2 ×/);
+  await click('#options');
+  await click('#typeset');
+  await page.keyboard.press('Escape');
+  await go('council');
+  assert.match(await page.innerText('#text'),/passes if more than half of the electorate for proposal P voted for it/);
+  assert(await page.evaluate(()=>{
+    const raw=view.e.en.at(-1);
+    const accepts=block=>phrasesFor(block,'en')!==block;
+    const change=(kind,patch)=>{
+      const block=structuredClone(raw);
+      Object.assign(block.parts.find(p=>p.kind===kind),patch);
+      return accepts(block);
+    };
+    return accepts(raw)&&!change('gt',{kind:'ge'})&&   // possibly empty
+      !change('rule',{target:'other.head'})&&          // different voters
+      !change('input',{pattern:'$1 objected to $2'})&& // no matching form
+      !change('number',{code:'4'});
+  }));
+  await go('council/ties');
+  await page.waitForFunction(()=>view.which===2);
+  assert.match(await page.innerText('#text'),/includes at least one voter and at least half of/);
+  assert(await page.evaluate(()=>{
+    const block=structuredClone(view.e.en.at(-1));
+    block.parts.find(p=>p.node.endsWith('.body.l.r.2')).target='other.motion';
+    return phrasesFor(block,'en')===block;
+  }));
+  await go('quorum');
+  assert.match(await page.innerText('#text'),/at least two thirds/);
+  await go('quorum/amendment');
+  await page.waitForFunction(()=>view.which===1);
+  assert.match(await page.innerText('#text'),/more than two thirds/);
   await go('responses?rule=נמסר');
   assert(await visible('#text'));
   assert(await page.locator('.pair[data-origin="r9"]').evaluate(el=>{
@@ -59,8 +145,8 @@ async function run(browser){
     return r.top>=0&&r.bottom<=innerHeight;
   }));
   await page.goto(url+'#responses');
-  await page.waitForSelector('#passages');
-  await go('responses');
+  await page.waitForFunction(()=>view.ref===null&&!view.showText);
+  await click('#readSource');
   assert.equal(await page.locator('.passage').count(),8);
   await page.selectOption('#language','en');
   assert.equal(await page.innerText('#paperTitle'),'Gift Law, 5728–1968');
@@ -72,18 +158,30 @@ async function run(browser){
   assert.equal(await page.getAttribute('#passages','dir'),'rtl');
   await click('#insight');
   await click('.passage:nth-child(3) .passageLinks button:last-child');
-  assert(await visible('#text .jump[lang=he], #text .pair>[lang=he] .jump'));
+  assert(await visible('#supplement .pair>[lang=he] .jump'));
+  assert.equal(await page.evaluate(()=>view.ref),'r10');
   await click('#back');
   assert(await visible('#passages'));
   await click('#readModel');
-  assert(await visible('.pair>[lang=he] .assumptionLinks button'));
-  await click('.pair>[lang=he] .assumptionLinks button');
+  await click('#definitions');
+  await click('#definitionList button[data-key=r9]');
+  assert(await visible('#supplement [data-key=r9] .pair>[lang=he] .assumptionLinks button'));
+  await click('#supplement [data-key=r9] .pair>[lang=he] .assumptionLinks button');
   assert(await visible('.pair[data-kind=assume]>[lang=he] .jump'));
   await click('#back');
   await click('#insight');
-  assert(!await visible('.pair>[lang=he] .assumptionLinks button'));
-  assert(await visible('.pair>[lang=he] .substitution'));
-  assert.match(await page.locator('.pair>[lang=he] .substitution').last().innerText(),/הנותן מסר למקבל המיועד את המתנה/);
+  assert(!await visible('#supplement [data-key=r9] .pair>[lang=he] .assumptionLinks button'));
+  assert(await visible('#supplement [data-key=r9] .pair>[lang=he] .substitution'));
+  assert.match(await page.locator('#supplement [data-key=r9] .pair>[lang=he] .substitution').last().innerText(),/הנותן מסר למקבל המיועד את המתנה/);
+  await click('#refIndex');
+  await click('#definitionList button[data-key=r10]');
+  await page.locator('#supplement [data-key=r10] .clause[lang=he] .rule').first().click({modifiers:['Control']});
+  assert(await visible('#supplement [data-key=r11]'));
+  assert(!await visible('#reader.inspecting'));
+  await click('#back');
+  assert(await visible('#supplement [data-key=r10]'));
+  await click('#closeReference');
+  assert(!await visible('#reference'));
   const unsafe=await page.evaluate(()=>{
     const e=styledEdition,forms=view.book.nouns;
     const hand=e.en.find(b=>b.parts.some(p=>p.target==='input.delivered'));
@@ -130,12 +228,15 @@ async function run(browser){
   assert(await visible('.question'));
   await page.keyboard.press('Escape');
   await go('gift');
-  assert(await visible('#passages'));
+  assert(await visible('#text'));
+  assert.match(await page.innerText('#text'),/הבעלות בדבר המתנה עוברת מהנותן למקבל/);
+  await click('#definitions');
   await page.emulateMedia({media:'print'});
   assert(!await visible('header'));
-  assert(await visible('#passages'));
+  assert(!await visible('#reference'));
+  assert(await visible('#text'));
   await page.emulateMedia({media:'screen'});
-  for(const width of [320,390,720,1150]){
+  for(const width of [320,390,661,720,885,1040,1150]){
     await page.setViewportSize({width,height:744});
     for(const book of ['charges','gift','sentencing','review']){
       await go(book);
@@ -165,7 +266,7 @@ async function run(browser){
     }
   }
   assert.deepEqual(errors,[]);
-  console.log('Checked navigation, binding safeguards, directions, query controls, print and responsive layout.');
+  console.log('Checked region filters, projection safeguards, navigation, query controls, print and responsive layout.');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});

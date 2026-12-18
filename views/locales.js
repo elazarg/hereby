@@ -1,15 +1,16 @@
 // The displayed language belongs to this document. A translation is a
 // projection of the same rules, never a translation of the quoted statute.
 const locales={
-  en:{name:'English',dir:'ltr',library:'Library',source:'Text',model:'Rules',ask:'Ask',inspect:'Explain',
+  en:{name:'English',dir:'ltr',library:'Library',source:'Source',model:'Rules',ask:'Ask',inspect:'Explain',
+    fullForm:'Full condition',definitions:'Definitions',index:'All definitions',implementation:'Interpretations',libraryGroup:'Shared definitions',
     options:'Reading options',language:'Language',original:'Source language',translation:'Translated rules',
-    draft:'Unofficial translation',translated:'Translation',shortTranslation:'Text',parallel:'Rules side by side',label:'Selected text',fiction:'Illustrative rules',generated:'Model of selected provisions',
-    link:'Source',links:'Related rules',none:'No linked rule',dismiss:'Close',back:'Back to passage',
+    draft:'Unofficial translation',translated:'Translation',shortTranslation:'Text',parallel:'Rules side by side',label:'Selected text',fiction:'Illustrative rules',generated:'Generated from rules',
+    link:'Citation',links:'Related rules',none:'No linked rule',dismiss:'Close',back:'Back to passage',
     quick:'Ask',lab:'Record & checks',case:'Guided example',print:'Print',shrink:'Decrease text size',enlarge:'Increase text size',
-    code:'View formal rules and record',typeset:'Group bindings and conditions in the model',example:'Example',
+    code:'View formal rules and record',typeset:'Use natural phrasing for conditions and quantities',example:'Example',
     explainText:'Follow a link under a section to see how it was modelled. Links are editorial and may cover only part of the text.',
     explainModel:'Select a phrase for its meaning. Ctrl or ⌘ + click follows a definition.',
-    prefix:'if',one:'if any of the following holds',match:'There must be a choice of',same:'For that same choice, also require',
+    valueIntro:'is as follows —',prefix:'if',one:'if any of the following holds —',match:'There must be a choice of',same:'For that same choice, also require',
     nouns:'Use names for uniquely determined roles',unique:'Unique by assumption',
     assumptions:'Assumptions',all:'Any',answers:'Answers',alternatives:'All readings',
     hint:'Find a question or enter a relation…',try:'Try',empty:'No matching question. Try a word from the rules.',
@@ -19,14 +20,15 @@ const locales={
     help:'Yes applies in every matching record. No applies in none. Depends means both are possible.',
     shortcut:'Press Q to ask',guide:'Choose a question',reading:'Reading',more:'Show more',facts:'Record'},
   he:{name:'עברית',dir:'rtl',shortText:'מקור',shortRules:'כללים',library:'ספרייה',source:'נוסח המקור',model:'כללי המודל',ask:'שאלה',inspect:'הסברים',
+    fullForm:'התנאי המלא',definitions:'הגדרות',index:'כל ההגדרות',implementation:'פרשנויות',libraryGroup:'הגדרות משותפות',
     options:'אפשרויות קריאה',language:'שפה',original:'שפת המקור',translation:'תרגום הכללים',
-    draft:'תרגום לא רשמי',translated:'תרגום',parallel:'כללים בשתי השפות',label:'קטעים נבחרים',fiction:'כללים לדוגמה',generated:'מודל של סעיפים נבחרים',
-    link:'מקור',links:'כללים קשורים',none:'אין כלל מקושר',dismiss:'סגירה',back:'חזרה לקריאה',
+    draft:'תרגום לא רשמי',translated:'תרגום',parallel:'כללים בשתי השפות',label:'קטעים נבחרים',fiction:'כללים לדוגמה',generated:'נוסח שנוצר מן הכללים',
+    link:'מראה מקום',links:'כללים קשורים',none:'אין כלל מקושר',dismiss:'סגירה',back:'חזרה לקריאה',
     quick:'שאלה',lab:'נתונים ובדיקות',case:'דוגמה מודרכת',print:'הדפסה',shrink:'הקטנת הכתב',enlarge:'הגדלת הכתב',
-    code:'הצגת הקוד והנתונים',typeset:'הפרדה בין זיהוי המשתתפים לבדיקת התנאים במודל',example:'דוגמה',
+    code:'הצגת הקוד והנתונים',typeset:'ניסוח טבעי של תנאים וכמויות',example:'דוגמה',
     explainText:'הקישורים מתחת לכל סעיף מובילים לכללים במודל. הקישור נעשה בעריכה ועשוי להתייחס רק לחלק מהסעיף.',
     explainModel:'בחרו ביטוי להסבר. לחיצה עם Ctrl או ⌘ מובילה להגדרה.',
-    prefix:'אם',one:'אם מתקיים אחד המקרים הבאים',match:'יש בחירה של',same:'לאותה בחירה נדרש גם',
+    letters:'אבגדהוזחטיכלמנסעפצקרשת',valueIntro:'ייקבע כך —',prefix:'אם',one:'אם מתקיים לפחות אחד מאלה —',match:'יש בחירה של',same:'לאותה בחירה נדרש גם',
     nouns:'שימוש בשמות לתפקידים שנקבעים באופן יחיד',unique:'נקבע ביחידות לפי ההנחה',
     assumptions:'הנחות',all:'הכול',answers:'תשובות',alternatives:'כל הפרשנויות',
     hint:'חיפוש שאלה או הקלדת ביטוי…',try:'לדוגמה',empty:'לא נמצאה שאלה מתאימה. נסו מילה מתוך הכללים.',
@@ -47,6 +49,20 @@ function setLanguage(el,lang){
 locales.he.joinNoun=(before,noun)=>{
   if(/[בלכ]־$/.test(before)&&noun.startsWith('ה'))return before.slice(0,-1)+noun.slice(1);
   return before+noun;
+};
+// Keep the two spans separate so the preposition still belongs to the verb.
+locales.he.joinRoles=parts=>{
+  const joined=parts.slice();
+  for(const [i,p] of parts.entries()){
+    const prev=parts[i-1];
+    if(p.kind!=='role'||!prev||!/[בלכמ]־$/.test(prev.text)||
+       !['Noun phrase · definite','Noun phrase · construct'].includes(p.grammar))continue;
+    joined[i-1]={...prev,text:prev.text.slice(0,-1)};
+    if(p.grammar.endsWith('definite')&&!prev.text.endsWith('מ־')){
+      joined[i]={...p,text:p.text.replace(/^‹ה/,'‹')};
+    }
+  }
+  return joined;
 };
 Object.assign(locales.he,{jump:'להגדרה',line:'שורת קוד',next:'המופע הבא'});
 const heGloss={
@@ -86,4 +102,61 @@ locales.he.gloss=p=>{
   const neg=p.code.startsWith('not ')?'הבדיקה נשללת כאן. ':'';
   const inherited=p.change?.rules.includes('headings')?' התפקידים החסרים נלקחים מכותרת הכלל.':'';
   return neg+text+inherited;
+};
+
+// Extra inflections for quantified predicates. Keys are the exact positive
+// dictionary patterns. A vocabulary change disables the matching form.
+// No provision text, relation names, or outcomes enter this table.
+locales.en.quantity={
+  copula:' is ',
+  frames:new Map([
+    ['the member for $1 is present',{before:'members are present for',count:'the number of seats whose members are present'}],
+    ['the member for $1 is absent',{count:'the number of seats whose members are absent'}],
+    ['$1 is counted in the electorate for $2',{group:'the electorate for $2',exists:'the electorate for $2 includes at least one voter'}],
+    ['$1 counts toward the voting threshold for $2',{group:'the voters counted toward the threshold for $2',exists:'at least one voter counts toward the threshold for $2'}],
+    ['$1 serves on the panel deciding $2',{group:'the panel members deciding $2',exists:'at least one member serves on the panel deciding $2'}],
+    ['$1 cast a vote for $2',{plural:'voted for $2',shared:'voted for it'}],
+    ['$1 signed $2',{plural:'signed $2',shared:'signed it'}],
+    ['the minimum for the principal at $1 is $2',{exists:'a minimum applies to the principal at $1'}],
+    ['the reference minimum for the helper at $1 is $2',{exists:'there is a reference minimum for the helper at $1'}],
+    ['the maximum for the completed offence is $1',{exists:'a maximum applies to the completed offence'}]
+  ]),
+  unit:new Map([
+    ['Plan',{ge:'at least one plan',gt:'more than one plan',eq:'exactly one plan'}],
+    ['Person',{ge:'at least one person',gt:'more than one person',eq:'exactly one person'}]
+  ]),
+  identity:new Map([['the participant','is'],['this stage','is']]),
+  fractions:{'2/1':{gt:'more than half of',ge:'at least half of'},
+    '3/2':{gt:'more than two thirds of',ge:'at least two thirds of'}},
+  domain:n=>'all '+n,
+  bound:{1:{lt:'is below that amount',le:'does not exceed that amount'},
+    2:{lt:'is less than half that amount',le:'does not exceed half that amount'}},
+  half:{lt:'is less than half of',le:'is at most half of',eq:'is half of',gt:'exceeds half of',ge:'is at least half of'},
+  and:'and',plus:'plus',equalTotal:'equals the total number of'
+};
+locales.he.quantity={
+  copula:' הוא ',
+  frames:new Map([
+    ['נציג $1 נוכח',{before:'נוכחים נציגיהם של',count:'מספר המושבים שנציגיהם נוכחים'}],
+    ['נציג $1 נעדר',{count:'מספר המושבים שנציגיהם נעדרים'}],
+    ['$1 נכלל במניין הקובע את הרוב הדרוש עבור $2',{group:'המצביעים הנכללים במניין הקובע לגבי $2',exists:'לפחות מצביע אחד נכלל במניין הקובע לגבי $2'}],
+    ['$1 נספר לצורך חישוב סף ההצבעה על $2',{group:'המצביעים שנספרים לצורך חישוב סף ההצבעה על $2',exists:'לפחות מצביע אחד נספר לצורך חישוב סף ההצבעה על $2'}],
+    ['$1 חבר בוועדה המכריעה בעניין $2',{group:'חברי הוועדה המכריעה בעניין $2',exists:'יש לפחות חבר אחד בוועדה המכריעה בעניין $2'}],
+    ['$1 הצביע בעד $2',{plural:'הצביעו בעד $2',shared:'הצביעו בעדה'}],
+    ['$1 חתם על $2',{plural:'חתמו על $2',shared:'חתמו עליה'}],
+    ['העונש המזערי למבצע העיקרי ב$1 הוא $2',{exists:'נקבע עונש מזערי למבצע העיקרי ב$1'}],
+    ['העונש המזערי לחישוב עונשו של המסייע ב$1 הוא $2',{exists:'נקבע עונש מזערי לחישוב עונשו של המסייע ב$1'}],
+    ['העונש המרבי לעבירה המושלמת הוא $1',{exists:'נקבע עונש מרבי לעבירה המושלמת'}]
+  ]),
+  unit:new Map([
+    ['Plan',{ge:'לפחות תוכנית אחת',gt:'יותר מתוכנית אחת',eq:'תוכנית אחת בלבד'}],
+    ['Person',{ge:'לפחות אדם אחד',gt:'יותר מאדם אחד',eq:'אדם אחד בלבד'}]
+  ]),
+  identity:new Map([['המשתתף','הוא'],['שלב זה','הוא']]),
+  fractions:{'2/1':{gt:'יותר ממחצית',ge:'לפחות מחצית'},
+    '3/2':{gt:'יותר משני שלישים',ge:'לפחות שני שלישים'}},
+  domain:n=>'מכלל '+n,
+  bound:{1:{lt:'נמוך ממנו',le:'אינו עולה עליו'},2:{lt:'נמוך ממחציתו',le:'אינו עולה על מחציתו'}},
+  half:{lt:'קטן ממחצית',le:'אינו עולה על מחצית',eq:'שווה למחצית',ge:'הוא לפחות מחצית',gt:'גדול ממחצית'},
+  and:'וכן',plus:'בתוספת',equalTotal:'שווה למספר כלל'
 };

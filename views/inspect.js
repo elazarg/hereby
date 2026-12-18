@@ -48,6 +48,8 @@ const glossary = {
   lt: ['Strict comparison', 'The left side must be less than the right side. Equality fails.']
 };
 const popup=byId('popup'), reading=byId('text'), source=byId('source');
+const reference=byId('reference'),supplement=byId('supplement');
+const panes=[reading,supplement];
 const mobile=matchMedia('(max-width:740px)');
 let words=[], lines=[], active=null, pinned=false;
 const trail=[];
@@ -78,7 +80,9 @@ function paragraph(pair,block,lang,other) {
   const cell=add(pair,'div','',block.kind==='heading'?'headline':block.kind);
   setLanguage(cell,lang);
   const seen=new Set();
-  for(const p of block.parts){
+  const join=byId('typeset').checked&&byId('hideTerms').checked&&locales[lang].joinRoles;
+  const display=join?join(block.parts):block.parts;
+  for(const [i,p] of block.parts.entries()){
     if(p.kind==='implicit'){
       implicit.set(lang+'|'+p.node,p);
       continue;
@@ -88,7 +92,7 @@ function paragraph(pair,block,lang,other) {
       else cell.append(p.text);
       continue;
     }
-    const text=p.text.trim();
+    const text=display[i].text.trim();
     if(!text){cell.append(p.text);continue}
     if(p.text.startsWith(' '))cell.append(' ');
     const el=add(cell,'span',text,'word '+category(p.kind));
@@ -131,40 +135,43 @@ function showBook(book,edition) {
   styledBook=book;styledEdition=edition;
   const shown=displayBlocks(edition);
   styleSummary(edition,shown);
+  for(const lang of Object.keys(shown))shown[lang]=valueClauses(shown[lang],lang);
   byId('compactGuide').hidden=!book.audit||!Object.keys(shown).some(l=>activeRules(l).includes('headings'));
   trail.length=0;
   dismiss(); clearJump();
-  reading.replaceChildren();source.replaceChildren();
+  for(const pane of panes)pane.replaceChildren();
+  source.replaceChildren();
   words=[];lines=[];implicit.clear();
   origins=edition.parts;
   signatures=edition.signatures;
   const alternative=edition.amendment?.sameSource ? book.editions[0] :
     book.diff && book.editions.find(e=>e!==edition);
   const other=alternative&&displayBlocks(alternative);
+  if(other)for(const lang of Object.keys(other))other[lang]=valueClauses(other[lang],lang);
   const names=new Map(Object.keys(shown).map(l=>[l,roleNames(edition,book.nouns,l)]));
-  let previous='',number=0,clause=0,count=0;
-  const order=edition.en.map((block,i)=>[block,i]);
-  order.sort(([a],[b])=>Number(a.kind==='assume')-Number(b.kind==='assume'));
-  for(const [block,i] of order){
-    if(block.kind==='assume'&&!reading.querySelector('.assumptionHead'))add(reading,'h2','','assumptionHead');
-    const origin=owner(block.origin);
-    if(origin && origin!==previous){
-      add(reading,'div',origin,'owner');
-      previous=origin;
+  let number=0,clause=0,count=0;
+  const groups=new Map();
+  for(const [i,block] of edition.en.entries()){
+    const id=referenceKey(block);
+    const main=edition.primary.includes(id);
+    if(!groups.has(id)){
+      const box=add(main?reading:supplement,'section','','ruleGroup');
+      box.dataset.key=id;
+      groups.set(id,box);
     }
-    const pair=add(reading,'div','','pair');
+    const pair=add(groups.get(id),'div','','pair');
     pair.dataset.kind=block.kind;
     pair.dataset.origin=block.origin;
     if(block.kind==='heading'){
-      pair.dataset.number=++number;
+      if(main)pair.dataset.number=++number;
       clause=0;
     }
-    if(block.kind==='clause')pair.dataset.number=++clause;
+    if(block.kind==='clause')pair.dataset.index=++clause;
     if(block.kind==='heading')count=edition.en.filter(b=>b.origin.startsWith(block.origin+'.c')).length;
     if(block.kind==='clause'&&count===1)pair.classList.add('only');
     for(const lang of Object.keys(shown)){
-      const line=shown[lang][i];
-      paragraph(pair,line,lang,other?.[lang][i]?.parts);
+      const line=phrasesFor(shown[lang][i],lang);
+      paragraph(pair,line,lang,other?.[lang][i]&&phrasesFor(other[lang][i],lang).parts);
       const cell=pair.lastElementChild;
       annotateLayout(line,cell,lang,count);
       const compact=nameBindings(line,names.get(lang),locales[lang]);
@@ -319,6 +326,10 @@ function describe(word){
   if(p.typing)title+=' · '+p.typing;
   if(p.grammar)detail=p.grammar+'. '+detail;
   byId('kind').textContent=title;
+  const label=word.el.closest('.pair').querySelector('.label');
+  byId('groundName').hidden=!label;
+  byId('groundName').textContent=label?.word.part.code||'';
+  byId('groundName').dir='auto';
   byId('owner').hidden=!location;
   byId('owner').textContent=location;
   byId('code').textContent=p.code;
@@ -328,6 +339,12 @@ function describe(word){
   const folded=opposite && separate && findWord(parentOf(p.node),opposite)?.part;
   if(folded?.change?.rules.includes('negatives'))traceWording(folded,opposite);
   else traceWording(parent?.part||p,lang);
+  if(p.expanded){
+    const panel=byId('wording');
+    panel.hidden=false;
+    add(panel,'small',t('fullForm',lang));
+    setLanguage(add(panel,'div',p.expanded),lang);
+  }
   const patterns=byId('patterns');
   patterns.replaceChildren();
   const patternId=separate?parentOf(p.node):parent?parent.part.node:p.node;
@@ -467,12 +484,14 @@ function navigate(from,dest,key){
   dismiss(); clearJump();
   if(!el)return;
   const details=byId('details');
-  trail.push({el:from,y:scrollY,open:details.open,showText:view.showText,explain:view.explain,tab});
+  trail.push({el:from,y:scrollY,open:details.open,showText:view.showText,explain:view.explain,tab,
+    ref:view.ref,refY:reference.scrollTop});
   if(dest){
+    view.ref=supplement.contains(el)?el.closest('.ruleGroup').dataset.key:null;
     view.showText=false;
-    view.explain=true;
+    if(!view.peek)view.explain=true;
     refreshSheet();
-  }else details.hidden=false;
+  }else{showReference(null);details.hidden=false}
   if(dest){
     for(const w of words)if(w.part.node===dest.part.node)w.el.classList.add('jump');
   }else{
@@ -484,19 +503,25 @@ function navigate(from,dest,key){
     }
   }
   byId('back').hidden=false;
-  el.scrollIntoView({block:'center'});
-  focusOn(el);
+  const visible=el.getClientRects().length?el:el.closest('.pair');
+  if(visible!==el){
+    visible.tabIndex=-1;
+    visible.classList.add('jump');
+  }
+  visible.scrollIntoView({block:'center'});
+  focusOn(visible);
 }
 byId('back').onclick=()=>{
-  const {el,y,open,showText,explain,tab}=trail.pop();
+  const {el,y,open,showText,explain,tab,ref,refY}=trail.pop();
   dismiss();clearJump();
   if(trail.length && el.word){
     for(const w of words)if(w.part.node===el.word.part.node)w.el.classList.add('jump');
   }
   byId('details').open=open;
   byId('details').hidden=!open;
-  Object.assign(view,{showText,explain});
+  Object.assign(view,{showText,explain,ref});
   refreshSheet();
+  reference.scrollTop=refY;
   if(tab)openDesk(tab);
   window.scrollTo(0,y);
   focusOn(el);
@@ -506,25 +531,27 @@ byId('jump').onclick=()=>follow(active,'definition');
 byId('line').onclick=()=>follow(active,'source');
 byId('next').onclick=()=>follow(active,'next');
 byId('close').onclick=()=>dismiss(true);
-reading.addEventListener('pointerover',evt=>{
-  if(!view.explain||evt.pointerType==='touch'||pinned||mobile.matches)return;
-  const word=evt.target.closest('.word')?.word;
-  if(word&&!word.el.classList.contains('jump'))inspect(word,false,evt);
-  else if(active)dismiss();
-});
-reading.addEventListener('pointerleave',()=>{if(!pinned && active)dismiss()});
-reading.addEventListener('focusin',evt=>{
-  if(!navigating && evt.target.word && evt.target.matches(':focus-visible') && !mobile.matches)
-    inspect(evt.target.word,false);
-});
-reading.addEventListener('click',evt=>{
-  if(!view.explain)return;
-  const word=evt.target.closest('.word')?.word;
-  if(!word)return;
-  if(evt.ctrlKey||evt.metaKey)follow(word,'definition');
-  else if(active===word && pinned)dismiss();
-  else {clearJump();inspect(word,true,evt)}
-});
+for(const pane of panes){
+  pane.addEventListener('pointerover',evt=>{
+    if(!inspecting()||evt.pointerType==='touch'||pinned||mobile.matches)return;
+    const word=evt.target.closest('.word')?.word;
+    if(word&&!word.el.classList.contains('jump'))inspect(word,false,evt);
+    else if(active)dismiss();
+  });
+  pane.addEventListener('pointerleave',()=>{if(!pinned && active)dismiss()});
+  pane.addEventListener('focusin',evt=>{
+    if(!navigating && evt.target.word && evt.target.matches(':focus-visible') && !mobile.matches)
+      inspect(evt.target.word,false);
+  });
+  pane.addEventListener('click',evt=>{
+    if(!inspecting())return;
+    const word=evt.target.closest('.word')?.word;
+    if(!word)return;
+    if(evt.ctrlKey||evt.metaKey)follow(word,'definition');
+    else if(active===word && pinned)dismiss();
+    else {clearJump();inspect(word,true,evt)}
+  });
+}
 document.addEventListener('pointerdown',evt=>{
   if(!evt.target.closest('.word') && !popup.contains(evt.target) && active)dismiss();
 });
@@ -533,6 +560,7 @@ document.addEventListener('keydown',evt=>{
   if(evt.key==='Escape'){
     if(active)dismiss(true);
     else if(trail.length)byId('back').click();
+    else if(!reference.hidden)closeReference();
   }
   const word=evt.target.closest('.word')?.word;
   if(!word)return;

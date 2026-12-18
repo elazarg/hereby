@@ -98,8 +98,12 @@ for(const [lang,{name:title}] of Object.entries(locales)){
     updateStyle(lang);
   };
 }
-byId('markChanges').onchange=evt=>reading.classList.toggle('markChanges',evt.target.checked);
-byId('hideTerms').onchange=evt=>reading.classList.toggle('hideTerms',evt.target.checked);
+byId('markChanges').onchange=evt=>panes.forEach(p=>p.classList.toggle('markChanges',evt.target.checked));
+byId('hideTerms').onchange=evt=>{
+  panes.forEach(p=>p.classList.toggle('hideTerms',evt.target.checked));
+  showBook(view.book,view.e);
+  refreshSheet();
+};
 
 function traceWording(p,lang) {
   const panel=byId('wording');

@@ -6,12 +6,14 @@ To compare 21 examples in English and Hebrew, run `python3 -B views/audit.py` fr
 
 ## Read a document
 
-A plain book link opens one language, with explanations off. The eleven source-based examples open on supplied passages. The ten illustrative books open on their projected rules. **Text** and **Rules** switch between those layers. The running title identifies the layer. Print uses the paper alone. The menu **…** includes size, the book list, definition lookup, checks on wording and the formal record.
+A plain book link opens the automatic projection of the rules in the book's own language. The eleven examples with cited passages offer **Source** for comparison. The running title identifies the layer. Print uses the paper alone. The menu **…** includes size, the book list, definition lookup, checks on wording and the formal record.
+
+**Definitions** opens a side panel or a drawer on a small screen. The builder uses each rule's component of origin to separate the main book from shared definitions, interpretations and record assumptions. When an example consists of an imported rule and an implementation, the main document shows the results that other rules do not call. In **#council**, this keeps the voting rule on the page. Follow “the electorate” to see who counts.
 
 Try **#responses**.
 
-1. The original Hebrew text of the Gift Law includes all eight sections. Enable **הסברים** and follow the link about a timely reply under section 3. The links are editorial. They make no claim that the model implements an entire section or that the evaluator parsed the quoted text.
-2. In the model, select a phrase to inspect its role, definition or origin. Ctrl-click or ⌘-click follows the definition. Escape dismisses an explanation, then retraces a jump. Turning off **Explain** restores ordinary text selection without hover popups.
+1. Hold Ctrl or ⌘ to highlight the model temporarily, or turn on **הסברים** to inspect it by touch or keyboard. Select a phrase to see its role, origin and clause label. Ctrl-click or ⌘-click follows the definition. Escape dismisses an explanation, then retraces a jump.
+2. Choose **נוסח המקור** for the eight sections of the Gift Law. With **הסברים** enabled, follow the link about a timely reply under section 3. The links are editorial. They make no claim that the model implements an entire section or that the evaluator parsed the quoted text.
 3. The language menu offers a single other language or a parallel view of the rules. An available text translation stays at the same section. Otherwise the menu labels the alternative as translated rules. The next book starts in its own language. Technical details and the guided exercises are in English.
 4. Press **Q** or select **שאלה**. Find a phrase such as הסכמה, choose a question and select its arguments. The input also accepts a full call like `הסכמה(טבעת)`. Use `*` for any value in one position. **#responses?ask=הסכמה(טבעת)** opens that question directly. Names and values in a call are the book's identifiers. Free words search the question list.
 5. Expand a result to see possible direct grounds and examples of settings for a conditional answer. Follow a ground back to its clause. **Record & checks** uses the same circuit and choices as **Ask**. **Guided example** has its own scenario controls.
@@ -21,6 +23,10 @@ The [passage catalogue](documents.py) selects existing excerpts and checks that 
 ### What the reader can shorten
 
 There are two distinct operations. The Lean printer supplies the [checked wording styles](#reading-styles). The reader can then typeset the same occurrences as a conclusion followed by its conditions. When a leading sequence of positive calls binds witnesses, the remaining tests are for that same choice. There must be a match. Turning this conjunction into an implication inside the existential would admit a nonmatch.
+
+The [reader](phrasing.js) recognizes patterns in the printer's expression tree and uses [language-specific forms](locales.js) for the participating predicates. For example, twice the count of voters who belong to an electorate and vote in favour exceeding the count of that same electorate becomes “more than half of the electorate”. The two populations must agree on the relation, type and arguments. **#council/ties** also requires a nonempty electorate. **#quorum** and **#quorum/amendment** distinguish an inclusive two-thirds threshold from a strict one.
+
+In **#sentencing** the first two rules carry a value directly from a condition into the conclusion. The reader can name the quantity once when every clause passes through that same slot unchanged. The test against half a minimum retains the requirement that a minimum exists. Inspect a shortened comparison to see the full condition. Disable natural phrasing in **…** to see the printer's wording throughout. These display choices are automatic given the vocabulary. Unrecognized structures retain the explicit form. The Lean round trip checks the underlying publication only.
 
 The [binding layout](bindings.js) handles a narrower case too. With an assumption `∀x. count y. R(x,y) = 1`, the phrase “the R of x” can stand for the unique y in `∃y. R(x,y) ∧ P(y)`. This needs an authored noun, the key from the heading and visible uses in the remaining test. The reader checks binder identities. It never infers uniqueness from a sample, an upper bound or a name. See **#responses?rule=נמסר** and **#survival?rule=actually_survived**. Explain shows the witnesses, the shortened sentence and links to the assumptions. The two layout switches in **…** are independent of the checked styles. Layout and noun substitution are browser conveniences outside the Lean round trip.
 
@@ -35,7 +41,7 @@ With Playwright and Chromium available, run `node views/check-reader.cjs` after 
 
 ## Browse the collection
 
-Filter the [collection](catalogue.py) by topic or by whether an example draws on a cited text. Search either language, an expression such as `floor_reversal`, a clause label or a source title. Press `/` to search from a book. Press Enter to open a single match. Return through the header to recover the filters. Open **…** to step through the matches or pick a book from the full collection.
+The [collection](catalogue.py) groups examples by region. Choose a region such as **#library?region=il** or **#library?region=us** to browse its books by topic. Combine this with the cited-text filter or search either language, an expression such as `floor_reversal`, a clause label or a source title. Press `/` to search from a book. Press Enter to open a single match. Return through the header to recover the filters. Open **…** to step through the matches or pick a book from the full collection.
 
 The address identifies the selected edition. For example, `#overtime/drivers` opens the drivers’ reading. **Jump to a definition** moves to a predicate by name. On questions with interactive controls, a successful answer can also show the direct grounds and their witnesses. Following a ground takes you to that clause in the current view.
 

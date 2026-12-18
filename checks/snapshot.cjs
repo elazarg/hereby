@@ -21,6 +21,19 @@ function unique(entries) {
   assert.equal(m.size,entries.length,'duplicate identity');
   return m;
 }
+// Replay visits only feasible paths. Even unreachable branches must be
+// complete decisions over parameters declared by this question.
+function decisions(keys,trees) {
+  const allowed=new Set(keys);
+  const todo=[...trees];
+  while(todo.length) {
+    const x=todo.pop();
+    if(typeof x==='boolean')continue;
+    assert(x&&typeof x==='object'&&Object.hasOwn(x,'no')&&Object.hasOwn(x,'yes'),'incomplete decision');
+    assert(allowed.has(key(x)),'undeclared decision input');
+    todo.push(x.no,x.yes);
+  }
+}
 function tree(node, state) {
   while(typeof node !== 'boolean') {
     const bit = state.get(key(node));
@@ -31,6 +44,51 @@ function tree(node, state) {
 }
 function rows(m) {
   return unique(m.relations.flatMap(r => r.rows.map(a => [r.name+'('+a.args.join(', ')+')',a])));
+}
+// Reject a damaged program before reducing a single boolean. In JavaScript
+// a missing register can silently count as false, or disappear from an AND.
+function validateProgram(m) {
+  assert.equal(m.version,1,'unknown program version');
+  const n=m.params.length;
+  unique(m.params.map(p=>[key(param(p)),p]));
+  assert(Array.isArray(m.provisions)&&m.provisions.every(x=>typeof x==='string'),'provisions');
+  const address=(x,end,start=0)=>{
+    assert(Number.isSafeInteger(x)&&start<=x&&x<end,'invalid register address');
+  };
+  function expr(x,end) {
+    if(typeof x==='boolean')return;
+    if(!Array.isArray(x))return address(x,end);
+    const [op,t,w]=x;
+    if(op==='!') {
+      assert.equal(x.length,2,'negation arity');
+      return expr(t,end);
+    }
+    if(op==='&'||op==='|') {
+      for(const child of x.slice(1))expr(child,end);
+      return;
+    }
+    assert(['<','<=','=','>=','>'].includes(op),'unknown gate');
+    assert(Array.isArray(w)&&w.length===x.length-3,'weight count');
+    for(const value of [t,...w])
+      assert(typeof value==='string'&&/^(0|-?[1-9][0-9]*)$/.test(value),'expected exact integer');
+    for(const child of x.slice(3))expr(child,end);
+  }
+  expr(m.allowed,n);
+  m.code.forEach((x,i)=>expr(x,n+i));
+  const port=x=>address(x,n+m.code.length,n);
+  unique(m.relations.map(r=>[r.name,r]));
+  for(const r of m.relations) {
+    assert(typeof r.name==='string'&&r.name.length>0,'relation name');
+    unique(r.roles.map(pair=>{
+      assert(Array.isArray(pair)&&pair.length===2&&pair.every(x=>typeof x==='string'&&x),'role declaration');
+      return pair;
+    }));
+    for(const row of r.rows) {
+      assert(row.args.length===r.roles.length&&row.args.every(x=>typeof x==='string'),'tuple arity');
+      port(row.port);
+      for(const g of row.grounds)port(g.port);
+    }
+  }
 }
 // Follow register references backwards. A focused program can still contain
 // intermediate calculations that never reach a returned tuple.
@@ -63,6 +121,7 @@ function sameKeys(actual,expected) {
   assert.deepEqual([...actual].sort(),[...expected].sort());
 }
 function binding(s) {
+  for(const b of s.books)validateProgram(b.program);
   const [l,r]=s.books.map(b=>keys(b.program));
   return {relation:s.result.relation,
     revisions:s.books.map(({source,interface:signature,libraries}) =>
@@ -74,6 +133,8 @@ function binding(s) {
 function question(op,r,m) {
   const outputs=rows(m), row=outputs.get(r.target);
   assert(row && outputs.size===1,'wrong target');
+  for(const field of ['all','some','vary','without'])
+    assert(Array.isArray(r[field])&&r[field].every(x=>typeof x==='string'),'invalid '+field+' options');
   const hidden=new Set([...r.all,...r.some].map(finding=>key({finding})));
   assert(!(r.all.length && r.some.length));
   for(const name of [...r.all,...r.some])assert(m.params.some(p=>p.kind==='finding'&&p.name===name),'unknown finding');
@@ -86,6 +147,7 @@ function question(op,r,m) {
     assert.equal(hidden.size,0);
     sameKeys(r.grounds.map(ground),reasons);
   } else assert(!('grounds' in r));
+  decisions(visible,[r.domain,r.condition,...(r.grounds||[]).map(g=>g.condition)]);
   let count=0;
   each(visible,state=>{
     const answers=[];
@@ -107,6 +169,9 @@ function question(op,r,m) {
 function review(r,programs) {
   const [left,right]=programs, [a,b]=programs.map(rows);
   const ids=[...new Set(programs.flatMap(m=>keys(m)))];
+  const signatures=programs.map(m=>m.relations.find(x=>x.name===r.relation)?.roles);
+  assert(signatures[0]&&signatures[1],'missing comparison output');
+  assert.deepEqual(...signatures,'incompatible comparison roles');
   const targets=unique(r.results.map(t=>[t.target,t]));
   sameKeys(targets.keys(),[...a.keys()].filter(k=>b.has(k)));
   sameKeys(r.removed,[...a.keys()].filter(k=>!b.has(k)));
@@ -124,6 +189,8 @@ function review(r,programs) {
     }
     assert.equal(reported.size,0,'unknown ground');
   }
+  decisions(ids,[r.beforeDomain,r.afterDomain,r.domain,r.lost,r.gained]);
+  for(const [x] of tests)if(x)decisions(ids,[x.before,x.after,x.disagreement]);
   const read=(bits,port)=>port===undefined ? false : bits[port];
   each(ids,state=>{
     const l=run(left,state), h=run(right,state);
@@ -189,6 +256,7 @@ function check(s,alignment) {
     return review(s.result,programs);
   }
   assert(['ask','why'].includes(s.operation)&&programs.length===1);
+  validateProgram(programs[0]);
   return question(s.operation,s.result,programs[0]);
 }
 module.exports={binding,check};

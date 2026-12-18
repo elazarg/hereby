@@ -56,12 +56,40 @@ try {
   corrupt(replay,s=>s.result.results[0].witness.settings[0].value=true);
   corrupt(replay,s=>Object.assign(s.result,{results:[],removed:['ok()'],added:['ok()']}));
   const switches=valid('ask',a,'ok()','--vary','Base');
+  // Each of these used to pass, with unchanged truth tables on every row.
+  corrupt(switches,s=>s.books[0].program.allowed=['&',9999]);
+  corrupt(switches,s=>s.books[0].program.code.push(['|',9999]));
+  corrupt(switches,s=>s.books[0].program.code.push(['!']));
+  corrupt(switches,s=>s.books[0].program.code.push(['=','0',['1']]));
+  corrupt(switches,s=>s.books[0].program.code.push(['=','0',[1],false]));
+  const labels=valid('ask',book('define ok()\nunder A if 1 = 1\nunder B if 0 = 1\nunder AB if 0 = 1'),'ok()','--without','AB');
+  assert.equal(labels.result.condition,true);
+  corrupt(labels,s=>Object.assign(s.result,{without:'AB',condition:false}));
+  for(const name of ['all','some','vary','without'])corrupt(labels,s=>s.result[name]='');
   corrupt(switches,s=>s.result.without=['Base']);
   corrupt(switches,s=>s.result.all=['ghost']);
   corrupt(switches,s=>s.result.without=['ghost']);
   compare(a,book(src.replace('= x','= y')));
   const roster=vals=>book('type T = '+vals+'\ndefine ok(t:T)\n  under Member if t = t');
+  // Comparing one tuple and comparing the whole relation must agree about
+  // which positions have the same meaning, including text and JSON output.
+  const measured=unit=>book('type T = 1,2\nunit T = '+unit+'\ndefine ok(t:T)\n  under Unit if t = @1');
+  const amount=measured('EUR'), days=measured('day');
+  read('invalid','review',amount,days,'ok');
+  for(const flags of [[],['--json']]) {
+    const one=(l,r,target)=>spawnSync('.lake/build/bin/law',['distinguish',l,r,target,...flags],{encoding:'utf8'});
+    const mismatch=one(amount,days,'ok(1)');
+    assert.equal(mismatch.status,1);
+    assert.match(mismatch.stderr,/incompatible output signatures/);
+    assert.equal(one(roster('a'),roster('a,b'),'ok(a)').status,0);
+  }
+  const keyed=valid('ask',amount,'ok(1)');
+  corrupt(keyed,s=>s.books[0].program.relations[0].roles=[]);
+  const branch=valid('ask',a,'ok()');
+  corrupt(branch,s=>s.result.condition.no={finding:'x',no:false});
+  corrupt(branch,s=>s.result.condition.no={finding:'x',no:false,yes:{finding:'other',no:false,yes:true}});
   const separate=compare(roster('a'),roster('b'));
+  corrupt(separate,s=>s.books[1].program.relations[0].roles[0][1]='Other');
   assert.equal(check(separate,binding(separate)).comparison,'no common tuples');
   const council=valid('review','examples/decision/council.parts','examples/decision/council-half.parts','vote.passed');
   assert.equal(check(council,binding(council)).changedGrounds,3);

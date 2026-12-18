@@ -24,6 +24,10 @@ McBoyle and Benedict passed 46 of 48 unchanged. The two older expectations in th
 
 The reviewer hid a changed answer by claiming the same tuple as both removed and added. The checker now reconstructs all three sets from the two programs. It also rejects impossible switch combinations, missing revision fields and unknown findings. Tests distinguish real failures from a clause name that happens to end with the same diagnostic. The [regressions](../checks/test-snapshot.cjs) exercise these mutations. The interchange guarantee covers the saved computational question. Source attribution, semantic alignment and trust in the supplied program remain separate review tasks.
 
+**Comparison follow-up.** The reviewer passed 38 unchanged McBoyle and offside checks, 33 interface checks and 86 additional snapshots. A one-tuple comparison now rejects the same incompatible units and conflicting library definitions as a whole-relation review. The independent checker rejects malformed programs and option lists, including an invalid register inside a conjunction, an incomplete decision branch and a string in place of a list of provision names. These checks still assume a trusted association between source and program.
+
+The offside comparison also exposed repeated evaluation of a settled record. Its two outputs have 2,197 witness bindings each. Reading them together produced a byte-identical saved review, replayed by the independent checker. Unsettled grounds retain their individual parameter limits.
+
 ## 3 · Shared computations
 
 The two dated books now use [one civil window](../examples/calendar/README.md) with supplied calendar tables. Enumerating every internal library result exceeded the reference bound, even for dates irrelevant to either client. The projection test follows all original outputs, their direct applications and all supplied assessments, including the assumptions. This gives 576 settings with the new calendar keys. The original 39 comparisons of other assemblies still exercise their complete output lists.

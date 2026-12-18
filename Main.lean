@@ -419,8 +419,7 @@ def main (args : List String) : IO UInt32 := do
     if let "distinguish" :: file :: other :: q :: flags := args then
       unless flags.isEmpty || flags == ["--json"] do throw (IO.userError usage)
       let a ← getResult (Text.atom q)
-      let m ← loadBook read file (·.buildFor [a])
-      let n ← loadBook read other (·.buildFor [a])
+      let (m,n) ← getResult (Review.forTarget (← loadSource read file) (← loadSource read other) a)
       if flags.isEmpty then
         for row in ← getResult (compareBooks m n a) do IO.println row
       else IO.println (← getResult (Output.comparisonJson m n a)).compress

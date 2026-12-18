@@ -127,7 +127,7 @@ def review (m n : Model) (name : String) : Except String Report := do
 
 /-- An amendment compares like-typed positions. Changing the roster is
     allowed. A role keeps its carrier and a quantity keeps its unit. -/
-def models (a b : Compose.Assembly) (name : String) : Except String (Model × Model) := do
+private def checkAlignment (a b : Compose.Assembly) (name : String) : Except String Unit := do
   Library.checkIdentities (a.instances ++ b.instances)
   let signature := fun (book : Book) => do
     let some r := book.relations.find? (·.name == name) | throw s!"missing output {name}"
@@ -136,6 +136,15 @@ def models (a b : Compose.Assembly) (name : String) : Except String (Model × Mo
       (x,t,sort t,sort (book.carrier t)))
   unless (← signature a.book) == (← signature b.book) do
     throw s!"incompatible output signatures for {name}"
+
+/-- A single-tuple comparison has the same interface requirements as a
+    review. Keep the focused programs and the one-tuple roster check. -/
+def forTarget (a b : Compose.Assembly) (target : Atom) : Except String (Model × Model) := do
+  checkAlignment a b target.name
+  return (← a.book.buildFor [target], ← b.book.buildFor [target])
+
+def models (a b : Compose.Assembly) (name : String) : Except String (Model × Model) := do
+  checkAlignment a b name
   return (← a.book.buildRelations [name], ← b.book.buildRelations [name])
 
 def ofBooks (a b : Compose.Assembly) (name : String) : Except String Report := do

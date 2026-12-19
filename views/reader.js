@@ -214,9 +214,11 @@ function openDesk(tab){
   desk.scrollTop=0;
   if(tab==='quick')view.query.open();
   if(tab==='lab')history.replaceState(null,'',view.address);
+  view.deskHash=location.hash;
 }
 desk.addEventListener('close',()=>{
-  if(!view||desk.open)return;
+  // The close event is queued. A new deep link can arrive before hashchange.
+  if(!view||desk.open||location.hash!==view.deskHash)return;
   const {id,params}=routeParts();
   if(id===view.book.id&&(params.has('explore')||params.has('case')||params.has('ask')))history.replaceState(null,'',view.base);
 });
@@ -247,7 +249,10 @@ function startReader(book,e,which,params,slug,jump){
     panel.choose=mountExplorer(panel,e.explore,{preset:e.start,base,slug,params,jump,phrases,editions:book.editions,
       onUpdate:view.query.update,onAddress:address=>{
         view.address=address;
-        if(desk.open&&desk.dataset.tab==='lab')history.replaceState(null,'',address);
+        if(desk.open&&desk.dataset.tab==='lab'){
+          history.replaceState(null,'',address);
+          view.deskHash=location.hash;
+        }
       }});
   };
   if(params.has('explore')||params.has('compare')||(slug&&!which&&e.start)||params.has('both'))openDesk('lab');

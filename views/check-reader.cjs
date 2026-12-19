@@ -121,13 +121,18 @@ async function run(browser){
   await click('#options');
   await page.selectOption('#treeSide','left');
   await page.keyboard.press('Escape');
-  await page.goto(url+'#knesset?case=1');
+  await page.evaluate(()=>{
+    location.hash='#knesset?case=1';
+    // Deliver a late close from settings before the new case renders.
+    desk.dispatchEvent(new Event('close'));
+  });
   await page.waitForSelector('#switches .choice');
   const tallies=()=>page.locator('#queries td>code').allTextContents();
   assert.deepEqual(await tallies(),['Yes','Yes','Yes']);
   await click('#switches .choice button:last-child');
   assert.deepEqual(await tallies(),['Yes','No','No']);
   await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>location.hash==='#knesset');
   await go('agency');
   assert.match(await page.innerText('#text'),/לפני שהשולח אישר/);
   await go('lost');

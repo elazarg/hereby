@@ -2895,6 +2895,30 @@ function arrangeConditions(cell,layout){
     return day+' ב'+months[month-1]+' '+year+(clock?' בשעה '+hh+':'+mm:'');
   }
 
+  // A named clause in Law needs an "if" body even for a bare assertion.
+  // Fold only a lone, unscoped equality of identical integer literals.
+  // A witness might range over an empty domain, so it must stay explicit.
+  function statements(blocks,edition){
+    const out=blocks.slice();
+    for(const [i,head] of blocks.entries()){
+      if(head.kind!=='heading'||head.parts[0]?.kind!=='heading'||
+         head.parts.at(-1)?.text!=='.')continue;
+      const ground=blocks[i+1],next=blocks[i+2];
+      if(ground?.kind!=='clause'||ground.origin!==head.origin+'.c0'||
+         next?.origin.split('.')[0]===head.origin||
+         !ground.parts.some(p=>p.kind==='eq'&&p.node===ground.origin+'.body'))continue;
+      const tree=readClause(ground,edition),eq=tree?.body;
+      if(tree?.x||eq?.kind!=='eq'||eq.l.kind!=='number'||eq.r.kind!=='number'||
+         eq.l.p.code!==eq.r.p.code)continue;
+      const label=ground.parts[0],expanded=label.text+' '+eq.p.code;
+      out[i]={...head,statement:true,parts:head.parts.slice(1).map(p=>
+        p.kind==='rule'?{...p,expanded}:p)};
+      // Preserve the clause's origin and label for the inspector.
+      out[i+1]={...ground,parts:[label]};
+    }
+    return out;
+  }
+
   function render(block,names,canName,edition,compact){
     if(!['clause','scope'].includes(block.kind))return block;
     const {origin,parts}=block;
@@ -2947,13 +2971,14 @@ function arrangeConditions(cell,layout){
     if(suffix)noun.push({...emit(call,suffix),assumption});
     return {...block,parts:[parts[0],...tail.flatMap(p=>p===uses[0]?noun:[edited(p)])]};
   }
-  return {render,dateLiteral,arrangeConditions};
+  return {render,statements,dateLiteral,arrangeConditions};
 })();
 
 
   const commonLayout=clauseLayout;
   const annotate=annotateLayout;
   annotateLayout=function(block,cell,lang,count){
+    if(block.statement)return;
     annotate(block,cell,lang,count);
     if(block.conditions)hebrewSyntax.arrangeConditions(cell,block.conditions);
   };
@@ -2962,7 +2987,8 @@ function arrangeConditions(cell,layout){
     if(lang!=='he'||!byId('typeset').checked)return laidOut;
     const names=roleNames(edition,edition.nouns,lang);
     const compact=activeRules(lang).includes('headings');
-    return laidOut.map(block=>hebrewSyntax.render(block,names,nameBindings,edition,compact));
+    return hebrewSyntax.statements(laidOut,edition).map(block=>
+      hebrewSyntax.render(block,names,nameBindings,edition,compact));
   };
 
   const reader=byId('reader'), languages=byId('modelLanguage');

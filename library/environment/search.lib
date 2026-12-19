@@ -1,0 +1,4 @@
+concept law.search@1
+sorts Reference Version Matter
+rules search.law
+contract search.contract

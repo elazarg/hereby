@@ -1,0 +1,44 @@
+language | en | he
+role citation Reference | reference C | הפניה א
+role issue Matter | matter M | עניין ב
+role edition Version | version V | נוסח ג
+role section Provision | provision P | הוראה ד
+role anchor Provision | citing provision A | הוראה מפנה ה
+role instrument Instrument | enactment E | חיקוק ו
+role territory Jurisdiction | jurisdiction J | תחום שיפוט ז
+role sourceKind Authority | source class K | סוג מקור ח
+role distance Reach | breadth R | היקף ט
+role atDate Date | date D | תאריך י
+role firstDay Date | date F | תאריך תחילה כ
+role endDay Date | date L | תאריך סיום ל
+value other_instrument | a different enactment | חיקוק אחר
+value other_provision | a different provision | הוראה אחרת
+belongs | $1 forms part of $2 | $1 היא חלק מתוך $2
+issued | $1 was issued on $2 | $1 פורסם בתאריך $2
+authority | $1 belongs to $3 in $2 | $1 נמנה עם $3 בתחום $2
+text_of | $1 is a wording of $2 | $1 הוא נוסח של $2
+starts | $1 takes effect on $2 | תחילתו של $1 בתאריך $2
+ends | $1 ceases to have effect on $2 | תוקפו של $1 פוקע בתאריך $2
+cites | $1 occurs in $2 | $1 מופיעה בתוך $2
+reach | $1 calls for $2 | $1 מפנה אל $2
+accepts | $1 recognizes $3 in $2 | $1 מכירה במקורות מסוג $3 בתחום $2
+as_of | $1 selects the law at $3 for $2 | $1 בוחנת את הדין ביום $3 לעניין $2
+issued_before | $1 is confined to enactments issued before $2 | $1 מוגבלת לחיקוקים שפורסמו לפני $2
+in_force | $1 is in force on $2 | $1 בתוקף ביום $2
+recognized | $1 recognizes the authority of $2 | $1 מכירה במקור הסמכות של $2
+date_admitted | $1 admits the issue date of $2 | מועד הפרסום של $2 עומד בתנאי $1
+distinct_source | $2 is sufficiently distinct from the source of $1 | $2 נחשב מקור אחר לעניין $1
+eligible | $2 falls within the search under $1 for $3 | $2 נכלל בחיפוש לפי $1 לעניין $3
+external_answer | an external assessment finds that $2 satisfies $1 for $3 | לפי קביעה חיצונית $2 עונה על $1 לעניין $3
+exhaustive | the register covers every possible source under $1 for $2 | המרשם מקיף את כל המקורות לפי $1 לעניין $2
+!exhaustive | the register lacks a completeness certificate under $1 for $2 | לא אושרה שלמות המרשם לפי $1 לעניין $2
+match_if_incomplete | an unlisted source would satisfy $1 for $2 in the absence of certification | בהיעדר אישור שלמות יש מקור מחוץ למרשם העונה על $1 לעניין $2
+implemented | the book supplies a test of $2 under $1 for $3 | הספר מגדיר מבחן עבור $2 לפי $1 לעניין $3
+!implemented | the book lacks a test of $2 under $1 for $3 | הספר אינו מגדיר מבחן עבור $2 לפי $1 לעניין $3
+responds | $2 passes the substantive test of $1 for $3 | $2 עומד במבחן המהותי של $1 לעניין $3
+ref.witness | $2 satisfies $1 for $3 | $2 עונה על $1 לעניין $3
+ref.indexed | a listed version satisfies $1 for $2 | נמצא במרשם נוסח העונה על $1 לעניין $2
+ref.beyond | an additional source outside the register satisfies $1 for $2 | נמצא מחוץ למרשם מקור העונה על $1 לעניין $2
+ref.found | some source satisfies $1 for $2 | יש מקור העונה על $1 לעניין $2
+!ref.found | no source satisfies $1 for $2 | אין מקור העונה על $1 לעניין $2
+ref.clear | the search under $1 for $2 is clear | החיפוש לפי $1 לעניין $2 שולל קיומה של הוראה מתאימה

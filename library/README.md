@@ -12,6 +12,7 @@ A shared definition fixes a computation. The importing book specifies what its p
 | [duty.compatibility@1](../examples/duties/README.md) | Which acts meet all applicable duties, which duty excludes each candidate and whether a common act exists | One decision, duty identities, a shared roster of acts, applicability and what counts for each duty |
 | [allocation.exact@1](quantity/README.md) | Exact shares within ranks, ceilings, and detection of positive shares missing from the roster | A single fund, ceilings, priority and candidate awards with compatible monetary units |
 | [calendar.window@1](time/window.lib) | Two [civil period](../examples/calendar/README.md) comparisons with an included or excluded endpoint | A start and observation roster, a cutoff roster on the same axis and a calendar mapping starts to endpoints |
+| [law.search@1](environment/README.md) | A qualifying version or a match beyond an incomplete register | The scope of each reference, its substantive test, coverage and external determinations |
 | [order.strict@1](order.lib) | Strict ascending order on a numeric scale | The scale, the timestamps and the choice of events |
 | [evidence.admitted@1](evidence.lib) | Support, opposition and disagreement among admitted sources | Sources, issues, admissibility and positions on each issue |
 | [example.unopposed@1](../examples/parts/unopposed.lib) | A finding requires unopposed support | The evidence for and against a claim |

@@ -1,0 +1,21 @@
+# One reference identifies one question, including its source restrictions.
+# The client supplies the legal test. An indexed version may lack that test.
+input eligible(Reference,Version,Matter)
+input implemented(Reference,Version,Matter)
+input responds(Reference,Version,Matter)
+input external_answer(Reference,Version,Matter) open
+input exhaustive(Reference,Matter) closed
+input match_if_incomplete(Reference,Matter) open
+
+define witness(citation:Reference,edition:Version,issue:Matter)
+  under "Interpreted text" if eligible(citation,edition,issue) and implemented(citation,edition,issue) and responds(citation,edition,issue)
+  under "External determination" if eligible(citation,edition,issue) and not implemented(citation,edition,issue) and external_answer(citation,edition,issue)
+define indexed(citation:Reference,issue:Matter)
+  under "Identified version" for edition:Version if witness(citation,edition,issue)
+define beyond(citation:Reference,issue:Matter)
+  under "Unlisted source" if not exhaustive(citation,issue) and match_if_incomplete(citation,issue)
+define found(citation:Reference,issue:Matter)
+  under "On the register" if indexed(citation,issue)
+  under "Outside the register" if beyond(citation,issue)
+define clear(citation:Reference,issue:Matter)
+  under "No qualifying provision" if not found(citation,issue)

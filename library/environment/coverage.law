@@ -1,0 +1,7 @@
+# Coverage concerns one search, including its matter, date and sources.
+# These two possible gaps have different identities and can be settled
+# independently. A certificate about the roster does not interpret its texts.
+input external_answer(reference:Reference,version:Version,matter:Matter) open
+input exhaustive(reference:Reference,matter:Matter) closed
+# A conditional answer used only when the register lacks certification.
+input match_if_incomplete(reference:Reference,matter:Matter) open

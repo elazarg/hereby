@@ -1,0 +1,46 @@
+# A reference fixes one interpretation of a citation. Select one edition
+# per provision and date by disjoint half-open intervals [start, end).
+# This catalogue assumes one jurisdiction and source class per instrument.
+point Date = day
+type Reach = other_instrument, other_provision
+input belongs(provision:Provision,instrument:Instrument) closed
+input issued(instrument:Instrument,on:Date) closed
+input authority(instrument:Instrument,place:Jurisdiction,kind:Authority) closed
+input text_of(version:Version,provision:Provision) closed
+input starts(version:Version,on:Date) closed
+input ends(version:Version,on:Date) closed
+assume every section:Provision (count instrument:Instrument (belongs(section,instrument)) = 1)
+assume every instrument:Instrument (count atDate:Date (issued(instrument,atDate)) = 1)
+assume every instrument:Instrument (count territory:Jurisdiction (some sourceKind:Authority (authority(instrument,territory,sourceKind))) = 1 and count sourceKind:Authority (some territory:Jurisdiction (authority(instrument,territory,sourceKind))) = 1)
+assume every edition:Version (count section:Provision (text_of(edition,section)) = 1 and count atDate:Date (starts(edition,atDate)) = 1 and count atDate:Date (ends(edition,atDate)) <= 1)
+assume every edition:Version (every firstDay:Date (every atDate:Date (not (starts(edition,firstDay) and ends(edition,atDate)) or firstDay < atDate)))
+# An overlap would give two wordings to the same provision at the later start.
+assume every section:Provision (every atDate:Date (count edition:Version (text_of(edition,section) and some firstDay:Date (starts(edition,firstDay) and firstDay <= atDate) and not some endDay:Date (ends(edition,endDay) and endDay <= atDate)) <= 1))
+
+# Each target has to be distinct from the citing provision. The reference
+# can further exclude its whole instrument. Recognize pairs, never two
+# independent lists whose product would silently admit extra sources.
+input cites(reference:Reference,provision:Provision) closed
+input reach(reference:Reference,scope:Reach) closed
+input accepts(reference:Reference,place:Jurisdiction,kind:Authority) closed
+input as_of(reference:Reference,matter:Matter,on:Date) closed
+# Optional strict cutoff on the instrument's issue date, independent of
+# which version the reference selects. Omission admits all issue dates.
+input issued_before(reference:Reference,cutoff:Date) closed
+assume every citation:Reference (count section:Provision (cites(citation,section)) = 1 and count distance:Reach (reach(citation,distance)) = 1)
+assume every citation:Reference (some territory:Jurisdiction (some sourceKind:Authority (accepts(citation,territory,sourceKind))))
+assume every citation:Reference (every issue:Matter (count atDate:Date (as_of(citation,issue,atDate)) = 1))
+assume every citation:Reference (count atDate:Date (issued_before(citation,atDate)) <= 1)
+
+define in_force(edition:Version,atDate:Date)
+  under "Inclusive start and exclusive end" for firstDay:Date if starts(edition,firstDay) and firstDay <= atDate and not some endDay:Date (ends(edition,endDay) and endDay <= atDate)
+define recognized(citation:Reference,instrument:Instrument)
+  under "Permitted jurisdiction and source class" for territory:Jurisdiction,sourceKind:Authority if authority(instrument,territory,sourceKind) and accepts(citation,territory,sourceKind)
+define date_admitted(citation:Reference,instrument:Instrument)
+  under "Any issue date" if not some atDate:Date (issued_before(citation,atDate))
+  under "Strictly earlier instrument" for firstDay:Date,atDate:Date if issued(instrument,firstDay) and issued_before(citation,atDate) and firstDay < atDate
+define distinct_source(citation:Reference,section:Provision)
+  under "Other provision" if reach(citation,@other_provision) and not cites(citation,section)
+  under "Other instrument" for instrument:Instrument if reach(citation,@other_instrument) and belongs(section,instrument) and not some anchor:Provision (cites(citation,anchor) and belongs(anchor,instrument))
+define eligible(citation:Reference,edition:Version,issue:Matter)
+  under "Source and edition" for section:Provision,instrument:Instrument,atDate:Date if text_of(edition,section) and belongs(section,instrument) and distinct_source(citation,section) and recognized(citation,instrument) and date_admitted(citation,instrument) and as_of(citation,issue,atDate) and in_force(edition,atDate)

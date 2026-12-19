@@ -1,0 +1,13 @@
+book catalogue.law
+book coverage.law
+use search.lib as ref expect law.search@1
+bind ref.Reference Reference
+bind ref.Version Version
+bind ref.Matter Matter
+bind ref.eligible eligible
+bind ref.implemented implemented
+bind ref.responds responds
+bind ref.external_answer external_answer
+bind ref.exhaustive exhaustive
+bind ref.match_if_incomplete match_if_incomplete
+terms environment.terms

@@ -7,6 +7,7 @@ A shared definition fixes a computation. The importing book specifies what its p
 | [decision.majority@1](decision/majority.lib) | More than half the eligible voters favour the proposal | Voters, proposals, eligibility and affirmative votes |
 | [decision.half@1](decision/half.lib) | At least half of a nonempty electorate favour the proposal | The same four bindings |
 | [decision.two-thirds@1](decision/two-thirds.lib) | At least two thirds of a positive denominator, with one coherent tally per body | The bodies, affirmative totals and legally relevant denominators. The client checks quorum. |
+| [decision.optional-two-thirds@1](decision/optional-two-thirds.lib) | The same calculation. A return can be absent, in which case the threshold question awaits a tally. | Supply both counts or neither. The client checks whether a vote was required. |
 | [duty.performance@1](performance.lib) | An applicable duty is met exactly when the conduct conforms. An inapplicable duty has neither status. | Subject, obligation and conduct at a common review point |
 | [duty.compatibility@1](../examples/duties/README.md) | Which acts meet all applicable duties, which duty excludes each candidate and whether a common act exists | One decision, duty identities, a shared roster of acts, applicability and what counts for each duty |
 | [allocation.exact@1](quantity/README.md) | Exact shares within ranks, ceilings, and detection of positive shares missing from the roster | A single fund, ceilings, priority and candidate awards with compatible monetary units |

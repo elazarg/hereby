@@ -1,0 +1,8 @@
+# Some proceedings never reach a vote. A partially reported vote still
+# fails the contract. Without a return, passed remains outside coverage.
+define reported(body:Body)
+define passed(body:Body)
+define coherent(body:Body)
+  under "No return, or a complete tally" if reported(body) or not some v:Votes (ayes(body,v) or electorate(body,v))
+define threshold(body:Body)
+  under "Two supporters per other counted vote on a reported return" if not reported(body) or some n:Votes (some d:Votes (ayes(body,n) and electorate(body,d) and ((passed(body) and n >= 2 * (d - n)) or (not passed(body) and n < 2 * (d - n)))))

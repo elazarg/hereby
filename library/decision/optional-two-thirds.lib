@@ -1,0 +1,4 @@
+concept decision.optional-two-thirds@1
+sorts Body Votes
+rules two-thirds.law
+contract optional-two-thirds.contract

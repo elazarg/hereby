@@ -1,0 +1,4 @@
+concept duty.compatibility@1
+sorts Duty Act
+rules compatibility.law
+contract compatibility.contract

@@ -1,0 +1,13 @@
+# Compare both the candidates and the assessment to the original breach rules.
+input submitted(Bundle)
+category submitted = Event
+define review.met(subject:Holder)
+define review.unmet(subject:Holder)
+define same_options(b:Bundle)
+  under "Same compliant filings" if (joint.compliant(b) and compliant(b)) or (not joint.compliant(b) and not compliant(b))
+define assessment(h:Holder)
+  under "A breach for this holder" for b:Bundle if submitted(b) and breach(b,h) and review.unmet(h) and not review.met(h)
+  under "Proper filing for this holder" for b:Bundle if submitted(b) and not breach(b,h) and review.met(h) and not review.unmet(h)
+define office_budget()
+  under "The office has a feasible choice" if some l:Budget (available(l) and affordable(l)) and some b:Bundle (feasible(b))
+  under "The office has no feasible choice" if not some l:Budget (available(l) and affordable(l)) and not some b:Bundle (feasible(b))

@@ -49,6 +49,8 @@ book=examples/parts/lost.parts
 
 **At review** is a deliberate limit. A negative performance answer says nothing by itself about expiry, excuse, violation, sanction or the discharge of another duty. The finder and owner are fixed per item. The assessment concerns the first police report. There is no invented number of hours. Sections 2(b) and 3 cover triggers and the effect of receipt. Following the duties through changes of finder would need parties and events over time.
 
+**Before acting**, a different question is whether a single move can satisfy two demands. The [handover exercise](../examples/duties/README.md#one-watch-and-two-demands) states the extra timing and action assumptions explicitly. The [guide to the examples](semantics.md) lists what each book decides and which nearby questions still need further rules.
+
 ## Give each distinction a home
 
 | Author's question | How to test it |

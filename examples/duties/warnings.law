@@ -1,0 +1,15 @@
+# One manufacturer, one warning, two standards. The original predicates
+# state what counts as compliance. These two switches govern applicability.
+type Standard = state, federal
+define in_force(duty:Standard)
+  under "Apply the state duty" if duty = @state
+  under "Apply the federal standard" if duty = @federal
+category in_force = Obligation
+define satisfies(duty:Standard,act:Action)
+  under "State test" if duty = @state and state_duty(act)
+  under "Federal test" if duty = @federal and federal(act)
+category satisfies = Conduct
+
+# The manufacturer chooses the act. Only the brand label may vary here.
+define independent()
+  under "One act across brand labels" for a:Action if across every (brand_strengthened()) (joint.compliant(a))

@@ -1452,6 +1452,106 @@ under L if applies \"K\" known(x) and sum y:P, n:Coin (seen(y)) - 1:Coin >= 0:Co
       discard <| get (v.publish assembly.book)
   IO.println "libraries · qualified bindings, nested syntax, independent switches, contracts and two languages"
 
+/-- The extension of each duty is a set of acts. Check all three-by-three
+    tables, including cases where every pair has a witness but the triple
+    has none. Check the identity of each objection as well as the verdict. -/
+private def dutyTables : IO Unit := do
+  let t ← Library.load "library/compatibility.lib"
+  let j ← get (t.useAs "joint" [("Duty","Rule"),("Act","Move"),
+    ("required","owed"),("conforms","fits")])
+  let source := "type Rule = A, B, C
+type Move = x, y, z
+input owed(duty:Rule) open
+category owed = Obligation
+input fits(duty:Rule,act:Move) open
+category fits = Conduct"
+  let make := fun s => do
+    let b ← Text.read s
+    Compose.withLibraries [⟨.book,"table",b⟩] [] [] [j]
+  for (wrong,msg) in [(source.replace "Obligation" "Permission","expected Obligation"),
+                       (source.replace "duty:Rule" "other:Rule","role mismatch")] do
+    let .error e := make wrong | throw (IO.userError s!"missed {msg}")
+    expect (e.contains msg) s!"expected {msg}, got {e}"
+  let m ← get (← get (make source)).book.build
+  let rules := ["A","B","C"]
+  let acts := ["x","y","z"]
+  let objections := m.grounds.filter (·.head.name == "joint.excluded")
+  let ports := m.outputs.map Wire.cell ++ objections.map Wire.ground
+  let (_,checks) ← get <| m.enumerate ports fun on state => Id.run do
+    let active := rules.filter fun d => on.contains (.pending ⟨"owed",[d]⟩)
+    let fits := fun d a => on.contains (Parameter.pending ⟨"fits",[d,a]⟩)
+    let common := active.foldl (fun remaining d => remaining.filter (fits d)) acts
+    let result := fun name args => state (.cell ⟨"joint." ++ name,args⟩)
+    if result "compatible" [] != !common.isEmpty then return false
+    for d in rules do
+      if result "impossible" [d] != (active.contains d && !(acts.any (fits d))) then return false
+    for a in acts do
+      if result "compliant" [a] != common.contains a then return false
+      if result "excluded" [a] == common.contains a then return false
+      let live := objections.filter fun g => g.head.args == [a] && state (.ground g)
+      let expected := active.filter (!fits · a)
+      if live.length != expected.length ||
+          !expected.all (fun d => live.any (·.witnesses == [("duty",d)])) then return false
+    return true
+  expect (checks.length == 4096 && checks.all id) "duty table or grounds differ from intersection"
+
+/-- Swap the two sources of compliant conduct. The intersection of
+    acceptable actions is unchanged. Only the attribution checks should fail. -/
+private def checkAttribution (a : Compose.Assembly) (spec : Book) : IO Unit := do
+  let swap := fun (p : Call) =>
+    match p.name with
+    | "state_duty" => {p with name := "federal"}
+    | "federal" => {p with name := "state_duty"}
+    | _ => p
+  let relations := a.book.relations.map fun r =>
+    if r.name != "satisfies" then r else
+      {r with clauses := r.clauses.map fun c => {c with body := c.body.mapCalls swap}}
+  let wrong := {a with book := {a.book with relations}}
+  expect ((← get wrong.verify).all (·.2.passed)) "swapping sources changed compatibility laws"
+  let report ← get ((← get wrong.book.elaborate).verify spec)
+  let failed := report.properties.filterMap fun
+    | .failed target _ => some target.name
+    | _ => none
+  expect (failed == ["state_attribution","federal_attribution"]) s!"unexpected failures {failed}"
+
+private def duties : IO Unit := do
+  dutyTables
+  let loadExample := fun (name : String) => do
+    let path := "examples/duties/" ++ name
+    let a ← Compose.load (path ++ ".parts")
+    let reports ← get a.verify
+    expect (!reports.isEmpty && reports.all (·.2.passed)) s!"{name} library contract"
+    let spec ← get (Text.read (← IO.FS.readFile (path ++ ".contract")))
+    let report ← get ((← get a.book.elaborate).verify spec)
+    expect (report.passed && !report.properties.isEmpty) s!"{name} client contract: {report.lines}"
+    if name == "warnings" then checkAttribution a spec
+    return (a.instances, ← get a.book.build)
+  let (w,warning) ← loadExample "warnings"
+  let (h,handover) ← loadExample "handover"
+  let (f,filing) ← loadExample "filing"
+  get (Library.checkIdentities (w ++ h ++ f))
+  check warning "joint.compatible()" "(¬?copy ∨ ?stronger_label)"
+  check warning "independent()" "¬?copy"
+  check warning "joint.impossible(state)" "never"
+  let content : Law.Options := {repeal := ["State law Adequate warning"]}
+  check warning "joint.impossible(state)" "always" content
+  check warning "joint.compatible()" "never" content
+  let withdrawal : Law.Options := {repeal := ["Apply the state duty"]}
+  check warning "joint.compatible()" "always" withdrawal
+  check warning "independent()" "¬?copy" withdrawal
+  check handover "joint.compatible(שעון)" "(¬?occupier ∨ ¬?police)"
+  for item in ["מפתח","ארנק"] do check handover s!"joint.compatible({item})" "always"
+  check handover "joint.compatible(שעון)" "always" {repeal := ["2(b) Police demand"]}
+  check handover "may_hand_to_police(שעון)" "always"
+  check handover "joint.compliant(שעון,give_to_police)" "¬?occupier"
+  check filing "joint.compatible()" "always"
+  check filing "affordable(1)" "never"
+  check filing "affordable(2)" "always"
+  let p ← get (Choice.prepare filing "joint.compliant" ["visible"])
+  expect (p.cases.length == 8 && (← get (p.disclosures ["visible"])).render == "visible")
+    "the four submissions must leave both release records and the need for information intact"
+  IO.println "duties · 4096 tables with grounds, applicability, common acts, information and performance"
+
 /-- Exercise the same allocation rules against two independent clients.
     The reference payment calculation uses integer division with remainder. -/
 private def allocations : IO Unit := do
@@ -1844,6 +1944,7 @@ def main : IO Unit := do
   prepared
   amendments
   libraries
+  duties
   allocations
   typedBooks
   agreement

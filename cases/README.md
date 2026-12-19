@@ -18,6 +18,8 @@ git diff cases/baseline.txt
 
 Each source name below links to a review of its evidence, the distinction tested and a question left outside the model.
 
+For a comparison by meaning, see [what the answers establish](../docs/semantics.md#what-each-example-establishes). The [joint compliance examples](../examples/duties/README.md) combine duties from the existing books under explicit assumptions about the choice of act.
+
 ## What each source is here for
 
 | Case | Source | The aspect it alone covers |

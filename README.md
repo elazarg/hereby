@@ -4,7 +4,7 @@ Write a finite set of rules. Ask what follows, which facts or provisions the ans
 
 The starting point is an ordinary question about a tuple. The answer is a condition. A clause application has its own condition, so the reason can change even when the answer stays the same.
 
-The [design](docs/design.md) explains what a book represents, where each kind of definition belongs and how far an answer can be trusted. The [roadmap](docs/roadmap.md) describes the stability target and the tests for extending it.
+Start with [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs. The [roadmap](docs/roadmap.md) describes the stability target and the tests for extending it.
 
 ## Try it
 
@@ -50,6 +50,8 @@ define preempted()
 ```
 
 The first answer is `¬?stronger_label`. The second is `always`. The third is `never`. The [guide](docs/books.md#alternatives-inside-a-rule) explains the order of the two choices, how settled facts behave and how to refer to a particular ground.
+
+What if the state duty were withdrawn? [Joint compliance](examples/duties/README.md) separates removing a requirement from deleting the only way to satisfy it. Try `"$law" why examples/duties/warnings.parts 'joint.excluded(keep)'` to see which standards rule out keeping the warning. The same library checks competing demands on a finder and Jo's choice of a filing below.
 
 ## What can the clerk do?
 

@@ -1,0 +1,12 @@
+book ../../books/filing.law
+interpretation filing.law
+record submission.law
+use ../../library/compatibility.lib as joint expect duty.compatibility@1
+bind joint.Duty Holder
+bind joint.Act Bundle
+bind joint.required owed
+bind joint.conforms respects
+use ../../library/performance.lib as review expect duty.performance@1
+bind review.Subject Holder
+bind review.required owed
+bind review.conforms observed

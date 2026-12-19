@@ -1,0 +1,13 @@
+# With both standards in force, recover the original book's questions.
+define satisfies(duty:Standard,act:Action)
+category satisfies = Conduct
+define state_attribution(a:Action)
+  under "Correct state test" if (satisfies(@state,a) and state_duty(a)) or (not satisfies(@state,a) and not state_duty(a))
+define federal_attribution(a:Action)
+  under "Correct federal test" if (satisfies(@federal,a) and federal(a)) or (not satisfies(@federal,a) and not federal(a))
+define same_actions(a:Action)
+  under "Same choices" if (joint.compliant(a) and lawful(a)) or (not joint.compliant(a) and not lawful(a))
+define same_conflict()
+  under "Same obstruction in one record" if (joint.compatible() and not conflict()) or (not joint.compatible() and conflict())
+define same_independence()
+  under "Same obstruction across labels" if (independent() and not preempted()) or (not independent() and preempted())

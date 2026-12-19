@@ -1,0 +1,12 @@
+# Stress test. Suppose both demands must be met by the original finder
+# in one immediate move, with at most one recipient per item.
+type Demand = police, occupier
+type Move = give_to_police, give_to_occupier, retain
+define due(item:Item,duty:Demand)
+  under "Demand by police" if duty = @police and must_hand_to_police(item)
+  under "Demand by occupier" if duty = @occupier and must_hand_to_occupier(item)
+category due = Obligation
+define delivers(item:Item,duty:Demand,act:Move)
+  under "Delivery to police" if duty = @police and act = @give_to_police
+  under "Delivery to occupier" if duty = @occupier and act = @give_to_occupier
+category delivers = Conduct

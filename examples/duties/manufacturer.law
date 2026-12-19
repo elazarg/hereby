@@ -1,0 +1,2 @@
+vary generic() = copy
+vary brand_strengthened() = stronger_label

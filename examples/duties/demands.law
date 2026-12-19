@@ -1,0 +1,13 @@
+# At the point of decision no transfer has occurred. The watch was found
+# on someone else's premises and reported. Either recipient may demand it.
+yes on_premises(שעון)
+yes notified_police(שעון)
+vary police_request(שעון) = police
+vary occupier_request(שעון) = occupier
+
+# The key is subject only to the police demand, the wallet only to the
+# occupier's. Demands about separate items must never combine.
+yes notified_police(מפתח)
+yes police_request(מפתח)
+yes on_premises(ארנק)
+yes occupier_request(ארנק)

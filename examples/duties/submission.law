@@ -1,0 +1,4 @@
+vary submitted(neither) = sent_neither
+vary submitted(Cy) = sent_Cy
+vary submitted(Di) = sent_Di
+vary submitted(both) = sent_both

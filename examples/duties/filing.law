@@ -1,0 +1,22 @@
+# One decision for Jo, one requirement per holder. Release changes what
+# Jo owes that holder. Neither the submission nor the budget changes it.
+define owed(duty:Holder)
+  under "Privacy duty" if released(duty)
+  under "Filing duty" if not released(duty)
+category owed = Obligation
+define respects(duty:Holder,act:Bundle)
+  under "Omit a released claim" if released(duty) and not registered(act,duty)
+  under "Include an outstanding claim" if not released(duty) and registered(act,duty)
+category respects = Conduct
+
+# What can Jo do on time at each spending limit?
+define affordable(limit:Budget)
+  under "An affordable compliant filing" for b:Bundle if joint.compliant(b) and timely() and count e:Expense (charged(b,e)) <= limit
+
+# The assessment observes exactly one actual filing, including a defective one.
+input submitted(Bundle)
+category submitted = Event
+assume count b:Bundle (submitted(b)) = 1
+define observed(duty:Holder)
+  under "Test the actual submission" for b:Bundle if submitted(b) and respects(duty,b)
+category observed = Conduct

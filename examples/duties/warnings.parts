@@ -1,0 +1,8 @@
+book ../../cases/us-preemption/rules.law
+interpretation warnings.law
+record manufacturer.law
+use ../../library/compatibility.lib as joint expect duty.compatibility@1
+bind joint.Duty Standard
+bind joint.Act Action
+bind joint.required in_force
+bind joint.conforms satisfies

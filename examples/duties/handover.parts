@@ -1,0 +1,8 @@
+book ../../cases/il-lost/rules.law
+interpretation handover.law
+record demands.law
+use ../../library/compatibility.lib as joint expect duty.compatibility@1 within item:Item
+bind joint.Duty Demand
+bind joint.Act Move
+bind joint.required due
+bind joint.conforms delivers

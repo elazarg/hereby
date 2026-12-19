@@ -1,0 +1,15 @@
+# One decision. All duties test the same candidate act. Applicability
+# is fixed before the choice. The client decides what counts as one act.
+input required(duty:Duty)
+category required = Obligation
+input conforms(duty:Duty,act:Act)
+category conforms = Conduct
+
+define excluded(act:Act)
+  under "Would leave a duty unmet" for duty:Duty if required(duty) and not conforms(duty,act)
+define compliant(act:Act)
+  under "Meets every applicable duty" if not excluded(act)
+define compatible()
+  under "A common act" for act:Act if compliant(act)
+define impossible(duty:Duty)
+  under "No way to satisfy this duty alone" if required(duty) and not some act:Act (conforms(duty,act))

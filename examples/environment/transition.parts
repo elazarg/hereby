@@ -1,0 +1,4 @@
+include ../../library/environment/environment.parts
+interpretation transition-rule.law
+record transition.law
+terms transition.terms

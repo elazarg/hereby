@@ -1,0 +1,7 @@
+# A fictional reference to a duty under another enactment.
+input requires_notice(Version) closed
+input modeled(Version) closed
+define implemented(citation:Reference,edition:Version,issue:Matter)
+  under "Notice duty encoded" if modeled(edition)
+define responds(citation:Reference,edition:Version,issue:Matter)
+  under "Notice duty in this wording" if requires_notice(edition)

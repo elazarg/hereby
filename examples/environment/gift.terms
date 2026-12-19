@@ -1,0 +1,14 @@
+language | en | he
+value transfer | the reference in section 6 | ההפניה בסעיף 6
+value section6 | section 6 of the Gift Law | סעיף 6 לחוק המתנה
+value section7 | section 7 of the Land Law | סעיף 7 לחוק המקרקעין
+value Gift | the Gift Law | חוק המתנה
+value Land | the Land Law | חוק המקרקעין
+value registration | the registration provision | הוראת הרישום
+value statute | statutes | חוקים
+value IL | Israel | ישראל
+about | $1 concerns the transfer of $2 | $1 עוסק בהקניית $2
+land_transaction | $1 involves a transaction in land | $1 עוסק בעסקה במקרקעין
+registered | the transaction in $1 has been registered | העסקה נרשמה בעניין $1
+ordinary_route | ordinary delivery suffices in $1 | מסירה לפי חוק המתנה מספיקה בעניין $1
+registration_route | the registration route succeeds in $1 | ההקניה הושלמה ברישום בעניין $1

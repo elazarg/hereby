@@ -1,0 +1,29 @@
+# Invariants of this reading. A deficient record cannot narrow the search.
+type Reference = exception
+assume cites(@exception,@rule802) and belongs(@rule802,@evidence) and reach(@exception,@other_provision)
+assume not some atDate:Date (issued_before(@exception,atDate))
+assume every territory:Jurisdiction (every sourceKind:Authority (not accepts(@exception,territory,sourceKind) or (territory = @US and (sourceKind = @evidence_rules or sourceKind = @statute or sourceKind = @court_rule))))
+assume accepts(@exception,@US,@evidence_rules)
+assume accepts(@exception,@US,@statute)
+assume accepts(@exception,@US,@court_rule)
+assume text_of(@impression,@rule803)
+assume belongs(@rule803,@evidence)
+assume authority(@evidence,@US,@evidence_rules)
+
+# The original book's statement-level guard is left unasserted. This
+# refinement tests Rule 802 separately for each use of each statement.
+input use_of(Matter,Statement,Purpose) closed
+assume every issue:Matter (count s:Statement (some p:Purpose (use_of(issue,s,p))) = 1 and count p:Purpose (some s:Statement (use_of(issue,s,p))) = 1)
+# The same perception must supply the subject and the timing.
+input describes(Statement,Perception) closed
+input explains(Statement,Perception) closed
+input during(Statement,Perception) closed
+input immediately_after(Statement,Perception) closed
+define present_sense(s:Statement)
+  under "803.1 Content and timing" for experience:Perception if (describes(s,experience) or explains(s,experience)) and (during(s,experience) or immediately_after(s,experience))
+define implemented(citation:Reference,edition:Version,issue:Matter)
+  under "Modeled exception" if citation = @exception and edition = @impression
+define responds(citation:Reference,edition:Version,issue:Matter)
+  under "803.1 Present sense impression" for s:Statement,p:Purpose if citation = @exception and edition = @impression and use_of(issue,s,p) and present_sense(s)
+define bar_802(issue:Matter)
+  under "802 No exception for this use" for s:Statement,p:Purpose if use_of(issue,s,p) and hearsay(s,p) and ref.clear(@exception,issue)

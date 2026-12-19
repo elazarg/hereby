@@ -118,7 +118,7 @@ The unit is a clause of the original Constitution, a numbered amendment section 
 | --- | --- | --- | --- | --- |
 | V | Modern proposal routes, ratification mode, first crossing and equal suffrage proviso. Historical sunset excluded. | Reading | [ratification](ratification.law) | `valid(a:Article, t:Date)` |
 | VI.1 | Earlier debts and engagements | Open | | |
-| VI.2 | Priority for a qualifying federal statute against a contrary state rule. Treaty cases remain open. | Assessment | [priority](priority.law) | `federal_priority(bill:Bill,rule:StateRule)` |
+| VI.2 | Priority against a particular State rule and a search for contrary versions across the States under review. The search takes federal validity and conflict as assessments. Treaty cases remain open. | Assessment | [priority](priority.law) | `federal_priority(bill:Bill,rule:StateRule)` |
 | VI.3 | Religious test for a federal civil office. The general duty to swear or affirm support is open. | Rule | [offices](offices.law) | `test_violation()` |
 | VII | Nine conventions and both states ratifying | Rule | [union](union.law) | `established_between(s:Founder,t:Founder)` |
 

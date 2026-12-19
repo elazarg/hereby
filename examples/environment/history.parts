@@ -1,0 +1,4 @@
+include ../../library/environment/environment.parts
+interpretation history-test.law
+record history.law
+terms history.terms

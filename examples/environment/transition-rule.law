@@ -1,0 +1,24 @@
+# Invariants of this reading. A deficient record cannot narrow the search.
+type Reference = earlier
+assume cites(@earlier,@transition) and belongs(@transition,@gift_act) and reach(@earlier,@other_instrument)
+assume not some atDate:Date (issued_before(@earlier,atDate))
+assume every territory:Jurisdiction (every sourceKind:Authority (not accepts(@earlier,territory,sourceKind) or (territory = @IL and (sourceKind = @statute))))
+assume accepts(@earlier,@IL,@statute)
+
+# Gift Law §8. In this reading the earlier law is selected at the
+# transaction date. The pre-commencement content is deliberately external.
+type Act = gift, promise
+input transaction(Matter,Act,Date) closed
+input commencement(Date) closed
+assume count atDate:Date (commencement(atDate)) = 1
+assume every issue:Matter (count form:Act (some atDate:Date (transaction(issue,form,atDate))) = 1 and count atDate:Date (some form:Act (transaction(issue,form,atDate))) = 1)
+assume every issue:Matter (every form:Act (every atDate:Date (not transaction(issue,form,atDate) or as_of(@earlier,issue,atDate))))
+define previous_law(issue:Matter)
+  under "8 Earlier gift or undertaking" for form:Act,atDate:Date,firstDay:Date if transaction(issue,form,atDate) and commencement(firstDay) and atDate < firstDay
+
+# A possible requirement under earlier law. All historical text in
+# this test is deliberately hypothetical. There is no current fallback.
+input implemented(Reference,Version,Matter) closed
+input responds(Reference,Version,Matter) open
+define former_requirement(issue:Matter)
+  under "Earlier law imposes the requirement" if previous_law(issue) and ref.found(@earlier,issue)

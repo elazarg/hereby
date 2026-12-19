@@ -1,0 +1,45 @@
+type Matter = proof, alert
+type Instrument = evidence, local_code, act
+type Provision = rule802, rule803, local_section, federal_section
+type Version = impression, local_text, federal_text
+type Date = 0, 1, 2
+type Jurisdiction = US, state
+type Authority = evidence_rules, statute, court_rule
+yes issued(evidence,0)
+yes issued(local_code,0)
+yes issued(act,1)
+yes authority(evidence,US,evidence_rules)
+yes authority(local_code,state,statute)
+yes authority(act,US,statute)
+yes belongs(rule802,evidence)
+yes belongs(rule803,evidence)
+yes belongs(local_section,local_code)
+yes belongs(federal_section,act)
+yes text_of(impression,rule803)
+yes text_of(local_text,local_section)
+yes text_of(federal_text,federal_section)
+yes starts(impression,0)
+yes starts(local_text,0)
+yes starts(federal_text,1)
+yes cites(exception,rule802)
+yes reach(exception,other_provision)
+yes accepts(exception,US,evidence_rules)
+yes accepts(exception,US,statute)
+yes accepts(exception,US,court_rule)
+yes as_of(exception,proof,2)
+yes as_of(exception,alert,2)
+yes exhaustive(exception,proof)
+
+yes use_of(proof,warning,defect)
+yes use_of(alert,warning,notice)
+yes out_of_court(warning)
+yes offered(warning,defect)
+yes offered(warning,notice)
+yes matter_asserted(warning,defect)
+type Perception = brakes, horn
+yes describes(warning,brakes)
+yes during(warning,horn)
+vary immediately_after(warning,brakes) = immediate
+# Deliberately positive, but from an unrecognized jurisdiction.
+yes external_answer(exception,local_text,proof)
+# The applicable federal text has no encoded test. No external answer yet.

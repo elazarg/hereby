@@ -1,0 +1,7 @@
+include ../../library/environment/environment.parts
+book ../../cases/il-gift/rules.law lexicon ../../lexicons/he.txt
+interpretation gift-scope.law
+supply בלי_דין_מיוחד
+record gift.law
+terms ../../views/gift
+terms gift.terms

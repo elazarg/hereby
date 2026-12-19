@@ -1,0 +1,56 @@
+# Three readings of an outside reference. Roster coverage is certified
+# separately for each reading. Dates are synthetic legal day numbers.
+type Matter = sale
+type Reference = frozen, prior, moving
+type Instrument = code, older, later
+type Provision = citation, neighbor, notice, newrule
+type Version = original, replacement, newtext, companion, self
+type Date = 0, 1, 2, 3
+type Jurisdiction = home
+type Authority = statute
+yes belongs(citation,code)
+yes belongs(neighbor,code)
+yes belongs(notice,older)
+yes belongs(newrule,later)
+yes issued(code,1)
+yes issued(older,0)
+yes issued(later,2)
+yes authority(code,home,statute)
+yes authority(older,home,statute)
+yes authority(later,home,statute)
+yes text_of(original,notice)
+yes text_of(replacement,notice)
+yes text_of(newtext,newrule)
+yes text_of(companion,neighbor)
+yes text_of(self,citation)
+yes starts(original,0)
+yes ends(original,2)
+yes starts(replacement,2)
+yes starts(newtext,2)
+yes starts(companion,1)
+yes starts(self,1)
+yes cites(frozen,citation)
+yes cites(prior,citation)
+yes cites(moving,citation)
+yes reach(frozen,other_instrument)
+yes reach(prior,other_instrument)
+yes reach(moving,other_instrument)
+yes accepts(frozen,home,statute)
+yes accepts(prior,home,statute)
+yes accepts(moving,home,statute)
+yes as_of(frozen,sale,1)
+yes as_of(prior,sale,2)
+yes as_of(moving,sale,2)
+yes issued_before(prior,2)
+yes exhaustive(frozen,sale)
+yes exhaustive(prior,sale)
+yes exhaustive(moving,sale)
+yes modeled(original)
+yes modeled(replacement)
+yes modeled(newtext)
+yes modeled(companion)
+yes modeled(self)
+yes requires_notice(original)
+yes requires_notice(newtext)
+yes requires_notice(companion)
+yes requires_notice(self)

@@ -1,0 +1,11 @@
+language | en
+value supremacy_clause | the Supremacy Clause
+value contrary | the search for contrary State law
+value state_law | State legislation
+value state_constitution | a State constitution
+value other_source | a different source class
+state_in_review | $1 is a State under review
+reviews | $1 concerns $2
+identifies_rule | $1 supplies the text of $2
+displaced | $1 prevails over State text $2
+displaces_any | $1 prevails over at least one contrary State provision under review

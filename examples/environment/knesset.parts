@@ -1,0 +1,6 @@
+include ../../library/environment/environment.parts
+book ../../cases/il-knesset/rules.law
+interpretation thresholds.law
+record knesset.law
+terms ../../views/knesset
+terms knesset.terms

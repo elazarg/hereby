@@ -1,0 +1,35 @@
+# Synthetic catalogue dates on one day axis. A certified search is local.
+type Matter = ring, flat, grant
+type Instrument = Gift, Land
+type Provision = section6, section7
+type Version = registration
+type Date = 0, 1, 2
+type Jurisdiction = IL
+type Authority = statute
+yes belongs(section6,Gift)
+yes belongs(section7,Land)
+yes issued(Gift,0)
+yes issued(Land,1)
+yes authority(Gift,IL,statute)
+yes authority(Land,IL,statute)
+yes text_of(registration,section7)
+yes starts(registration,1)
+yes cites(transfer,section6)
+yes reach(transfer,other_instrument)
+yes accepts(transfer,IL,statute)
+yes as_of(transfer,ring,2)
+yes as_of(transfer,flat,2)
+yes as_of(transfer,grant,2)
+yes exhaustive(transfer,ring)
+yes about(ring,טבעת)
+yes about(flat,דירה)
+yes about(grant,מלגה)
+no land_transaction(ring)
+yes land_transaction(flat)
+no land_transaction(grant)
+vary registered(flat) = entry
+yes הוצע(טבעת)
+yes הוצע(דירה)
+yes נמסר(טבעת)
+yes נמסר(דירה)
+yes נמסר_מסמך(מלגה)

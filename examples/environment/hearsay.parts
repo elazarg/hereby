@@ -1,0 +1,6 @@
+include ../../library/environment/environment.parts
+book ../../cases/us-hearsay/rules.law
+interpretation exceptions.law
+record hearsay.law
+terms ../../views/hearsay
+terms hearsay.terms

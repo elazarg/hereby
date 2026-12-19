@@ -277,6 +277,13 @@ def examples():
     procedure()
     public_service()
     enforcement()
+    compare("supremacy", ["valid", "code_conflict", "charter_conflict", "certified", "additional"],
+            lambda valid, code, charter, complete, other: {
+                "displaced(funding,previous)": False, "displaced(funding,current)": valid and code,
+                "displaced(funding,charter)": valid and charter,
+                "ref.indexed(contrary,spending)": code or charter,
+                "ref.clear(contrary,spending)": not (code or charter or (not complete and other)),
+                "displaces_any(funding)": valid and (code or charter or (not complete and other))})
     compare("chambers", ["quorum", "strict", "acting", "fourth", "disagreement", "temporary", "break_vote"],
             lambda quorum, strict, acting, fourth, disagree, temporary, adjourn: {
                 "business_quorum(House)": quorum, "journal_required(House)": not quorum,
@@ -547,7 +554,7 @@ def main():
         law("verify", book, HERE / "presidency.contract")
     for book in ["handover", "removal"]:
         law("verify", book, HERE / "handover.contract")
-    for book in ["amendment", "legislation", "dispute", "prohibition", "review", "handover", "removal", "offices"]:
+    for book in ["amendment", "legislation", "dispute", "prohibition", "review", "handover", "removal", "offices", "supremacy"]:
         law("verify", book)
     law("concepts", "amendment", HERE / "legislation.parts", HERE / "dispute.parts")
     examples()

@@ -1,0 +1,31 @@
+# Day 1 stands for 1 October 1968. No historical content asserted.
+type Matter = before, eve, boundary, after
+type Instrument = gift_act, old_law
+type Provision = transition, old_section
+type Version = earlier_text
+type Date = 0, 1, 2
+type Jurisdiction = IL
+type Authority = statute
+yes issued(gift_act,0)
+yes issued(old_law,0)
+yes authority(gift_act,IL,statute)
+yes authority(old_law,IL,statute)
+yes belongs(transition,gift_act)
+yes belongs(old_section,old_law)
+yes text_of(earlier_text,old_section)
+yes starts(earlier_text,0)
+yes ends(earlier_text,1)
+yes cites(earlier,transition)
+yes reach(earlier,other_instrument)
+yes accepts(earlier,IL,statute)
+yes commencement(1)
+yes transaction(before,gift,0)
+yes transaction(eve,promise,0)
+yes transaction(boundary,gift,1)
+yes transaction(after,promise,2)
+yes as_of(earlier,before,0)
+yes as_of(earlier,eve,0)
+yes as_of(earlier,boundary,1)
+yes as_of(earlier,after,2)
+yes exhaustive(earlier,before)
+yes exhaustive(earlier,eve)

@@ -24,6 +24,7 @@ python3 -B cases/test_runner.py
 python3 -u -B cases/check.py --no-build --strict
 python3 -B examples/decision/check.py
 python3 -B examples/calendar/check.py
+python3 -B examples/environment/check.py
 python3 -B lawbooks/us-constitution/edition.py
 python3 -B examples/constitution/check.py
 

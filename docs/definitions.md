@@ -16,6 +16,10 @@ A legal definition can be shared across many books and still belong to one enact
 
 See [Does the book mean what the reader thinks it means?](formalization.md) for tests of a duty, two ways of performing it and a second rule that reuses one of the acts.
 
+## What counts as other law?
+
+A provision can ask about another source without naming it. Give the reference an identity and fix the sources, versions, matter and dates it ranges over. Keep catalogue completeness separate from the availability of an executable interpretation. A known exception can decide the search even when the catalogue is incomplete. A missing outside answer must remain visible when it could change the result. See [references to other law](../library/environment/README.md) and [the worked examples](../examples/environment/README.md).
+
 ## What can stay implicit?
 
 Take “the ring was delivered”. There are several ways to make that precise.

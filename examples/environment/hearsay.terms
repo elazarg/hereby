@@ -1,0 +1,18 @@
+language | en | he
+value exception | the reference in Rule 802 | ההפניה בכלל 802
+value rule802 | Rule 802 | כלל 802
+value rule803 | Rule 803 | כלל 803
+value evidence | the Federal Rules of Evidence | כללי הראיות הפדרליים
+value US | the United States | ארצות הברית
+value evidence_rules | the evidence rules | כללי הראיות
+value statute | federal statutes | חוקים פדרליים
+value court_rule | other rules prescribed by the Supreme Court | כללים אחרים שקבע בית המשפט העליון
+value impression | the present sense impression exception | החריג בדבר התרשמות מיידית
+use_of | $1 concerns $2 offered for $3 | $1 עוסק בהגשת $2 לצורך $3
+role experience Perception | perception E | תפיסה חושית ג
+describes | $1 describes what the declarant perceived in $2 | $1 מתארת את מושא $2
+explains | $1 explains what the declarant perceived in $2 | $1 מסבירה את מושא $2
+during | $1 was made during $2 | $1 נאמרה בזמן $2
+immediately_after | $1 was made immediately after $2 | $1 נאמרה מיד לאחר $2
+present_sense | $1 meets the present sense impression test | $1 עומדת בתנאי החריג של התרשמות מיידית
+bar_802 | Rule 802 bars the use in $1 | כלל 802 אוסר את השימוש בעניין $1

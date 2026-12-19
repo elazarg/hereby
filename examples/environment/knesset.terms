@@ -1,0 +1,13 @@
+language | en | he
+value threshold | the reference in section 25 | ההפניה בסעיף 25
+value general | section 25 | סעיף 25
+value basic | the Basic Law on the Knesset | חוק יסוד הכנסת
+value basic_law | Basic Laws | חוקי יסוד
+value elections | the election provision | הוראת הבחירות
+value entrenched | section 4 | סעיף 4
+value IL | Israel | ישראל
+changes_section_four | $1 would change section 4 | $1 משנה את סעיף 4
+ordinary_governs | the ordinary majority governs $1 | הרוב הרגיל חל על $1
+special_governs | the special majority governs $1 | הרוב המיוחד חל על $1
+standards_covered | the modeled voting standards cover $1 | אמות המידה שנבדקו חלות על $1
+clears_vote | $1 obtains the required majorities | $1 זוכה לרוב הדרוש בכל הקריאות

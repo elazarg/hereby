@@ -1,0 +1,4 @@
+include ../../lawbooks/us-constitution/supremacy.parts
+record priority.law
+record state-law.law
+extend Provision

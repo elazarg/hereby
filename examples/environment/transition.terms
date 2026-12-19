@@ -1,0 +1,11 @@
+language | en | he
+value earlier | the reference to earlier law | ההפניה לדין הקודם
+value transition | section 8 | סעיף 8
+value gift_act | the Gift Law | חוק המתנה
+value IL | Israel | ישראל
+value statute | statutes | חוקים
+role form Act | disposition A | פעולה א
+transaction | $1 concerns $2 made on $3 | $1 נוגע ל־$2 שנעשתה ביום $3
+commencement | the Gift Law commences on $1 | תחילתו של חוק המתנה ביום $1
+previous_law | the earlier law governs $1 | הדין הקודם חל על $1
+former_requirement | a requirement under earlier law applies to $1 | דרישה מכוח הדין הקודם חלה על $1

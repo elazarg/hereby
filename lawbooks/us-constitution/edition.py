@@ -32,6 +32,7 @@ SHAPES = {
     "congress": "Person State Years",
     "dispute": OPENING + " Votes Elapsed",
     "legislation": BILLS,
+    "supremacy": BILLS + " Matter Version Jurisdiction Instrument Date",
     "amendment": "Votes State Date",
     "prohibition": "State Date Cutoff",
     "treason": "Act Witness",
@@ -115,6 +116,7 @@ SUPPLIERS = [
 # Additional entry points, including the two sides of a contested reading.
 ALSO = {
     "I.7.2": "approved_by veto_by",
+    "VI.2": "supremacy:displaced supremacy:displaces_any",
     "A.XXII.2": "mode inoperative",
     "A.XX.6": "mode inoperative",
     "A.XIX": "review:enforcement_power",

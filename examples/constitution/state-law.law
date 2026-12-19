@@ -1,0 +1,36 @@
+# The State constitution has an indexed text but no encoded conflict test.
+# The finding on this text is independent of any unlisted law.
+type Date = 0, 1, 2
+type Instrument = federal_charter, state_code, state_charter
+type Provision = grants, finance
+type Version = previous, current, charter
+type Jurisdiction = federation, East
+type Matter = spending
+yes belongs(supremacy_clause,federal_charter)
+yes belongs(grants,state_code)
+yes belongs(finance,state_charter)
+yes issued(federal_charter,0)
+yes issued(state_code,1)
+yes issued(state_charter,0)
+yes authority(federal_charter,federation,other_source)
+yes authority(state_code,East,state_law)
+yes authority(state_charter,East,state_constitution)
+yes text_of(previous,grants)
+yes starts(previous,1)
+yes ends(previous,2)
+yes text_of(current,grants)
+yes starts(current,2)
+yes text_of(charter,finance)
+yes starts(charter,0)
+yes cites(contrary,supremacy_clause)
+yes reach(contrary,other_instrument)
+yes state_in_review(East)
+yes accepts(contrary,East,state_law)
+yes accepts(contrary,East,state_constitution)
+yes reviews(spending,funding)
+yes as_of(contrary,spending,2)
+yes identifies_rule(current,local)
+yes external_answer(contrary,previous,spending)
+vary external_answer(contrary,charter,spending) = charter_conflict
+vary exhaustive(contrary,spending) = certified
+vary match_if_incomplete(contrary,spending) = additional

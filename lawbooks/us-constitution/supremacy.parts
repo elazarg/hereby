@@ -1,0 +1,4 @@
+include legislation.parts
+include ../../library/environment/environment.parts
+interpretation supremacy.law
+terms supremacy.terms

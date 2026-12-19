@@ -1,6 +1,6 @@
 # Constitution developer cases
 
-These 24 cases are clients of the [Constitution lawbook](../../lawbooks/us-constitution/README.md). Each `.parts` file includes the relevant assembly. The people, rosters, votes, calendars and events live here. All cases are hypothetical except for the selected historical dates in the prohibition case. The small federations and names borrowed from historical elections do not reconstruct those elections.
+These 25 cases are clients of the [Constitution lawbook](../../lawbooks/us-constitution/README.md). Each `.parts` file includes the relevant assembly. The people, rosters, votes, calendars and events live here. All cases are hypothetical except for the selected historical dates in the prohibition case. The small federations and names borrowed from historical elections do not reconstruct those elections.
 
 From the repository root, run
 
@@ -16,6 +16,7 @@ Open `.lake/constitution-dev/index.html`. Change a finding or reading, expand an
 | --- | --- |
 | [Who could sign?](handover.parts) | Change who signs the mint bill, then compare resignation and temporary inability. The earlier postal bill is unaffected. |
 | [A seventh Senator](removal.parts) | Keep both signatures fixed. Change attendance by one abstainer. Trace the consequences from concurrence to removal, succession and the second bill. |
+| [State law](supremacy.parts) | A statute replaced on day 2, a constitutional provision assessed separately, and a conditional answer about sources outside the register. |
 | [Signed bill](review.parts) | Presentment succeeds. Test whether the same end justifies the means, whether the bill originated in the House and whether the army appropriation runs one month too long. |
 | [Grants](powers.parts) and [limits](limits.parts) | Vary the qualifications for a power, invasion and safety, or a levy and the disposition of its proceeds. |
 | [Enforcement](enforcement.parts) | Multiple amendment grounds for a single bill and a measure appropriate for a different guarantee from the one it implements. |

@@ -57,3 +57,9 @@ The triage and UN voting fixtures passed 48 checks unchanged. The voting fixture
 **Initial stability review.** Across ten separate held-out sources the reviewers observed 198 passes, three discrepancies in how the old checks expressed provider subjects or dependencies, and one known size gap. With the three expectations made precise in memory, all 201 executable answer checks passed. These are milestone observations on the corresponding builds. The external suite is independent of the checked-in regression command.
 
 Keep the calendar comparison as a reproducible example, with no client-specific integration or distribution decision. It demonstrates finite agreement of two computations. A production client would still have to agree on its input mapping and observable outputs.
+
+## References to other law · development review
+
+The [six examples](../examples/environment/README.md) distinguish source selection, effective dates, substantive tests and coverage. A reviewer found that changing the reference from a different provision to a different enactment, omitting an accepted source class or misclassifying an instrument could silently change a result. The affected interpretations now constrain those choices. The reviewer confirmed that all three original records still pass and all three defective ones fail. The search contract checks each version even where a second witness hides the error in the overall answer.
+
+This pass used the development examples only. Keep [law.search@1](../library/environment/README.md) fixed for the first evaluation on unseen sources.

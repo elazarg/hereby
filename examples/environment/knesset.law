@@ -1,0 +1,31 @@
+type Matter = proposal
+type Instrument = basic
+type Provision = general, entrenched
+type Version = elections
+type Date = 0, 1
+type Jurisdiction = IL
+type Authority = basic_law
+yes belongs(general,basic)
+yes belongs(entrenched,basic)
+yes issued(basic,0)
+yes authority(basic,IL,basic_law)
+yes text_of(elections,entrenched)
+yes starts(elections,0)
+yes cites(threshold,general)
+yes reach(threshold,other_provision)
+yes accepts(threshold,IL,basic_law)
+yes as_of(threshold,proposal,1)
+yes exhaustive(threshold,proposal)
+vary changes_section_four(proposal) = changes
+
+yes ayes(ראשונה,61)
+yes nays(ראשונה,59)
+yes abstentions(ראשונה,0)
+vary ayes(שנייה,61) = extra
+vary ayes(שנייה,60) = not extra
+yes nays(שנייה,58)
+vary abstentions(שנייה,1) = extra
+vary abstentions(שנייה,2) = not extra
+yes ayes(שלישית,62)
+yes nays(שלישית,58)
+yes abstentions(שלישית,0)

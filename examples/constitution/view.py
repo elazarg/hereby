@@ -38,6 +38,16 @@ chapters = {
         ("I.7.2", "enacted(mint)", "Did the mint bill become law?"),
         ("VI.2", "federal_priority(mint,currency)", "Does it prevail over the State currency rule?"),
         ("VI.2", "federal_priority(mail,postal)", "Does the earlier postal bill still prevail?")]),
+    "supremacy": ("Which State provisions give way?",
+        "A federal funding bill is signed on day 1. On day 2, the State replaces a conflicting statute. "
+        "The new text and the State constitution are separate candidates. A search certificate covers "
+        "the list of sources. It leaves the conflict with each source to be decided.",
+        ["valid", "certified"], [
+        ("VI.2", "ref.indexed(contrary,spending)", "Is a conflicting provision identified on the register?"),
+        ("VI.2", "displaced(funding,previous)", "Does the superseded version give way on day 2?"),
+        ("VI.2", "displaced(funding,current)", "Does the replacement give way?"),
+        ("VI.2", "displaced(funding,charter)", "Does the State constitutional provision give way?"),
+        ("VI.2", "displaces_any(funding)", "Does the bill prevail over any State provision?")]),
     "review": ("Can this signed bill prevail?",
         "The House and Senate passed an income tax, an implementing records provision and an army appropriation. "
         "The President signed. A State rule conflicts. The records provision is necessary for the tax. "
@@ -238,6 +248,11 @@ chapters = {
 }
 
 settings = {
+    "valid": "The bill otherwise accords with the Constitution",
+    "code_conflict": "The replacement statute conflicts with the bill",
+    "charter_conflict": "The State constitution conflicts with it",
+    "certified": "The register is certified complete for this search",
+    "additional": "If uncertified, assume another conflict outside the register",
     "leaves_office": "Alex resigns at the start of day 2",
     "inability": "Alex declares inability on day 2 if still in office",
     "deputy_signed": "Blair signs the mint bill instead of Alex",

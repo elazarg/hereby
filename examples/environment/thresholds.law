@@ -1,0 +1,28 @@
+# Invariants of this reading. A deficient record cannot narrow the search.
+type Reference = threshold
+assume cites(@threshold,@general) and belongs(@general,@basic) and reach(@threshold,@other_provision)
+assume not some atDate:Date (issued_before(@threshold,atDate))
+assume every territory:Jurisdiction (every sourceKind:Authority (not accepts(@threshold,territory,sourceKind) or (territory = @IL and (sourceKind = @basic_law))))
+assume accepts(@threshold,@IL,@basic_law)
+assume text_of(@elections,@entrenched)
+assume belongs(@entrenched,@basic)
+assume authority(@basic,@IL,@basic_law)
+
+# §25 asks about another provision, including one of the same Basic Law.
+# One set of three votes. Reuse the two tests on that roll.
+input changes_section_four(Matter) open
+define implemented(citation:Reference,edition:Version,issue:Matter)
+  under "Entrenchment reading" if citation = @threshold and edition = @elections
+define responds(citation:Reference,edition:Version,issue:Matter)
+  under "Section 4 trigger" if citation = @threshold and edition = @elections and changes_section_four(issue)
+define ordinary_governs(issue:Matter)
+  under "Section 25 default" if ref.clear(@threshold,issue)
+define special_governs(issue:Matter)
+  under "Sections 4 and 46" if ref.witness(@threshold,@elections,issue)
+# Resolve only these two standards. An external direction need not
+# require either one. An incomplete list still permits positive findings.
+define standards_covered(issue:Matter)
+  under "Ordinary or this special threshold alone" if not ref.beyond(@threshold,issue) and every edition:Version (edition = @elections or not ref.witness(@threshold,edition,issue))
+define clears_vote(issue:Matter) when standards_covered(issue)
+  under "Ordinary throughout" if ordinary_governs(issue) and every r:Reading (ordinary(r))
+  under "Entrenched throughout" if special_governs(issue) and amendment()

@@ -36,6 +36,7 @@ python3 -B examples/environment/check.py
 python3 -B examples/issues/check.py "${israel[@]}"
 python3 -B lawbooks/us-constitution/edition.py
 python3 -B examples/constitution/check.py
+python3 -B examples/constitution/challenges.py
 
 if "$legacy"; then
   bash checks/compare.sh

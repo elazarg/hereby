@@ -1,0 +1,14 @@
+book ratification.law
+interpretation period.law
+supply within_seven_years
+use ../../library/time/window.lib as period expect calendar.window@1
+bind period.Date Date
+bind period.Cutoff Cutoff
+bind period.endpoint anniversary
+use ../../library/time/window.lib as first expect calendar.window@1
+bind first.Date Date
+bind first.Cutoff Cutoff
+bind first.endpoint first_anniversary
+supply first.through
+terms prohibition.terms
+terms ratification.terms

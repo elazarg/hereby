@@ -14,6 +14,9 @@ sys.path.insert(0, str(HERE.parents[1] / "lawbooks/us-constitution"))
 from provisions import index as provisions
 
 QUERIES = {
+    "I.4.2": ("assembly", "original_day(19321205)"),
+    "A.XX.2": ("assembly", "proper_start(19340104,719)"),
+    "A.XX.5": ("assembly", "sections_in_force(19331015)"),
     "I.2.1": ("congress", "house_elector(Lee,Maine)"),
     "I.2.2": ("congress", "house_qualifications(Lee,Maine)"),
     "I.2.4": ("chambers", "election_writ(House)"),
@@ -357,6 +360,13 @@ def examples():
     compare("union", ["ninth", "second", "admitted"], lambda ninth, consent, act: {
         "established_between(DE,PA)": ninth, "established_between(DE,VA)": False,
         "admission_clears_test()": consent and act})
+    compare("assembly", ["move", "noon", "early", "precise"], lambda move, noon, early, precise: {
+        "sections_in_force(19331014)": False, "sections_in_force(19331015)": True,
+        "original_day(19321205)": True, "original_day(19331204)": False,
+        "proper_start(19321205,719)": True, "ordinary_due(19340103)": not move,
+        "due_day(19340104)": move, "annual_minimum(1934)": noon or early,
+        "proper_start(19340103,720)": noon and not move,
+        "proper_start(19340104,719)": early and move and not precise})
     compare("prohibition", [], lambda: {"prohibition(19200116)": False, "prohibition(19200117)": True,
             "timely(XX)": True, "timely(XXII)": True, "repealed(XVIII,19331205)": True,
             "enforcement_available(state,19200117)": True, "enforcement_available(congress,19200117)": True,
@@ -603,7 +613,7 @@ def main():
         report = law("verify", book)
         if "verified one_choice " not in report or "verified separation " not in report:
             raise AssertionError((book, report))
-    for book in ["amendment", "legislation", "prohibition", "review", "offices", "supremacy"]:
+    for book in ["assembly", "amendment", "legislation", "prohibition", "review", "offices", "supremacy"]:
         law("verify", book)
     law("concepts", "amendment", HERE / "legislation.parts", HERE / "dispute.parts")
     examples()

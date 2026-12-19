@@ -2,11 +2,19 @@
 
 Start with the [provision index](SOURCE.md). It follows the document from the Preamble to Amendment XXVII, retaining superseded provisions in their original places.
 
-**The text is complete within that boundary. The formalization is partial.** Of 134 units, 114 have at least one executable question. There are 44 graded Rule, 27 graded Reading and 43 graded Assessment. Ten units provide context and ten remain open. The counts give no percentage of the text or doctrine captured. For example, Article III § 1 has a test for reducing judicial compensation. The vesting of judicial power and judicial tenure remain open.
+**The text is complete within that boundary. The formalization is partial.** Of 134 units, 117 have at least one executable question. There are 45 graded Rule, 29 graded Reading and 43 graded Assessment. Eight units provide context and nine remain open. The counts give no percentage of the text or doctrine captured. For example, Article III § 1 has a test for reducing judicial compensation. The vesting of judicial power and judicial tenure remain open.
 
 Start at I.7.2. Follow **approved by** from the person who signed a bill to authority on the signing day. The person who can act can change between presentment and signature. Under VI.2 follow the same bill into a dispute with a particular State rule.
 
 Another route through the document starts with the army power and the two-year restriction at I.8.12. Compare the means rule in I.8.18. Then open VI.2 and follow the link from priority to operative law, whole-bill review, delegation and federal restrictions. A signed bill can pass presentment while failing a requirement for priority. The formal tests follow the selected readings of the cited text. They do not attempt a synthesis of judicial precedent.
+
+## Which meeting counts?
+
+[Assembly](assembly.law) follows the original [Article I §4](https://www.archives.gov/founding-docs/constitution-transcript) and [Amendment XX §§2, 5 and 6](https://www.archives.gov/founding-docs/amendments-11-27#xx). It uses the [same ratification and period checks](dated.parts) as the repeal example. A date on or after October 15 moves the commencement boundary to the following year under the selected strict reading. The calendar supplies the civil components and weekday. The book computes the first Monday test, the third of January, and which schedule applies. This question concerns the text in force **on the candidate day**. It does not decide how to handle the changeover year as a whole.
+
+The reference to a different day appointed by law uses [law.search](../../library/environment/search.law) for the year in question. The record supplies whether a version governs that meeting and identifies any appointed date. A silent provision, an unclassified version and an incomplete register have different effects. Conflicting replacement dates [fail a contract](assembly.contract). The book leaves the choice unresolved. Separate outside answers for individual dates need not form a coherent calendar, so do not use them to infer how many days were appointed.
+
+A recorded opening proves occurrence even with an incomplete log. A negative annual finding needs a complete log. An unlisted opening can still be unresolved, but it cannot occur in a year without any meeting. The test concerns only the constitutional schedule. The [two readings](../../examples/constitution/hour.readings.json) address whether the noon requirement survives a statutory change of day. Neither models additional statutory conditions on the hour.
 
 ## Read the document
 

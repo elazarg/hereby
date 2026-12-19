@@ -236,6 +236,19 @@ chapters = {
         ("V", "proposed()", "Is there a proposal through either route?"),
         ("V", "entrenched(Z)", "Does the equal suffrage proviso block the change?"),
         ("V", "valid(Z,20300102)", "Is the amendment valid by the second day?")]),
+    "assembly": ("When must Congress meet?",
+        "Follow the change of calendar into 1934. A hypothetical statute appoints January 4. "
+        "The record can contain two openings, one, or neither. Test the annual minimum separately "
+        "from the opening hour. The competing readings concern the constitutional hour alone.",
+        ["move", "early", "precise"], [
+        ("I.4.2", "original_day(19321205)", "Was December 5 the ordinary day in 1932?"),
+        ("A.XX.5", "sections_in_force(19331014)", "Was the new schedule in effect on October 14, 1933?"),
+        ("A.XX.5", "sections_in_force(19331015)", "Was it in effect the next day?"),
+        ("A.XX.2", "ordinary_due(19340103)", "Does the January 3 default govern?"),
+        ("A.XX.2", "due_day(19340104)", "Must Congress meet on January 4?"),
+        ("A.XX.2", "annual_minimum(1934)", "Did Congress meet at least once in 1934?"),
+        ("A.XX.2", "proper_start(19340103,720)", "Did the regular meeting open properly on January 3?"),
+        ("A.XX.2", "proper_start(19340104,719)", "Does the 11:59 opening on January 4 satisfy this reading?")]),
     "prohibition": ("A rule repeals a rule",
         "The stipulated historical dates place ratification, commencement and repeal at three distinct points.", [], [
         ("A.XVIII.3", "valid(XVIII,19190116)", "Was XVIII ratified by 16 January 1919?"),
@@ -248,6 +261,10 @@ chapters = {
 }
 
 settings = {
+    "move": "The act appointing January 4 governs the 1934 meeting",
+    "early": "Congress meets on January 4 at 11:59",
+    "noon": "Congress meets on January 3 at noon",
+    "precise": "The constitutional noon requirement follows the replacement day",
     "valid": "The bill otherwise accords with the Constitution",
     "code_conflict": "The replacement statute conflicts with the bill",
     "charter_conflict": "The State constitution conflicts with it",

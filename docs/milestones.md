@@ -103,3 +103,9 @@ The [offline overtime pilot](../examples/edition/README.md) links a source excer
 The fresh review changed a witness and an attribution separately. Both failed the lock. Reformatting the enclosing JSON still passed. The reviewer checked all thirteen pinned files and challenged the separate Constitution transcription with an order change and a text change. Both failed. The builder now identifies the first misplaced unit. The ordinary build reads the normalized paragraphs offline. Rechecking the source website is explicit.
 
 The pilot has a fixed inventory. It provides a reproducible example, with no claim of general dependency discovery, publisher authentication, translation quality or legal completeness.
+
+## 9 · A change of constitutional calendar
+
+[Assembly](../lawbooks/us-constitution/assembly.law) links the Article V crossing and seven-year test to the October commencement, the original and amended schedules, and the search for a statute appointing a different day. Civil coordinates are supplied. The [record challenges](../examples/constitution/challenges.py) use a separate calendar calculation, change the crossing, omit entries, create conflicts, and check the power of an alternative date to displace the default.
+
+The independent review tested first and second Mondays, a late-year crossing without an October row, two enactments designating the same day and a meeting a minute late. It found two problems. A missing opening in an incomplete log was treated as absent. The new test distinguishes an unobserved year from an unobserved time within it and checks that every opening implies annual occurrence. Two purported first Mondays could also pass verification. A new contract catches the conflict without removing the record. The contract only checks the selected schedule. Gregorian calendar data still needs separate validation. The two reader checks passed across 117 mapped provisions and 5,329 guided comparisons.

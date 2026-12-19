@@ -17,6 +17,7 @@ LAW = ROOT / ".lake/build/bin/law"
 OPENING = "poll.Line poll.State poll.V poll.Attendance Seats Electors Years EarlierTerm Minute"
 BILLS = "Votes Day Bill Person StateRule"
 SHAPES = {
+    "assembly": "Year Month Ordinal Minute State Date Cutoff Version",
     "states": "State",
     "service": "Amount",
     "offices": "Votes",
@@ -115,6 +116,9 @@ SUPPLIERS = [
 ]
 # Additional entry points, including the two sides of a contested reading.
 ALSO = {
+    "I.4.2": "ordinary_due annual_minimum",
+    "A.XX.2": "revised_day ordinary_due due_day annual_minimum",
+    "A.XX.5": "change_reached",
     "I.7.2": "approved_by veto_by",
     "VI.2": "supremacy:displaced supremacy:displaces_any",
     "A.XXII.2": "mode inoperative",

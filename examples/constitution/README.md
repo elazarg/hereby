@@ -1,12 +1,13 @@
 # Constitution developer cases
 
-These 25 cases are clients of the [Constitution lawbook](../../lawbooks/us-constitution/README.md). Each `.parts` file includes the relevant assembly. The people, rosters, votes, calendars and events live here. All cases are hypothetical except for the selected historical dates in the prohibition case. The small federations and names borrowed from historical elections do not reconstruct those elections.
+These 26 cases are clients of the [Constitution lawbook](../../lawbooks/us-constitution/README.md). Each `.parts` file includes the relevant assembly. The people, rosters, votes, calendars and events live here. All cases are hypothetical except for the selected historical dates in the prohibition and assembly cases. The small federations and names borrowed from historical elections do not reconstruct those elections.
 
 From the repository root, run
 
 ```sh
 lake build law
 python3 -B examples/constitution/check.py
+python3 -B examples/constitution/challenges.py
 python3 -B examples/constitution/view.py
 ```
 
@@ -14,6 +15,7 @@ Open `.lake/constitution-dev/index.html`. Change a finding or reading, expand an
 
 | Record | Useful contrast |
 | --- | --- |
+| [Which meeting counts?](assembly.parts) | Move the date by law and vary the opening minute. Compare annual occurrence with compliance under [two readings](hour.readings.json) of the noon rule. |
 | [Who could sign?](handover.parts) | Change who signs the mint bill, then compare resignation and temporary inability. The earlier postal bill is unaffected. |
 | [A seventh Senator](removal.parts) | Keep both signatures fixed. Change attendance by one abstainer. Trace the consequences from concurrence to removal, succession and the second bill. |
 | [State law](supremacy.parts) | A statute replaced on day 2, a constitutional provision assessed separately, and a conditional answer about sources outside the register. |

@@ -1,0 +1,56 @@
+language | en
+type Minute | minutes from midnight
+role mth Month | month M
+role z Year | year Z
+role y Year | year Y
+role n Ordinal | day number N
+role k Minute | minute K after midnight
+role v Version | statutory provision V
+role c Reference | inquiry C
+role citation Reference | reference R
+role edition Version | enactment E
+role issue Year | calendar year A
+value different_day | the inquiry into a different day appointed by law
+year_of | $1 falls within $2
+month | the month containing $1 is $2
+october_reached | $1 is no earlier than October 15 in its year
+past_boundary | the first October 15 after $1 has arrived by $2
+day_number | the day of the month on $1 is $2
+monday | $1 is a Monday
+change_reached | the commencement date has been reached by $1
+sections_in_force | the first two sections of the Twentieth Amendment are in effect on $1
+!sections_in_force | the first two sections of the Twentieth Amendment are not in effect on $1
+original_day | $1 is the ordinary meeting day under the original Constitution
+revised_day | $1 is the ordinary meeting day under the Twentieth Amendment
+ordinary_day | $1 is the ordinary day for Congress to assemble
+!ordinary_day | $1 differs from the ordinary day for Congress to assemble
+governs | $1 governs the assembly in $2
+appoints | $1 appoints $2 for Congress to assemble
+silent | $1 appoints no day for $2
+exhaustive | the register is complete for $1 in $2
+external_answer | for $1 the external interpretation of $2 establishes an exception in $3
+match_if_incomplete | the uncertified remainder contains an answer to $1 in $2
+eligible | $2 is within the scope of $1 in $3
+implemented | the effect of $2 on $1 in $3 has been classified
+responds | $2 answers $1 by appointing another day in $3
+ref.witness | $2 establishes an exception under $1 in $3
+ref.indexed | a registered statute answers $1 in $2
+ref.beyond | an unlisted statute answers $1 in $2
+ref.found | a statute answers $1 in $2
+ref.clear | no statute qualifies under $1 in $2
+ordinary_due | Congress must assemble on $1 under the ordinary rule
+designated | a listed law designates $1 as a different meeting day
+resolved | the statutory appointment for $1 is settled
+replacement_known | the choice of a replacement for the year containing $1 is settled
+replacement | $1 is the replacement meeting date
+due_day | Congress shall assemble on $1
+began | Congress began a meeting on $1 at $2
+complete_log | all openings in $1 are recorded
+met | a meeting of Congress is recorded in $1
+attendance_known | the record establishes whether Congress met in $1
+annual_minimum | Congress assembled at least once in $1
+opening_known | the record determines whether Congress opened on $1 at $2
+opened | Congress opened on $1 at $2
+retain_noon | the noon requirement extends to a replacement day
+!retain_noon | the noon requirement is confined to the ordinary date
+proper_start | the opening on $1 at $2 meets the scheduling requirements

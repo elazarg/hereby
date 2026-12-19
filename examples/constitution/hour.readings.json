@@ -1,0 +1,32 @@
+{
+  "passage": {
+    "id": "us.constitution.xx.2",
+    "citation": "U.S. Constitution, Amendment XX, section 2",
+    "jurisdiction": "United States",
+    "source": "https://www.archives.gov/founding-docs/amendments-11-27#xx",
+    "excerpt": "unless they shall by law appoint a different day"
+  },
+  "id": "hour",
+  "kind": "interpretation",
+  "question": "Does the constitutional noon requirement follow the replacement day?",
+  "choices": [
+    {
+      "id": "keep",
+      "title": "Change the day alone",
+      "byWhom": "Lawbook authors",
+      "status": "Modeling hypothesis",
+      "reason": "The express power to change the day leaves the hour fixed.",
+      "reference": "Amendment XX, section 2",
+      "grounds": []
+    },
+    {
+      "id": "release",
+      "title": "Change the opening requirement",
+      "byWhom": "Lawbook authors",
+      "status": "Modeling hypothesis",
+      "reason": "The exception displaces the full date and time prescription. This tests only the constitutional restriction.",
+      "reference": "Amendment XX, section 2",
+      "grounds": ["XX.2 Alternative day releases the hour"]
+    }
+  ]
+}

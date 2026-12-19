@@ -31,7 +31,7 @@ The unit is a clause of the original Constitution, a numbered amendment section 
 | I.3.6 | Senate trial on the same charge, oath or affirmation, Chief Justice and two thirds of those present. This proceeding concerns an incumbent President. | Rule | [impeachment](impeachment.law) | `convicted(offence:Charge)` |
 | I.3.7 | Sanctions in the impeachment judgment are limited to removal and disqualification. Separate criminal liability is outside the test. | Rule | [impeachment](impeachment.law) | `excessive_judgment()` |
 | I.4.1 | Federal alteration of congressional election rules, except the place of choosing Senators. The subject of the law is supplied. | Assessment | [chambers](chambers.law) | `federal_election_rule()` |
-| I.4.2 | Original annual meeting date, see XX.2 | Context | | |
+| I.4.2 | Ordinary assembly on the first Monday in December before the change of calendar. A statute may appoint a different day. | Rule | [assembly](assembly.law) | `original_day(t:Date)` |
 | I.5.1 | Business quorum from membership and attendance. Adjudication of membership, day-to-day adjournment and compelled attendance remain open. | Rule | [sitting](sitting.law) | `business_quorum(h:Chamber)` |
 | I.5.2 | Two-thirds expulsion threshold with alternative treatment of abstentions. Other disciplinary powers remain open. | Reading | [sitting](sitting.law) | `expulsion_threshold(h:Chamber)` |
 | I.5.3 | Requests for yeas and nays measured against those present. General publication and secrecy remain open. | Rule | [sitting](sitting.law) | `journal_required(h:Chamber)` |
@@ -159,10 +159,10 @@ The unit is a clause of the original Constitution, a numbered amendment section 
 | A.XVIII.3 | Legislative ratification in seven years | Reading | [ratification](ratification.law) | `timely(a:Article)` |
 | A.XIX | Established sex ground of a denial and authority for appropriate enforcement legislation. | Assessment | [voting](voting.law) | `sex_violation(e:Election)` |
 | A.XX.1 | Presidential term at the January 20 boundary. Congressional terms open. | Rule | [opening](opening.law) | `new_term_authority(p:poll.Line,minute:Minute)` |
-| A.XX.2 | Congressional assembly | Open | | |
+| A.XX.2 | Third of January at noon, separate annual minimum and two readings of the hour on a day appointed by law. | Reading | [assembly](assembly.law) | `proper_start(t:Date,k:Minute)` |
 | A.XX.3 | Death, absence of choice, failure to qualify and need for a statutory fallback | Reading | [opening](opening.law) | `acting_at_start(p:poll.Line)` |
 | A.XX.4 | Death among contingent election candidates | Open | | |
-| A.XX.5 | Effective date of sections 1 and 2 | Context | | |
+| A.XX.5 | Commencement of sections 1 and 2 on the first October 15 strictly after effective ratification. | Reading | [assembly](assembly.law) | `sections_in_force(t:Date)` |
 | A.XX.6 | Legislative ratification within seven years of submission, including the anniversary | Reading | [ratification](ratification.law) | `timely(a:Article)` |
 | A.XXI.1 | Repeal of XVIII | Rule | [ratification](ratification.law) | `repealed(a:Article, t:Date)` |
 | A.XXI.2 | Shipment into a covered jurisdiction for delivery or use there contrary to its law | Assessment | [liquor](liquor.law) | `shipment_bar(t:Date)` |

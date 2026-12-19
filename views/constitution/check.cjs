@@ -15,7 +15,7 @@ async function run(browser) {
   assert.equal(await page.locator('#toc a').count(), 35);
   assert(await treason.evaluate(n => n.getBoundingClientRect().top < 120));
   const mapped = await page.evaluate(() => Object.values(sections).filter(u => Object.keys(u.groups).length).length);
-  assert.equal(mapped, 114);
+  assert.equal(mapped, 117);
   assert.equal(await page.locator('section .meta button').count(), mapped);
   assert.equal(await page.locator('#toc .tally').count(), 35);
   const enforcement = page.locator('[id="A.XIII.2"]');

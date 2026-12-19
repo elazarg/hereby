@@ -1,0 +1,69 @@
+# The dates of submission and ratification follow the National Archives.
+# Statutes, attendance and the alternative readings are hypothetical.
+type State = Delaware
+type Year = 1932, 1933, 1934
+type Month = 1, 3, 10, 12
+type Minute = 719, 720, 721
+type Version = winter, later
+type Date = 19320302, 19321205, 19330123, 19331014, 19331015, 19331204, 19340103, 19340104, 19341203
+type Ordinal = 2, 3, 4, 5, 14, 15, 23
+type Cutoff = 19390302
+yes submitted(XX,19320302)
+yes three_fourths(XX,legislatures,19330123)
+yes anniversary(19320302,19390302)
+
+yes year_of(19320302,1932)
+yes month(19320302,3)
+yes day_number(19320302,2)
+no monday(19320302)
+yes year_of(19321205,1932)
+yes month(19321205,12)
+yes day_number(19321205,5)
+yes monday(19321205)
+yes year_of(19330123,1933)
+yes month(19330123,1)
+yes day_number(19330123,23)
+yes monday(19330123)
+yes year_of(19331014,1933)
+yes month(19331014,10)
+yes day_number(19331014,14)
+no monday(19331014)
+yes year_of(19331015,1933)
+yes month(19331015,10)
+yes day_number(19331015,15)
+no monday(19331015)
+yes year_of(19331204,1933)
+yes month(19331204,12)
+yes day_number(19331204,4)
+yes monday(19331204)
+yes year_of(19340103,1934)
+yes month(19340103,1)
+yes day_number(19340103,3)
+no monday(19340103)
+yes year_of(19340104,1934)
+yes month(19340104,1)
+yes day_number(19340104,4)
+no monday(19340104)
+yes year_of(19341203,1934)
+yes month(19341203,12)
+yes day_number(19341203,3)
+yes monday(19341203)
+
+yes exhaustive(different_day,1932)
+yes exhaustive(different_day,1933)
+yes exhaustive(different_day,1934)
+no governs(winter,1932)
+no governs(winter,1933)
+vary governs(winter,1934) = move
+yes appoints(winter,19340104)
+no governs(later,1932)
+no governs(later,1933)
+no governs(later,1934)
+yes began(19321205,719)
+yes began(19331204,720)
+vary began(19340103,720) = noon
+vary began(19340104,719) = early
+yes complete_log(1932)
+yes complete_log(1933)
+yes complete_log(1934)
+vary retain_noon() = precise

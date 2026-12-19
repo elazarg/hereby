@@ -1,0 +1,89 @@
+# Evaluate a candidate day under the text then in force. The supplied
+# calendar is sparse. It does not enumerate all days of an entire year.
+point Minute = minute
+input year_of(Date,Year) closed
+input day_number(Date,Ordinal) closed
+# Year, month, day number and weekday describe a supplied civil calendar.
+# Neither counting days nor adding one to an encoded date means a year.
+input month(Date,Month) closed
+input monday(Date) open
+assume every t:Date (count y:Year (year_of(t,y)) = 1 and count mth:Month (month(t,mth)) = 1 and count n:Ordinal (day_number(t,n)) = 1)
+assume every n:Ordinal (n >= 1 and n <= 31)
+assume every mth:Month (mth >= 1 and mth <= 12)
+assume every k:Minute (k >= 0:Minute and k < 1440:Minute)
+
+define october_reached(t:Date)
+  under "October 15 or later in the year" for mth:Month if month(t,mth) and (mth > 10 or (mth = 10 and some n:Ordinal (day_number(t,n) and n >= 15)))
+# Find the first October 15 strictly after the crossing. Compare years
+# directly so the boundary itself need not appear in the date roster.
+define past_boundary(r:Date,t:Date)
+  under "Before October 15" for y:Year,z:Year if year_of(r,y) and year_of(t,z) and not october_reached(r) and (z > y or (z = y and october_reached(t)))
+  under "On or after October 15" for y:Year,z:Year if year_of(r,y) and year_of(t,z) and october_reached(r) and (z > y + 1 or (z = y + 1 and october_reached(t)))
+define change_reached(t:Date) when crossing_clear(@XX)
+  under "XX.5 October after ratification" for m:Mode,r:Date if mode(@XX,m) and three_fourths(@XX,m,r) and past_boundary(r,t)
+define sections_in_force(t:Date)
+  under "XX.5 Commencement of sections 1 and 2" if operative(@XX,t) and change_reached(t)
+
+define original_day(t:Date)
+  under "I.4.2 First Monday in December" for mth:Month,n:Ordinal if not sections_in_force(t) and month(t,mth) and mth = 12 and monday(t) and day_number(t,n) and n <= 7
+define revised_day(t:Date)
+  under "XX.2 Third of January" for mth:Month,n:Ordinal if sections_in_force(t) and month(t,mth) and mth = 1 and day_number(t,n) and n = 3
+define ordinary_day(t:Date)
+  under "Original calendar" if original_day(t)
+  under "Revised calendar" if revised_day(t)
+
+# A search is about a particular annual meeting. An operative
+# enactment may designate a date for one year and say nothing about another.
+type Reference = different_day
+input governs(Version,Year) open
+input appoints(Version,Date) closed
+input silent(Version,Year) closed
+input exhaustive(Reference,Year) closed
+input external_answer(Reference,Version,Year) open
+input match_if_incomplete(Reference,Year) open
+assume every v:Version (every y:Year (not silent(v,y) or not some t:Date (year_of(t,y) and appoints(v,t))))
+define eligible(c:Reference,v:Version,y:Year)
+  under "Applicable statute" if c = @different_day and governs(v,y)
+define implemented(c:Reference,v:Version,y:Year)
+  under "Classification available" if c = @different_day and (silent(v,y) or some t:Date (year_of(t,y) and appoints(v,t)))
+define responds(c:Reference,v:Version,y:Year)
+  under "Another day appointed by law" if c = @different_day and some t:Date (year_of(t,y) and appoints(v,t) and not ordinary_day(t))
+define ordinary_due(t:Date)
+  under "I.4.2 Original default" for y:Year if original_day(t) and year_of(t,y) and ref.clear(@different_day,y)
+  under "XX.2 Revised default" for y:Year if revised_day(t) and year_of(t,y) and ref.clear(@different_day,y)
+define designated(t:Date)
+  under "Located appointment" for y:Year,v:Version if year_of(t,y) and ref.witness(@different_day,v,y) and appoints(v,t) and not ordinary_day(t)
+define resolved(y:Year)
+  under "No statutory departure" if ref.clear(@different_day,y)
+  under "All matching appointments identify one day" if not ref.beyond(@different_day,y) and every v:Version (not ref.witness(@different_day,v,y) or implemented(@different_day,v,y)) and count t:Date (year_of(t,y) and designated(t)) = 1
+define replacement_known(t:Date)
+  under "Day of assembly established" for y:Year if year_of(t,y) and resolved(y)
+define replacement(t:Date) when replacement_known(t)
+  under "Identified statutory day" if designated(t)
+define due_day(t:Date)
+  under "Constitutional date" if ordinary_due(t)
+  under "Statutory date" for y:Year if year_of(t,y) and ref.found(@different_day,y) and not ordinary_day(t) and replacement(t)
+category due_day = Obligation
+
+# Distinguish the number of annual assemblies from the required opening
+# of the regular meeting. One located meeting suffices to prove occurrence.
+input began(Date,Minute) closed
+input complete_log(Year) closed
+define met(y:Year)
+  under "Recorded assembly" for t:Date,k:Minute if year_of(t,y) and began(t,k)
+define attendance_known(y:Year)
+  under "Positive entry or complete log" if met(y) or complete_log(y)
+define annual_minimum(y:Year) when attendance_known(y)
+  under "I.4.2 and XX.2 At least once" if met(y)
+# If the incomplete year contained no meeting then every date in it is
+# excluded too. Otherwise an unlisted opening is a separate unresolved fact.
+define opening_known(t:Date,k:Minute)
+  under "Recorded opening" if began(t,k)
+  under "Negative determined" for y:Year if year_of(t,y) and (complete_log(y) or not annual_minimum(y))
+define opened(t:Date,k:Minute) when opening_known(t,k)
+  under "Opening at that minute" if began(t,k)
+input retain_noon() open
+define proper_start(t:Date,k:Minute)
+  under "I.4.2 Original opening" if opened(t,k) and due_day(t) and not sections_in_force(t)
+  under "XX.2 Noon" if opened(t,k) and due_day(t) and sections_in_force(t) and k = 720:Minute
+  under "XX.2 Alternative day releases the hour" if opened(t,k) and due_day(t) and sections_in_force(t) and not ordinary_day(t) and not retain_noon()

@@ -11,7 +11,7 @@
 | 4. Compare independent implementations | Can we say precisely where another implementation agrees? | [SQLite pilot](../examples/calendar/README.md#an-independent-calculation) on 38 records |
 | 5. Preserve meaning across interfaces | Do selectors, grounds, provider keys and units survive each handoff? | [Regression checks](milestones.md) |
 | 6. Carry modeling obligations | Do clients inherit shared checks and expose consequential omissions? | [Inherited contracts and coverage tests](types.md#checks-inherited-through-composition) |
-| 7. Check generated components | Do the components sent to the evaluator meet the theorem's hypotheses? | Planned |
+| 7. Check generated components | Do the components sent to the evaluator meet the theorem's hypotheses? | [Component check and proof](kernel.md#what-lean-establishes) |
 | 8. Reproduce an edition | Can another reader rebuild and replay the same attributed answer? | Planned |
 
 Milestones 1 and 2 define the first stability target. The two shared calculations have explicit conventions and independent client checks. The outside comparison remains a bounded pilot. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package, a faster backend and a proof of the whole compiler remain separate proposals.

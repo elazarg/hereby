@@ -89,3 +89,9 @@ The [omission tests](formalization.md#challenge-a-missing-denominator) vary atte
 The author still has to say what is complete and which obligations apply. Checking a specific file alone or exporting flattened source can deliberately omit those obligations. Use the assembled manifest for release checks.
 
 Two unchanged held-out books passed 33 checks. Of 23 traffic checks, the original expectation for one indirect result named only the gate `keeps_right()`. The runner therefore expected the subject to be the queried `gives_way`. The rule actually awaits `side_rule` for that pair. A temporary copy spelling out the subject passed all 23. The independent fixture remains unchanged.
+
+## 7 · Check the generated component
+
+The scheduler now uses [checked emission](../Law/Link.lean) for every ordinary component. The [Lean theorem](../Law/Stratum.lean) derives the three local hypotheses from success of that operation. It establishes the least solution and the supporting applications for every starting environment. Which components are selected, their order, the values supplied by earlier components and private replay gates remain outside the proof.
+
+An independent [graph traversal](../checks/components.cjs) agreed on all 24,576 editable answers and 288 focused answers, including the active applications, before and after the change. The fresh review added 28 comparisons over a five-head cycle, a witness, a derived coverage test, an outside answer and provision switches. A coverage cycle in an unrelated component was rejected even under a focused query. Stop at this boundary. A whole-schedule theorem would need a separate specification of composition and replay.

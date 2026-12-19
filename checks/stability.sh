@@ -33,6 +33,7 @@ if "$legacy"; then
   bash checks/compare.sh
 fi
 if "$reader"; then
+  node checks/components.cjs
   node checks/test-snapshot.cjs
   python3 -B views/audit.py
   node views/check-explore.cjs

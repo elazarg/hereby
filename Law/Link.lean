@@ -28,6 +28,26 @@ def Definition.deps (d : Definition) : List Read :=
   d.coverage.toList.map (fun a => ⟨a,true⟩) ++
     d.rules.flatMap fun r => reads false r.body
 
+/-- Check uniqueness in one pass without comparing every pair of applications. -/
+def freshTargets [BEq α] [Hashable α] : List α → Std.HashSet α → Bool
+  | [], _ => true
+  | x :: xs, seen => !seen.contains x && freshTargets xs (seen.insert x)
+
+/-- Check the component handed to code generation, independently of how
+    the graph algorithm found its members or classified the loop. -/
+def checkedStratum (ds : List Definition) (recursive : Bool) : Except String Circuit :=
+  let heads := ds.map Definition.head
+  let applications := ds.flatMap fun d => d.rules.map Rule.origin
+  let localHeads := Std.HashSet.ofList heads
+  if freshTargets heads ∅ then
+    if freshTargets applications ∅ then
+      if ds.all (fun d => d.deps.all fun r =>
+          !localHeads.contains r.cell || (recursive && !r.strict)) then
+        .ok (stratum ds recursive)
+      else .error "unstratified component"
+    else .error "repeated application in component"
+  else .error "repeated head in component"
+
 /-- All heads of one relation. Even the empty extension has a definition
     for each legal key. -/
 structure Table where
@@ -135,7 +155,7 @@ private def schedule (ds : List Definition) (cells : Std.HashMap Atom Definition
     let members ← component.mapM fun a => do
       let some d := cells[a]? | throw s!"unknown component member {a}"
       return d
-    code := code ++ (stratum members recursive).toArray
+    code := code ++ (← checkedStratum members recursive).toArray
   return code.toList
 
 private def Definition.specialize (known : Atom → Option Bool) (d : Definition) : Definition :=

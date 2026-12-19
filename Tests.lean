@@ -24,10 +24,12 @@ private def check (m : Model) (target result : String) (o : Law.Options := {}) :
   let d ← answer m target o
   expect (d.render == result) s!"{target} expected {result}, received {d.render}"
 
-private def reject (src msg : String) : IO Unit := do
-  match parse src with
+private def bad (v : Except String α) (msg : String) : IO Unit := do
+  match v with
   | .ok _ => throw (IO.userError s!"expected rejection for {msg}")
   | .error e => expect (e.contains msg) s!"expected {msg}, received {e}"
+
+private def reject (src msg : String) : IO Unit := bad (parse src) msg
 
 private def validation : IO Unit := do
   -- The uncovered B in v1's impact/office example still requires an input.
@@ -1491,9 +1493,6 @@ define accounted()
   IO.println "publication · source recovery, bilingual books, Lean authorship and a role reversal"
 
 private def libraries : IO Unit := do
-  let bad := fun {α : Type} (v : Except String α) (msg : String) => do
-    let .error e := v | throw (IO.userError s!"expected rejection for {msg}")
-    expect (e.contains msg) s!"expected {msg}, got {e}"
   let t ← Library.load "library/decision/majority.lib"
   let args := [("Voter","Member"),("Proposal","Motion"),("eligible","roll"),("favours","yesVote")]
   let a ← get (t.useAs "all" args)
@@ -2037,10 +2036,6 @@ private def readingCatalogues : IO Unit := do
     proof.witness.any (fun w => w.fixed.lookup (.finding "letter_admitted") == some true &&
       w.yes == [("proof-standard","unopposed")] && w.no == [("proof-standard","any")]))
     "two proof standards did not share the evidence"
-  let bad := fun {α : Type} (result : Except String α) (msg : String) => do
-    match result with
-    | .error e => expect (e.contains msg) s!"expected {msg}, got {e}"
-    | .ok _ => throw (IO.userError s!"expected rejection for {msg}")
   let changed := {relaxed.book with evidence := relaxed.book.evidence.map fun (a,e) =>
     (a,if a.name == "admitted" then .lit true else e)}
   bad (Readings.compare [strict,{relaxed with book := changed}] target) "evidence changed"
@@ -2104,7 +2099,20 @@ define ok()
   bad (Readings.attach [] {b with assumptions := []} rule ["by","selected"]) "count = 1"
   IO.println "readings · attribution, shared facts, admissibility, three-way choice and fixed editions"
 
+private def emission : IO Unit := do
+  let head : Atom := ⟨"self",[]⟩
+  let loop : Rule := ⟨⟨"Follow",head,[]⟩,.var head⟩
+  let d : Definition := ⟨head,[loop],none⟩
+  discard <| get (checkedStratum [d] true)
+  bad (checkedStratum [d] false) "unstratified"
+  bad (checkedStratum [{d with coverage := some head}] true) "unstratified"
+  bad (checkedStratum [{d with rules := [{loop with body := .neg (.var head)}]}] true)
+    "unstratified"
+  bad (checkedStratum [d,d] true) "repeated head"
+  bad (checkedStratum [{d with rules := [loop,loop]}] true) "repeated application"
+
 def main : IO Unit := do
+  emission
   readingCatalogues
   readingStyles
   evidenceAudit

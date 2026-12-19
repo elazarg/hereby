@@ -437,4 +437,44 @@ theorem correct {recursive : Bool}
       · rw [post_targets]
         simp
 
+private theorem fresh_sound [BEq α] [Hashable α] [LawfulBEq α]
+    (xs : List α) (seen : Std.HashSet α) (h : freshTargets xs seen = true) :
+    xs.Nodup ∧ ∀ x ∈ xs, x ∉ seen := by
+  induction xs generalizing seen with
+  | nil => simp
+  | cons a xs ih =>
+    simp only [freshTargets, Bool.and_eq_true, Bool.not_eq_true'] at h
+    obtain ⟨nodup,disjoint⟩ := ih _ h.2
+    refine ⟨List.nodup_cons.mpr ⟨fun ha => disjoint a ha (by simp),nodup⟩,?_⟩
+    intro x hx hx'
+    rcases List.mem_cons.mp hx with rfl | mem
+    · exact Bool.noConfusion (h.1.symm.trans (Std.HashSet.contains_iff_mem.mpr hx'))
+    · exact disjoint x mem (Std.HashSet.mem_insert.mpr (.inr hx'))
+
+/-- Every circuit accepted at the scheduler's emission point satisfies
+    the model and ground equations, for every initial environment. -/
+theorem checked_correct {recursive : Bool} {code : Circuit}
+    (ok : checkedStratum ds recursive = .ok code) (e : Env) :
+    let out := Program.run code e
+    Solution ds e (cells out) ∧
+    (∀ x, Solution ds e x → Below (cells out) x) ∧
+    ∀ d ∈ ds, ∀ r ∈ d.rules,
+      out (.ground r.origin) = true ↔ Fires e (cells out) d r := by
+  dsimp only [checkedStratum] at ok
+  split at ok <;> try contradiction
+  split at ok <;> try contradiction
+  split at ok <;> try contradiction
+  rename_i heads apps edges
+  cases ok
+  refine correct (recursive := recursive) (fresh_sound _ _ heads).1 ?_ ?_ e
+  · have unique : ((ds.flatMap fun d => d.rules.map Rule.origin).map Wire.ground).Nodup :=
+      (fresh_sound _ _ apps).1.map Wire.ground (fun _ _ ne eq => ne (Wire.ground.inj eq))
+    simp only [List.map_flatMap, Definition.applications, List.map_map] at unique ⊢
+    exact unique
+  · intro d hd r hr inside
+    have edge := List.all_eq_true.mp (List.all_eq_true.mp edges d hd) r hr
+    have mem : (Std.HashSet.ofList (ds.map Definition.head)).contains r.cell = true := by
+      simp [inside]
+    simpa [mem] using edge
+
 end Law.Stratum

@@ -71,3 +71,11 @@ The first external report used Lease §28 with the Remedies Law. It preserved en
 The reviewer found that independent unknowns for missing agreements allowed a damages bar on a claim outside its scope. The loan interpretation now shares the underlying facts and checks the implications even with an incomplete roster. Moving a mandatory custody record away from a repair request now fails admission. A missing debt roster leaves the additional set-off ground unresolved. With the reviewer's added benefit, withdrawing the tenant classification changes liability and the repair duty. Conversely a rule specific to repair leaves the classification intact.
 
 The focused case checks 2,048 profiles and two language projections. The external replay checks seven client properties, the library contracts and changes to each reference. These establish finite agreement with the stated readings. They leave the selection of the relevant question and the legal effect of an outside provision to the author.
+
+## 5 · Preserve meaning across interfaces
+
+Readings with a settled selector still have to agree about the meaning of both selector values. A transcription must parse back to the same book. The reader shows the subject of a provider answer separately from its coverage test. The case runner reads structured grounds and rejects labels that could impersonate witnesses in compact expectations.
+
+The fresh review checked reversed selectors, Hebrew transcription and two subjects behind one coverage test. It found that a lone literal label could pass for a witness even after duplicate detection. The regression now checks that substitution and a genuine witness separately. The browser test requires the explanation to be visible.
+
+The confidence experiment now uses the same prepared query as enumeration. The packed comparator checks output signatures, including units, before looking for a separating record. Neither experiment changes which answers the reference engine accepts. The [snapshot checks](amendments.md) include a frozen v1 replay and a refusal when the joint replay exceeds the bound. These tests cover the observed failures. A proof of recovery for arbitrary rendered text remains open.

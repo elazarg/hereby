@@ -17,6 +17,7 @@ const locales={
     hint:'Find a question or enter a relation…',try:'Try',empty:'No matching question. Try a word from the rules.',
     invalid:'Check the name, arguments and their order. Use * for any value.',yes:'Yes',no:'No',depends:'Depends',
     impossible:'No admissible record. Check your choices.',modified:'Edited record',record:'Example record',
+    outsideAnswer:'Outside answer for',missingCoverage:'Outside the scope of',
     yesIf:'Yes if',noIf:'No if',sometimes:'Sometimes',why:'Show grounds',follow:'Read rule',result:'Open in checks',
     help:'Yes applies in every matching record. No applies in none. Depends means both are possible.',
     shortcut:'Press Q to ask',guide:'Choose a question',reading:'Reading',more:'Show more',facts:'Record'},
@@ -36,6 +37,7 @@ const locales={
     hint:'חיפוש שאלה או הקלדת ביטוי…',try:'לדוגמה',empty:'לא נמצאה שאלה מתאימה. נסו מילה מתוך הכללים.',
     invalid:'בדקו את השם, הערכים וסדרם. כוכבית מתאימה לכל ערך.',yes:'כן',no:'לא',depends:'תלוי',
     impossible:'אין רשומה אפשרית. בדקו את הבחירות.',modified:'נתונים ששונו',record:'נתוני הדוגמה',
+    outsideAnswer:'תשובה חיצונית לשאלה',missingCoverage:'מחוץ לתחום של',
     yesIf:'כן אם',noIf:'לא אם',sometimes:'בחלק מהמקרים',why:'על מה מבוססת התשובה?',follow:'לכלל במודל',result:'פתיחה בבדיקות',
     help:'כן בכל הרשומות המתאימות, לא באף אחת מהן, ותלוי כאשר שתי התשובות אפשריות.',
     shortcut:'מקש Q לפתיחת שאלה',guide:'בחירת שאלה',reading:'פרשנות',more:'הצגת תוצאות נוספות',facts:'נתונים'}

@@ -4,6 +4,14 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const {spawnSync} = require('node:child_process');
 const {binding,check} = require('./snapshot.cjs');
 
+// Keep the producer out of compatibility tests. The reviewed alignment
+// belongs to these two historical revisions only.
+const fixture=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/v1',name+'.json'),'utf8'));
+check(fixture('why'));
+const historical=check(fixture('review'),fixture('alignment'));
+assert.deepEqual([historical.common,historical.lost,historical.changedAnswers,historical.changedGrounds],
+                 [1,1,0,2]);
+
 const dir = fs.mkdtempSync(path.join(os.tmpdir(),'law-snapshot-'));
 let index=0, total=0;
 function book(source) {
@@ -118,6 +126,13 @@ try {
   // Independent tuple inputs may collectively exceed the enumeration
   // bound. One shared input still controls admission on every tuple.
   const many=Array.from({length:55},(_,i)=>'p'+i);
+  // Equal reduced answers can still have too many joint inputs for
+  // the independent checker to replay one tuple.
+  const tautology=prefix=>book(many.slice(0,9).map(p=>'input '+p+'()\nvary '+p+'() = '+prefix+p).join('\n')+
+    '\ndefine ok()\n  under Test if '+many.slice(0,9).map(p=>'('+p+'() or not '+p+'())').join(' and '));
+  const l=tautology('a'),r=tautology('b');
+  read('limit','review',l,r,'ok');
+  assert.equal(spawnSync('.lake/build/bin/law',['review',l,r,'ok']).status,0);
   const scoped=(values,guard)=>book('type T = '+values.join(', ')+
     '\ninput f(T) open\ndefine ok(t:T)\nunder Present if f(t)\n'+guard);
   const large=compare(scoped(many,''),scoped(many,'assume f(@p0)'));

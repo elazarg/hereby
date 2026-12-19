@@ -53,7 +53,7 @@ def Lexicon.read (src : String) : Except String Lexicon := do
     let xs ← tokens line
     if xs.isEmpty then continue
     let [key,w] := xs | throw s!"expected keyword and spelling in {line}"
-    if w.contains '"' || !keys.contains key || symbols.contains w || w.startsWith "\\" || w.startsWith "@" then
+    if w.contains '"' || !keys.contains key || symbols.contains w || w == "-" || w.startsWith "\\" || w.startsWith "@" then
       throw s!"invalid vocabulary entry {line}"
     if (words.lookup key).isSome then throw s!"repeated keyword {key}"
     words := (key,w) :: words
@@ -80,7 +80,7 @@ private def literal (reserved : List String) : Parse String := do
   let st ← get
   let x :: xs := st.rest | throw "unexpected end of line"
   let v := if x.startsWith "\\" then (x.drop 1).toString else x
-  let escaped := v.startsWith "\\" || reserved.any (fun k => st.dst.spell k == v)
+  let escaped := (x != v && v.startsWith '"') || v.startsWith "\\" || reserved.any (fun k => st.dst.spell k == v)
   let out := if escaped then "\\" ++ v else v
   set {st with rest := xs, out := out :: st.out}
   return v
@@ -359,7 +359,7 @@ def atom (s : String) : Except String Atom := do
   let p := do return Atom.mk (← word) (← args word)
   return (← parse p (← tokens s) {} {}).1
 
-def transcribe (s : String) (src dst : Lexicon) : Except String (Book × String) := do
+private def parseLines (s : String) (src dst : Lexicon) : Except String (Book × String) := do
   let mut b : Book := {}
   let mut lines := #[]
   for (raw,i) in (s.splitOn "\n").zipIdx do
@@ -377,6 +377,33 @@ def transcribe (s : String) (src dst : Lexicon) : Except String (Book × String)
   return ({b with relations := b.relations.reverse}, String.intercalate "\n" lines.toList)
 
 def read (s : String) (src : Lexicon := {}) : Except String Book :=
-  (transcribe s src src).map Prod.fst
+  (parseLines s src src).map Prod.fst
+
+private def finding : Expr Parameter → Except String (Bool × Option String)
+  | .lit b => return (b,none)
+  | .var (.finding n) => return (true,some n)
+  | .neg (.var (.finding n)) => return (false,some n)
+  | _ => throw "this evidence expression has no written form"
+
+def facts (b : Book) :=
+  b.evidence.mapM fun (a,e) => do pure (a,← finding e)
+
+/-- Compare the actual source objects, including roles, quantifier scope,
+    provision labels, evidence polarity and shared finding names. -/
+def checkRecovery (b recovered : Book) : Except String Unit := do
+  unless b.domains == recovered.domains do throw "domains changed on publication"
+  unless b.sorts == recovered.sorts && b.categories == recovered.categories do
+    throw "type annotations changed on publication"
+  unless b.inputs == recovered.inputs do throw "input declarations changed on publication"
+  unless b.assumptions == recovered.assumptions do throw "assumptions changed on publication"
+  unless b.relations == recovered.relations do throw "rules changed on publication"
+  unless (← facts b) == (← facts recovered) do throw "evidence changed on publication"
+
+/-- A transcription must preserve clause labels as well as formulas.
+    Plain reading uses parseLines directly, without a second parse. -/
+def transcribe (s : String) (src dst : Lexicon) : Except String (Book × String) := do
+  let (b,text) ← parseLines s src dst
+  checkRecovery b (← read text dst)
+  return (b,text)
 
 end Law.Text

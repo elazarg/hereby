@@ -138,15 +138,14 @@ private def comparePorts (m : Model) : Except String Unit := do
       unless (packed port).testBit i == reference port do
         throw s!"mismatch in lane {i} at {repr port}"
 
-private def load (path : String) : IO Model := do
-  let book ← if path.endsWith ".parts" then do pure (← Compose.load path).book
-             else IO.ofExcept (Text.read (← IO.FS.readFile path))
-  IO.ofExcept book.build
+private def load (path : String) : IO Compose.Assembly := do
+  if path.endsWith ".parts" then return ← Compose.load path
+  return {book := ← IO.ofExcept (Text.read (← IO.FS.readFile path))}
 
 private def check : IO Unit := do
   IO.ofExcept checkGates
   for name in ["ledger","dispatch","mandate","market","title","watch","quorum","review"] do
-    IO.ofExcept (comparePorts (← load s!"books/{name}.law"))
+    IO.ofExcept (comparePorts (← IO.ofExcept (← load s!"books/{name}.law").book.build))
   let model := fun s => Text.read s >>= Book.build
   let constrained := fun s => model ("input x() open\nassume " ++ s ++
     "\ndefine q()\nunder Q if x()")
@@ -183,7 +182,8 @@ def main (args : List String) : IO Unit := do
   if args.isEmpty then return ← Packed.check
   let [a,b,target] := args | throw (IO.userError "expected BOOK OTHER 'question(...)'")
   let q ← IO.ofExcept (Text.atom target)
-  let some w ← IO.ofExcept (Packed.separate (← Packed.load a) (← Packed.load b) q)
+  let (left,right) ← IO.ofExcept (Review.forTarget (← Packed.load a) (← Packed.load b) q)
+  let some w ← IO.ofExcept (Packed.separate left right q)
     | IO.println s!"agree on {q}"
   IO.println s!"{q} differs · {w.left} vs {w.right}"
   for (p,v) in w.setting do IO.println s!"  {p} = {v}"

@@ -182,6 +182,15 @@ async function run(browser){
   await click('#switches input[title=directed]');
   assert.deepEqual(await tallies(),['Yes','No','No','No','Yes']);
   await page.keyboard.press('Escape');
+  await page.evaluate(()=>openDesk('quick'));
+  for(const purpose of ['defect','notice']){
+    await page.evaluate(p=>view.query.choose('excluded',['first','testimony',p]),purpose);
+    const choice=page.locator('#quick .qChoice').first();
+    await choice.waitFor({state:'visible'});
+    assert.equal(await choice.locator(':scope > bdi').textContent(),`excluded(first, testimony, ${purpose})`);
+    assert.equal(await choice.locator('.qUses bdi').textContent(),'no_other_provision(first, testimony)');
+  }
+  await page.keyboard.press('Escape');
   await go('lost');
   await page.setViewportSize({width:390,height:760});
   await click('#browse');

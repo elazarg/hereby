@@ -238,6 +238,25 @@ define accepted()
 
         self.reject(self.compare, reverse, "witness outcomes do not replay")
 
+    def test_ground_identity(self):
+        (self.folder / "before.law").write_text('''type G = D
+input p()
+vary p() = x
+define q()
+under R for g:G if p()
+under "R [g=D]" if not p()
+''')
+        with self.assertRaisesRegex(check.Failure, "ambiguous ground"):
+            self.scenario.run(self.folder, "why q() = R [g=D]")
+
+    def test_ground_cannot_impersonate_a_witness(self):
+        book = self.folder / "before.law"
+        book.write_text('type G = D\ndefine q()\nunder "R [g=D]" if 1 = 1\n')
+        with self.assertRaisesRegex(check.Failure, "ambiguous ground"):
+            self.scenario.run(self.folder, "why q() = R [g=D]!")
+        book.write_text("type G = D\ndefine q()\nunder R for g:G if 1 = 1\n")
+        self.scenario.run(self.folder, "why q() = R [g=D]!")
+
     def test_report_condition(self):
         self.reject(self.reports, lambda r: True, "wrong reports condition")
 

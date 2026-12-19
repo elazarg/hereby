@@ -49,6 +49,7 @@ private def align (a b : Compose.Assembly) (varying : List String) : Except Stri
     throw "different passages, issues or reading catalogues"
   for (t,u) in a.readings.zip b.readings do
     unless t.cells == u.cells do throw s!"different selectors for {t.issue.id}"
+    unless t.encoding == u.encoding do throw s!"different selector meanings for {t.issue.id}"
     if !varying.contains t.issue.id && t != u then throw s!"fixed issue changed for {t.issue.id}"
   (Text.checkRecovery (common a varying) (common b varying)).mapError fun msg =>
     s!"not comparable outside the selected readings — {msg}"

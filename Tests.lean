@@ -58,6 +58,10 @@ private def circuits : IO Unit := do
   let he ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
   let other ← get (Text.Lexicon.read "type classe\ninput donnée\nif si\nand et\nunder règle")
   expect (Text.Lexicon.read "yes no").toOption.isNone "ambiguous dictionary"
+  expect (Text.Lexicon.read "and -").toOption.isNone "subtraction used as a connective"
+  let (quoted,translated) ← get (Text.transcribe "define q()\nunder \\\"hello\" if 1 = 1" {} he)
+  get (Text.checkRecovery quoted (← get (Text.read translated he)))
+  check (← get quoted.build) "q()" "never" {repeal := ["\"hello\""]}
   let files ← System.FilePath.readDir "books"
   for file in files do
     unless file.fileName.endsWith ".law" do continue
@@ -2029,6 +2033,11 @@ private def readingCatalogues : IO Unit := do
   bad (Readings.compare [strict,{relaxed with book := changed}] target) "evidence changed"
   bad (Readings.compare [strict,strict] target) "overlapping reading profiles"
   bad (Readings.compare [strict,drivers] target) "different passages"
+  let [overtimeTopic] := dairy.readings | throw (IO.userError "expected the distribution issue")
+  let reversed ← get (Readings.attach [] dairy.book overtimeTopic.issue
+    ["by","distribution_separate()","drivers","dairy"])
+  bad (Readings.compare [dairy,{dairy with readings := reversed}] ⟨"exempt",["driver"]⟩)
+    "different selector meanings"
   bad (Readings.compare [strict] target ["typo"]) "unknown issue"
   let some topic := sentencing.readings.head? | throw (IO.userError "missing reading catalogue")
   let bind := ["by","use_completed()","completed","attempt"]

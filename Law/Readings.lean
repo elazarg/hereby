@@ -44,6 +44,8 @@ structure Variant where
 structure Topic where
   issue : Issue
   cells : List String
+  -- Values in cell order for each choice, before any evidence is fixed.
+  encoding : List (String × List Bool)
   variants : List Variant
   deriving DecidableEq, ToJson
 
@@ -93,20 +95,26 @@ def singleChoice (b : Book) (i : Input) : Bool :=
       name == i.name && x == y && i.sorts == [t]
     | _ => false
 
+private def byCells (b : Book) (q : Issue) (cells : List Atom)
+    (code : String → List Bool) : Except String Topic := do
+  let es ← cells.mapM (selector b)
+  let encoding := q.choices.map fun v => (v.id,code v.id)
+  let variants := encoding.filterMap fun (id,values) => do
+    let settings ← (es.zip values).mapM fun (e,v) => setting e v
+    return Variant.mk id settings.flatten
+  return ⟨q,cells.map Atom.text,encoding,variants⟩
+
 private def resolve (b : Book) (q : Issue) (args : List String) : Except String Topic := do
   let ids := q.choices.map Choice.id
   match args with
   | ["as",id] =>
     let some v := q.choices.find? (·.id == id) | throw s!"unknown reading {id}"
     if v.grounds.isEmpty then throw s!"a fixed implementation needs a ground for {id}"
-    return ⟨q,[],[⟨id,[]⟩]⟩
+    return ⟨q,[],[],[⟨id,[]⟩]⟩
   | ["by",cell,yes,no] =>
     unless ids.length == 2 && yes != no && ids.contains yes && ids.contains no do
       throw s!"bind the two readings of {q.id} once each, in yes/no order"
-    let a ← Text.atom cell
-    let e ← selector b a
-    let vs := ids.filterMap fun id => (setting e (id == yes)).map (Variant.mk id)
-    return ⟨q,[a.text],vs⟩
+    byCells b q [← Text.atom cell] fun id => [id == yes]
   | ["by",name] =>
     -- The catalogue must not silently add an assumption. Require the
     -- existing exactly-one constraint in the assembled source.
@@ -117,11 +125,7 @@ private def resolve (b : Book) (q : Issue) (args : List String) : Except String 
       throw s!"readings of {q.id} must match the members of {sort}"
     unless singleChoice b i do throw s!"expected an explicit count = 1 assumption on {name}"
     let cells := ids.map fun id => Atom.mk name [id]
-    let es ← cells.mapM (selector b)
-    let vs := ids.filterMap fun id => do
-      let settings ← (ids.zip es).mapM fun (other,e) => setting e (id == other)
-      return Variant.mk id settings.flatten
-    return ⟨q,cells.map Atom.text,vs⟩
+    byCells b q cells fun id => ids.map (· == id)
   | _ => throw "expected readings FILE by ATOM YES_ID NO_ID, by INPUT, or as ID"
 
 /-- Fail early on stale references, ambiguous selectors or conflicting IDs. -/

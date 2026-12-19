@@ -258,19 +258,25 @@ class Scenario:
         expected = [] if want == "none" else [g.strip() for g in want.split(";")]
         if any(not g or g == "none" for g in expected):
             raise Failure("expected a list of grounds or none")
-        code, out, err = law(["why", self.write(tmp, self.source(self.base)), query] + flags, self.lex)
-        if code != 0:
-            raise Failure(err or out)
+        answer = self.json_result("why", self.write(tmp, self.source(self.base)), query, *flags)
         got = {}
-        for row in out.split("\n")[1:]:
-            ground, _, condition = row.strip().rpartition("  ")
-            got[ground.strip()] = condition.strip()
-        names = {g.rstrip("!").strip() for g in expected}
+        for row in answer["grounds"]:
+            if row["condition"] is False:
+                continue
+            witness = ", ".join(f"{role}={value}" for role, value in row["witnesses"])
+            name = row["label"] + (f" [{witness}]" if witness else "")
+            if (name in got or name.endswith("!") or name == "none"
+                    or re.search(r" \[[^\]]*=.*\]$", row["label"])):
+                raise Failure(f"ambiguous ground in case notation: {name}")
+            got[name] = row["condition"]
+        names = {g.removesuffix("!").strip() for g in expected}
+        if len(names) != len(expected):
+            raise Failure("duplicate expected ground")
         if set(got) != names:
             raise Failure("expected grounds %s, got %s" % (sorted(names), sorted(got)))
         for g in expected:
-            if g.endswith("!") and got[g.rstrip("!").strip()] != "always":
-                raise Failure("ground %s is not certain: %s" % (g, got[g.rstrip('!').strip()]))
+            if g.endswith("!") and got[g[:-1].strip()] is not True:
+                raise Failure("ground %s is not certain" % g)
 
     def policy(self, tmp, action, reports):
         code, out, err = law(["plan", self.write(tmp, self.source(self.base)), action] + reports, self.lex)

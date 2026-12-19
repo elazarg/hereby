@@ -126,8 +126,13 @@ function makeQuery(box,e,jump){
                 for(const [i,value] of a[answer]){
                   const p=params[i];
                   const line=add(info,'div','','qChoice');
-                  add(line,'bdi',p.key||p.name);
+                  if(p.kind==='provider')add(line,'span',t('outsideAnswer'));
+                  add(line,'bdi',p.name).dir='ltr';
                   add(line,'strong',t(value?'yes':'no'));
+                  if(p.kind==='provider'){
+                    const scope=add(line,'span',t('missingCoverage')+' ','qUses');
+                    add(scope,'bdi',p.key).dir='ltr';
+                  }
                   if(p.uses?.length)add(line,'bdi',p.uses.join(' · '),'qUses').dir='ltr';
                 }
               }

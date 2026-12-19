@@ -1,0 +1,15 @@
+{
+  "relation": "timely",
+  "revisions": [
+    "4b4bb9d4541dc0f13916a7553aaddcc2e99c3dbe05b4252d1272e8723b6489dd",
+    "c737d505fbf8b4280b2ce8dc24461314028a59c177bf01a20c1a8b69ca475906"
+  ],
+  "shared": [
+    [
+      "finding",
+      "receipt"
+    ]
+  ],
+  "beforeOnly": [],
+  "afterOnly": []
+}

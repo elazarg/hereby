@@ -9,6 +9,10 @@
 | 2. Preserve the meaning of an answer | Can a second reader reproduce a reported change, including a change of scope or reason? | [Versioned snapshots and replay](amendments.md#saving-and-replaying-a-result) |
 | 3. Share domain calculations | Can two books rely on one calculation while stating different rules? | [Civil periods](../examples/calendar/README.md) and [exact shares](../library/quantity/README.md), each used by two sources |
 | 4. Compare independent implementations | Can we say precisely where another implementation agrees? | [SQLite pilot](../examples/calendar/README.md#an-independent-calculation) on 38 records |
+| 5. Preserve meaning across interfaces | Do selectors, grounds, provider keys and units survive each handoff? | [Regression checks](milestones.md) |
+| 6. Carry modeling obligations | Do clients inherit shared checks and expose consequential omissions? | In progress |
+| 7. Check generated components | Do the components sent to the evaluator meet the theorem's hypotheses? | Planned |
+| 8. Reproduce an edition | Can another reader rebuild and replay the same attributed answer? | Planned |
 
 Milestones 1 and 2 define the first stability target. The two shared calculations have explicit conventions and independent client checks. The outside comparison remains a bounded pilot. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package, a faster backend and a proof of the whole compiler remain separate proposals.
 

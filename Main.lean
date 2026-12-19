@@ -202,10 +202,22 @@ private def snapshotStatus (message : String) : String := Id.run do
   let count := match msg.splitOn " " with
     | ["query","needs",n,"Boolean","parameters,","enumeration","limit","is",limit]
     | ["across","needs",n,"parameters,","enumeration","limit","is",limit]
+    | ["replay","needs",n,"parameters,","enumeration","limit","is",limit]
     | ["comparison","needs",n,"parameters,","enumeration","limit","is",limit] =>
       if limit == toString Decision.maxParameters then n.toNat? else none
     | _ => none
   return if count.any (· > Decision.maxParameters) then "limit" else "invalid"
+
+/-- Independent replay enumerates the joint inputs of each tuple and
+    all its applications, even if the reduced answers are identical. -/
+private def checkReplay (m n : Model) (report : Review.Report) : Except String Unit := do
+  let inputs := fun (book : Model) (a : Atom) =>
+    book.parameters (.cell a :: book.grounds.filterMap fun g =>
+      if g.head == a then some (.ground g) else none)
+  for r in report.results do
+    let count := (inputs m r.target ++ inputs n r.target).eraseDups.length
+    if count > Decision.maxParameters then
+      throw s!"{r.target} — replay needs {count} parameters, enumeration limit is {Decision.maxParameters}"
 
 private def snapshot (read : Reader) (args : List String) : IO UInt32 := do
   let header := [("format",Lean.toJson "law.snapshot/1"),("operation",Lean.toJson args.head?)]
@@ -216,6 +228,7 @@ private def snapshot (read : Reader) (args : List String) : IO UInt32 := do
         let r ← loadSource read other
         let (m,n) ← getResult (Review.models l r name)
         let report ← getResult (Review.review m n name)
+        getResult (checkReplay m n report)
         pure ([(l,m),(r,n)],Output.reviewJson report)
       | op :: file :: q :: flags => do
         unless op == "ask" || op == "why" do throw (IO.userError usage)

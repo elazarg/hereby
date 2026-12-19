@@ -12,7 +12,7 @@ open Law
 /-- What `Model.enumerate` lists when it answers. -/
 def records {α : Type} (m : Model) (ports : List Wire)
     (project : List Parameter → State Wire Bool → α) (o : Options) : List α :=
-  let query := m.focus ports o
+  let query := m.prepare ports o
   (Decision.settings query.parameters).filterMap fun on => do
     let w := Decision.overlay query.parameters on.contains o.base
     guard (m.admissible.eval w)
@@ -24,7 +24,7 @@ theorem enumerate_ok {α : Type} {m : Model} {ports : List Wire}
     {project : List Parameter → State Wire Bool → α} {o : Options}
     {ps : List Parameter} {rows : List α}
     (h : m.enumerate ports project o = .ok (ps,rows)) :
-    ps = (m.focus ports o).parameters ∧ rows = records m ports project o := by
+    ps = (m.prepare ports o).parameters ∧ rows = records m ports project o := by
   unfold Model.enumerate at h
   simp only [bind,Except.bind,pure,Except.pure,throw,throwThe,MonadExceptOf.throw] at h
   repeat' (split at h)
@@ -45,10 +45,10 @@ private theorem guarded {α : Type} (c : Prop) [Decidable c] (x a : α) :
 theorem mem_records {α : Type} (m : Model) (ports : List Wire)
     (project : List Parameter → State Wire Bool → α) (o : Options) (a : α) :
     a ∈ records m ports project o ↔
-      ∃ on ∈ Decision.settings (m.focus ports o).parameters,
-        m.admissible.eval (Decision.overlay (m.focus ports o).parameters on.contains o.base) = true ∧
-        project on ((m.focus ports o).run
-          (Decision.overlay (m.focus ports o).parameters on.contains o.base)) = a := by
+      ∃ on ∈ Decision.settings (m.prepare ports o).parameters,
+        m.admissible.eval (Decision.overlay (m.prepare ports o).parameters on.contains o.base) = true ∧
+        project on ((m.prepare ports o).run
+          (Decision.overlay (m.prepare ports o).parameters on.contains o.base)) = a := by
   simp only [records,List.mem_filterMap,guarded]
 
 /-- The listed events answered in every admissible record, and the
@@ -94,9 +94,17 @@ private theorem overlay_filter (xs : List Parameter) (v base : Parameter → Boo
   funext k
   by_cases hk : k ∈ xs <;> simp [Decision.overlay,hk]
 
-private theorem answers (m : Model) (events : List Wire) (o : Options) (w : Parameter → Bool) :
-    events.map ((m.focus events o).run w) = events.map (m.run w) :=
-  List.map_congr_left fun k hk => Model.focus_correct m events o w k hk
+/-- Preparation preserves the requested events under the evaluation
+    settings. Intermediate wires outside the request need not survive. -/
+private theorem answers (m : Model) (events : List Wire) (o : Options) (v : Parameter → Bool) :
+    let w := Decision.overlay (m.prepare events o).parameters v o.base
+    events.map ((m.prepare events o).run w) = events.map (m.run w) := by
+  intro w
+  apply List.map_congr_left
+  intro k hk
+  apply Model.prepare_correct m events o w _ k hk
+  intro p hp
+  simp [w, Model.prepare_parameters, Decision.overlay, hp]
 
 /-- Every assignment the assumptions admit is a row, with the events
     answered as the whole model answers them there. -/

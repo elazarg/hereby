@@ -80,26 +80,6 @@ private def relationText (id : String) (r : Relation) : List (String × String) 
     let ws := if c.witnesses.isEmpty then "" else " for " ++ rolesText c.witnesses
     (s!"{id}.c{i}", "  under " ++ label ++ ws ++ " if " ++ formulaText c.body)
 
-private def finding : Expr Parameter → Except String (Bool × Option String)
-  | .lit b => return (b,none)
-  | .var (.finding n) => return (true,some n)
-  | .neg (.var (.finding n)) => return (false,some n)
-  | _ => throw "this evidence expression has no written form"
-
-private def facts (b : Book) :=
-  b.evidence.mapM fun (a,e) => do pure (a,← finding e)
-
-/-- Compare the actual source objects, including roles, quantifier scope,
-    provision labels, evidence polarity and shared finding names. -/
-def checkRecovery (b recovered : Book) : Except String Unit := do
-  unless b.domains == recovered.domains do throw "domains changed on publication"
-  unless b.sorts == recovered.sorts && b.categories == recovered.categories do
-    throw "type annotations changed on publication"
-  unless b.inputs == recovered.inputs do throw "input declarations changed on publication"
-  unless b.assumptions == recovered.assumptions do throw "assumptions changed on publication"
-  unless b.relations == recovered.relations do throw "rules changed on publication"
-  unless (← facts b) == (← facts recovered) do throw "evidence changed on publication"
-
 def sortText (name : String) (spec : SortSpec) : String :=
   let (k,v) := match spec with
     | .kind x => ("kind",escape x)

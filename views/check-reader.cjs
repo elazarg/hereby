@@ -74,6 +74,33 @@ async function run(browser){
     assert.deepEqual(problems,[],path);
   }
   console.log('Checked reading and questions in '+books.length+' editions.');
+  // Check the reachable signatures independently, including repeated calls,
+  // recursion, constants and roles inherited from other phrases.
+  const linksChecked=await page.evaluate(()=>{
+    let total=0;
+    for(const b of data)for(const e of b.editions)for(const lang of Object.keys(e.styles)){
+      const calls=new Map();
+      for(const block of e[lang])for(const p of block.parts)
+        if(p.kind==='rule'&&!p.mention)calls.set(p.node,p);
+      for(const p of calls.values()){
+        const paths=relatedRoles(e,lang,p);
+        const seen=new Set([p.target]);
+        for(const id of seen)for(const dep of e.references[id]?.reads||[])seen.add(dep);
+        const wider=[...seen].filter(id=>e.signatures[id].length>e.signatures[p.target].length);
+        if(wider.length!==paths.length||wider.some(id=>!paths.some(r=>r.id===id)))
+          throw Error('Missing related roles in '+b.id+' '+p.code);
+        for(const {args,fields,path,id} of paths){
+          if(path.at(-1).target!==id||args.length!==fields.length||
+             args.some(a=>!['value','role'].includes(a.kind)||a.kind==='role'&&a.node!==a.target))
+            throw Error('Invalid role path in '+b.id+' '+p.code);
+          total++;
+        }
+      }
+    }
+    return total;
+  });
+  assert(linksChecked>0);
+  console.log('Checked '+linksChecked+' paths to additional roles.');
   // Compare every list with the independent occurrence paths in the original
   // style, including negation. Only associative regrouping is allowed.
   const audit=await page.evaluate(()=>{
@@ -231,7 +258,12 @@ async function run(browser){
   await page.waitForFunction(()=>location.hash==='#knesset');
   await go('agency');
   assert.match(await page.innerText('#text'),/לפני שהשולח אישר/);
+  await go('lost?rule=qualifying_act&inspect=returned_to_owner');
+  await page.waitForSelector('#relationships code');
+  assert.equal(await page.innerText('#relationships code'),'returned_to(sender, i, recipient)');
+  assert.equal(await page.innerText('#code'),'returned_to_owner(i)');
   await go('lost');
+  await page.waitForSelector('#popup',{state:'hidden'});
   assert.match(await page.innerText('#text'),/האבידה זולת אם/);
   assert.match(await page.innerText('#text'),/לבעליה, או אם המוצא הודיע/);
   const repeated='#text [lang=he] [data-node="r7.c0.body.r.1"]';
@@ -287,7 +319,50 @@ async function run(browser){
     ops.find(p=>p.kind==='and').kind='or';
     return !alternativeLayout(b,'he',projectionTree(b,view.e));
   }));
+  const returnCall='#text [lang=he] [data-node="r2.c0.body.l"]';
+  const returnItem='#text [lang=he] [data-node="r2.c0.body.l.1"]';
+  const related='#relationships';
+  await page.locator(returnCall).first().hover();
+  await page.keyboard.down('Control');
+  assert.equal(await page.innerText(related+' code'),'returned_to(sender, i, recipient)');
+  assert.equal(await page.getAttribute(returnItem,'data-linked-slot'),'2');
+  await page.keyboard.up('Control');
+  assert.equal(await page.getAttribute(returnItem,'data-linked-slot'),null);
   await click('#insight');
+  await click(returnCall);
+  assert.equal(await page.innerText('#code'),'returned_to_owner(i)');
+  assert.deepEqual(await page.locator('.relPhrase .relSlot').allTextContents(),['המוסר','האבידה','המקבל']);
+  await click('.relTools [aria-expanded]');
+  assert.deepEqual(await page.locator('.relBinding bdi:last-child').allTextContents(),['f:Person','i:Item','p:Person']);
+  assert.deepEqual(await page.locator('.relRoute li button').allTextContents(),
+    ['returned_to_any(f, i)','returned_to(sender, i, p)']);
+  await click('.relBinding');
+  assert(await visible('#supplement [lang=he] [data-node="r19.c0.w.0"].jump'));
+  await click('#back');
+  await click(returnItem);
+  assert.equal(await page.innerText(related+' code .relMatch'),'i');
+  await page.selectOption(related+' select',{label:'handover'});
+  assert.equal(await page.getAttribute(returnItem,'data-linked-slot'),'1');
+  await click('.relTools [aria-expanded]');
+  assert.deepEqual(await page.locator('.relBinding bdi:last-child').allTextContents(),['i:Item','f:Person','p:Person']);
+  await click('.relTools button:nth-child(2)');
+  assert(await visible('#supplement [lang=he] [data-node="r11.c0.body.l"].jump'));
+  await click('#back');
+  await page.selectOption('#language','en');
+  await click('#text [lang=en] [data-node="r2.c0.body.l"]');
+  assert.deepEqual(await page.locator('.relPhrase .relSlot').allTextContents(),
+    ['the sender','the lost item','the recipient']);
+  await click('.relTools button:text-is("Ask")');
+  assert.equal(await page.inputValue('#quick .question'),'returned_to(*, *, *)');
+  await page.keyboard.press('Escape');
+  await page.selectOption('#language','he');
+  const originalViewport=page.viewportSize();
+  await page.setViewportSize({width:320,height:680});
+  await click(returnCall);
+  await click('.relTools [aria-expanded]');
+  assert(await page.evaluate(()=>popup.scrollWidth<=popup.clientWidth+1));
+  await page.keyboard.press('Escape');
+  await page.setViewportSize(originalViewport);
   await click(repeated);
   assert.equal(await page.innerText('#code'),'i:Item');
   assert.match(await page.innerText('#wording'),/קיבל את ‹האבידה› לידיו/);

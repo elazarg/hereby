@@ -268,6 +268,19 @@ function startReader(book,e,which,params,slug,jump){
       if(e.primary.includes(block.origin)){
         findWord(headingPart(block).node,native).el.closest('.pair').scrollIntoView({block:'center'});
       }else showReference(block.origin);
+      // Link to the first direct use within a rule by name, independently
+      // of the paragraph numbers or the order of words in the projection.
+      const test=params.get('inspect');
+      const selected=test&&words.find(({part:p,lang,origin})=>
+        lang===native&&origin.startsWith(block.origin+'.')&&!p.mention&&
+        (p.kind==='rule'?e.references[p.target]?.name===test:
+          p.kind==='input'&&p.target==='input.'+test));
+      if(selected){
+        view.explain=true;
+        refreshSheet();
+        selected.el.scrollIntoView({block:'center'});
+        inspect(selected,true);
+      }
     }
   }
 }

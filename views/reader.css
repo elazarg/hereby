@@ -162,6 +162,36 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 #popup #kind{padding-right:26px}
 #popup .tools button{min-height:32px}
 #popup.preview #owner{display:none}
+#relationships{background:#f4f8f5;border:1px solid #d4e4dd;border-radius:6px;padding:9px 11px;margin:7px 0 12px}
+#relationships .relTitle,#relationships .relTools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#relationships .relTitle{justify-content:space-between}
+#relationships small{letter-spacing:normal;text-transform:none;font-size:13px}
+#relationships select{max-width:100%;font:12px ui-monospace,monospace;padding:3px;direction:ltr}
+#relationships code{display:block;background:none;text-align:left;font-size:14px;padding:6px 0}
+#relationships .relPhrase{font-size:16px}
+#relationships .relSlot{border-radius:3px;padding:1px 2px}
+:is(#reader,#relationships) [data-linked-slot="1"]{background:#dcecff;color:#214e77}
+:is(#reader,#relationships) [data-linked-slot="2"]{background:#eee5fb;color:#58328c}
+:is(#reader,#relationships) [data-linked-slot="3"]{background:#ffebce;color:#783e13}
+:is(#reader,#relationships) [data-linked-slot="4"]{background:#f5dbee;color:#763457}
+:is(#reader,#relationships) [data-linked-slot="5"]{background:#e3eccb;color:#395722}
+#relationships .relMatch{outline:1.5px solid currentColor}
+#relationships .relTools{margin-top:8px}
+#relationships button{font-size:13px;padding:4px 8px}
+#relationships button[aria-expanded=true]{color:white;background:var(--teal)}
+#relationships .relRoute{margin-top:8px;border-top:1px solid #cbddd4}
+#relationships .relRoute small{display:block;margin:9px 0 3px}
+#relationships .relBinding{display:flex;gap:6px;align-items:baseline;justify-content:space-between;width:100%;border:0;margin:2px 0;overflow-wrap:anywhere}
+#relationships .relBinding :is(.relSlot,[dir=ltr]),#relationships .textAction{font:12px/1.45 ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+#relationships ol{margin:0;padding-inline-start:1.4em}
+#relationships li bdi{display:block;color:var(--muted);font-size:12px}
+#relationships .textAction{text-align:left;max-width:100%;padding:2px 0}
+#relationships .relNote{color:var(--muted);font-size:13px;margin-top:5px}
+#popup.preview #relationships :is(select,.relTools),#popup.preview #provenanceDetails:not(.plain){display:none}
+#provenanceDetails{margin-top:6px;padding:5px 0 0;border-color:var(--line);font-size:13px}
+#provenanceDetails summary{color:var(--teal)}
+#provenanceDetails.plain{display:contents}
+#provenanceDetails.plain summary{display:none}
 
 .groundSwitch:has(input:not(:checked)){text-decoration:line-through}
 .scenarioHint,.qUses{font-size:13px;color:var(--muted)}

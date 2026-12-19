@@ -2,6 +2,9 @@
 // projection of the same rules, never a translation of the quoted statute.
 const locales={
   en:{name:'English',dir:'ltr',library:'Library',source:'Source',model:'Rules',ask:'Ask',inspect:'Explain',
+    originDetails:'Source and explanation',moreRoles:'More roles in linked definitions',rolePath:'Trace roles',inputUse:'Find input test',
+    boundHere:'Bindings along this path',callPath:'One path through the rules',
+    structural:'Each step opens the call in its own rule. Which grounds hold depends on the record.',
     reads:'Tests directly',readBy:'Used by these rules',
     fullForm:'Full condition',definitions:'Definitions',index:'All definitions',implementation:'Interpretations',libraryGroup:'Shared definitions',
     options:'Reading options',language:'Language',original:'Source language',translation:'Translated rules',
@@ -24,6 +27,9 @@ const locales={
     help:'Yes applies in every matching record. No applies in none. Depends means both are possible.',
     shortcut:'Press Q to ask',guide:'Choose a question',reading:'Reading',more:'Show more',facts:'Record'},
   he:{name:'עברית',dir:'rtl',shortText:'מקור',shortRules:'כללים',library:'ספרייה',source:'נוסח המקור',model:'כללי המודל',ask:'שאלה',inspect:'הסברים',
+    originDetails:'מקור והסבר',moreRoles:'תפקידים נוספים בהגדרות',rolePath:'מעקב אחר התפקידים',inputUse:'לבדיקת הנתון',
+    boundHere:'מקור התפקידים במסלול זה',callPath:'מסלול אחד בין הכללים',
+    structural:'כל שלב מוביל לביטוי בכלל שבו הוא מופיע. אילו חלופות מתקיימות תלוי בנתוני המקרה.',
     reads:'תנאים שנבדקים ישירות',readBy:'כללים המשתמשים בביטוי',
     fullForm:'התנאי המלא',definitions:'הגדרות',index:'כל ההגדרות',implementation:'פרשנויות',libraryGroup:'הגדרות משותפות',
     options:'אפשרויות קריאה',language:'שפה',original:'שפת המקור',translation:'תרגום הכללים',

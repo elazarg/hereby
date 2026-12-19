@@ -223,6 +223,7 @@ function showBook(book,edition) {
   });
 }
 function highlight(word){
+  clearRoleColors();
   const p=word?.part;
   // The explicit negator has its own span. A direct negative folds
   // both that span and the positive predicate into one expression.
@@ -311,6 +312,13 @@ function describe(word){
   const parent=p.slot && findWord(parentOf(p.node),lang);
   const outer=showClaim(word);
   showReferences(word);
+  showRelationships(word,parent?.part||p);
+  const provenance=byId('provenanceDetails'),plain=byId('relationships').hidden;
+  provenance.classList.toggle('plain',plain);
+  provenance.open=plain;
+  const summary=provenance.querySelector('summary');
+  summary.textContent=t('originDetails',lang);
+  setLanguage(summary,lang);
   if(parent){
     const field=signatures[parent.part.target]?.[p.slot-1]?.[0];
     detail='Argument '+p.slot+(field?' ('+field+')':'')+' in '+parent.part.code+'. '+detail;
@@ -491,22 +499,37 @@ function describe(word){
   }
 }
 function position(word,evt){
-  popup.style.top=popup.style.left='';
+  popup.style.maxHeight=popup.style.top=popup.style.left='';
   if(mobile.matches)return;
   const rects=Array.from(word.el.getClientRects());
   const box=rects.find(r=>evt && r.top<=evt.clientY && r.bottom>=evt.clientY) || rects[0];
   if(!box)return;
+  // A verb can surround its arguments, even across a line break. Keep all
+  // these spans clear. Logical operators can cover entire paragraphs.
+  const id=word.part.slot?parentOf(word.part.node):word.part.node;
+  const phrase=Array.from(word.el.closest('.pair').querySelectorAll('.word'))
+    .filter(el=>el.word.lang===word.lang&&
+      (el.word.part.node===id||el.word.part.slot&&parentOf(el.word.part.node)===id))
+    .flatMap(el=>Array.from(el.getClientRects()));
+  const start=Math.min(box.left,...phrase.map(r=>r.left));
+  const end=Math.max(box.right,...phrase.map(r=>r.right));
+  const above=Math.min(box.top,...phrase.map(r=>r.top))-20;
+  const below=innerHeight-Math.max(box.bottom,...phrase.map(r=>r.bottom))-20;
   const {offsetWidth:w,offsetHeight:h}=popup;
-  let left=Math.min(innerWidth-w-12,Math.max(12,box.left+(box.width-w)/2));
-  if(box.top<h+10 && box.bottom+h+20>innerHeight){
-    if(box.right+w+24<innerWidth)left=box.right+12;
-    else if(box.left>w+24)left=box.left-w-12;
-  }
-  const below=box.bottom+10;
-  const top=below+h<innerHeight-10 || (box.top<h+10 && below<innerHeight/2)
-    ?Math.min(innerHeight-h-10,below):Math.max(10,box.top-h-10);
+  let left=Math.min(innerWidth-w-12,Math.max(12,box.left+(box.width-w)/2)),top;
+  if(below>=h)top=innerHeight-below-10;
+  else if(above>=h)top=above-h+10;
+  else if(end+w+24<innerWidth||start>w+24){
+    left=end+w+24<innerWidth?end+12:start-w-12;
+  }else if(Math.max(above,below)>=220){
+    popup.style.maxHeight=Math.max(above,below)+'px';
+    top=above>=below?10:innerHeight-below-10;
+  }else if(box.right+w+24<innerWidth)left=box.right+12;
+  else if(box.left>w+24)left=box.left-w-12;
+  top??=Math.min(innerHeight-h-10,Math.max(10,box.top-h/2));
   popup.style.left=left+'px';popup.style.top=top+'px';
 }
+byId('provenanceDetails').ontoggle=()=>{if(active)position(active)};
 function inspect(word,lock,evt){
   active=word; pinned=lock;
   popup.scrollTop=0;

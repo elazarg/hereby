@@ -610,7 +610,7 @@ def render_html(payload):
                         ("READER", "reader.js"), ("READER_CSS", "reader.css"), ("QUERY", "query.js"),
                         ("TREE", "tree.js"), ("TREE_CSS", "tree.css"),
                         ("PHRASING", "phrasing.js"), ("REFERENCE", "reference.js"),
-                        ("BINDINGS", "bindings.js"), ("LOCALES", "locales.js"),
+                        ("BINDINGS", "bindings.js"), ("RELATIONSHIPS", "relationships.js"), ("LOCALES", "locales.js"),
                         ("OUTCOMES", "outcomes.js"), ("CIRCUIT", "circuit.js"),
                         ("READINGS", "readings.js"), ("EXPLORE", "explore.js"), ("EXPLORE_CSS", "explore.css")]:
         template = template.replace(f"/*{token}*/", Path("views", file).read_text(encoding="utf-8"))

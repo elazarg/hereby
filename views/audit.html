@@ -343,9 +343,12 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <p id="gloss" hidden></p>
 <code id="code" dir="ltr"></code>
 <div class="tools"><button id="jump">Definition</button><button id="otherPhrase" hidden></button><button id="exploreRule" hidden>Explore results</button><button id="line"></button><button id="next">Next use</button></div>
+<section id="relationships" hidden></section>
+<details id="provenanceDetails"><summary></summary>
 <div id="groundName" hidden></div><div id="owner" hidden></div>
-<div id="claimView" hidden></div>
 <p id="explanation"></p>
+</details>
+<div id="claimView" hidden></div>
 <div id="references" hidden></div>
 <div id="evidence" hidden></div>
 <div id="wording" hidden></div>
@@ -361,6 +364,7 @@ const add = (parent, tag, text, cls='') => {
   const e=document.createElement(tag); e.className=cls; e.textContent=text; parent.append(e); return e;
 };
 /*LOCALES*/
+/*RELATIONSHIPS*/
 /*INSPECTOR*/
 /*STYLES*/
 /*REVIEW*/

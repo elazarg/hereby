@@ -885,6 +885,17 @@ under Ground if applies \"1. commencement\" effective(x)
 define possible()
 under Possible if across some (seen(@Ada)) (some x:Applicant (reason(x)))"
     IO.FS.writeFile (dir / "record.law") "yes registered(Ada)"
+    IO.FS.createDir (dir / "rules")
+    IO.FS.writeFile (dir / "rules" / "module.parts") "include inner.parts"
+    IO.FS.writeFile (dir / "rules" / "inner.parts") "book ../rule.law as x"
+    let nested ← assemble "include rules/module.parts\nrecord record.law as x"
+    check (← get nested.book.build) "x.effective(Ada)" "?x.vote"
+    expect ((← get (nested.trace "x.effective")).any (·.contains "rules/../rule.law as x"))
+      "lost origin of included part"
+    invalid "include rules/module.parts\ninclude rules/module.parts" "duplicate domain"
+    invalid "include rules/module.parts as z" "expected include PATH"
+    IO.FS.writeFile (dir / "rules" / "inner.parts") "include ../test.parts"
+    invalid "include rules/module.parts" "circular manifest inclusion"
     let a ← assemble "book rule.law as x\nbook rule.law as y\nrecord record.law as x"
     let both ← get a.book.build
     let domain ← get both.possible

@@ -247,8 +247,35 @@ private structure Request where
   context : Binding
   location : String
 
-/-- Only the manifest loader reads files. Components themselves use the
-    ordinary text reader, without nested imports or executable code. -/
+private structure Directive where
+  base : Option System.FilePath
+  location : String
+  words : List String
+
+private def Directive.relative (d : Directive) (file : String) : String :=
+  match d.base with
+  | none => file
+  | some dir => (dir / file).toString
+
+/-- Include directives before resolving any part. Paths retain the declaring
+    file's directory. Real paths are used only for detecting cycles. -/
+private partial def directives (path : System.FilePath) (base : Option System.FilePath := none)
+    (stack : List System.FilePath := []) : IO (Array Directive) := do
+  let real ← IO.FS.realPath path
+  if stack.contains real then throw (IO.userError s!"{path} — circular manifest inclusion")
+  let mut result := #[]
+  for (raw,i) in (← IO.FS.readFile path).splitOn "\n" |>.zipIdx do
+    let d : Directive := ⟨base,s!"{path}:{i+1}",Library.words raw⟩
+    match d.words with
+    | [] => continue
+    | ["include",file] =>
+      let child : System.FilePath := d.relative file
+      result := result ++ (← directives (path.parent.getD "." / file) child.parent (real :: stack))
+    | "include" :: _ => throw (IO.userError s!"{d.location} — expected include PATH")
+    | _ => result := result.push d
+  return result
+
+/-- Only the manifest loader reads files. Rule fragments remain ordinary text. -/
 def load (path : System.FilePath) : IO Assembly := do
   let dir := path.parent.getD "."
   let mut files : Array Fragment := #[]
@@ -258,33 +285,32 @@ def load (path : System.FilePath) : IO Assembly := do
   let mut catalogues := #[]
   let mut supply := #[]
   let mut extend := #[]
-  for (raw,i) in (← IO.FS.readFile path).splitOn "\n" |>.zipIdx do
-    let words := Library.words raw
-    let loc := s!"{path}:{i+1}"
-    match words with
-    | [] => continue
+  for d in (← directives path) do
+    let loc := d.location
+    match d.words with
     | "use" :: file :: "as" :: name :: tail =>
       let (expected,rest) := match tail with
         | "expect" :: identity :: more => (some identity,more)
         | _ => (none,tail)
       let context ← checked loc (contextRoles rest)
-      requests := requests.push ⟨file,name,expected,context,loc⟩
+      requests := requests.push ⟨d.relative file,name,expected,context,loc⟩
     | ["bind",key,target] =>
       let owner :: param := key.splitOn "." | throw (IO.userError s!"{loc} — expected instance.parameter")
       if owner.isEmpty || param.isEmpty then throw (IO.userError s!"{loc} — expected instance.parameter")
       bindings := bindings.push (owner,String.intercalate "." param,target)
     | "readings" :: file :: args =>
-      let data ← checked loc (Lean.Json.parse (← IO.FS.readFile (dir / file)))
+      let data ← checked loc (Lean.Json.parse (← IO.FS.readFile (dir / d.relative file)))
       let issue ← checked loc (Lean.fromJson? data : Except String Readings.Issue)
       catalogues := catalogues.push (loc,issue,args)
-    | ["terms",file] => terms := terms.push (dir / file)
+    | ["terms",file] => terms := terms.push (dir / d.relative file)
     | ["extend",name] => extend := extend.push name
     | ["supply",name] => supply := supply.push name
     | kind :: file :: rest =>
+      let file := d.relative file
       let category ← checked loc (layer kind)
       let opts ← checked loc (partOptions rest)
       let lex ← match opts.lexicon with
-        | some f => checked f (Text.Lexicon.read (← IO.FS.readFile (dir / f)))
+        | some f => checked f (Text.Lexicon.read (← IO.FS.readFile (dir / d.relative f)))
         | none => pure ({} : Text.Lexicon)
       let (context,rest) := opts.rest.span (· != "sharing")
       let key ← checked loc (contextRoles context)

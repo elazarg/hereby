@@ -236,6 +236,20 @@ chapters = {
         ("V", "proposed()", "Is there a proposal through either route?"),
         ("V", "entrenched(Z)", "Does the equal suffrage proviso block the change?"),
         ("V", "valid(Z,20300102)", "Is the amendment valid by the second day?")]),
+    "electoral": ("Six electors and two lists",
+        "Each office has a 3–2–1 return. The House can choose from three people and the Senate "
+        "from two. Check the individual papers, then the reported figures. A procedural objection "
+        "does not itself change the count in this model.",
+        ["died"], [
+        ("II.1.4", "uniform_day()", "Did Congress prescribe one voting day nationwide?"),
+        ("II.1.4", "timely_ballot(One,for_vice)", "Was elector One’s vice-presidential ballot cast on the assigned day?"),
+        ("A.XII", "distinct_papers(One)", "Did One use separate papers?"),
+        ("A.XII", "home_test(One)", "Does at least one choice live outside One’s jurisdiction?"),
+        ("A.XII", "ballot_checks(One)", "Do both ballots pass all the modeled procedural tests?"),
+        ("A.XII", "certified(for_vice)", "Does the attested vice-presidential tally reconcile?"),
+        ("A.XX.4", "may_provide(House,Cy)", "May Congress provide for Cy’s death in the House choice?"),
+        ("A.XX.4", "may_provide(Senate,Cy)", "What about the Senate choice?"),
+        ("A.XX.4", "death_case(House,Cy)", "Did Cy die while the House choice was pending?")]),
     "assembly": ("When must Congress meet?",
         "Follow the change of calendar into 1934. A hypothetical statute appoints January 4. "
         "The record can contain two openings, one, or neither. Test the annual minimum separately "
@@ -261,6 +275,11 @@ chapters = {
 }
 
 settings = {
+    "joint": "Elector One puts both choices on white paper",
+    "late": "One’s blue paper is dated a day late",
+    "ben_local": "Ben lives in the same jurisdiction as One",
+    "split": "Congress prescribes a different day for the District",
+    "died": "Cy dies after the counts while both contests remain open",
     "move": "The act appointing January 4 governs the 1934 meeting",
     "early": "Congress meets on January 4 at 11:59",
     "noon": "Congress meets on January 3 at noon",

@@ -78,8 +78,8 @@ The unit is a clause of the original Constitution, a numbered amendment section 
 | II.1.1 | Term and office assumed, see XX.1 for handover | Context | | |
 | II.1.2 | Elector entitlement under full appointment. Individual elector disqualifications are open. | Rule | [election](election.law) | `full_count(b:poll.Body)` |
 | II.1.3 | Original electoral procedure, replaced by XII | Context | | |
-| II.1.4 | Timing of elector selection and voting | Open | | |
-| II.1.5 | Citizenship finding plus age and years of residence | Assessment | [election](election.law) | `eligible_for_office(p:poll.Line)` |
+| II.1.4 | Uniformity of prescribed voting days, separately from each ballot’s timing. Timing of appointments remains open. | Rule | [electors](electors.law) | `uniform_day()` |
+| II.1.5 | Citizenship finding plus age and years of residence | Assessment | [qualifications](qualifications.law) | `eligible_for_office(p:poll.Line)` |
 | II.1.6 | Original succession language. See XXV for current modeled branches. | Context | | |
 | II.1.7 | Compensation changes during the elected term and additional emoluments from the United States or a State | Assessment | [service](service.law) | `pay_violation(job:Post)` |
 | II.1.8 | Entry into execution of the office after the prescribed oath or affirmation. Wording is assessed by the provider. | Rule | [service](service.law) | `entry_violation()` |
@@ -142,7 +142,7 @@ The unit is a clause of the original Constitution, a numbered amendment section 
 | Unit | Point covered or still open | Grade | Definition | Relation |
 | --- | --- | --- | --- | --- |
 | A.XI | Literal party and suit categories for an individual suing a State. No broader sovereign immunity doctrine or exceptions. | Reading | [civil](civil.law) | `eleventh_bar()` |
-| A.XII | Separate ballots, majorities, contingent elections and vice presidential qualifications. Superseded deadline excluded. | Reading | [election](election.law) | `eligible_for_vice(p:poll.Line)` |
+| A.XII | Distinct ballots, residence restriction, reconciliation, majorities, contingent elections and vice presidential qualifications. Superseded deadline excluded. | Reading | [qualifications](qualifications.law) | `eligible_for_vice(p:poll.Line)` |
 | A.XIII.1 | Within US jurisdiction. This reading applies the punishment exception to involuntary servitude. Penal purpose and conviction must concern the same crime. | Reading | [civil](civil.law) | `thirteenth_violation()` |
 | A.XIII.2 | Congressional enforcement of abolition of slavery. Suitability of the measure for this specific guarantee is assessed externally. | Assessment | [powers](powers.law) | `enforcement_power(m:Measure,protection:Protection)` |
 | A.XIV.1 | Citizenship by birth or naturalization, State residence, national privileges, due process and equal protection. The rights assessments come from the record. | Assessment | [civil](civil.law) | `state_violation()` |
@@ -161,13 +161,13 @@ The unit is a clause of the original Constitution, a numbered amendment section 
 | A.XX.1 | Presidential term at the January 20 boundary. Congressional terms open. | Rule | [opening](opening.law) | `new_term_authority(p:poll.Line,minute:Minute)` |
 | A.XX.2 | Third of January at noon, separate annual minimum and two readings of the hour on a day appointed by law. | Reading | [assembly](assembly.law) | `proper_start(t:Date,k:Minute)` |
 | A.XX.3 | Death, absence of choice, failure to qualify and need for a statutory fallback | Reading | [opening](opening.law) | `acting_at_start(p:poll.Line)` |
-| A.XX.4 | Death among contingent election candidates | Open | | |
+| A.XX.4 | Scope of congressional provision for death within each chamber’s choice pool. The example uses the interval from certification until the decision. | Reading | [contingency](contingency.law) | `death_case(h:Chamber,p:poll.Line)` |
 | A.XX.5 | Commencement of sections 1 and 2 on the first October 15 strictly after effective ratification. | Reading | [assembly](assembly.law) | `sections_in_force(t:Date)` |
 | A.XX.6 | Legislative ratification within seven years of submission, including the anniversary | Reading | [ratification](ratification.law) | `timely(a:Article)` |
 | A.XXI.1 | Repeal of XVIII | Rule | [ratification](ratification.law) | `repealed(a:Article, t:Date)` |
 | A.XXI.2 | Shipment into a covered jurisdiction for delivery or use there contrary to its law | Assessment | [liquor](liquor.law) | `shipment_bar(t:Date)` |
 | A.XXI.3 | Convention ratification in seven years | Reading | [ratification](ratification.law) | `timely(a:Article)` |
-| A.XXII.1 | Election cap and the service test. Historical transition excluded. | Assessment | [election](election.law) | `election_bar(p:poll.Line)` |
+| A.XXII.1 | Election cap and the service test. Historical transition excluded. | Assessment | [qualifications](qualifications.law) | `election_bar(p:poll.Line)` |
 | A.XXII.2 | Legislative ratification within seven years of submission, including the anniversary | Reading | [ratification](ratification.law) | `timely(a:Article)` |
 | A.XXIII.1 | District allotment cap, with the two Senate seats added in the full count | Rule | [election](election.law) | `district_electors(total:Electors)` |
 | A.XXIII.2 | Congressional enforcement of presidential electors for the District. Suitability of the measure for this specific guarantee is assessed externally. | Assessment | [powers](powers.law) | `enforcement_power(m:Measure,protection:Protection)` |

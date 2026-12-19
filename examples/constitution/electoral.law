@@ -1,0 +1,70 @@
+# Hypothetical full return. The final tally and the individual papers
+# are independent records. Congress has yet to choose either officer.
+type Seats = 1
+type Electors = 3
+type Moment = 1, 2, 3, 4, 5
+type Place = Western, District
+type Elector = One, Two, Three, Four, Five, Six
+type Paper = white, blue
+type VoteDay = 10, 11
+yes house_seats(West,1)
+yes least_populous(West)
+yes district_house_equivalent(1)
+yes candidate(for_president,Ada)
+yes candidate(for_president,Ben)
+yes candidate(for_president,Cy)
+yes candidate(for_president,Drew)
+yes candidate(for_vice,Ben)
+yes candidate(for_vice,Ada)
+yes candidate(for_vice,Cy)
+yes attested(for_president)
+yes attested(for_vice)
+yes count_event(House,1)
+yes count_event(Senate,2)
+vary death(Cy,3) = died
+yes delegation(Western,West)
+yes appointed(Western,One)
+yes appointed(Western,Two)
+yes appointed(Western,Three)
+yes appointed(District,Four)
+yes appointed(District,Five)
+yes appointed(District,Six)
+yes elector_home(One,Western)
+yes elector_home(Two,Western)
+yes elector_home(Three,Western)
+yes elector_home(Four,District)
+yes elector_home(Five,District)
+yes elector_home(Six,District)
+yes candidate_home(Ada,Western)
+vary candidate_home(Ben,Western) = ben_local
+vary candidate_home(Ben,District) = not ben_local
+yes candidate_home(Cy,District)
+yes prescribed(Western,10)
+vary prescribed(District,10) = not split
+vary prescribed(District,11) = split
+yes mark(One,white,for_president,Ada)
+vary mark(One,white,for_vice,Ben) = joint
+vary mark(One,blue,for_vice,Ben) = not joint
+yes mark(Two,white,for_president,Ada)
+yes mark(Two,blue,for_vice,Ben)
+yes mark(Three,white,for_president,Ada)
+yes mark(Three,blue,for_vice,Cy)
+yes mark(Four,white,for_president,Ben)
+yes mark(Four,blue,for_vice,Ada)
+yes mark(Five,white,for_president,Ben)
+yes mark(Five,blue,for_vice,Ada)
+yes mark(Six,white,for_president,Cy)
+yes mark(Six,blue,for_vice,Ben)
+yes cast_on(One,white,10)
+vary cast_on(One,blue,10) = not late
+vary cast_on(One,blue,11) = late
+yes cast_on(Two,white,10)
+yes cast_on(Two,blue,10)
+yes cast_on(Three,white,10)
+yes cast_on(Three,blue,10)
+yes cast_on(Four,white,10)
+yes cast_on(Four,blue,10)
+yes cast_on(Five,white,10)
+yes cast_on(Five,blue,10)
+yes cast_on(Six,white,10)
+yes cast_on(Six,blue,10)

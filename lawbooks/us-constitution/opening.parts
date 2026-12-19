@@ -1,4 +1,4 @@
-book selection.law as poll
-book election.law
+include returns.parts
+book qualifications.law
 book opening.law
 terms opening.terms

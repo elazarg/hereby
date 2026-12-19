@@ -14,9 +14,11 @@ LAW = ROOT / ".lake/build/bin/law"
 # The prose round trip checks an elaborated book. Bind each missing sort to
 # a singleton for type checking only. No values are printed, no facts are
 # supplied, and these shapes must never be used to evaluate the law.
-OPENING = "poll.Line poll.State poll.V poll.Attendance Seats Electors Years EarlierTerm Minute"
+RETURNS = "poll.Line poll.State poll.V poll.Attendance Seats Electors"
+OPENING = RETURNS + " Years EarlierTerm Minute"
 BILLS = "Votes Day Bill Person StateRule"
 SHAPES = {
+    "electors": RETURNS + " Moment Place Elector Paper VoteDay",
     "assembly": "Year Month Ordinal Minute State Date Cutoff Version",
     "states": "State",
     "service": "Amount",
@@ -51,6 +53,8 @@ def project(name):
             symbol = "0"
             if sort in {"Bill", "StateRule", "Measure", "poll.State", "EarlierTerm", "State", "Founder", "Election", "Person", "Witness", "Act"}:
                 symbol = "member"
+            elif sort == "Place":
+                symbol = "District"
             elif sort == "poll.Line":
                 symbol = "not_voting"
             domains.append(f"type {sort} = {symbol}")
@@ -102,13 +106,16 @@ def project(name):
 # Different institutions can use the same name with different signatures.
 # Keep each provision in its own assembly and link through its own definitions.
 ORIGINS = {
+    "contingency": "electors",
     "sitting": "chambers", "powers": "review", "limits": "review",
     "presentment": "handover", "priority": "handover",
-    "election": "opening", "succession": "presidency", "ratification": "prohibition", "liquor": "prohibition",
+    "qualifications": "opening", "election": "opening", "succession": "presidency", "ratification": "prohibition", "liquor": "prohibition",
 }
 # Editorial links between assemblies that explicitly supply these inputs.
 # A matching name in another assembly alone is insufficient.
 SUPPLIERS = [
+    *((context, "final_count", "electors", "Check the count against individual ballots")
+      for context in ("opening", "presidency", "impeachment", "dispute", "handover", "removal")),
     ("handover", "left_office", "removal", "Derive departure from impeachment and conviction"),
     ("presidency", "left_office", "impeachment", "Derive departure from impeachment and conviction"),
     ("review", "exercising", "handover", "Derive authority from the presidential succession rules"),
@@ -145,7 +152,10 @@ ALSO = {
     "I.10.2": "proceeds_violation",
     "I.8.12": "army_limit",
     "I.8.1": "uniformity_bar",
-    "A.XII": "poll.president poll.vice_president",
+    "II.1.2": "electors:filled",
+    "II.1.4": "timely_ballot",
+    "A.XII": "electors:distinct_papers electors:home_test electors:agrees electors:ballot_checks certified poll.president poll.vice_president",
+    "A.XX.4": "may_provide",
     "A.XX.3": "succeeds_at_start needs_statutory_rule",
     "A.XXV.4": "within_four_days timely_decision decision_due",
     "A.XVIII.3": "mode inoperative", "A.XXI.3": "mode inoperative",

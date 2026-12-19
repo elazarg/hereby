@@ -157,6 +157,158 @@ def calendar(folder):
     print("Calendar · sparse years, commencement, deadline, missing records, same day and conflicts")
 
 
+def rankings(folder):
+    """Sort vote recipients directly. Only a tie crossing the cutoff is unresolved."""
+    people = ["Ada", "Ben", "Cy", "Drew"]
+    base = (HERE.parents[1] / "lawbooks/us-constitution/selection.law").read_text()
+    common = [base, "type Line = " + ", ".join([*people, "not_voting"]),
+              "type V = 0, 1, 2, 3, 4, 5, 6", "type Attendance = 0", "type State = One",
+              *[f"yes person({p})" for p in people],
+              "yes ballot(One,Drew)", "yes tally(in_senate,Drew,2)"]
+    path = folder / "count.law"
+    for counts in [(3, 3, 0, 0), (2, 0, 0, 0), (3, 2, 1, 0), (2, 2, 1, 1),
+                   (2, 2, 2, 0), (1, 1, 1, 1), (4, 1, 1, 0), (0, 0, 0, 0)]:
+        totals = dict(zip(people, counts))
+        seats = [n for n in sorted(counts, reverse=True) if n > 0]
+        # A six-elector denominator includes uncast votes. The chamber
+        # attempts to select Drew even when no elector voted for Drew.
+        rows = [*totals.items(), ("not_voting", 6 - sum(counts))]
+        for explicit in (True, False):
+            data = [f"yes tally({office},{p},{n})" for office in ["for_president", "for_vice"]
+                    for p, n in rows if n or explicit]
+            path.write_text("\n".join(common + data) + "\n")
+            for role, gate, choice, limit in [("finalist", "rank_settled", "president", 3),
+                                             ("runner", "vice_rank_settled", "vice_president", 2)]:
+                for p, n in totals.items():
+                    target = f"{role}({p})"
+                    want = False
+                    if n and max(counts) <= 3:
+                        if n in seats[:limit]:
+                            want = outside(f"{gate}({p})", target) if n in seats[limit:] else True
+                    got = json.loads(law("ask", path, target, "--json"))
+                    if got != want:
+                        raise AssertionError((totals, explicit, target, want, got))
+                    if p == "Drew":
+                        elected = json.loads(law("ask", path, f"{choice}(Drew)", "--json"))
+                        if elected != want:
+                            raise AssertionError((totals, explicit, choice, want, elected))
+    print("Rankings · two offices, eight distributions, explicit and omitted zeros, tie providers and attempted selections")
+
+
+def electoral(folder):
+    trial = Trial(folder, "electoral")
+    record, returns = "electoral.law", "offered.law"
+    # Same total and same candidates, one different paper. Keep the
+    # attestation in place and check that the discrepancy is discoverable.
+    flip = ("yes mark(One,white,for_president,Ada)", "yes mark(One,white,for_president,Ben)")
+    trial.change(record, flip)
+    trial.expect("full_count(for_president)", True)
+    trial.expect("certified(for_president)", False)
+    trial.expect("devolves(House)", outside("return_known(House)", "devolves(House)"))
+    trial.expect("choice_pool(House,not_voting)", False)
+    trial.expect("choice_pool(House,Ada)", outside("return_known(House)", "ranked(House, Ada)"))
+    trial.expect("certified(for_vice)", True)
+    trial.fails("attested_lines(for_president, Ada)")
+
+    # Changing where an elector lives and changing who appointed the
+    # elector answer different questions. Neither moves an existing mark.
+    trial.change(record, ("yes appointed(Western,One)", "yes appointed(District,One)"))
+    trial.expect("agrees(for_president,Ada)", True)
+    trial.expect("certified(for_president)", False)
+    trial.fails("complete_appointment(Western)")
+    local = (("vary candidate_home(Ben,Western) = ben_local", "yes candidate_home(Ben,Western)"),
+             ("vary candidate_home(Ben,District) = not ben_local", ""))
+    trial.change(record, *local, ("yes elector_home(One,Western)", "yes elector_home(One,District)"))
+    trial.expect("home_test(One)", True)
+    trial.expect("certified(for_president)", True)
+    trial.change(record, *local, ("yes candidate_home(Ada,Western)", ""))
+    trial.expect("home_test(One)", outside("homes_known(One)", "home_test(One)"))
+    trial.change(record, ("yes cast_on(One,white,10)", ""))
+    trial.expect("timely_ballot(One,for_president)",
+                 outside("dates_reported(One, white)", "same_date(One, white)"))
+    trial.change(record, ("yes prescribed(Western,10)", ""))
+    trial.expect("uniform_day()", outside("calendar_decided()", "uniform_day()"))
+    # The missing order might agree with one of two conflicting dates.
+    # It cannot make them agree with each other.
+    unreported = (("yes prescribed(Western,10)", ""),
+                  ("vary prescribed(District,10) = not split", "yes prescribed(District,10)"),
+                  ("vary prescribed(District,11) = split", ""))
+    for paper in ["blue", "white"]:
+        trial.change(record, *unreported, (f"yes cast_on(Two,{paper},10)", f"yes cast_on(Two,{paper},11)"))
+        trial.expect("ballot_checks(Two)", False)
+        trial.expect("timely_ballot(Two,for_president)",
+                     outside("dates_reported(Two, white)", "same_date(Two, white)"))
+    trial.change(record, *unreported, ("yes cast_on(Two,white,10)", "yes cast_on(Two,white,11)"),
+                 ("yes cast_on(Two,blue,10)", "yes cast_on(Two,blue,11)"))
+    trial.expect("ballot_checks(Two)", False)
+    trial.expect("certified(for_president)", True)
+    trial.change(record, unreported[0], (unreported[1][0], ""), unreported[2],
+                 ("yes cast_on(Two,blue,10)", "yes cast_on(Two,blue,11)"))
+    trial.expect("ballot_checks(Two)", False)
+    trial.change(record, ("yes attested(for_vice)", "no attested(for_vice)"))
+    trial.expect("choice_pool(Senate,Drew)", False)
+    trial.expect("choice_pool(Senate,not_voting)", False)
+    trial.expect("vice_elect(Ben)", outside("certified(for_vice)", "vice_return(Ben)"))
+    law("verify", trial.manifest)
+    trial.change(record, ("type Electors = 3", "type Electors = 4"))
+    trial.fails("district_result()")
+
+    # A choice may be pending before one chamber but not the other.
+    death = "vary death(Cy,3) = died"
+    for t in range(1, 6):
+        trial.change(record, (death, f"yes death(Ben,{t})"), add=["yes close_event(House,4)"])
+        trial.expect("death_case(House,Ben)", 1 < t < 4)
+        trial.expect("death_case(Senate,Ben)", t > 2)
+    # Move the fourth elector and the official return together. Only
+    # the presidential election is now decided by a direct majority.
+    trial.change(record, ("yes mark(Four,white,for_president,Ben)", "yes mark(Four,white,for_president,Ada)"))
+    trial.change(returns, ("yes tally(for_president,Ada,3)", "yes tally(for_president,Ada,4)"),
+                 ("yes tally(for_president,Ben,2)", "yes tally(for_president,Ben,1)"))
+    trial.expect("president_elect(Ada)", True)
+    trial.expect("may_provide(House,Ada)", False)
+    trial.expect("may_provide(Senate,Ada)", True)
+    law("verify", trial.manifest)
+
+    # The Senate has two seats in this record. Neither a partial return
+    # nor a return exceeding its size can establish a winner.
+    trial.reset()
+    for n in [1, 3]:
+        trial.change(returns, add=[f"yes tally(in_senate,Ben,{n})"])
+        trial.expect("poll.seated()", outside("poll.attendance_known()", "poll.seated()"))
+        trial.expect("poll.majority(in_senate,Ben)",
+                     outside("poll.senate_complete()", "poll.senate_majority(Ben)"))
+        trial.fails("senate_accounted()")
+
+    # An actual decision with no date cannot extend the window forever.
+    votes = ["yes ballot(West,Ada)", "yes tally(in_senate,Ben,2)"]
+    trial.change(returns, add=votes)
+    trial.expect("president_elect(Ada)", True)
+    trial.expect("vice_elect(Ben)", True)
+    for chamber in ["House", "Senate"]:
+        trial.expect(f"during_choice({chamber},3)",
+                     outside(f"closure_known({chamber})", f"still_open({chamber}, 3)"))
+    trial.fails("documented_end(House)")
+    trial.change(record, add=["yes close_event(House,3)"])
+    trial.fails("documented_end(Senate)")
+    trial.change(record, add=["yes close_event(House,3)", "yes close_event(Senate,4)"])
+    trial.expect("during_choice(House,3)", False)
+    trial.expect("during_choice(Senate,3)", True)
+    trial.expect("during_choice(Senate,4)", False)
+    law("verify", trial.manifest)
+    trial.change(returns, add=["yes ballot(West,Ada)", "yes tally(in_senate,Ada,2)"])
+    trial.fails("one_choice(Ada)")
+    # The overlapping selections become a violation only when both
+    # offices are certified. A pending return names no actual winner.
+    trial.change(record, ("yes attested(for_president)", "no attested(for_president)"),
+                 add=["yes close_event(Senate,4)"])
+    trial.expect("president_elect(Ada)", outside("certified(for_president)", "presidential_return(Ada)"))
+    trial.expect("vice_elect(Ada)", True)
+    law("verify", trial.manifest)
+    print("Electoral return · misattribution, missing evidence, appointment, result range and independent referrals")
+
+
 if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         calendar(Path(tmp))
+        rankings(Path(tmp))
+        electoral(Path(tmp))

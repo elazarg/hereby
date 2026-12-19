@@ -1,0 +1,23 @@
+# Require one age and one residence assessment for every person on the roll.
+unit Years = year
+input age(poll.Line,Years) closed
+input residence(poll.Line,Years) closed
+input natural_born(poll.Line) open
+input citizen_at_adoption(poll.Line) closed
+input previously_elected(poll.Line,EarlierTerm) closed
+input served_over_two_of_anothers_term(poll.Line) open
+category served_over_two_of_anothers_term = Assessment
+input election_bar_extends_to_vice() open
+assume every p:poll.Line (count duration:Years (age(p,duration)) <= 1 and count duration:Years (residence(p,duration)) <= 1)
+assume every p:poll.Line (p = @not_voting or (some duration:Years (age(p,duration)) and some duration:Years (residence(p,duration))))
+define years_suffice(p:poll.Line)
+  under "II.1.5 Age and residence" for a:Years,r:Years if age(p,a) and a >= 35:Years and residence(p,r) and r >= 14:Years
+define eligible_for_office(p:poll.Line)
+  under "II.1.5 Citizenship" if poll.person(p) and (natural_born(p) or citizen_at_adoption(p)) and years_suffice(p)
+define election_bar(p:poll.Line)
+  under "XXII.1 Elected twice" if poll.person(p) and count prior:EarlierTerm (previously_elected(p,prior)) >= 2
+  under "XXII.1 Long service and one election" if poll.person(p) and served_over_two_of_anothers_term(p) and some prior:EarlierTerm (previously_elected(p,prior))
+define eligible_for_election(p:poll.Line)
+  under "II and XXII Presidential election" if eligible_for_office(p) and not election_bar(p)
+define eligible_for_vice(p:poll.Line)
+  under "XII Qualification with a selected reading of XXII" if eligible_for_office(p) and not (election_bar_extends_to_vice() and election_bar(p))

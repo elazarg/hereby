@@ -23,18 +23,30 @@ input ballot(State, Line) closed
 assume every b:Body (every c:Line (count tallySize:V (tally(b,c,tallySize)) <= 1))
 assume every s:State (count c:Line (ballot(s,c)) <= 1)
 
+# Membership in the list of persons voted for needs a positive return.
+# A reported zero and an omitted tally have the same effect on selection.
+define received(b:Body,c:Line)
+  under "XII Voted for" for w:V if person(c) and tally(b,c,w) and w > 0
+# No vacancies in this reading. Either no Senate vote is reported or
+# every seat must be accounted for, including abstentions and absences.
+define senate_complete()
+  under "No Senate vote" if not some x:Line (some w:V (tally(@in_senate,x,w) and w > 0))
+  under "I.3.1 Two Senators per State" if sum x:Line,tallySize:V (tally(@in_senate,x,tallySize)) = 2 * size State
+define senate_majority(c:Line) when senate_complete()
+  under "XII Majority of all Senators" for w:V if person(c) and tally(@in_senate,c,w) and w > size State
 define majority(b:Body, c:Line)
-  under 12 Majority of the whole number for w:V if person(c) and tally(b,c,w) and 2 * w > sum x:Line, tallySize:V (tally(b,x,tallySize))
+  under "XII Senate return" for amount:V if b = @in_senate and person(c) and tally(b,c,amount) and amount > 0 and senate_majority(c)
+  under 12 Majority of the whole number for w:V if not b = @in_senate and person(c) and tally(b,c,w) and 2 * w > sum x:Line, tallySize:V (tally(b,x,tallySize))
 define above(b:Body, rival:Line, c:Line)
-  under 12 Greater number for w:V if person(rival) and tally(b,c,w) and some tallySize:V (tally(b,rival,tallySize) and tallySize > w)
+  under 12 Greater number for w:V if person(rival) and tally(b,c,w) and w > 0 and some tallySize:V (tally(b,rival,tallySize) and tallySize > w)
 # A tied group straddling the third place needs a resolution outside
 # these clauses. No ordering of names is used to supply one.
 define rank_settled(c:Line)
-  under "No selection required" if not person(c) or some x:Line (majority(@for_president,x))
+  under "No selection required" if not received(@for_president,c) or some x:Line (majority(@for_president,x))
   under "Below the cut" if count rival:Line (above(@for_president,rival,c)) >= 3
-  under "Whole group fits" if count rival:Line (above(@for_president,rival,c) or (person(rival) and some w:V (tally(@for_president,c,w) and tally(@for_president,rival,w)))) <= 3
+  under "Whole group fits" if count rival:Line (above(@for_president,rival,c) or (person(rival) and some w:V (tally(@for_president,c,w) and tally(@for_president,rival,w) and w > 0))) <= 3
 define finalist(c:Line) when rank_settled(c)
-  under 12 Highest numbers not exceeding three if person(c) and not some rival:Line (majority(@for_president,rival)) and some w:V (tally(@for_president,c,w)) and count rival:Line (above(@for_president,rival,c)) < 3
+  under 12 Highest numbers not exceeding three if received(@for_president,c) and not some rival:Line (majority(@for_president,rival)) and count rival:Line (above(@for_president,rival,c)) < 3
 define quorate()
   under 12 Two thirds of the states if 3 * count s:State (not absent(s)) >= 2 * size State
 define chosen(c:Line)
@@ -45,16 +57,18 @@ define president(c:Line)
 # Leave the effect of a tie across the Senate cutoff to a provider too.
 # The extract does not resolve our choice of people versus distinct totals.
 define vice_rank_settled(c:Line)
-  under "No Senate selection required" if not person(c) or some x:Line (majority(@for_vice,x))
+  under "No Senate selection required" if not received(@for_vice,c) or some x:Line (majority(@for_vice,x))
   under "Below the Senate cut" if count rival:Line (above(@for_vice,rival,c)) >= 2
-  under "Whole Senate group fits" if count rival:Line (above(@for_vice,rival,c) or (person(rival) and some w:V (tally(@for_vice,c,w) and tally(@for_vice,rival,w)))) <= 2
+  under "Whole Senate group fits" if count rival:Line (above(@for_vice,rival,c) or (person(rival) and some w:V (tally(@for_vice,c,w) and tally(@for_vice,rival,w) and w > 0))) <= 2
 define runner(c:Line) when vice_rank_settled(c)
-  under 12 Two highest numbers if person(c) and not some rival:Line (majority(@for_vice,rival)) and some w:V (tally(@for_vice,c,w)) and count rival:Line (above(@for_vice,rival,c)) < 2
+  under 12 Two highest numbers if received(@for_vice,c) and not some rival:Line (majority(@for_vice,rival)) and count rival:Line (above(@for_vice,rival,c)) < 2
 define attendance_known()
-  under "Participation suffices" if 3 * sum x:Line, tallySize:V (person(x) and tally(@in_senate,x,tallySize)) >= 2 * sum x:Line, tallySize:V (tally(@in_senate,x,tallySize))
-  under "Attendance return" if some attendance:Attendance (present_nonvoters(attendance))
+  under "Participation suffices" if senate_complete() and 3 * sum x:Line, tallySize:V (person(x) and tally(@in_senate,x,tallySize)) >= 2 * sum x:Line, tallySize:V (tally(@in_senate,x,tallySize))
+  under "Attendance return" if senate_complete() and some attendance:Attendance (present_nonvoters(attendance))
 define seated() when attendance_known()
-  under 12 Two thirds of the Senators if some x:Line (some amount:V (tally(@in_senate,x,amount))) and 3 * (sum x:Line, tallySize:V (person(x) and tally(@in_senate,x,tallySize)) + sum attendance:Attendance (present_nonvoters(attendance))) >= 2 * sum x:Line, tallySize:V (tally(@in_senate,x,tallySize))
+  under 12 Two thirds of the Senators if some x:Line (some amount:V (tally(@in_senate,x,amount) and amount > 0)) and 3 * (sum x:Line, tallySize:V (person(x) and tally(@in_senate,x,tallySize)) + sum attendance:Attendance (present_nonvoters(attendance))) >= 2 * sum x:Line, tallySize:V (tally(@in_senate,x,tallySize))
+define senate_choice(c:Line)
+  under "XII Contingent choice" if runner(c) and seated() and majority(@in_senate,c)
 define vice_president(c:Line)
   under 12 Electors of the Vice-President if majority(@for_vice,c)
-  under 12 Senate if runner(c) and seated() and majority(@in_senate,c)
+  under 12 Senate if senate_choice(c)

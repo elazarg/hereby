@@ -14,6 +14,7 @@
 | 7. Check generated components | Do the components sent to the evaluator meet the theorem's hypotheses? | [Component check and proof](kernel.md#what-lean-establishes) |
 | 8. Reproduce an edition | Can another reader rebuild and replay the same attributed answer? | [Offline pilot](../examples/edition/README.md) |
 | 9. Challenge the transition between legal rules | Does a change of law, conflicting evidence or an unreported event change only the right answers? | [Assembly calendar](../lawbooks/us-constitution/README.md#which-meeting-counts) |
+| 10. Reconcile independent records | Does an individual objection, a mismatched total or a missing event affect the correct office and stage? | [Electoral returns and contingent elections](../lawbooks/us-constitution/README.md#who-can-be-chosen) |
 
 Milestones 1 and 2 define the first stability target. The two shared calculations have explicit conventions and independent client checks. The outside comparison remains a bounded pilot. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package, a faster backend and a proof of the whole compiler remain separate proposals.
 

@@ -14,6 +14,8 @@ sys.path.insert(0, str(HERE.parents[1] / "lawbooks/us-constitution"))
 from provisions import index as provisions
 
 QUERIES = {
+    "II.1.4": ("electoral", "uniform_day()"),
+    "A.XX.4": ("electoral", "death_case(House,Cy)"),
     "I.4.2": ("assembly", "original_day(19321205)"),
     "A.XX.2": ("assembly", "proper_start(19340104,719)"),
     "A.XX.5": ("assembly", "sections_in_force(19331015)"),
@@ -360,6 +362,15 @@ def examples():
     compare("union", ["ninth", "second", "admitted"], lambda ninth, consent, act: {
         "established_between(DE,PA)": ninth, "established_between(DE,VA)": False,
         "admission_clears_test()": consent and act})
+    compare("electoral", ["joint", "late", "ben_local", "split", "died"], lambda joint, late, local, split, died: {
+        "uniform_day()": not split, "timely_ballot(One,for_vice)": joint or not late,
+        "distinct_papers(One)": not joint, "home_test(One)": not local,
+        "ballot_checks(One)": not (joint or late or local or split),
+        "certified(for_president)": True, "certified(for_vice)": True,
+        "devolves(House)": True, "devolves(Senate)": True,
+        "may_provide(House,Cy)": True, "may_provide(Senate,Cy)": False,
+        "may_provide(House,Drew)": False, "death_case(House,Cy)": died,
+        "death_case(Senate,Cy)": False})
     compare("assembly", ["move", "noon", "early", "precise"], lambda move, noon, early, precise: {
         "sections_in_force(19331014)": False, "sections_in_force(19331015)": True,
         "original_day(19321205)": True, "original_day(19331204)": False,
@@ -444,7 +455,7 @@ def changes(tmp):
     expect(manifest, "president_now(top)", "always")
     law("verify", manifest, HERE / "handover.contract")
     report = law("verify", manifest, status=2)
-    if "failed at one_choice()" not in report or "failed at separation(top)" not in report:
+    if "failed at one_choice(top)" not in report or "failed at separation(top)" not in report:
         raise AssertionError(report)
 
     # Vary one role of an act, holding the other two roles fixed.
@@ -613,7 +624,7 @@ def main():
         report = law("verify", book)
         if "verified one_choice " not in report or "verified separation " not in report:
             raise AssertionError((book, report))
-    for book in ["assembly", "amendment", "legislation", "prohibition", "review", "offices", "supremacy"]:
+    for book in ["electoral", "assembly", "amendment", "legislation", "prohibition", "review", "offices", "supremacy"]:
         law("verify", book)
     law("concepts", "amendment", HERE / "legislation.parts", HERE / "dispute.parts")
     examples()

@@ -1,0 +1,17 @@
+language | en
+role t Moment | event T
+role r Moment | event R
+role end Moment | closing event C
+return_known | the electoral return relevant to $1 is certified
+devolves | the right of choice devolves on $1
+ranked | $2 meets the electoral ranking test for $1
+chamber_selected | the recorded vote of $1 selects a person
+closure_known | the closing record for $1 is sufficient
+still_open | the choice before $1 has not closed by $2
+choice_pool | $2 belongs to the selection pool of $1
+may_provide | Congress may provide by law for the death of $2 as a candidate before $1
+count_event | the electoral count relevant to $1 concludes at $2
+close_event | the choice before $1 closes at $2
+death | $1 dies at $2
+during_choice | the choice before $1 is pending at $2
+death_case | the recorded death of $2 falls within the pending choice before $1

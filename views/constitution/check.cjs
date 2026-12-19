@@ -15,7 +15,7 @@ async function run(browser) {
   assert.equal(await page.locator('#toc a').count(), 35);
   assert(await treason.evaluate(n => n.getBoundingClientRect().top < 120));
   const mapped = await page.evaluate(() => Object.values(sections).filter(u => Object.keys(u.groups).length).length);
-  assert.equal(mapped, 117);
+  assert.equal(mapped, 119);
   assert.equal(await page.locator('section .meta button').count(), mapped);
   assert.equal(await page.locator('#toc .tally').count(), 35);
   const enforcement = page.locator('[id="A.XIII.2"]');
@@ -57,6 +57,13 @@ async function run(browser) {
   assert.match(await page.locator('dialog pre').first().innerText(), /^define left_office/);
   await page.click('#back');
   assert.match(await page.locator('dialog pre').first().innerText(), /^input left_office/);
+  await page.keyboard.press('Escape');
+  await page.locator('[id="A.XII"] .link').filter({hasText:'is final'}).first().click();
+  assert.match(await page.locator('dialog pre').first().innerText(), /^input final_count/);
+  await page.click('dialog .supplier');
+  assert.match(await page.locator('dialog pre').first().innerText(), /^define final_count/);
+  await page.locator('dialog .link').filter({hasText:'agrees with the individual records'}).first().click();
+  assert.match(await page.locator('dialog pre').first().innerText(), /^define agrees/);
   await page.keyboard.press('Escape');
   const priority = page.locator('[id="VI.2"] .link');
   await priority.filter({hasText:'some source satisfies'}).first().click();

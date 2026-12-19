@@ -1,6 +1,6 @@
 # Constitution developer cases
 
-These 26 cases are clients of the [Constitution lawbook](../../lawbooks/us-constitution/README.md). Each `.parts` file includes the relevant assembly. The people, rosters, votes, calendars and events live here. All cases are hypothetical except for the selected historical dates in the prohibition and assembly cases. The small federations and names borrowed from historical elections do not reconstruct those elections.
+These 27 cases are clients of the [Constitution lawbook](../../lawbooks/us-constitution/README.md). Each `.parts` file includes the relevant assembly. The people, rosters, votes, calendars and events live here. All cases are hypothetical except for the selected historical dates in the prohibition and assembly cases. The small federations and names borrowed from historical elections do not reconstruct those elections.
 
 From the repository root, run
 
@@ -15,6 +15,7 @@ Open `.lake/constitution-dev/index.html`. Change a finding or reading, expand an
 
 | Record | Useful contrast |
 | --- | --- |
+| [Six electors and two lists](electoral.parts) | Move both choices onto the same paper. The attested counts still reconcile. Cy is third on both lists. Compare the House and Senate when Cy dies. |
 | [Which meeting counts?](assembly.parts) | Move the date by law and vary the opening minute. Compare annual occurrence with compliance under [two readings](hour.readings.json) of the noon rule. |
 | [Who could sign?](handover.parts) | Change who signs the mint bill, then compare resignation and temporary inability. The earlier postal bill is unaffected. |
 | [A seventh Senator](removal.parts) | Keep both signatures fixed. Change attendance by one abstainer. Trace the consequences from concurrence to removal, succession and the second bill. |
@@ -43,6 +44,10 @@ Open `.lake/constitution-dev/index.html`. Change a finding or reading, expand an
 ```sh
 law=.lake/build/bin/law
 d=examples/constitution
+"$law" why "$d/electoral.parts" 'ballot_checks(One)'
+"$law" ask "$d/electoral.parts" 'death_case(House,Cy)'
+"$law" ask "$d/electoral.parts" 'death_case(Senate,Cy)'
+"$law" verify "$d/electoral.parts"
 "$law" why "$d/handover.parts" 'approved_by(mint,Blair)'
 "$law" forget "$d/handover.parts" approved signed.actor
 "$law" verify "$d/handover.parts"
@@ -59,5 +64,7 @@ d=examples/constitution
 The two signature cases share [ballots](ballot.law), [identity and qualification](officers.law), [bills and signatures](signatures.law) and [a client contract](handover.contract). One takes declarations and departures as evidence. The other derives departure from the [Senate proceeding](trial.law). In both, the executive on day 1 signs the postal bill. On day 2, a different person may exercise the powers. Change the day, actor or bill while preserving the remaining signature columns and `forget` can find an outcome that changes. The checks construct those records separately. The first case as written varies the signer.
 
 [The checks](check.py) bind each executable index entry to a concrete question. They compare selected outputs against independently written expectations across all settings, verify client and library contracts, change evidence and withdraw provisions. The presidency contract includes conditions specific to these records, including one exerciser of the powers. A different record may require the unmodeled statutory fallback.
+
+[Record challenges](challenges.py) retain the manifests and inherited contracts. They move the calendar transition, remove evidence and test conflicting dates. The election checks change the [papers](electoral.law) independently of the [reported totals](offered.law), remove an order and vary when the chambers finish. A separate calculation sorts eight vote distributions, checking cutoff ties and confirming that a zero tally has the same effect as an omitted tally.
 
 The browser checks require Playwright and Chromium. After building the respective pages, `node examples/constitution/browser.cjs` compares every guided setting to the explorer and `node views/constitution/check.cjs` tests the independent lawbook reader. The original election and amendment studies in `cases/` remain separate regression baselines.

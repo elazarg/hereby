@@ -1,0 +1,3 @@
+include ../../lawbooks/us-constitution/electors.parts
+record offered.law as poll
+record electoral.law

@@ -1,0 +1,2 @@
+define documented_end(h:Chamber)
+  under "Each chamber selection has a recorded close" if not return_known(h) or closure_known(h)

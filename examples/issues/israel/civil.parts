@@ -1,0 +1,48 @@
+# The five books are unmodified files from lawbook-israel.
+book ../../../../lawbook/lawbook-israel/חוק-השומרים/rules.law as שמירה lexicon ../../../lexicons/he.txt
+book ../../../../lawbook/lawbook-israel/חוק-המכר/rules.law as מכר lexicon ../../../lexicons/he.txt
+book ../../../../lawbook/lawbook-israel/חוק-השכירות-והשאילה/rules.law as שכירות lexicon ../../../lexicons/he.txt within purpose:LeasePoint sharing מועד_העסקה זכות_שימוש_זמנית זכות_להחזיק בתמורה הפרעה_ממשית במושכר נדרש_תיקון הועמד_לרשות_השוכר לא_נפגע_המשכיר_מאי_קיום_נטל תביעה_בשל_אי_התאמה משכיר_ידע_בכריתה שוכר_ידע_בכריתה מבחן_סעיף_11 אחריות_לפי_חוק_השומרים
+book ../../../../lawbook/lawbook-israel/חוק-החוזים-תרופות-בשל-הפרת-חוזה/rules.law as תרופות lexicon ../../../lexicons/he.txt
+book ../../../../lawbook/lawbook-israel/חוק-החוזים-חלק-כללי/rules.law as כללי lexicon ../../../lexicons/he.txt within point:Point sharing מועד_הכריתה כריתה_מוסכמת משא_ומתן
+
+include ../loan-scope.parts
+interpretation defaults.law
+use ../../../library/environment/search.lib as residual expect law.search@1
+bind residual.Reference Default
+bind residual.Version Source
+bind residual.Matter File
+bind residual.eligible admitted
+bind residual.implemented have_test
+bind residual.responds governs
+bind residual.external_answer external_rule
+bind residual.exhaustive certified
+bind residual.match_if_incomplete further_rule
+supply שמירה.דין_מיוחד
+supply מכר.דין_מיוחד
+supply שכירות.הוראות_מיוחדות
+supply כללי.חוק_מיוחד
+
+interpretation links.law
+use ../../../library/correspondence/counterpart.lib as sale expect law.counterpart@1
+bind sale.Question Inquiry
+bind sale.Local שכירות.מקרה
+bind sale.Remote מכר.מקרה
+bind sale.same same_defect
+bind sale.complete all_comparisons
+bind sale.holds comparison
+bind sale.unlisted further_comparison
+supply שכירות.מבחן_סעיף_11
+supply שמירה.דין_שכר_טפל_מכוח_דין_אחר
+supply שכירות.אחריות_לפי_חוק_השומרים
+
+record cases.law
+record register.law
+
+use ../../../library/correspondence/counterpart.lib as debt expect law.counterpart@1
+bind debt.Question Relief
+bind debt.Local מכר.מקרה
+bind debt.Remote תרופות.מקרה
+bind debt.same same_debts
+bind debt.complete all_debts
+bind debt.holds remedy
+bind debt.unlisted further_relief

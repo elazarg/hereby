@@ -63,3 +63,11 @@ Keep the calendar comparison as a reproducible example, with no client-specific 
 The [six examples](../examples/environment/README.md) distinguish source selection, effective dates, substantive tests and coverage. A reviewer found that changing the reference from a different provision to a different enactment, omitting an accepted source class or misclassifying an instrument could silently change a result. The affected interpretations now constrain those choices. The reviewer confirmed that all three original records still pass and all three defective ones fail. The search contract checks each version even where a second witness hides the error in the overall answer.
 
 This pass used the development examples only. Keep [law.search@1](../library/environment/README.md) fixed for the first evaluation on unseen sources.
+
+## Corresponding cases and the scope of exceptions
+
+The first external report used Lease §28 with the Remedies Law. It preserved enforcement and damages as separate questions. The [follow-up](../examples/issues/README.md) exercises five residual clauses in a pinned Israeli lawbook. These are now development cases. Source search stayed fixed. The new library carries questions across uncertain record identities.
+
+The reviewer found that independent unknowns for missing agreements allowed a damages bar on a claim outside its scope. The loan interpretation now shares the underlying facts and checks the implications even with an incomplete roster. Moving a mandatory custody record away from a repair request now fails admission. A missing debt roster leaves the additional set-off ground unresolved. With the reviewer's added benefit, withdrawing the tenant classification changes liability and the repair duty. Conversely a rule specific to repair leaves the classification intact.
+
+The focused case checks 2,048 profiles and two language projections. The external replay checks seven client properties, the library contracts and changes to each reference. These establish finite agreement with the stated readings. They leave the selection of the relevant question and the legal effect of an outside provision to the author.

@@ -1,0 +1,49 @@
+language | en | he
+role agreement שכירות.מקרה | agreement A | הסכם א
+role claim תרופות.מקרה | claim C | תביעה ב
+role test Test | test T | מבחן ג
+role text Text | text V | הוראה ד
+role topic Issue | issue I | סוגיה ה
+role issue תרופות.מקרה | matter M | עניין ח
+role citation Issue | issue Q | סוגיה ו
+role edition Text | provision P | הוראה ז
+value s28a | section 28(a) | סעיף 28(א)
+value s28b | section 28(b) | סעיף 28(ב)
+value loan_breach | the exclusion of enforcement for a loan | שלילת אכיפה בשל הפרת חוזה שאילה
+value nonconformity | a claim about a loaned item's conformity | תביעה בשל אי התאמת המושאל
+value bars_damages | the exclusion of damages | שלילת פיצויים
+value basis | the common basis of the claim | הבסיס המשותף לתביעה
+value damages | the ground for damages | העילה לפיצויים
+value enforcement | the right to enforcement | הזכות לאכיפה
+same_breach | $1 concerns the same breach as $2 | $1 נוגעת לאותה הפרה כמו $2
+all_agreements | all candidate agreements for $1 are listed | כל ההסכמים המועמדים לעניין $1 נכללו ברשימה
+lease_test | $2 satisfies $1 | $2 מקיים את $1
+candidate | $2 is a candidate for $1 in $3 | $2 נבחנת לגבי $1 במסגרת $3
+test_available | a test is supplied for $1 | סופק מבחן עבור $1
+interpreted | a test covers $2 for $1 in $3 | יש מבחן לגבי $2 לעניין $1 במסגרת $3
+excludes | $2 excludes $1 in $3 | $2 שוללת את $1 במסגרת $3
+assessment | the assessor finds that $2 excludes $1 in $3 | לפי ההערכה החיצונית $2 שוללת את $1 במסגרת $3
+all_texts | the search for texts affecting $1 in $2 is certified complete | אושרה שלמות החיפוש לגבי $1 במסגרת $2
+further_exception | an unlisted provision would exclude $1 in $2 | הוראה שאינה ברשימה תשלול את $1 במסגרת $2
+special.witness | $2 qualifies for $1 in $3 | $2 היא הוראה מתאימה לגבי $1 במסגרת $3
+special.indexed | a listed text excludes $1 in $2 | הוראה ברשימה שוללת את $1 במסגרת $2
+special.beyond | an additional text excludes $1 in $2 | הוראה נוספת שוללת את $1 במסגרת $2
+special.found | a special provision excludes $1 in $2 | הוראה מיוחדת שוללת את $1 במסגרת $2
+special.clear | no special provision excludes $1 in $2 | אין הוראה מיוחדת השוללת את $1 במסגרת $2
+loan_chapter | $1 is governed by the loan chapter | פרק השאילה חל על $1
+שכירות.תביעה_בשל_אי_התאמה | the claim under $1 concerns nonconformity | התביעה לפי $1 נוגעת לאי התאמה
+שכירות.משכיר_ידע_בכריתה | the lender knew of the nonconformity on entering $1 | המשאיל ידע על אי ההתאמה בעת כריתת $1
+שכירות.שוכר_ידע_בכריתה | the borrower knew of the nonconformity on entering $1 | השואל ידע על אי ההתאמה בעת כריתת $1
+enforcement_bar | breach of $1 cannot ground enforcement | הפרת $1 אינה עילה לתביעת אכיפה
+damages_bar | nonconformity under $1 cannot ground damages | אי התאמה לפי $1 אינה עילה לפיצויים
+תרופות.הוראה_מיוחדת | a special rule displaces the common basis of $1 | הוראה מיוחדת דוחה את הבסיס המשותף של $1
+תרופות.נשללה_אכיפה_בדין_מיוחד | a special rule bars enforcement in $1 | הוראה מיוחדת שוללת אכיפה במסגרת $1
+תרופות.נשללו_פיצויים_בדין_מיוחד | a special rule bars damages in $1 | הוראה מיוחדת שוללת פיצויים במסגרת $1
+contrary_act | the conduct in $1 was contrary to contract | ההתנהגות נשוא $1 מנוגדת לחוזה
+תרופות.הפרה | breach is established in $1 under this law | נקבעה הפרה לפי חוק זה במסגרת $1
+תרופות.זכאות_לאכיפה | enforcement is available in $1 | יש זכות לאכיפה במסגרת $1
+תרופות.עילה_לפיצויים | a ground for damages exists in $1 | יש עילה לפיצויים במסגרת $1
+another_loan | an unlisted loan concerns the breach in $1 | שאילה שלא נרשמה נוגעת להפרה נשוא $1
+also_nonconforming | an unlisted loan in $1 would involve a claim of nonconformity | שאילה שלא נרשמה במסגרת $1 תכלול טענת אי התאמה
+also_barred | an unlisted nonconformity claim in $1 would fail the knowledge proviso | טענת אי התאמה שלא נרשמה במסגרת $1 לא תעמוד בסייג הידיעה
+further_test | an unlisted counterpart in $2 would satisfy $1 | מקרה מקביל שלא נרשם במסגרת $2 יקיים את $1

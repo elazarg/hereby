@@ -20,6 +20,16 @@ See [Does the book mean what the reader thinks it means?](formalization.md) for 
 
 A provision can ask about another source without naming it. Give the reference an identity and fix the sources, versions, matter and dates it ranges over. Keep catalogue completeness separate from the availability of an executable interpretation. A known exception can decide the search even when the catalogue is incomplete. A missing outside answer must remain visible when it could change the result. See [references to other law](../library/environment/README.md) and [the worked examples](../examples/environment/README.md).
 
+## What counts as the same matter?
+
+Separate the **occurrence** from the **question about it**. Two remedy claims can share one breach. The answer about enforcement can change while the answer about damages stands. First decide which facts must travel together. Then identify the narrowest conclusion affected by the reference.
+
+* Where a statute already accepts distinct exclusions, supply the one it asks for. The [loan interpretation](../examples/issues/loan-scope.law) has separate references for the common basis of a file, enforcement and damages. All use the same file.
+* Where the statute has one applicability input, give it a context when two applications can differ. In the [civil assembly](../examples/issues/israel/civil.parts) the same lease supports a classification and a repair question. The lease facts are shared. The [special-rule test](../examples/issues/israel/defaults.law) can vary by purpose. Export the classification from its intended context even when another rule needs it to decide repair.
+* When a second book has its own names, explain how the two rosters correspond. Use a common key for a mandatory join. An [open correspondence](../library/correspondence/README.md) preserves uncertainty about a pair and shares that uncertainty across questions. An exhaustive list of legal sources alone cannot establish which agreement is the subject of a claim.
+
+Test a change to one ground while observing an independent ground on the **same** facts. Then omit the link and inspect the dependencies. The [five-book replay](../examples/issues/README.md#replay-the-five-books) also checks a change of classification that should propagate through two statutes.
+
 ## What can stay implicit?
 
 Take “the ring was delivered”. There are several ways to make that precise.

@@ -1,0 +1,49 @@
+# The common basis is the applicability of the general law to this file.
+# A Lease record need not have the same local name or even be a loan.
+type Issue = basis, enforcement, damages
+type Text = s28a, s28b
+type Test = loan_breach, nonconformity, bars_damages
+input same_breach(תרופות.מקרה,שכירות.מקרה) open
+input all_agreements(תרופות.מקרה) closed
+
+# The special rule can address damages without ultimately barring them.
+define lease_test(test:Test,agreement:שכירות.מקרה)
+  under "28(b) Breach of a loan" if test = @loan_breach and enforcement_bar(agreement)
+  under "28(a) Claim for nonconformity" if test = @nonconformity and loan_chapter(agreement) and שכירות.תביעה_בשל_אי_התאמה(agreement)
+  under "28(a) Proviso applied" if test = @bars_damages and damages_bar(agreement)
+
+# Fixed edition. Each search asks for a bar to one particular ground.
+# A certificate covers other sources for that question only.
+define candidate(topic:Issue,text:Text,claim:תרופות.מקרה)
+  under "Enforcement text" if topic = @enforcement and text = @s28b
+  under "Damages text" if topic = @damages and text = @s28a
+input test_available(Text) closed
+define interpreted(topic:Issue,text:Text,claim:תרופות.מקרה)
+  under "Supplied interpretation" if test_available(text) and candidate(topic,text,claim)
+define excludes(topic:Issue,text:Text,claim:תרופות.מקרה)
+  under "Enforcement exclusion" if topic = @enforcement and text = @s28b and loan.answer(@loan_breach,claim)
+  under "Damages exclusion" if topic = @damages and text = @s28a and loan.answer(@bars_damages,claim)
+input assessment(Issue,Text,תרופות.מקרה) open
+input all_texts(Issue,תרופות.מקרה) closed
+input further_exception(Issue,תרופות.מקרה) open
+
+# The existing book has three different places to receive the answer.
+# The first affects every ground in this file. A remedy bar goes only
+# to its own place, even if the other remedy concerns the same breach.
+define תרופות.הוראה_מיוחדת(claim:תרופות.מקרה)
+  under "22(b) Common basis" if special.found(@basis,claim)
+define תרופות.נשללה_אכיפה_בדין_מיוחד(claim:תרופות.מקרה)
+  under "22(b) Enforcement" if special.found(@enforcement,claim)
+define תרופות.נשללו_פיצויים_בדין_מיוחד(claim:תרופות.מקרה)
+  under "22(b) Damages" if special.found(@damages,claim)
+
+# If agreements are missing, preserve the same implications as in the
+# known cases. A §28(a) bar entails a claim about nonconformity, which
+# in turn entails a loan. The unlisted assessments are conditional.
+input another_loan(תרופות.מקרה) open
+input also_nonconforming(תרופות.מקרה) open
+input also_barred(תרופות.מקרה) open
+define further_test(test:Test,claim:תרופות.מקרה)
+  under "Further loan" if test = @loan_breach and another_loan(claim)
+  under "Further loan and defect" if test = @nonconformity and another_loan(claim) and also_nonconforming(claim)
+  under "Further defect and no proviso" if test = @bars_damages and another_loan(claim) and also_nonconforming(claim) and also_barred(claim)

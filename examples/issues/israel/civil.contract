@@ -1,0 +1,16 @@
+# Holding a special rule about one remedy must not erase another remedy
+# or the breach. The loan and the rental are separate incidents.
+define enforcement()
+  under "Apply 28(b) to the loan alone" if תרופות.הפרה(@השאלה) and not תרופות.זכאות_לאכיפה(@השאלה) and תרופות.זכאות_לאכיפה(@השכרה)
+define knowledge()
+  under "The stipulated borrower did not know" if loan.answer(@nonconformity,@השאלה) and ((שכירות.משכיר_ידע_בכריתה(@ספר) and תרופות.עילה_לפיצויים(@השאלה)) or (not שכירות.משכיר_ידע_בכריתה(@ספר) and not תרופות.עילה_לפיצויים(@השאלה)))
+define borrowed()
+  under "Import the test without importing the transaction type" if reliance(@ספר) and not מכר.תחולה(@סוג)
+define status()
+  under "The classification feeds custody" if שמירה.שמירה_טפלה(@שער) and שמירה.שמירה_טפלה(@חלון)
+define repair()
+  under "Liability stays with its incident" if שמירה.אחראי(@שער) and not duty_to_repair(@מחסן) and not שמירה.אחראי(@חלון) and duty_to_repair(@חנות)
+define specific()
+  under "The same agreement can have different questions" if negotiation_duty(@הסכם) and ((formed(@הסכם) and not external_rule(@formation,@statute,@talks)) or (not formed(@הסכם) and external_rule(@formation,@statute,@talks)))
+define cumulative()
+  under "The special order only affects the Sale ground" if ((setoff(@סחורה) and (not external_rule(@sale,@order,@goods) or תרופות.חובות_הדדיים_לפי_החוק(@חוב))) or (not setoff(@סחורה) and external_rule(@sale,@order,@goods) and not תרופות.חובות_הדדיים_לפי_החוק(@חוב)))

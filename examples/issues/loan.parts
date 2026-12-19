@@ -1,0 +1,4 @@
+include loan-scope.parts
+book focused.law
+record loan.law
+terms loan.terms

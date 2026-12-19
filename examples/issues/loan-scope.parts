@@ -1,0 +1,22 @@
+interpretation loan-scope.law
+use ../../library/correspondence/counterpart.lib as loan expect law.counterpart@1
+bind loan.Question Test
+bind loan.Local תרופות.מקרה
+bind loan.Remote שכירות.מקרה
+bind loan.same same_breach
+bind loan.complete all_agreements
+bind loan.holds lease_test
+bind loan.unlisted further_test
+use ../../library/environment/search.lib as special expect law.search@1
+bind special.Reference Issue
+bind special.Version Text
+bind special.Matter תרופות.מקרה
+bind special.eligible candidate
+bind special.implemented interpreted
+bind special.responds excludes
+bind special.external_answer assessment
+bind special.exhaustive all_texts
+bind special.match_if_incomplete further_exception
+supply תרופות.הוראה_מיוחדת
+supply תרופות.נשללה_אכיפה_בדין_מיוחד
+supply תרופות.נשללו_פיצויים_בדין_מיוחד

@@ -1,0 +1,21 @@
+# Minimal client of the same adapter used by the complete statute files.
+# The record stipulates the rest of the Remedies tests for these claims.
+input loan_chapter(שכירות.מקרה) closed
+input שכירות.תביעה_בשל_אי_התאמה(שכירות.מקרה) closed
+input שכירות.משכיר_ידע_בכריתה(שכירות.מקרה) open
+input שכירות.שוכר_ידע_בכריתה(שכירות.מקרה) open
+define enforcement_bar(agreement:שכירות.מקרה)
+  under "28(b) No enforcement" if loan_chapter(agreement)
+define damages_bar(agreement:שכירות.מקרה)
+  under "28(a) No damages unless only the lender knew" if loan_chapter(agreement) and שכירות.תביעה_בשל_אי_התאמה(agreement) and not (שכירות.משכיר_ידע_בכריתה(agreement) and not שכירות.שוכר_ידע_בכריתה(agreement))
+
+input תרופות.הוראה_מיוחדת(תרופות.מקרה) closed
+input תרופות.נשללה_אכיפה_בדין_מיוחד(תרופות.מקרה) closed
+input תרופות.נשללו_פיצויים_בדין_מיוחד(תרופות.מקרה) closed
+input contrary_act(תרופות.מקרה) closed
+define תרופות.הפרה(claim:תרופות.מקרה)
+  under "1 Breach on these facts" if contrary_act(claim) and not תרופות.הוראה_מיוחדת(claim)
+define תרופות.זכאות_לאכיפה(claim:תרופות.מקרה)
+  under "3 Enforcement on these facts" if תרופות.הפרה(claim) and not תרופות.נשללה_אכיפה_בדין_מיוחד(claim)
+define תרופות.עילה_לפיצויים(claim:תרופות.מקרה)
+  under "10 Damages ground on these facts" if תרופות.הפרה(claim) and not תרופות.נשללו_פיצויים_בדין_מיוחד(claim)

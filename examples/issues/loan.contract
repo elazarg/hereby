@@ -1,0 +1,4 @@
+# These implications belong to this reading of §28, including claims
+# on incomplete rosters. The correspondence library can carry unrelated tests.
+define common_record(claim:תרופות.מקרה)
+  under "Only a claim about a loan can satisfy the nonconformity bar" if (not loan.answer(@bars_damages,claim) or loan.answer(@nonconformity,claim)) and (not loan.answer(@nonconformity,claim) or loan.answer(@loan_breach,claim))

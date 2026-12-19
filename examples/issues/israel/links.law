@@ -1,0 +1,47 @@
+# A borrowed definition. The corresponding comparison can exist without
+# a sale, even when the Sale Law's ordinary rules would be displaced.
+type Inquiry = conformity
+input same_defect(שכירות.מקרה,מכר.מקרה) open
+input all_comparisons(שכירות.מקרה) closed
+input further_comparison(Inquiry,שכירות.מקרה) open
+define comparison(inquiry:Inquiry,s:מכר.מקרה)
+  under "Sale 11 test alone" if inquiry = @conformity and מכר.מבחן_אי_התאמה(s)
+define שכירות.מבחן_סעיף_11(l:שכירות.מקרה)
+  under "Lease 6(b) Adoption" if sale.answer(@conformity,l)
+
+# One custody record per incident, indexed in both books by the same
+# file. A missing mandatory file cannot mean absence of liability.
+assume every k:שמירה.מקרה (count l:שכירות.מקרה (some f:File (custody_file(k,f) and lease_file(l,f))) = 1)
+assume every l:שכירות.מקרה (count k:שמירה.מקרה (some f:File (custody_file(k,f) and lease_file(l,f))) <= 1)
+assume every l:שכירות.מקרה (not שכירות.נדרש_תיקון(l) or some k:שמירה.מקרה (some f:File (custody_file(k,f) and lease_file(l,f))))
+define incident(l:שכירות.מקרה,k:שמירה.מקרה)
+  under "Same custody incident" for f:File if lease_file(l,f) and custody_file(k,f)
+define שמירה.דין_שכר_טפל_מכוח_דין_אחר(k:שמירה.מקרה)
+  under "Lease 24 Status" for l:שכירות.מקרה if incident(l,k) and שכירות.שומר_שכר_טפל(@principal,l)
+define שכירות.אחריות_לפי_חוק_השומרים(l:שכירות.מקרה)
+  under "Lease 7(a) Liability" for k:שמירה.מקרה if incident(l,k) and שמירה.אחראי(k)
+
+# Export each answer in its intended context. Repair can be displaced
+# independently of the tenant classification and the loan provisions.
+define duty_to_repair(l:שכירות.מקרה)
+  under "Lease 7 Repair" if שכירות.חייב_משכיר_לתקן(@repairs,l)
+define reliance(l:שכירות.מקרה)
+  under "Lease 6 Reliance" if שכירות.הסתמכות(@principal,l)
+define loan_chapter(l:שכירות.מקרה)
+  under "Loan chapter" if שכירות.פרק_שאילה(@principal,l)
+define enforcement_bar(l:שכירות.מקרה)
+  under "Loan enforcement" if שכירות.שלילת_אכיפה(@principal,l)
+define damages_bar(l:שכירות.מקרה)
+  under "Loan damages" if שכירות.שלילת_פיצויים(@principal,l)
+
+# Sale 27 preserves other remedies. Observe both grounds for set-off.
+# A positive answer from the other book cannot defeat the Sale route.
+type Relief = offset
+input same_debts(מכר.מקרה,תרופות.מקרה) open
+input all_debts(מכר.מקרה) closed
+input further_relief(Relief,מכר.מקרה) open
+define remedy(kind:Relief,c:תרופות.מקרה)
+  under "Set-off under the Remedies Law" if kind = @offset and תרופות.קיזוז(c)
+define setoff(s:מכר.מקרה)
+  under "Sale 32" if מכר.קיזוז(s)
+  under "Remedies 20" if debt.answer(@offset,s)

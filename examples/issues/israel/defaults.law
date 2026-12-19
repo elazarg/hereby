@@ -1,0 +1,43 @@
+# A single fixed edition. The two possible outside texts are hypothetical.
+# This reading admits an order under "דין אחר", only a statute under
+# "חוק אחר". A source must specifically displace this default.
+type Default = custody, sale, lease, repair, formation, negotiations
+type Source = statute, order
+type LeasePoint = principal, repairs
+type Point = making, bargaining
+define admitted(rule:Default,source:Source,file:File)
+  under "Outside statute" if source = @statute
+  under "Other law includes orders in this reading" if source = @order and (rule = @custody or rule = @sale or rule = @lease or rule = @repair)
+input have_test(Default,Source,File) closed
+input governs(Default,Source,File) open
+input external_rule(Default,Source,File) open
+input certified(Default,File) closed
+input further_rule(Default,File) open
+
+# A docket is an index into the register. Losing a required index entry
+# is malformed, unlike an unanswered assessment about the indexed file.
+input custody_file(שמירה.מקרה,File) closed
+input sale_file(מכר.מקרה,File) closed
+input lease_file(שכירות.מקרה,File) closed
+input contract_file(כללי.מקרה,File) closed
+assume every k:שמירה.מקרה (count f:File (custody_file(k,f)) = 1)
+assume every s:מכר.מקרה (count f:File (sale_file(s,f)) = 1)
+assume every l:שכירות.מקרה (count f:File (lease_file(l,f)) = 1)
+assume every c:כללי.מקרה (count f:File (contract_file(c,f)) = 1)
+
+define שמירה.דין_מיוחד(k:שמירה.מקרה)
+  under "Custody 14" for f:File if custody_file(k,f) and residual.found(@custody,f)
+define מכר.דין_מיוחד(s:מכר.מקרה)
+  under "Sale 4(b)" for f:File if sale_file(s,f) and residual.found(@sale,f)
+define שכירות.הוראות_מיוחדות(purpose:LeasePoint,l:שכירות.מקרה)
+  under "Lease 2(c) Common basis" for f:File if lease_file(l,f) and residual.found(@lease,f)
+  under "Lease 2(c) Repair alone" for f:File if purpose = @repairs and lease_file(l,f) and residual.found(@repair,f)
+define כללי.חוק_מיוחד(point:Point,c:כללי.מקרה)
+  under "General Part 61(a) Formation" for f:File if point = @making and contract_file(c,f) and residual.found(@formation,f)
+  under "General Part 61(a) Bargaining" for f:File if point = @bargaining and contract_file(c,f) and residual.found(@negotiations,f)
+
+# Expose each conclusion only in its own context.
+define formed(c:כללי.מקרה)
+  under "Formation question" if כללי.נכרת(@making,c)
+define negotiation_duty(c:כללי.מקרה)
+  under "Negotiation question" if כללי.חובה_לנהל_משא_ומתן_בתום_לב(@bargaining,c)

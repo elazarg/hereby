@@ -1,0 +1,24 @@
+type שכירות.מקרה = book, shop
+type תרופות.מקרה = loan, rental
+yes loan_chapter(book)
+yes שכירות.תביעה_בשל_אי_התאמה(book)
+vary שכירות.משכיר_ידע_בכריתה(book) = knew
+no שכירות.שוכר_ידע_בכריתה(book)
+yes contrary_act(loan)
+yes contrary_act(rental)
+
+yes same_breach(loan,book)
+no same_breach(loan,shop)
+no same_breach(rental,book)
+yes same_breach(rental,shop)
+yes all_agreements(loan)
+yes all_agreements(rental)
+
+yes test_available(s28a)
+yes test_available(s28b)
+yes all_texts(basis,loan)
+yes all_texts(basis,rental)
+yes all_texts(enforcement,loan)
+yes all_texts(enforcement,rental)
+yes all_texts(damages,loan)
+yes all_texts(damages,rental)

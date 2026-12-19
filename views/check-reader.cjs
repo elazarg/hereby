@@ -234,6 +234,44 @@ async function run(browser){
   await go('lost');
   assert.match(await page.innerText('#text'),/האבידה זולת אם/);
   assert.match(await page.innerText('#text'),/לבעליה, או אם המוצא הודיע/);
+  const repeated='#text [lang=he] [data-node="r6.c0.body.r.1"]';
+  assert.match(await page.innerText('#text'),/בעל הרשות קיבל אותה לידיו/);
+  assert.match(await page.innerText('#text'),/המשטרה דרשה את מסירת אותה אבידה/);
+  await page.selectOption('#language','parallel');
+  assert.match(await page.innerText('#text'),/the occupier took possession of it/);
+  assert.match(await page.innerText('#text'),/police demanded delivery of that item/);
+  await page.selectOption('#language','he');
+  await click('#options');
+  await click('#shortRoles');
+  await page.keyboard.press('Escape');
+  assert.match(await page.innerText('#text'),/בעל הרשות קיבל את האבידה לידיו/);
+  await click('#options');
+  await click('#shortRoles');
+  await page.keyboard.press('Escape');
+  assert(await page.evaluate(()=>{
+    const e=view.e,forms=locales.en.anaphora;
+    const original=e.en.find(b=>b.origin==='r6.c0');
+    const heading=e.en.find(b=>b.origin==='r6');
+    const render=(b,head=heading)=>shortReference(b,projectionTree(b,e),head,forms);
+    const ref=b=>b?.parts.find(p=>p.antecedent);
+    const base=ref(render(original));
+    if(base?.text!=='‹it›'||base.target!=='r6.head.1'||base.antecedent!=='r6.c0.body.l.1')return false;
+    const rival=structuredClone(heading);
+    rival.parts.push({kind:'role',node:'r6.head.2',code:'other:Item',text:'‹another item›'});
+    if(render(original,rival))return false;
+    const different=structuredClone(heading);
+    different.parts.find(p=>p.kind==='rule').pattern='the receipt identifies $1';
+    if(ref(render(original,different))?.text!=='‹that item›')return false;
+    const tree=projectionTree(original,e);
+    const second=structuredClone(tree.body.r);
+    second.args[0].p.target='r6.head.2';
+    const match=body=>shortReference(original,{...tree,body},heading,forms);
+    if(match({...tree.body,r:second})||match({...tree.body,kind:'or'})||
+       match({...tree.body,r:{kind:'neg',l:tree.body.r}}))return false;
+    const edited=structuredClone(original);
+    edited.parts.find(p=>p.node==='r6.c0.body.l').text=' was found beside another item';
+    return !render(edited);
+  }));
   assert(await page.evaluate(()=>{
     const b=structuredClone(view.e.he.find(b=>b.origin==='r1.c0'));
     const ops=b.parts.filter(p=>p.node&&['input','rule','role','and','or'].includes(p.kind));
@@ -250,6 +288,13 @@ async function run(browser){
     return !alternativeLayout(b,'he',projectionTree(b,view.e));
   }));
   await click('#insight');
+  await click(repeated);
+  assert.equal(await page.innerText('#code'),'i:Item');
+  assert.match(await page.innerText('#wording'),/קיבל את ‹האבידה› לידיו/);
+  assert.match(await page.innerText('#slots'),/האבידה/);
+  await click('#wording button');
+  assert(await visible('#text [lang=he] [data-node="r6.c0.body.l.1"].jump'));
+  await click('#back');
   await click('#text [lang=he] [data-kind=or]');
   assert.equal(await page.innerText('#code'),'(returned_to_owner(i) or (notified_police(i) and prompt(i)))');
   assert(!await visible('#references'));

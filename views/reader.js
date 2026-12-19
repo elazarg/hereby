@@ -149,6 +149,8 @@ function refreshSheet(){
     button.setAttribute('aria-label',button.title);
   }
   byId('layoutOption').querySelector('span').textContent=ui.typeset;
+  byId('roleOption').querySelector('span').textContent=ui.anaphora?.option||'';
+  byId('roleOption').hidden=!(parallel?Object.keys(view.e.styles):[lang]).some(l=>shortRoleLanguages.has(l));
   byId('nounOption').hidden=!panes.some(p=>p.querySelector('.substitution'));
   byId('nounOption').querySelector('span').textContent=ui.nouns;
   byId('showCode').textContent=ui.code;
@@ -180,7 +182,7 @@ byId('language').onchange=evt=>{
 };
 byId('insight').onclick=()=>changeView({explain:!view.explain});
 byId('nouns').onchange=()=>changeView({});
-byId('typeset').onchange=()=>{
+byId('shortRoles').onchange=byId('typeset').onchange=()=>{
   showBook(view.book,view.e);
   refreshSheet();
 };

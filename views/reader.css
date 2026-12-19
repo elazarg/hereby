@@ -145,7 +145,7 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 :is(#text,#supplement).named .substitution,#reader.explaining :is(#text,#supplement).named .binding{display:block}
 #reader.explaining :is(#text,#supplement).named .substitution{padding:.55em .9em;margin:.75em 0;background:#f2f6f4;font-size:.92em}
 #reader.explaining .assumptionLinks{display:flex;flex-wrap:wrap;gap:.5em 1.3em;font:14px system-ui,sans-serif}
-#nounOption{display:block;margin-bottom:14px}
+#roleOption,#nounOption{display:block;margin-bottom:14px}
 
 :is(#text,#supplement).typeset .pair.only{padding-inline-start:2.3em;margin-top:0}
 :is(#text,#supplement).typeset .pair.only::before{display:none}

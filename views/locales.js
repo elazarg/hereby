@@ -113,6 +113,67 @@ locales.he.gloss=p=>{
   return neg+text+inherited;
 };
 
+// A frame licenses one slot, independently of the frame on the other side.
+// Leave "bare" out when another noun could attract the pronoun.
+locales.en.anaphora={
+  option:'Shorten repeated role names',link:'Refers back to',
+  bareHeadings:new Set(['the occupier is deemed to be the finder of $1']),
+  nouns:new Map([
+    ['the lost item',{pronoun:'it',named:'that item'}],
+    ['conduct',{named:'that conduct'}],
+    ['proposition I',{named:'that proposition'}],
+    ['flight F',{named:'that flight'}],
+    ['action A',{named:'that action'}]
+  ]),
+  introduces:new Map([
+    ['$1 was found on another person’s premises',{slot:1,bare:true}],
+    ['the finder notified the police about $1',{slot:1}],
+    ['$1 engaged in $2',{slot:2}],
+    ['an admitted source supports $1',{slot:1}],
+    ['$1 was cancelled',{slot:1}],
+    ['$1 satisfies the state duty',{slot:1}]
+  ]),
+  resumes:new Map([
+    ['the occupier took possession of $1',{slot:1,bare:true}],
+    ['the occupier requested delivery of $1',{slot:1}],
+    ['the police demanded delivery of $1',{slot:1}],
+    ['$1 was directed toward $2',{slot:1}],
+    ['an admitted source disputes $1',{slot:1}],
+    ['no admitted source disputes $1',{slot:1}],
+    ['the carrier has no exemption for $1',{slot:1}],
+    ['federal law permits $1',{slot:1}]
+  ])
+};
+locales.he.anaphora={
+  option:'קיצור שמות חוזרים',link:'אזכור קודם של',
+  bareHeadings:new Set(['רואים את בעל הרשות כמי שמצא את $1']),
+  nouns:new Map([
+    ['האבידה',{pronoun:'אותה',named:'אותה אבידה'}],
+    ['ההתנהגות',{named:'התנהגות זו'}],
+    ['טענה א',{named:'טענה זו'}],
+    ['טיסה א',{named:'טיסה זו'}],
+    ['פעולה א',{named:'פעולה זו'}]
+  ]),
+  introduces:new Map([
+    ['$1 נמצאה ברשותו של אדם אחר',{slot:1,bare:true}],
+    ['המוצא הודיע למשטרה על $1',{slot:1}],
+    ['$2 היא התנהגותו של $1',{slot:2}],
+    ['יש ראיה שהתקבלה התומכת ב־$1',{slot:1}],
+    ['$1 בוטלה',{slot:1}],
+    ['$1 מקיימת את החובה לפי דין המדינה',{slot:1}]
+  ]),
+  resumes:new Map([
+    ['בעל הרשות קיבל את $1 לידיו',{slot:1,bare:true,absorb:'את '}],
+    ['בעל הרשות דרש את מסירת $1',{slot:1}],
+    ['המשטרה דרשה את מסירת $1',{slot:1}],
+    ['$1 כוונה כלפי $2',{slot:1}],
+    ['יש ראיה שהתקבלה השוללת את $1',{slot:1}],
+    ['אין ראיה שהתקבלה השוללת את $1',{slot:1}],
+    ['אין למוביל פטור לגבי $1',{slot:1}],
+    ['הדין הפדרלי מתיר את $1',{slot:1}]
+  ])
+};
+
 // Extra inflections for quantified predicates. Keys are the exact positive
 // dictionary patterns. A vocabulary change disables the matching form.
 // No provision text, relation names, or outcomes enter this table.

@@ -121,6 +121,47 @@ function conditionLayout(block,lang,tree,accept=()=>true){
   return {...block,rows,parts:flatten(rows)};
 }
 
+// Two adjoining tests may refer to the same role. A language must also
+// license the surrounding words: an unmodelled noun can compete with it.
+function shortReference(block,tree,head,forms){
+  const {body,heading,intro}=tree;
+  if(!head||!forms||intro||body.kind!=='and'||body.l.kind!=='call'||body.r.kind!=='call')return;
+  const {l,r}=body;
+  const from=forms.introduces.get(l.p.pattern),to=forms.resumes.get(r.p.pattern);
+  if(!from||!to)return;
+  const first=l.args[from.slot-1],again=r.args[to.slot-1];
+  if(first?.kind!=='role'||again?.kind!=='role'||first.p.target!==again.p.target||
+     first.p.text!==again.p.text||!first.p.target.startsWith(heading+'.'))return;
+  // A short or coordinated form can omit words from the approved frame.
+  for(const call of [l,r]){
+    if(call.args.some(a=>a.p.kind!=='role')||
+       call.args.filter(a=>a.p.target===first.p.target).length!==1||
+       call.pieces.map(p=>p.slot?'$'+p.slot:p.text).join('')!==call.p.pattern)return;
+  }
+  const roles=head.parts.filter(p=>p.kind==='role');
+  const candidates=roles.filter(p=>p.code.split(':').at(-1)===first.sort||p.text===first.p.text);
+  if(candidates.length!==1||candidates[0].node!==first.p.target||candidates[0].text!==first.p.text)return;
+  const noun=forms.nouns.get(first.p.text.replace(/[‹›]/g,''));
+  if(!noun)return;
+  const title=head.parts.find(p=>p.node===heading);
+  const bare=roles.length===1&&from.bare&&to.bare&&forms.bareHeadings?.has(title?.pattern)&&noun.pronoun;
+  const text=bare||noun.named;
+  if(!text)return;
+  const {parts}=block;
+  const expanded=parts.slice(1).map(p=>p.text).join('').trim();
+  const out=parts.slice(),i=parts.indexOf(again.p);
+  // An inflected pronoun can absorb a preceding marker (Hebrew את).
+  if(bare&&to.absorb){
+    const prev=parts[i-1];
+    if(prev.node!==r.p.node||!prev.text.endsWith(to.absorb))return;
+    const stem=prev.text.slice(0,-to.absorb.length);
+    if(!stem.trim())return;
+    out[i-1]={...prev,text:stem,layout:true,expanded};
+  }
+  out[i]={...again.p,text:'‹'+text+'›',antecedent:first.p.node,layout:true,expanded};
+  return {...block,parts:out};
+}
+
 function clauseLayout(edition,blocks,lang,layout){
   if(!byId('typeset').checked)return blocks;
   const functions=functionsOf(edition,lang);

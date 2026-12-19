@@ -55,6 +55,7 @@ let words=[], lines=[], active=null, pinned=false;
 const trail=[];
 let origins = {}, signatures = {};
 const implicit=new Map();
+const shortRoleLanguages=new Set();
 const inherited=(id,lang)=>implicit.get(lang+'|'+id);
 function owner(key){
   const where=origins[key]||origins[key.split('.')[0]]||'';
@@ -105,7 +106,7 @@ function paragraph(pair,block,lang,other) {
         el.append(text.slice(1,-1));
         add(el,'span','›','delimiter');
       }
-      if(p.change)el.classList.add('rephrased');
+      if(p.change||p.antecedent)el.classList.add('rephrased');
       const word={el,part:p,lang,origin:block.origin};
       if(p.kind==='label')el.dir='auto';
       el.word=word; words.push(word);
@@ -158,9 +159,16 @@ function showBook(book,edition) {
   const other=alternative&&displayBlocks(alternative);
   if(other)for(const lang of Object.keys(other))other[lang]=valueClauses(other[lang],lang,alternative);
   const names=new Map(Object.keys(shown).map(l=>[l,roleNames(edition,book.nouns,l)]));
+  const shorten=byId('shortRoles');
+  shortRoleLanguages.clear();
   function layout(blocks,e){
     for(const [lang,list] of Object.entries(blocks)){
-      blocks[lang]=clauseLayout(e,list,lang,conditionLayout);
+      const heads=new Map(list.filter(b=>b.kind==='heading').map(b=>[b.origin+'.head',b]));
+      blocks[lang]=clauseLayout(e,list,lang,(block,lang,tree)=>{
+        const form=shortReference(block,tree,heads.get(tree.heading),locales[lang].anaphora);
+        if(form&&e===edition)shortRoleLanguages.add(lang);
+        return (shorten?.checked&&form)||conditionLayout(block,lang,tree);
+      });
     }
   }
   layout(shown,edition);
@@ -395,6 +403,12 @@ function describe(word){
     panel.hidden=false;
     add(panel,'small',t('fullForm',lang));
     setLanguage(add(panel,'div',p.expanded),lang);
+    if(p.kind==='role'&&p.antecedent){
+      const earlier=findWord(p.antecedent,lang);
+      const link=add(panel,'button',locales[lang].anaphora.link+' '+earlier.part.text+' ↗','textAction');
+      setLanguage(link,lang);
+      link.onclick=()=>navigate(word.el,earlier);
+    }
     if(p.assumption){
       const link=add(panel,'button',t('unique',lang)+' ↗','textAction');
       link.onclick=()=>navigate(word.el,findWord(p.assumption,lang));
@@ -435,7 +449,8 @@ function describe(word){
       if(index===p.slot)row.className='current';
       const field=fields?.[index-1]?.[0];
       add(row,'bdi','$'+index+(field?' · '+field:''));
-      add(row,'bdi',arg.part.text);
+      const full=arg.part.antecedent&&findWord(arg.part.antecedent,lang);
+      add(row,'bdi',(full||arg).part.text);
       if(hidden){
         row.classList.add('inherited');
         const button=add(row,'button',hidden.antecedent?'From subject ↗':'From heading ↗');

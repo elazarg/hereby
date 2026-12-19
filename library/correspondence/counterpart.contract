@@ -1,0 +1,6 @@
+define listed(question:Question,here:Local)
+define answer(question:Question,here:Local)
+define carries(question:Question,here:Local)
+  under "A corresponding witness decides the question" if some there:Remote (same(here,there) and holds(question,there)) and listed(question,here) and answer(question,here)
+  under "An outside witness requires a gap" if every there:Remote (not same(here,there) or not holds(question,there)) and not listed(question,here) and answer(question,here) and not complete(here) and unlisted(question,here)
+  under "A negative rules out both routes" if every there:Remote (not same(here,there) or not holds(question,there)) and not listed(question,here) and not answer(question,here) and (complete(here) or not unlisted(question,here))

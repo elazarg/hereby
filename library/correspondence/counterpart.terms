@@ -1,0 +1,6 @@
+language | en | he
+role question Question | question Q | שאלה א
+role here Local | local case L | מקרה מקומי ב
+role there Remote | other case R | מקרה מקביל ג
+listed | a listed counterpart of $2 satisfies $1 | נמצא ברשימה מקרה התואם את $2 ומקיים את $1
+answer | a counterpart of $2 satisfies $1 | מקרה התואם את $2 מקיים את $1

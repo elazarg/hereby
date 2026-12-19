@@ -1,0 +1,12 @@
+# The same disputed link is used in every question about a local record.
+input same(Local,Remote) open
+input holds(Question,Remote)
+input complete(Local) closed
+# The client can derive answers about missing records from shared facts.
+input unlisted(Question,Local)
+
+define listed(question:Question,here:Local)
+  under "Matching record" for there:Remote if same(here,there) and holds(question,there)
+define answer(question:Question,here:Local)
+  under "Listed counterpart" if listed(question,here)
+  under "Unlisted counterpart" if not complete(here) and unlisted(question,here)

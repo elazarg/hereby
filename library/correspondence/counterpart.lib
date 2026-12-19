@@ -1,0 +1,5 @@
+concept law.counterpart@1
+sorts Question Local Remote
+rules counterpart.law
+contract counterpart.contract
+terms counterpart.terms

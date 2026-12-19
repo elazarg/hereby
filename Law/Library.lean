@@ -27,6 +27,8 @@ def Instance.description (i : Instance) :=
 private def identifier (s : String) : Bool :=
   !s.isEmpty && !s.toList.any (fun c => c.isWhitespace || "#(),=<>+*@:\"\\$".contains c)
 
+def validAlias (s : String) : Bool := identifier s && !s.contains '.'
+
 private def validIdentity (s : String) : Bool :=
   match s.splitOn "@" with
   | [name,version] => identifier name && identifier version
@@ -69,7 +71,7 @@ def Template.useAs (t : Template) (aliasName : String) (bindings : Binding)
     (context : Binding := []) :
     Except String Instance := do
   t.validate
-  if !identifier aliasName || aliasName.contains '.' then throw s!"invalid instance name {aliasName}"
+  unless validAlias aliasName do throw s!"invalid instance name {aliasName}"
   unless (bindings.map Prod.fst).Nodup do throw s!"duplicate binding in {aliasName}"
   let names := t.sorts ++ t.rules.inputs.map Input.name
   for (param,target) in bindings do

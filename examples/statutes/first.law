@@ -1,0 +1,3 @@
+input published() closed
+define effective()
+  under "1 commencement" if published()

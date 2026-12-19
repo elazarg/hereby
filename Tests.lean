@@ -832,6 +832,123 @@ vary submitted(XXI,19171218) = not timely")
   expect (uk == 16 && checks == 48) s!"changed number of period projections to {checks}"
   IO.println s!"periods · {checks} settings, including incomplete dates, leave and repeal"
 
+private def statutes : IO Unit := do
+  let independent ← Compose.load "examples/statutes/independent.parts"
+  let m ← get independent.book.build
+  let first := Atom.mk "first.effective" []
+  let second := Atom.mk "second.effective" []
+  check m first.text "always"
+  check m second.text "?order"
+  check m first.text "always" {repeal := ["second.1 commencement"]}
+  check m second.text "?order" {repeal := ["first.1 commencement"]}
+  let [(g,hit)] ← get (m.why first) | throw (IO.userError "expected exactly one ground")
+  expect (g.label == "first.1 commencement" && hit == .result true) "lost the first ground"
+  let linked ← Compose.load "examples/statutes/linked.parts"
+  for lang in ["en","he"] do
+    let v ← linked.vocabulary lang (← IO.FS.readFile "views/grammar")
+    discard <| get (v.publish linked.book)
+    discard <| get (v.publish independent.book)
+  let n ← get linked.book.build
+  check n second.text "?first.gazetted"
+  check n second.text "never" {repeal := ["first.1 commencement"]}
+  check n first.text "?first.gazetted" {repeal := ["second.1 commencement"]}
+  let trace ← get (linked.trace second.name)
+  for file in ["first.law as first","second.law as second","link.law","publication.law as first"] do
+    expect (trace.any (·.contains file)) s!"lost origin {file}"
+  IO.FS.withTempDir fun dir => do
+    let assemble := fun (src : String) => do
+      IO.FS.writeFile (dir / "test.parts") src
+      Compose.load (dir / "test.parts")
+    let invalid := fun (src msg : String) => do
+      let result ← try
+        let a ← assemble src
+        pure (a.book.build.map fun _ => ())
+      catch e => pure (.error e.toString)
+      let .error e := result | throw (IO.userError s!"expected {msg}")
+      expect (e.contains msg) e
+    IO.FS.writeFile (dir / "rule.law") "type Person = Ada
+role Applicant = Person
+input seen(Applicant)
+input disputed(Applicant)
+input confirmed(Applicant)
+input registered(Applicant) closed
+input missing(Applicant) open
+vary seen(Ada) = vote
+vary disputed(Ada) = not vote
+vary confirmed(Ada) = report
+assume count x:Applicant (disputed(x) or confirmed(x)) = 1
+define effective(x:Applicant) when registered(x)
+under \"1. commencement\" if seen(x)
+category effective = Status
+define reason(x:Applicant)
+under Ground if applies \"1. commencement\" effective(x)
+define possible()
+under Possible if across some (seen(@Ada)) (some x:Applicant (reason(x)))"
+    IO.FS.writeFile (dir / "record.law") "yes registered(Ada)"
+    let a ← assemble "book rule.law as x\nbook rule.law as y\nrecord record.law as x"
+    let both ← get a.book.build
+    let domain ← get both.possible
+    for on in Decision.settings (["x.vote","x.report","y.vote","y.report"].map Parameter.finding) do
+      let valid := fun (owner : String) => !on.contains (.finding (owner ++ ".vote")) ||
+        on.contains (.finding (owner ++ ".report"))
+      expect (domain.eval on.contains == (valid "x" && valid "y")) "assumptions leaked across books"
+    check both "x.effective(Ada)" "?x.vote"
+    check both "x.reason(Ada)" "never" {repeal := ["x.1. commencement"]}
+    -- Only the vote varies. A positive vote still needs its own report.
+    check both "x.possible()" "?x.report"
+    check both "y.effective(Ada)" "y.effective(Ada) awaiting y.registered(Ada)"
+    expect (a.book.category "x.effective" == "Status" && a.book.carrier "y.Applicant" == "y.Person")
+      "lost category or role carrier"
+    let source ← get (Text.write a.book)
+    get (Text.checkRecovery a.book (← get (Text.read source)))
+    expect (source.contains "vary y.disputed(Ada) = not y.vote" && source.contains "input x.missing")
+      "lost finding, sign or input"
+    invalid "book rule.law\nbook rule.law" "duplicate domain"
+    invalid "book rule.law as a.b" "invalid part name"
+    invalid "book rule.law as a as b" "repeated part name"
+    IO.FS.writeFile (dir / "audit.law") "define supported(x:x.Applicant)
+under Test if applies \"x.1. commencement\" x.effective(x)
+define missing(x:x.Applicant)
+under Pending if x.missing(x)
+define section.one()
+under Local if some x:x.Applicant (supported(x))
+define via_section()
+under Link if applies \"Local\" section.one()"
+    let audit ← assemble "book audit.law as z\nrecord record.law as x\nbook rule.law as x"
+    let shared ← get audit.book.build
+    check shared "z.via_section()" "?x.vote"
+    check shared "z.via_section()" "never" {repeal := ["z.Local"]}
+    check shared "z.missing(Ada)" "awaiting x.missing(Ada)"
+    IO.FS.writeFile (dir / "fees.law") "type Fees = 10
+unit Fees = Amount
+define enough(a:Amount, f:Fees)
+under Test if a < f"
+    IO.FS.writeFile (dir / "amount.law") "type Amount = 5"
+    let money ← assemble "book fees.law as fund\nrecord amount.law as fund"
+    check (← get money.book.build) "fund.enough(5,10)" "always"
+    invalid "book fees.law as fund\nrecord amount.law" "fund.Amount"
+    IO.FS.writeFile (dir / "clock.law") "type Day = 1, 2
+point Day = day
+input listed(Day) closed
+input active() closed
+define valid(t:Day)
+under Later if active() and listed(t) and clock.before(@1,t)"
+    IO.FS.writeFile (dir / "people.law") "type Person = Ada, Bo
+yes act.active(Ada)
+yes act.listed(2)"
+    for f in ["order.lib","order.law","order.contract"] do
+      IO.FS.writeFile (dir / f) (← IO.FS.readFile ("library/" ++ f))
+    invalid "book clock.law as clock\nuse order.lib as clock" "both a part and a library"
+    let calendar ← assemble "book clock.law as act within owner:Person sharing listed
+record people.law
+use order.lib as clock
+bind clock.Time act.Day"
+    let clock ← get calendar.book.build
+    check clock "act.valid(Ada,2)" "always"
+    check clock "act.valid(Bo,2)" "never"
+    expect (calendar.book.annotation "act.Day" == some (.point "day")) "renamed an external axis"
+  IO.println "statutes · namespace isolation, links, attribution, coverage, units and recovery"
+
 private def parts : IO Unit := do
   let lex ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
   let loadPart := fun (name : String) => Compose.load ("examples/parts/" ++ name ++ ".parts")
@@ -1736,6 +1853,7 @@ def main : IO Unit := do
   inspection
   inspectClaims
   contexts
+  statutes
   parts
   periods
   publication

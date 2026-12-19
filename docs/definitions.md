@@ -102,6 +102,46 @@ The [evidence library](../library/evidence.law) takes positions and admission as
 
 A finer definition earns its place when a useful question separates two situations that previously looked the same. Stop at an input when a further distinction requires a new source of information. Declare the remaining boundary. For example, the gift record uses a closed list of intervals judged reasonable and varies the relevant entry. Omitting that entry would count against timeliness. Use `vary` when the record can name the unresolved judgment. Declare an `open` input when every omitted row should await a separate answer, as in [the reasonable-time test](../cases/cisg-formation/rules.law).
 
+## Link two statutes
+
+The [first statute](../examples/statutes/first.law) and [second statute](../examples/statutes/second.law) both define `effective()` under `1 commencement`. Give each a name in the [manifest](../examples/statutes/independent.parts).
+
+```text
+book first.law as first
+book second.law as second
+record findings.law
+terms statutes.terms
+```
+
+The [record](../examples/statutes/findings.law) says the first was published and leaves the second commencement order unsettled. With the order absent only the first statute is in force. With the order present both are. The first answer has the same ground either way.
+
+```sh
+law=.lake/build/bin/law
+d=examples/statutes
+"$law" why "$d/independent.parts" 'first.effective()'
+"$law" why "$d/independent.parts" 'second.effective()'
+"$law" ask "$d/independent.parts" 'second.effective()' --without 'first.1 commencement'
+```
+
+In a different [assembly](../examples/statutes/linked.parts), the [transition rule](../examples/statutes/link.law) makes the second commencement depend on the first statute taking effect. The manifest adds `interpretation link.law as second` and `supply second.commenced`. The rule can call `first.effective()` directly. Both original statutes stay intact. Publication is now a finding in [the first statute's record](../examples/statutes/publication.law).
+
+```sh
+"$law" trace "$d/linked.parts" second.effective
+"$law" why "$d/linked.parts" 'second.effective()'
+"$law" ask "$d/linked.parts" 'second.effective()' --without 'first.1 commencement'
+"$law" inspect "$d/linked.parts" he @
+```
+
+The linked answer depends on `?first.gazetted`. Disabling the first commencement clause now defeats the second as well. `trace` shows the interpretation supplying the input and the files behind it. `inspect` retains each part's file and name alongside the generated text.
+
+### Which names change?
+
+- Use `as NAME` on a book, interpretation, record or plain library. The name is a single identifier without dots. Parts with the same name contribute to the same namespace. A `use` instance needs a different name. Put `as` and any `lexicon FILE` before `within`.
+- Domains, role types, inputs, definitions, labels and named findings become local. Assumptions, coverage guards, evidence and references follow them. Values and role variables keep their spelling. An implicit numeric unit follows its domain. Explicit currency and calendar axes keep their names unless they refer to a local implicit unit.
+- Names resolve across all parts, in either load order. A declaration such as `section.one` in `second` becomes `second.section.one`. A dotted reference with no local declaration already names an external declaration, such as `clock.before`. A bare reference always stays local. For `applies`, use the local label on a local head and the full label on an external head, as in `applies "first.1 commencement" first.effective()`.
+- An unnamed record can assign `first.published()` and `second.commenced()` to the same finding deliberately. Two named records using the same local finding name get independent findings. Assumptions from **all** parts restrict the joint record. An inconsistent component still rejects the assembly.
+- Use assembled names in queries, contracts, `supply`, `extend`, library bindings, readings and [wording](../examples/statutes/statutes.terms). In `within owner:Person sharing listed`, the context type `Person` comes from the enclosing manifest and `listed` names an input of the fragment. Qualification adds no arguments.
+
 ## How to assemble and test
 
 A `.parts` file lists ordinary text fragments and bindings, one per line. For parameterized imports use [`use`, `bind` and `terms`](../library/README.md#bind-it-in-a-manifest). Paths are relative to the manifest. Append `lexicon PATH` to a part to select its keyword spellings. Blank lines and `#` comments are allowed. Paths are whitespace-delimited. A descriptor refers to ordinary files. Different libraries connect through the manifest.

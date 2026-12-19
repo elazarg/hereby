@@ -1,0 +1,3 @@
+input commenced() closed
+define effective()
+  under "1 commencement" if commenced()

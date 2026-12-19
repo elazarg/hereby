@@ -147,6 +147,56 @@ private def contextRoles (words : List String) : Except String Binding := do
       throw s!"invalid context binding {arg}"
     return (x,t)
 
+private structure PartOptions where
+  scope : Option String := none
+  lexicon : Option String := none
+  rest : List String := []
+
+private def partOptions (words : List String) (opts : PartOptions := {}) :
+    Except String PartOptions := do
+  match words with
+  | "as" :: name :: more =>
+    if opts.scope.isSome then throw "repeated part name"
+    unless Library.validAlias name do throw s!"invalid part name {name}"
+    partOptions more {opts with scope := some name}
+  | "lexicon" :: file :: more =>
+    if opts.lexicon.isSome then throw "repeated lexicon"
+    partOptions more {opts with lexicon := some file}
+  | ["as"] => throw "expected a part name after as"
+  | ["lexicon"] => throw "expected a file after lexicon"
+  | rest => return {opts with rest}
+
+private structure Fragment where
+  part : Part
+  scope : Option String
+  context : Binding
+  sharing : List String
+  location : String
+
+private def Fragment.name (f : Fragment) (x : String) :=
+  match f.scope with
+  | none => x
+  | some n => n ++ "." ++ x
+
+/-- A domain can be supplied by a record later in the manifest. Its
+    implicit unit follows its name, even in another part's annotation. -/
+private def declarations (files : List Fragment) : Book.Declarations :=
+  if files.all (·.scope.isNone) then ⟨[],[],[]⟩ else
+  let domains := files.flatMap fun f => f.part.body.domains.map (Prod.map f.name id)
+  let annotations := files.flatMap fun f => f.part.body.sorts.map (f.name ·.1)
+  let implicitUnits := ({domains} : Book).annotations.map Prod.fst |>.filter (!annotations.contains ·)
+  let preds := files.flatMap fun f =>
+    (f.part.body.inputs.map Input.name ++ f.part.body.relations.map Relation.name).map f.name
+  ⟨preds,domains.map Prod.fst ++ annotations,implicitUnits⟩
+
+private def Fragment.resolve (decls : Book.Declarations) (f : Fragment) : IO Part := do
+  let b := match f.scope with
+    | none => f.part.body
+    | some n => f.part.body.qualify n decls
+  -- Context sorts belong to the outer manifest. Shared inputs are local.
+  let body ← checked f.location (b.inContext f.context (f.sharing.map f.name))
+  return {f.part with body}
+
 /-- Resolve after reading all parts, so the order of declarations,
     uses and bindings has no significance. Only explicit dependencies
     can cross a library boundary. -/
@@ -201,7 +251,7 @@ private structure Request where
     ordinary text reader, without nested imports or executable code. -/
 def load (path : System.FilePath) : IO Assembly := do
   let dir := path.parent.getD "."
-  let mut parts := #[]
+  let mut files : Array Fragment := #[]
   let mut requests : Array Request := #[]
   let mut bindings : Array (String × String × String) := #[]
   let mut terms := #[]
@@ -232,31 +282,33 @@ def load (path : System.FilePath) : IO Assembly := do
     | ["supply",name] => supply := supply.push name
     | kind :: file :: rest =>
       let category ← checked loc (layer kind)
-      let (lex,tail) ← match rest with
-        | "lexicon" :: f :: more => do
-          let l ← checked f (Text.Lexicon.read (← IO.FS.readFile (dir / f)))
-          pure (l,more)
-        | _ => pure (({} : Text.Lexicon),rest)
-      let (context,rest) := tail.span (· != "sharing")
+      let opts ← checked loc (partOptions rest)
+      let lex ← match opts.lexicon with
+        | some f => checked f (Text.Lexicon.read (← IO.FS.readFile (dir / f)))
+        | none => pure ({} : Text.Lexicon)
+      let (context,rest) := opts.rest.span (· != "sharing")
       let key ← checked loc (contextRoles context)
       let shared := rest.drop 1
       if !rest.isEmpty && (key.isEmpty || shared.isEmpty) then
         throw (IO.userError s!"{loc} — sharing requires a context and a list of input names")
       if category == .record && !key.isEmpty then throw (IO.userError s!"{loc} — records use explicit keys")
       let body ← checked file (Text.read (← IO.FS.readFile (dir / file)) lex)
-      let origin := if key.isEmpty then file else file ++ " " ++ String.intercalate " " tail
-      parts := parts.push ⟨category,origin,← checked loc (body.inContext key shared)⟩
+      let origin := String.intercalate " " ([file] ++ opts.scope.toList.flatMap (fun n => ["as",n]) ++ opts.rest)
+      files := files.push ⟨⟨category,origin,body⟩,opts.scope,key,shared,loc⟩
     | _ => throw (IO.userError s!"{loc} — expected a part file or supply name")
-  if parts.isEmpty && requests.isEmpty then throw (IO.userError s!"{path} — no parts")
+  if files.isEmpty && requests.isEmpty then throw (IO.userError s!"{path} — no parts")
   for (owner,_,_) in bindings do
     unless requests.any (·.aliasName == owner) do throw (IO.userError s!"{path} — unknown instance {owner}")
   let instances ← requests.toList.mapM fun r => do
+    if files.any (·.scope == some r.aliasName) then
+      throw (IO.userError s!"{r.location} — {r.aliasName} names both a part and a library instance")
     let t ← Library.load (dir / r.file)
     if let some expected := r.expected then
       unless t.identity == expected do throw (IO.userError s!"{r.location} — expected {expected}, got {t.identity}")
     let args := bindings.toList.filterMap fun (name,pair) => if name == r.aliasName then some pair else none
     checked r.location (t.useAs r.aliasName args r.context)
-  let a ← checked path.toString (withLibraries parts.toList supply.toList extend.toList instances)
+  let parts ← files.toList.mapM (Fragment.resolve (declarations files.toList))
+  let a ← checked path.toString (withLibraries parts supply.toList extend.toList instances)
   let mut readings := []
   for (loc,issue,args) in catalogues do
     readings ← checked loc (Readings.attach readings a.book issue args)

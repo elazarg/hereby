@@ -1,0 +1,6 @@
+book first.law as first
+book second.law as second
+interpretation link.law as second
+supply second.commenced
+record publication.law as first
+terms statutes.terms

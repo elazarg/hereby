@@ -121,6 +121,8 @@ The charge is measured in crowns. The checker rejects a reversal of the sender a
 
 ## Share definitions across books
 
+Two statutes can both define `effective()` under a clause called `1 commencement`. [Give each statute a name](docs/definitions.md#link-two-statutes) to ask about them independently. Try `"$law" trace examples/statutes/linked.parts second.effective` to see exactly where one statute starts relying on the other.
+
 ```sh
 d=examples/decision
 "$law" concepts "$d/council.parts" "$d/trustees.parts"

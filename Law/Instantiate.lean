@@ -8,7 +8,8 @@ private structure Names (m : Type → Type) [Monad m] where
   sort : String → m String := pure
   visit : Call → m Call := pure
   predicate : String → String := id
-  label : String → String := id
+  label : String → String → String := fun _ => id
+  axis : String → String := id
 
 namespace Names
 variable {m : Type → Type} [Monad m]
@@ -21,7 +22,7 @@ private def roles (f : Names m) (xs : Binding) : m Binding :=
 mutual
 private def formula (f : Names m) : Formula → m Formula
   | .call a => return .call (← f.call a)
-  | .applies label a => return .applies (f.label label) (← f.call a)
+  | .applies label a => return .applies (f.label a.name label) (← f.call a)
   | .across all sources p reports => do
     let sources ← sources.mapM fun xs => xs.mapM f.call
     let reports ← reports.mapM fun (a,b) => do return (← f.call a, ← f.call b)
@@ -50,13 +51,15 @@ private def book (f : Names m) (b : Book) : m Book := do
     let name ← f.sort t
     match s with
     | .role carrier => return (name,SortSpec.role (← f.sort carrier))
-    | .kind _ | .unit _ | .point _ => return (name,s)
+    | .kind _ => return (name,s)
+    | .point x => return (name,SortSpec.point (f.axis x))
+    | .unit u => return (name,SortSpec.unit ⟨u.numerator.map f.axis,u.denominator.map f.axis⟩)
   let inputs ← b.inputs.mapM fun i => do
     return {i with name := f.predicate i.name, roles := ← f.roles i.roles}
   let relations ← b.relations.mapM fun r => do
     let roles ← f.roles r.roles
     let clauses ← r.clauses.mapM fun c => do
-      return Clause.mk (f.label c.label) (← f.roles c.witnesses) (← f.formula c.body)
+      return Clause.mk (f.label r.name c.label) (← f.roles c.witnesses) (← f.formula c.body)
     return Relation.mk (f.predicate r.name) roles clauses (← r.coverage.mapM f.call)
   let categories := b.categories.map (Prod.map f.predicate id)
   return {b with domains,sorts,inputs,relations,categories,assumptions := ← b.assumptions.mapM f.formula}
@@ -85,6 +88,37 @@ def Book.sortNames (b : Book) : List String :=
     {sort := fun t => do modify (·.push t); return t}
   ((collect.book b).run #[]).2.toList.eraseDups
 
+/-- Names collected across the fragments of a manifest before resolving any
+    references. A declared dotted name is local too. An otherwise unbound
+    dotted reference already names another book or a library instance. -/
+structure Book.Declarations where
+  predicates : List String
+  sorts : List String
+  implicitUnits : List String
+
+/-- Keep local references together, including those in guards and evidence.
+    The head determines the namespace of an application, since a clause
+    label can contain arbitrary dots. Roles and literal values stay put. -/
+def Book.qualify (b : Book) (scope : String) (decls : Book.Declarations) : Book :=
+  let name := fun x => scope ++ "." ++ x
+  let external := fun (declared : List String) (x : String) =>
+    x.contains '.' && !declared.contains (name x)
+  let pred := fun x => if external decls.predicates x then x else name x
+  let rename : Names Id := {
+    sort := fun x => if external decls.sorts x then x else name x
+    predicate := pred
+    label := fun head l => if external decls.predicates head then l else name l
+    axis := fun x => if decls.implicitUnits.contains (name x) then name x else x }
+  let atom := fun (a : Atom) => {a with name := pred a.name}
+  let parameter : Parameter → Parameter
+    | .finding x => .finding (name x)
+    | .fixed a v => .fixed (atom a) v
+    | .pending a => .pending (atom a)
+    | .provider k a => .provider (atom k) (atom a)
+    | .provision l => .provision (name l)
+  let evidence := b.evidence.map fun (a,e) => (atom a,e.subst fun p => .var (parameter p))
+  {Id.run (rename.book b) with evidence}
+
 namespace Library
 
 structure Mapping where
@@ -105,7 +139,7 @@ def Mapping.label (m : Mapping) (name : String) : String := m.aliasName ++ "." +
 def Mapping.instantiate (m : Mapping) (b : Book) : Except String Book := do
   unless b.evidence.isEmpty && b.assumptions.isEmpty do
     throw "a library cannot supply facts or restrict the record"
-  let rename : Names Id := {sort := m.sort, predicate := m.predicate, label := m.label}
+  let rename : Names Id := {sort := m.sort, predicate := m.predicate, label := fun _ => m.label}
   return Id.run (rename.book b)
 
 end Library

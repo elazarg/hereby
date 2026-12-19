@@ -173,9 +173,9 @@ def examples(folder):
         ("knesset", "yes reach(threshold, other_provision)", "yes reach(threshold, other_instrument)"),
         ("hearsay", "yes accepts(exception, US, statute)", ""),
         ("gift", "yes authority(Land, IL, statute)", ""),
-        ("../constitution/supremacy", "yes cites(contrary, supremacy_clause)", "yes cites(contrary, grants)"),
-        ("../constitution/supremacy", "yes accepts(contrary, East, state_constitution)", ""),
-        ("../constitution/supremacy", "yes as_of(contrary, spending, 2)", "yes as_of(contrary, spending, 1)"),
+        ("history", "yes cites(moving, citation)", "yes cites(moving, neighbor)"),
+        ("history", "yes accepts(moving, home, statute)", ""),
+        ("history", "yes as_of(moving, sale, 2)", "yes as_of(moving, sale, 1)"),
     ]:
         bad = variant(folder, book, (old, new))
         if "no admissible world" not in call("check", bad, status=1):

@@ -1,5 +1,0 @@
-# The selected Vice President has already twice been elected President.
-yes previously_elected(Johnson,first)
-yes previously_elected(Johnson,second)
-no served_over_two_of_anothers_term(Johnson)
-vary election_bar_extends_to_vice() = broad

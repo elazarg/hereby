@@ -1,4 +1,0 @@
-# One question put to both chambers in a separate proceeding per assembly.
-unit Votes = 1
-input affirmative(Chamber,Votes) closed
-input counted(Chamber,Votes) closed

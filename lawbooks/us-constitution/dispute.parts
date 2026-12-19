@@ -1,8 +1,0 @@
-include presidency.parts
-include vote.parts
-interpretation contest.law
-supply within_four_days
-supply decision_due
-supply timely_decision
-supply two_thirds_unable
-terms dispute.terms

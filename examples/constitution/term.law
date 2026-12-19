@@ -1,9 +1,0 @@
-vary died_before_noon(Adams) = death
-no election_bar_extends_to_vice()
-# Observe a possible later resignation or a voluntary inability.
-vary left_office(Adams,resignation) = resigned
-vary unable_notice(Adams) = notice
-yes nominated(Clay)
-yes nominee_qualified(Clay)
-yes majority_confirms(House)
-yes majority_confirms(Senate)

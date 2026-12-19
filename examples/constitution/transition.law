@@ -1,2 +1,0 @@
-vary left_office(top,resignation) = leaves_office
-vary unable_notice(top) = inability

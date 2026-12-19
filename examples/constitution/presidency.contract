@@ -1,7 +1,0 @@
-# Verify the scope of the fixture before relying on its conclusions.
-define returns_checked()
-  under "Both counts final and complete" if certified(@for_president) and certified(@for_vice)
-define opening_balance()
-  under "One person can serve or we need the statutory layer" if (needs_statutory_rule() and not some p:poll.Line (president_at_start(p) or acting_at_start(p))) or (not needs_statutory_rule() and count p:poll.Line (president_at_start(p) or acting_at_start(p)) = 1)
-define one_executive()
-  under "One person exercises the powers on this fixture" if count p:poll.Line (exercises(p)) = 1

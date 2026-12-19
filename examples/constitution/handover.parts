@@ -1,7 +1,0 @@
-include ../../lawbooks/us-constitution/handover.parts
-record ballot.law as poll
-record officers.law
-record eligibility-reading.law
-record transition.law
-record signatures.law
-contract handover.contract

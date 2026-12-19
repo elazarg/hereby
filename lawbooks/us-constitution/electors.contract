@@ -1,6 +1,0 @@
-define complete_appointment(loc:Place)
-  under "Each appointment set is full" if filled(loc)
-define attested_lines(b:poll.Body,p:poll.Line)
-  under "Each certified figure has support" if b = @in_senate or not attested(b) or agrees(b,p)
-define authorized_scope(h:Chamber,p:poll.Line)
-  under "A covered death needs an eligible choice" if not death_case(h,p) or (may_provide(h,p) and devolves(h) and choice_pool(h,p))

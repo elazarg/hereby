@@ -4,9 +4,9 @@ Write a finite set of rules. Ask what follows, which facts or provisions the ans
 
 The starting point is an ordinary question about a tuple. The answer is a condition. A clause application has its own condition, so the reason can change even when the answer stays the same.
 
-The [United States Constitution lawbook](lawbooks/us-constitution/README.md) is organized by provision. Its [coverage index](lawbooks/us-constitution/SOURCE.md) identifies the questions each rule answers and what remains open.
+Try [four small challenges](examples/challenges/README.md). Which batch should be recalled if the display might be reversed? Can a signature be effective before a handover? Can two objections to a vote both succeed? Do two flood losses share a payout cap? Then combine the vote and the loss calculation to test who can release the payment.
 
-For development, see [references to other law](examples/environment/README.md), [one dispute across several laws](examples/issues/README.md), the [Constitution scenarios](examples/constitution/README.md) and [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs. The [roadmap](docs/roadmap.md) describes the stability target and the tests for extending it.
+For development, see [references to other law](examples/environment/README.md), [one dispute across several laws](examples/issues/README.md) and [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs. The [roadmap](docs/roadmap.md) describes the stability target and the tests for extending it.
 
 ## Try it
 
@@ -123,7 +123,7 @@ The [interaction experiment](experiments/interaction/README.md) derives what eac
 
 The charge is measured in crowns. The checker rejects a reversal of the sender and recipient roles and a comparison of money with elapsed time. The contract checks a separate promise that each late delivery has exactly one charge. See [types, agreement and contracts](docs/types.md).
 
-A [manifest](docs/types.md#checks-inherited-through-composition) can attach its own checks with `contract FILE`. Run `"$law" verify examples/constitution/handover.parts` to check both the shared election requirements and this client's rules for signatures. Giving a second file to `verify` tests just that contract.
+A [manifest](docs/types.md#checks-inherited-through-composition) can attach its own checks with `contract FILE`. Run `"$law" verify examples/challenges/dispatch.parts` to check both custody and the signature required for each release. Giving a second file to `verify` tests just that contract.
 
 ## Share definitions across books
 

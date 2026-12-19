@@ -2,7 +2,7 @@
 
 **“Other” is relative to the provision asking the question.** An enactment can exclude itself, look for a different provision of the same instrument, or recognize just a few source classes. Which sources count and what counts as a qualifying provision belong to the interpretation. Loading more files never changes the legal scope by itself.
 
-[The examples](../../examples/environment/README.md) are runnable. The [Article VI assembly](../../lawbooks/us-constitution/supremacy.parts) shows a client without a case record.
+[The examples](../../examples/environment/README.md) supply the rules and records for five clients. Include [environment.parts](environment.parts) to use the shared catalogue and search in another book.
 
 ## Two parts
 

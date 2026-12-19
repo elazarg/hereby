@@ -1,9 +1,0 @@
-# A small electoral return. These are ballot entries, not signature IDs.
-type State = West
-type Line = top, deputy, not_voting
-type V = 6
-type Attendance = 0
-yes person(top)
-yes person(deputy)
-yes tally(for_president,top,6)
-yes tally(for_vice,deputy,6)

@@ -1,4 +1,0 @@
-include ../../lawbooks/us-constitution/opening.parts
-record roster.law as poll
-record returns.law
-record former.law

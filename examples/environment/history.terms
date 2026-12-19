@@ -1,3 +1,9 @@
 language | en | he
 requires_notice | $1 requires notice | $1 מחייב הודעה
 modeled | $1 is modeled | $1 מיוצג במערכת
+value moving | the current reference | ההפניה העדכנית
+value citation | the referring section | הסעיף המפנה
+value home | the local jurisdiction | תחום השיפוט המקומי
+value statute | statutes | חוקים
+value sale | the sale | המכר
+value 2 | the second day | היום השני

@@ -112,13 +112,14 @@ Ada can receive the award when Bea with the same exam outcome and residence woul
 A `.parts` manifest can carry a separate file of obligations.
 
 ```text
-include office.parts
-book departures.law
-contract departures.contract
+include keys.parts
+book dispatch.law
+record signatures.law
+contract dispatch.contract
 ```
 
 Resolve each path relative to the declaring manifest. Use `contract FILE lexicon DICTIONARY` for a different keyword vocabulary. Write the properties against the assembled names, including any namespace and context arguments. Each contract sees only the assembled book and its own properties. A book cannot call the tests and one contract cannot supply an input to another.
 
 Loading checks signatures and types. Run `law verify BOOK` to evaluate **all** inherited, local and library contracts in the supplied scenario. Failed properties leave counterexamples available to ordinary queries. `law verify BOOK FILE` selects only that file. Exporting flat source omits manifest obligations, so keep the original manifest when auditing a composition.
 
-For example, [office.parts](../lawbooks/us-constitution/office.parts) requires a single choice per office and separate titles. [Handover](../examples/constitution/handover.parts) adds a check on who signed a particular bill. Checking the signature alone can miss a person selected for both offices.
+For example, [keys.parts](../examples/challenges/keys.parts) requires a single custodian at each tick. [Dispatch](../examples/challenges/dispatch.parts) adds a check on who signed a release. A second simultaneous grant can give two people custody even though every release has an authorized signature.

@@ -1,9 +1,0 @@
-language | en
-role body Chamber | the chamber
-role n Votes | affirmative total N
-role d Votes | denominator D
-role v Votes | recorded count C
-affirmative | $1 records $2 votes in favor
-counted | $1 counts $2 votes in all
-vote.reported | the vote in $1 has a single coherent tally
-vote.passed | the two-thirds threshold is met in $1

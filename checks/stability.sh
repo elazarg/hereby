@@ -34,9 +34,7 @@ python3 -B examples/decision/check.py
 python3 -B examples/calendar/check.py
 python3 -B examples/environment/check.py
 python3 -B examples/issues/check.py "${israel[@]}"
-python3 -B lawbooks/us-constitution/edition.py
-python3 -B examples/constitution/check.py
-python3 -B examples/constitution/challenges.py
+python3 -B examples/challenges/check.py
 
 if "$legacy"; then
   bash checks/compare.sh
@@ -48,10 +46,6 @@ if "$reader"; then
   python3 -B views/audit.py
   node views/check-explore.cjs
   node views/check-reader.cjs
-  python3 -B examples/constitution/view.py
-  node examples/constitution/browser.cjs
-  python3 -B views/constitution/build.py
-  node views/constitution/check.cjs
 fi
 if "$external"; then
   python3 -B examples/calendar/compare.py --check

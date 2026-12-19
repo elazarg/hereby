@@ -1,4 +1,7 @@
 # A fictional reference to a duty under another enactment.
+# A register may be incomplete. It must still answer the specified
+# reference for home statutes as of the sale date.
+assume cites(@moving,@citation) and accepts(@moving,@home,@statute) and as_of(@moving,@sale,@2)
 input requires_notice(Version) closed
 input modeled(Version) closed
 define implemented(citation:Reference,edition:Version,issue:Matter)

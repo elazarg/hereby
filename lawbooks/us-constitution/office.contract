@@ -1,2 +1,0 @@
-define separation(p:poll.Line)
-  under "Separate titles and temporary exercise" if not (president_now(p) and (vice_now(p) or acting_now(p)))

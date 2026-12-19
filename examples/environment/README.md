@@ -36,10 +36,10 @@ d=examples/environment
 | `prior` | Day 2 | Instrument issued strictly before day 2 | None |
 | `moving` | Day 2 | None | New enactment |
 
-**[Constitution, Article VI](../constitution/supremacy.parts).** A separate developer record exercises [the lawbook](../../lawbooks/us-constitution/supremacy.parts). The previous State text has a positive conflict assessment but ceased to have effect at the start of day 2. The replacement has its own conflict test. A State constitutional provision uses an external answer. Priority additionally requires operative federal law. A search can identify a conflict even when the federal bill does not prevail.
+The moving reference fixes the provision asking the question, the required source class and the day of the sale. Changing any of those in the register can redirect the search. The [client](history-test.law) rejects those substitutions even if a register is incomplete.
 
 ## Evaluation boundary
 
-The [fit checks](check.py) use all settings of six independent findings for the history case, compare grounds, reject defective catalogues and recover all five books from both English and Hebrew projections. The [Constitution checks](../constitution/check.py) exercise five controls in the separate priority example.
+The [fit checks](check.py) use all settings of six independent findings for the history case, compare grounds, reject defective catalogues and recover all five books from both English and Hebrew projections.
 
 The design is ready for a separate evaluation. For each new passage, record the intended reference, permitted sources, times, consequences and incomplete cases before running it. Keep the search library fixed during the first pass. Count separately any example that needs a new legal interpretation, catalogue assumption, library change or language change. Include at least one example with a missing answer that should *not* matter. Record where the expected answer itself depends on a choice of interpretation.

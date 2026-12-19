@@ -89,3 +89,9 @@ A phrase can stay atomic when the book receives a single judgment and every inte
 The importer rejects a fact wired to a port that requires an obligation. Two different obligations about the same item can still have exactly the same type. [The tests](../Tests.lean) deliberately connect the duty to deliver on demand to the conduct for §2(a). The library contract still passes. The [client contract](../cases/il-lost/finder.contract) fails because the finder can return the item with no police demand. This test uses the original inputs and public outcomes independently of the intermediate definitions.
 
 For a new book, keep the passage and the chosen interpretation together, add separating examples to the [case suite](../cases/README.md), and write a client property where several clauses must agree. State which changes should break the property. Verification ranges over the admitted records and finite rosters of this assembly. The choice of questions and fidelity to the source remain review work.
+
+### Challenge a missing denominator
+
+For a field intended to be reported, try two admissible completions of the same partial record. If they yield opposite answers, check what remains when the field is omitted. Assert both the key that would settle the question and the result it supplies. Repeat for each interpretation that uses a different denominator. An omission in a table declared complete has a different meaning, so choose the fields to test from the evidence policy.
+
+The [sitting rules](../lawbooks/us-constitution/sitting.law) have a four-to-one vote. With six present it reaches two thirds. With seven present it falls short. If attendance is missing, the members-present reading awaits the denominator for expulsion. On the members-voting reading, the fraction is known and the remaining question is quorum. The [record changes](../examples/constitution/check.py) also test a separate Senate tally.

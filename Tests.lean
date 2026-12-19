@@ -1519,6 +1519,19 @@ under All if x = x"
   check m "present.passed(park)" "never" {repeal := ["present.Strict majority"]}
   let reports ← get combined.verify
   expect (reports.length == 2 && reports.all (·.2.passed)) "contracts lost an instance"
+  -- The client keeps its own record. Test declarations from one
+  -- contract never enter the book or the next contract's vocabulary.
+  let attach := fun attached => Compose.withLibraries [⟨.book,"client",client⟩] [] [] [a,c] attached
+  let promise ← get (Text.read "define asserted()\nunder Claim if cast(@Bo,@park)")
+  let second ← get (Text.read "define independent()\nunder Error if asserted()")
+  bad (attach [("first",promise),("second",second)]) "contract for second"
+  for line in ["assume cast(@Bo,@park)", "yes cast(Bo,park)"] do
+    bad (attach [("filter",← get (Text.read line))]) "cannot supply evidence or assumptions"
+  let extended ← get (attach [("first",promise),("copy",promise)])
+  let checked ← get extended.verify
+  expect (checked.length == 4 && (checked.drop 2).all (!·.2.passed)) "lost client checks"
+  expect ((← get (Text.write extended.book)) == (← get (Text.write combined.book)))
+    "verification narrowed the book"
   discard <| get (Text.write combined.book)
   bad (t.useAs "a" args.tail) "missing binding"
   bad (t.useAs "a" (("other","D") :: args)) "unknown parameter"

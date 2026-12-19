@@ -1,0 +1,5 @@
+# Require distinct offices and at most one choice for each office on this record.
+define one_choice()
+  under "At most one selection for each office" if count p:poll.Line (president_elect(p)) <= 1 and count p:poll.Line (vice_elect(p)) <= 1 and not some p:poll.Line (president_elect(p) and vice_elect(p))
+define separation(p:poll.Line)
+  under "Separate titles and temporary exercise" if not (president_now(p) and (vice_now(p) or acting_now(p)))

@@ -328,6 +328,7 @@ def main (args : List String) : IO UInt32 := do
           IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
             ("language",Lean.toJson lang),("style",Lean.toJson style),("variants",Lean.toJson variants),
             ("dictionary",Lean.toJson v.sources),("readings",Lean.toJson assembly.readings),
+            ("contracts",Lean.toJson (assembly.contracts.map Prod.fst)),
             ("concepts",Lean.toJson concepts),("references",Lean.toJson refs),
             ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
         return 0

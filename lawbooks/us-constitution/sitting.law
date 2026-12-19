@@ -28,7 +28,9 @@ define pro_tempore()
   under "I.3.5 Absence" if vice_absent()
   under "I.3.5 Presidential powers" if vice_exercising_presidency()
 input include_abstentions() open
-define expulsion_threshold(h:Chamber) when votes_recorded(h)
+define expulsion_reported(h:Chamber)
+  under "Tally and any required attendance" if votes_recorded(h) and (not include_abstentions() or some attendees:Count (present(h,attendees)))
+define expulsion_threshold(h:Chamber) when expulsion_reported(h)
   under "I.5.2 Members voting" for yeses:Count,nays:Count if business_quorum(h) and not include_abstentions() and favor(h,yeses) and against(h,nays) and yeses > 0 and yeses >= 2 * nays
   under "I.5.2 Members present" for yeses:Count,attendees:Count if business_quorum(h) and include_abstentions() and favor(h,yeses) and present(h,attendees) and 3 * yeses >= 2 * attendees
 define request_reported(h:Chamber)

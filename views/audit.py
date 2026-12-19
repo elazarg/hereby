@@ -158,6 +158,7 @@ def edition(folder, name, path, *flags, terms=None):
         if lang == "en" and doc["concepts"]:
             result["concepts"] = doc["concepts"]
             result["path"] = str(path)
+        if lang == "en" and doc["contracts"]:
             run(LAW, "verify", path)
         result["origins"] = origins
         result["signatures"] = dict(doc["signatures"])

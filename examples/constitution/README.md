@@ -43,12 +43,12 @@ law=.lake/build/bin/law
 d=examples/constitution
 "$law" why "$d/handover.parts" 'approved_by(mint,Blair)'
 "$law" forget "$d/handover.parts" approved signed.actor
-"$law" verify "$d/handover.parts" "$d/handover.contract"
+"$law" verify "$d/handover.parts"
 "$law" ask "$d/removal.parts" 'federal_priority(mint,currency)'
 "$law" why "$d/review.parts" 'federal_priority(budget,local)'
 "$law" ask "$d/impeachment.parts" 'president_now(Johnson)' --without 'I.2.5 House acts'
 "$law" why "$d/presidency.parts" 'acting_now(Johnson)'
-"$law" verify "$d/dispute.parts" "$d/presidency.contract"
+"$law" verify "$d/dispute.parts"
 "$law" ask "$d/voting.parts" 'readings_differ(federal_primary)'
 "$law" ask "$d/prohibition.parts" 'prohibition(19331205)' --without 'XXI.1 Repeal'
 "$law" trace "$d/legislation.parts" federal_priority

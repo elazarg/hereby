@@ -389,6 +389,54 @@ def changes(tmp):
         if got != expected:
             raise AssertionError((target, expected, got))
 
+    # An omission has to preserve uncertainty when two legitimate
+    # completions of that same record give opposite answers.
+    def coverage(book, target, gate, field, selector, yes, no, *fixed, subject=None):
+        def variant(row):
+            return alter(book, *fixed, (field, row), (selector, ""))
+        expect(variant(yes), target, "always")
+        expect(variant(no), target, "never")
+        result = json.loads(law("why", variant(""), target, "--json"))
+        expected = {"provider": {"key": gate, "subject": subject or target}, "yes": True, "no": False}
+        if result["domain"] is not True or result["condition"] != expected:
+            raise AssertionError((target, result, expected))
+
+    attendance = ("vary present(House, 7) = quorum", "vary present(House, 5) = not quorum")
+    reading = "vary include_abstentions() = strict"
+    target = "expulsion_threshold(House)"
+    coverage("chambers", target, "expulsion_reported(House)", *attendance,
+             "yes present(House, 6)", "yes present(House, 7)", (reading, "yes include_abstentions()"))
+    coverage("chambers", target, "attendance_reported(House)", *attendance,
+             "yes present(House, 6)", "yes present(House, 5)", (reading, "no include_abstentions()"),
+             subject="business_quorum(House)")
+    coverage("impeachment", "concurrence()", "roll_reported()",
+             "vary present(Senate, 6) = six", "vary present(Senate, 7) = not six",
+             "yes present(Senate, 6)", "yes present(Senate, 7)")
+
+    # A client can have a unique signer even on a defective election.
+    # Preserve the include tree so inherited properties are exercised.
+    manifest = tmp / "dual.parts"
+    for name, before, after in [
+        ("ballot", "tally(for_vice,deputy,6)", "tally(for_vice,top,6)"),
+        ("officers", "candidate(for_vice,deputy)", "candidate(for_vice,top)"),
+    ]:
+        data = (HERE / (name + ".law")).read_text()
+        if data.count(before) != 1:
+            raise AssertionError(before)
+        (tmp / (name + ".law")).write_text(data.replace(before, after))
+    lines = []
+    for line in (HERE / "handover.parts").read_text().splitlines():
+        kind, file, *rest = line.split()
+        if file not in {"ballot.law", "officers.law"}:
+            file = str(HERE / file)
+        lines.append(" ".join([kind, file, *rest]))
+    manifest.write_text("\n".join(lines) + "\n")
+    expect(manifest, "president_now(top)", "always")
+    law("verify", manifest, HERE / "handover.contract")
+    report = law("verify", manifest, status=2)
+    if "failed at one_choice()" not in report or "failed at separation(top)" not in report:
+        raise AssertionError(report)
+
     # Vary one role of an act, holding the other two roles fixed.
     blair = "vary signed(mint, Blair, 2) = deputy_signed"
     alex = "vary signed(mint, Alex, 2) = not deputy_signed"
@@ -550,11 +598,12 @@ def main():
     for _, _, book, target in rows.values():
         if book:
             question(book, target)
-    for book in ["presidency", "dispute"]:
-        law("verify", book, HERE / "presidency.contract")
-    for book in ["handover", "removal"]:
-        law("verify", book, HERE / "handover.contract")
-    for book in ["amendment", "legislation", "dispute", "prohibition", "review", "handover", "removal", "offices", "supremacy"]:
+    offices = ["presidency", "impeachment", "dispute", "handover", "removal"]
+    for book in offices:
+        report = law("verify", book)
+        if "verified one_choice " not in report or "verified separation " not in report:
+            raise AssertionError((book, report))
+    for book in ["amendment", "legislation", "prohibition", "review", "offices", "supremacy"]:
         law("verify", book)
     law("concepts", "amendment", HERE / "legislation.parts", HERE / "dispute.parts")
     examples()

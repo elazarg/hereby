@@ -20,6 +20,7 @@ vice_exercising_presidency | the Vice President exercises the office of Presiden
 pro_tempore | the Senate must choose a President pro tempore
 include_abstentions | the expulsion denominator includes abstentions
 !include_abstentions | the expulsion denominator excludes abstentions
+expulsion_reported | the totals needed for the selected expulsion vote in $1 are available
 expulsion_threshold | $1 reaches the vote required for expulsion
 request_reported | the demand for a recorded vote in $1 can be assessed
 journal_required | $1 must enter the yeas with the nays in its journal

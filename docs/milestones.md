@@ -79,3 +79,13 @@ Readings with a settled selector still have to agree about the meaning of both s
 The fresh review checked reversed selectors, Hebrew transcription and two subjects behind one coverage test. It found that a lone literal label could pass for a witness even after duplicate detection. The regression now checks that substitution and a genuine witness separately. The browser test requires the explanation to be visible.
 
 The confidence experiment now uses the same prepared query as enumeration. The packed comparator checks output signatures, including units, before looking for a separating record. Neither experiment changes which answers the reference engine accepts. The [snapshot checks](amendments.md) include a frozen v1 replay and a refusal when the joint replay exceeds the bound. These tests cover the observed failures. A proof of recovery for arbitrary rendered text remains open.
+
+## 6 · Carry modeling obligations
+
+A manifest can [attach a contract](types.md#checks-inherited-through-composition) to be checked on every client record. The five office assemblies inherit the tests for choice and separation. The handover test supplies one winner for both offices. Its signature contract passes alone, the inherited checks fail, and the result is still available to query. This is a diagnostic for the formalization. It makes no claim that the simultaneous election is legally possible.
+
+The [omission tests](formalization.md#challenge-a-missing-denominator) vary attendance on both sides of a threshold before removing it. The fresh review used a separate Senate roll, a new three-person election with a missing return and two levels of manifest inclusion with a contract in another vocabulary. Each contract saw only the final book and its own tests. The review caught a test asking for a bare decision when it needed the domain as well. The corrected suite uses the full answer.
+
+The author still has to say what is complete and which obligations apply. Checking a specific file alone or exporting flattened source can deliberately omit those obligations. Use the assembled manifest for release checks.
+
+Two unchanged held-out books passed 33 checks. Of 23 traffic checks, the original expectation for one indirect result named only the gate `keeps_right()`. The runner therefore expected the subject to be the queried `gives_way`. The rule actually awaits `side_rule` for that pair. A temporary copy spelling out the subject passed all 23. The independent fixture remains unchanged.

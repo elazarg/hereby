@@ -39,6 +39,7 @@ structure Assembly where
   -- Keys for relations, types and assumptions match the compact source printer.
   origins : List (String × String) := []
   instances : List Library.Instance := []
+  contracts : List (String × Book) := []
   terms : List System.FilePath := []
   readings : List Readings.Topic := []
   exposures : List Exposure := []
@@ -220,7 +221,8 @@ private def Fragment.resolve (decls : Book.Declarations) (f : Fragment) : IO Par
     uses and bindings has no significance. Only explicit dependencies
     can cross a library boundary. -/
 def withLibraries (parts : List Part) (supply extend : List String)
-    (instances : List Library.Instance) : Except String Assembly := do
+    (instances : List Library.Instance) (attached : List (String × Book) := []) :
+    Except String Assembly := do
   unless (instances.map (·.mapping.aliasName)).Nodup do throw "duplicate instance name"
   Library.checkIdentities instances
   for i in instances do
@@ -237,26 +239,27 @@ def withLibraries (parts : List Part) (supply extend : List String)
           if localName c.label then throw s!"{part.file} cannot declare a label inside {i.description}"
   let imports := instances.map fun i => Part.mk .imported i.description i.body
   let a ← assemble (parts ++ imports) supply extend
-  if !instances.isEmpty then
-    for i in instances do
-      (i.check a.book).mapError fun e => s!"{i.description} — {e}"
+  for i in instances do
+    (i.check a.book).mapError fun e => s!"{i.description} — {e}"
+  let contracts := (instances.filterMap fun i => i.contract.map (i.description,·)) ++ attached
+  -- Check each contract in isolation against the final interface. None
+  -- of its relations can supply a fact, guard or test for another.
+  if !instances.isEmpty || !attached.isEmpty then
     let checked ← a.book.elaborate
-    for i in instances do
-      if let some spec := i.contract then
-        let validate := do
-          let (_,tests) ← checked.prepareContract spec
-          discard <| {a.book with relations := a.book.relations ++ tests}.elaborate
-        validate.mapError fun e => s!"contract for {i.description} — {e}"
-  return {a with instances}
+    for (name,spec) in contracts do
+      let validate := do
+        let (_,tests) ← checked.prepareContract spec
+        discard <| {a.book with relations := a.book.relations ++ tests}.elaborate
+      validate.mapError fun e => s!"contract for {name} — {e}"
+  return {a with instances, contracts}
 
 def Assembly.verify (a : Assembly) : Except String (List (String × Verification)) := do
+  if a.contracts.isEmpty then throw "no attached contracts, specify a contract file"
   let b ← a.book.elaborate
   let mut results := #[]
-  for i in a.instances do
-    if let some spec := i.contract then
-      let report ← (b.verify spec).mapError fun e => s!"{i.description} — {e}"
-      results := results.push (i.description,report)
-  if results.isEmpty then throw "no library contracts, specify a contract file"
+  for (name,spec) in a.contracts do
+    let report ← (b.verify spec).mapError fun e => s!"{name} — {e}"
+    results := results.push (name,report)
   return results.toList
 
 private structure Request where
@@ -335,6 +338,7 @@ def load (path : System.FilePath) : IO Assembly := do
   let mut requests : Array Request := #[]
   let mut bindings : Array (String × String × String) := #[]
   let mut terms := #[]
+  let mut contracts := #[]
   let mut catalogues := #[]
   let mut supply := #[]
   let mut extend := #[]
@@ -363,11 +367,17 @@ def load (path : System.FilePath) : IO Assembly := do
     | "expose" :: _ => throw (IO.userError s!"{loc} — expected expose OUTPUT at VALUE ...")
     | kind :: file :: rest =>
       let file := d.relative file
-      let category ← checked loc (layer kind)
       let opts ← checked loc (partOptions rest)
       let lex ← match opts.lexicon with
         | some f => checked f (Text.Lexicon.read (← IO.FS.readFile (dir / d.relative f)))
         | none => pure ({} : Text.Lexicon)
+      if kind == "contract" then
+        if opts.scope.isSome || !opts.rest.isEmpty then
+          throw (IO.userError s!"{loc} — expected contract PATH [lexicon PATH]")
+        let spec ← checked file (Text.read (← IO.FS.readFile (dir / file)) lex)
+        contracts := contracts.push (file,spec)
+        continue
+      let category ← checked loc (layer kind)
       let (key,policy) ← checked loc (contextOptions opts.rest)
       if category == .record && !key.isEmpty then throw (IO.userError s!"{loc} — records use explicit keys")
       let body ← checked file (Text.read (← IO.FS.readFile (dir / file)) lex)
@@ -386,7 +396,7 @@ def load (path : System.FilePath) : IO Assembly := do
     let args := bindings.toList.filterMap fun (name,pair) => if name == r.aliasName then some pair else none
     checked r.location (t.useAs r.aliasName args r.context r.policy)
   let parts ← files.toList.mapM (Fragment.resolve (declarations files.toList))
-  let a ← checked path.toString (withLibraries parts supply.toList extend.toList instances)
+  let a ← checked path.toString (withLibraries parts supply.toList extend.toList instances contracts.toList)
   if !exposures.isEmpty then
     let sources := (files.toList.map Fragment.context).zip parts
     let imports := instances.map fun i => (i.context,Part.mk .imported i.description i.body)

@@ -39,7 +39,7 @@ Both books call the definition `vote.passed`. The council binds the voter to a m
 | Question | Check |
 | --- | --- |
 | Are two clients using the same definition? | `concepts A B` lists each identity, bindings, outputs and properties. Reusing an identity with different formal source fails. |
-| Does the rule meet its own promises here? | `verify BOOK` runs all attached library contracts over this book's finite admissible records. |
+| Does the rule meet its own promises here? | `verify BOOK` runs all attached library and manifest contracts over this book's finite admissible records. |
 | Are the results suitable for the client? | `verify BOOK CONTRACT` tests an independent requirement of the whole assembly. |
 | Where do two policies change an outcome? | `distinguish A B 'target(...)'` compares that question across the two books. |
 | Which records, results or reasons change? | [`review A B relation`](../docs/amendments.md) compares every tuple of the output. |

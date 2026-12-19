@@ -1,11 +1,7 @@
 # Verify the scope of the fixture before relying on its conclusions.
 define returns_checked()
   under "Both counts final and complete" if certified(@for_president) and certified(@for_vice)
-define one_choice()
-  under "At most one selection for each office" if count p:poll.Line (president_elect(p)) <= 1 and count p:poll.Line (vice_elect(p)) <= 1 and not some p:poll.Line (president_elect(p) and vice_elect(p))
 define opening_balance()
   under "One person can serve or we need the statutory layer" if (needs_statutory_rule() and not some p:poll.Line (president_at_start(p) or acting_at_start(p))) or (not needs_statutory_rule() and count p:poll.Line (president_at_start(p) or acting_at_start(p)) = 1)
-define separation(p:poll.Line)
-  under "Separate titles and temporary exercise" if not (president_now(p) and (vice_now(p) or acting_now(p)))
 define one_executive()
   under "One person exercises the powers on this fixture" if count p:poll.Line (exercises(p)) = 1

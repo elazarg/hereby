@@ -1,0 +1,37 @@
+type State = Maine, Ohio
+type Dollars = 20, 21
+yes born_domestic()
+no naturalized_domestic()
+vary subject_to_jurisdiction() = citizen
+vary resident(Maine) = away
+vary resident(Ohio) = not away
+yes defendant(Ohio)
+no foreign_subject()
+yes federal_question()
+no admiralty()
+yes suit_at_law()
+no suit_in_equity()
+yes state_jurisdiction()
+no citizen_privilege_abridged()
+no equality_denied()
+yes deprived(state,property)
+vary adequate_process(state,property) = heard
+yes taken()
+yes private_property()
+yes public_use()
+no compensated()
+yes common_law()
+vary amount(20) = not above
+vary amount(21) = above
+yes fact_tried()
+yes reexamined()
+no traditional_review()
+yes quartering()
+no owner_consent()
+vary wartime() = conflict
+yes prescribed()
+yes covered_place()
+no slavery()
+yes servitude()
+yes penal()
+vary duly_convicted() = conviction

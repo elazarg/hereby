@@ -11,6 +11,84 @@ from audit import payload_of, standalone
 # Editorial prompts and starting settings only. All outcomes and grounds
 # come from the same CLI as the tests. Names are local to each assembly.
 chapters = {
+    "review": ("Can this signed bill prevail?",
+        "The House and Senate passed an income tax, an implementing records provision and an army appropriation. "
+        "The President signed. A State rule conflicts. The records provision is necessary for the tax. "
+        "It is proper for the appropriation. Must both tests point to the same end?",
+        ["house_first", "same_end"], [
+        ("I.7.2", "enacted()", "Was the bill enacted under presentment?"),
+        ("I.7.1", "origination_bar()", "Is there an origination defect?"),
+        ("I.9.4", "apportionment_bar(payroll)", "Does the missing apportionment bar the income tax?"),
+        ("I.8.18", "incidental_power(records)", "Does the records provision have incidental authority?"),
+        ("I.8.12", "army_power(facilities)", "Does the appropriation have an army power ground?"),
+        ("I.8.12", "army_limit(facilities)", "Does it breach the duration limit?"),
+        ("VI.2", "federal_priority()", "Does the bill prevail under whole-bill review?")]),
+    "legislation": ("From bill to binding law",
+        "Both houses pass a bill changing congressional pay. The President returns it on day 12 or 13. "
+        "Days 3 and 10 are Sundays. A conflicting state rule is stipulated. Speech abridgment is an outside judgment.",
+        ["timely_return", "last_vote"], [
+        ("I.7.2", "veto()", "Was the return timely?"),
+        ("I.7.2", "enacted()", "Did the bill become law under the procedure?"),
+        ("A.XXVII", "pay_delay()", "Is the pay change still delayed?"),
+        ("A.I", "speech_violation()", "Does the speech restriction apply?"),
+        ("VI.2", "federal_priority()", "Does the federal measure prevail in this dispute?")]),
+    "powers": ("The scope of a grant",
+        "Independent proposals test six boundaries. Each result concerns a specified enumerated power. "
+        "Other grounds and independent prohibitions are separate questions.", ["nationwide", "expires"], [
+        ("I.8.2", "credit_power(loan)", "Does the loan fall within the borrowing power?"),
+        ("I.8.3", "commerce_power(trade)", "Does the trade rule have a commerce ground?"),
+        ("I.8.4", "uniform_law_power(bankruptcy)", "Does the bankruptcy rule meet the uniform-law test?"),
+        ("I.8.8", "creative_power(patent)", "Can the inventor receive this exclusive right?"),
+        ("I.8.16", "militia_power(command)", "May Congress govern this part of the militia?"),
+        ("I.8.17", "enclave_power(fort)", "Is the purchase sufficient for exclusive legislation?")]),
+    "limits": ("Emergencies and exceptions",
+        "An invasion affects federal suspension and State war powers in different ways. "
+        "Separately, consider a State border levy and what happens to its proceeds.", ["attack", "inspection"], [
+        ("I.9.2", "suspension_bar(pause)", "Is suspension barred?"),
+        ("I.10.3", "state_consent_bar(mobilize)", "Is the State barred from engaging in war without consent?"),
+        ("I.10.2", "state_duty_bar(border)", "Is the State prohibited from imposing this levy?"),
+        ("I.10.2", "proceeds_violation(border)", "Does the distribution of the proceeds violate the rule?")]),
+    "enforcement": ("Which amendment supports the remedy?",
+        "One proposal seeks to enforce both XIII and XIV. A second concerns the District. A voting bill invokes four protections. "
+        "Appropriateness is assessed separately under each guarantee.", ["reconstruction_fit", "tax_ballot_fit"], [
+        ("A.XIII.2", "enforcement_power(relief,abolition)", "Does the relief have authority under XIII?"),
+        ("A.XIV.5", "enforcement_power(relief,reconstruction)", "Does XIV support it independently?"),
+        ("A.XIV.5", "delegated(relief)", "Does the relief have any grant?"),
+        ("A.XXIII.2", "delegated(district)", "Is the District proposal supported?"),
+        ("A.XV.2", "enforcement_power(ballot,racial_ballot)", "Does XV support the voting bill?"),
+        ("A.XIX", "enforcement_power(ballot,equal_ballot)", "Does XIX support it?"),
+        ("A.XXIV.2", "enforcement_power(ballot,tax_ballot)", "Does XXIV support it?"),
+        ("A.XXVI.2", "enforcement_power(ballot,adult_ballot)", "Does XXVI support it?"),
+        ("A.XXVI.2", "delegated(ballot)", "Does the voting bill have any grant?")]),
+    "congress": ("Voters and members",
+        "In Maine, vary Lee’s qualifications as a voter separately from the tests for holding office. "
+        "Reed is an inhabitant of Maine at election. The two candidates are near different thresholds.",
+        ["home", "twenty_five", "seven", "elector", "thirty"], [
+        ("I.2.1", "house_elector(Lee,Maine)", "Does Lee meet the state voter standard for the House?"),
+        ("A.XVII", "senate_elector(Lee,Maine)", "And for the Senate?"),
+        ("I.2.2", "house_qualifications(Lee,Maine)", "Does Lee meet the House qualifications for Maine?"),
+        ("I.2.2", "house_qualifications(Lee,Vermont)", "And for Vermont?"),
+        ("I.3.3", "senate_qualifications(Reed,Maine)", "Does Reed meet the Senate qualifications for Maine?")]),
+    "chambers": ("Who counts as present?",
+        "Ten seats, four in favor, one against. Two more members can attend without voting. "
+        "One member requests a recorded vote. Consider the same roll for the expulsion threshold.",
+        ["quorum"], [
+        ("I.5.1", "business_quorum(House)", "Can the House conduct ordinary business?"),
+        ("I.5.2", "expulsion_threshold(House)", "Does the tally suffice for expulsion?"),
+        ("I.5.3", "journal_required(House)", "Does the request reach one fifth of those present?"),
+        ("I.5.4", "adjournment_bar(House)", "Is the planned break barred without Senate consent?"),
+        ("II.3", "presidential_adjournment()", "May the President set the time?"),
+        ("I.7.3", "present_resolution()", "Does the separate resolution require presentment?")]),
+    "impeachment": ("Does conviction change the President?",
+        "The House adopted one bribery article. Four Senators concur and two oppose. "
+        "A seventh Senator may attend without voting. The trial concerns the President who took office at noon.",
+        ["thirteenth", "presides"], [
+        ("I.2.5", "impeached(bribery)", "Is there a House article against an incumbent?"),
+        ("I.3.6", "concurrence()", "Do four votes meet the attendance threshold?"),
+        ("I.3.6", "convicted(bribery)", "Does this trial produce a conviction?"),
+        ("I.3.7", "excessive_judgment()", "Would the listed sanctions exceed the permitted judgment?"),
+        ("II.4", "removal_due(Adams)", "Must Adams be removed?"),
+        ("A.XXV.1", "president_now(Johnson)", "Does Johnson succeed to the office?")]),
     "presidency": ("Who exercises the powers?",
         "In a hypothetical federation of 24 states, no presidential candidate has an electoral majority. "
         "Twelve states back Adams in the House. Johnson has won the vice presidency. "
@@ -38,24 +116,81 @@ chapters = {
         ("A.XXV.4", "president_now(Adams)", "Does Adams hold the office?"),
         ("A.XXV.4", "unable(Adams)", "Does the inability determination stand?"),
         ("A.XXV.4", "exercises(Johnson)", "Does Johnson exercise the powers?")]),
-    "congress": ("Voters and members",
-        "In Maine, vary Lee’s qualifications as a voter separately from the tests for holding office. "
-        "Reed is an inhabitant of Maine at election. The two candidates are near different thresholds.",
-        ["home", "twenty_five", "seven", "elector", "thirty"], [
-        ("I.2.1", "house_elector(Lee,Maine)", "Does Lee meet the state voter standard for the House?"),
-        ("A.XVII", "senate_elector(Lee,Maine)", "And for the Senate?"),
-        ("I.2.2", "house_qualifications(Lee,Maine)", "Does Lee meet the House qualifications for Maine?"),
-        ("I.2.2", "house_qualifications(Lee,Vermont)", "And for Vermont?"),
-        ("I.3.3", "senate_qualifications(Reed,Maine)", "Does Reed meet the Senate qualifications for Maine?")]),
-    "legislation": ("From bill to binding law",
-        "Both houses pass a bill changing congressional pay. The President returns it on day 12 or 13. "
-        "Days 3 and 10 are Sundays. A conflicting state rule is stipulated. Speech abridgment is an outside judgment.",
-        ["timely_return", "last_vote"], [
-        ("I.7.2", "veto()", "Was the return timely?"),
-        ("I.7.2", "enacted()", "Did the bill become law under the procedure?"),
-        ("A.XXVII", "pay_delay()", "Is the pay change still delayed?"),
-        ("A.I", "speech_violation()", "Does the speech restriction apply?"),
-        ("VI.2", "federal_priority()", "Does the federal measure prevail in this dispute?")]),
+    "offices": ("Appointment and disability",
+        "A member of Congress seeks an office. A statute vests this appointment in a court if it is an inferior office. "
+        "The member previously swore a constitutional oath. Congress has voted on relief from any disability.",
+        ["junior", "uprising"], [
+        ("II.2.2", "appointment_route(court)", "Is appointment by the court available?"),
+        ("I.6.2", "appointment_bar()", "Is the elected term a bar?"),
+        ("A.XIV.3", "disability_removed()", "Do both chambers reach two thirds for relief?"),
+        ("A.XIV.3", "office_disability()", "Is there an outstanding disability?"),
+        ("II.2.2", "appointment_clears(court)", "Does the court appointment clear the two personal bars?"),
+        ("II.2.3", "commission_current()", "Is the separate recess commission still within its term?")]),
+    "service": ("The same raise in two offices",
+        "Compare compensation changes for a President and a federal judge during continuous service. "
+        "The other questions concern independent official acts.",
+        ["change", "affirmation"], [
+        ("II.1.7", "pay_violation(executive)", "Does the presidential compensation violate the rule?"),
+        ("III.1", "pay_violation(judiciary)", "And the judge’s compensation?"),
+        ("II.1.8", "entry_violation()", "Was the undertaking missing on entry?"),
+        ("II.2.1", "commands(militia)", "Does the President command the State militia?"),
+        ("II.2.1", "clemency()", "Does the presidential clemency power apply?"),
+        ("III.3.2", "treason_penalty_bar()", "Does the proposed forfeiture go too far?")]),
+    "civil": ("A citizen sues a State",
+        "A federal question is stipulated. Ohio is the defendant. The claimant was born in the United States. "
+        "Apply the listed text alone. Independent civil guarantees are tested without first deciding access to a court.",
+        ["citizen", "away"], [
+        ("A.XIV.1", "state_citizen(Maine)", "Does the claimant qualify as a Maine citizen?"),
+        ("III.2.1", "judicial_head()", "Is there a listed judicial power ground?"),
+        ("A.XI", "eleventh_bar()", "Does the literal Amendment XI exclusion apply?"),
+        ("III.2.2", "original_jurisdiction()", "Does this State-party test point to original jurisdiction?"),
+        ("A.XIV.1", "state_violation()", "Does the State deprivation fail the due process test?"),
+        ("A.VII", "civil_jury()", "Does the amount bring the common-law claim within the jury guarantee?"),
+        ("A.III", "quartering_violation()", "Does separate quartering without owner consent violate the rule?"),
+        ("A.XIII.1", "thirteenth_violation()", "Is the separate involuntary servitude prohibited under this reading?")]),
+    "process": ("A federal prosecution",
+        "A militia case in peacetime. There was no grand jury indictment. A warrant was issued, the search was assessed as reasonable, and a jury tried the case. Vary the evidence independently.",
+        ["active", "local", "lawyer"], [
+        ("A.IV", "warrant_defect()", "Was the warrant defective?"),
+        ("A.IV", "intrusion_violation(home)", "Is a separate unreasonable home search established?"),
+        ("A.V", "grand_violation()", "Was a required grand jury step omitted?"),
+        ("III.2.3", "trial_defect()", "Does the jury trial fail Article III?"),
+        ("A.VI", "sixth_defect()", "Is a Sixth Amendment protection missing?"),
+        ("A.VIII", "penalty_violation()", "Does the fine violate the Eighth Amendment?")]),
+    "treason": ("Two witnesses to what?",
+        "Ada testifies to the first overt act. Bea testifies to one of two acts. The record supplies adherence "
+        "to enemies and excludes levying war. These are necessary tests for a conviction.", ["aid"], [
+        ("III.3.1", "conduct()", "Is the conduct threshold met?"),
+        ("III.3.1", "corroborated(first)", "Do two witnesses identify the first act?"),
+        ("III.3.1", "proof()", "Is either form of proof present?"),
+        ("III.3.1", "clears_treason_tests()", "Are both conditions met?")]),
+    "voting": ("Why was a voter excluded?",
+        "The state imposes a tax condition. Compare a test asking whether payment would change the outcome "
+        "with one asking whether the tax ground applies at all. These are illustrative readings.",
+        ["unpaid", "other"], [
+        ("A.XXIV.1", "denied(federal_primary)", "Is the citizen excluded from the federal primary?"),
+        ("A.XXIV.1", "tax_decisive(federal_primary)", "Would payment alone reverse the denial?"),
+        ("A.XXIV.1", "tax_violation(federal_primary)", "Does the denial fail the selected constitutional test?"),
+        ("A.XXIV.1", "readings_differ(federal_primary)", "Do the two readings disagree?"),
+        ("A.XXVI.1", "voting_violation(municipal)", "Does the separate municipal age exclusion fail the age test?")]),
+    "grounds": ("Grounds of denial",
+        "A separate record supplies the grounds for two denials. Open each result to compare the amendments.", [], [
+        ("A.XV.1", "voting_violation(federal_general)", "Is the general election denial covered?"),
+        ("A.XIX", "voting_violation(federal_primary)", "Is the primary denial covered?")]),
+    "states": ("Which State asked?",
+        "A person charged in Maine fled to Ohio. A separate application for federal protection comes from Ohio’s executive.",
+        ["request"], [
+        ("IV.1", "recognition(judgment,Ohio)", "Does the Maine judgment trigger a recognition duty in Ohio?"),
+        ("IV.2.2", "delivery(Maine,Ohio)", "Must Ohio deliver the accused to Maine?"),
+        ("IV.4", "protection(Ohio)", "Does the federal duty of protection arise?"),
+        ("IV.3.2", "property_power(territory)", "Is there a regulatory power over this federal territory?")]),
+    "union": ("Forming a union",
+        "Two separate situations. Eight conventions have ratified at founding. In a later hypothetical junction, "
+        "Congress and one of the two affected legislatures have consented.", [], [
+        ("VII", "established_between(DE,PA)", "Is the Constitution established between Delaware and Pennsylvania?"),
+        ("VII", "established_between(DE,VA)", "And between Delaware and the nonratifying Virginia?"),
+        ("IV.3.1", "consents_complete()", "Have all required parties consented to the junction?"),
+        ("IV.3.1", "admission_clears_test()", "Did an admission take place with those consents?")]),
     "amendment": ("Changing the Constitution",
         "Four states. A proposal would take equal Senate suffrage from Delaware. Two legislatures have ratified. "
         "A convention vote in the third state cannot replace the required legislative ratification.",
@@ -70,37 +205,69 @@ chapters = {
         ("A.XVIII.1", "prohibition(19200116)", "Is the prohibition in effect on the first anniversary?"),
         ("A.XVIII.1", "prohibition(19200117)", "And on the following day?"),
         ("A.XXI.1", "repealed(XVIII,19331205)", "Has XXI repealed XVIII by 5 December 1933?"),
+        ("A.XVIII.2", "enforcement_available(state,19331205)", "Can the State still rely on XVIII for authority?"),
+        ("A.XXI.2", "shipment_bar(19331205)", "Is the stipulated shipment contrary to destination law barred under XXI?"),
         ("A.XXI.1", "prohibition(19331205)", "Does the federal prohibition still apply then?")]),
-    "voting": ("Why was a voter excluded?",
-        "The state imposes a tax condition. Compare a test asking whether payment would change the outcome "
-        "with one asking whether the tax ground applies at all. These are illustrative readings.",
-        ["unpaid", "other"], [
-        ("A.XXIV.1", "denied(federal_primary)", "Is the citizen excluded from the federal primary?"),
-        ("A.XXIV.1", "tax_decisive(federal_primary)", "Would payment alone reverse the denial?"),
-        ("A.XXIV.1", "tax_violation(federal_primary)", "Does the denial fail the selected constitutional test?"),
-        ("A.XXIV.1", "readings_differ(federal_primary)", "Do the two readings disagree?"),
-        ("A.XXVI.1", "voting_violation(municipal)", "Does the separate municipal age exclusion fail the age test?")]),
-    "grounds": ("Grounds of denial",
-        "A separate record supplies the grounds for two denials. Open each result to compare the amendments.", [], [
-        ("A.XV.1", "voting_violation(federal_general)", "Is the general election denial covered?"),
-        ("A.XIX", "voting_violation(federal_primary)", "Is the primary denial covered?")]),
-    "treason": ("Two witnesses to what?",
-        "Ada testifies to the first overt act. Bea testifies to one of two acts. The record supplies adherence "
-        "to enemies and excludes levying war. These are necessary tests for a conviction.", ["aid"], [
-        ("III.3.1", "conduct()", "Is the conduct threshold met?"),
-        ("III.3.1", "corroborated(first)", "Do two witnesses identify the first act?"),
-        ("III.3.1", "proof()", "Is either form of proof present?"),
-        ("III.3.1", "clears_treason_tests()", "Are both conditions met?")]),
-    "union": ("Forming a union",
-        "Two separate situations. Eight conventions have ratified at founding. In a later hypothetical junction, "
-        "Congress and one of the two affected legislatures have consented.", [], [
-        ("VII", "established_between(DE,PA)", "Is the Constitution established between Delaware and Pennsylvania?"),
-        ("VII", "established_between(DE,VA)", "And between Delaware and the nonratifying Virginia?"),
-        ("IV.3.1", "consents_complete()", "Have all required parties consented to the junction?"),
-        ("IV.3.1", "admission_clears_test()", "Did an admission take place with those consents?")])
 }
 
 settings = {
+    "abolition_fit": "Appropriate for abolition of slavery",
+    "reconstruction_fit": "Appropriate for Fourteenth Amendment guarantees",
+    "racial_ballot_fit": "Appropriate for equal voting regardless of race",
+    "equal_ballot_fit": "Appropriate for equal voting regardless of sex",
+    "district_vote_fit": "Appropriate for presidential electors for the District",
+    "tax_ballot_fit": "Appropriate for federal voting free of tax conditions",
+    "adult_ballot_fit": "Appropriate for the voting protection from age eighteen",
+    "matching": "Maine demands return instead of Vermont",
+    "request": "Ohio’s legislature also requests protection",
+    "unavailable": "Ohio’s legislature cannot convene",
+    "invaded": "Ohio also faces invasion",
+    "needed": "The proposed territorial rule is needful",
+    "change": "Presidential compensation increases",
+    "decrease": "The judge’s compensation decreases instead of increasing",
+    "affirmation": "The President affirmed before taking up duties",
+    "called": "The State militia was called into federal service",
+    "removal_case": "Clemency is sought in a case of impeachment",
+    "inheritance": "Forfeiture for treason continues after death",
+    "junior": "The proposed office is an inferior office",
+    "uprising": "The candidate engaged in insurrection after taking the oath",
+    "raise_pay": "The office’s pay increased during the elected term",
+    "ended": "The Senate’s next session has ended",
+    "citizen": "The claimant was subject to US jurisdiction at birth",
+    "away": "The claimant resides in Maine instead of Ohio",
+    "heard": "Ohio afforded due process for the deprivation of property",
+    "above": "The claim is worth 21 dollars instead of 20",
+    "conflict": "The prescribed quartering occurs in wartime",
+    "conviction": "The penal servitude rests on a conviction for the crime",
+    "particular": "The warrant describes what may be seized with particularity",
+    "active": "The militia is in actual service",
+    "danger": "There is public danger",
+    "local": "The crime and trial are in the same State",
+    "lawyer": "The accused received assistance of counsel",
+    "excessive": "The imposed fine is excessive",
+    "six": "Only the six voting Senators are present",
+    "presides": "The Chief Justice presides",
+    "penalty": "The impeachment judgment includes a fine",
+    "quorum": "Seven instead of five attend the House vote",
+    "strict": "Count abstentions toward the expulsion denominator",
+    "fourth": "The House plans a fourth day of adjournment without consent",
+    "disagreement": "The houses disagree about the time of adjournment",
+    "break_vote": "The resolution concerns adjournment",
+    "house_first": "The revenue bill originated in the House",
+    "same_end": "The records provision is also proper for collecting the tax",
+    "two_years": "The appropriation lasts 24 months instead of 25",
+    "credit": "The loan uses national credit",
+    "interstate": "The trade is interstate",
+    "nationwide": "The bankruptcy law is uniform throughout the country",
+    "expires": "The patent expires after a limited term",
+    "federal_service": "The militia has entered federal service",
+    "site_consent": "The State legislature consents to the fort purchase",
+    "attack": "The State is under invasion",
+    "safety": "Public safety requires suspension",
+    "imminent": "The danger admits no delay",
+    "border_consent": "Congress consents to the border levy",
+    "inspection": "Inspection strictly requires the levy",
+    "remitted": "The net proceeds go to the federal Treasury",
     "twenty_five": "Lee is 25 instead of 24",
     "seven": "Lee has been a citizen for seven years instead of six",
     "home": "Lee inhabited Maine at election instead of Vermont",

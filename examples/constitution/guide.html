@@ -19,7 +19,7 @@ h2{font-size:clamp(32px,3.2vw,49px);line-height:1.09;letter-spacing:-.028em;text
 header a{font-size:14px;font-weight:600;text-decoration:none}
 nav{display:flex;gap:22px}nav a[aria-current]{border-bottom:2px solid var(--gold)}
 main{display:grid;grid-template-columns:210px minmax(0,1fr);gap:3.5vw;padding-block:36px}
-#list{border-right:1px solid var(--line);padding-right:22px}
+#list{border-right:1px solid var(--line);padding-right:22px;position:sticky;top:14px;align-self:start;max-height:calc(100vh - 30px);overflow:auto}
 #list a{display:flex;gap:12px;align-items:baseline;text-decoration:none;font-size:14px;line-height:1.3;padding:11px 0;color:var(--muted)}
 #list a[aria-current]{font-weight:700;color:var(--accent)}
 #list a:hover{text-decoration:underline}
@@ -62,7 +62,7 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 @media(max-width:1020px){main{display:block;padding-top:20px}#list{display:none}#pick{display:block;margin-bottom:24px}}
 @media(max-width:720px){header>div,main,footer{width:91%}header>div{gap:12px;padding:15px 0}#exercise{display:flex;flex-direction:column;gap:18px}#exercise>div{display:contents}#answers{order:2;width:100%;margin:0}aside{width:100%;padding:10px 14px}label{padding:9px 0}aside a{margin-top:10px}h2{margin-bottom:10px}#pick{width:100%;margin-bottom:16px}#intro{font-size:17px}summary{font-size:18px}.unit{grid-template-columns:1fr auto;gap:8px}.unit div{grid-column:1/3;grid-row:2}}
 </style>
-<header><div><h1>Constitution · Developer cases</h1><nav><a id="cases" href="#presidency">Questions</a><a id="all" href="#index">Provision index</a></nav></div></header>
+<header><div><h1>Constitution · Developer cases</h1><nav><a id="cases" href="#review">Questions</a><a id="all" href="#index">Provision index</a></nav></div></header>
 <main>
 <div id="list"><small>Guided cases</small></div>
 <article>
@@ -123,6 +123,11 @@ function show(){
   const name=names.includes(key)?key:names[0],book=books[name];
   items.forEach((a,i)=>current(a,!isIndex&&names[i]===name));
   el('pick').value=isIndex?'':name;
+  if(!isIndex){
+    const list=el('list'),selected=items[names.indexOf(name)];
+    if(selected.offsetTop<list.scrollTop||selected.offsetTop+selected.offsetHeight>list.scrollTop+list.clientHeight)
+      list.scrollTop=selected.offsetTop-list.clientHeight/2;
+  }
   if(isIndex){renderIndex();return}
   el('kicker').textContent='Case '+number(names.indexOf(name))+' / '+names.length;
   el('title').textContent=book.title;el('intro').textContent=book.intro;

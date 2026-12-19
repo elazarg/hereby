@@ -14,3 +14,8 @@ vary intervening_house_election() = election
 vary abridges_speech() = abridges
 yes otherwise_in_pursuance()
 yes state_rule_conflicts()
+no abridgment(establishment)
+no abridgment(exercise)
+no abridgment(press)
+no abridgment(assembly)
+no abridgment(petition)

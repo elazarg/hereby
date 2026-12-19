@@ -1,0 +1,17 @@
+type Amount = 90, 100, 110
+yes original(executive,100)
+yes original(judiciary,100)
+vary current(executive,100) = not change
+vary current(executive,110) = change
+vary current(judiciary,110) = not decrease
+vary current(judiciary,90) = decrease
+no domestic_emolument()
+yes execution_begun()
+no swore()
+vary affirmed() = affirmation
+vary called_into_service() = called
+yes federal_offense()
+vary impeachment() = removal_case
+yes treason_attainder()
+no corruption_of_blood()
+vary forfeiture_after_life() = inheritance

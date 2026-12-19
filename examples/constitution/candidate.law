@@ -1,0 +1,27 @@
+yes member()
+yes within_term()
+no created()
+vary increased() = raise_pay
+no holds_office()
+vary inferior() = junior
+yes vested(court)
+yes nominated()
+yes agreed()
+yes recess_vacancy()
+yes commissioned()
+vary next_session_ended() = ended
+yes religious_test()
+yes prior_oath(congress)
+vary insurrection() = uprising
+no aid()
+yes relief_vote()
+yes foreign_source()
+yes office_of_trust()
+no congress_consented()
+yes accepted(gift)
+no attending()
+yes traveling()
+yes arrest_ground(other)
+yes questioned_elsewhere()
+yes legislative_speech()
+no rebellion()

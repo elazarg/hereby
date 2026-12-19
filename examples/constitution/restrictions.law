@@ -1,0 +1,36 @@
+type Measure = pause, penalty, head, shipment, harbor, draw, honor, tender, border, mobilize
+type Months = 24
+yes act(pause,suspend)
+yes concerns(pause,habeas)
+no rebellion()
+vary invaded() = attack
+vary public_safety_requires(pause) = safety
+yes act(penalty,legislate)
+yes concerns(penalty,attainder)
+yes act(head,collect)
+yes concerns(head,capita)
+no apportioned(head)
+yes act(shipment,collect)
+yes concerns(shipment,exports)
+yes concerns(shipment,duty)
+yes act(harbor,regulate)
+yes concerns(harbor,commerce)
+yes port_preference(harbor)
+yes act(draw,withdraw)
+yes concerns(draw,treasury)
+no appropriated_by_law(draw)
+yes act(honor,grant)
+yes concerns(honor,nobility)
+yes act(tender,require)
+yes concerns(tender,tender)
+no metallic_tender(tender)
+yes act(border,collect)
+yes concerns(border,impost)
+yes concerns(border,imports)
+vary congressional_consent(border) = border_consent
+vary inspection_necessity(border) = inspection
+vary net_to_treasury(border) = remitted
+yes act(mobilize,engage)
+yes concerns(mobilize,war)
+no congressional_consent(mobilize)
+vary danger_admits_no_delay() = imminent

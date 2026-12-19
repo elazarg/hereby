@@ -1,0 +1,32 @@
+type Count = 1, 2, 3, 4, 5, 6, 7, 10
+yes membership(House,10)
+yes membership(Senate,10)
+vary present(House,7) = quorum
+vary present(House,5) = not quorum
+yes present(Senate,7)
+yes favor(House,4)
+yes against(House,1)
+yes requesting(House,1)
+yes favor(Senate,3)
+yes against(Senate,3)
+yes requesting(Senate,2)
+no vice_absent()
+vary vice_exercising_presidency() = acting
+vary include_abstentions() = strict
+type Days = 3, 4
+yes in_session()
+vary break_length(House,4) = fourth
+vary break_length(House,3) = not fourth
+yes break_length(Senate,3)
+yes changes_place(Senate)
+no other_approves(House)
+no other_approves(Senate)
+vary disagree_on_time() = disagreement
+no extraordinary()
+yes vacancy_in(House)
+yes vacancy_in(Senate)
+vary empowers_executive() = temporary
+yes regulates_election()
+no concerns_senate_place()
+yes requires_both()
+vary adjournment_question() = break_vote

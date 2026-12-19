@@ -63,7 +63,7 @@ async function test(browser) {
   }
   await guide.click('#all');
   await guide.fill('#search','treason');
-  assert.equal(await guide.locator('.unit').count(),1);
+  assert.equal(await guide.locator('.unit').count(),2);
   await guide.fill('#search','');
   assert.equal(await guide.locator('.unit').count(),134);
   await guide.selectOption('#filter','Open');

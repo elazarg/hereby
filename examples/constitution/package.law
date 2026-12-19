@@ -1,0 +1,41 @@
+# The spending rider, compliance system and revenue provision form one bill.
+type Day = 0, 1
+yes passed_bill(House)
+yes passed_bill(Senate)
+yes presented()
+yes signed(1)
+no abridges_speech()
+yes state_rule_conflicts()
+yes other_requirements_met()
+yes revenue_bill()
+vary house_origin() = house_first
+type Measure = payroll, records, facilities, training
+type Months = 24, 25
+yes contained(payroll)
+yes contained(records)
+yes contained(facilities)
+yes act(payroll,collect)
+yes concerns(payroll,income)
+yes direct(payroll)
+no apportioned(payroll)
+yes act(records,other)
+yes necessary_for(records,payroll)
+vary proper_for(records,payroll) = same_end
+yes proper_for(records,facilities)
+yes act(facilities,spend)
+yes concerns(facilities,army)
+vary appropriation_period(facilities,24) = two_years
+vary appropriation_period(facilities,25) = not two_years
+yes act(training,other)
+yes necessary_for(training,records)
+yes proper_for(training,records)
+no further_grant(payroll)
+no further_grant(records)
+no further_grant(facilities)
+no further_grant(training)
+no further_state_bar(training)
+no abridgment(establishment)
+no abridgment(exercise)
+no abridgment(press)
+no abridgment(assembly)
+no abridgment(petition)

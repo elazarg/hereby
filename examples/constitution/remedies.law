@@ -1,0 +1,26 @@
+type Measure = relief, district, ballot, mismatch
+yes act(relief,legislate)
+no further_grant(relief)
+yes act(district,legislate)
+no further_grant(district)
+yes act(ballot,legislate)
+no further_grant(ballot)
+yes act(mismatch,legislate)
+no further_grant(mismatch)
+yes implements(relief,abolition)
+vary appropriate(relief,abolition) = abolition_fit
+yes implements(relief,reconstruction)
+vary appropriate(relief,reconstruction) = reconstruction_fit
+yes implements(ballot,racial_ballot)
+vary appropriate(ballot,racial_ballot) = racial_ballot_fit
+yes implements(ballot,equal_ballot)
+vary appropriate(ballot,equal_ballot) = equal_ballot_fit
+yes implements(district,district_vote)
+vary appropriate(district,district_vote) = district_vote_fit
+yes implements(ballot,tax_ballot)
+vary appropriate(ballot,tax_ballot) = tax_ballot_fit
+yes implements(ballot,adult_ballot)
+vary appropriate(ballot,adult_ballot) = adult_ballot_fit
+yes implements(mismatch,abolition)
+no appropriate(mismatch,abolition)
+yes appropriate(mismatch,reconstruction)

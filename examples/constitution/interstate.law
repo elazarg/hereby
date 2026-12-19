@@ -1,0 +1,14 @@
+type State = Maine, Ohio, Vermont
+yes origin(judgment,Maine)
+yes charged(Maine)
+yes fled(Maine)
+vary demand(Maine) = matching
+vary demand(Vermont) = not matching
+yes found(Ohio)
+yes domestic_violence(Ohio)
+yes executive_applies(Ohio)
+vary cannot_convene(Ohio) = unavailable
+vary legislature_applies(Ohio) = request
+vary invasion(Ohio) = invaded
+yes federal(territory)
+vary needful(territory) = needed

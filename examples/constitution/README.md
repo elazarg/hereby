@@ -1,6 +1,6 @@
 # Constitution developer cases
 
-These are clients of the [Constitution lawbook](../../lawbooks/us-constitution/README.md). Each `.parts` file includes the relevant assembly. The people, rosters, votes, calendars and events live here. All cases are hypothetical except for the selected historical dates in the prohibition case. The small federations and names borrowed from historical elections do not reconstruct those elections.
+These 22 cases are clients of the [Constitution lawbook](../../lawbooks/us-constitution/README.md). Each `.parts` file includes the relevant assembly. The people, rosters, votes, calendars and events live here. All cases are hypothetical except for the selected historical dates in the prohibition case. The small federations and names borrowed from historical elections do not reconstruct those elections.
 
 From the repository root, run
 
@@ -14,13 +14,23 @@ Open `.lake/constitution-dev/index.html`. Change a finding or reading, expand an
 
 | Record | Useful contrast |
 | --- | --- |
+| [Signed bill](review.parts) | Start here. Presentment succeeds. Test whether the same end justifies the means, whether the bill originated in the House and whether the army appropriation runs one month too long. |
+| [Grants](powers.parts) and [limits](limits.parts) | Vary the qualifications for a power, invasion and safety, or a levy and the disposition of its proceeds. |
+| [Enforcement](enforcement.parts) | Multiple amendment grounds for a single bill and a measure appropriate for a different guarantee from the one it implements. |
+| [Chambers](chambers.parts) | Adding abstainers can establish quorum while defeating a one-fifth request. Compare two expulsion denominators. |
+| [Impeachment](impeachment.parts) | Four affirmative votes with six present versus seven. Trace a conviction through removal into presidential succession. |
+| [Offices](offices.parts) | Distinguish the route to appointment from the candidate’s disability and congressional relief. |
+| [Service](service.parts) | Compare a raise for a President with a raise for a judge. |
+| [Prosecution](process.parts) | A defective warrant with a separately assessed reasonable intrusion. Test which military conditions excuse the grand jury. |
+| [Civil guarantees](civil.parts) | A federal question remains even when a different State of residence changes the literal Amendment XI exclusion. |
+| [States](states.parts) | A demand from the wrong State cannot require return. Change who requests protection against domestic violence. |
 | [Presidency](presidency.parts) | Losing a thirteenth State vote, death before noon, a term limit, resignation and temporary inability can put the same person in charge with different titles. |
 | [Eligibility](eligibility.parts) | Vary the reading of XII and XXII for a twice-elected former President. |
 | [Dispute](dispute.parts) | Change one Senate vote at the restoration deadline. |
 | [Congress](congress.parts) | Compare the same State elector assessment across chambers. Move each candidate across an age, citizenship or residence boundary. |
 | [Legislation](legislation.parts) | A return on day twelve versus thirteen, an override and a law delayed by XXVII. |
 | [Amendment](amendment.parts) | Two proposal routes, two ratification modes and a State whose equal suffrage would be lost. |
-| [Prohibition](prohibition.parts) | Compare ratification, commencement and repeal using the [historical dates](../../cases/us-amendment/SOURCE.md). |
+| [Prohibition](prohibition.parts) | Compare ratification, commencement, repeal and continuing shipment restrictions. The [Archives dates](https://www.archives.gov/founding-docs/amendments-11-27) for congressional passage serve as submission dates. Calendar endpoints are supplied in the record. |
 | [Voting](voting.parts) and [grounds](grounds.parts) | The [local rule](denial.law) makes payment necessary. Another bar can be sufficient on its own. The second record separates race and sex grounds. |
 | [Treason](treason.parts) | Two witnesses to different acts versus corroboration of one act. |
 | [Union](union.parts) | Ratification at founding and the later consents to a junction are separate decisions. |
@@ -28,6 +38,8 @@ Open `.lake/constitution-dev/index.html`. Change a finding or reading, expand an
 ```sh
 law=.lake/build/bin/law
 d=examples/constitution
+"$law" why "$d/review.parts" 'federal_priority()'
+"$law" ask "$d/impeachment.parts" 'president_now(Johnson)' --without 'I.2.5 House acts'
 "$law" why "$d/presidency.parts" 'acting_now(Johnson)'
 "$law" verify "$d/dispute.parts" "$d/presidency.contract"
 "$law" ask "$d/voting.parts" 'readings_differ(federal_primary)'

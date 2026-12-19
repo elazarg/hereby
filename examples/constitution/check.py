@@ -16,35 +16,117 @@ from provisions import index as provisions
 QUERIES = {
     "I.2.1": ("congress", "house_elector(Lee,Maine)"),
     "I.2.2": ("congress", "house_qualifications(Lee,Maine)"),
-    "I.3.3": ("congress", "senate_qualifications(Reed,Maine)"),
-    "A.XVII": ("congress", "senate_elector(Lee,Maine)"),
+    "I.2.4": ("chambers", "election_writ(House)"),
+    "I.2.5": ("impeachment", "impeached(bribery)"),
     "I.3.1": ("presidency", "full_count(for_president)"),
+    "I.3.3": ("congress", "senate_qualifications(Reed,Maine)"),
+    "I.3.4": ("chambers", "vice_vote()"),
+    "I.3.5": ("chambers", "pro_tempore()"),
+    "I.3.6": ("impeachment", "convicted(bribery)"),
+    "I.3.7": ("impeachment", "excessive_judgment()"),
+    "I.4.1": ("chambers", "federal_election_rule()"),
+    "I.5.1": ("chambers", "business_quorum(House)"),
+    "I.5.2": ("chambers", "expulsion_threshold(House)"),
+    "I.5.3": ("chambers", "journal_required(House)"),
+    "I.5.4": ("chambers", "adjournment_bar(House)"),
+    "I.6.1": ("offices", "arrest_privilege()"),
+    "I.6.2": ("offices", "appointment_bar()"),
+    "I.7.1": ("review", "origination_bar()"),
     "I.7.2": ("legislation", "enacted()"),
+    "I.7.3": ("chambers", "present_resolution()"),
+    "I.8.1": ("powers", "fiscal_power(excise)"),
+    "I.8.2": ("powers", "credit_power(loan)"),
+    "I.8.3": ("powers", "commerce_power(trade)"),
+    "I.8.4": ("powers", "uniform_law_power(bankruptcy)"),
+    "I.8.5": ("powers", "monetary_power(coinage)"),
+    "I.8.6": ("powers", "counterfeiting_power(counterfeit)"),
+    "I.8.7": ("powers", "postal_power(road)"),
+    "I.8.8": ("powers", "creative_power(patent)"),
+    "I.8.9": ("powers", "court_power(court)"),
+    "I.8.10": ("powers", "offences_power(offence)"),
+    "I.8.11": ("powers", "war_power(declaration)"),
+    "I.8.12": ("powers", "army_power(force)"),
+    "I.8.13": ("powers", "navy_power(fleet)"),
+    "I.8.14": ("powers", "forces_power(orders)"),
+    "I.8.15": ("powers", "call_power(callout)"),
+    "I.8.16": ("powers", "militia_power(command)"),
+    "I.8.17": ("powers", "enclave_power(fort)"),
+    "I.8.18": ("review", "incidental_power(records)"),
+    "I.9.2": ("limits", "suspension_bar(pause)"),
+    "I.9.3": ("limits", "forbidden_legislation(penalty)"),
+    "I.9.4": ("limits", "apportionment_bar(head)"),
+    "I.9.5": ("limits", "export_bar(shipment)"),
+    "I.9.6": ("limits", "port_bar(harbor)"),
+    "I.9.7": ("limits", "treasury_bar(draw)"),
+    "I.9.8": ("limits", "nobility_bar(honor)"),
+    "I.10.1": ("limits", "unconditional_state_bar(tender)"),
+    "I.10.2": ("limits", "state_duty_bar(border)"),
+    "I.10.3": ("limits", "state_consent_bar(mobilize)"),
     "II.1.2": ("presidency", "full_count(for_vice)"),
     "II.1.5": ("presidency", "eligible_for_office(Adams)"),
+    "II.1.7": ("service", "pay_violation(executive)"),
+    "II.1.8": ("service", "entry_violation()"),
+    "II.2.1": ("service", "commands(militia)"),
+    "II.2.2": ("offices", "appointment_route(court)"),
+    "II.2.3": ("offices", "commission_current()"),
+    "II.3": ("chambers", "presidential_adjournment()"),
+    "II.4": ("impeachment", "removal_due(Adams)"),
+    "III.1": ("service", "pay_violation(judiciary)"),
+    "III.2.1": ("civil", "judicial_head()"),
+    "III.2.2": ("civil", "original_jurisdiction()"),
+    "III.2.3": ("process", "trial_defect()"),
     "III.3.1": ("treason", "clears_treason_tests()"),
+    "III.3.2": ("service", "treason_penalty_bar()"),
+    "IV.1": ("states", "recognition(judgment,Ohio)"),
+    "IV.2.2": ("states", "delivery(Maine,Ohio)"),
     "IV.3.1": ("union", "admission_clears_test()"),
+    "IV.3.2": ("states", "property_power(territory)"),
+    "IV.4": ("states", "protection(Ohio)"),
     "V": ("amendment", "valid(Z,20300102)"),
     "VI.2": ("legislation", "federal_priority()"),
+    "VI.3": ("offices", "test_violation()"),
     "VII": ("union", "established_between(DE,PA)"),
-    "A.I": ("legislation", "speech_violation()"),
+    "A.I": ("legislation", "first_violation()"),
+    "A.III": ("civil", "quartering_violation()"),
+    "A.IV": ("process", "warrant_defect()"),
+    "A.V": ("process", "grand_violation()"),
+    "A.VI": ("process", "sixth_defect()"),
+    "A.VII": ("civil", "civil_jury()"),
+    "A.VIII": ("process", "penalty_violation()"),
+    "A.X": ("review", "reserved(training)"),
+    "A.XI": ("civil", "eleventh_bar()"),
     "A.XII": ("eligibility", "eligible_for_vice(Johnson)"),
+    "A.XIII.1": ("civil", "thirteenth_violation()"),
+    "A.XIII.2": ("enforcement", "enforcement_power(relief,abolition)"),
+    "A.XIV.1": ("civil", "state_violation()"),
+    "A.XIV.3": ("offices", "office_disability()"),
+    "A.XIV.5": ("enforcement", "enforcement_power(relief,reconstruction)"),
     "A.XV.1": ("grounds", "race_violation(federal_general)"),
+    "A.XV.2": ("enforcement", "enforcement_power(ballot,racial_ballot)"),
+    "A.XVI": ("review", "income_power(payroll)"),
+    "A.XVII": ("congress", "senate_elector(Lee,Maine)"),
     "A.XVIII.1": ("prohibition", "prohibition(19200117)"),
+    "A.XVIII.2": ("prohibition", "enforcement_available(state,19200117)"),
     "A.XVIII.3": ("prohibition", "timely(XVIII)"),
     "A.XIX": ("grounds", "sex_violation(federal_primary)"),
     "A.XX.1": ("presidency", "new_term_authority(Johnson,720)"),
     "A.XX.3": ("presidency", "acting_at_start(Johnson)"),
+    "A.XX.6": ("prohibition", "timely(XX)"),
     "A.XXI.1": ("prohibition", "repealed(XVIII,19331205)"),
+    "A.XXI.2": ("prohibition", "shipment_bar(19331205)"),
     "A.XXI.3": ("prohibition", "timely(XXI)"),
     "A.XXII.1": ("presidency", "election_bar(Adams)"),
+    "A.XXII.2": ("prohibition", "timely(XXII)"),
     "A.XXIII.1": ("presidency", "district_electors(3)"),
+    "A.XXIII.2": ("enforcement", "enforcement_power(district,district_vote)"),
     "A.XXIV.1": ("voting", "readings_differ(federal_primary)"),
+    "A.XXIV.2": ("enforcement", "enforcement_power(ballot,tax_ballot)"),
     "A.XXV.1": ("presidency", "president_now(Johnson)"),
     "A.XXV.2": ("presidency", "vice_now(Clay)"),
     "A.XXV.3": ("presidency", "acting_now(Johnson)"),
     "A.XXV.4": ("dispute", "unable(Adams)"),
     "A.XXVI.1": ("voting", "age_violation(municipal)"),
+    "A.XXVI.2": ("enforcement", "enforcement_power(ballot,adult_ballot)"),
     "A.XXVII": ("legislation", "pay_delay()"),
 }
 
@@ -112,7 +194,7 @@ def offices(chosen, dead, barred, left, notice):
 def bill(timely, prevented, votes, election, speech):
     enacted = votes if timely else not prevented
     return {"enacted()": enacted, "pay_delay()": enacted and not election,
-            "speech_violation()": enacted and speech,
+            "speech_violation()": enacted and speech, "first_violation()": enacted and speech,
             "federal_priority()": enacted and election and not speech}
 
 
@@ -122,7 +204,101 @@ def proposals(votes, application, text, ratified, consent):
             "valid(Z,20300101)": False, "operative(Z,20300102)": proposed and ratified and consent}
 
 
+def procedure():
+    compare("process", ["particular", "active", "danger", "local", "lawyer", "excessive"],
+            lambda particular, active, danger, local, counsel, excess: {
+                "warrant_defect()": not particular, "intrusion_violation(home)": False,
+                "grand_violation()": not (active and danger), "jeopardy_objection()": False,
+                "compulsion_violation()": False, "trial_defect()": not local, "sixth_defect()": not counsel,
+                "penalty_violation()": excess,
+                "criminal_objection()": not all([particular, active, danger, local, counsel]) or excess})
+    compare("civil", ["citizen", "away", "heard", "above", "conflict", "conviction"],
+            lambda citizen, away, heard, above, war, convicted: {
+                "judicial_head()": True, "national_citizen()": citizen, "state_citizen(Maine)": citizen and away,
+                "eleventh_bar()": citizen and away, "original_jurisdiction()": not (citizen and away),
+                "state_violation()": not heard, "process_violation(union,property)": False,
+                "civil_jury()": above, "review_violation()": True, "taking_violation()": True,
+                "quartering_violation()": not war, "thirteenth_violation()": not convicted})
+
+
+def public_service():
+    compare("offices", ["last_vote", "raise_pay", "junior", "ended", "uprising"],
+            lambda relief, raised, junior, ended, oath: {
+                "appointment_route(court)": junior, "appointment_route(president)": not junior,
+                "disability_removed()": relief, "office_disability()": oath and not relief,
+                "appointment_clears(court)": junior and not raised and (not oath or relief),
+                "appointment_bar()": raised, "incompatible()": False, "commission_current()": not ended,
+                "arrest_privilege()": True, "speech_protection()": True, "test_violation()": True,
+                "benefit_violation()": True})
+    compare("service", ["change", "decrease", "affirmation", "called", "removal_case", "inheritance"],
+            lambda raise_pay, cut, affirmed, federal, impeachment, forfeit: {
+                "pay_violation(executive)": raise_pay, "pay_violation(judiciary)": cut,
+                "commands(army)": True, "commands(militia)": federal, "entry_violation()": not affirmed,
+                "clemency()": not impeachment, "treason_penalty_bar()": forfeit})
+    compare("states", ["matching", "unavailable", "request", "invaded", "needed"],
+            lambda matching, unavailable, request, invasion, needed: {
+                "recognition(judgment,Ohio)": True, "recognition(judgment,Maine)": False,
+                "delivery(Maine,Ohio)": matching, "delivery(Vermont,Ohio)": False,
+                "protection(Ohio)": invasion or request or unavailable,
+                "property_power(territory)": needed})
+
+
+def enforcement():
+    ends = ["abolition", "reconstruction", "racial_ballot", "equal_ballot", "district_vote",
+            "tax_ballot", "adult_ballot"]
+
+    def expected(*fit):
+        result = {"delegated(relief)": any(fit[:2]), "delegated(district)": fit[4],
+                  "delegated(ballot)": any(fit[i] for i in [2, 3, 5, 6]), "delegated(mismatch)": False}
+        for end, bill, test in zip(ends, ["relief", "relief", "ballot", "ballot", "district", "ballot", "ballot"], fit):
+            result[f"enforcement_power({bill},{end})"] = test
+        return result
+
+    compare("enforcement", [end + "_fit" for end in ends], expected)
+
+
 def examples():
+    procedure()
+    public_service()
+    enforcement()
+    compare("chambers", ["quorum", "strict", "acting", "fourth", "disagreement", "temporary", "break_vote"],
+            lambda quorum, strict, acting, fourth, disagree, temporary, adjourn: {
+                "business_quorum(House)": quorum, "journal_required(House)": not quorum,
+                "expulsion_threshold(House)": quorum and not strict, "vice_vote()": True,
+                "pro_tempore()": acting, "adjournment_bar(House)": fourth, "adjournment_bar(Senate)": True,
+                "presidential_adjournment()": disagree, "temporary_appointment()": temporary,
+                "election_writ(House)": True, "election_writ(Senate)": True,
+                "federal_election_rule()": True, "present_resolution()": not adjourn})
+    compare("impeachment", ["thirteenth", "long_service", "six", "presides", "penalty"],
+            lambda chosen, barred, six, justice, fine: {
+                "impeached(bribery)": chosen and not barred, "concurrence()": six,
+                "convicted(bribery)": chosen and not barred and six and justice,
+                "excessive_judgment()": fine,
+                "removal_due(Adams)": chosen and not barred and six and justice,
+                "president_now(Johnson)": chosen and not barred and six and justice,
+                "acting_now(Johnson)": not chosen or barred})
+    compare("review", ["house_first", "same_end", "two_years"], lambda house, end, duration: {
+        "enacted()": True, "origination_bar()": not house, "income_power(payroll)": True,
+        "apportionment_bar(payroll)": False, "incidental_power(records)": end,
+        "delegated(training)": end, "reserved(training)": not end, "army_power(facilities)": True,
+        "army_limit(facilities)": not duration, "federal_priority()": house and end and duration})
+    compare("powers", ["credit", "interstate", "nationwide", "expires", "federal_service", "site_consent"],
+            lambda credit, trade, uniform, expires, service, consent: {
+                "fiscal_power(excise)": True, "credit_power(loan)": credit,
+                "commerce_power(trade)": trade, "uniform_law_power(bankruptcy)": uniform,
+                "monetary_power(coinage)": True, "counterfeiting_power(counterfeit)": True,
+                "postal_power(road)": True, "creative_power(patent)": expires, "court_power(court)": True,
+                "offences_power(offence)": True, "war_power(declaration)": True, "army_power(force)": True,
+                "navy_power(fleet)": True, "forces_power(orders)": True, "call_power(callout)": True,
+                "militia_power(command)": service, "enclave_power(fort)": consent})
+    compare("limits", ["attack", "safety", "imminent", "border_consent", "inspection", "remitted"],
+            lambda invasion, safety, danger, consent, exception, paid: {
+                "suspension_bar(pause)": not (invasion and safety),
+                "state_consent_bar(mobilize)": not (invasion or danger),
+                "forbidden_legislation(penalty)": True, "apportionment_bar(head)": True,
+                "export_bar(shipment)": True, "port_bar(harbor)": True, "treasury_bar(draw)": True,
+                "nobility_bar(honor)": True, "unconditional_state_bar(tender)": True,
+                "state_duty_bar(border)": not (exception or consent), "proceeds_violation(border)": not paid})
     compare("congress", ["twenty_five", "seven", "home", "elector", "thirty", "nine"],
             lambda age, citizen, home, elector, mature, nine: {
                 "house_elector(Lee,Maine)": elector, "senate_elector(Lee,Maine)": elector,
@@ -152,7 +328,10 @@ def examples():
         "established_between(DE,PA)": ninth, "established_between(DE,VA)": False,
         "admission_clears_test()": consent and act})
     compare("prohibition", [], lambda: {"prohibition(19200116)": False, "prohibition(19200117)": True,
-            "repealed(XVIII,19331205)": True, "prohibition(19331205)": False})
+            "timely(XX)": True, "timely(XXII)": True, "repealed(XVIII,19331205)": True,
+            "enforcement_available(state,19200117)": True, "enforcement_available(congress,19200117)": True,
+            "enforcement_available(state,19331205)": False, "shipment_bar(19331205)": True,
+            "shipment_bar(19200117)": False, "prohibition(19331205)": False})
     for election, ground in [("federal_primary", "Denial under XIX"), ("federal_general", "Denial under XV")]:
         grounds = question("grounds", f"voting_violation({election})")["grounds"]
         if [g["label"] for g in grounds if g["condition"] is not False] != [ground]:
@@ -179,6 +358,51 @@ def changes(tmp):
         got = law("ask", book, target, *flags)
         if got != expected:
             raise AssertionError((target, expected, got))
+
+    expect("prohibition", "shipment_bar(19331205)", "always", "--without", "XXI.1 Repeal")
+    expect("prohibition", "enforcement_available(state,19331205)", "always", "--without", "XXI.1 Repeal")
+    expect(alter("prohibition", ("yes use_there()", "no use_there()")), "shipment_bar(19331205)", "never")
+    expect(alter("civil", ("yes suit_at_law()", "no suit_at_law()")), "eleventh_bar()", "never")
+    expect(alter("civil", ("yes suit_at_law()", "no suit_at_law()"),
+                 ("no suit_in_equity()", "yes suit_in_equity()")), "eleventh_bar()", "(?away ∧ ?citizen)")
+    expect(alter("offices", ("yes arrest_ground(other)", "yes arrest_ground(felony)")), "arrest_privilege()", "never")
+    expect(alter("offices", ("yes prior_oath(congress)", "")), "office_disability()", "never")
+    expect(alter("offices", ("no congress_consented()", "yes congress_consented()")), "benefit_violation()", "never")
+    expect(alter("process", ("no indictment()", "yes indictment()")), "grand_violation()", "never")
+    expect(alter("process", ("yes issued()", "no issued()")), "warrant_defect()", "never")
+    expect(alter("process", ("no unreasonable(home)", "yes unreasonable(home)")), "intrusion_violation(home)", "always")
+    expect("process", "sixth_defect()", "never", "--without", "VI counsel")
+    expect("enforcement", "delegated(district)", "never", "--without", "XXIII.2 Enforcement")
+    for freedom in ["establishment", "exercise", "press", "assembly", "petition"]:
+        case = alter("review", (f"no abridgment({freedom})", f"yes abridgment({freedom})"))
+        expect(case, "speech_violation()", "never")
+        expect(case, "first_violation()", "always")
+        expect(case, "federal_priority()", "never")
+
+    mismatch = alter("impeachment", ("yes trying(bribery)", "yes trying(treason)"))
+    expect(mismatch, "president_now(Johnson)", "never")
+    expect("impeachment", "president_now(Johnson)", "never", "--without", "I.2.5 House acts")
+    expect("impeachment", "president_now(Johnson)", "never", "--without", "II.4 Removal upon conviction")
+    expect(alter("chambers", ("no other_approves(Senate)", "yes other_approves(Senate)")),
+           "adjournment_bar(Senate)", "never")
+    # A single act can be supported by two different heads of power.
+    supported_twice = alter("enforcement", ("yes act(district, legislate)",
+                              "yes act(district, establish)\nyes concerns(district, post_office)"))
+    expect(supported_twice, "delegated(district)", "always", "--without", "XXIII.2 Enforcement")
+    expect(supported_twice, "delegated(district)", "?district_vote_fit", "--without", "I.8.7 Postal facilities")
+
+    # Mutual support without a terminal grant does not create a power.
+    loop = alter("review", ("yes necessary_for(records, payroll)", "yes necessary_for(records, training)"),
+                 ("yes proper_for(records, facilities)", "yes proper_for(records, training)"))
+    expect(loop, "delegated(training)", "never")
+    expect("review", "federal_priority()", "never", "--without", "XVI Income from any source")
+    expect("review", "enacted()", "always", "--without", "XVI Income from any source")
+    gap = alter("review", ("vary appropriation_period(facilities, 24) = two_years", ""),
+                ("vary appropriation_period(facilities, 25) = not two_years", ""))
+    if "awaiting period_recorded(facilities)" not in law("ask", gap, "army_limit(facilities)"):
+        raise AssertionError("unspecified army funding term silently allowed")
+    for subject in ["commerce", "credit", "postal", "militia", "army", "navy"]:
+        expect("powers", subject + "_power(patent)", "never")
 
     # The constitutional test must work independently of our local denial rule.
     client = tmp / "provider.parts"
@@ -247,7 +471,7 @@ def main():
             question(book, target)
     for book in ["presidency", "dispute"]:
         law("verify", book, HERE / "presidency.contract")
-    for book in ["amendment", "legislation", "dispute", "prohibition"]:
+    for book in ["amendment", "legislation", "dispute", "prohibition", "review", "offices"]:
         law("verify", book)
     law("concepts", "amendment", HERE / "legislation.parts", HERE / "dispute.parts")
     examples()

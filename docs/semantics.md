@@ -13,7 +13,7 @@ Only the second question asks for a grant of permission. Using any of these answ
 | Layer | What it fixes | Example |
 | --- | --- | --- |
 | [Logic](kernel.md) | Which records make a tuple or a particular ground true | All conditions on the same notice read the same value. |
-| [Objects and roles](definitions.md) | Which occurrences count as the same subject and which distinctions the model can express | One watch identifies one finding with a fixed finder and owner. A second finding of that watch needs its own identity. |
+| [Objects and roles](definitions.md) | Which occurrences count as the same subject and which distinctions the model can express | One watch identifies one taking by a finder. Several people can qualify as owners. A second finding of that watch needs its own identity. |
 | [Shared definitions](../library/README.md) | A particular relationship between questions, with typed inputs and a testable contract | A duty is met when it applies and the conduct conforms. A voluntary act leaves both performance statuses false. |
 | [Particular rules and readings](formalization.md) | What triggers the duty, which conduct counts, how exceptions work and what follows | Returning the item or reporting it promptly counts. A late report can trigger another duty. |
 
@@ -29,7 +29,7 @@ Read each row as one observation of the linked model. The links give the evidenc
 
 | Book and question | What a positive answer establishes | What else to check |
 | --- | --- | --- |
-| [Lost property](../cases/il-lost/REVIEW.md) · `finder_duty(i)` | The finder owes the return-or-report duty for this item. | `finder.met(i)` checks conduct at review. An unmet duty alone supplies no sanction. |
+| [Lost property](../cases/il-lost/REVIEW.md) · `finder_duty(i)` | The finder owes the return-or-report duty for this item. | `owner(i,p)` includes a right to possession. `finder.met(i)` depends on the selected readings of §2(a). An unmet duty alone supplies no sanction. |
 | [Hearsay](../cases/us-hearsay/REVIEW.md) · `instruct(s)` | For this statement the court owes a response requiring two acts. | Admission, admissibility for each purpose and the court's actual response are distinct. |
 | [Collision rules](../cases/colregs/REVIEW.md) · `give_way(x,y)` | Vessel *x* owes a duty to *y* in this encounter. | Direction matters. The outcome of a maneuver would need observations of conduct. |
 | [Recusal](../cases/us-recusal/REVIEW.md) · `disqualified()` | A selected ground requires this judge to step aside. | Ownership, knowledge, cure and waiver have separate tests. The book leaves actual withdrawal open. |

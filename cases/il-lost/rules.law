@@ -1,4 +1,4 @@
-# Each item identifies one finding and taking, with fixed parties.
+# Abstract §2–3 interface, one taking per item. See owners.parts for the people and rights.
 # Only the premises, requests and occupier receipt are closed at review.
 type Item = שעון, מפתח, ארנק
 input abandoned_for_value(Item) open

@@ -405,6 +405,12 @@ function showAudit(audit) {
       add(row,'td',ex.holds?'Yes':'No',ex.holds?'yes':'');
     }
     add(box,'p','All other input rows are the same in both records.');
+    const shared=d.first.settings.filter(x=>d.second.settings.includes(x));
+    if(shared.length){
+      const fixed=add(box,'details','');
+      add(fixed,'summary','Settings held fixed in both records');
+      add(fixed,'code',shared.join(', ')).dir='ltr';
+    }
   };
   ask.onchange=omit.onchange=compare;
   compare();

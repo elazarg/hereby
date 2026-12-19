@@ -13,6 +13,7 @@ import hashlib
 # A section has a heading prefix, printed number, caption and related definitions.
 DOCUMENTS = {
     "lost": ("he", "מדינת ישראל", "חוק השבת אבידה, תשל״ג–1973", [
+        ("1. ", "1", None, "owner"),
         ("2. ", "2", None, "finder_duty qualifying_act may_hand_to_police must_hand_to_police"),
         ("3. ", "3", None, "must_notify_occupier must_hand_to_occupier occupier_is_finder"),
     ]),

@@ -14,7 +14,7 @@ REGIONS = {
 }
 
 SOURCES = {
-    "lost": ("Israel · Lost Property Law §§2–3", "il-lost/SOURCE.md"),
+    "lost": ("Israel · Lost Property Law §§1–3", "il-lost/SOURCE.md"),
     "agency": ("Israel · Agency Law §§2–3, 5–6, 14–15", "il-agency/SOURCE.md"),
     "contracts": ("Israel · Contracts (General Part) Law §§3, 10", "il-contracts/SOURCE.md"),
     "knesset": ("Israel · Basic Law: The Knesset §§3–4, 25, 46", "il-knesset/SOURCE.md"),
@@ -56,7 +56,7 @@ TOPICS = {
     ]),
     "time": ("Transactions and time", [
         ("contracts", "חזרה מן ההצעה ומן הקיבול", "What if a withdrawal arrives at exactly the same time as the other notice?", "contracts"),
-        ("lost", "השבת אבידה", "When does permission to give a lost item to the police become a duty?", "lost"),
+        ("lost", "השבת אבידה", "Who counts as an owner, and does returning a lost item to one owner suffice?", "lost"),
         ("gift", "מתנות", "Can we leave out the recipient and still tell whether a gift took effect?", "gift"),
         ("responses", "הסכמה וזמן סביר", "When does a rejection reach the donor in time?", "gift"),
         ("charges", "שעבודי מקרקעין", "Can a charge be void against one purchaser and survive a challenge by another?", "charges"),

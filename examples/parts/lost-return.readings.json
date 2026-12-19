@@ -1,0 +1,36 @@
+{
+  "passage": {
+    "id": "il.lost.2.a.return",
+    "citation": "חוק השבת אבידה, סעיף 2(א) · השבה לבעלים",
+    "jurisdiction": "Israel",
+    "source": "https://fs.knesset.gov.il/7/law/7_lsr_209702.pdf#page=1",
+    "excerpt": "חייב להשיבה לבעלה"
+  },
+  "id": "return",
+  "kind": "interpretation",
+  "question": "Whose receipt counts as a return under §2(a)?",
+  "choices": [
+    {
+      "id": "one",
+      "title": "One owner suffices",
+      "byWhom": "Example author",
+      "status": "Hypothesis for comparison",
+      "reason": "Delivery by the finder to any one qualifying person is enough.",
+      "reference": "§§1, 2(a)",
+      "grounds": [
+        "Return to one"
+      ]
+    },
+    {
+      "id": "all",
+      "title": "All owners required",
+      "byWhom": "Example author",
+      "status": "Hypothesis for comparison",
+      "reason": "Require delivery by the finder to every qualifying person.",
+      "reference": "§§1, 2(a)",
+      "grounds": [
+        "Return to all"
+      ]
+    }
+  ]
+}

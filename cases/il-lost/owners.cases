@@ -1,0 +1,132 @@
+book owners.parts
+
+== Two grounds for one person still give one owner
+yes title(שעון,ראובן)
+yes possession_right(שעון,ראובן)
+no title(שעון,שמעון)
+no possession_right(שעון,שמעון)
+no title(שעון,לוי)
+no possession_right(שעון,לוי)
+? why owner(שעון,ראובן) = 1 Title!; 1 Entitled to possess!
+? ask owner(שעון,ראובן) --without 1 Title = always
+? ask several_owners(שעון) = never
+? ask co_owned(שעון) = never
+
+== Having a right to possession is enough even without title. An unassessed right stays open.
+no title(שעון,שמעון)
+yes possession_right(שעון,שמעון)
+no title(מפתח,שמעון)
+no title(שעון,ראובן)
+? why owner(שעון,שמעון) = 1 Entitled to possess!
+? ask title_holder(שעון,שמעון) = never
+? ask entitled_to_possess(שעון,שמעון) = always
+? ask owner(שעון,שמעון) --without 1 Entitled to possess = never
+? ask owner(מפתח,שמעון) = pending possession_right(מפתח,שמעון)
+? ask owner(שעון,ראובן) = pending possession_right(שעון,ראובן)
+? ask returned_to(שעון,שמעון) = pending handover(שעון,לוי,שמעון)
+? ask presumed_for(שעון,שמעון) = pending presumed_abandonment(שעון,שמעון)
+
+== Shared, equal and disjoint sets of statutory owners with different grounds
+yes title(שעון,ראובן)
+no title(שעון,שמעון)
+yes possession_right(שעון,שמעון)
+no title(שעון,לוי)
+no possession_right(שעון,לוי)
+yes title(ארנק,ראובן)
+vary title(ארנק,שמעון) = joint
+no possession_right(ארנק,שמעון)
+no title(ארנק,לוי)
+no possession_right(ארנק,לוי)
+yes title(מפתח,שמעון)
+no title(מפתח,ראובן)
+no possession_right(מפתח,ראובן)
+no title(מפתח,לוי)
+no possession_right(מפתח,לוי)
+? ask co_owned(שעון) = never
+? ask several_owners(שעון) = always
+? ask co_owned(ארנק) = joint
+? ask common_owner(ארנק,שעון) = always
+? ask same_owners(שעון,ארנק) = joint
+? ask same_owners(ארנק,שעון) = joint
+? ask common_owner(מפתח,ארנק) = joint
+? ask same_owners(מפתח,ארנק) = never
+? why common_owner(שעון,מפתח) = Shared person [p=שמעון]!
+
+== Neither a return of another item nor a return by another person nor delivery to a stranger suffices
+yes title(שעון,שמעון)
+yes title(ארנק,שמעון)
+no title(שעון,ראובן)
+no possession_right(שעון,ראובן)
+no title(שעון,לוי)
+no possession_right(שעון,לוי)
+yes handover(ארנק,לוי,שמעון)
+yes handover(שעון,ראובן,שמעון)
+yes handover(שעון,לוי,ראובן)
+no handover(שעון,לוי,שמעון)
+yes presumed_abandonment(שעון,ראובן)
+no presumed_abandonment(שעון,שמעון)
+yes reported(שעון,ראובן)
+yes timely_notice(שעון,ראובן)
+no reported(שעון,לוי)
+? ask returned_to(ארנק,שמעון) = always
+? ask returned_to(שעון,שמעון) = never
+? ask returned_to(שעון,ראובן) = never
+? ask returned_to_any(שעון) = never
+? ask each_returned_or_presumed(שעון) = never
+? ask presumed_for_any(שעון) = never
+? ask notified_police(שעון) = never
+? ask prompt(שעון) = never
+? ask finder.unmet(שעון) = always
+
+== One handover and one low-value assessment concern different people. Compare both readings independently.
+yes title(ארנק,ראובן)
+vary title(ארנק,שמעון) = joint
+no possession_right(ארנק,שמעון)
+no title(ארנק,לוי)
+no possession_right(ארנק,לוי)
+yes handover(ארנק,לוי,ראובן)
+no handover(ארנק,לוי,שמעון)
+no presumed_abandonment(ארנק,ראובן)
+yes presumed_abandonment(ארנק,שמעון)
+no reported(ארנק,לוי)
+vary one_return_suffices() = one
+vary one_presumption_suffices() = single
+? ask returned_to_any(ארנק) = always
+? ask returned_to_all(ארנק) = not joint
+? ask presumed_for_any(ארנק) = joint
+? ask presumed_for_all(ארנק) = never
+? ask each_returned_or_presumed(ארנק) = always
+? ask returned_to_owner(ארנק) = not joint or one
+? ask abandoned_for_value(ארנק) = joint and single
+? ask finder_duty(ארנק) = not (joint and single)
+? ask finder.met(ארנק) = not joint or (one and not single)
+? ask finder.unmet(ארנק) = joint and not one and not single
+
+== Both owners received the item. One has title and the other has a right to possession.
+no title(מפתח,ראובן)
+no possession_right(מפתח,ראובן)
+yes title(מפתח,שמעון)
+no title(מפתח,לוי)
+yes possession_right(מפתח,לוי)
+yes handover(מפתח,ראובן,שמעון)
+yes handover(מפתח,ראובן,לוי)
+yes presumed_abandonment(מפתח,שמעון)
+yes presumed_abandonment(מפתח,לוי)
+? ask returned_to_all(מפתח) = always
+? ask returned_to_owner(מפתח) = always
+? ask presumed_for_all(מפתח) = always
+? ask finder_duty(מפתח) = never
+
+== A complete empty set of owners establishes neither return nor presumed abandonment
+no title(ארנק,ראובן)
+no title(ארנק,שמעון)
+no title(ארנק,לוי)
+no possession_right(ארנק,ראובן)
+no possession_right(ארנק,שמעון)
+no possession_right(ארנק,לוי)
+? ask common_owner(ארנק,ארנק) = never
+? ask same_owners(ארנק,ארנק) = always
+? ask returned_to_all(ארנק) = never
+? ask presumed_for_all(ארנק) = never
+? ask each_returned_or_presumed(ארנק) = never
+? ask finder_duty(ארנק) = always

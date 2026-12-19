@@ -1,0 +1,31 @@
+language | en | he
+role j Item | the other lost item | האבידה האחרת
+role p Person | the person in question | האדם הנדון
+role f Person | the person who took the item | נוטל האבידה
+title_holder | $2 holds title to $1 | $1 בבעלות $2
+entitled_to_possess | $2 is entitled to possess $1 | $2 זכאי להחזיק ב־$1
+owner | $2 is an owner of $1 for purposes of this law | $2 נחשב לבעל $1 לעניין חוק זה
+!owner | $2 is not an owner of $1 for purposes of this law | $2 אינו נחשב לבעל $1 לעניין חוק זה
+took | $2 took $1 upon finding it | $2 מצא ונטל את $1
+handover | $2 handed $1 to $3 | $2 מסר את $1 לידי $3
+reported | $2 notified the police about $1 | $2 הודיע למשטרה על $1
+timely_notice | the first notice by $2 about $1 was prompt | ההודעה הראשונה של $2 על $1 נמסרה בהקדם
+presumed_abandonment | the circumstances justify presuming that $2 gave up $1 because of its low value | בנסיבות העניין יש להניח כי $2 התייאש מן $1 מחמת מיעוט שוויה
+original_finder | $2 was the original finder of $1 | $2 הוא המוצא המקורי של $1
+returned_to | the finder returned $1 to $2 as an owner | המוצא השיב את $1 לידי $2 בתור אחד מבעליה
+presumed_for | the low value of $1 supports a presumption of abandonment by $2 as an owner | חזקת הייאוש בשל מיעוט שוויה של $1 חלה על $2 כבעל האבידה
+returned_to_any | the finder returned $1 to at least one owner | המוצא השיב את $1 לפחות לאחד מבעליה
+returned_to_all | the finder returned $1 to all its owners | המוצא השיב את $1 לכל בעליה
+presumed_for_any | the presumption applies to at least one owner of $1 | חזקת הייאוש חלה על אחד לפחות מבעלי $1
+presumed_for_all | the presumption applies to all owners of $1 | חזקת הייאוש חלה על כל בעלי $1
+one_return_suffices | the selected reading accepts return to any one owner | לפי הפרשנות הנבחרת די בהשבה לאחד הבעלים
+!one_return_suffices | the selected reading requires return to every owner | לפי הפרשנות הנבחרת נדרשת השבה לכל הבעלים
+one_presumption_suffices | the selected reading accepts the presumption for any one owner | לפי הפרשנות הנבחרת די בחזקת ייאוש של אחד הבעלים
+!one_presumption_suffices | the selected reading requires the presumption for every owner | לפי הפרשנות הנבחרת נדרשת חזקת ייאוש של כל הבעלים
+co_owned | more than one person holds title to $1 | $1 בבעלות משותפת
+several_owners | more than one person qualifies as an owner of $1 under section 1 | יש יותר מבעלים אחד של $1 לפי סעיף 1
+common_owner | at least one owner of $1 is also an owner of $2 | אחד מבעלי $1 לפחות הוא גם בעל $2
+same_owners | $1 has exactly the same owners as $2 | בעלי $1 הם בדיוק בעלי $2
+title | the record identifies $2 as a title holder of $1 | לפי הרישום $1 בבעלות $2
+possession_right | the record establishes the right of $2 to possess $1 | לפי הרישום $2 זכאי להחזיק ב־$1
+each_returned_or_presumed | return, presumed abandonment, or both account for every owner of $1 | לגבי כל אחד מבעלי $1 התקיימה השבה או חזקת ייאוש

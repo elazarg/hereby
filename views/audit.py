@@ -300,7 +300,7 @@ def build(folder, name, title, path, note):
 # are questions about these examples, not claims about a legal standard.
 DEFINITIONS = [
     ("lost", "Lost property", None, ["lost"], None,
-     "The finder reported the watch to the police without returning it. Vary promptness, then the demand. The key was found on another person’s premises. Try returning it even when the finder’s duty is inapplicable. The tests concern conduct up to review, with no decision on liability.",
+     "Reuven holds title to the watch and may possess it. Shimon may possess it too. Levi reported the watch and handed the wallet only to Reuven. Try giving Shimon joint title to the wallet. Only Shimon is presumed to have given it up for low value. Compare two independent hypotheses about §2(a). Clearing either reading requires all owners for that test. Reuven found Shimon’s key on another person’s premises.",
      [("The duty under §2(a) applies to the watch", "finder_duty(שעון)"),
       ("The finder fulfilled that duty for the watch", "finder.met(שעון)"),
       ("The finder may hand the watch to police", "may_hand_to_police(שעון)"),
@@ -309,10 +309,26 @@ DEFINITIONS = [
       ("The finder fulfilled that duty for the key", "finder.met(מפתח)"),
       ("That duty applies to the key and remains unmet", "finder.unmet(מפתח)"),
       ("The finder must tell the occupier about the key", "must_notify_occupier(מפתח)"),
-      ("The occupier is treated as finder of the key", "occupier_is_finder(מפתח)")],
+      ("The occupier is treated as finder of the key", "occupier_is_finder(מפתח)"),
+      ("Reuven qualifies for the watch under §1", "owner(שעון,ראובן)"),
+      ("Shimon qualifies for the watch under §1", "owner(שעון,שמעון)"),
+      ("More than one person holds title to the watch", "co_owned(שעון)"),
+      ("The watch has several owners under §1", "several_owners(שעון)"),
+      ("The watch and key share at least one §1 owner", "common_owner(שעון,מפתח)"),
+      ("The watch and wallet have exactly the same §1 owners", "same_owners(שעון,ארנק)"),
+      ("Every wallet owner received it back or is presumed to have given it up", "each_returned_or_presumed(ארנק)"),
+      ("More than one person holds title to the wallet", "co_owned(ארנק)"),
+      ("Levi returned the wallet to at least one §1 owner", "returned_to_any(ארנק)"),
+      ("Levi returned the wallet to all §1 owners", "returned_to_all(ארנק)"),
+      ("The duty applies to the wallet", "finder_duty(ארנק)"),
+      ("Levi fulfilled that duty for the wallet", "finder.met(ארנק)"),
+      ("That duty applies to the wallet and remains unmet", "finder.unmet(ארנק)")],
      [("timely", "The report about the watch was prompt"), ("demanded", "Police demanded the watch"),
       ("returned", "The finder returned the key to its owner"), ("abandoned", "Presume abandonment because the key has little value"),
-      ("received", "The occupier received the key")]),
+      ("received", "The occupier received the key"),
+      ("joint", "Shimon also holds title to the wallet"),
+      ("oneReturn", "Reading · return to one owner suffices"),
+      ("onePresumption", "Reading · presumed abandonment by one owner suffices")]),
     ("contracts", "Withdrawing an offer or acceptance", None, ["contracts"], None,
      "The offer was already delivered. Compare two independent tests of withdrawal by notice. For the sale, the offeror’s withdrawal arrives just as acceptance is sent. The offeree’s withdrawal arrives with the acceptance. For the lease, the offeror’s withdrawal arrives earlier.",
      [("The offeror can withdraw the sale offer", "can_revoke(מכר)"),
@@ -422,10 +438,14 @@ def contextual(folder, name, title):
                 findings=[("at_first", "The request was made at the first hearing instead of the second"),
                           ("limited", "The first court restricted use to the proper scope"),
                           ("directed", "The first court instructed the jury accordingly")])
+    return dict(id=name, title=title, path=path, note=note,
+                audit=role_audit(path, questions, omissions), editions=[item])
+
+
+def role_audit(path, questions, omissions):
     reports = [[json.loads(run(LAW, "forget", path, relation, *cols, "--json"))
                 for _, cols in omissions] for _, relation in questions]
-    return dict(id=name, title=title, path=path, note=note,
-                audit=dict(questions=questions, omissions=omissions, reports=reports), editions=[item])
+    return dict(questions=questions, omissions=omissions, reports=reports)
 
 
 def answers(item, path, questions, switches=(), findings=()):
@@ -569,8 +589,15 @@ def expanded(folder, name, title, base, manifests, tables, note, questions, find
               "responses": ["Judgment", "One time unit"], "survival": ["Unopposed support", "Any support"]}
     slugs = {"overtime": ["", "dairy", "drivers"], "preemption": ["", "brand"],
              "responses": ["", "deadline"], "survival": ["", "any-support"]}
-    return dict(id=name, title=title, path=editions[0]["path"], note=note, base=base,
+    book = dict(id=name, title=title, path=editions[0]["path"], note=note, base=base,
                 labels=labels.get(name), slugs=slugs.get(name), editions=editions)
+    if name == "lost":
+        book["audit"] = role_audit(book["path"],
+            [("The finder fulfilled the duty", "finder.met"),
+             ("The finder returned the item to at least one owner", "returned_to_any"),
+             ("Two items have the same owners", "same_owners")],
+            [("Person holding title", ["title.person"])])
+    return book
 
 
 def render_html(payload):

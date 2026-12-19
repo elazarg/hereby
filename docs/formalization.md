@@ -13,6 +13,14 @@ In a lawbook, read the neighboring provisions too. Ask which ones can change the
 
 The [custody log](../examples/challenges/signatures.law) records two attempts by Bo to transfer a key. He may acquire it between the two attempts. The [checks](../examples/challenges/check.py) use `forget` to find separate counterexamples to dropping the parcel, signer or time from a signature. Changing the rule to check custody only at tick zero still gives each release a signature. It fails the [stronger property](../examples/challenges/dispatch.contract) that the signer had authority at the time of signing.
 
+## Keep the relation until the rule says how to aggregate it
+
+A singular noun like “the owner” need not identify a unique person. In the [lost-property example](../cases/il-lost/REVIEW.md), keep the relation between items and people in both directions. Test two owners of one item and one person with rights in two items. Also try two grounds for the same person's rights. Counting grounds would overstate the number of owners.
+
+Ask who received the item and whose presumed abandonment is supported before deciding what either fact means for the whole item. Suppose one owner receives it and the other is presumed to have given it up. **Every owner satisfies one of the two tests** holds. **One test holds for every owner** fails. Name both questions and state what the book does with each. Specify what happens if the set is empty. With missing evidence, check which person and item the answer still depends on.
+
+Try `law forget examples/parts/lost.parts finder.met title.person`. The reported pair agrees on which items have a title holder. It disagrees on whether the finder fulfilled the duty for the wallet. The shorter item-level answers are useful downstream once the [rules for deriving them](../cases/il-lost/parties.law) are explicit.
+
 ## Expand the words shared by alternatives
 
 In [Gift Law §5(c)](../cases/il-gift/SOURCE.md), “כלפי הנותן או כלפי בן־משפחתו” shares a description of the conduct. Read the phrase twice, once with each target. A single [clause](../cases/il-gift/rules.law) can bind an incident `m` and require
@@ -44,7 +52,7 @@ The [assembly](../examples/parts/lost.parts) now asks three distinct questions.
 2. **Content.** `qualifying_act(i)` tests `returned_to_owner(i) or (notified_police(i) and prompt(i))`. The **same** notice triggers the delivery rules. A return needs no notice. A judgment of promptness cannot create a notice.
 3. **Performance.** The [shared definition](../library/performance.law) checks both applicability and conduct for the same subject. When the exception applies, even a voluntary return leaves both `finder.met(i)` and `finder.unmet(i)` false.
 
-The watch record varies promptness and demand independently. For the key, vary return and the exception. The wallet has missing evidence. Try the [guided example](https://elazarg.github.io/law/#lost?case=1), or run these after `lake build law`.
+The watch record varies promptness and demand independently. For the key, vary return and the exception. For the wallet, vary joint title and each reading separately. Try the [guided example](https://elazarg.github.io/law/#lost?case=1), or run these after `lake build law`.
 
 ```sh
 law=.lake/build/bin/law
@@ -53,12 +61,12 @@ book=examples/parts/lost.parts
 "$law" ask "$book" 'finder.met(שעון)'             # ?timely
 "$law" ask "$book" 'must_hand_to_police(שעון)'    # ?demanded
 "$law" ask "$book" 'finder.met(מפתח)'             # ¬?abandoned ∧ ?returned
-"$law" ask "$book" 'finder.met(ארנק)'             # missing evidence
+"$law" ask "$book" 'finder.met(ארנק)'             # ¬?joint ∨ (¬?onePresumption ∧ ?oneReturn)
 "$law" verify "$book"
 "$law" verify cases/il-lost/assessment.parts cases/il-lost/finder.contract
 ```
 
-**At review** is a deliberate limit. A negative performance answer says nothing by itself about expiry, excuse, violation, sanction or the discharge of another duty. The finder and owner are fixed per item. The assessment concerns the first police report. There is no invented number of hours. Sections 2(b) and 3 cover triggers and the effect of receipt. Following the duties through changes of finder would need parties and events over time.
+**At review** is a deliberate limit. A negative performance answer says nothing by itself about expiry, excuse, violation, sanction or the discharge of another duty. Each taking has one original finder and can involve several owners. The assessment concerns the first police report. There is no invented number of hours. Sections 2(b) and 3 cover triggers and the effect of receipt. Following the duties through changes of finder would need parties and events over time.
 
 **Before acting**, a different question is whether a single move can satisfy two demands. The [handover exercise](../examples/duties/README.md#one-watch-and-two-demands) states the extra timing and action assumptions explicitly. The [guide to the examples](semantics.md) lists what each book decides and which nearby questions still need further rules.
 

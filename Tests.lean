@@ -1555,6 +1555,9 @@ under All if x = x"
   let ports := [("Subject","Item"),("required","finder_duty"),("conforms","qualifying_act")]
   bad (duty.useAs "q" ports [("subject","Item")]) "duplicate role"
   let localBook ← get (Text.read (← IO.FS.readFile "cases/il-lost/rules.law"))
+  -- Feed the four item-level answers back into §§2–3 and replay all original grounds.
+  expect ((← projection localBook lost.book "abandoned_for_value") == 256)
+    "changed number of ownership and conduct records"
   bad (make localBook [← get (duty.useAs "q" ports [("other","Item")])]) "signature mismatch"
   let swappedPorts := [("Subject","Item"),("required","qualifying_act"),("conforms","finder_duty")]
   bad (make localBook [← get (duty.useAs "q" swappedPorts)]) "expected Obligation"

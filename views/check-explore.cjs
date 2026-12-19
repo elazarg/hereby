@@ -60,17 +60,17 @@ function compare({name,model,pins},reference){
 
 // Compare the browser's paired executions with Lean under *each* assignment
 // of the shared inputs. Check both the existence and direction of a split.
-function checkReadings(book,first,second,name,args){
+function checkReadings(book,first,second,name,args,issue){
   const {editions,path}=data.find(b=>b.id===book);
   const a=editions[first],b=editions[second];
   const left=a.explore,right=b.explore;
-  const topic=left.readings[0],x=topic.variants[0];
-  const y=first===second?topic.variants[1]:right.readings[0].variants[0];
+  const topic=left.readings.find(t=>!issue||t.issue.id===issue),x=topic.variants[0];
+  const y=first===second?topic.variants[1]:right.readings.find(t=>t.issue.id===topic.issue.id).variants[0];
   const port=m=>m.relations.find(r=>r.name===name).rows.find(row=>
     JSON.stringify(row.args)===JSON.stringify(args)).port;
   const paths=[...new Set([a.path||path,b.path||path])];
   const native=JSON.parse(execFileSync('.lake/build/bin/law',['readings',...paths,'--on',
-    name+'('+args.join(',')+')','--json']));
+    name+'('+args.join(',')+')','--issue',topic.issue.id,'--json']));
   const pins=left.params.map(p=>p.initial);
   const comparison=values=>pairReadings(left,values,topic,x,right,y);
   const witness=comparison(pins).difference(port(left),port(right));
@@ -113,6 +113,10 @@ try{
   assert.deepEqual(checkReadings('overtime',1,2,'protected',['driver']),[]);
   assert.deepEqual(checkReadings('survival',0,1,'survived',['wife','husband']),[['letter_admitted',true]]);
   assert.equal(checkReadings('survival',1,0,'actually_survived',['wife','husband']),undefined);
+  // A second issue must stay fixed when comparing outcomes for the first.
+  assert.deepEqual(checkReadings('lost',0,0,'finder.met',['ארנק'],'return').sort(),
+    [['joint',true],['onePresumption',false]]);
+  assert.deepEqual(checkReadings('lost',0,0,'finder_duty',['ארנק'],'presumption'),[['joint',true]]);
   console.log('Reading comparisons · selectors, fixed editions, proof standards and replay');
   for(const b of data)b.editions.forEach((e,i)=>{
     assert.equal(e.explore.warning,null,b.id);

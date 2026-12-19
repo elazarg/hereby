@@ -2,14 +2,14 @@ language | en | he
 role i Item | the lost item | האבידה
 role subject Item | the item under review | האבידה הנדונה
 noun role i | singular | definite
-abandoned_for_value | the circumstances justify presuming that the owner gave up $1 because of its low value | בנסיבות העניין יש להניח שבעל $1 התייאש ממנה בשל ערכה המועט
-!abandoned_for_value | the circumstances do not justify presuming that the owner gave up $1 because of its low value | בנסיבות העניין אין להניח שבעל $1 התייאש ממנה בשל ערכה המועט
+abandoned_for_value | the exception for presumed abandonment because of the low value of $1 applies | חל החריג בשל ייאוש משוער מחמת מיעוט שוויה של $1
+!abandoned_for_value | the exception for presumed abandonment because of the low value of $1 does not apply | לא חל החריג בשל ייאוש משוער מחמת מיעוט שוויה של $1
 notified_police | the finder notified the police about $1 | המוצא הודיע למשטרה על $1
 police_request | the police demanded delivery of $1 | המשטרה דרשה את מסירת $1
 on_premises | $1 was found on another person’s premises | $1 נמצאה ברשותו של אדם אחר
 occupier_request | the occupier requested delivery of $1 | בעל הרשות דרש את מסירת $1
 received_by_occupier | the occupier took possession of $1 | בעל הרשות קיבל את $1 לידיו
-returned_to_owner | the finder returned $1 to its owner | המוצא השיב את $1 לבעליה
+returned_to_owner | the finder met the return requirement for $1 | המוצא השיב את $1 לבעליה
 prompt | the notice about $1 was prompt | ההודעה על $1 נמסרה בהקדם
 finder_duty | the finder’s duty under section 2(a) applies to $1 | חובת המוצא לפי סעיף 2(א) חלה על $1
 qualifying_act | the finder’s conduct regarding $1 meets the standard in section 2(a) | מעשי המוצא בעניין $1 תואמים את הנדרש בסעיף 2(א)

@@ -39,9 +39,23 @@ function makeQuery(box,e,jump){
     if(view.book.editions.length>1){
       add(context,'bdi',view.book.labels?.[view.which]||(view.which?'Amendment':'Original'));
     }
-    for(const group of state.groups){
-      const choice=group.options.find(o=>o.id===group.get(state.pins));
-      add(context,'bdi',choice?.title||t('alternatives'));
+    // Several issues can offer identically named alternatives. Show a single
+    // summary while all are open, and identify each issue after a selection.
+    const {groups,pins}=state;
+    if(!groups.length)return;
+    if(groups.every(g=>!g.get(pins))){
+      add(context,'bdi',t('alternatives'));
+      return;
+    }
+    const citations=groups.map(g=>g.topic.issue.passage.citation);
+    const unique=new Set(citations).size===groups.length;
+    for(const group of groups){
+      const id=group.get(pins);
+      const choice=group.options.find(o=>o.id===id);
+      const caption=choice?.title||t('alternatives');
+      const {issue}=group.topic;
+      const label=unique?issue.passage.citation:issue.question;
+      add(context,'bdi',groups.length===1?caption:label+' · '+caption);
     }
   }
   function search(){

@@ -1,15 +1,89 @@
-no abandoned_for_value(שעון)
-no returned_to_owner(שעון)
-yes notified_police(שעון)
-vary prompt(שעון) = timely
-vary police_request(שעון) = demanded
+# The example settles every cell of the open evidence tables except
+# for named disputes. Each item has its own finder in sample.law.
+vary one_return_suffices() = oneReturn
+vary one_presumption_suffices() = onePresumption
 
+vary police_request(שעון) = demanded
 yes on_premises(מפתח)
-vary abandoned_for_value(מפתח) = abandoned
-vary returned_to_owner(מפתח) = returned
-no notified_police(מפתח)
 yes occupier_request(מפתח)
 vary received_by_occupier(מפתח) = received
-
 yes on_premises(ארנק)
 yes received_by_occupier(ארנק)
+
+# Watch. Reuven has both grounds. Shimon has only the right to possess.
+yes title(שעון,ראובן)
+no title(שעון,שמעון)
+no title(שעון,לוי)
+yes possession_right(שעון,ראובן)
+yes possession_right(שעון,שמעון)
+no possession_right(שעון,לוי)
+no presumed_abandonment(שעון,ראובן)
+no presumed_abandonment(שעון,שמעון)
+no presumed_abandonment(שעון,לוי)
+no reported(שעון,ראובן)
+no reported(שעון,שמעון)
+yes reported(שעון,לוי)
+no timely_notice(שעון,ראובן)
+no timely_notice(שעון,שמעון)
+vary timely_notice(שעון,לוי) = timely
+no handover(שעון,ראובן,ראובן)
+no handover(שעון,ראובן,שמעון)
+no handover(שעון,ראובן,לוי)
+no handover(שעון,שמעון,ראובן)
+no handover(שעון,שמעון,שמעון)
+no handover(שעון,שמעון,לוי)
+no handover(שעון,לוי,ראובן)
+no handover(שעון,לוי,שמעון)
+no handover(שעון,לוי,לוי)
+
+# Key. Reuven found the key belonging to Shimon.
+no title(מפתח,ראובן)
+yes title(מפתח,שמעון)
+no title(מפתח,לוי)
+no possession_right(מפתח,ראובן)
+no possession_right(מפתח,שמעון)
+no possession_right(מפתח,לוי)
+no presumed_abandonment(מפתח,ראובן)
+vary presumed_abandonment(מפתח,שמעון) = abandoned
+no presumed_abandonment(מפתח,לוי)
+no reported(מפתח,ראובן)
+no reported(מפתח,שמעון)
+no reported(מפתח,לוי)
+no timely_notice(מפתח,ראובן)
+no timely_notice(מפתח,שמעון)
+no timely_notice(מפתח,לוי)
+no handover(מפתח,ראובן,ראובן)
+vary handover(מפתח,ראובן,שמעון) = returned
+no handover(מפתח,ראובן,לוי)
+no handover(מפתח,שמעון,ראובן)
+no handover(מפתח,שמעון,שמעון)
+no handover(מפתח,שמעון,לוי)
+no handover(מפתח,לוי,ראובן)
+no handover(מפתח,לוי,שמעון)
+no handover(מפתח,לוי,לוי)
+
+# Wallet. Levi handed it to Reuven. Only Shimon may be a second title holder.
+yes title(ארנק,ראובן)
+vary title(ארנק,שמעון) = joint
+no title(ארנק,לוי)
+no possession_right(ארנק,ראובן)
+no possession_right(ארנק,שמעון)
+no possession_right(ארנק,לוי)
+no presumed_abandonment(ארנק,ראובן)
+yes presumed_abandonment(ארנק,שמעון)
+no presumed_abandonment(ארנק,לוי)
+no reported(ארנק,ראובן)
+no reported(ארנק,שמעון)
+no reported(ארנק,לוי)
+no timely_notice(ארנק,ראובן)
+no timely_notice(ארנק,שמעון)
+no timely_notice(ארנק,לוי)
+no handover(ארנק,ראובן,ראובן)
+no handover(ארנק,ראובן,שמעון)
+no handover(ארנק,ראובן,לוי)
+no handover(ארנק,שמעון,ראובן)
+no handover(ארנק,שמעון,שמעון)
+no handover(ארנק,שמעון,לוי)
+yes handover(ארנק,לוי,ראובן)
+no handover(ארנק,לוי,שמעון)
+no handover(ארנק,לוי,לוי)

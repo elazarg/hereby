@@ -1,0 +1,73 @@
+# One finding and taking per item at this review. Other people may hand
+# over the item or report it. Only the identified finder's acts count here.
+input took(item:Item,finder:Person) closed
+assume every i:Item (count f:Person (took(i,f)) = 1)
+input handover(item:Item,sender:Person,recipient:Person) open
+input reported(item:Item,reporter:Person) open
+input timely_notice(item:Item,reporter:Person) open
+input presumed_abandonment(item:Item,person:Person) open
+category handover = Event
+category reported = Event
+category timely_notice = Assessment
+category presumed_abandonment = Assessment
+
+define original_finder(i:Item,f:Person)
+  under "Finder at the taking" if took(i,f)
+define notified_police(i:Item)
+  under "Report by the finder" for f:Person if original_finder(i,f) and reported(i,f)
+category notified_police = Event
+define prompt(i:Item)
+  under "Prompt first notice by the finder" for f:Person if original_finder(i,f) and reported(i,f) and timely_notice(i,f)
+category prompt = Assessment
+
+define returned_to(i:Item,p:Person)
+  under "Handover to this owner" for f:Person if owner(i,p) and original_finder(i,f) and handover(i,f,p)
+define presumed_for(i:Item,p:Person)
+  under "Presumption for this owner" if owner(i,p) and presumed_abandonment(i,p)
+
+# Each test of all owners requires a nonempty set.
+define returned_to_any(i:Item)
+  under "One recipient qualifies" for p:Person if returned_to(i,p)
+define returned_to_all(i:Item)
+  under "No owner missed" if returned_to_any(i) and every p:Person (not owner(i,p) or returned_to(i,p))
+define presumed_for_any(i:Item)
+  under "One presumption" for p:Person if presumed_for(i,p)
+define presumed_for_all(i:Item)
+  under "No owner outside the presumption" if presumed_for_any(i) and every p:Person (not owner(i,p) or presumed_for(i,p))
+
+# Independent hypotheses for §2(a). The two questions need not have
+# the same answer. Neither changes who qualifies under §1.
+input one_return_suffices() open
+input one_presumption_suffices() open
+define returned_to_owner(i:Item)
+  under "Return to one" if one_return_suffices() and returned_to_any(i)
+  under "Return to all" if not one_return_suffices() and returned_to_all(i)
+category returned_to_owner = Event
+define abandoned_for_value(i:Item)
+  under "Presumption for one" if one_presumption_suffices() and presumed_for_any(i)
+  under "Presumption for all" if not one_presumption_suffices() and presumed_for_all(i)
+category abandoned_for_value = Assessment
+
+# The same public person and item questions can be answered from a
+# different source of rights by replacing these two definitions.
+input title(item:Item,person:Person) open
+input possession_right(item:Item,person:Person) open
+define title_holder(i:Item,p:Person)
+  under "Recorded title" if title(i,p)
+define entitled_to_possess(i:Item,p:Person)
+  under "Recorded possession right" if possession_right(i,p)
+
+# Questions about a pattern of rights, independently of a return.
+define co_owned(i:Item)
+  under "Multiple title holders" if count p:Person (title_holder(i,p)) > 1
+define several_owners(i:Item)
+  under "Multiple statutory owners" if count p:Person (owner(i,p)) > 1
+define common_owner(i:Item,j:Item)
+  under "Shared person" for p:Person if owner(i,p) and owner(j,p)
+define same_owners(i:Item,j:Item)
+  under "Equal sets of owners" if every p:Person ((owner(i,p) and owner(j,p)) or (not owner(i,p) and not owner(j,p)))
+
+# Compare a condition per person with the two tests over the whole set.
+# This diagnostic has no effect on the duty or its performance.
+define each_returned_or_presumed(i:Item)
+  under "Test each person separately" if some p:Person (owner(i,p)) and every p:Person (not owner(i,p) or (returned_to(i,p) or presumed_for(i,p)))

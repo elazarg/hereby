@@ -1,0 +1,4 @@
+type Person = ראובן, שמעון, לוי
+yes took(שעון,לוי)
+yes took(מפתח,ראובן)
+yes took(ארנק,לוי)

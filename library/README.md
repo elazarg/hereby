@@ -96,7 +96,11 @@ bind court.required instruct
 bind court.conforms proper_response
 ```
 
-Append `within role:Type ...` after the optional identity. The key prefixes all input ports, outputs and properties of this instance, including calls made directly by its contract. Supply matching named roles on the client predicates. The template identity stays the same. Use `concepts` to see the new signatures and `verify` to check each context. A use without `within` keeps its original signatures.
+Append `within role:Type ...` after the optional identity. By default the key prefixes all input ports, outputs and properties of this instance, including calls made directly by its contract. Supply matching named roles on the client predicates. The template identity stays the same. Use `concepts` to see the bindings and output signatures and `verify` to check each context. A use without `within` keeps its original signatures.
+
+For a mix of shared and varying inputs, list formal ports after `sharing` or `varying`. The [handover client](../examples/duties/handover.parts) uses `within item:Item varying required`. It binds `required` to `due(item,duty)` and `conforms` to `delivers(duty,act)`. The same instance could say `sharing conforms`. The two spellings make different choices about future ports. An [optional list of entry points](../docs/definitions.md#can-another-rule-ask-the-wrong-question) can restrict which contextual answers other parts use.
+
+Two formal inputs can use one provider. They must agree on whether the key is present. The checker still compares the provider against each port. Identical contract signatures arising from that binding count once. A duplicate declaration in the original contract remains an error.
 
 When a key adds roles, supply the full phrases in the importing book's vocabulary. The compiler skips the original template vocabulary for that use because the old argument slots have moved. The hearing example also supplies [short forms](../views/brief-hearings) licensed by the heading.
 

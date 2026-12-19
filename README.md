@@ -190,6 +190,8 @@ g=examples/contexts/gifts.parts
 
 Ari hands the ring to Noa in one record and Dan in another. Dan rejected the gift. Losing the receiver changes what we can tell about completion. Keeping just the item still suffices to tell whether anyone handed it over. Compare [omitting words in a sentence](views/README.md#shorten-a-sentence) with [discarding a role in a record](docs/definitions.md#can-a-record-discard-a-role).
 
+Sometimes the **question** changes while the underlying transaction stays the same. In the [five-book example](examples/issues/israel/civil.parts), an exception concerning repairs can leave the tenant's status intact. The manifest says [which inputs vary](docs/definitions.md#which-facts-change-with-the-question) and [which question each external call may ask](docs/definitions.md#can-another-rule-ask-the-wrong-question).
+
 ## Restrict possible records
 
 ```sh

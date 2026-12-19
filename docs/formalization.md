@@ -67,6 +67,7 @@ book=examples/parts/lost.parts
 | Author's question | How to test it |
 | --- | --- |
 | What identifies one occurrence? | Try a second hearing, item, party, jurisdiction or time. Change one fact there. The first case should usually stay fixed. Carry the key through the rules with [context](definitions.md#what-can-stay-implicit) or add the missing role explicitly. |
+| Can two questions about that occurrence have different answers? | Change one exception while holding the facts fixed. Check the result that must change and the one that must stay put. If a caller must always use a particular context, [declare it](definitions.md#can-another-rule-ask-the-wrong-question) and try a call with the wrong one. |
 | Is a fact being recorded twice? | Try asserting only the dated event. Derive occurrence with a witness. If a date really can be unknown, represent possible dates or make the time-dependent result await evidence. Never rely on a sample record repeating a switch. |
 | Is this the event, a report about it, or a finding that establishes it? | Hold the event fixed and change admission or the standard of proof. Test conflict and silence separately. The [survival example](../examples/parts/survival.parts) keeps actual order, proof and the legal result distinct. |
 | Is an exception a negative result or an end to this book's authority? | Negate the result. If the book should still be silent, use a coverage guard. A missing observation in scope belongs to an open input. An incomplete mandatory record should fail validation. |

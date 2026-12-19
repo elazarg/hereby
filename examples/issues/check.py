@@ -169,8 +169,30 @@ def pinned(folder, repo):
     return book
 
 
+def boundaries(book):
+    # Work on a second manifest inside the temporary replay. Check these
+    # edits before flattening, while the assembly still knows the boundary.
+    path = book.with_name("boundary.parts")
+    links = book.with_name("links.law").read_text()
+    call_site = "שכירות.חייב_משכיר_לתקן(@repairs,l)"
+    assert links.count(call_site) == 1
+    book.with_name("wrong.law").write_text(links.replace(call_site, call_site.replace("@repairs", "@principal")))
+    path.write_text(book.read_text().replace("interpretation links.law", "interpretation wrong.law"))
+    failure = call("source", path, status=1)
+    if "Lease 7 Repair" not in failure or "expose שכירות.חייב_משכיר_לתקן at repairs" not in failure:
+        raise AssertionError(failure)
+
+    # A fact missing from the original record gains one cell, visible to
+    # both applications. An outside rule can still differ between them.
+    path.write_text(book.read_text() + "\nrecord additional.law\n")
+    book.with_name("additional.law").write_text("vary שכירות.מקרקעין(חנות) = land\n")
+    for purpose in ["principal", "repairs"]:
+        expect(path, f"שכירות.תיקון_דיני_מקרקעין({purpose},חנות)", "?land")
+
+
 def civil(folder, repo):
     book = pinned(folder, repo)
+    boundaries(book)
     call("verify", book)
     call("verify", book, HERE / "israel/civil.contract")
     call("concepts", book, HERE / "loan.parts")

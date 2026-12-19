@@ -19,10 +19,11 @@ structure Instance where
   rules : Book
   contract : Option Book
   context : Binding := []
+  policy : ContextInputs := .sharing []
 
 def Instance.description (i : Instance) :=
   i.template.identity ++ " as " ++ i.mapping.aliasName ++
-    if i.context.isEmpty then "" else " within " ++ Text.rolesText i.context
+    if i.context.isEmpty then "" else " within " ++ Text.rolesText i.context ++ i.policy.suffix
 
 private def identifier (s : String) : Bool :=
   !s.isEmpty && !s.toList.any (fun c => c.isWhitespace || "#(),=<>+*@:\"\\$".contains c)
@@ -52,6 +53,11 @@ private def Template.validate (t : Template) : Except String Unit := do
     unless used.contains name do throw s!"unused sort parameter {name}"
   for i in b.inputs do i.checkRoles
   let spec := t.contract.getD {}
+  unless (spec.inputs.map Input.name).Nodup && (spec.categories.map Prod.fst).Nodup do
+    throw "duplicate declaration in contract"
+  for (name,_) in spec.categories do
+    unless spec.inputs.any (·.name == name) || spec.relations.any (fun r => r.name == name && r.clauses.isEmpty) do
+      throw s!"declare a signature for {name} in the contract"
   let tests := (spec.relations.filter (!·.clauses.isEmpty)).map Relation.name
   unless (names ++ tests).Nodup do throw "a contract property must have a fresh name"
   for s in (used ++ spec.sortNames).eraseDups do
@@ -68,7 +74,7 @@ private def Template.validate (t : Template) : Except String Unit := do
 
 /-- A name cannot pick up a declaration in a surrounding client by accident. -/
 def Template.useAs (t : Template) (aliasName : String) (bindings : Binding)
-    (context : Binding := []) :
+    (context : Binding := []) (policy : ContextInputs := .sharing []) :
     Except String Instance := do
   t.validate
   unless validAlias aliasName do throw s!"invalid instance name {aliasName}"
@@ -82,13 +88,22 @@ def Template.useAs (t : Template) (aliasName : String) (bindings : Binding)
     if (bindings.lookup name).isNone then throw s!"missing binding for {aliasName}.{name}"
   let (sorts,inputs) := bindings.partition fun (k,_) => t.sorts.contains k
   let m : Mapping := ⟨aliasName,sorts,inputs⟩
-  -- Carry the client key through every port, including direct references
-  -- from properties. Keep the unmodified template for identity checks.
-  let rules ← (← m.instantiate t.rules).inContext context
-  let ports := rules.inputs.map Input.name ++ rules.relations.map Relation.name
+  -- Sharing is specified on formal ports, even when two ports have
+  -- the same provider. Only keyed ports gain arguments in properties.
+  let common ← policy.shared t.rules.inputs
+  let shared := (common.map m.predicate).eraseDups
+  for (formal,actual) in inputs do
+    if !common.contains formal && shared.contains actual then
+      throw s!"cannot both share and vary {actual} in {aliasName}"
+  let rules ← (← m.instantiate t.rules).inContext context shared
+  let ports := (rules.inputs.map Input.name).filter (!shared.contains ·) ++ rules.relations.map Relation.name
   let contract ← t.contract.mapM fun spec => do
-    (← m.instantiate spec).inContext context (ports := ports)
-  return ⟨t,m,rules,contract,context⟩
+    let spec ← m.instantiate spec
+    -- Two distinct formal ports can become exactly one client
+    -- signature. Keep conflicting declarations for the usual check.
+    let spec := {spec with inputs := spec.inputs.eraseDups, categories := spec.categories.eraseDups}
+    spec.inContext context (shared.filter (spec.inputs.map Input.name).contains) ports
+  return ⟨t,m,rules,contract,context,policy⟩
 
 /-- Formal annotations constrain the client. Only local declarations
     are added to its book. In particular a binding adds no new facts. -/

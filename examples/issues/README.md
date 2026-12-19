@@ -61,6 +61,7 @@ b=examples/issues/israel/civil.parts
 "$law" ask "$b" 'formed(הסכם)'
 "$law" ask "$b" 'negotiation_duty(הסכם)'
 "$law" ask "$b" 'duty_to_repair(חנות)'
+"$law" trace "$b" duty_to_repair
 "$law" ask "$b" 'duty_to_repair(חנות)' --without 'Lease 24 Status'
 "$law" why "$b" 'setoff(סחורה)'
 "$law" why "$b" 'debt.listed(offset,סחורה)'
@@ -77,6 +78,8 @@ The [links](israel/links.law) make four different uses of another book.
 
 A local record fixes the parties, occurrence and object in their roles. A required file key has exactly one value. An uncertain pair can instead be left open. The custody example requires a matching custody record for each repair request. This is a data requirement of the fixture.
 
-Where the same statute needs two applications to the same file, the manifest uses `within` and shares the relevant facts. The [contract](israel/civil.contract) observes each conclusion through its intended context. Raw context-indexed predicates are also queryable. A caller can still select the wrong context. Adding facts to a record requires checking which of them should be shared.
+The [manifest](israel/civil.parts) uses `within purpose:LeasePoint varying הוראות_מיוחדות` for the lease. Only the outside-law assessment varies. Facts about the property and the contractual stipulations are shared. A model in which the parties depart from the default on just one issue would also need an issue-specific judgment about that departure. The formation and negotiation questions likewise share the contract record and vary `חוק_מיוחד`.
+
+The [entry points](../../docs/definitions.md#can-another-rule-ask-the-wrong-question) check how other parts use those conclusions. The replay changes the repair call to `@principal`. Assembly rejects that edit even though the sample record gives the same answer. It also adds one unsettled property fact and checks that both applications depend on it. The [contract](israel/civil.contract) tests the resulting consequences separately. Direct queries remain free to compare applications.
 
 These examples do not infer which provision is special, whether a term can be varied by contract, or whether two records have been matched correctly. An author still chooses the relevant question and the effect of a matching rule. An uncertain alternative regime can leave the general-law ground unresolved. Its own affirmative entitlements need their own rules.

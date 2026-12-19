@@ -45,11 +45,39 @@ The [single-pair-per-item example](../examples/parts/responses.law) enforces uni
 
 A namespace distinguishes two declarations. A context identifies which people, hearing or other values a rule is being applied to. The [context transformation](../Law/Context.lean) gives a local book explicit leading arguments. For example, `within donor:Person donee:Person` carries the same pair through local inputs, conclusions, coverage, recursive calls, quantifiers and aggregates. A rejection goes from the donee to the donor. It can only defeat the presumption for the matching pair. A local assumption must hold in every context.
 
-Append `sharing INPUT ...` to keep particular inputs common across contexts. The gift example assumes that special-law coverage depends on the item alone. External calls to other components retain their own signatures. Observations in a record use full arguments. The expansion takes the product of the context domains. Restrict a question to proposed transactions if other combinations have no significance. Use `source` to see the full law.
+### Which facts change with the question?
+
+| Manifest ending | What gets a separate input cell for each context? | A newly declared input will be |
+| --- | --- | --- |
+| `within hearing:Hearing` | Every local input | Separate |
+| `within donor:Person donee:Person sharing listed` | Every local input except `listed` | Separate |
+| `within purpose:Purpose varying exception` | Only `exception` | Shared |
+
+The [gift example](../examples/contexts/gifts.parts) assumes that special-law coverage depends on the item alone. In the [five-book example](../examples/issues/israel/civil.parts), the same transaction is considered twice. Only the search for a competing provision changes with the question. Decide whether a newly introduced fact should follow the default. Sharing a fact gives it one cell even when its value is missing. Separate cells can still depend on the same named finding.
+
+Both lists use input names as written inside the fragment or [library template](../library/README.md#carry-the-context-through-a-shared-definition). Defined relations always receive the whole key. Pick fresh role names for the key. An occurrence of `stage` in the original rule cannot silently acquire its meaning from `within stage:Stage`. Put a stage-specific judgment in a varying input and supply it from outside.
+
+External calls retain their own signatures. Observations in a record use full arguments. The expansion takes the product of the context domains. Restrict a question to proposed transactions if other combinations have no significance. Use `source` to see the full law.
 
 The [hearing example](../examples/contexts/hearings.parts) puts the original rules under `within hearing:Hearing`. The request identifies both a hearing and a statement. A request in the second hearing cannot trigger the duty at the first. A request concerning testimony cannot trigger it for the warning. The shared performance definition and its contract receive the same key. Tests compare the full law with 48 individual gift cases and 256 individual hearing cases, including the clause applications and coverage choices.
 
 **Short wording** is a separate operation. It can omit the pair in one sentence when its heading supplies exactly those roles. Both readings recover the full book, including the argument order. See the [printer and reader example](../views/README.md#shorten-a-sentence).
+
+### Can another rule ask the wrong question?
+
+Two applications can have exactly the same types. To check which one another part may rely on, list the permitted conclusions and their context values in the manifest.
+
+```text
+book lease.law as lease within purpose:Purpose varying exception
+expose lease.tenant at principal
+expose lease.must_repair at repairs
+```
+
+An outside rule may call `lease.must_repair(@repairs,l)`. Calling it with `@principal` or a variable fails during assembly, even under a guard that would never fire. Inside the lease fragment, the repair test can still depend on any local definition at the same key.
+
+* The first `expose` for a contextual fragment or library instance closes the list of its callable results. Other fragments, including ones with the same namespace, keep their own policies. Without any entry the original interface stays open.
+* Give one literal per context role in declaration order, without `@`. Repeat the directive for each permitted tuple. Each external call must use a listed tuple literally. This check also covers assumptions, coverage guards, clause applications and calls made through library bindings.
+* Inputs remain available. Queries and diagnostic contracts can still compare all contexts and inspect internal results. `trace` shows the declared entries. A flattened `source` file retains the calls and their arguments. Keep the manifest to check future edits against the boundary.
 
 ## Can a record discard a role?
 

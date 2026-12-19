@@ -7,6 +7,7 @@ namespace Law
 private structure Names (m : Type → Type) [Monad m] where
   sort : String → m String := pure
   visit : Call → m Call := pure
+  term : Term → m Unit := fun _ => pure ()
   predicate : String → String := id
   label : String → String → String := fun _ => id
   axis : String → String := id
@@ -14,7 +15,9 @@ private structure Names (m : Type → Type) [Monad m] where
 namespace Names
 variable {m : Type → Type} [Monad m]
 
-private def call (f : Names m) (a : Call) : m Call := f.visit {a with name := f.predicate a.name}
+private def call (f : Names m) (a : Call) : m Call := do
+  a.args.forM f.term
+  f.visit {a with name := f.predicate a.name}
 
 private def roles (f : Names m) (xs : Binding) : m Binding :=
   xs.mapM fun (x,t) => do return (x,← f.sort t)
@@ -27,7 +30,10 @@ private def formula (f : Names m) : Formula → m Formula
     let sources ← sources.mapM fun xs => xs.mapM f.call
     let reports ← reports.mapM fun (a,b) => do return (← f.call a, ← f.call b)
     return .across all sources (← f.formula p) reports
-  | .equal x y => return .equal x y
+  | .equal x y => do
+    f.term x
+    f.term y
+    return .equal x y
   | .neg p => return .neg (← f.formula p)
   | .and p q => return .and (← f.formula p) (← f.formula q)
   | .or p q => return .or (← f.formula p) (← f.formula q)
@@ -35,7 +41,9 @@ private def formula (f : Names m) : Formula → m Formula
   | .compare op x y => return .compare op (← f.quantity x) (← f.quantity y)
 
 private def quantity (f : Names m) : Quantity → m Quantity
-  | .scalar x => return .scalar x
+  | .scalar x => do
+    f.term x
+    return .scalar x
   | .measured n t => return .measured n (← f.sort t)
   | .size t => return .size (← f.sort t)
   | .count x t p => return .count x (← f.sort t) (← f.formula p)
@@ -69,8 +77,17 @@ private def collect : Names (StateM (Array String)) :=
 
 end Names
 
+def Formula.mapCallsM [Monad m] (f : Call → m Call) (q : Formula)
+    (checkTerm : Term → m Unit := fun _ => pure ()) : m Formula :=
+  Names.formula {visit := f, term := checkTerm} q
+
 def Formula.mapCalls (f : Call → Call) (q : Formula) : Formula :=
-  Id.run (Names.formula (m := Id) {visit := f} q)
+  Id.run (q.mapCallsM (m := Id) f)
+
+/-- Check even calls that occur only in a comparison, a modal selector
+    or a report. Those are just as much part of a client's interface. -/
+def Formula.checkCalls (check : Call → Except String Unit) (q : Formula) : Except String Unit :=
+  discard <| q.mapCallsM fun a => do check a; return a
 
 def Formula.references (p : Formula) : List String :=
   ((Names.collect.formula p).run #[]).2.toList

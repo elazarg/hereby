@@ -25,6 +25,15 @@ structure Part where
   file : String
   body : Book
 
+/-- Allowed leading arguments on calls from another part. The first
+    exposure for a part closes its set of external entry points. -/
+structure Exposure where
+  name : String
+  values : List String
+  deriving DecidableEq
+
+def Exposure.text (e : Exposure) := s!"expose {e.name} at {String.intercalate " " e.values}"
+
 structure Assembly where
   book : Book
   -- Keys for relations, types and assumptions match the compact source printer.
@@ -32,6 +41,7 @@ structure Assembly where
   instances : List Library.Instance := []
   terms : List System.FilePath := []
   readings : List Readings.Topic := []
+  exposures : List Exposure := []
 
 private def checkPart (part : Part) : Except String Unit := do
   let b := part.body
@@ -147,6 +157,14 @@ private def contextRoles (words : List String) : Except String Binding := do
       throw s!"invalid context binding {arg}"
     return (x,t)
 
+private def contextOptions (words : List String) : Except String (Binding × ContextInputs) := do
+  let (roles,rest) := words.span fun w => w != "sharing" && w != "varying"
+  let key ← contextRoles roles
+  let mode :: names := rest | return (key,.sharing [])
+  if key.isEmpty || names.isEmpty then
+    throw s!"{mode} requires a context and a list of input names"
+  return (key,if mode == "sharing" then .sharing names else .varying names)
+
 private structure PartOptions where
   scope : Option String := none
   lexicon : Option String := none
@@ -170,7 +188,7 @@ private structure Fragment where
   part : Part
   scope : Option String
   context : Binding
-  sharing : List String
+  policy : ContextInputs
   location : String
 
 private def Fragment.name (f : Fragment) (x : String) :=
@@ -194,7 +212,8 @@ private def Fragment.resolve (decls : Book.Declarations) (f : Fragment) : IO Par
     | none => f.part.body
     | some n => f.part.body.qualify n decls
   -- Context sorts belong to the outer manifest. Shared inputs are local.
-  let body ← checked f.location (b.inContext f.context (f.sharing.map f.name))
+  let shared ← checked f.location (f.policy.shared f.part.body.inputs)
+  let body ← checked f.location (b.inContext f.context (shared.map f.name))
   return {f.part with body}
 
 /-- Resolve after reading all parts, so the order of declarations,
@@ -245,7 +264,41 @@ private structure Request where
   aliasName : String
   expected : Option String
   context : Binding
+  policy : ContextInputs
   location : String
+
+/-- Check references in the expanded parts, while their boundaries are
+    still known. Within the defining part every local call already carries
+    the key. Input facts, diagnostic queries and contracts remain visible. -/
+private def checkExposures (book : Book) (parts : List (Binding × Part))
+    (requests : List (String × Exposure)) : Except String Unit := do
+  let mut seen := []
+  let mut restricted : Std.HashSet String := {}
+  for (loc,e) in requests do
+    let some (key,part) := parts.find? fun (_,p) => p.body.relations.any (·.name == e.name)
+      | throw s!"{loc} — unknown output {e.name}"
+    if key.isEmpty then throw s!"{loc} — {e.name} has no context"
+    if seen.contains e then throw s!"{loc} — repeated {e.text}"
+    seen := e :: seen
+    unless key.length == e.values.length do
+      throw s!"{loc} — {e.name} expects context {Text.rolesText key}"
+    for (role,sort) in key, v in e.values do
+      unless (← book.domain sort).contains v do
+        throw s!"{loc} — unknown {role} value {v} for {sort}"
+    for r in part.body.relations do restricted := restricted.insert r.name
+  for (_,part) in parts do
+    let own := Std.HashSet.ofList (part.body.relations.map Relation.name)
+    let check := fun (site : String) (a : Call) => do
+      if !restricted.contains a.name || own.contains a.name then return
+      let allowed := seen.filter (·.name == a.name)
+      let here := s!"{part.file} — {site} calls {Text.callText a}"
+      if allowed.isEmpty then throw s!"{here}, an unexposed output"
+      unless allowed.any (fun e => a.args.take e.values.length == e.values.map Term.value) do
+        throw s!"{here}, expected a literal context from {String.intercalate " or " (allowed.map Exposure.text)}"
+    for r in part.body.relations do
+      if let some a := r.coverage then check s!"coverage of {r.name}" a
+      for c in r.clauses do c.body.checkCalls (check c.label)
+    for (p,n) in part.body.assumptions.zipIdx do p.checkCalls (check s!"assumption {n+1}")
 
 private structure Directive where
   base : Option System.FilePath
@@ -285,6 +338,7 @@ def load (path : System.FilePath) : IO Assembly := do
   let mut catalogues := #[]
   let mut supply := #[]
   let mut extend := #[]
+  let mut exposures := #[]
   for d in (← directives path) do
     let loc := d.location
     match d.words with
@@ -292,8 +346,8 @@ def load (path : System.FilePath) : IO Assembly := do
       let (expected,rest) := match tail with
         | "expect" :: identity :: more => (some identity,more)
         | _ => (none,tail)
-      let context ← checked loc (contextRoles rest)
-      requests := requests.push ⟨d.relative file,name,expected,context,loc⟩
+      let (context,policy) ← checked loc (contextOptions rest)
+      requests := requests.push ⟨d.relative file,name,expected,context,policy,loc⟩
     | ["bind",key,target] =>
       let owner :: param := key.splitOn "." | throw (IO.userError s!"{loc} — expected instance.parameter")
       if owner.isEmpty || param.isEmpty then throw (IO.userError s!"{loc} — expected instance.parameter")
@@ -305,6 +359,8 @@ def load (path : System.FilePath) : IO Assembly := do
     | ["terms",file] => terms := terms.push (dir / d.relative file)
     | ["extend",name] => extend := extend.push name
     | ["supply",name] => supply := supply.push name
+    | "expose" :: name :: "at" :: v :: vs => exposures := exposures.push (loc,Exposure.mk name (v :: vs))
+    | "expose" :: _ => throw (IO.userError s!"{loc} — expected expose OUTPUT at VALUE ...")
     | kind :: file :: rest =>
       let file := d.relative file
       let category ← checked loc (layer kind)
@@ -312,15 +368,11 @@ def load (path : System.FilePath) : IO Assembly := do
       let lex ← match opts.lexicon with
         | some f => checked f (Text.Lexicon.read (← IO.FS.readFile (dir / d.relative f)))
         | none => pure ({} : Text.Lexicon)
-      let (context,rest) := opts.rest.span (· != "sharing")
-      let key ← checked loc (contextRoles context)
-      let shared := rest.drop 1
-      if !rest.isEmpty && (key.isEmpty || shared.isEmpty) then
-        throw (IO.userError s!"{loc} — sharing requires a context and a list of input names")
+      let (key,policy) ← checked loc (contextOptions opts.rest)
       if category == .record && !key.isEmpty then throw (IO.userError s!"{loc} — records use explicit keys")
       let body ← checked file (Text.read (← IO.FS.readFile (dir / file)) lex)
       let origin := String.intercalate " " ([file] ++ opts.scope.toList.flatMap (fun n => ["as",n]) ++ opts.rest)
-      files := files.push ⟨⟨category,origin,body⟩,opts.scope,key,shared,loc⟩
+      files := files.push ⟨⟨category,origin,body⟩,opts.scope,key,policy,loc⟩
     | _ => throw (IO.userError s!"{loc} — expected a part file or supply name")
   if files.isEmpty && requests.isEmpty then throw (IO.userError s!"{path} — no parts")
   for (owner,_,_) in bindings do
@@ -332,13 +384,17 @@ def load (path : System.FilePath) : IO Assembly := do
     if let some expected := r.expected then
       unless t.identity == expected do throw (IO.userError s!"{r.location} — expected {expected}, got {t.identity}")
     let args := bindings.toList.filterMap fun (name,pair) => if name == r.aliasName then some pair else none
-    checked r.location (t.useAs r.aliasName args r.context)
+    checked r.location (t.useAs r.aliasName args r.context r.policy)
   let parts ← files.toList.mapM (Fragment.resolve (declarations files.toList))
   let a ← checked path.toString (withLibraries parts supply.toList extend.toList instances)
+  if !exposures.isEmpty then
+    let sources := (files.toList.map Fragment.context).zip parts
+    let imports := instances.map fun i => (i.context,Part.mk .imported i.description i.body)
+    checked path.toString (checkExposures a.book (sources ++ imports) exposures.toList)
   let mut readings := []
   for (loc,issue,args) in catalogues do
     readings ← checked loc (Readings.attach readings a.book issue args)
-  return {a with terms := terms.toList, readings}
+  return {a with terms := terms.toList, readings, exposures := exposures.toList.map Prod.snd}
 
 /-- Report structural dependencies, including inactive alternatives and
     coverage, without needing a complete scenario or grounding any tuple. -/
@@ -366,6 +422,8 @@ def Assembly.trace (a : Assembly) (root : String) : Except String (List String) 
     let suffix := if visited then "  ↩" else ""
     lines := lines.push (indent ++ signature ++ origin ++ suffix)
     unless visited do
+      for e in a.exposures do
+        if e.name == name then lines := lines.push (indent ++ "  " ++ e.text)
       if let some src := a.origins.lookup ("supply." ++ id) then
         lines := lines.push (indent ++ "  supplies input  ·  " ++ src)
       for src in records do lines := lines.push (indent ++ "  rows  ·  " ++ src)

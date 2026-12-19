@@ -1,9 +1,22 @@
 # The five books are unmodified files from lawbook-israel.
+# Keep one transaction and one set of contractual stipulations. Only
+# the answer about a competing legal provision varies by question.
 book ../../../../lawbook/lawbook-israel/חוק-השומרים/rules.law as שמירה lexicon ../../../lexicons/he.txt
 book ../../../../lawbook/lawbook-israel/חוק-המכר/rules.law as מכר lexicon ../../../lexicons/he.txt
-book ../../../../lawbook/lawbook-israel/חוק-השכירות-והשאילה/rules.law as שכירות lexicon ../../../lexicons/he.txt within purpose:LeasePoint sharing מועד_העסקה זכות_שימוש_זמנית זכות_להחזיק בתמורה הפרעה_ממשית במושכר נדרש_תיקון הועמד_לרשות_השוכר לא_נפגע_המשכיר_מאי_קיום_נטל תביעה_בשל_אי_התאמה משכיר_ידע_בכריתה שוכר_ידע_בכריתה מבחן_סעיף_11 אחריות_לפי_חוק_השומרים
+book ../../../../lawbook/lawbook-israel/חוק-השכירות-והשאילה/rules.law as שכירות lexicon ../../../lexicons/he.txt within purpose:LeasePoint varying הוראות_מיוחדות
 book ../../../../lawbook/lawbook-israel/חוק-החוזים-תרופות-בשל-הפרת-חוזה/rules.law as תרופות lexicon ../../../lexicons/he.txt
-book ../../../../lawbook/lawbook-israel/חוק-החוזים-חלק-כללי/rules.law as כללי lexicon ../../../lexicons/he.txt within point:Point sharing מועד_הכריתה כריתה_מוסכמת משא_ומתן
+book ../../../../lawbook/lawbook-israel/חוק-החוזים-חלק-כללי/rules.law as כללי lexicon ../../../lexicons/he.txt within point:Point varying חוק_מיוחד
+
+# These are the conclusions used by the other parts, with the question
+# each one answers. Internal dependencies follow that question throughout.
+expose שכירות.חייב_משכיר_לתקן at repairs
+expose שכירות.שומר_שכר_טפל at principal
+expose שכירות.הסתמכות at principal
+expose שכירות.פרק_שאילה at principal
+expose שכירות.שלילת_אכיפה at principal
+expose שכירות.שלילת_פיצויים at principal
+expose כללי.נכרת at making
+expose כללי.חובה_לנהל_משא_ומתן_בתום_לב at bargaining
 
 include ../loan-scope.parts
 interpretation defaults.law

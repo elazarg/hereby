@@ -981,15 +981,119 @@ yes act.listed(2)"
     for f in ["order.lib","order.law","order.contract"] do
       IO.FS.writeFile (dir / f) (← IO.FS.readFile ("library/" ++ f))
     invalid "book clock.law as clock\nuse order.lib as clock" "both a part and a library"
-    let calendar ← assemble "book clock.law as act within owner:Person sharing listed
+    let plan := "book clock.law as act within owner:Person sharing listed
 record people.law
 use order.lib as clock
 bind clock.Time act.Day"
+    let calendar ← assemble plan
+    let inverse ← assemble (plan.replace "sharing listed" "varying active")
+    get (Text.checkRecovery calendar.book inverse.book)
+    for (option,msg) in [("varying","requires a context"),("varying active active","repeated varying"),
+        ("varying act.active","unknown varying input"),("varying valid","unknown varying input"),
+        ("sharing active listed","expects 0 arguments")] do
+      invalid (plan.replace "sharing listed" option) msg
+    invalid "book clock.law varying active" "requires a context"
     let clock ← get calendar.book.build
     check clock "act.valid(Ada,2)" "always"
     check clock "act.valid(Bo,2)" "never"
     expect (calendar.book.annotation "act.Day" == some (.point "day")) "renamed an external axis"
   IO.println "statutes · namespace isolation, links, attribution, coverage, units and recovery"
+
+private def contextInterfaces : IO Unit := do
+  IO.FS.withTempDir fun dir => do
+    let load := fun (manifest client : String) => do
+      IO.FS.writeFile (dir / "client.law") client
+      IO.FS.writeFile (dir / "test.parts") (manifest ++ "\ninterpretation client.law")
+      Compose.load (dir / "test.parts")
+    let rejectUse := fun (manifest client msg : String) => do
+      let err ← try
+        discard <| load manifest client
+        pure ""
+      catch e => pure e.toString
+      expect (err.contains msg) s!"expected {msg}, received {err}"
+    IO.FS.writeFile (dir / "rules.law") "input report() open
+input admitted() closed
+define eligible()
+under Accepted if admitted() and report()
+define result()
+under Adopt if eligible()"
+    IO.FS.writeFile (dir / "record.law") "type Stage = trial, appeal
+type Use = truth, notice
+yes act.admitted(trial,notice)
+yes act.admitted(appeal,notice)"
+    let plan := "book rules.law as act within stage:Stage use:Use varying admitted
+record record.law"
+    let limited := plan ++ "\nexpose act.result at trial notice"
+    let good := "define usable()\nunder Client if act.result(@trial,@notice)"
+    let wrong := good.replace "@trial" "@appeal"
+    let a ← load limited good
+    let m ← get a.book.build
+    check m "usable()" "awaiting act.report()"
+    check m "act.eligible(appeal,notice)" "awaiting act.report()"
+    check m "act.result(trial,truth)" "never"
+    expect ((← get (a.trace "usable")).any (·.contains "expose act.result at trial notice"))
+      "trace lost the context restriction"
+    -- Both stages give the very same answer. Only the boundary distinguishes them.
+    check (← get (← load plan wrong).book.build) "usable()" "awaiting act.report()"
+    rejectUse limited wrong "Client calls act.result(@appeal, @notice)"
+    rejectUse limited (good.replace "result" "eligible") "unexposed output"
+    rejectUse limited "define test(s:Stage)\nunder Dynamic if act.result(s,@notice)" "literal context"
+    rejectUse limited "define test() when act.result(@trial,@truth)\nunder Guard if act.report()" "coverage of test"
+    rejectUse limited "assume act.result(@trial,@truth)" "assumption 1"
+    rejectUse limited "define count_test()\nunder T if count s:Stage (act.result(s,@notice)) > 0" "T calls"
+    rejectUse limited "define ground()\nunder G if applies \"act.Adopt\" act.result(@appeal,@notice)" "G calls"
+    rejectUse limited "define test()\nunder View if across some record matching (act.result(@trial,@notice) with act.result(@appeal,@notice)) (act.report())" "View calls"
+    for (row,msg) in [("act.report at trial notice","unknown output"),("act.result at trial","expects context"),
+        ("act.result at trial sale","unknown use value"),("act.result at trial notice","repeated expose"),
+        ("usable at trial","has no context"),("act.result at","expected expose")] do
+      rejectUse (limited ++ "\nexpose " ++ row) good msg
+    let both ← load (limited ++ "\nexpose act.result at appeal notice") wrong
+    get (Text.checkRecovery (← load plan wrong).book both.book)
+    -- An imported contract refers to shared ports both directly and via
+    -- library outputs. A binding cannot give one provider two policies.
+    for f in ["evidence.lib","evidence.law","evidence.contract"] do
+      IO.FS.writeFile (dir / f) (← IO.FS.readFile ("library/" ++ f))
+    let lib := "use evidence.lib as proof within stage:Stage sharing reports disputes
+bind proof.Source Source
+bind proof.Issue Issue
+bind proof.reports supports
+bind proof.disputes denies
+bind proof.admitted accepted
+expose proof.supported at trial"
+    let data := "type Source = log
+type Issue = notice
+type Stage = trial, appeal
+input supports(Source,Issue) closed
+input denies(Source,Issue) closed
+input accepted(stage:Stage,Source) closed
+define found()
+under Source if proof.supported(@trial,@notice)"
+    let inst ← load lib data
+    expect ((← get inst.verify).all (·.2.passed)) "shared ports in a library contract"
+    let inverse ← load (lib.replace "sharing reports disputes" "varying admitted") data
+    get (Text.checkRecovery inst.book inverse.book)
+    rejectUse lib (data.replace "@trial" "@appeal") "literal context"
+    rejectUse (lib.replace "sharing reports disputes" "varying accepted") data "unknown varying input accepted"
+    rejectUse (lib.replace "admitted accepted" "admitted supports") data "cannot both share and vary"
+    let aliasPlan := lib.replace "disputes denies" "disputes supports"
+    let contract ← IO.FS.readFile (dir / "evidence.contract")
+    let port := "input reports(Source,Issue) closed"
+    let headers := port ++ "\ninput disputes(Source,Issue) closed\n"
+    IO.FS.writeFile (dir / "evidence.contract") (headers ++ contract)
+    let aliased ← load aliasPlan data
+    let [(_,report)] ← get aliased.verify | throw (IO.userError "expected one contract")
+    expect (report.passed && report.signatures == 4) "identical mapped signatures should coincide"
+    IO.FS.writeFile (dir / "evidence.contract") (port ++ "\n" ++ headers ++ contract)
+    rejectUse aliasPlan data "duplicate declaration in contract"
+    IO.FS.writeFile (dir / "evidence.contract") (contract ++ "\ndefine leak()\nunder Leak if stage = @trial")
+    rejectUse lib data "capture role stage"
+    -- Adding a key cannot rescue an unbound role in the original source.
+    for text in ["define p()\nunder E if stage = @trial", "define p()\nunder N if stage > 1",
+        "define p() when q(stage)\nunder C if q(@trial)", "assume q(stage)"] do
+      let b ← get (Text.read text)
+      let .error msg := b.inContext [("stage","Stage")] | throw (IO.userError "context captured stage")
+      expect (msg.contains "capture role stage") msg
+  IO.println "context interfaces · shared evidence, literal entry points and library contracts"
 
 private def parts : IO Unit := do
   let lex ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
@@ -1996,6 +2100,7 @@ def main : IO Unit := do
   inspection
   inspectClaims
   contexts
+  contextInterfaces
   statutes
   parts
   periods

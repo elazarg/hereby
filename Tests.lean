@@ -229,6 +229,37 @@ under Proof if across every (cost(n)) (current(n))"
     "unbound role"
   let projection ← get (Projection.check both "current" ["cost.1"])
   expect (projection.records == 4 && projection.difference.isSome) "lost pending input projection"
+  -- Irrelevant visible bits multiply both counts. Repeated observations
+  -- share a bit. A finding tied to an assumption or the result must stay.
+  let enlarged ← get (Text.read (src ++ "
+extend N = 600
+type Extra = a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q
+input extra(Extra) open
+input mirror(N) closed
+vary mirror(500) = same
+vary mirror(600) = same"))
+  let expanded ← get (Projection.check enlarged "current" ["cost.1"])
+  let some diff := expanded.difference | throw (IO.userError "factoring hid a projection difference")
+  expect (expanded.records == 4 * 2^18 && expanded.summaries == 2 * 2^18 &&
+    diff.first.settings.length == 20 && diff.first.holds != diff.second.holds) "wrong projection multiplicity"
+  let shared ← get (Text.read (src ++ "
+extend N = 600
+vary cost(500) = first
+vary cost(600) = not first
+input receipt() closed
+vary receipt() = first"))
+  let preserved ← get (Projection.check shared "current" ["cost.1"])
+  expect (preserved.records == 2 && preserved.summaries == 2 && preserved.difference.isNone)
+    "a retained receipt distinguishes which amount was charged"
+  for (guardFact,counts) in [("assume mirror(@500)",(4,2)),
+      ("assume cost(@500) or not mirror(@500)",(6,3))] do
+    let linked ← get (Text.read (src ++ "
+extend N = 600
+input mirror(N) closed
+vary mirror(500) = flag
+" ++ guardFact))
+    let report ← get (Projection.check linked "current" ["cost.1"])
+    expect ((report.records,report.summaries) == counts) "discarded constrained input"
   reject (src ++ "\nextend N = 500") "distinct"
   reject (src ++ "\nextend Missing = 1") "unknown domain"
   let record := Compose.Part.mk .record "record" (← get (Text.read "type N = 600"))

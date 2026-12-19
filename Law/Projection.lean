@@ -93,14 +93,26 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
   let m ← b.buildRelations [result]
   let outputs := m.outputs.filter (·.name == result)
   if outputs.isEmpty then throw s!"unknown output relation {result}"
-  let evidence ← b.record
+  let allRows ← b.record
+  let affected := (cols.map Prod.fst).eraseDups
+  let selected := fun (a : Atom) => affected.contains a.name
+  -- An untouched cell exposing a finding directly also reveals that bit
+  -- in the summary. If nothing else needs it, each assignment duplicates
+  -- every record and every summary equally. Keep dependencies of the
+  -- outputs, assumptions, projected tables and compound observations.
+  let visible := fun (row : Atom × Expr Parameter) => match row.2 with
+    | .var p => !selected row.1 && p.isFinding
+    | _ => false
+  let observed := (allRows.filter fun row => !visible row).map Prod.fst
+  let needed := Std.HashSet.ofList (m.parameters ((outputs ++ observed).map Wire.cell))
+  let (independent,evidence) := allRows.partition fun row =>
+    visible row && !row.2.vars.any needed.contains
+  let free := (independent.flatMap fun row => row.2.vars).eraseDups
   let ports := (outputs ++ evidence.map Prod.fst).map Wire.cell
   let (parameters,records) ← m.enumerate ports fun on state =>
     let rows := evidence.filterMap fun (a,_) =>
       if state (.cell a) then some (project cols a) else none
     (on,rows,outputs.filter fun a => state (.cell a))
-  let affected := (cols.map Prod.fst).eraseDups
-  let selected := fun (a : Atom) => affected.contains a.name
   let keys := (evidence.reverse.map fun (a,_) => project cols a).eraseDups
   let providers := parameters.filter (· matches .provider ..)
   let mut seen : Std.HashMap (List Atom × List Parameter) (List Parameter × List Atom) := ∅
@@ -113,7 +125,8 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
       if let some a := outputs.find? (fun x => answer.contains x != yes.contains x) then
         let witness := fun (on : List Parameter) holds =>
           let env := Decision.overlay parameters on.contains (Options.base {})
-          let settings := parameters.map fun p => s!"{p}={env p}"
+          -- Complete both witnesses with the same default assignment.
+          let settings := (parameters ++ free).map fun p => s!"{p}={env p}"
           let facts := evidence.reverse.filterMap fun (k,q) =>
             if selected k && q.eval env then some (toString k) else none
           Example.mk settings facts holds
@@ -121,7 +134,8 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
           (witness old (answer.contains a)) (witness bits (yes.contains a)))
     else
       seen := seen.insert signal (bits,yes)
-  return ⟨records.length,seen.size,difference⟩
+  let copies := 2 ^ free.length
+  return ⟨records.length * copies,seen.size * copies,difference⟩
 
 def Report.render (r : Report) : String :=
   let count := s!"{r.records} " ++ (if r.records == 1 then "record" else "records") ++
@@ -129,8 +143,13 @@ def Report.render (r : Report) : String :=
   match r.difference with
   | none => count ++ if r.records == r.summaries then ", no records merged" else ", answers preserved"
   | some d =>
-    let line := fun (e : Example) => s!"  {e.settings}  {e.rows}  →  {e.holds}"
+    let line := fun (e other : Example) =>
+      let shown := if e.settings.length ≤ Decision.maxParameters then e.settings else
+        (e.settings.zip other.settings).filterMap fun (a,b) =>
+          if a == b && a.endsWith "=false" then none else some a
+      let note := if shown.length == e.settings.length then "" else " (remaining settings false)"
+      s!"  {shown}{note}  {e.rows}  →  {e.holds}"
     String.intercalate "\n" [count ++ ", answers differ for " ++ d.question,
-      s!"  same projection {d.summary}",line d.first,line d.second]
+      s!"  same projection {d.summary}",line d.first d.second,line d.second d.first]
 
 end Law.Projection

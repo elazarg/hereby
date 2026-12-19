@@ -1,0 +1,12 @@
+type Election = federal_primary, federal_general, municipal
+type Age = 17, 18, 19
+# Separate reviewed denials. No tax conditions in these proceedings.
+vary tax_unpaid() = unpaid
+vary sufficient_ground_counts() = sufficient
+yes independent_bar(federal_general)
+yes based_on(federal_general,race)
+yes independent_bar(federal_primary)
+yes based_on(federal_primary,sex)
+yes voter_age(18)
+yes federal_primary_election(federal_primary)
+yes federal_general_election(federal_general)

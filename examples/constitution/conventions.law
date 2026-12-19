@@ -1,0 +1,17 @@
+type State = A, B, C
+type Founder = DE, PA, NJ, GA, CT, MA, MD, SC, NH, VA, NY, NC, RI
+yes convention_ratified(DE)
+yes convention_ratified(PA)
+yes convention_ratified(NJ)
+yes convention_ratified(GA)
+yes convention_ratified(CT)
+yes convention_ratified(MA)
+yes convention_ratified(MD)
+yes convention_ratified(SC)
+vary convention_ratified(NH) = ninth
+yes concerned(A)
+yes concerned(B)
+yes legislature_consents(A)
+vary legislature_consents(B) = second
+yes congress_consents()
+vary congress_admits() = admitted

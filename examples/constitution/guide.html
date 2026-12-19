@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Constitution · Developer cases · Law</title>
+<style>
+:root{--ink:#1a2e42;--muted:#566376;--gold:#98643a;--line:#dbd8d0;--paper:#fcfbf7;--accent:#146350}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:16px/1.5 system-ui,sans-serif;color:var(--ink)}
+header{border-top:5px solid var(--ink);border-bottom:1px solid var(--line)}
+header>div,main,footer{width:min(94%,1340px);margin:auto}
+header>div,.spread{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header>div{padding:20px 0;flex-wrap:wrap}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:#b9aea2}
+a:hover{color:var(--gold);text-decoration-color:currentColor}
+h1,h2,p{margin:0}h1,h2,summary{font-family:Georgia,serif;font-weight:normal}
+h1{font-size:clamp(24px,2.4vw,33px);line-height:1.1}
+h2{font-size:clamp(32px,3.2vw,49px);line-height:1.09;letter-spacing:-.028em;text-wrap:balance;margin:9px 0 15px}
+header a{font-size:14px;font-weight:600;text-decoration:none}
+nav{display:flex;gap:22px}nav a[aria-current]{border-bottom:2px solid var(--gold)}
+main{display:grid;grid-template-columns:210px minmax(0,1fr);gap:3.5vw;padding-block:36px}
+#list{border-right:1px solid var(--line);padding-right:22px}
+#list a{display:flex;gap:12px;align-items:baseline;text-decoration:none;font-size:14px;line-height:1.3;padding:11px 0;color:var(--muted)}
+#list a[aria-current]{font-weight:700;color:var(--accent)}
+#list a:hover{text-decoration:underline}
+small,b,button,.number{font:650 11px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em}
+small,.number{color:var(--gold)}.number{font-variant-numeric:tabular-nums}
+#list small{display:block;margin-bottom:10px}
+select,input,button{font:inherit;color:inherit}button,select,summary,label{cursor:pointer}
+button{font-size:13px;text-transform:none;letter-spacing:0;text-decoration:underline;text-underline-offset:3px;border:none;background:none;padding:6px}
+select,input[type=search]{border:1px solid #b2b9bd;padding:8px 12px;border-radius:4px;background:white;max-width:100%}
+#pick{display:none}
+article{min-width:0}
+#exercise{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,29%);align-items:start;gap:3vw}
+#intro{font:18px/1.52 Georgia,serif;color:#414d5c;text-wrap:pretty}
+aside{background:#f1f1ea;border-top:3px solid var(--accent);padding:14px 20px 20px}
+aside p,footer,#summary{font-size:13px;color:var(--muted)}
+aside .spread{margin-bottom:4px}aside b{color:var(--accent)}
+label{display:flex;gap:11px;align-items:flex-start;font-size:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+input[type=checkbox]{margin:3px 0;flex:none;width:18px;height:18px;accent-color:var(--accent)}
+aside a{display:inline-block;margin:20px 0 6px;font-weight:600;font-size:14px}
+#answers{margin-top:26px;border-top:1px solid #a8adb2}
+details{border-bottom:1px solid var(--line)}
+summary{font-size:19px;line-height:1.3;display:flex;align-items:baseline;gap:12px;padding:15px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'+';color:var(--gold);font:19px/1 system-ui;flex:0 0 13px}
+details[open] summary::before{content:'−'}
+summary:hover{color:var(--accent)}
+summary strong{margin-left:auto;font:650 14px system-ui;color:var(--muted)}
+summary strong.yes{color:var(--accent)}
+.reason{padding:0 0 18px 25px;font-size:14px;overflow-wrap:anywhere}
+.reason p{margin:0 0 8px}
+.reason a{margin-right:14px}
+code{font-size:13px;overflow-wrap:anywhere}
+#controls{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+#controls input{flex:1;min-width:200px}
+.unit{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(90px,14%);gap:14px;margin-top:5px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.unit a{overflow-wrap:anywhere}.unit code{display:block;margin:4px 0;color:var(--accent)}
+.unit b{text-align:right;color:var(--muted)}
+footer{padding:18px 0 36px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:1020px){main{display:block;padding-top:20px}#list{display:none}#pick{display:block;margin-bottom:24px}}
+@media(max-width:720px){header>div,main,footer{width:91%}header>div{gap:12px;padding:15px 0}#exercise{display:flex;flex-direction:column;gap:18px}#exercise>div{display:contents}#answers{order:2;width:100%;margin:0}aside{width:100%;padding:10px 14px}label{padding:9px 0}aside a{margin-top:10px}h2{margin-bottom:10px}#pick{width:100%;margin-bottom:16px}#intro{font-size:17px}summary{font-size:18px}.unit{grid-template-columns:1fr auto;gap:8px}.unit div{grid-column:1/3;grid-row:2}}
+</style>
+<header><div><h1>Constitution · Developer cases</h1><nav><a id="cases" href="#presidency">Questions</a><a id="all" href="#index">Provision index</a></nav></div></header>
+<main>
+<div id="list"><small>Guided cases</small></div>
+<article>
+<select id="pick" aria-label="Guided case"></select>
+<section id="exercise">
+<div><div><small id="kicker"></small><h2 id="title"></h2><p id="intro"></p></div><div id="answers"></div></div>
+<aside><div class="spread"><b>Record and reading</b><button id="reset">Reset</button></div><p id="note"></p><div id="choices"></div>
+<a id="more" target="_blank" rel="noopener">Explore all rules ↗</a><p>Opens the original record with all choices unsettled.</p></aside>
+</section>
+<section id="index" hidden>
+<small>Source guide</small><h2>Provision index</h2>
+<p>Each citation opens the National Archives. A grade refers only to the question shown. Select a predicate to inspect all of its results in the rule explorer.</p>
+<div id="controls"><input type="search" id="search" aria-label="Find a provision" placeholder="Find an amendment, subject or rule"><select id="filter" aria-label="Coverage"><option value="">All provisions</option><option>Rule</option><option>Reading</option><option>Assessment</option><option>Context</option><option>Open</option></select></div>
+<p id="summary" aria-live="polite"></p><div id="units"></div>
+</section>
+</article>
+</main>
+<footer>Law · A finite model of selected provisions. Guided questions and hypothetical records illustrate stated readings. Expand an answer for its direct grounds. <a href="https://github.com/elazarg/law/tree/main/examples/constitution" target="_blank" rel="noopener">Scope and assumptions ↗</a></footer>
+<script>
+const {books,catalogue}=/*DATA*/{};
+const el=id=>document.getElementById(id);
+function add(at,tag,text,cls){
+  const node=document.createElement(tag);
+  if(cls)node.className=cls;
+  node.textContent=text;at.append(node);return node;
+}
+function link(at,text,href){
+  const a=add(at,'a',text);a.href=href;a.target='_blank';a.rel='noopener';return a;
+}
+function current(a,yes){if(yes)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+const number=n=>String(n+1).padStart(2,'0');
+const names=Object.keys(books);
+const items=names.map((name,n)=>{
+  const a=add(el('list'),'a','');a.href='#'+name;
+  add(a,'span',number(n),'number');add(a,'span',books[name].title);
+  add(el('pick'),'option',number(n)+' · '+books[name].title).value=name;
+  return a;
+});
+el('pick').onchange=()=>{location.hash=el('pick').value};
+function url(name,q){return name+'.html#book?explore='+encodeURIComponent(q.split('(')[0])}
+function renderIndex(){
+  const search=el('search').value.trim().toLowerCase(),filter=el('filter').value;
+  const rows=el('units');rows.replaceChildren();
+  for(const r of catalogue){
+    if(filter&&filter!==r.grade)continue;
+    if(![r.key,r.point,r.query,r.book].join(' ').toLowerCase().includes(search))continue;
+    const line=add(rows,'div','','unit');link(line,r.key+' ↗',r.source);
+    const body=add(line,'div',r.point);add(line,'b',r.grade);
+    if(r.book)link(add(body,'code',''),r.query+' ↗',url(r.book,r.query));
+  }
+  el('summary').textContent=rows.childElementCount+' of '+catalogue.length+' units · Rule = computed test · Reading = interpretive choice · Assessment = supplied judgment · Context = background · Open = no model';
+}
+el('search').oninput=el('filter').onchange=renderIndex;
+function show(){
+  const [key,query]=location.hash.slice(1).split('?'),isIndex=key==='index';
+  el('index').hidden=!isIndex;el('exercise').hidden=isIndex;
+  current(el('all'),isIndex);current(el('cases'),!isIndex);
+  const name=names.includes(key)?key:names[0],book=books[name];
+  items.forEach((a,i)=>current(a,!isIndex&&names[i]===name));
+  el('pick').value=isIndex?'':name;
+  if(isIndex){renderIndex();return}
+  el('kicker').textContent='Case '+number(names.indexOf(name))+' / '+names.length;
+  el('title').textContent=book.title;el('intro').textContent=book.intro;
+  const settings=Object.keys(book.settings);
+  el('note').textContent=settings.length?'Check a statement to make it true.':'This record is fixed.';
+  el('reset').hidden=!settings.length;el('reset').onclick=()=>{history.replaceState(null,'','#'+name);show()};
+  el('more').href=name+'.html';
+  const preset=new URLSearchParams(query).get('on');
+  const on=new Set(preset===null?book.initial:preset.split(',').filter(x=>settings.includes(x)));
+  function holds(tree){while(typeof tree!=='boolean')tree=tree[on.has(tree.finding)?'yes':'no'];return tree}
+  const choices=el('choices');choices.replaceChildren();
+  for(const k of settings){
+    const label=add(choices,'label',''),box=add(label,'input','');box.type='checkbox';box.checked=on.has(k);box.name=k;
+    add(label,'span',book.settings[k]);
+    box.onchange=()=>{
+      if(box.checked)on.add(k);else on.delete(k);
+      history.replaceState(null,'','#'+name+'?on='+[...on].join(','));
+      refresh.forEach(update=>update());
+    };
+  }
+  const panel=el('answers');panel.replaceChildren();
+  const refresh=book.answers.map(a=>{
+    const row=add(panel,'details','');row.dataset.target=a.query;
+    const title=add(row,'summary','');add(title,'span',a.prompt);
+    const outcome=add(title,'strong','');outcome.setAttribute('aria-live','polite');
+    const reason=add(row,'div','','reason'),grounds=add(reason,'div','');
+    link(reason,a.unit+' ↗',a.source);
+    link(reason,a.query+' ↗',url(name,a.query));
+    return ()=>{
+      const yes=holds(a.condition);outcome.textContent=yes?'Yes':'No';outcome.className=yes?'yes':'';
+      grounds.replaceChildren();
+      for(const g of a.grounds.filter(g=>holds(g.condition))){
+        const roles=g.witnesses.map(([k,v])=>k+' = '+v).join(', ');
+        add(grounds,'p',g.label+(roles?' · '+roles:''));
+      }
+      if(!grounds.childElementCount)add(grounds,'p','No direct clause applies in this record.');
+    };
+  });
+  refresh.forEach(update=>update());
+}
+window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});show();
+</script>
+</html>

@@ -1,0 +1,7 @@
+type Votes = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+# Synthetic bicameral tally. Both chambers have a quorum.
+yes affirmative(House,6)
+yes counted(House,9)
+vary affirmative(Senate,4) = last_vote
+vary affirmative(Senate,3) = not last_vote
+yes counted(Senate,6)

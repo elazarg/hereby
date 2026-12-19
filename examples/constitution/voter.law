@@ -1,0 +1,15 @@
+type Election = federal_primary, federal_general, municipal
+type Age = 17, 18, 19
+vary tax_unpaid() = unpaid
+vary sufficient_ground_counts() = sufficient
+yes tax_requirement(federal_primary)
+yes tax_requirement(federal_general)
+yes tax_requirement(municipal)
+vary independent_bar(federal_primary) = other
+# A separate exclusion of the same voter in the municipal election.
+yes independent_bar(municipal)
+yes based_on(municipal,age)
+vary voter_age(17) = not eighteen
+vary voter_age(18) = eighteen
+yes federal_primary_election(federal_primary)
+yes federal_general_election(federal_general)

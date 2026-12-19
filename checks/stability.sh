@@ -24,6 +24,8 @@ python3 -B cases/test_runner.py
 python3 -u -B cases/check.py --no-build --strict
 python3 -B examples/decision/check.py
 python3 -B examples/calendar/check.py
+python3 -B lawbooks/us-constitution/edition.py
+python3 -B examples/constitution/check.py
 
 if "$legacy"; then
   bash checks/compare.sh
@@ -33,6 +35,8 @@ if "$reader"; then
   python3 -B views/audit.py
   node views/check-explore.cjs
   node views/check-reader.cjs
+  python3 -B examples/constitution/view.py
+  node examples/constitution/browser.cjs
 fi
 if "$external"; then
   python3 -B examples/calendar/compare.py --check

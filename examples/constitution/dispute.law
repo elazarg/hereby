@@ -1,0 +1,12 @@
+type Elapsed = 0, 4, 5, 20, 21, 22, 23, 24
+# One restoration dispute. Facts about this particular contest have
+# effect only in the branch where Adams and Johnson both took office.
+no election_bar_extends_to_vice()
+yes vice_declaration(Johnson)
+yes body_majority()
+yes restored_notice(Adams)
+yes renewed_joint_notice()
+yes renewal_gap(4)
+yes sitting()
+yes since_renewal(21)
+yes decision_after(21)

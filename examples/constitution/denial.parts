@@ -1,0 +1,6 @@
+include ../../lawbooks/us-constitution/voting.parts
+interpretation denial.law
+supply denied
+supply tax_ground
+supply tax_decisive
+terms denial.terms

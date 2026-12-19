@@ -1,0 +1,23 @@
+type Date = 19171218, 19190116, 19200116, 19200117, 19330220, 19331205
+type State = Delaware
+yes submitted(XVIII,19171218)
+yes three_fourths(XVIII,legislatures,19190116)
+yes submitted(XXI,19330220)
+yes three_fourths(XXI,conventions,19331205)
+
+# Gregorian anniversary, 7 years, leap convention feb28, no adjustment.
+type Cutoff = 19241218, 19260116, 19270116, 19270117, 19400220, 19401205, 19181218, 19200116, 19210116, 19210117, 19340220, 19341205
+yes anniversary(19171218, 19241218)
+yes anniversary(19190116, 19260116)
+yes anniversary(19200116, 19270116)
+yes anniversary(19200117, 19270117)
+yes anniversary(19330220, 19400220)
+yes anniversary(19331205, 19401205)
+
+# Gregorian anniversary, 1 year, leap convention feb28, no adjustment.
+yes first_anniversary(19171218, 19181218)
+yes first_anniversary(19190116, 19200116)
+yes first_anniversary(19200116, 19210116)
+yes first_anniversary(19200117, 19210117)
+yes first_anniversary(19330220, 19340220)
+yes first_anniversary(19331205, 19341205)

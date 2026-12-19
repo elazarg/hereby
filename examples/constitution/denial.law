@@ -1,0 +1,12 @@
+# A state rule making payment necessary. Other bars are held fixed.
+input tax_requirement(Election) closed
+input independent_bar(Election) closed
+define denied(e:Election)
+  under "Local tax qualification" if tax_requirement(e) and tax_unpaid()
+  under "Another exclusion" if independent_bar(e)
+define both_positions()
+  under "Comparable tax records" if across some (tax_unpaid()) (tax_unpaid()) and across some (tax_unpaid()) (not tax_unpaid())
+define tax_decisive(e:Election) when both_positions()
+  under "Denial disappears when tax is paid" if tax_unpaid() and denied(e) and across some (tax_unpaid()) (not tax_unpaid() and not denied(e))
+define tax_ground(e:Election)
+  under "The tax condition applies" if applies "Local tax qualification" denied(e)

@@ -4,7 +4,9 @@ Write a finite set of rules. Ask what follows, which facts or provisions the ans
 
 The starting point is an ordinary question about a tuple. The answer is a condition. A clause application has its own condition, so the reason can change even when the answer stays the same.
 
-Start with [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs. The [roadmap](docs/roadmap.md) describes the stability target and the tests for extending it.
+The [United States Constitution lawbook](lawbooks/us-constitution/README.md) is organized by provision. Its [coverage index](lawbooks/us-constitution/SOURCE.md) identifies the questions each rule answers and what remains open.
+
+For development, see the [Constitution scenarios](examples/constitution/README.md) and [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs. The [roadmap](docs/roadmap.md) describes the stability target and the tests for extending it.
 
 ## Try it
 

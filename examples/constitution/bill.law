@@ -1,0 +1,16 @@
+type Day = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+yes passed_bill(House)
+yes passed_bill(Senate)
+yes presented()
+yes sunday(3)
+yes sunday(10)
+# A timely veto or a return after expiration. No signature.
+vary returned_with_objections(12) = timely_return
+vary returned_with_objections(13) = not timely_return
+yes reconsidered_in_order()
+vary adjournment_prevented_return() = prevented
+yes varies_congressional_pay()
+vary intervening_house_election() = election
+vary abridges_speech() = abridges
+yes otherwise_in_pursuance()
+yes state_rule_conflicts()

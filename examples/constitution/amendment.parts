@@ -1,0 +1,4 @@
+include ../../lawbooks/us-constitution/amendment.parts
+record division.law
+record ratification.law
+extend Article

@@ -1,0 +1,16 @@
+type Person = Lee, Reed
+type State = Maine, Vermont
+type Years = 6, 7, 8, 9, 24, 25, 29, 30
+vary age(Lee,25) = twenty_five
+vary age(Lee,24) = not twenty_five
+vary citizenship(Lee,7) = seven
+vary citizenship(Lee,6) = not seven
+vary inhabitant_at_election(Lee,Maine) = home
+vary inhabitant_at_election(Lee,Vermont) = not home
+vary state_elector(Lee,Maine) = elector
+vary age(Reed,30) = thirty
+vary age(Reed,29) = not thirty
+vary citizenship(Reed,9) = nine
+vary citizenship(Reed,8) = not nine
+yes inhabitant_at_election(Reed,Maine)
+no inhabitant_at_election(Reed,Vermont)

@@ -1,0 +1,12 @@
+type Line = Jackson, Adams, Crawford, Clay, Johnson, Granger, Tyler, Smith, not_voting
+type V = 3, 15, 16, 23, 26, 33, 34, 37, 41, 47, 77, 84, 99, 147
+type State = AL, CT, DE, GA, IL, IN, KY, LA, ME, MD, MA, MS, MO, NH, NJ, NY, NC, OH, PA, RI, SC, TN, VT, VA
+yes person(Jackson)
+yes person(Adams)
+yes person(Crawford)
+yes person(Clay)
+yes person(Johnson)
+yes person(Granger)
+yes person(Tyler)
+yes person(Smith)
+type Attendance = 0, 3, 4, 5, 16, 23

@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "lawbooks/us-constitution"))
 from edition import edition
 from provisions import ROMAN, units
 
-CACHE = ROOT / ".lake/constitution-sources"
+TRANSCRIPT = HERE / "transcription.json"
 OUTPUT = ROOT / ".lake/us-constitution"
 DIGEST = "1b0ef3f1e049baa098383c9176f1cbdd9b4a0f1585cac8370bcb72ec03f5faba"
 
@@ -43,17 +43,14 @@ class Transcript(HTMLParser):
 
 
 def read(slug):
-    file = CACHE / (slug + ".html")
-    if not file.exists():
-        CACHE.mkdir(parents=True, exist_ok=True)
-        with urlopen("https://www.archives.gov/founding-docs/" + slug, timeout=30) as response:
-            file.write_bytes(response.read())
+    with urlopen("https://www.archives.gov/founding-docs/" + slug, timeout=30) as response:
+        text = response.read().decode("utf-8")
     parser = Transcript()
-    parser.feed(file.read_text(encoding="utf-8"))
+    parser.feed(text)
     return parser.items
 
 
-def transcription():
+def retrieve():
     result = {}
     keys = iter(k for k in units() if not k.startswith("A."))
     active = False
@@ -81,8 +78,21 @@ def transcription():
                 result.setdefault(key, []).append(text)
                 if key in {"A.X", "A.XXVII"}:
                     break
-    if list(result) != list(units()):
-        raise ValueError(("unmatched provisions", set(result) ^ set(units())))
+    return result
+
+
+def transcription():
+    return validate(json.loads(TRANSCRIPT.read_text(encoding="utf-8")))
+
+
+def validate(result):
+    keys = list(units())
+    unmatched = set(result) ^ set(keys)
+    if unmatched:
+        raise ValueError(("unmatched provisions", sorted(unmatched)))
+    for expected, found in zip(keys, result):
+        if expected != found:
+            raise ValueError(f"Provisions out of order, expected {expected} and found {found}")
     digest = sha256(json.dumps(result, ensure_ascii=False).encode()).hexdigest()
     if digest != DIGEST:
         raise ValueError(f"Inspect the transcription before updating its digest ({digest})")
@@ -102,4 +112,11 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    if sys.argv[1:] == ["--check-source"]:
+        if validate(retrieve()) != transcription():
+            raise ValueError("Published text differs from the pinned transcription")
+        print("National Archives paragraphs match the pinned transcription.")
+    elif sys.argv[1:]:
+        raise SystemExit("usage: build.py [--check-source]")
+    else:
+        build()

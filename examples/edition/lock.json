@@ -1,0 +1,18 @@
+{
+  "sources": {
+    "cases/me-overtime/SOURCE.md": "a41ec32e83d9efc12a9a39706519d158cd2c3debe75ff0794f9aa51e7d42a03b",
+    "cases/me-overtime/rules.law": "da5ccc34a7b91368b87d812cfe56e4428a665df65c370f47b4135967f4a4246b",
+    "examples/parts/overtime.readings.json": "2f51a88c71e593babcf92dd33dcc7939a4bc85faad0fb8431d09100bea0006be",
+    "views/grammar": "25080615fd682a4e3bb741ef5ff91568d582602a8ac40e4c802cb83379998474",
+    "views/overtime": "b84861351c7e7e8ea618b738d6b746378990738770555e643b683298d512941b",
+    "examples/parts/broad.parts": "df206099e11c93997ed5e91a7e94439b07929f580aa343eb9bde9606d72c14d0",
+    "examples/parts/broad.law": "dae90b7a4ce480741d80950cd92d6683833bf4fb4c850b6bd0ccc5d9c39318e3",
+    "examples/parts/drivers.parts": "5d53edf5d01cedc0fa529cca760b177648b56e45f4ddf46e57b6848a55ebfa7a",
+    "examples/parts/drivers.law": "e4abb4fc30a41d2f2f5dab0d31a016b6dd26ead2e72fdb399ff70df548a3ba93",
+    "examples/edition/dairy.parts": "902d3360725d3d33caa03f26a1a654215ecf46283be27572c2304298c29c1a2b",
+    "examples/edition/drivers.parts": "14b0644fe633f9940e5718715f19ba88d5518f47a8fc5f3c62396cee3e6e5a46",
+    "examples/edition/sample.contract": "c9a50938aac626bb2e793e4f8950601d52710b494ffd931efebe8ff56095dd07",
+    "examples/edition/alignment.json": "5f3395db81ffec4a35d7bc72cfead57291df15cc9d469f0c4f9adc86497236d6"
+  },
+  "bundle": "422c47b5cba2225bdbc10545f6e4ef7b999876607adedabd2ab93f2c6d4efe07"
+}

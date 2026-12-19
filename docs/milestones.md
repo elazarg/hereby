@@ -95,3 +95,11 @@ Two unchanged held-out books passed 33 checks. Of 23 traffic checks, the origina
 The scheduler now uses [checked emission](../Law/Link.lean) for every ordinary component. The [Lean theorem](../Law/Stratum.lean) derives the three local hypotheses from success of that operation. It establishes the least solution and the supporting applications for every starting environment. Which components are selected, their order, the values supplied by earlier components and private replay gates remain outside the proof.
 
 An independent [graph traversal](../checks/components.cjs) agreed on all 24,576 editable answers and 288 focused answers, including the active applications, before and after the change. The fresh review added 28 comparisons over a five-head cycle, a witness, a derived coverage test, an outside answer and provision switches. A coverage cycle in an unrelated component was rejected even under a focused query. Stop at this boundary. A whole-schedule theorem would need a separate specification of composition and replay.
+
+## 8 · Reproduce an edition
+
+The [offline overtime pilot](../examples/edition/README.md) links a source excerpt, two attributed interpretations, their fixed records, a shared contract, two languages and the snapshots of a question and a relation. The separate alignment pins the two executable revisions. Its one common record changes two answers and two grounds. Rebuilding repeats type checking, contract verification and recovery from the projected text. Replaying requires a trusted checker and lock and verifies the saved programs.
+
+The fresh review changed a witness and an attribution separately. Both failed the lock. Reformatting the enclosing JSON still passed. The reviewer checked all thirteen pinned files and challenged the separate Constitution transcription with an order change and a text change. Both failed. The builder now identifies the first misplaced unit. The ordinary build reads the normalized paragraphs offline. Rechecking the source website is explicit.
+
+The pilot has a fixed inventory. It provides a reproducible example, with no claim of general dependency discovery, publisher authentication, translation quality or legal completeness.

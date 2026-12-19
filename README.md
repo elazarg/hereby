@@ -123,6 +123,8 @@ The [interaction experiment](experiments/interaction/README.md) derives what eac
 
 The charge is measured in crowns. The checker rejects a reversal of the sender and recipient roles and a comparison of money with elapsed time. The contract checks a separate promise that each late delivery has exactly one charge. See [types, agreement and contracts](docs/types.md).
 
+A [manifest](docs/types.md#checks-inherited-through-composition) can attach its own checks with `contract FILE`. Run `"$law" verify examples/constitution/handover.parts` to check both the shared election requirements and this client's rules for signatures. Giving a second file to `verify` tests just that contract.
+
 ## Share definitions across books
 
 Two statutes can both define `effective()` under a clause called `1 commencement`. [Give each statute a name](docs/definitions.md#link-two-statutes) to ask about them independently. Try `"$law" trace examples/statutes/linked.parts second.effective` to see exactly where one statute starts relying on the other.
@@ -151,6 +153,8 @@ The school motion now passes. The bridge passes either way, on different grounds
 [Review an amendment](docs/amendments.md) explains how to distinguish a changed answer, a changed reason and a changed set of admissible records. The [worked comparison](examples/decision/README.md) checks both clients and their separate safeguards.
 
 ## Read and amend a rule
+
+Try `node checks/edition.cjs` after building Law to reproduce the [overtime example](examples/edition/README.md). It connects a source passage, two readings, their English and Hebrew projections and the grounds for each result. Use `node checks/edition.cjs --replay .lake/overtime.edition.json` to check the saved calculations without invoking the compiler.
 
 ```sh
 "$law" publish cases/survivorship/rules.law he views/survivorship > reading.he
@@ -224,4 +228,4 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 
 The [book review](docs/book-review.md) gives counterexamples where fluent wording or missing evidence can conceal a modeling choice. [Inspect the record](docs/books.md#inspecting-the-record) with `audit`, reopen selected facts together with `reopen` or check a computed result against a finite type with `value ... --into`.
 
-Run `bash checks/stability.sh` for the Lean tests, the [22 source cases](cases/README.md), the runner checks and amendment replays. Add `--legacy` for the archived comparison, `--reader` for replay and browser checks, `--external` for the [SQLite pilot](examples/calendar/README.md#an-independent-calculation) or `--all` for all three. See the [prerequisites](docs/roadmap.md#0--reproduce-the-baseline).
+Run `bash checks/stability.sh` for the Lean tests, the [22 source cases](cases/README.md), the runner checks and amendment replays. Add `--legacy` for the archived comparison, `--reader` for replay and browser checks, `--external` for the [SQLite pilot](examples/calendar/README.md#an-independent-calculation) or `--research` for the bitset and confidence experiments. Use `--all` to include those four groups. With a separate lawbook checkout, `--israel PATH` adds the pinned civil-law comparison. See the [prerequisites](docs/roadmap.md#0--reproduce-the-baseline).

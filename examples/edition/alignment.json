@@ -1,0 +1,10 @@
+{
+  "relation": "exempt",
+  "revisions": [
+    "947892c12ac7c7234e1cc737432f2618ca3c6eefe9db6f1df43b7ff988e649cf",
+    "4f1e3e4c84d63ecca3c62af7da77d15696410f34bb9bdc2a39fdaaa41345f81e"
+  ],
+  "shared": [],
+  "beforeOnly": [],
+  "afterOnly": []
+}

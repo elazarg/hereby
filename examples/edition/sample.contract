@@ -1,0 +1,9 @@
+# Obligations of these records. Keep the two disputed activities separate.
+define contrast()
+  under "Distribution only" if does(@driver,@distribution) and count a:Activity (does(@driver,a)) = 1
+define contrast_packing()
+  under "Packing only" if does(@dispatch_packer,@packing_for_distribution) and count a:Activity (does(@dispatch_packer,a)) = 1
+define common_result()
+  under "Both readings exempt the shipment packer" if exempt(@packer) and not overtime(@packer)
+define complementary(w:Worker)
+  under "The two conclusions partition this example" if (overtime(w) and not exempt(w)) or (exempt(w) and not overtime(w))

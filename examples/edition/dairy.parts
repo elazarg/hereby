@@ -1,0 +1,2 @@
+include ../parts/broad.parts
+contract sample.contract

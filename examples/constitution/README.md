@@ -1,6 +1,6 @@
 # Constitution developer cases
 
-These 22 cases are clients of the [Constitution lawbook](../../lawbooks/us-constitution/README.md). Each `.parts` file includes the relevant assembly. The people, rosters, votes, calendars and events live here. All cases are hypothetical except for the selected historical dates in the prohibition case. The small federations and names borrowed from historical elections do not reconstruct those elections.
+These 24 cases are clients of the [Constitution lawbook](../../lawbooks/us-constitution/README.md). Each `.parts` file includes the relevant assembly. The people, rosters, votes, calendars and events live here. All cases are hypothetical except for the selected historical dates in the prohibition case. The small federations and names borrowed from historical elections do not reconstruct those elections.
 
 From the repository root, run
 
@@ -14,7 +14,9 @@ Open `.lake/constitution-dev/index.html`. Change a finding or reading, expand an
 
 | Record | Useful contrast |
 | --- | --- |
-| [Signed bill](review.parts) | Start here. Presentment succeeds. Test whether the same end justifies the means, whether the bill originated in the House and whether the army appropriation runs one month too long. |
+| [Who could sign?](handover.parts) | Change who signs the mint bill, then compare resignation and temporary inability. The earlier postal bill is unaffected. |
+| [A seventh Senator](removal.parts) | Keep both signatures fixed. Change attendance by one abstainer. Trace the consequences from concurrence to removal, succession and the second bill. |
+| [Signed bill](review.parts) | Presentment succeeds. Test whether the same end justifies the means, whether the bill originated in the House and whether the army appropriation runs one month too long. |
 | [Grants](powers.parts) and [limits](limits.parts) | Vary the qualifications for a power, invasion and safety, or a levy and the disposition of its proceeds. |
 | [Enforcement](enforcement.parts) | Multiple amendment grounds for a single bill and a measure appropriate for a different guarantee from the one it implements. |
 | [Chambers](chambers.parts) | Adding abstainers can establish quorum while defeating a one-fifth request. Compare two expulsion denominators. |
@@ -38,7 +40,11 @@ Open `.lake/constitution-dev/index.html`. Change a finding or reading, expand an
 ```sh
 law=.lake/build/bin/law
 d=examples/constitution
-"$law" why "$d/review.parts" 'federal_priority()'
+"$law" why "$d/handover.parts" 'approved_by(mint,Blair)'
+"$law" forget "$d/handover.parts" approved signed.actor
+"$law" verify "$d/handover.parts" "$d/handover.contract"
+"$law" ask "$d/removal.parts" 'federal_priority(mint,currency)'
+"$law" why "$d/review.parts" 'federal_priority(budget,local)'
 "$law" ask "$d/impeachment.parts" 'president_now(Johnson)' --without 'I.2.5 House acts'
 "$law" why "$d/presidency.parts" 'acting_now(Johnson)'
 "$law" verify "$d/dispute.parts" "$d/presidency.contract"
@@ -46,6 +52,8 @@ d=examples/constitution
 "$law" ask "$d/prohibition.parts" 'prohibition(19331205)' --without 'XXI.1 Repeal'
 "$law" trace "$d/legislation.parts" federal_priority
 ```
+
+The two signature cases share [ballots](ballot.law), [identity and qualification](officers.law), [bills and signatures](signatures.law) and [a client contract](handover.contract). One takes declarations and departures as evidence. The other derives departure from the [Senate proceeding](trial.law). In both, the executive on day 1 signs the postal bill. On day 2, a different person may exercise the powers. Change the day, actor or bill while preserving the remaining signature columns and `forget` can find an outcome that changes. The checks construct those records separately. The first case as written varies the signer.
 
 [The checks](check.py) bind each executable index entry to a concrete question. They compare selected outputs against independently written expectations across all settings, verify client and library contracts, change evidence and withdraw provisions. The presidency contract includes conditions specific to these records, including one exerciser of the powers. A different record may require the unmodeled statutory fallback.
 

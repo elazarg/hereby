@@ -38,8 +38,8 @@ The unit is a clause of the original Constitution, a numbered amendment section 
 | I.5.4 | Other-house consent during a session for more than three days or another place | Rule | [chambers](chambers.law) | `adjournment_bar(h:Chamber)` |
 | I.6.1 | Session and travel arrest privilege subject to the three classified exceptions. Legislative speech protection is separate. Compensation remains open. | Assessment | [offices](offices.law) | `arrest_privilege()` |
 | I.6.2 | Creation or increased emoluments during the elected term, and the separate bar on simultaneous service | Rule | [offices](offices.law) | `appointment_bar()` |
-| I.7.1 | Revenue bills must originate in the House. Treatment of a Senate amendment is left to the classification. | Assessment | [review](review.law) | `origination_bar()` |
-| I.7.2 | Presentment, executive response, override and silence. Order and any prevention of return are supplied. | Assessment | [presentment](presentment.law) | `enacted()` |
+| I.7.1 | Revenue bills must originate in the House. Treatment of a Senate amendment is left to the classification. | Assessment | [review](review.law) | `origination_bar(bill:Bill)` |
+| I.7.2 | Presentment and responses follow each bill. Authority is tested on the day of signature or return. The record supplies the order of reconsideration and any prevention of return. | Assessment | [presentment](presentment.law) | `enacted(bill:Bill)` |
 | I.7.3 | Presentment of a bicameral resolution except on adjournment. The subsequent approval and repassage procedure remains open here. | Rule | [chambers](chambers.law) | `present_resolution()` |
 | I.8.1 | Distinguish taxing and spending grounds from the uniformity limit on duties, imposts and excises. Purposes are classified externally. | Reading | [powers](powers.law) | `fiscal_power(m:Measure)` |
 | I.8.2 | Borrowing on national credit | Rule | [powers](powers.law) | `credit_power(m:Measure)` |
@@ -118,7 +118,7 @@ The unit is a clause of the original Constitution, a numbered amendment section 
 | --- | --- | --- | --- | --- |
 | V | Modern proposal routes, ratification mode, first crossing and equal suffrage proviso. Historical sunset excluded. | Reading | [ratification](ratification.law) | `valid(a:Article, t:Date)` |
 | VI.1 | Earlier debts and engagements | Open | | |
-| VI.2 | Priority for a qualifying federal statute against a contrary state rule. Treaty cases remain open. | Assessment | [priority](priority.law) | `federal_priority()` |
+| VI.2 | Priority for a qualifying federal statute against a contrary state rule. Treaty cases remain open. | Assessment | [priority](priority.law) | `federal_priority(bill:Bill,rule:StateRule)` |
 | VI.3 | Religious test for a federal civil office. The general duty to swear or affirm support is open. | Rule | [offices](offices.law) | `test_violation()` |
 | VII | Nine conventions and both states ratifying | Rule | [union](union.law) | `established_between(s:Founder,t:Founder)` |
 
@@ -126,7 +126,7 @@ The unit is a clause of the original Constitution, a numbered amendment section 
 
 | Unit | Point covered or still open | Grade | Definition | Relation |
 | --- | --- | --- | --- | --- |
-| A.I | Six grounds for reviewing an enacted congressional bill. The effect on each guarantee is assessed. | Assessment | [priority](priority.law) | `first_violation()` |
+| A.I | Six grounds for reviewing an enacted congressional bill. The effect on each guarantee is assessed. | Assessment | [priority](priority.law) | `first_violation(bill:Bill)` |
 | A.II | Keeping and bearing arms | Open | | |
 | A.III | Consent in peace and the legally prescribed manner in war | Rule | [civil](civil.law) | `quartering_violation()` |
 | A.IV | Four warrant requirements. Unreasonable intrusion is a separate question, with no exclusionary remedy inferred. | Assessment | [process](process.law) | `warrant_defect()` |
@@ -179,4 +179,4 @@ The unit is a clause of the original Constitution, a numbered amendment section 
 | A.XXV.4 | One contested restoration, time limits and bicameral decision. The initial declarations are supplied. | Reading | [succession](succession.law) | `unable(p:poll.Line)` |
 | A.XXVI.1 | Established age ground for an adult citizen | Assessment | [voting](voting.law) | `age_violation(e:Election)` |
 | A.XXVI.2 | Congressional enforcement of the voting protection from age eighteen. Suitability of the measure for this specific guarantee is assessed externally. | Assessment | [powers](powers.law) | `enforcement_power(m:Measure,protection:Protection)` |
-| A.XXVII | Delay for a change in congressional pay pending a House election | Rule | [priority](priority.law) | `pay_delay()` |
+| A.XXVII | Delay for a change in congressional pay pending a House election | Rule | [priority](priority.law) | `pay_delay(bill:Bill)` |

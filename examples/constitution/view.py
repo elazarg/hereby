@@ -11,27 +11,54 @@ from audit import payload_of, standalone
 # Editorial prompts and starting settings only. All outcomes and grounds
 # come from the same CLI as the tests. Names are local to each assembly.
 chapters = {
+    "handover": ("Who could sign each bill?",
+        "Alex starts as President with Blair as Vice President. Alex signs the postal bill on day 1. "
+        "Any change of authority takes effect at the start of day 2, before the mint bill is signed. "
+        "A signature is an event. The lawbook decides whether it counts.",
+        ["inability", "deputy_signed"], [
+        ("A.XXV.1", "president_now(deputy)", "Does Blair hold the presidency on day 2?"),
+        ("A.XXV.3", "acting_now(deputy)", "Is Blair Acting President instead?"),
+        ("I.7.2", "approved_by(mail,Alex)", "Did Alex validly approve the postal bill on day 1?"),
+        ("I.7.2", "authorized(Blair,2)", "Can Blair exercise presidential powers on day 2?"),
+        ("I.7.2", "approved_by(mint,Blair)", "Did Blair validly approve the mint bill?"),
+        ("I.7.2", "approved_by(mint,Alex)", "Did Alex validly approve it?"),
+        ("I.7.2", "enacted(mint)", "Did the mint bill become law by the close of day 2?"),
+        ("VI.2", "federal_priority(mint,currency)", "Does it prevail over the conflicting State currency rule?"),
+        ("VI.2", "federal_priority(mail,postal)", "Does the postal bill still prevail over the State postal rule?")]),
+    "removal": ("Can an abstention change whose signature counts?",
+        "President Alex signs the postal bill on day 1. The House impeaches Alex before the mint bill is signed on day 2. "
+        "Four Senators vote to convict and two vote against. A seventh may be present without voting. "
+        "On this reading, conviction immediately puts Vice President Blair in office as President.",
+        ["presides", "six", "deputy_signed"], [
+        ("I.3.6", "concurrence()", "Do four votes reach two thirds of those present?"),
+        ("I.3.6", "convicted(bribery)", "Was Alex convicted?"),
+        ("II.4", "removal_due(top)", "Must Alex be removed?"),
+        ("A.XXV.1", "president_now(deputy)", "Has Blair succeeded to the presidency?"),
+        ("I.7.2", "authorized(Blair,2)", "Can Blair exercise presidential powers on day 2?"),
+        ("I.7.2", "enacted(mint)", "Did the mint bill become law?"),
+        ("VI.2", "federal_priority(mint,currency)", "Does it prevail over the State currency rule?"),
+        ("VI.2", "federal_priority(mail,postal)", "Does the earlier postal bill still prevail?")]),
     "review": ("Can this signed bill prevail?",
         "The House and Senate passed an income tax, an implementing records provision and an army appropriation. "
         "The President signed. A State rule conflicts. The records provision is necessary for the tax. "
         "It is proper for the appropriation. Must both tests point to the same end?",
         ["house_first", "same_end"], [
-        ("I.7.2", "enacted()", "Was the bill enacted under presentment?"),
-        ("I.7.1", "origination_bar()", "Is there an origination defect?"),
+        ("I.7.2", "enacted(budget)", "Was the bill enacted under presentment?"),
+        ("I.7.1", "origination_bar(budget)", "Is there an origination defect?"),
         ("I.9.4", "apportionment_bar(payroll)", "Does the missing apportionment bar the income tax?"),
         ("I.8.18", "incidental_power(records)", "Does the records provision have incidental authority?"),
         ("I.8.12", "army_power(facilities)", "Does the appropriation have an army power ground?"),
         ("I.8.12", "army_limit(facilities)", "Does it breach the duration limit?"),
-        ("VI.2", "federal_priority()", "Does the bill prevail under whole-bill review?")]),
+        ("VI.2", "federal_priority(budget,local)", "Does the bill prevail under whole-bill review?")]),
     "legislation": ("From bill to binding law",
         "Both houses pass a bill changing congressional pay. The President returns it on day 12 or 13. "
         "Days 3 and 10 are Sundays. A conflicting state rule is stipulated. Speech abridgment is an outside judgment.",
         ["timely_return", "last_vote"], [
-        ("I.7.2", "veto()", "Was the return timely?"),
-        ("I.7.2", "enacted()", "Did the bill become law under the procedure?"),
-        ("A.XXVII", "pay_delay()", "Is the pay change still delayed?"),
-        ("A.I", "speech_violation()", "Does the speech restriction apply?"),
-        ("VI.2", "federal_priority()", "Does the federal measure prevail in this dispute?")]),
+        ("I.7.2", "veto(pay)", "Was the return timely?"),
+        ("I.7.2", "enacted(pay)", "Did the bill become law under the procedure?"),
+        ("A.XXVII", "pay_delay(pay)", "Is the pay change still delayed?"),
+        ("A.I", "speech_violation(pay)", "Does the speech restriction apply?"),
+        ("VI.2", "federal_priority(pay,local)", "Does the federal measure prevail in this dispute?")]),
     "powers": ("The scope of a grant",
         "Independent proposals test six boundaries. Each result concerns a specified enumerated power. "
         "Other grounds and independent prohibitions are separate questions.", ["nationwide", "expires"], [
@@ -211,6 +238,9 @@ chapters = {
 }
 
 settings = {
+    "leaves_office": "Alex resigns at the start of day 2",
+    "inability": "Alex declares inability on day 2 if still in office",
+    "deputy_signed": "Blair signs the mint bill instead of Alex",
     "abolition_fit": "Appropriate for abolition of slavery",
     "reconstruction_fit": "Appropriate for Fourteenth Amendment guarantees",
     "racial_ballot_fit": "Appropriate for equal voting regardless of race",

@@ -1,0 +1,6 @@
+language | en
+role boundary Day | day K
+role line poll.Line | electoral entry L
+first_review_day | $1 begins the period covered by the later determination of authority
+identifies | $1 is the person named by $2
+executive_line | $1 identifies the exerciser of presidential power on $2

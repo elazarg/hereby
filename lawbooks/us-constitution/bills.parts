@@ -1,0 +1,9 @@
+book roll.law within bill:Bill
+use ../../library/decision/optional-two-thirds.lib as vote expect decision.optional-two-thirds@1 within bill:Bill
+bind vote.Body Chamber
+bind vote.Votes Votes
+bind vote.ayes affirmative
+bind vote.electorate counted
+book presentment.law
+book priority.law
+terms legislation.terms

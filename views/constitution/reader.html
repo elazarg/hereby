@@ -69,6 +69,7 @@ dialog form{position:sticky;top:0;display:flex;gap:12px;padding:17px 24px;backgr
 dialog form button:last-child{margin-left:auto}
 #panel{padding:25px}#panel h2{font-size:25px;overflow-wrap:anywhere;padding-top:0;border:0;margin-top:5px}
 #panel details{margin:22px 0}
+#panel .supplier{text-align:start;color:var(--sea);text-decoration:underline;text-underline-offset:3px;line-height:1.5}
 #panel .sentence{font-size:18px}
 @media(max-width:800px){
  main{margin:0;padding:28px 5% 80px}
@@ -218,6 +219,12 @@ function show(book,name,key) {
       if(item.blocks.length) panel.append(wording(item,context));
       else panel.append(el('p',item.code[0].endsWith(' closed')?'Input from a complete list. Unlisted rows are false.':'This is an input. Its value comes from the record or a separate provider.'));
       panel.append(el('pre',item.code.join('\n')));
+      if(item.suppliedBy) {
+        const {book:other,label} = item.suppliedBy;
+        const next = button(label+' →',()=>show(other,prop));
+        next.className = 'supplier';
+        panel.append(el('p','Another assembly supplies this input.','note'),next);
+      }
     }
     if(assembly.domains.length) {
       const defs = el('details');

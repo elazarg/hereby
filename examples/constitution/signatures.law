@@ -1,0 +1,54 @@
+# Same legislature, different bills. A single change of authority, if
+# any, is effective from the start of day 2. Review closes on day 2.
+type Day = 0, 1, 2
+type Bill = mail, mint
+type Votes = 0
+type StateRule = postal, currency
+type Measure = office, coinage
+type Months = 1
+yes originated(mail,House)
+yes originated(mint,Senate)
+yes passed_bill(mail,House,0)
+yes passed_bill(mail,Senate,0)
+yes passed_bill(mint,Senate,0)
+yes passed_bill(mint,House,1)
+yes presented(mail,0)
+yes presented(mint,1)
+# Both chambers stay in session through the review.
+no adjournment_prevented_return(mail)
+no adjournment_prevented_return(mint)
+
+# One attempt by Alex before the transition. On day 2 Blair or Alex
+# signs the mint bill. None of these events asserts authority.
+yes signed(mail,Alex,1)
+vary signed(mint,Blair,2) = deputy_signed
+vary signed(mint,Alex,2) = not deputy_signed
+
+yes contained(mail,office)
+yes act(office,establish)
+yes concerns(office,post_office)
+no further_grant(office)
+yes contained(mint,coinage)
+yes act(coinage,coin)
+yes concerns(coinage,money)
+no further_grant(coinage)
+no revenue_bill(mail)
+no revenue_bill(mint)
+yes other_requirements_met(mail)
+yes other_requirements_met(mint)
+yes state_rule_conflicts(mail,postal)
+no state_rule_conflicts(mail,currency)
+no state_rule_conflicts(mint,postal)
+yes state_rule_conflicts(mint,currency)
+no abridges_speech(mail)
+no abridges_speech(mint)
+no abridgment(mail,establishment)
+no abridgment(mail,exercise)
+no abridgment(mail,press)
+no abridgment(mail,assembly)
+no abridgment(mail,petition)
+no abridgment(mint,establishment)
+no abridgment(mint,exercise)
+no abridgment(mint,press)
+no abridgment(mint,assembly)
+no abridgment(mint,petition)

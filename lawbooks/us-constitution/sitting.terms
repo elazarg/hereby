@@ -1,6 +1,4 @@
 language | en
-value Senate | the Senate
-value House | the House of Representatives
 role z Count | number N
 role members Count | membership M
 role attendees Count | attendance P

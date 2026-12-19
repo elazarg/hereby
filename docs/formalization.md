@@ -2,6 +2,17 @@
 
 Start with **two records the reader expects to distinguish**, and one change that should leave the answer alone. Write the question, the expected result and the relevant passage before writing the rules. Run the examples against the assembled book. A name can suggest a connection between facts that no rule actually makes.
 
+## Choose the roles before choosing the wording
+
+In a lawbook, read the neighboring provisions too. Ask which ones can change the authority of an actor, refer back to the same object or identify a different occurrence. A developer case with one example of each can hide every one of those dependencies.
+
+1. **Record the event.** Identify its participants, object and occasion. If a later provision can distinguish two events with the same participants, give the occurrence its own identity or a sufficient key. Separate an attempted act from its effect.
+2. **Use the same witness.** Bind an actor and time once where the law requires a single act. In the [signature rule](../lawbooks/us-constitution/presentment.law), a signature on Tuesday and authority on Wednesday cannot together establish approval. Nor can authority held by somebody else on Tuesday.
+3. **Derive shorter answers.** The signer remains available in `approved_by(bill,actor)`. A provision concerned only with the bill can call `approved(bill)`. Keep the first relation available for other questions. Use [context](definitions.md#what-can-stay-implicit) for repeated keys and the vocabulary for shorter wording.
+4. **Check isolation and intended interaction.** Put two bills and two signers in the same record. Changing the second signature should leave the first bill alone. Changing a shared determination of authority should reach every act in its time interval. Test a missing link and a misidentified person too.
+
+The [handover](../examples/constitution/handover.parts) and [removal](../examples/constitution/removal.parts) cases use the same dated signatures. One derives authority from a declaration or departure. The other follows a particular impeachment vote into succession. The [checks](../examples/constitution/check.py) also use `forget` to find separate counterexamples to dropping the bill, actor and day. A successful check on a narrow record alone cannot justify deleting a role from the lawbook.
+
 ## Expand the words shared by alternatives
 
 In [Gift Law §5(c)](../cases/il-gift/SOURCE.md), “כלפי הנותן או כלפי בן־משפחתו” shares a description of the conduct. Read the phrase twice, once with each target. A single [clause](../cases/il-gift/rules.law) can bind an incident `m` and require

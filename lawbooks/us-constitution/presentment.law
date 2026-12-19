@@ -1,31 +1,48 @@
-# One ordinary bill. Days are consecutive offsets after
-# presentment (day zero). No other procedure has independent effect here.
+# One introduction and one presentment per bill on a shared calendar through
+# the end of the last recorded day. Same-day passage precedes presentation,
+# which precedes any response on that day. Delivery is to the office.
 point Day = day
-assume some day:Day (day = 0:Day)
 type Duration = 1
 unit Duration = day
+assume some day:Day (day = 0:Day)
 assume every day:Day (day = 0:Day or (day > 0:Day and some t:Day (t + 1:Duration = day)))
-input passed_bill(Chamber) closed
-input presented() closed
 input sunday(Day) closed
-input signed(Day) closed
-input returned_with_objections(Day) closed
-input adjournment_prevented_return() open
-category adjournment_prevented_return = Assessment
-input reconsidered_in_order() closed
-assume count day:Day (signed(day)) + count day:Day (returned_with_objections(day)) <= 1
+input originated(bill:Bill,house:Chamber) closed
+input passed_bill(bill:Bill,house:Chamber,day:Day) closed
+input presented(bill:Bill,day:Day) closed
+assume every bill:Bill (count h:Chamber (originated(bill,h)) = 1)
+assume every bill:Bill (count day:Day (presented(bill,day)) <= 1)
 
-define delivered()
-  under "I.7.2 Presentment after passage" if every h:Chamber (passed_bill(h)) and presented()
-define timely(day:Day)
-  under "I.7.2 Still within ten days" if count t:Day (t > 0:Day and t < day and not sunday(t)) < 10
-define expired(day:Day)
-  under "I.7.2 Close of tenth counted day" if count t:Day (t > 0:Day and t <= day and not sunday(t)) >= 10
-define veto()
-  under "I.7.2 Timely return" for t:Day if delivered() and returned_with_objections(t) and timely(t)
-define approved()
-  under "I.7.2 Timely signature" for t:Day if delivered() and signed(t) and timely(t)
-define enacted()
-  under "I.7.2 Signed" if approved()
-  under "I.7.2 Repassed by both houses" if veto() and reconsidered_in_order() and every h:Chamber (vote.passed(h))
-  under "I.7.2 No timely disposition" if delivered() and not veto() and not approved() and some day:Day (expired(day)) and not adjournment_prevented_return()
+# Raw signatures and returns include attempts. Only a unique exerciser
+# can be recognized. An incomplete or ambiguous appointment is unresolved.
+input exercising(actor:Person,day:Day) closed
+input signed(bill:Bill,actor:Person,day:Day) closed
+input returned_with_objections(bill:Bill,actor:Person,house:Chamber,day:Day) closed
+input adjournment_prevented_return(Bill) open
+category adjournment_prevented_return = Assessment
+input reconsidered_in_order(Bill) closed
+
+define single_executive(day:Day)
+  under "One identified exerciser" if count actor:Person (exercising(actor,day)) = 1
+define authorized(actor:Person,day:Day) when single_executive(day)
+  under "Exercise of presidential power" if exercising(actor,day)
+define delivered(bill:Bill,start:Day)
+  under "I.7.2 Presentment after passage" if presented(bill,start) and every h:Chamber (some t:Day (passed_bill(bill,h,t) and t <= start))
+define timely(bill:Bill,day:Day)
+  under "I.7.2 Still within ten days" for start:Day if delivered(bill,start) and start <= day and count t:Day (t > start and t < day and not sunday(t)) < 10
+define expired(bill:Bill,day:Day)
+  under "I.7.2 Close of tenth counted day" for start:Day if delivered(bill,start) and count t:Day (t > start and t <= day and not sunday(t)) >= 10
+define veto_by(bill:Bill,actor:Person)
+  under "I.7.2 Timely return to originating house" for h:Chamber,t:Day if returned_with_objections(bill,actor,h,t) and originated(bill,h) and authorized(actor,t) and timely(bill,t)
+define veto(bill:Bill)
+  under "I.7.2 Effective return" for actor:Person if veto_by(bill,actor)
+define approved_by(bill:Bill,actor:Person)
+  under "I.7.2 Timely signature" for t:Day if signed(bill,actor,t) and authorized(actor,t) and timely(bill,t)
+define approved(bill:Bill)
+  under "I.7.2 Effective approval" for actor:Person if approved_by(bill,actor)
+define consistent_response(bill:Bill)
+  under "No competing dispositions" if not (approved(bill) and veto(bill))
+define enacted(bill:Bill) when consistent_response(bill)
+  under "I.7.2 Signed" if approved(bill)
+  under "I.7.2 Repassed by both houses" if veto(bill) and reconsidered_in_order(bill) and every h:Chamber (vote.passed(bill,h))
+  under "I.7.2 No timely disposition" if not veto(bill) and not approved(bill) and some day:Day (expired(bill,day)) and not adjournment_prevented_return(bill)

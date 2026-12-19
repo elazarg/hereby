@@ -1,3 +1,2 @@
 include ../../lawbooks/us-constitution/review.parts
-record division.law
 record package.law

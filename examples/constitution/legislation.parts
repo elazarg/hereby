@@ -1,3 +1,2 @@
 include ../../lawbooks/us-constitution/legislation.parts
-record division.law
 record bill.law

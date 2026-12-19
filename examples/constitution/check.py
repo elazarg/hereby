@@ -31,8 +31,8 @@ QUERIES = {
     "I.5.4": ("chambers", "adjournment_bar(House)"),
     "I.6.1": ("offices", "arrest_privilege()"),
     "I.6.2": ("offices", "appointment_bar()"),
-    "I.7.1": ("review", "origination_bar()"),
-    "I.7.2": ("legislation", "enacted()"),
+    "I.7.1": ("review", "origination_bar(budget)"),
+    "I.7.2": ("legislation", "enacted(pay)"),
     "I.7.3": ("chambers", "present_resolution()"),
     "I.8.1": ("powers", "fiscal_power(excise)"),
     "I.8.2": ("powers", "credit_power(loan)"),
@@ -83,10 +83,10 @@ QUERIES = {
     "IV.3.2": ("states", "property_power(territory)"),
     "IV.4": ("states", "protection(Ohio)"),
     "V": ("amendment", "valid(Z,20300102)"),
-    "VI.2": ("legislation", "federal_priority()"),
+    "VI.2": ("legislation", "federal_priority(pay,local)"),
     "VI.3": ("offices", "test_violation()"),
     "VII": ("union", "established_between(DE,PA)"),
-    "A.I": ("legislation", "first_violation()"),
+    "A.I": ("legislation", "first_violation(pay)"),
     "A.III": ("civil", "quartering_violation()"),
     "A.IV": ("process", "warrant_defect()"),
     "A.V": ("process", "grand_violation()"),
@@ -127,7 +127,7 @@ QUERIES = {
     "A.XXV.4": ("dispute", "unable(Adams)"),
     "A.XXVI.1": ("voting", "age_violation(municipal)"),
     "A.XXVI.2": ("enforcement", "enforcement_power(ballot,adult_ballot)"),
-    "A.XXVII": ("legislation", "pay_delay()"),
+    "A.XXVII": ("legislation", "pay_delay(pay)"),
 }
 
 
@@ -193,9 +193,25 @@ def offices(chosen, dead, barred, left, notice):
 
 def bill(timely, prevented, votes, election, speech):
     enacted = votes if timely else not prevented
-    return {"enacted()": enacted, "pay_delay()": enacted and not election,
-            "speech_violation()": enacted and speech, "first_violation()": enacted and speech,
-            "federal_priority()": enacted and election and not speech}
+    return {"enacted(pay)": enacted, "pay_delay(pay)": enacted and not election,
+            "speech_violation(pay)": enacted and speech, "first_violation(pay)": enacted and speech,
+            "federal_priority(pay,local)": enacted and election and not speech}
+
+
+def handover(resignation, inability, deputy_signed):
+    successor_acts = resignation or inability
+    effective = deputy_signed == successor_acts
+    return {
+        "president_now(deputy)": resignation, "acting_now(deputy)": inability and not resignation,
+        "authorized(Alex,1)": True, "authorized(Blair,1)": False,
+        "authorized(Alex,2)": not successor_acts, "authorized(Blair,2)": successor_acts,
+        "approved_by(mail,Alex)": True, "approved_by(mail,Blair)": False,
+        "approved_by(mint,Alex)": effective and not deputy_signed,
+        "approved_by(mint,Blair)": effective and deputy_signed,
+        "enacted(mail)": True, "enacted(mint)": effective,
+        "federal_priority(mail,postal)": True, "federal_priority(mint,currency)": effective,
+        "federal_priority(mail,currency)": False, "federal_priority(mint,postal)": False,
+    }
 
 
 def proposals(votes, application, text, ratified, consent):
@@ -277,11 +293,18 @@ def examples():
                 "removal_due(Adams)": chosen and not barred and six and justice,
                 "president_now(Johnson)": chosen and not barred and six and justice,
                 "acting_now(Johnson)": not chosen or barred})
+    compare("handover", ["leaves_office", "inability", "deputy_signed"], handover)
+    compare("removal", ["six", "presides", "deputy_signed"], lambda six, chairs, deputy: {
+        "concurrence()": six, "convicted(bribery)": six and chairs,
+        "removal_due(top)": six and chairs, "president_now(deputy)": six and chairs,
+        "authorized(Blair,2)": six and chairs, "enacted(mint)": deputy == (six and chairs),
+        "federal_priority(mint,currency)": deputy == (six and chairs),
+        "federal_priority(mail,postal)": True})
     compare("review", ["house_first", "same_end", "two_years"], lambda house, end, duration: {
-        "enacted()": True, "origination_bar()": not house, "income_power(payroll)": True,
+        "enacted(budget)": True, "origination_bar(budget)": not house, "income_power(payroll)": True,
         "apportionment_bar(payroll)": False, "incidental_power(records)": end,
         "delegated(training)": end, "reserved(training)": not end, "army_power(facilities)": True,
-        "army_limit(facilities)": not duration, "federal_priority()": house and end and duration})
+        "army_limit(facilities)": not duration, "federal_priority(budget,local)": house and end and duration})
     compare("powers", ["credit", "interstate", "nationwide", "expires", "federal_service", "site_consent"],
             lambda credit, trade, uniform, expires, service, consent: {
                 "fiscal_power(excise)": True, "credit_power(loan)": credit,
@@ -359,6 +382,35 @@ def changes(tmp):
         if got != expected:
             raise AssertionError((target, expected, got))
 
+    # Vary one role of an act, holding the other two roles fixed.
+    blair = "vary signed(mint, Blair, 2) = deputy_signed"
+    alex = "vary signed(mint, Alex, 2) = not deputy_signed"
+    for column, changed in [("actor", blair), ("day", "vary signed(mint, Alex, 1) = deputy_signed"),
+                            ("bill", "vary signed(mail, Alex, 2) = deputy_signed")]:
+        file = alter("handover", (blair, changed))
+        report = json.loads(law("forget", file, "approved", "signed." + column, "--json"))
+        diff = report["difference"]
+        if not diff or diff["question"] != "approved(mint)" or diff["first"]["holds"] == diff["second"]["holds"]:
+            raise AssertionError(("no separating pair for signature", column))
+
+    # Omit the identity of the successor. A missing link cannot count as rejection.
+    unknown = alter("handover", ("yes identifies(Blair, deputy)", ""),
+                    ("vary left_office(top, resignation) = leaves_office", "yes left_office(top, resignation)"),
+                    (blair, "yes signed(mint, Blair, 2)"), (alex, ""))
+    expect(unknown, "approved(mint)", "authorized(Blair, 2) awaiting single_executive(2)")
+    expect(unknown, "approved(mail)", "always")
+    # Nothing about the other bill supplies a missing passage, deadline or vote.
+    expect(alter("handover", ("yes passed_bill(mail, Senate, 0)", "")), "approved(mail)", "never")
+    expect(alter("handover", ("yes presented(mail, 0)", "yes presented(mail, 2)")), "approved(mail)", "never")
+    expect(alter("handover", ("yes signed(mail, Alex, 1)", "yes returned_with_objections(mail, Alex, Senate, 1)")),
+           "veto(mail)", "never")
+    conflict = alter("handover", ("yes signed(mail, Alex, 1)",
+                      "yes signed(mail, Alex, 1)\nyes returned_with_objections(mail, Alex, House, 1)"))
+    expect(conflict, "enacted(mail)", "enacted(mail) awaiting consistent_response(mail)")
+    expect("removal", "approved_by(mint,Blair)", "never", "--without", "I.2.5 House acts")
+    expect("removal", "approved_by(mint,Blair)", "never", "--without", "II.4 Removal upon conviction")
+    expect("removal", "approved(mail)", "always", "--without", "II.4 Removal upon conviction")
+
     expect("prohibition", "shipment_bar(19331205)", "always", "--without", "XXI.1 Repeal")
     expect("prohibition", "enforcement_available(state,19331205)", "always", "--without", "XXI.1 Repeal")
     expect(alter("prohibition", ("yes use_there()", "no use_there()")), "shipment_bar(19331205)", "never")
@@ -374,10 +426,10 @@ def changes(tmp):
     expect("process", "sixth_defect()", "never", "--without", "VI counsel")
     expect("enforcement", "delegated(district)", "never", "--without", "XXIII.2 Enforcement")
     for freedom in ["establishment", "exercise", "press", "assembly", "petition"]:
-        case = alter("review", (f"no abridgment({freedom})", f"yes abridgment({freedom})"))
-        expect(case, "speech_violation()", "never")
-        expect(case, "first_violation()", "always")
-        expect(case, "federal_priority()", "never")
+        case = alter("review", (f"no abridgment(budget, {freedom})", f"yes abridgment(budget, {freedom})"))
+        expect(case, "speech_violation(budget)", "never")
+        expect(case, "first_violation(budget)", "always")
+        expect(case, "federal_priority(budget,local)", "never")
 
     mismatch = alter("impeachment", ("yes trying(bribery)", "yes trying(treason)"))
     expect(mismatch, "president_now(Johnson)", "never")
@@ -395,8 +447,8 @@ def changes(tmp):
     loop = alter("review", ("yes necessary_for(records, payroll)", "yes necessary_for(records, training)"),
                  ("yes proper_for(records, facilities)", "yes proper_for(records, training)"))
     expect(loop, "delegated(training)", "never")
-    expect("review", "federal_priority()", "never", "--without", "XVI Income from any source")
-    expect("review", "enacted()", "always", "--without", "XVI Income from any source")
+    expect("review", "federal_priority(budget,local)", "never", "--without", "XVI Income from any source")
+    expect("review", "enacted(budget)", "always", "--without", "XVI Income from any source")
     gap = alter("review", ("vary appropriation_period(facilities, 24) = two_years", ""),
                 ("vary appropriation_period(facilities, 25) = not two_years", ""))
     if "awaiting period_recorded(facilities)" not in law("ask", gap, "army_limit(facilities)"):
@@ -449,14 +501,36 @@ vary denied(primary) = refused
         case = alter("dispute", ("yes since_renewal(21)", f"yes since_renewal({d})"),
                      ("yes decision_after(21)", ""))
         expect(case, "continues()", expected)
-    expect("legislation", "expired(11)", "never")
-    expect("legislation", "expired(12)", "always")
-    signed = alter("legislation", ("vary returned_with_objections(12) = timely_return", "yes signed(12)"),
-                   ("vary returned_with_objections(13) = not timely_return", ""))
-    expect(signed, "enacted()", "always")
-    incomplete = alter("legislation", ("yes counted(House, 9)", ""))
-    if "awaiting vote.reported(House)" not in law("ask", incomplete, "vote.passed(House)"):
-        raise AssertionError("empty roll silently decided the vote")
+    expect("legislation", "expired(pay,11)", "never")
+    expect("legislation", "expired(pay,12)", "always")
+    # A later presentment on the same calendar. The House vote on pay
+    # cannot supply a missing return on transport.
+    other = alter("legislation", ("type Bill = pay", "type Bill = pay, transport"),
+                  ("yes originated(pay, House)", """yes originated(pay, House)
+yes originated(transport, Senate)
+yes passed_bill(transport, House, 0)
+yes passed_bill(transport, Senate, 0)
+yes presented(transport, 1)
+yes returned_with_objections(transport, Riley, Senate, 12)
+yes reconsidered_in_order(transport)
+yes affirmative(transport, Senate, 6)
+yes counted(transport, Senate, 6)"""))
+    expect(other, "expired(transport,12)", "never")
+    expect(other, "expired(transport,13)", "always")
+    expect(other, "veto(transport)", "always")
+    expect(other, "enacted(transport)", "vote.passed(transport, House) awaiting vote.reported(transport, House)")
+    signed = alter("legislation", ("vary returned_with_objections(pay, Riley, House, 12) = timely_return", "yes signed(pay, Riley, 12)"),
+                   ("vary returned_with_objections(pay, Riley, House, 13) = not timely_return", ""))
+    expect(signed, "enacted(pay)", "always")
+    incomplete = alter("legislation", ("yes counted(pay, House, 9)", ""))
+    if "awaiting vote.reported(pay, House)" not in law("ask", incomplete, "vote.passed(pay,House)"):
+        raise AssertionError("partial tally silently decided the vote")
+    # Verify the actual library binding too. Flattening a book loses its contracts.
+    partial = tmp / "partial.parts"
+    partial.write_text(f"include {HERE.parents[1]}/lawbooks/us-constitution/legislation.parts\nrecord partial.law\n")
+    (tmp / "partial.law").write_text((HERE / "bill.law").read_text().replace("yes counted(pay,House,9)", ""))
+    if "contract failed at vote.coherent(pay, House)" not in law("verify", partial, status=2):
+        raise AssertionError("optional return permitted a partial tally")
     expect("prohibition", "prohibition(19331205)", "always", "--without", "XXI.1 Repeal")
     expect("grounds", "voting_violation(federal_primary)", "never", "--without", "XIX Sex")
     expect("grounds", "voting_violation(federal_general)", "always", "--without", "XIX Sex")
@@ -471,7 +545,9 @@ def main():
             question(book, target)
     for book in ["presidency", "dispute"]:
         law("verify", book, HERE / "presidency.contract")
-    for book in ["amendment", "legislation", "dispute", "prohibition", "review", "offices"]:
+    for book in ["handover", "removal"]:
+        law("verify", book, HERE / "handover.contract")
+    for book in ["amendment", "legislation", "dispute", "prohibition", "review", "handover", "removal", "offices"]:
         law("verify", book)
     law("concepts", "amendment", HERE / "legislation.parts", HERE / "dispute.parts")
     examples()

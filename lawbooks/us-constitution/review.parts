@@ -1,5 +1,2 @@
 include legislation.parts
-include limits.parts
-interpretation review.law
-supply otherwise_in_pursuance
-terms review.terms
+include scrutiny.parts

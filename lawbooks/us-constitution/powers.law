@@ -8,7 +8,7 @@ input act(Measure,Action) closed
 input concerns(Measure,Subject) closed
 input serves(Measure,Purpose) closed
 input nexus(Measure,Nexus) closed
-assume every m:Measure (count a:Action (act(m,a)) = 1)
+assume every m:Measure (count activity:Action (act(m,activity)) = 1)
 
 # The record classifies the subject and object of the act. A grant
 # answers the power question even where a separate prohibition applies.

@@ -1,42 +1,61 @@
 language | en
+role bill Bill | bill B
+role actor Person | person A
+role rule StateRule | State rule R
 role day Day | day D
+role start Day | day S
 role t Day | day T
-type Day | days from presentment
+type Day | days in the record
 type Duration | day
-passed_bill | $1 passed the bill
-presented | the bill has been presented to the President
+role body Chamber | the chamber
+role n Votes | affirmative total N
+role d Votes | denominator D
+role v Votes | recorded count C
+affirmative | on reconsideration of $1, $2 records $3 votes in favor
+counted | on reconsideration of $1, $2 counts $3 votes in all
+vote.reported | the vote to repass $1 in $2 has a single coherent tally
+vote.passed | the vote to repass $1 in $2 reaches two thirds
+originated | $1 originated in $2
+!originated | $1 did not originate in $2
+passed_bill | $2 passed $1 on $3
+presented | $1 was presented to the presidency on $2
 sunday | $1 is a Sunday
 !sunday | $1 is not a Sunday
-signed | the President signed the bill on $1
-returned_with_objections | the President returned the bill with objections on $1
-adjournment_prevented_return | adjournment prevented return of the bill
-!adjournment_prevented_return | adjournment did not prevent return of the bill
-reconsidered_in_order | the houses reconsidered the bill in the required order
-varies_congressional_pay | the measure varies congressional compensation
-intervening_house_election | an election of Representatives has intervened
-!intervening_house_election | no election of Representatives has intervened
-abridges_speech | the measure abridges freedom of speech
-otherwise_in_pursuance | the measure otherwise accords with the Constitution
-state_rule_conflicts | the State rule conflicts with the measure
-delivered | the bill was presented after passage by both houses
-timely | $1 falls within the time allowed for action
-expired | the time allowed has expired by the close of $1
-veto | the President made a timely return with objections
-!veto | the President made no timely return with objections
-approved | the President signed the bill in time
-!approved | the President did not sign the bill in time
-enacted | the bill becomes law under the presentment procedure
-pay_delay | the measure must await an election of Representatives
-!pay_delay | the compensation provision causes no further delay
-speech_violation | the enacted measure violates the speech guarantee
-!speech_violation | no violation of the speech guarantee is found
-operative_federal_law | the measure has effect as a federal law under this reading
-federal_priority | the federal law prevails over the contrary State rule
+exercising | $1 exercises the presidential powers on $2
+single_executive | exactly one person is identified as exercising presidential powers on $1
+authorized | $1 may exercise presidential powers on $2
+signed | $2 signed $1 on $3
+returned_with_objections | $2 returned $1 with objections to $3 on $4
+adjournment_prevented_return | adjournment prevented return of $1
+!adjournment_prevented_return | adjournment did not prevent return of $1
+reconsidered_in_order | the houses reconsidered $1 in the required order
+varies_congressional_pay | $1 varies congressional compensation
+intervening_house_election | an election of Representatives has intervened since enactment of $1
+!intervening_house_election | no election of Representatives has intervened since enactment of $1
+abridges_speech | $1 abridges freedom of speech
+otherwise_in_pursuance | $1 otherwise accords with the Constitution
+state_rule_conflicts | $2 conflicts with $1
+delivered | $1 was presented on $2 after passage by both houses
+timely | $2 falls within the time allowed for action on $1
+expired | the time allowed for action on $1 has expired by the close of $2
+veto_by | $2 made an effective return of $1 with objections
+veto | $1 received an effective presidential veto
+!veto | there was no effective return of $1 with objections
+approved_by | $2 approved $1 by a timely authorized signature
+approved | $1 received effective presidential approval
+!approved | $1 did not receive effective presidential approval
+consistent_response | the record shows no conflicting dispositions of $1
+enacted | $1 becomes law under the presentment procedure
+pay_delay | the pay change in $1 must await an election of Representatives
+!pay_delay | the compensation guarantee causes no further delay for $1
+speech_violation | $1 as enacted violates the speech guarantee
+operative_federal_law | $1 has effect as a federal law under this reading
+federal_priority | $1 prevails over $2
 value establishment | establishment of religion
 value exercise | free exercise of religion
 value press | freedom of the press
 value assembly | the right of peaceable assembly
 value petition | petition for redress of grievances
-abridgment | the measure has the prohibited effect concerning $1
-first_violation | the enacted measure violates the First Amendment
-!first_violation | no violation of the First Amendment is found
+abridgment | $1 has the prohibited effect concerning $2
+first_violation | $1 as enacted violates the First Amendment
+!first_violation | no violation of the First Amendment is found for $1

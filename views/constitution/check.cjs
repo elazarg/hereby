@@ -40,6 +40,24 @@ async function run(browser) {
   });
   assert(!/Adams|Johnson|20300102|examples\/|cases\/|\btype Person =/.test(await page.content()));
   await page.click('#explain');
+  await page.locator('[id="I.7.2"] .link').filter({hasText:'may exercise presidential powers'}).first().click();
+  for (const [prop,phrase] of [
+    ['authorized','exercises the presidential powers on'],
+    ['exercising','identifies the exerciser'],
+    ['executive_line','exercises the presidential powers at review'],
+    ['exercises','holds the office of President at review'],
+    ['president_now','incumbent remains in office'],
+    ['vacancy','left the presidency by']
+  ]) {
+    assert((await page.locator('dialog pre').first().innerText()).startsWith('define '+prop+'('));
+    await page.locator('dialog .link').filter({hasText:phrase}).first().click();
+  }
+  assert.match(await page.locator('dialog pre').first().innerText(), /^input left_office/);
+  await page.click('dialog .supplier');
+  assert.match(await page.locator('dialog pre').first().innerText(), /^define left_office/);
+  await page.click('#back');
+  assert.match(await page.locator('dialog pre').first().innerText(), /^input left_office/);
+  await page.keyboard.press('Escape');
   await treason.locator('.link').first().click();
   assert.match(await page.locator('dialog pre').first().innerText(), /^define conduct/);
   await page.locator('dialog .link').first().click();

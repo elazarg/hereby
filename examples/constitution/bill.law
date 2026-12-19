@@ -1,21 +1,35 @@
+type Bill = pay
+type Person = Riley
+type StateRule = local
 type Day = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
-yes passed_bill(House)
-yes passed_bill(Senate)
-yes presented()
+yes passed_bill(pay,House,0)
+yes passed_bill(pay,Senate,0)
+yes presented(pay,0)
+yes originated(pay,House)
+yes exercising(Riley,12)
+yes exercising(Riley,13)
 yes sunday(3)
 yes sunday(10)
 # A timely veto or a return after expiration. No signature.
-vary returned_with_objections(12) = timely_return
-vary returned_with_objections(13) = not timely_return
-yes reconsidered_in_order()
-vary adjournment_prevented_return() = prevented
-yes varies_congressional_pay()
-vary intervening_house_election() = election
-vary abridges_speech() = abridges
-yes otherwise_in_pursuance()
-yes state_rule_conflicts()
-no abridgment(establishment)
-no abridgment(exercise)
-no abridgment(press)
-no abridgment(assembly)
-no abridgment(petition)
+vary returned_with_objections(pay,Riley,House,12) = timely_return
+vary returned_with_objections(pay,Riley,House,13) = not timely_return
+yes reconsidered_in_order(pay)
+vary adjournment_prevented_return(pay) = prevented
+yes varies_congressional_pay(pay)
+vary intervening_house_election(pay) = election
+vary abridges_speech(pay) = abridges
+yes otherwise_in_pursuance(pay)
+yes state_rule_conflicts(pay,local)
+no abridgment(pay,establishment)
+no abridgment(pay,exercise)
+no abridgment(pay,press)
+no abridgment(pay,assembly)
+no abridgment(pay,petition)
+
+type Votes = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+# Synthetic bicameral tally. Both chambers have a quorum.
+yes affirmative(pay,House,6)
+yes counted(pay,House,9)
+vary affirmative(pay,Senate,4) = last_vote
+vary affirmative(pay,Senate,3) = not last_vote
+yes counted(pay,Senate,6)

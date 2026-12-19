@@ -1,10 +1,8 @@
 language | en
-contained | the bill contains $1
-!contained | the bill omits $1
-revenue_bill | the bill is for raising revenue
-house_origin | the bill originated in the House of Representatives
-!house_origin | the bill did not originate in the House of Representatives
-other_requirements_met | the remaining requirements outside this review are met
-origination_bar | the bill violates the origination requirement
-!origination_bar | the bill clears the origination requirement
+contained | $1 contains $2
+!contained | $1 omits $2
+revenue_bill | $1 is for raising revenue
+other_requirements_met | $1 meets the remaining requirements outside this review
+origination_bar | $1 violates the origination requirement
+!origination_bar | $1 clears the origination requirement
 within_power | $1 has a grant free of the listed federal bars

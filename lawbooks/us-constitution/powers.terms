@@ -1,7 +1,7 @@
 language | en
 role m Measure | measure M
 role end Measure | end E
-role a Action | action A
+role activity Action | action A
 act | the action in $1 is $2
 concerns | $1 concerns $2
 serves | $1 serves the purpose of $2

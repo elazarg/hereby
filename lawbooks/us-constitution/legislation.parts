@@ -1,6 +1,3 @@
 book houses.law
-include vote.parts
-book presentment.law
-book priority.law
-terms legislation.terms
 terms houses.terms
+include bills.parts

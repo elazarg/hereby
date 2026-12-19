@@ -1,4 +1,3 @@
-no election_bar_extends_to_vice()
 type Count = 2, 3, 4, 5, 6, 7, 9, 10
 yes membership(House,10)
 yes present(House,6)

@@ -1,16 +1,15 @@
-# One bill considered as a whole. No severability. Ends that are not
-# provisions of the bill can still ground incidental authority.
-input contained(Measure) closed
-assume some m:Measure (contained(m))
-input revenue_bill() open
-input house_origin() open
-input other_requirements_met() open
+# Each bill is reviewed as a whole. The same measure can occur in more
+# than one bill. Ends outside a bill can still ground incidental authority.
+input contained(bill:Bill,component:Measure) closed
+assume every bill:Bill (some m:Measure (contained(bill,m)))
+input revenue_bill(Bill) open
+input other_requirements_met(Bill) open
 category revenue_bill = Assessment
 category other_requirements_met = Assessment
-define origination_bar()
-  under "I.7.1 Revenue bill" if revenue_bill() and not house_origin()
+define origination_bar(bill:Bill)
+  under "I.7.1 Revenue bill" if revenue_bill(bill) and not originated(bill,@House)
 define within_power(m:Measure)
   under "Grant subject to limits" if delegated(m) and not federal_bar(m)
-define otherwise_in_pursuance()
-  under "Whole bill review" if not origination_bar() and every m:Measure (not contained(m) or within_power(m)) and other_requirements_met()
+define otherwise_in_pursuance(bill:Bill)
+  under "Whole bill review" if not origination_bar(bill) and every m:Measure (not contained(bill,m) or within_power(m)) and other_requirements_met(bill)
 category otherwise_in_pursuance = Assessment

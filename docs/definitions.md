@@ -51,6 +51,8 @@ The first command finds two handovers by Ari. The ring reaches Noa in one and Da
 
 `forget` performs a read-only experiment. It projects each affected input table onto the remaining columns, merging identical rows. Dropping every column retains whether the relation has any rows. It keeps every other input and the relevant provider choices fixed, with provisions enabled. Within each group of identical summaries it compares **all tuples of the selected result relation**. A difference is a witness that no function of those summaries can recover that result. Agreement is relative to the admitted records and the question. A book with only one fixed record cannot reveal what would happen if an omitted role varied. The experiment cannot discover a role that was never represented.
 
+For example, `"$law" forget examples/constitution/handover.parts approved signed.actor` compares two signatures on the same day and bill. An unrelated open cell can double both the number of records and the number of summaries without changing the result. The checker counts such independent factors separately when their value is directly visible in the retained evidence. It keeps the dependencies of the result, assumptions, affected tables and compound observations in the enumeration. Repeated copies of a single finding count once. The parameter limit applies to the remaining enumeration. The text view can abbreviate shared false settings. Use `--json` for the complete pair.
+
 ## Follow one phrase
 
 The [short book](../cases/survivorship/rules.law) asks for `established(Person, Person)`. The [expanded book](../examples/parts/survival.parts) supplies a definition of that relation. The original clauses stay in their own file.

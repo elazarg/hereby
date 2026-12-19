@@ -15,6 +15,7 @@ LAW = ROOT / ".lake/build/bin/law"
 # a singleton for type checking only. No values are printed, no facts are
 # supplied, and these shapes must never be used to evaluate the law.
 OPENING = "poll.Line poll.State poll.V poll.Attendance Seats Electors Years EarlierTerm Minute"
+BILLS = "Votes Day Bill Person StateRule"
 SHAPES = {
     "states": "State",
     "service": "Amount",
@@ -23,12 +24,14 @@ SHAPES = {
     "process": "State",
     "impeachment": OPENING + " Count",
     "chambers": "Days Count",
-    "review": "Measure Months Votes Day",
+    "review": BILLS + " Measure Months",
+    "handover": OPENING + " " + BILLS + " Measure Months",
+    "removal": OPENING + " " + BILLS + " Measure Months Count",
     "opening": OPENING,
     "presidency": OPENING,
     "congress": "Person State Years",
     "dispute": OPENING + " Votes Elapsed",
-    "legislation": "Votes Day",
+    "legislation": BILLS,
     "amendment": "Votes State Date",
     "prohibition": "State Date Cutoff",
     "treason": "Act Witness",
@@ -44,7 +47,7 @@ def project(name):
         domains = []
         for sort in SHAPES[name].split():
             symbol = "0"
-            if sort in {"Measure", "poll.State", "EarlierTerm", "State", "Founder", "Election", "Person", "Witness", "Act"}:
+            if sort in {"Bill", "StateRule", "Measure", "poll.State", "EarlierTerm", "State", "Founder", "Election", "Person", "Witness", "Act"}:
                 symbol = "member"
             elif sort == "poll.Line":
                 symbol = "not_voting"
@@ -98,11 +101,20 @@ def project(name):
 # Keep each provision in its own assembly and link through its own definitions.
 ORIGINS = {
     "sitting": "chambers", "powers": "review", "limits": "review",
-    "presentment": "legislation", "priority": "legislation",
+    "presentment": "handover", "priority": "handover",
     "election": "opening", "succession": "presidency", "ratification": "prohibition", "liquor": "prohibition",
 }
+# Editorial links between assemblies that explicitly supply these inputs.
+# A matching name in another assembly alone is insufficient.
+SUPPLIERS = [
+    ("handover", "left_office", "removal", "Derive departure from impeachment and conviction"),
+    ("presidency", "left_office", "impeachment", "Derive departure from impeachment and conviction"),
+    ("review", "exercising", "handover", "Derive authority from the presidential succession rules"),
+    ("presidency", "two_thirds_unable", "dispute", "Check both chambers’ votes on inability"),
+]
 # Additional entry points, including the two sides of a contested reading.
 ALSO = {
+    "I.7.2": "approved_by veto_by",
     "A.XXII.2": "mode inoperative",
     "A.XX.6": "mode inoperative",
     "A.XIX": "review:enforcement_power",
@@ -139,8 +151,13 @@ ALSO = {
 def edition():
     sections = {}
     books = {name: project(name) for name in SHAPES}
+    for context, prop, other, label in SUPPLIERS:
+        item = books[context]["entries"][prop]
+        if item["blocks"] or not books[other]["entries"][prop]["blocks"]:
+            raise ValueError(("expected an input and its definition", context, prop, other))
+        item["suppliedBy"] = dict(book=other, label=label)
     for key, (point, grade, file, signature) in index().items():
-        assembly = {"VI.2": "review", "V": "amendment", "A.XXV.4": "dispute"}.get(key, ORIGINS.get(file, file))
+        assembly = {"V": "amendment", "A.XXV.4": "dispute"}.get(key, ORIGINS.get(file, file))
         groups = {}
         if file:
             primary = signature.split("(")[0]

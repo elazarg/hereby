@@ -68,6 +68,10 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 :is(#text,#supplement) .pair{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;font:inherit;border:0;padding:0;position:relative;margin:.5em 0;padding-inline-start:2.3em}
 :is(#text,#supplement).parallel .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 :is(#text,#supplement) .pair>[lang=en]{font:calc(19px * var(--zoom))/1.55 var(--serif)}
+:is(#text,#supplement) .conditions{margin:.22em 0;padding-inline-start:1.42em;list-style:disc}
+:is(#text,#supplement) .conditions.or{list-style:circle}
+:is(#text,#supplement) .conditions li{margin-block:.15em;padding-inline-start:.12em}
+:is(#text,#supplement) .conditions li::marker{font-size:.85em;color:var(--teal)}
 :is(#text,#supplement) .pair .headline{font-weight:bold}
 :is(#text,#supplement) .pair[data-kind=heading]{margin-top:1.6em}
 :is(#text,#supplement) .pair[data-number]::before{content:attr(data-number) ".";position:absolute;inset-inline-start:0;font-weight:bold}

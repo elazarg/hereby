@@ -32,6 +32,29 @@ In **#sentencing** the first two rules carry a value directly from a condition i
 
 The [binding layout](bindings.js) handles a narrower case too. With an assumption `∀x. count y. R(x,y) = 1`, the phrase “the R of x” can stand for the unique y in `∃y. R(x,y) ∧ P(y)`. This needs an authored noun, the key from the heading and visible uses in the remaining test. The reader checks binder identities. It never infers uniqueness from a sample, an upper bound or a name. See **#responses?rule=נמסר** and **#survival?rule=actually_survived**. Explain shows the witnesses, the shortened sentence and links to the assumptions. The two layout switches in **…** are independent of the checked styles. Layout and noun substitution are browser conveniences outside the Lean round trip.
 
+Try **#preemption?rule=federal**. In the second ground, one requirement applies to both alternatives. It appears above the list. Select “at least one” to inspect just the disjunction, then compare it with the full condition. In Hebrew the two branches begin with “פעולה א היא”. The [vocabulary](preemption) declares a feminine singular noun. The reader can use that information when a condition identifies the role with a named value. Disable natural phrasing to see the nested parentheses and explicit equality. **#agency** also shows lists in which every item is required.
+
+### Writing a layout for another reader
+
+The [printer](../Law/Prose/Document.lean) assigns occurrence paths before translating or reordering the arguments. [`projectionTree(block, edition)`](bindings.js) reconstructs a bound expression from a checked clause or assumption, its signatures and its reference graph. This is a partial view of the printed syntax. It needs no DOM, local dictionary or access to the legal source.
+
+- The result has `body` and a list of `witnesses`. A clause also supplies its `heading` path and, when present, the witness introduction `intro`. Binary expressions have `l` and `r`. Quantifiers and counts have a binder `x` and a `body`. Use `sameRole(argument, binder)` within a tree to check a binding.
+- A call has `name`, `args` in signature order and `pieces` in reading order. Each node retains its printer part `p`. Use `p.target` for navigation. A direct negative is a call with `negative` set. An explicit negation has kind `neg` and child `l`. Check polarity before substituting a positive phrase.
+- Unsupported shapes, unconsumed occurrences, mismatched roles and previously rewritten bodies yield `undefined`. Leave the checked block intact in that case. Shared subjects, mentioned claims, clause applications and comparisons across records have their own scope and currently stay outside this tree.
+
+Pass a function of `(block, lang, tree)` as the fourth argument of [`clauseLayout`](phrasing.js) to choose an additional layout. Return a block with the original label and occurrence identities, or decline with `undefined`. The collection uses `conditionLayout`. An adapter can narrow its leaves, for example to predicates of one subject inherited from the heading.
+
+```js
+function aboutOneSubject(block, lang, tree) {
+  return conditionLayout(block, lang, tree, t =>
+    t.kind === 'call' && t.args.length === 1 &&
+    t.args[0].p.kind === 'implicit' &&
+    t.args[0].p.target === tree.heading + '.1')
+}
+```
+
+[`conditionGroup`](bindings.js) combines adjacent uses of one connective and preserves the order and boundaries of the others. A list title represents the whole group. Its inspector retains the full printed clause. The list items keep their original predicate pieces, fixed values, implicit arguments and links. Locale adapters supply captions and agreement forms. A book that uses integers to encode dates still has to declare the meaning of those integers to its own adapter.
+
 ### Comparing the Hebrew projections
 
 **Explain** shows direct references in either direction. Select the notice in lost property to see the three rules using it. Select the conduct heading and follow `finder.met` into the shared definition. Input links go to the test in the rule. Clicking a rule name opens its definition. The graph comes from the compiler’s `Relation.references` traversal. Publication checks it against the annotated calls in each language, including coverage and excluding claims merely mentioned. These links describe possible calls, independently of the record. Check **Show grounds** for the particular answer.

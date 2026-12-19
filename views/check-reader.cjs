@@ -74,17 +74,113 @@ async function run(browser){
     assert.deepEqual(problems,[],path);
   }
   console.log('Checked reading and questions in '+books.length+' editions.');
+  // Compare every list with the independent occurrence paths in the original
+  // style, including negation. Only associative regrouping is allowed.
+  const audit=await page.evaluate(()=>{
+    function combine(kind,children){
+      if(children.length===1)return children[0];
+      return [kind,...children.flatMap(c=>c[0]===kind?c.slice(1):[c])];
+    }
+    function source(parts,id){
+      const p=parts.find(q=>q.node===id);
+      return ['and','or'].includes(p.kind)?
+        combine(p.kind,['.l','.r'].map(s=>source(parts,id+s))):[id];
+    }
+    function display(row){
+      const leaves=new Set();
+      for(const p of row.parts){
+        if(!['input','rule','same','different','neg'].includes(p.kind))continue;
+        if(p.kind==='neg'&&p.node.endsWith('.not'))continue;
+        if(!leaves.has(p.node.slice(0,-2)))leaves.add(p.node);
+      }
+      const units=[...leaves].map(id=>[id]);
+      if(row.items){
+        const op=row.parts.at(-1);
+        if(op.kind!==row.kind||!op.expanded)throw Error('List without operator');
+        units.push(combine(row.kind,row.items.map(display)));
+      }
+      return combine('and',units);
+    }
+    let read=0,skipped=0,groups=0;
+    for(const b of data)for(const e of b.editions)for(const [lang,style] of Object.entries(e.styles)){
+      for(const patches of Object.values(style.versions)){
+        const blocks=e[lang].slice();
+        for(const [i,j] of patches)blocks[i]=style.blocks[j];
+        for(const block of blocks){
+          if(!['clause','assume'].includes(block.kind))continue;
+          const tree=projectionTree(block,e),{parts,origin}=block;
+          const skip=parts.some(p=>p.mention||p.antecedent||['allRecords','someRecords','allCases','someCases','clause'].includes(p.kind));
+          if(!!tree===skip)throw Error([b.id,lang,origin,'unexpected tree coverage']);
+          if(!tree){skipped++;continue}
+          read++;
+          if(block.kind!=='clause')continue;
+          const layout=conditionLayout(block,lang,tree);
+          if(!layout)continue;
+          groups++;
+          const leaves=ps=>ps.filter(p=>p.node&&!['and','or'].includes(p.kind))
+            .map(p=>[p.node,p.kind,p.code,p.target,p.slot]);
+          if(JSON.stringify(leaves(parts))!==JSON.stringify(leaves(layout.parts))||
+            JSON.stringify(source(parts,origin+'.body'))!==JSON.stringify(display(layout.rows)))
+            throw Error([b.id,lang,origin,'changed a condition']);
+        }
+      }
+    }
+    return {read,skipped,groups};
+  });
+  assert(audit.groups>0&&audit.read>audit.groups&&audit.skipped>0);
+  console.log('Checked all wording settings',audit);
+  await go('preemption');
+  const clause='#text [data-origin="r1.c1"] ';
+  const alternatives=clause+'.clause[lang=en]';
+  assert.equal(await page.locator(alternatives+' > ul.or > li').count(),2);
+  assert.match(await page.innerText(alternatives),/generic drug and at least one of the following holds/);
+  assert.match(await page.innerText(alternatives+' li:first-child'),/action A is strengthening the warning and/);
+  assert.match(await page.innerText(alternatives+' li:last-child'),/carries no stronger warning/);
+  await click('#insight');
+  await click(alternatives+' > [data-kind=or]');
+  assert.match(await page.innerText('#code'),/ or .*not brand_strengthened/);
+  assert.doesNotMatch(await page.innerText('#code'),/generic\(/);
+  assert.match(await page.innerText('#wording'),/generic drug/);
+  await click('#close');
+  await click('#insight');
+  await page.selectOption('#language','he');
+  assert.match(await page.innerText(clause+'.clause[lang=he] li:first-child'),/פעולה א היא החמרת האזהרה/);
+  await click('#options');
+  await click('#typeset');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator(clause+'ul').count(),0);
+  assert.match(await page.innerText(clause+'.clause[lang=he]'),/זהה ל־/);
+  await click('#options');
+  await click('#typeset');
+  await page.keyboard.press('Escape');
+  assert(await page.evaluate(()=>{
+    const raw=view.e.en.find(b=>b.origin==='r1.c1');
+    function rejects(edit){
+      const b=structuredClone(raw);
+      edit(b.parts);
+      return !projectionTree(b,view.e)&&clauseLayout(view.e,[b],'en',conditionLayout)[0]===b;
+    }
+    const atom=ps=>ps.find(p=>p.kind==='input');
+    const arg=ps=>ps.find(p=>p.kind==='role');
+    return rejects(ps=>ps.splice(-1,0,{...atom(ps),node:raw.origin+'.body.extra'}))&&
+      rejects(ps=>ps.splice(-1,0,ps.find(p=>p.kind==='or')))&&
+      rejects(ps=>ps.splice(ps.indexOf(arg(ps)),1))&&
+      rejects(ps=>arg(ps).slot=2)&&rejects(ps=>arg(ps).target='r0.head.1')&&
+      rejects(ps=>arg(ps).code='a:Other')&&rejects(ps=>atom(ps).target='input.other')&&
+      rejects(ps=>atom(ps).layout=true);
+  }));
   await go('contracts');
   assert.match(await page.innerText('#text'),/לפני שהניצע נתן הודעת קיבול/);
   assert.match(await page.innerText('#text'),/לא יאוחר מהמועד שבו/);
   assert(await page.evaluate(()=>{
     const b=structuredClone(view.e.en.find(b=>b.origin==='r1.c0'));
-    const before=phrasesFor(b,'en');
+    const render=b=>phrasesFor(b,'en',projectionTree(b,view.e));
+    const before=render(b);
     if(before===b||!before.parts.some(p=>p.target==='r0.head'))return false;
     const rebound=structuredClone(b);
     rebound.parts.find(p=>p.node.endsWith('.body.l.r.r')).target=b.origin+'.w.0';
     for(const p of b.parts)if(p.kind==='role')p.typing='unit Time = tick';
-    return phrasesFor(b,'en')===b&&phrasesFor(rebound,'en')===rebound;
+    return render(b)===b&&render(rebound)===rebound;
   }));
   await click('#browse');
   assert(await visible('#libraryTree'));
@@ -105,10 +201,10 @@ async function run(browser){
   assert(await page.evaluate(()=>{
     const e=structuredClone(view.e);
     const b=e.en.find(x=>x.origin==='r1.c0');
-    if(phrasesFor(b,'en',functionsOf(e,'en'))===b)return false;
+    if(phrasesFor(b,'en',projectionTree(b,e),functionsOf(e,'en'))===b)return false;
     for(const a of e.en.filter(x=>x.kind==='assume'))
       for(const p of a.parts)if(p.kind==='eq')p.kind='le';
-    return phrasesFor(b,'en',functionsOf(e,'en'))===b;
+    return phrasesFor(b,'en',projectionTree(b,e),functionsOf(e,'en'))===b;
   }));
   await click('#insight');
   await click('#text [data-origin="r1.c0"] [lang=he] .input');
@@ -141,11 +237,17 @@ async function run(browser){
   assert(await page.evaluate(()=>{
     const b=structuredClone(view.e.he.find(b=>b.origin==='r1.c0'));
     const ops=b.parts.filter(p=>p.node&&['input','rule','role','and','or'].includes(p.kind));
-    const result=alternativeLayout(b,'he');
+    const result=alternativeLayout(b,'he',projectionTree(b,view.e));
     if(!result||result.parts.filter(p=>p.node&&p.kind!=='label').some((p,i)=>p.node!==ops[i].node))return false;
-    // A nested alternative, witness or shared argument needs the original scope.
+    // Repeating "if" must not pre-empt the layout for inherited subjects.
+    const compact=structuredClone(b);
+    for(const p of compact.parts)if(p.kind==='role'){p.kind='implicit';p.text=''}
+    const tree=projectionTree(compact,view.e);
+    if(!tree||alternativeLayout(compact,'he',tree)||
+       !conditionLayout(compact,'he',tree,t=>t.kind==='call'&&t.args[0].p.kind==='implicit'))return false;
+    // A nested alternative needs the original scope.
     ops.find(p=>p.kind==='and').kind='or';
-    return !alternativeLayout(b,'he');
+    return !alternativeLayout(b,'he',projectionTree(b,view.e));
   }));
   await click('#insight');
   await click('#text [lang=he] [data-kind=or]');
@@ -215,7 +317,13 @@ async function run(browser){
     const blocks=structuredClone(view.e.en);
     const clause=blocks.find(b=>b.origin==='r1.c1');
     clause.parts.find(p=>p.target==='r1.head.2').target='other';
-    return !valueClauses(blocks,'en').find(b=>b.origin==='r1').valueHead;
+    return !valueClauses(blocks,'en',view.e).find(b=>b.origin==='r1').valueHead;
+  }));
+  assert(await page.evaluate(()=>{
+    const e=view.e,blocks=e.en.slice(),style=e.styles.en;
+    for(const [i,j] of style.versions[''])blocks[i]=style.blocks[j];
+    const b=valueClauses(blocks,'en',e).find(b=>b.origin==='r1.c1');
+    return b.parts.map(p=>p.text).join('').includes('if it is not the case that (the reference is the completed offence)');
   }));
   const rate='#text [lang=he] [data-node="r2.c1.body.r"]';
   await page.hover(rate);
@@ -243,7 +351,7 @@ async function run(browser){
   assert.match(await page.innerText('#text'),/passes if more than half of the electorate for proposal P voted for it/);
   assert(await page.evaluate(()=>{
     const raw=view.e.en.at(-1);
-    const accepts=block=>phrasesFor(block,'en')!==block;
+    const accepts=block=>phrasesFor(block,'en',projectionTree(block,view.e))!==block;
     const change=(kind,patch)=>{
       const block=structuredClone(raw);
       Object.assign(block.parts.find(p=>p.kind===kind),patch);
@@ -260,7 +368,7 @@ async function run(browser){
   assert(await page.evaluate(()=>{
     const block=structuredClone(view.e.en.at(-1));
     block.parts.find(p=>p.node.endsWith('.body.l.r.2')).target='other.motion';
-    return phrasesFor(block,'en')===block;
+    return phrasesFor(block,'en',projectionTree(block,view.e))===block;
   }));
   await go('quorum');
   assert.match(await page.innerText('#text'),/at least two thirds/);
@@ -322,7 +430,7 @@ async function run(browser){
     const arg=swapped.parts.find(p=>p.target.endsWith('.head.1'));
     arg.target=hand.origin+'.w.0';
     return [!!nameBindings(hand,names),!!nameBindings(swapped,names),
-      roleNames({en:weaker},forms,'en').size,roleNames({en:[]},forms,'en').size];
+      roleNames({...e,en:weaker},forms,'en').size,roleNames({en:[]},forms,'en').size];
   });
   assert.deepEqual(unsafe,[true,false,0,0]);
   await page.selectOption('#language','en');

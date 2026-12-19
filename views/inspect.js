@@ -82,42 +82,51 @@ function paragraph(pair,block,lang,other) {
   const seen=new Set();
   const join=byId('typeset').checked&&byId('hideTerms').checked&&locales[lang].joinRoles;
   const display=join?join(block.parts):block.parts;
-  for(const [i,p] of block.parts.entries()){
-    if(p.kind==='implicit'){
-      implicit.set(lang+'|'+p.node,p);
-      continue;
+  let index=0;
+  function render(parent,row){
+    for(const p of row.parts){
+      const i=index++;
+      if(p.kind==='implicit'){
+        implicit.set(lang+'|'+p.node,p);
+        continue;
+      }
+      if(!p.node){
+        if(p.text==='\n  ')parent.append(' ',document.createElement('br'));
+        else parent.append(p.text);
+        continue;
+      }
+      const text=display[i].text.trim();
+      if(!text){parent.append(p.text);continue}
+      if(p.text.startsWith(' '))parent.append(' ');
+      const el=add(parent,'span',text,'word '+category(p.kind));
+      if(text.startsWith('‹') && text.endsWith('›')){
+        el.replaceChildren();
+        add(el,'span','‹','delimiter');
+        el.append(text.slice(1,-1));
+        add(el,'span','›','delimiter');
+      }
+      if(p.change)el.classList.add('rephrased');
+      const word={el,part:p,lang,origin:block.origin};
+      if(p.kind==='label')el.dir='auto';
+      el.word=word; words.push(word);
+      el.dataset.node=p.node;el.dataset.kind=p.kind;
+      const tabKey=p.node+'-'+p.kind+'-'+(p.grammar||'');
+      word.index=seen.has(tabKey)||text==='.'?-1:0;
+      seen.add(tabKey);
+      if(other){
+        if(!other.some(q=>q.node===p.node && q.kind===p.kind && q.text===p.text &&
+            (!['input','rule','role','value'].includes(p.kind) || q.code===p.code)))
+          el.classList.add('edited');
+      }
+      if(p.kind==='label')parent.append(' ',document.createElement('br'));
+      if(p.text.endsWith(' '))parent.append(' ');
     }
-    if(!p.node){
-      if(p.text==='\n  ')cell.append(' ',document.createElement('br'));
-      else cell.append(p.text);
-      continue;
+    if(row.items){
+      const list=add(parent,'ul','','conditions '+row.kind);
+      for(const item of row.items)render(add(list,'li',''),item);
     }
-    const text=display[i].text.trim();
-    if(!text){cell.append(p.text);continue}
-    if(p.text.startsWith(' '))cell.append(' ');
-    const el=add(cell,'span',text,'word '+category(p.kind));
-    if(text.startsWith('‹') && text.endsWith('›')){
-      el.replaceChildren();
-      add(el,'span','‹','delimiter');
-      el.append(text.slice(1,-1));
-      add(el,'span','›','delimiter');
-    }
-    if(p.change)el.classList.add('rephrased');
-    const word={el,part:p,lang,origin:block.origin};
-    if(p.kind==='label')el.dir='auto';
-    el.word=word; words.push(word);
-    el.dataset.node=p.node;el.dataset.kind=p.kind;
-    const tabKey=p.node+'-'+p.kind+'-'+(p.grammar||'');
-    word.index=seen.has(tabKey)||text==='.'?-1:0;
-    seen.add(tabKey);
-    if(other){
-      if(!other.some(q=>q.node===p.node && q.kind===p.kind && q.text===p.text &&
-          (!['input','rule','role','value'].includes(p.kind) || q.code===p.code)))
-        el.classList.add('edited');
-    }
-    if(p.kind==='label')cell.append(' ',document.createElement('br'));
-    if(p.text.endsWith(' '))cell.append(' ');
   }
+  render(cell,block.rows||block);
 }
 function setInspection(enabled){
   for(const {el,part} of words){
@@ -135,7 +144,7 @@ function showBook(book,edition) {
   styledBook=book;styledEdition=edition;
   const shown=displayBlocks(edition);
   styleSummary(edition,shown);
-  for(const lang of Object.keys(shown))shown[lang]=valueClauses(shown[lang],lang);
+  for(const lang of Object.keys(shown))shown[lang]=valueClauses(shown[lang],lang,edition);
   byId('compactGuide').hidden=!book.audit||!Object.keys(shown).some(l=>activeRules(l).includes('headings'));
   trail.length=0;
   dismiss(); clearJump();
@@ -147,11 +156,11 @@ function showBook(book,edition) {
   const alternative=edition.amendment?.sameSource ? book.editions[0] :
     book.diff && book.editions.find(e=>e!==edition);
   const other=alternative&&displayBlocks(alternative);
-  if(other)for(const lang of Object.keys(other))other[lang]=valueClauses(other[lang],lang);
+  if(other)for(const lang of Object.keys(other))other[lang]=valueClauses(other[lang],lang,alternative);
   const names=new Map(Object.keys(shown).map(l=>[l,roleNames(edition,book.nouns,l)]));
   function layout(blocks,e){
     for(const [lang,list] of Object.entries(blocks)){
-      blocks[lang]=clauseLayout(e,list,lang);
+      blocks[lang]=clauseLayout(e,list,lang,conditionLayout);
     }
   }
   layout(shown,edition);

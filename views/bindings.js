@@ -1,3 +1,166 @@
+// A partial view of the checked printer's tree (Law/Prose/Document.lean).
+// Bind by occurrence, read arguments in signature order, keep pieces in
+// display order. A failed match leaves the entire printed block available.
+// This file has no DOM or locale dependencies.
+function projectionTree(block,edition){
+  const {origin,parts,kind}=block;
+  if(kind!=='clause'&&kind!=='assume')return;
+  const start=parts[0],end=parts.at(-1);
+  if(kind==='clause'){
+    if(start?.kind!=='label'||start.node!==origin+'.label'||end.node||end.text!=='.')return;
+  }else if(![start,end].every(p=>p?.kind==='assume'&&p.node===origin))return;
+  const pending=new Map(),position=new Map();
+  for(let i=1;i<parts.length-1;i++){
+    const p=parts[i];
+    if(p.mention||p.antecedent||p.layout||p.expanded)return;
+    if(!p.node){
+      if(/[^ (),\n]/.test(p.text))return;
+      continue;
+    }
+    position.set(p,i);
+    if(!pending.has(p.node))pending.set(p.node,[]);
+    pending.get(p.node).push(p);
+  }
+  // Distinguish an unsupported shape from a programming error.
+  const mismatch=Symbol();
+  function require(test){if(!test)throw mismatch}
+  function take(id){
+    const list=pending.get(id);
+    require(list);
+    pending.delete(id);
+    return list;
+  }
+  function single(id,kind){
+    const list=take(id);
+    require(list.length===1&&(!kind||list[0].kind===kind));
+    return list[0];
+  }
+  const sig=target=>edition.signatures?.[target];
+  const scope=new Map();
+  function bind(id){
+    const p=single(id,'role');
+    require(p.target===id&&p.slot===0&&p.code.includes(':'));
+    const x={kind:'role',p,sort:p.code.split(':').at(-1)};
+    scope.set(id,x);
+    return x;
+  }
+  function term(id,slot=0,sort){
+    const p=single(id);
+    require(p.slot===slot);
+    if(p.kind==='value'){
+      require(slot&&(!sort||p.target==='type.'+sort));
+      return {kind:'value',p,sort:p.target.slice(5)};
+    }
+    const binder=scope.get(p.target);
+    require(binder&&(!sort||binder.sort===sort)&&binder.p.code===p.code);
+    require(p.kind==='role'||(slot&&p.kind==='implicit'&&binder.heading));
+    return {kind:'role',p,sort:binder.sort};
+  }
+  function atom(id,list){
+    const p=list[0],test=p.kind==='same'||p.kind==='different';
+    require(list.every(q=>q.kind===p.kind&&q.target===p.target&&q.code===p.code&&q.pattern===p.pattern));
+    const fields=test?[[],[]]:sig(p.target);
+    require(fields);
+    const args=fields.map(([,sort],i)=>term(id+'.'+(i+1),i+1,sort));
+    // A predicate can surround its arguments, or put the last one first.
+    const pieces=list.concat(args.map(a=>a.p)).sort((a,b)=>position.get(a)-position.get(b));
+    const start=position.get(pieces[0]);
+    require(pieces.every((q,i)=>position.get(q)===start+i));
+    if(test)return {kind:p.kind,p,args,pieces};
+    const name=p.kind==='rule'?edition.references?.[p.target]?.name:p.target.slice(6);
+    require(name&&(p.kind==='rule'||p.target==='input.'+name));
+    const negative=p.code.startsWith('not ');
+    require(p.code.startsWith((negative?'not ':'')+name+'('));
+    return {kind:'call',p,name,negative,args,pieces};
+  }
+  function domain(id){
+    const p=single(id,'type');
+    require(p.target==='type.'+p.code);
+    return {kind:'type',p};
+  }
+  function negative(p,l){
+    if(l.kind!=='call')return {kind:'neg',p,l};
+    const first=position.get(p),last=position.get(l.pieces.at(-1))+1;
+    require(position.get(l.pieces[0])===first+2&&parts[first+1].text.trim()==='('&&
+      parts[last]?.text.trim()===')');
+    return {kind:'neg',p,l,pieces:parts.slice(first,last+1)};
+  }
+  function read(id,quantity=false){
+    if(quantity&&pending.get(id)?.[0].kind==='role')return term(id);
+    const list=take(id),p=list[0],kind=p.kind,left=id+'.l',right=id+'.r';
+    if(!quantity&&['rule','input','same','different'].includes(kind)){
+      const a=atom(id,list);
+      if(!pending.has(id+'.not'))return a;
+      require(a.kind==='call'&&!a.negative);
+      return negative(single(id+'.not','neg'),a);
+    }
+    if(quantity?kind==='count':['every','some','none'].includes(kind)){
+      require(list.length===2&&list[1].kind==='where');
+      const x=bind(left),body=read(right);
+      scope.delete(left);
+      return {kind,p,x,body};
+    }
+    if(quantity&&kind==='sum'){
+      require(list.length>=2&&list.at(-1).kind==='where');
+      const amount=bind(id+'.amount');
+      const indices=list.slice(1,-1).map((op,i)=>{
+        require(op.kind==='over');
+        return bind(i?left+'.'+i:left);
+      });
+      const body=read(right);
+      for(const x of [amount,...indices])scope.delete(x.p.node);
+      return {kind,p,amount,indices,body};
+    }
+    require(list.length===1);
+    if(!quantity&&kind==='neg')return negative(p,read(left));
+    if(quantity&&kind==='size')return {kind,p,l:domain(left)};
+    if(quantity&&kind==='number'){
+      if(pending.has(left))return {kind:'measured',p,unit:domain(left)};
+      require(/^\d+$/.test(p.code));
+      return {kind,p};
+    }
+    const cmp=['ge','gt','le','lt','eq'].includes(kind);
+    require(quantity?['mul','add','sub'].includes(kind):cmp||kind==='and'||kind==='or');
+    return {kind,p,l:read(left,quantity||cmp),r:read(right,quantity||cmp)};
+  }
+  try{
+    const witnesses=[];
+    let heading,intro;
+    if(kind==='clause'){
+      heading=origin.split('.')[0]+'.head';
+      const fields=sig(heading);
+      require(fields);
+      fields.forEach(([name,sort],i)=>scope.set(heading+'.'+(i+1),
+        {heading:true,sort,p:{code:name+':'+sort}}));
+      if(pending.has(origin+'.w')){
+        intro=single(origin+'.w','witness');
+        do witnesses.push(bind(intro.node+'.'+witnesses.length));
+        while(pending.has(intro.node+'.'+witnesses.length));
+      }
+    }
+    const body=read(origin+'.body');
+    if(!pending.size)return {heading,intro,witnesses,body};
+  }catch(error){
+    if(error!==mismatch)throw error;
+  }
+}
+
+function sameRole(arg,binder){
+  return arg?.kind==='role'&&binder?.kind==='role'&&arg.p.target===binder.p.node&&
+    arg.sort===binder.sort&&arg.p.code===binder.p.code;
+}
+
+// Flatten only adjacent equal operators. All other subtrees are indivisible.
+// A locale can restrict the admissible leaves without re-reading any paths.
+function conditionGroup(t,accept){
+  if(t.kind!=='and'&&t.kind!=='or')return accept(t)?{leaf:t}:undefined;
+  const {kind,p}=t,a=conditionGroup(t.l,accept),b=conditionGroup(t.r,accept);
+  if(!a||!b)return;
+  return {kind,p,
+    tests:[...(a.kind===kind?a.tests:[a]),...(b.kind===kind?b.tests:[b])],
+    joins:[...(a.kind===kind?a.joins:[]),p,...(b.kind===kind?b.joins:[])]};
+}
+
 // A layout hint, not a functional dependency. Only split the left spine
 // of a top-level conjunction. The leading positive calls must introduce
 // all the witnesses. Never split a nested test or a shared subject.
@@ -31,15 +194,13 @@ function functionsOf(edition,lang){
   const keys=new Map();
   for(const block of edition[lang]){
     if(block.kind!=='assume')continue;
-    const node=block.origin+'.body';
-    const at=(path,kind)=>block.parts.find(p=>p.node===node+path&&p.kind===kind);
-    if(!at('','every')||!at('.r','eq')||!at('.r.l','count')||at('.r.r','number')?.code!=='1')continue;
-    const test=at('.r.l.r','input');
-    if(!test||test.code.startsWith('not ')||at('.r.l.r.not','neg')||
-        at('.r.l.r.1','role')?.target!==node+'.l'||
-        at('.r.l.r.2','role')?.target!==node+'.r.l.l'||
-        block.parts.some(p=>p.node===test.node+'.3'))continue;
-    keys.set(test.target,block.origin);
+    const all=projectionTree(block,edition)?.body;
+    if(all?.kind!=='every'||all.body.kind!=='eq')continue;
+    const {l:count,r:n}=all.body;
+    if(count.kind!=='count'||n.kind!=='number'||n.p.code!=='1')continue;
+    const call=count.body;
+    if(call.kind==='call'&&!call.negative&&call.p.kind==='input'&&call.args.length===2&&
+       sameRole(call.args[0],all.x)&&sameRole(call.args[1],count.x))keys.set(call.p.target,block.origin);
   }
   return keys;
 }

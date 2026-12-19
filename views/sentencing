@@ -1,6 +1,8 @@
 language | en | he
 role s Stage | this stage | שלב זה
 role r Participant | the participant | המשתתף
+noun role s | singular | masculine singular
+noun role r | singular | masculine singular
 role m Years | minimum term | מספר שנות המינימום
 role u Years | maximum term | מספר שנות המקסימום
 role y Years | the proposed prison term | משך המאסר המוצע

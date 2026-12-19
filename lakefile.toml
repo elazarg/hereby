@@ -6,9 +6,14 @@ testDriver = "tests"
 [[lean_lib]]
 name = "Law"
 
+[[input_file]]
+name = "grammar"
+path = "views/grammar"
+
 [[lean_exe]]
 name = "law"
 root = "Main"
+needs = ["grammar"]
 
 [[lean_exe]]
 name = "tests"

@@ -1,0 +1,26 @@
+# One batch was made on each day. Only the batch from the failed test
+# day must be recalled. A reversed display can be detected by a self-test.
+type Batch = red, blue
+type Day = Mon, Tue
+input made(Batch,Day) closed
+yes made(red,Mon)
+yes made(blue,Tue)
+input failed(Day)
+vary failed(Mon) = monday
+vary failed(Tue) = not monday
+input reversed()
+vary reversed() = fault
+
+define recall(b:Batch)
+  under "Withdraw the affected batch" for d:Day if made(b,d) and failed(d)
+define alarm()
+  under "Self-test" if reversed()
+define reads_monday()
+  under "Normal indicator" if not reversed() and failed(@Mon)
+  under "Reversed indicator" if reversed() and not failed(@Mon)
+define always_one()
+  under "One batch in every account" if across every record (count b:Batch (recall(b)) = 1)
+define fixed_choice()
+  under "A fixed batch works throughout" if some b:Batch (across every record (recall(b)))
+define can_act()
+  under "Choose from both reports" if some b:Batch (across every record matching (reads_monday(), alarm()) (recall(b)))

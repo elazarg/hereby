@@ -1,0 +1,30 @@
+# Emergency repairs require six present and two thirds in favor.
+# Four vote yes, one no. On one reading abstentions count in the
+# denominator. The roll can be absent, even with a complete vote count.
+type Members = 4, 5, 6, 7
+unit Members = 1
+input votes(yesCount:Members,cast:Members) closed
+yes votes(4,5)
+input present(Members) closed
+input include_abstentions()
+vary include_abstentions() = strict
+vary present(5) = five
+vary present(6) = six
+vary present(7) = seven
+assume count n:Members (present(n)) <= 1
+assume count c:Members (some y:Members (votes(y,c))) = 1 and count y:Members (some c:Members (votes(y,c))) = 1
+assume every y:Members (every c:Members (not votes(y,c) or (c > 0 and y <= c and every n:Members (not present(n) or c <= n))))
+
+define attendance_known()
+  under "Roll available" for n:Members if present(n)
+define quorum() when attendance_known()
+  under "At least six" for n:Members if present(n) and n >= 6
+define fraction_known()
+  under "Votes cast or complete roll" if not include_abstentions() or attendance_known()
+define enough() when fraction_known()
+  under "Of those voting" for y:Members,c:Members if not include_abstentions() and votes(y,c) and 3 * y >= 2 * c
+  under "Of those present" for y:Members,c:Members,n:Members if include_abstentions() and votes(y,c) and present(n) and 3 * y >= 2 * n
+define authorized()
+  under "Emergency repair" if quorum() and enough()
+define both_failed()
+  under "Both objections" if not quorum() and not enough()

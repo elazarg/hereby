@@ -1,0 +1,12 @@
+type Person = Ada, Bo, Cy
+type Tick = 0, 1, 2
+type Parcel = tea, rice
+yes initial(Ada)
+yes handover(Ada,Bo,0)
+yes handover(Bo,Cy,0)
+yes handover(Bo,Cy,1)
+vary cancelled(Ada,0) = stop
+vary signed(tea,Ada,1) = first
+vary signed(tea,Bo,1) = second
+vary signed(tea,Bo,0) = early
+vary signed(rice,Bo,1) = other

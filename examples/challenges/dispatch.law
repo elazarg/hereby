@@ -1,0 +1,3 @@
+input signed(parcel:Parcel,actor:Person,tick:Tick) closed
+define released(x:Parcel)
+  under "Signature during custody" for p:Person,t:Tick if signed(x,p,t) and holds(p,t)

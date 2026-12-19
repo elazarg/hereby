@@ -1,0 +1,12 @@
+# A transfer takes effect on the next tick. Only a current custodian
+# can transfer. The log can contain attempts and conflicting grants.
+input initial(Person) closed
+input handover(Person,Person,Tick) closed
+input cancelled(Person,Tick) closed
+
+define transfers(p:Person,q:Person,t:Tick)
+  under "Valid instruction" if holds(p,t) and handover(p,q,t) and not cancelled(p,t)
+define holds(p:Person,t:Tick)
+  under "Initial custody" if t = 0 and initial(p)
+  under "Continuation" for s:Tick if s + 1 = t and holds(p,s) and not some q:Person (transfers(p,q,s))
+  under "New custodian" for s:Tick,q:Person if s + 1 = t and transfers(q,p,s)

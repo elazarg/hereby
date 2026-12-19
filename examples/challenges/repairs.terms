@@ -1,0 +1,13 @@
+language | en | he
+role y Members | the number in favor | מספר התומכים
+role c Members | the number voting | מספר המצביעים
+role n Members | the attendance | מספר הנוכחים
+votes | $1 support the proposal out of $2 votes | $1 תמכו בהצעה מתוך $2 קולות
+present | $1 members attended | נכחו $1 חברים
+include_abstentions | abstentions enter the denominator | נמנעים נכללים במניין הקולות
+attendance_known | the roll is available | רשימת הנוכחים זמינה
+quorum | a quorum is present | יש מניין חוקי
+fraction_known | the denominator is known | המכנה ידוע
+enough | the required fraction supports the proposal | הרוב הדרוש תומך בהצעה
+authorized | emergency repairs are authorized | התיקונים הדחופים מאושרים
+both_failed | both objections hold | שתי ההשגות מתקבלות

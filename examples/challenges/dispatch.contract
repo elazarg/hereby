@@ -1,0 +1,2 @@
+define signed_release(x:Parcel)
+  under "An authorized signature for that parcel" if not released(x) or some p:Person (some t:Tick (signed(x,p,t) and holds(p,t)))

@@ -6,7 +6,8 @@ import subprocess
 import tempfile
 from catalogue import catalogue
 
-LAW = ".lake/build/bin/law"
+ASSETS = Path(__file__).resolve().parent
+LAW = ASSETS.parent / ".lake/build/bin/law"
 BOOKS = [
     ("sentencing", "Aiding an attempt", "examples/properties/sentencing.parts",
      "In this hypothetical example the attempt loses the statutory minimum under §27. "
@@ -591,12 +592,13 @@ def payload_of(data):
 
 
 def standalone(path):
-    template = Path("views/standalone.html").read_text(encoding="utf-8")
+    """Render a caller's book with the assets and executable of this checkout."""
+    template = (ASSETS / "standalone.html").read_text(encoding="utf-8")
     model = json.loads(run(LAW, "explore", path))
     source = run(LAW, "source", path)
     payload = payload_of(dict(title=path.name, model=model, source=source))
     for token, file in [("CIRCUIT", "circuit.js"), ("READINGS", "readings.js"), ("EXPLORE", "explore.js"), ("EXPLORE_CSS", "explore.css")]:
-        template = template.replace(f"/*{token}*/", Path("views", file).read_text(encoding="utf-8"))
+        template = template.replace(f"/*{token}*/", (ASSETS / file).read_text(encoding="utf-8"))
     return template.replace("/*BOOK*/{}", payload)
 
 
@@ -642,7 +644,7 @@ if __name__ == "__main__":
     parser.add_argument("book", nargs="?", type=Path, help="Explore just this book, with no vocabulary required")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    run("lake", "build", "law")
+    subprocess.run(["lake", "build", "law"], cwd=ASSETS.parent, check=True, stdout=subprocess.PIPE)
     page = standalone(args.book) if args.book else collection()
     out = args.out or Path(".lake/explore/index.html" if args.book else ".lake/audit/index.html")
     out.parent.mkdir(exist_ok=True, parents=True)

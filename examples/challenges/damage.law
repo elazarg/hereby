@@ -1,0 +1,12 @@
+type Loss = stock, floor
+type Incident = pipe, storm
+type Damage = 3, 4
+type Award = 0, 3, 4, 5
+yes amount(stock,4)
+yes amount(floor,3)
+yes insured(stock)
+vary insured(floor) = covered
+yes arose(stock,pipe)
+vary arose(floor,pipe) = same
+vary arose(floor,storm) = not same
+type Total = 4, 5, 7

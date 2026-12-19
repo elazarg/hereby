@@ -1,0 +1,5 @@
+# One repair claim and the committee meeting on that claim. The clerk
+# may release the entire amount under one of two grants of authority.
+define may_pay(total:Total)
+  under "Standing authority" if due(total) and total <= 5:Total
+  under "Committee approval" if due(total) and total > 5:Total and authorized()

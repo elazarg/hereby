@@ -1,0 +1,18 @@
+# One policy. Pay up to five crowns per incident, then add the awards.
+unit Damage = crown
+unit Award = crown
+input arose(loss:Loss,incident:Incident) closed
+input amount(loss:Loss,damage:Damage) closed
+input insured(Loss) closed
+assume every x:Loss (count i:Incident (arose(x,i)) = 1 and count d:Damage (amount(x,d)) = 1)
+assume every d:Damage (d > 0:Damage)
+
+define counted(x:Loss,i:Incident,d:Damage)
+  under "Covered loss" if insured(x) and arose(x,i) and amount(x,d)
+define payment(i:Incident,a:Award)
+  under "Actual loss" if a = sum x:Loss,d:Damage (counted(x,i,d)) and a <= 5:Award
+  under "Incident limit" if a = 5:Award and sum x:Loss,d:Damage (counted(x,i,d)) > 5:Award
+
+unit Total = crown
+define due(total:Total)
+  under "Combine incident payments" if every i:Incident (some a:Award (payment(i,a))) and total = sum i:Incident,a:Award (payment(i,a))

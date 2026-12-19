@@ -99,6 +99,14 @@ function checkReadings(book,first,second,name,args){
 }
 
 try{
+  // A separate client can build an explorer from its own directory.
+  // Replay the exported source independently, as for the catalogue.
+  const standalone=path.join(work,'fund.html');
+  execFileSync('python3',['-B',path.resolve('views/audit.py'),'fund.parts','--out',standalone],
+               {cwd:'examples/challenges'});
+  const line=fs.readFileSync(standalone,'utf8').split('\n').find(s=>s.startsWith('const book='));
+  const fund=JSON.parse(line.slice('const book='.length,-1));
+  include('fund',fund.source,fund.model);
   assert.deepEqual(checkReadings('sentencing',0,0,'floor_reversal',['attempt']),[]);
   assert.deepEqual(checkReadings('overtime',0,0,'exempt',['driver']),[]);
   assert.equal(checkReadings('overtime',0,0,'protected',['driver']),undefined);

@@ -90,6 +90,8 @@ python3 -B views/audit.py books/ledger.law
 python3 -B views/audit.py examples/properties/sentencing.parts --out .lake/terms.html
 ```
 
+For a book in another directory, invoke the script by its path from there. For example, from `examples/challenges` run `python3 -B ../../views/audit.py fund.parts --out ../../.lake/fund.html`. Book and output paths resolve from the caller’s directory. The CLI also carries its own grammar. Lake tracks changes to [the grammar](grammar) when rebuilding the executable.
+
 The first command writes `.lake/explore/index.html`. Both use the same controls as the collection. They need no catalogue entry, natural language vocabulary or named questions. The standalone page links directly to the compact source. Run `.lake/build/bin/law explore BOOK` for just the [portable program](../Law/Explore.lean).
 
 Every displayed program contains the record, including closed-world defaults. Only share a page if the reader may see its complete contents. The catalogue is a set of public examples.

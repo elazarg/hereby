@@ -1,0 +1,2 @@
+define unique_custody(t:Tick)
+  under "One custodian at every observation" if count p:Person (holds(p,t)) = 1

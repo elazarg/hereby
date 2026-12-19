@@ -1,0 +1,11 @@
+define single_payment(i:Incident)
+  under "One result including zero" if count a:Award (payment(i,a)) = 1
+# Compare directly to the evidence so a missing counted row is detectable.
+define paid_in_full(i:Incident)
+  under "Pay the whole covered amount up to the limit" if every a:Award (not payment(i,a) or (a <= 5:Award and a <= sum x:Loss,d:Damage (arose(x,i) and insured(x) and amount(x,d)) and (a = 5:Award or a = sum x:Loss,d:Damage (arose(x,i) and insured(x) and amount(x,d)))))
+define no_windfall()
+  under "Total cannot exceed covered damage" if sum i:Incident,a:Award (payment(i,a)) <= sum x:Loss,d:Damage (insured(x) and amount(x,d))
+define result_available()
+  under "One final amount" if count total:Total (due(total)) = 1
+define total_matches()
+  under "Each reported total reconciles" if every total:Total (not due(total) or total = sum i:Incident,a:Award (payment(i,a)))

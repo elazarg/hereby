@@ -135,14 +135,17 @@ private def vocabulary (file : String) : IO Text.Lexicon := do
   if file == "-" then return {}
   getResult (Text.Lexicon.read (← IO.FS.readFile file))
 
+-- The grammar travels with the CLI. Book vocabularies remain client files.
+private def grammar : String := include_str "views/grammar"
+
 private def language (lang terms : String) : IO Prose.Vocabulary := do
   if terms.startsWith "@" && terms.endsWith ".parts" then
     let a ← Compose.load (terms.drop 1).toString
-    return ← a.vocabulary lang (← IO.FS.readFile "views/grammar")
+    return ← a.vocabulary lang grammar
   let paths := if ← System.FilePath.pathExists terms then [terms] else terms.splitOn ","
   let tables ← paths.mapM fun (file : String) => do
     getResult (Prose.locatedColumn lang file (← IO.FS.readFile file))
-  getResult (Prose.fromColumns lang (← IO.FS.readFile "views/grammar") tables.flatten)
+  getResult (Prose.fromColumns lang grammar tables.flatten)
 
 private inductive Reader where
   | notationBook (v : Text.Lexicon)
@@ -307,7 +310,7 @@ def main (args : List String) : IO UInt32 := do
           | _ => throw (IO.userError usage)
         let assembly ← loadSource read file
         let v ← if terms == "@" then
-            assembly.vocabulary lang (← IO.FS.readFile "views/grammar")
+            assembly.vocabulary lang grammar
           else language lang terms
         let v := {v with style}
         let book := assembly.book

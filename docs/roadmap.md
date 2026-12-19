@@ -32,7 +32,7 @@ The default builds the executable, runs the Lean tests and tests the source-case
 
 Add `--legacy` for the [comparison with the archived engine](kernel.md#what-we-compare) and `--reader` to regenerate the local [reader](../views/README.md) and test it in Chromium. The reader checks need Node, the Playwright module and its Chromium browser or a compatible executable selected with `CHROMIUM`. The reader checks also exercise the independent snapshot verifier. Add `--external` for the SQLite comparison. It needs Python with SQLite date modifiers `floor` and `ceiling`. The reader gate also rebuilds the [attributed overtime example](../examples/edition/README.md) offline. Add `--research` for the bitset and confidence checks. The option `--all` includes these four groups. It does not fetch the source websites or require a separate lawbook checkout. Use `--israel PATH` to add the [pinned civil-law client](../examples/issues/README.md) when that Git repository is available. None of these commands publishes a site.
 
-The first review increased coverage from 509 to 617 source expectations. The current suite has 703 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The first review increased coverage from 509 to 617 source expectations. The current suite has 723 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
 ## 1 · Review the books before expanding them
 

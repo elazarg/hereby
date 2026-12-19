@@ -23,7 +23,7 @@ no title(שעון,ראובן)
 ? ask owner(שעון,שמעון) --without 1 Entitled to possess = never
 ? ask owner(מפתח,שמעון) = pending possession_right(מפתח,שמעון)
 ? ask owner(שעון,ראובן) = pending possession_right(שעון,ראובן)
-? ask returned_to(שעון,שמעון) = pending handover(שעון,לוי,שמעון)
+? ask returned_to(לוי,שעון,שמעון) = pending handover(שעון,לוי,שמעון)
 ? ask presumed_for(שעון,שמעון) = pending presumed_abandonment(שעון,שמעון)
 
 == Shared, equal and disjoint sets of statutory owners with different grounds
@@ -68,10 +68,13 @@ no presumed_abandonment(שעון,שמעון)
 yes reported(שעון,ראובן)
 yes timely_notice(שעון,ראובן)
 no reported(שעון,לוי)
-? ask returned_to(ארנק,שמעון) = always
-? ask returned_to(שעון,שמעון) = never
-? ask returned_to(שעון,ראובן) = never
-? ask returned_to_any(שעון) = never
+? ask returned_to(לוי,ארנק,שמעון) = always
+? ask returned_to(ראובן,שעון,שמעון) = always
+? ask returned_to(לוי,שעון,שמעון) = never
+? ask finder_returned_to(שעון,שמעון) = never
+? ask owner_received(שעון,שמעון) = always
+? ask returned_to(לוי,שעון,ראובן) = never
+? ask returned_to_any(לוי,שעון) = never
 ? ask each_returned_or_presumed(שעון) = never
 ? ask presumed_for_any(שעון) = never
 ? ask notified_police(שעון) = never
@@ -91,8 +94,8 @@ yes presumed_abandonment(ארנק,שמעון)
 no reported(ארנק,לוי)
 vary one_return_suffices() = one
 vary one_presumption_suffices() = single
-? ask returned_to_any(ארנק) = always
-? ask returned_to_all(ארנק) = not joint
+? ask returned_to_any(לוי,ארנק) = always
+? ask returned_to_all(לוי,ארנק) = not joint
 ? ask presumed_for_any(ארנק) = joint
 ? ask presumed_for_all(ארנק) = never
 ? ask each_returned_or_presumed(ארנק) = always
@@ -112,7 +115,7 @@ yes handover(מפתח,ראובן,שמעון)
 yes handover(מפתח,ראובן,לוי)
 yes presumed_abandonment(מפתח,שמעון)
 yes presumed_abandonment(מפתח,לוי)
-? ask returned_to_all(מפתח) = always
+? ask returned_to_all(ראובן,מפתח) = always
 ? ask returned_to_owner(מפתח) = always
 ? ask presumed_for_all(מפתח) = always
 ? ask finder_duty(מפתח) = never
@@ -126,7 +129,59 @@ no possession_right(ארנק,שמעון)
 no possession_right(ארנק,לוי)
 ? ask common_owner(ארנק,ארנק) = never
 ? ask same_owners(ארנק,ארנק) = always
-? ask returned_to_all(ארנק) = never
+? ask returned_to_all(לוי,ארנק) = never
 ? ask presumed_for_all(ארנק) = never
 ? ask each_returned_or_presumed(ארנק) = never
 ? ask finder_duty(ארנק) = always
+
+== The key reaches Shimon either way. Only Reuven is the finder. Levi acts independently.
+yes title(מפתח,שמעון)
+no title(מפתח,ראובן)
+no possession_right(מפתח,ראובן)
+no title(מפתח,לוי)
+no possession_right(מפתח,לוי)
+no presumed_abandonment(מפתח,שמעון)
+vary handover(מפתח,ראובן,שמעון) = by_finder
+vary handover(מפתח,לוי,שמעון) = not by_finder
+no handover(מפתח,שמעון,שמעון)
+no handover(מפתח,ראובן,ראובן)
+no handover(מפתח,ראובן,לוי)
+no handover(מפתח,לוי,ראובן)
+no handover(מפתח,לוי,לוי)
+no handover(מפתח,שמעון,ראובן)
+no handover(מפתח,שמעון,לוי)
+vary reported(מפתח,ראובן) = notice
+yes timely_notice(מפתח,ראובן)
+? ask returned_to(ראובן,מפתח,שמעון) = by_finder
+? ask returned_to(לוי,מפתח,שמעון) = not by_finder
+? ask owner_received(מפתח,שמעון) = always
+? why owner_received(מפתח,שמעון) = Receipt from any sender [sender=ראובן]; Receipt from any sender [sender=לוי]
+? ask finder_returned_to(מפתח,שמעון) = by_finder
+? ask returned_to_owner(מפתח) = by_finder
+? ask finder_duty(מפתח) = always
+? ask finder.met(מפתח) = by_finder or notice
+? ask finder.unmet(מפתח) = not by_finder and not notice
+
+== Receipt is settled even while the finder's own handover is missing
+yes title(מפתח,שמעון)
+yes handover(מפתח,לוי,שמעון)
+? ask owner_received(מפתח,שמעון) = always
+? ask finder_returned_to(מפתח,שמעון) = pending handover(מפתח,ראובן,שמעון)
+
+== Every owner received the wallet, yet no one sender returned it to both owners
+yes title(ארנק,ראובן)
+yes title(ארנק,שמעון)
+no title(ארנק,לוי)
+no possession_right(ארנק,לוי)
+yes handover(ארנק,לוי,ראובן)
+no handover(ארנק,לוי,שמעון)
+yes handover(ארנק,ראובן,שמעון)
+no handover(ארנק,ראובן,ראובן)
+no handover(ארנק,שמעון,שמעון)
+no one_return_suffices()
+? ask owner_received(ארנק,ראובן) = always
+? ask owner_received(ארנק,שמעון) = always
+? ask returned_to_all(לוי,ארנק) = never
+? ask returned_to_all(ראובן,ארנק) = never
+? ask returned_to_all(שמעון,ארנק) = never
+? ask returned_to_owner(ארנק) = never

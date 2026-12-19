@@ -20,16 +20,23 @@ define prompt(i:Item)
   under "Prompt first notice by the finder" for f:Person if original_finder(i,f) and reported(i,f) and timely_notice(i,f)
 category prompt = Assessment
 
-define returned_to(i:Item,p:Person)
-  under "Handover to this owner" for f:Person if owner(i,p) and original_finder(i,f) and handover(i,f,p)
+# A return to a §1 owner can be made by someone other than the finder.
+# Only the conduct test below restricts the sender to the original finder.
+define returned_to(sender:Person,i:Item,recipient:Person)
+  under "Handover to this owner" if handover(i,sender,recipient) and owner(i,recipient)
+category returned_to = Event
+define owner_received(i:Item,recipient:Person)
+  under "Receipt from any sender" for sender:Person if returned_to(sender,i,recipient)
+define finder_returned_to(i:Item,recipient:Person)
+  under "Receipt from the finder" for f:Person if original_finder(i,f) and returned_to(f,i,recipient)
 define presumed_for(i:Item,p:Person)
   under "Presumption for this owner" if owner(i,p) and presumed_abandonment(i,p)
 
 # Each test of all owners requires a nonempty set.
-define returned_to_any(i:Item)
-  under "One recipient qualifies" for p:Person if returned_to(i,p)
-define returned_to_all(i:Item)
-  under "No owner missed" if returned_to_any(i) and every p:Person (not owner(i,p) or returned_to(i,p))
+define returned_to_any(sender:Person,i:Item)
+  under "One recipient qualifies" for p:Person if returned_to(sender,i,p)
+define returned_to_all(sender:Person,i:Item)
+  under "No owner missed" if returned_to_any(sender,i) and every p:Person (not owner(i,p) or returned_to(sender,i,p))
 define presumed_for_any(i:Item)
   under "One presumption" for p:Person if presumed_for(i,p)
 define presumed_for_all(i:Item)
@@ -40,8 +47,8 @@ define presumed_for_all(i:Item)
 input one_return_suffices() open
 input one_presumption_suffices() open
 define returned_to_owner(i:Item)
-  under "Return to one" if one_return_suffices() and returned_to_any(i)
-  under "Return to all" if not one_return_suffices() and returned_to_all(i)
+  under "Return to one" for f:Person if one_return_suffices() and original_finder(i,f) and returned_to_any(f,i)
+  under "Return to all" for f:Person if not one_return_suffices() and original_finder(i,f) and returned_to_all(f,i)
 category returned_to_owner = Event
 define abandoned_for_value(i:Item)
   under "Presumption for one" if one_presumption_suffices() and presumed_for_any(i)
@@ -70,4 +77,4 @@ define same_owners(i:Item,j:Item)
 # Compare a condition per person with the two tests over the whole set.
 # This diagnostic has no effect on the duty or its performance.
 define each_returned_or_presumed(i:Item)
-  under "Test each person separately" if some p:Person (owner(i,p)) and every p:Person (not owner(i,p) or (returned_to(i,p) or presumed_for(i,p)))
+  under "Test each person separately" if some p:Person (owner(i,p)) and every p:Person (not owner(i,p) or (finder_returned_to(i,p) or presumed_for(i,p)))

@@ -320,23 +320,27 @@ async function run(browser){
   assert.deepEqual((await tallies()).slice(4,7),['No','No','No']);
   await click('#switches input[title=abandoned]');
   assert.deepEqual((await tallies()).slice(4,7),['Yes','Yes','No']);
+  // Change the sender alone. The same person gets the very same key.
+  assert.deepEqual((await tallies()).slice(7,10),['Yes','Yes','No']);
   await click('#switches input[title=returned]');
-  assert.deepEqual((await tallies()).slice(4,7),['Yes','No','Yes']);
+  assert.deepEqual((await tallies()).slice(4,10),['Yes','No','Yes','Yes','No','Yes']);
   await click('#audit summary');
   assert.match(await page.innerText('#comparison'),/finder.met\(ארנק\)/);
   assert.match(await page.textContent('#comparison details'),/oneReturn=false/);
+  await page.selectOption('#omit',{index:1});
+  assert.match(await page.innerText('#comparison'),/finder.met\(מפתח\)/);
   await page.selectOption('#askRole',{index:1});
   assert.match(await page.innerText('#comparison'),/same within each group/);
   await click('#audit summary');
   // One wallet, two holders. Vary the two readings independently.
-  assert.deepEqual((await tallies()).slice(9,15),['Yes','Yes','No','Yes','Yes','Yes']);
+  assert.deepEqual((await tallies()).slice(12,18),['Yes','Yes','No','Yes','Yes','Yes']);
   assert.deepEqual((await tallies()).slice(-6),['Yes','Yes','No','No','No','No']);
   await click('#switches input[title=onePresumption]');
   assert.deepEqual((await tallies()).slice(-3),['Yes','Yes','No']);
   await click('#switches input[title=oneReturn]');
   assert.deepEqual((await tallies()).slice(-3),['Yes','No','Yes']);
   await click('#switches input[title=joint]');
-  assert.equal((await tallies())[14],'No');
+  assert.equal((await tallies())[17],'No');
   assert.deepEqual((await tallies()).slice(-6),['No','Yes','Yes','Yes','Yes','No']);
   await page.keyboard.press('Escape');
   await go('lost?ask=owner(שעון,ראובן)');

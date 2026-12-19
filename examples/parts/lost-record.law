@@ -36,7 +36,8 @@ no handover(שעון,לוי,ראובן)
 no handover(שעון,לוי,שמעון)
 no handover(שעון,לוי,לוי)
 
-# Key. Reuven found the key belonging to Shimon.
+# Key. Shimon got the key back, either from Reuven, its finder,
+# or from Levi acting independently. The record varies only the sender.
 no title(מפתח,ראובן)
 yes title(מפתח,שמעון)
 no title(מפתח,לוי)
@@ -59,7 +60,7 @@ no handover(מפתח,שמעון,ראובן)
 no handover(מפתח,שמעון,שמעון)
 no handover(מפתח,שמעון,לוי)
 no handover(מפתח,לוי,ראובן)
-no handover(מפתח,לוי,שמעון)
+vary handover(מפתח,לוי,שמעון) = not returned
 no handover(מפתח,לוי,לוי)
 
 # Wallet. Levi handed it to Reuven. Only Shimon may be a second title holder.

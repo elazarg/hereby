@@ -1,0 +1,38 @@
+# One proceeding, assessed separately for each chamber. The membership
+# denominator is supplied after any vacancy determinations. Abstentions
+# count toward attendance. A request for a recorded vote is independent.
+unit Count = 1
+input membership(Chamber,Count) closed
+input present(Chamber,Count) closed
+input favor(Chamber,Count) closed
+input against(Chamber,Count) closed
+input requesting(Chamber,Count) closed
+assume every z:Count (z >= 0)
+assume every h:Chamber (count z:Count (membership(h,z)) <= 1 and count z:Count (present(h,z)) <= 1 and count z:Count (favor(h,z)) <= 1 and count z:Count (against(h,z)) <= 1 and count z:Count (requesting(h,z)) <= 1)
+assume every h:Chamber (every members:Count (not membership(h,members) or (members > 0 and every attendees:Count (not present(h,attendees) or attendees <= members))))
+assume every h:Chamber (every attendees:Count (not present(h,attendees) or (every demands:Count (not requesting(h,demands) or demands <= attendees) and sum yeses:Count (favor(h,yeses)) + sum nays:Count (against(h,nays)) <= attendees)))
+
+define attendance_reported(h:Chamber)
+  under "Membership and attendance" if some z:Count (membership(h,z)) and some z:Count (present(h,z))
+define business_quorum(h:Chamber) when attendance_reported(h)
+  under "I.5.1 Majority" for members:Count,attendees:Count if membership(h,members) and present(h,attendees) and 2 * attendees > members
+define votes_recorded(h:Chamber)
+  under "Both sides reported" if some z:Count (favor(h,z)) and some z:Count (against(h,z))
+define divided(h:Chamber) when votes_recorded(h)
+  under "Equal affirmative and negative votes" for z:Count if favor(h,z) and against(h,z) and z > 0
+define vice_vote()
+  under "I.3.4 Equally divided Senate" if business_quorum(@Senate) and divided(@Senate)
+input vice_absent() open
+input vice_exercising_presidency() open
+define pro_tempore()
+  under "I.3.5 Absence" if vice_absent()
+  under "I.3.5 Presidential powers" if vice_exercising_presidency()
+input include_abstentions() open
+define expulsion_threshold(h:Chamber) when votes_recorded(h)
+  under "I.5.2 Members voting" for yeses:Count,nays:Count if business_quorum(h) and not include_abstentions() and favor(h,yeses) and against(h,nays) and yeses > 0 and yeses >= 2 * nays
+  under "I.5.2 Members present" for yeses:Count,attendees:Count if business_quorum(h) and include_abstentions() and favor(h,yeses) and present(h,attendees) and 3 * yeses >= 2 * attendees
+define request_reported(h:Chamber)
+  under "Attendance and request" if some z:Count (present(h,z)) and some z:Count (requesting(h,z))
+define journal_required(h:Chamber) when request_reported(h)
+  under "I.5.3 One fifth of those present" for demands:Count,attendees:Count if requesting(h,demands) and present(h,attendees) and demands > 0 and 5 * demands >= attendees
+category journal_required = Obligation

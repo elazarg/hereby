@@ -1,0 +1,126 @@
+# One measure is one classified act. Split a bill into its operative
+# provisions. A means and the end it serves may be different acts.
+type Action = collect, spend, borrow, regulate, establish, coin, fix, punish, secure, constitute, declare, issue, raise, support, maintain, call, organize, arm, discipline, govern, legislate, suspend, withdraw, grant, enter, emit, require, engage, other
+type Subject = tax, duty, impost, excise, capita, income, money, commerce, naturalization, bankruptcy, coinage, foreign_coin, standards, counterfeiting, securities, post_office, post_road, writing, discovery, tribunal, piracy, felony, international_offence, war, privateering, captures, army, navy, militia, district, site, habeas, attainder, retroactive, imports, exports, port, vessel, treasury, nobility, treaty, alliance, confederation, bills_of_credit, tender, contract, tonnage, troops, warships, compact
+type Purpose = debts, defence, welfare, progress, execution, insurrection, invasion, buildings
+type Nexus = interstate, foreign, tribal, high_seas, domestic, federal, state
+input act(Measure,Action) closed
+input concerns(Measure,Subject) closed
+input serves(Measure,Purpose) closed
+input nexus(Measure,Nexus) closed
+assume every m:Measure (count a:Action (act(m,a)) = 1)
+
+# The record classifies the subject and object of the act. A grant
+# answers the power question even where a separate prohibition applies.
+input uniform(Measure) open
+input national_credit(Measure) open
+input exclusive(Measure) open
+input limited_term(Measure) open
+input author_right(Measure) open
+input inventor_right(Measure) open
+input inferior(Measure) open
+input federal_service(Measure) open
+input seat_of_government(Measure) open
+input ceded(Measure) open
+input accepted(Measure) open
+input within_district_limit(Measure) open
+input purchased(Measure) open
+input legislature_consents(Measure) open
+input necessary_for(Measure,Measure) closed
+input proper_for(Measure,Measure) closed
+input further_grant(Measure) open
+category further_grant = Assessment
+
+define revenue_levy(m:Measure)
+  under "I.8.1 Levies subject to uniformity" if act(m,@collect) and (concerns(m,@duty) or concerns(m,@impost) or concerns(m,@excise))
+define income_power(m:Measure)
+  under "XVI Income from any source" if act(m,@collect) and concerns(m,@income)
+define fiscal_power(m:Measure)
+  under "I.8.1 Taxation" if act(m,@collect) and (concerns(m,@tax) or concerns(m,@capita))
+  under "I.8.1 Duties imposts excises" if revenue_levy(m)
+  under "I.8.1 Expenditure purposes" if act(m,@spend) and (serves(m,@debts) or serves(m,@defence) or serves(m,@welfare))
+define credit_power(m:Measure)
+  under "I.8.2 Federal credit" if act(m,@borrow) and concerns(m,@money) and national_credit(m)
+define commerce_power(m:Measure)
+  under "I.8.3 Foreign commerce" if act(m,@regulate) and concerns(m,@commerce) and nexus(m,@foreign)
+  under "I.8.3 Interstate commerce" if act(m,@regulate) and concerns(m,@commerce) and nexus(m,@interstate)
+  under "I.8.3 Tribal commerce" if act(m,@regulate) and concerns(m,@commerce) and nexus(m,@tribal)
+define uniform_law_power(m:Measure)
+  under "I.8.4 Naturalization" if act(m,@establish) and concerns(m,@naturalization) and uniform(m)
+  under "I.8.4 Bankruptcy" if act(m,@establish) and concerns(m,@bankruptcy) and uniform(m)
+define monetary_power(m:Measure)
+  under "I.8.5 Coinage" if act(m,@coin) and concerns(m,@money)
+  under "I.8.5 Coin valuation" if act(m,@fix) and (concerns(m,@coinage) or concerns(m,@foreign_coin))
+  under "I.8.5 Standards" if act(m,@fix) and concerns(m,@standards)
+define counterfeiting_power(m:Measure)
+  under "I.8.6 Counterfeiting federal instruments" if act(m,@punish) and concerns(m,@counterfeiting) and nexus(m,@federal) and (concerns(m,@securities) or concerns(m,@coinage))
+define postal_power(m:Measure)
+  under "I.8.7 Postal facilities" if act(m,@establish) and (concerns(m,@post_office) or concerns(m,@post_road))
+define creative_power(m:Measure)
+  under "I.8.8 Writings" if act(m,@secure) and serves(m,@progress) and exclusive(m) and limited_term(m) and concerns(m,@writing) and author_right(m)
+  under "I.8.8 Discoveries" if act(m,@secure) and serves(m,@progress) and exclusive(m) and limited_term(m) and concerns(m,@discovery) and inventor_right(m)
+define court_power(m:Measure)
+  under "I.8.9 Inferior tribunals" if act(m,@constitute) and concerns(m,@tribunal) and inferior(m)
+define offences_power(m:Measure)
+  under "I.8.10 High seas" if act(m,@punish) and nexus(m,@high_seas) and (concerns(m,@piracy) or concerns(m,@felony))
+  under "I.8.10 Law of nations" if act(m,@punish) and concerns(m,@international_offence)
+define war_power(m:Measure)
+  under "I.8.11 Declaration" if act(m,@declare) and concerns(m,@war)
+  under "I.8.11 Letters of marque" if act(m,@issue) and concerns(m,@privateering)
+  under "I.8.11 Captures" if act(m,@regulate) and concerns(m,@captures)
+define army_power(m:Measure)
+  under "I.8.12 Armies" if (act(m,@raise) or act(m,@support) or act(m,@spend)) and concerns(m,@army)
+define navy_power(m:Measure)
+  under "I.8.13 Naval establishment" if (act(m,@establish) or act(m,@maintain) or act(m,@spend)) and concerns(m,@navy)
+define forces_power(m:Measure)
+  under "I.8.14 Military rules" if act(m,@regulate) and (concerns(m,@army) or concerns(m,@navy))
+define call_power(m:Measure)
+  under "I.8.15 Purposes of a call" if act(m,@call) and concerns(m,@militia) and (serves(m,@execution) or serves(m,@insurrection) or serves(m,@invasion))
+define militia_power(m:Measure)
+  under "I.8.16 Organization arms discipline" if concerns(m,@militia) and (act(m,@organize) or act(m,@arm) or act(m,@discipline))
+  under "I.8.16 Federal service" if concerns(m,@militia) and act(m,@govern) and federal_service(m)
+define enclave_power(m:Measure)
+  under "I.8.17 Federal seat" if act(m,@legislate) and concerns(m,@district) and seat_of_government(m) and ceded(m) and accepted(m) and within_district_limit(m)
+  under "I.8.17 Purchased site" if act(m,@legislate) and concerns(m,@site) and purchased(m) and legislature_consents(m) and serves(m,@buildings)
+
+# The post-ratification formulation. The objective and the assessment
+# must refer to the same amendment. XVIII belongs to the dated assembly.
+type Protection = abolition, reconstruction, racial_ballot, equal_ballot, district_vote, tax_ballot, adult_ballot
+input implements(Measure,Protection) closed
+input appropriate(Measure,Protection) open
+category appropriate = Assessment
+define enforcement_power(m:Measure,protection:Protection)
+  under "XIII.2 Enforcement" if protection = @abolition and implements(m,protection) and appropriate(m,protection)
+  under "XIV.5 Enforcement" if protection = @reconstruction and implements(m,protection) and appropriate(m,protection)
+  under "XV.2 Enforcement" if protection = @racial_ballot and implements(m,protection) and appropriate(m,protection)
+  under "XIX Enforcement" if protection = @equal_ballot and implements(m,protection) and appropriate(m,protection)
+  under "XXIII.2 Enforcement" if protection = @district_vote and implements(m,protection) and appropriate(m,protection)
+  under "XXIV.2 Enforcement" if protection = @tax_ballot and implements(m,protection) and appropriate(m,protection)
+  under "XXVI.2 Enforcement" if protection = @adult_ballot and implements(m,protection) and appropriate(m,protection)
+
+# Positive recursion. A chain of means needs a vested end. Necessary
+# and proper must be established with respect to the same end.
+define incidental_power(m:Measure)
+  under "I.8.18 Means to a vested end" for end:Measure if necessary_for(m,end) and proper_for(m,end) and delegated(end)
+define delegated(m:Measure)
+  under "I.8 Revenue" if fiscal_power(m)
+  under "I.8 Credit" if credit_power(m)
+  under "I.8 Commerce" if commerce_power(m)
+  under "I.8 Uniform laws" if uniform_law_power(m)
+  under "I.8 Currency" if monetary_power(m)
+  under "I.8 Counterfeiting" if counterfeiting_power(m)
+  under "I.8 Post" if postal_power(m)
+  under "I.8 Intellectual property" if creative_power(m)
+  under "I.8 Courts" if court_power(m)
+  under "I.8 Offences" if offences_power(m)
+  under "I.8 War" if war_power(m)
+  under "I.8 Armies" if army_power(m)
+  under "I.8 Navy" if navy_power(m)
+  under "I.8 Forces" if forces_power(m)
+  under "I.8 Militia call" if call_power(m)
+  under "I.8 Militia governance" if militia_power(m)
+  under "I.8 District or site" if enclave_power(m)
+  under "I.8 Incidental authority" if incidental_power(m)
+  under "XVI Tax authority" if income_power(m)
+  under "Amendment enforcement" for protection:Protection if enforcement_power(m,protection)
+  under "Other constitutional delegation" if further_grant(m)

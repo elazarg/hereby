@@ -1,7 +1,7 @@
 # Article V, one article proposed in the modern period.
 # The convention application count alone never proposes a text.
 input draft(Article) closed
-assume count a:Article (draft(a)) = 1 and not draft(@XVIII) and not draft(@XXI)
+assume count a:Article (draft(a)) = 1 and not draft(@XVIII) and not draft(@XXI) and not draft(@XX) and not draft(@XXII)
 input application(State) closed
 input called() closed
 input convention_proposed() closed

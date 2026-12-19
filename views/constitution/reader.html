@@ -20,6 +20,7 @@ nav button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
 #outline{position:fixed;inset:var(--top) auto 0 0;width:var(--rail);overflow:auto;border-right:1px solid var(--line);padding:22px 20px 50px;background:#f7f7f3;z-index:4}
 #outline a{display:block;text-decoration:none;line-height:1.45;color:var(--ink);padding:5px 0;font-size:14px}
 #outline a[aria-current],#outline a:hover{color:var(--accent);font-weight:600}
+#outline .tally{float:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);padding-top:2px}
 #outline a i{display:inline-block;min-width:44px;color:var(--muted);font:16px Georgia,serif}
 #outline input,#outline select{width:100%;padding:9px;border-radius:4px;background:white;border:1px solid #cdd3d8;margin-bottom:8px;font-size:14px}
 small,.meta,.kicker{font:12px system-ui,sans-serif;color:var(--muted)}
@@ -103,7 +104,7 @@ dialog form button:last-child{margin-left:auto}
 <h1>Constitution of the United States</h1>
 <p id="scope"></p>
 <details id="key"><summary>How to read this edition</summary>
-<p><b>Rule</b> gives the formal test for one question. <b>Reading</b> involves a choice of interpretation. <b>Assessment</b> depends substantially on an external judgment. A heading holds if any one of its clauses holds within its stated scope. The smaller notes describe limits on each question.</p>
+<p><b>Rule</b> gives the formal test for one question. <b>Reading</b> involves a choice of interpretation. <b>Assessment</b> depends substantially on an external judgment. The count is by provision, regardless of how much of it has been modeled. A heading holds if any one of its clauses holds within its stated scope. The smaller notes describe limits on each question. For a rule shared by several provisions, expand the other grounds or choose Details to see the full definition.</p>
 <p><b>Open</b> and <b>Context</b> show only the National Archives text. Original wording includes provisions later changed or repealed. Follow the Archives links for the editorial notes and the changes marked by asterisks.</p>
 <p>Choose <b>Explain</b> or hold Ctrl or ⌘ to mark definitions in green and inputs in gold. Choose a phrase to follow its definition. The formal rule and the assumptions of its assembly are available under <b>Details</b>.</p>
 </details>
@@ -167,15 +168,30 @@ function paragraph(block, book, tag='div') {
   }
   return line;
 }
-function wording(item,book) {
+// A shared relation may collect several provisions. Focus only when
+// multiple citations actually contribute to the very same definition.
+// Keep the whole checked definition in Details and the other grounds here.
+function wording(item,book,key) {
   const node = el('div',undefined,'rule');
-  const multiple = item.blocks.filter(b => b.kind === 'clause').length > 1;
+  const clauses = item.blocks.filter(b => b.kind === 'clause');
+  const multiple = clauses.length > 1;
+  const prefix = key && '['+key.replace(/^A[.]/,'')+' ';
+  const focus = key && multiple && clauses.filter(b => b.parts[0][0].startsWith(prefix));
+  const compact = focus && focus.length && focus.length < clauses.length;
+  const others = el('details',undefined,'note');
+  const remaining = el('ol',undefined,'options');
   const list = el('ol',undefined,'options');
   for(const b of item.blocks) {
     const li = multiple && b.kind === 'clause';
-    (li ? list : node).append(paragraph(b,book,li?'li':'div'));
+    const hidden = li && compact && !focus.includes(b);
+    (hidden ? remaining : li ? list : node).append(paragraph(b,book,li?'li':'div'));
   }
   if(list.childNodes.length) node.append(list);
+  if(remaining.childNodes.length) {
+    const n = remaining.childNodes.length;
+    others.append(el('summary',n+' other '+(n === 1?'ground':'grounds')+' in the same rule'),remaining);
+    node.append(others);
+  }
   return node;
 }
 let historyStack = [];
@@ -185,7 +201,6 @@ function show(book,name,key) {
   historyStack.push([book,name,key]);
   byId('back').hidden = historyStack.length === 1;
   const panel = byId('panel');
-  const assembly = books[book];
   const unit = sections[key];
   const title = el('h2',unit?cite(key):name.replaceAll('_',' '));
   title.id = 'panelTitle';
@@ -194,24 +209,42 @@ function show(book,name,key) {
     panel.append(el('p',unit.point,'note'));
     if(on('rules')) original(panel,unit);
   }
-  for(const prop of unit?unit.names:[name]) {
-    const item = assembly.entries[prop];
-    panel.append(el('div',item.origin,'kicker'));
-    if(item.blocks.length) panel.append(wording(item,book));
-    else panel.append(el('p',item.code[0].endsWith(' closed')?'Input from a complete list. Unlisted rows are false.':'This is an input. Its value comes from the record or a separate provider.'));
-    panel.append(el('pre',item.code.join('\n')));
-  }
-  if(assembly.assumptions.length) {
-    const extra = el('details');
-    extra.append(el('summary','Assumptions of this assembly'));
-    for(const item of assembly.assumptions) extra.append(wording(item,book),el('pre',item.code[0]));
-    panel.append(extra);
+  const groups = unit ? unit.groups : {[book]:[name]};
+  for(const [context,names] of Object.entries(groups)) {
+    const assembly = books[context];
+    for(const prop of names) {
+      const item = assembly.entries[prop];
+      panel.append(el('div',item.origin,'kicker'));
+      if(item.blocks.length) panel.append(wording(item,context));
+      else panel.append(el('p',item.code[0].endsWith(' closed')?'Input from a complete list. Unlisted rows are false.':'This is an input. Its value comes from the record or a separate provider.'));
+      panel.append(el('pre',item.code.join('\n')));
+    }
+    if(assembly.domains.length) {
+      const defs = el('details');
+      defs.append(el('summary','Defined types · '+context),el('pre',assembly.domains.join('\n')));
+      panel.append(defs);
+    }
+    if(assembly.assumptions.length) {
+      const extra = el('details');
+      extra.append(el('summary','Assumptions · '+context));
+      for(const item of assembly.assumptions) extra.append(wording(item,context),el('pre',item.code[0]));
+      panel.append(extra);
+    }
   }
   if(!modal.open) modal.showModal();
   modal.scrollTop = 0;
   modal.querySelector('form button:last-child').focus();
 }
 byId('back').onclick = () => { historyStack.pop(); show(...historyStack.pop()); };
+const mappedCount = keys.filter(k => Object.keys(sections[k].groups).length).length;
+const chapters = {};
+for(const [key,u] of Object.entries(sections)) {
+  const [a,b] = key.split('.');
+  const id = a==='A' ? 'A.'+b : a;
+  const tally = chapters[id] ??= {mapped:0,total:0};
+  tally.total++;
+  if(Object.keys(u.groups).length) tally.mapped++;
+}
 function render() {
   const query = byId('search').value.trim().toLowerCase();
   const filter = byId('filter').value;
@@ -219,18 +252,26 @@ function render() {
   body.replaceChildren(); toc.replaceChildren();
   let count=0, lastGroup, lastChapter;
   for(const [key,u] of Object.entries(sections)) {
-    const mapped = !!u.names.length;
-    const haystack = [cite(key), key, u.point, ...u.names, ...u.text].join(' ').toLowerCase();
+    const names = Object.values(u.groups).flat();
+    const mapped = !!names.length;
+    const haystack = [cite(key), key, u.point, ...names, ...u.text].join(' ').toLowerCase();
     if(!haystack.includes(query) || (filter && (filter === 'mapped' ? !mapped : u.grade !== filter))) continue;
     const [a,b] = key.split('.');
     const group = a === 'A' ? 'Amendments' : 'Articles';
     const chapter = a === 'A' ? 'Amendment '+b : a === 'Preamble' ? a : 'Article '+a;
-    if(group!==lastGroup) toc.append(el('div',group,'kicker'));
+    if(group!==lastGroup) {
+      toc.append(el('div',group,'kicker'));
+      if(!lastGroup) toc.append(el('small','With rules / all provisions'));
+    }
     if(chapter!==lastChapter) {
       const id = a === 'A'?b:a;
       const item = link('', '#'+key);
+      const tally = chapters[a==='A'? 'A.'+b : a];
+      const badge = el('span',tally.mapped+' / '+tally.total,'tally');
+      badge.title = tally.mapped+' of '+tally.total+' provisions with at least one formal question';
       if(id==='Preamble') item.textContent = id;
       else item.append(el('i',id), (a==='A'?amendments:articles)[roman.indexOf(id)]);
+      item.prepend(badge);
       item.onclick = () => { if(small.matches) outline(false); };
       toc.append(item);
     }
@@ -240,13 +281,15 @@ function render() {
     lastGroup = group; lastChapter = chapter;
     const meta = el('div',undefined,'meta');
     meta.append(link(cite(key),'#'+key), el('span',u.grade,mapped?'grade':''));
-    if(mapped) meta.append(button('Details',()=>show(u.book,null,key)));
+    if(mapped) meta.append(button('Details',()=>show(null,null,key)));
     const archive = link('Archives ↗',u.url);
     archive.target = '_blank'; archive.rel = 'noopener'; meta.append(archive);
     section.append(meta);
     if(mapped && on('rules')) {
       section.append(el('div',u.point,'note'));
-      for(const name of u.names) section.append(wording(books[u.book].entries[name],u.book));
+      for(const [book, group] of Object.entries(u.groups)) {
+        for(const name of group) section.append(wording(books[book].entries[name],book,key));
+      }
     } else original(section,u);
     body.append(section);
     count++;
@@ -254,11 +297,20 @@ function render() {
   if(!count) body.append(el('p','No provisions match the current filters.'));
   byId('count').textContent = count+' of '+keys.length+' provisions';
   byId('scope').textContent = on('rules')
-    ? 'Generated rules for selected questions in '+keys.filter(k=>sections[k].book).length+' provisions. Elsewhere the text follows the National Archives. This edition includes historical provisions.'
+    ? 'Of '+keys.length+' provisions, '+mappedCount+' have rules for at least one question. The other '+(keys.length-mappedCount)+' show the original text only. Each note describes how far the rules go.'
     : 'National Archives transcription in document order. Later amendments may change or repeal earlier text. Use Details for the corresponding formal rules.';
   mark();
 }
+// Keep the current provision in view when lines reflow on rotation.
+// The URL can still refer to a much earlier place in the document.
+let reading, readingWidth = innerWidth, compactLayout = small.matches;
+function currentSection() {
+  return [...document.querySelectorAll('section')].find(s=>s.getBoundingClientRect().bottom>90);
+}
 function mark() {
+  if(innerWidth !== readingWidth) return;
+  const section = scrollY > 0 ? currentSection() : null;
+  reading = section && {section, top:section.getBoundingClientRect().top};
   const links = [...byId('toc').querySelectorAll('a')];
   const active = links.filter(a => byId(a.hash.slice(1)).getBoundingClientRect().top <= 100).pop() || links[0];
   for(const a of links) a.toggleAttribute('aria-current',a===active);
@@ -268,7 +320,7 @@ function go() {
   if(target && target.tagName==='SECTION') target.scrollIntoView();
 }
 for(const id of ['rules','original']) byId(id).onclick = () => {
-  const current = [...document.querySelectorAll('section')].find(s=>s.getBoundingClientRect().bottom>90);
+  const current = currentSection();
   press('rules',id==='rules'); press('original',id==='original');
   render(); if(current && scrollY>0) byId(current.id).scrollIntoView();
 };
@@ -278,6 +330,19 @@ byId('explain').onclick = () => {
 for(const id of ['search','filter']) byId(id).oninput = () => {render();scrollTo(0,0);};
 addEventListener('hashchange', go);
 addEventListener('scroll',mark,{passive:true});
+addEventListener('resize',() => {
+  if(readingWidth === innerWidth) return;
+  readingWidth = innerWidth;
+  if(compactLayout !== small.matches) {
+    compactLayout = small.matches;
+    outline(!compactLayout);
+  }
+  if(reading?.section.isConnected) {
+    const box = reading.section.getBoundingClientRect();
+    scrollBy(0,box.top - Math.max(reading.top, 100 - box.height));
+  }
+  mark();
+});
 for(const event of ['keydown','keyup']) addEventListener(event,e=>document.body.classList.toggle('ctrl',e.ctrlKey || e.metaKey));
 addEventListener('blur',()=>document.body.classList.remove('ctrl'));
 render(); go();

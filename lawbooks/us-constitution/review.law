@@ -1,0 +1,16 @@
+# One bill considered as a whole. No severability. Ends that are not
+# provisions of the bill can still ground incidental authority.
+input contained(Measure) closed
+assume some m:Measure (contained(m))
+input revenue_bill() open
+input house_origin() open
+input other_requirements_met() open
+category revenue_bill = Assessment
+category other_requirements_met = Assessment
+define origination_bar()
+  under "I.7.1 Revenue bill" if revenue_bill() and not house_origin()
+define within_power(m:Measure)
+  under "Grant subject to limits" if delegated(m) and not federal_bar(m)
+define otherwise_in_pursuance()
+  under "Whole bill review" if not origination_bar() and every m:Measure (not contained(m) or within_power(m)) and other_requirements_met()
+category otherwise_in_pursuance = Assessment

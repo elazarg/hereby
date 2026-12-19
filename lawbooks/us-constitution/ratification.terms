@@ -30,3 +30,5 @@ prohibition | the federal prohibition is in effect on $1
 within_seven_years | $1 was ratified within seven years of submission
 first.through | the first anniversary of $1 has not passed on $2
 !first.through | the first anniversary of $1 has passed on $2
+value XX | the Twentieth Amendment
+value XXII | the Twenty-second Amendment

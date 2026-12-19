@@ -1,0 +1,60 @@
+language | en
+type Dollars | dollars
+role value Dollars | amount V
+role s State | State S
+role t State | State T
+role g Government | government G
+role i Interest | interest I
+value union | the federal government
+value state | the State
+!eleventh_bar | the text of Amendment XI does not exclude the suit under this reading
+!adequate_process | $1 withheld due process concerning $2
+!compensated | just compensation was not paid
+!owner_consent | the owner did not consent
+!wartime | the country was at peace
+born_domestic | the claimant was born in the United States
+naturalized_domestic | the claimant was naturalized in the United States
+subject_to_jurisdiction | the claimant was subject to United States jurisdiction at the relevant event
+resident | the claimant resides in $1
+defendant | $1 is the State defendant
+foreign_subject | the claimant is a national of a foreign State
+federal_question | the case arises under a federal source of law
+admiralty | this is an admiralty case
+suit_at_law | the proceeding is a suit at law
+suit_in_equity | the proceeding is a suit in equity
+deprived | $1 deprived the claimant of $2
+adequate_process | $1 afforded due process concerning $2
+state_jurisdiction | the claimant is within the defendant State’s jurisdiction
+equality_denied | the State denied equal protection
+citizen_privilege_abridged | the State applied a law abridging a national privilege of citizenship
+private_property | the property taken was private
+public_use | the federal taking was for public use
+taken | the United States took the property
+compensated | just compensation was paid
+common_law | the suit is at common law
+amount | the value in controversy is $1
+fact_tried | a jury tried the fact
+reexamined | a federal court reexamined the fact
+traditional_review | reexamination followed the rules of the common law
+quartering | a soldier was quartered in a house
+owner_consent | the owner consented
+wartime | the country was at war
+prescribed | the quartering followed the manner prescribed by law
+covered_place | the conduct occurred within United States jurisdiction
+slavery | the condition is slavery
+servitude | the condition is involuntary servitude
+penal | the condition is imposed as punishment for a crime
+duly_convicted | the person was duly convicted of that crime
+national_citizen | the claimant has United States citizenship under the citizenship clause
+state_citizen | the claimant has citizenship of $1 under the citizenship clause
+other_state_citizen | the claimant is a citizen of a State different from the defendant
+judicial_head | the case falls within a listed grant of judicial power
+eleventh_bar | the text of Amendment XI excludes the suit under this reading
+original_jurisdiction | the State-party rule points to original jurisdiction under this reading
+process_violation | $1 violated due process concerning $2
+state_violation | the State violates a listed Fourteenth Amendment guarantee
+taking_violation | a taking for public use lacks the required compensation
+civil_jury | the civil jury guarantee applies on the stated facts
+review_violation | federal reexamination violates the jury fact restriction
+quartering_violation | the quartering violates the Third Amendment
+thirteenth_violation | the condition violates the Thirteenth Amendment on this reading

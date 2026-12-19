@@ -1,0 +1,28 @@
+language | en
+role job Post | office P
+role sumA Amount | amount A
+role sumB Amount | amount B
+role force Force | force F
+value executive | the President
+value judiciary | the federal judge
+value army | the Army
+value navy | the Navy
+value militia | the State militia
+original | the starting compensation for $1 was $2
+current | the present compensation for $1 is $2
+domestic_emolument | the President received an additional benefit from a domestic government
+execution_begun | the President entered upon the duties of office
+swore | the President took the prescribed oath before entry
+affirmed | the President made the prescribed affirmation before entry
+called_into_service | the State militia has been called into actual federal service
+federal_offense | the offense is against the United States
+impeachment | the requested clemency concerns impeachment
+treason_attainder | there was an attainder of treason
+corruption_of_blood | the attainder impairs inheritance through the person attainted
+forfeiture_after_life | forfeiture continues beyond the life of that person
+pay_violation | the compensation of $1 violates a stated protection
+entry_violation | entry into presidential duties violates the undertaking requirement
+commands | the President commands $1
+clemency | the President has the stated clemency power
+treason_penalty_bar | the consequences of attainder exceed the permitted reach
+type Amount | dollars

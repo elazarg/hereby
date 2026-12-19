@@ -14,6 +14,18 @@ define pay_delay()
 define speech_violation()
   under "I amendment Speech restriction" if enacted() and abridges_speech()
 define operative_federal_law()
-  under "VI.2 Federal law in pursuance under this reading" if enacted() and not pay_delay() and otherwise_in_pursuance() and not speech_violation()
+  under "VI.2 Federal law in pursuance under this reading" if enacted() and not pay_delay() and otherwise_in_pursuance() and not first_violation()
 define federal_priority()
   under "VI.2 Contrary state rule" if operative_federal_law() and state_rule_conflicts()
+
+# Classification of the burden on each guarantee is supplied separately.
+type Freedom = establishment, exercise, press, assembly, petition
+input abridgment(Freedom) open
+category abridgment = Assessment
+define first_violation()
+  under "I amendment Establishment" if enacted() and abridgment(@establishment)
+  under "I amendment Free exercise" if enacted() and abridgment(@exercise)
+  under "I amendment Speech" if speech_violation()
+  under "I amendment Press" if enacted() and abridgment(@press)
+  under "I amendment Peaceable assembly" if enacted() and abridgment(@assembly)
+  under "I amendment Petition" if enacted() and abridgment(@petition)

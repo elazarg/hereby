@@ -1,0 +1,25 @@
+language | en
+role length Days | duration D
+type Days | days
+in_session | Congress is in session
+break_length | the proposed adjournment of $1 lasts $2
+changes_place | $1 would adjourn to another place
+other_approves | the other house consents to the adjournment of $1
+!other_approves | the other house has not consented to the adjournment of $1
+disagree_on_time | the houses disagree over the time of adjournment
+extraordinary | an extraordinary occasion has arisen
+vacancy_in | the State has an unfilled seat in $1
+empowers_executive | the State legislature has authorized temporary appointments
+concerns_senate_place | the rule fixes the place of choosing Senators
+!concerns_senate_place | the rule leaves the place of choosing Senators untouched
+regulates_election | the proposed law regulates congressional elections within the specified subjects
+requires_both | the resolution requires the concurrence of both houses
+adjournment_question | the resolution concerns adjournment
+!adjournment_question | the resolution concerns a question other than adjournment
+adjournment_bar | $1 cannot adjourn as proposed without further consent
+convening_power | the President may convene the houses jointly as well as separately
+presidential_adjournment | the President may determine when the houses shall adjourn
+election_writ | the State executive must issue a writ of election for $1
+temporary_appointment | the State executive may fill the Senate seat temporarily pending election
+federal_election_rule | Congress may prescribe the proposed election rule by law
+present_resolution | the resolution must be presented to the President

@@ -1,0 +1,10 @@
+language | en
+role authority Enforcer | authority H
+suitable | the proposed enforcement legislation by $1 is appropriate to the Eighteenth Amendment
+intoxicating | the shipment contains intoxicating liquor
+enters_destination | the shipment enters a covered jurisdiction
+use_there | the shipment is intended for use at its destination
+delivery_there | the shipment is intended for delivery within the jurisdiction
+against_destination_law | the shipment violates the law at its destination
+enforcement_available | $1 has enforcement authority under the Eighteenth Amendment on $2
+shipment_bar | the Twenty-first Amendment prohibits the shipment on $1

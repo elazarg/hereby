@@ -32,3 +32,11 @@ speech_violation | the enacted measure violates the speech guarantee
 !speech_violation | no violation of the speech guarantee is found
 operative_federal_law | the measure has effect as a federal law under this reading
 federal_priority | the federal law prevails over the contrary State rule
+value establishment | establishment of religion
+value exercise | free exercise of religion
+value press | freedom of the press
+value assembly | the right of peaceable assembly
+value petition | petition for redress of grievances
+abridgment | the measure has the prohibited effect concerning $1
+first_violation | the enacted measure violates the First Amendment
+!first_violation | no violation of the First Amendment is found

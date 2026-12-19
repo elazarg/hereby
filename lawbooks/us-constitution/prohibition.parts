@@ -1,4 +1,6 @@
 book ratification.law
+book liquor.law
+terms liquor.terms
 interpretation period.law
 supply within_seven_years
 use ../../library/time/window.lib as period expect calendar.window@1

@@ -1,0 +1,41 @@
+language | en
+role months Months | period T
+type Months | months
+appropriation_period | the appropriation in $1 lasts for $2
+rebellion | there is a rebellion
+invaded | an invasion is under way
+public_safety_requires | public safety requires the suspension in $1
+direct | $1 imposes a direct tax
+apportioned | $1 apportions the tax according to the census
+port_preference | $1 favors the ports of one State over another’s
+cross_state_clearance | $1 compels an out-of-state port formality
+appropriated_by_law | an appropriation made by law covers $1
+congressional_consent | Congress consents to $1
+!congressional_consent | Congress has not consented to $1
+metallic_tender | $1 confines legal tender to the two permitted kinds of coin
+impairs_obligation | $1 impairs the obligation of contracts
+inspection_necessity | the levy in $1 is strictly necessary to execute State inspection laws
+net_to_treasury | the net proceeds of $1 go to the federal Treasury
+peacetime | the country is at peace
+danger_admits_no_delay | the State faces imminent danger allowing no delay
+further_state_bar | a further constitutional prohibition bars State action on $1
+uniformity_bar | $1 violates the uniformity requirement
+period_recorded | the appropriation period for $1 is settled where relevant
+army_limit | $1 violates the army appropriation limit
+suspension_bar | $1 violates the suspension clause
+forbidden_legislation | $1 is forbidden penal legislation
+apportionment_bar | $1 violates the apportionment requirement
+export_bar | $1 violates the federal export restriction
+port_bar | $1 violates the port restrictions
+treasury_bar | $1 violates the appropriation requirement
+nobility_bar | $1 violates the prohibition on noble titles
+federal_bar | a listed restriction bars federal action on $1
+!federal_bar | no listed restriction bars federal action on $1
+unconditional_state_bar | $1 is absolutely prohibited to a State
+trade_levy | $1 imposes a State border levy
+state_duty_bar | $1 violates the State duty restriction
+proceeds_violation | $1 violates the rule for disposal of the proceeds
+state_consent_bar | $1 requires congressional consent still lacking
+state_bar | a constitutional restriction bars State action on $1
+!state_bar | no constitutional restriction bars State action on $1
+reserved | the power over $1 falls within the Tenth Amendment reservation

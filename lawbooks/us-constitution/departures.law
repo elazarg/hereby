@@ -1,0 +1,1 @@
+assume every p:poll.Line (count exit:Exit (left_office(p,exit)) <= 1)

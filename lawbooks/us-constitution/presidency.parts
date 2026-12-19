@@ -1,5 +1,2 @@
-include opening.parts
-book houses.law
-book succession.law
-terms houses.terms
-terms presidency.terms
+include office.parts
+book departures.law

@@ -1,0 +1,84 @@
+# Limits are checked even if more than one power supports the provision.
+unit Months = month
+input appropriation_period(Measure,Months) closed
+assume every m:Measure (count months:Months (appropriation_period(m,months)) <= 1)
+assume every months:Months (months >= 0:Months)
+input rebellion() open
+input invaded() open
+input public_safety_requires(Measure) open
+input direct(Measure) open
+input apportioned(Measure) open
+input port_preference(Measure) open
+input cross_state_clearance(Measure) open
+input appropriated_by_law(Measure) open
+input congressional_consent(Measure) open
+input metallic_tender(Measure) open
+input impairs_obligation(Measure) open
+input inspection_necessity(Measure) open
+input net_to_treasury(Measure) open
+input peacetime() open
+input danger_admits_no_delay() open
+input further_state_bar(Measure) open
+
+define uniformity_bar(m:Measure)
+  under "I.8.1 Geographic uniformity" if revenue_levy(m) and not uniform(m)
+define period_recorded(m:Measure)
+  under "Outside army appropriations" if not (act(m,@spend) and concerns(m,@army))
+  under "One army appropriation term" if some months:Months (appropriation_period(m,months))
+define army_limit(m:Measure) when period_recorded(m)
+  under "I.8.12 Two year ceiling" for months:Months if act(m,@spend) and concerns(m,@army) and appropriation_period(m,months) and months > 24:Months
+define suspension_bar(m:Measure)
+  under "I.9.2 Emergency and safety" if act(m,@suspend) and concerns(m,@habeas) and not ((rebellion() or invaded()) and public_safety_requires(m))
+define forbidden_legislation(m:Measure)
+  under "Attainder" if act(m,@legislate) and concerns(m,@attainder)
+  under "Ex post facto" if act(m,@legislate) and concerns(m,@retroactive)
+define apportionment_bar(m:Measure)
+  under "I.9.4 Direct taxes subject to XVI" if act(m,@collect) and (concerns(m,@capita) or direct(m)) and not income_power(m) and not apportioned(m)
+define export_bar(m:Measure)
+  under "I.9.5 State exports" if act(m,@collect) and concerns(m,@exports) and (concerns(m,@tax) or revenue_levy(m))
+define port_bar(m:Measure)
+  under "I.9.6 Port preference" if (act(m,@regulate) or act(m,@collect)) and (concerns(m,@commerce) or concerns(m,@port)) and port_preference(m)
+  under "I.9.6 Entry clearance duties" if act(m,@require) and concerns(m,@vessel) and cross_state_clearance(m)
+define treasury_bar(m:Measure)
+  under "I.9.7 Draw on the Treasury" if act(m,@withdraw) and concerns(m,@treasury) and not appropriated_by_law(m)
+define nobility_bar(m:Measure)
+  under "Title of nobility" if act(m,@grant) and concerns(m,@nobility)
+define federal_bar(m:Measure)
+  under "I.8.1 Nonuniform levy" if uniformity_bar(m)
+  under "I.8.12 Excess duration" if army_limit(m)
+  under "I.9.2 Habeas" if suspension_bar(m)
+  under "I.9.3 Legislative penalties" if forbidden_legislation(m)
+  under "I.9.4 Apportionment" if apportionment_bar(m)
+  under "I.9.5 Exports" if export_bar(m)
+  under "I.9.6 Shipping" if port_bar(m)
+  under "I.9.7 Appropriations" if treasury_bar(m)
+  under "I.9.8 Nobility" if nobility_bar(m)
+
+# Apply to the same description of an act with the State as actor.
+define unconditional_state_bar(m:Measure)
+  under "I.10.1 Treaty alliance confederation" if act(m,@enter) and (concerns(m,@treaty) or concerns(m,@alliance) or concerns(m,@confederation))
+  under "I.10.1 Privateering" if act(m,@issue) and concerns(m,@privateering)
+  under "I.10.1 Coinage" if act(m,@coin) and concerns(m,@money)
+  under "I.10.1 Bills of credit" if act(m,@emit) and concerns(m,@bills_of_credit)
+  under "I.10.1 Tender" if act(m,@require) and concerns(m,@tender) and not metallic_tender(m)
+  under "I.10.1 Legislative penalties" if forbidden_legislation(m)
+  under "I.10.1 Contracts" if act(m,@legislate) and concerns(m,@contract) and impairs_obligation(m)
+  under "I.10.1 Titles" if nobility_bar(m)
+define trade_levy(m:Measure)
+  under "I.10.2 Border levy" if act(m,@collect) and (concerns(m,@impost) or concerns(m,@duty)) and (concerns(m,@imports) or concerns(m,@exports))
+define state_duty_bar(m:Measure)
+  under "I.10.2 Consent or strict inspection necessity" if trade_levy(m) and not congressional_consent(m) and not inspection_necessity(m)
+define proceeds_violation(m:Measure)
+  under "I.10.2 Federal use of net proceeds" if trade_levy(m) and not net_to_treasury(m)
+define state_consent_bar(m:Measure)
+  under "I.10.3 Tonnage" if act(m,@collect) and concerns(m,@tonnage) and not congressional_consent(m)
+  under "I.10.3 Peacetime forces" if act(m,@maintain) and (concerns(m,@troops) or concerns(m,@warships)) and peacetime() and not congressional_consent(m)
+  under "I.10.3 Compacts" if act(m,@enter) and concerns(m,@compact) and (nexus(m,@foreign) or nexus(m,@interstate)) and not congressional_consent(m)
+  under "I.10.3 War" if act(m,@engage) and concerns(m,@war) and not congressional_consent(m) and not invaded() and not danger_admits_no_delay()
+define state_bar(m:Measure)
+  under "I.10 Absolute" if unconditional_state_bar(m)
+  under "I.10 Border duty" if state_duty_bar(m)
+  under "I.10 Consent" if state_consent_bar(m)
+  under "Other constitutional prohibition on States" if further_state_bar(m)
+define reserved(m:Measure)
+  under "X Residual authority" if not delegated(m) and not state_bar(m)

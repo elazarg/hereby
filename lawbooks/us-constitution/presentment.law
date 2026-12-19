@@ -1,4 +1,4 @@
-# One ordinary non-revenue bill. Days are consecutive offsets after
+# One ordinary bill. Days are consecutive offsets after
 # presentment (day zero). No other procedure has independent effect here.
 point Day = day
 assume some day:Day (day = 0:Day)

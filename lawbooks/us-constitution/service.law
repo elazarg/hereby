@@ -1,0 +1,36 @@
+# Compare compensation during continuous service. The remaining tests
+# concern entry into executive duties and independent exercises of power.
+unit Amount = dollar
+type Post = executive, judiciary
+type Force = army, navy, militia
+input original(Post,Amount) closed
+input current(Post,Amount) closed
+input domestic_emolument() open
+category domestic_emolument = Assessment
+input execution_begun() open
+input swore() open
+input affirmed() open
+input called_into_service() open
+input federal_offense() open
+category federal_offense = Assessment
+input impeachment() open
+input treason_attainder() open
+input corruption_of_blood() open
+category corruption_of_blood = Assessment
+input forfeiture_after_life() open
+assume every job:Post (count sumA:Amount (original(job,sumA)) = 1 and count sumB:Amount (current(job,sumB)) = 1)
+assume every sumA:Amount (sumA >= 0:Amount)
+define pay_violation(job:Post)
+  under "II.1.7 Change within the presidential term" for sumA:Amount,sumB:Amount if job = @executive and original(job,sumA) and current(job,sumB) and not sumA = sumB
+  under "II.1.7 Further domestic emolument" if job = @executive and domestic_emolument()
+  under "III.1 Reduction during judicial service" for sumA:Amount,sumB:Amount if job = @judiciary and original(job,sumA) and current(job,sumB) and sumB < sumA
+define entry_violation()
+  under "II.1.8 Entry before oath or affirmation" if execution_begun() and not swore() and not affirmed()
+define commands(force:Force)
+  under "II.2.1 Standing forces" if force = @army or force = @navy
+  under "II.2.1 Militia in service" if force = @militia and called_into_service()
+define clemency()
+  under "II.2.1 Federal offense outside impeachment" if federal_offense() and not impeachment()
+define treason_penalty_bar()
+  under "III.3.2 Blood" if treason_attainder() and corruption_of_blood()
+  under "III.3.2 Forfeiture" if treason_attainder() and forfeiture_after_life()

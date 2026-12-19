@@ -1,0 +1,53 @@
+language | en
+role appointor Appointer | appointing authority A
+role authority Appointer | authority B
+role capacity OathRole | prior capacity C
+role item Benefit | benefit B
+value president | the President
+!appointment_bar | the term of election does not bar appointment
+!office_disability | the candidate faces no outstanding disability under Section 3
+!disability_removed | Congress has not removed the disability
+member | the candidate is a member of Congress
+within_term | the review falls within the term for which the candidate was elected to Congress
+created | the office was created during that term
+increased | its emoluments increased during that term
+holds_office | the candidate already holds a federal office
+inferior | the appointment concerns an inferior officer
+vested | Congress has vested appointment by law in $1
+nominated | the President has nominated the candidate
+agreed | the Senate gave its advice with consent
+recess_vacancy | the vacancy arose during the Senate recess
+commissioned | the President granted a commission during that recess
+next_session_ended | the following session has ended
+religious_test | a religious test is required for the post
+prior_oath | the candidate took a constitutional oath as $1
+insurrection | the candidate subsequently engaged in an insurrectionary uprising against the Constitution
+aid | the candidate subsequently aided the enemies of the Constitution
+relief_vote | Congress voted on removing this candidate’s disability
+foreign_source | the donor is a foreign sovereign
+office_of_trust | the candidate holds a federal office of trust
+congress_consented | Congress consented to the benefit
+accepted | the candidate accepted $1 from the donor
+attending | the member is attending the session
+traveling | the member is on session travel
+arrest_exception | the arrest falls within a specified arrest exception
+questioned_elsewhere | the member is questioned outside Congress
+legislative_speech | the questioning concerns legislative debate in either house
+arrest_privilege | the member has the stated privilege from arrest
+speech_protection | the questioning conflicts with legislative privilege
+appointment_bar | the proposed appointment is barred during the elected term
+incompatible | the two positions may not be held concurrently
+appointment_route | $1 has an appointment route for this office
+commission_current | a recess commission is within its constitutional term on this reading
+disability_removed | Congress has voted to remove the disability
+office_disability | the candidate incurs the listed disability for this federal office
+appointment_clears | appointment by $1 clears the listed personal bars
+test_violation | the office qualification violates the religious test prohibition
+benefit_violation | the acceptance violates the foreign benefit restriction
+office_of_profit | the candidate holds a federal office of profit
+role cause ArrestCause | cause of arrest C
+arrest_ground | the ground for arrest is $1
+value treason | treason
+value felony | felony
+value breach_of_peace | a breach of the peace
+rebellion | the candidate subsequently engaged in rebellion against the Constitution

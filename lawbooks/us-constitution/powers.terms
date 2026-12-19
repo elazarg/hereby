@@ -1,0 +1,151 @@
+language | en
+role m Measure | measure M
+role end Measure | end E
+role a Action | action A
+act | the action in $1 is $2
+concerns | $1 concerns $2
+serves | $1 serves the purpose of $2
+nexus | the connection of $1 is $2
+uniform | $1 is uniform throughout the United States
+!uniform | $1 lacks geographic uniformity
+national_credit | $1 uses the credit of the United States
+exclusive | $1 secures an exclusive right
+limited_term | $1 limits the duration of that right
+author_right | $1 protects the author in the author’s own work
+inventor_right | $1 protects the inventor in the inventor’s own discovery
+inferior | the tribunal in $1 is inferior to the Supreme Court
+federal_service | the affected militia in $1 serves the United States
+seat_of_government | $1 concerns the seat of government
+ceded | the States ceded the district in $1
+accepted | Congress accepted the cession in $1
+within_district_limit | the district in $1 lies within a square ten miles on a side
+purchased | the United States purchased the site in $1
+legislature_consents | the legislature of the State where the site lies consents to the purchase in $1
+necessary_for | $1 is necessary to carry out $2
+proper_for | $1 is proper to carry out $2
+further_grant | another constitutional power supports $1
+revenue_levy | $1 imposes a levy subject to uniformity
+income_power | the income tax power supports $1
+!income_power | the income tax power does not apply to $1
+fiscal_power | the fiscal power supports $1
+credit_power | the borrowing power supports $1
+commerce_power | the commerce power supports $1
+uniform_law_power | the uniform law power supports $1
+monetary_power | the monetary standards clause supports $1
+counterfeiting_power | the counterfeiting power supports $1
+postal_power | the postal power supports $1
+creative_power | the limited exclusive rights power supports $1
+court_power | the inferior tribunals power supports $1
+offences_power | the offenses clause supports $1
+war_power | the war powers support $1
+army_power | the army power supports $1
+navy_power | the naval power supports $1
+forces_power | the military regulation power supports $1
+call_power | the power to call the militia supports $1
+militia_power | the militia governance clause supports $1
+enclave_power | the exclusive legislation power supports $1
+incidental_power | the incidental powers clause supports $1
+delegated | federal authority extends to $1
+!delegated | no federal authority extends to $1
+value collect | collection
+value spend | appropriation
+value borrow | borrowing
+value regulate | regulation
+value establish | establishment
+value coin | coining
+value fix | fixing a value or standard
+value punish | punishment
+value secure | securing a right
+value constitute | constituting a court
+value declare | declaration
+value issue | issuance
+value raise | raising a force
+value support | support
+value maintain | maintenance
+value call | calling out a force
+value organize | organization
+value arm | arming
+value discipline | discipline
+value govern | governance
+value legislate | legislation
+value suspend | suspension
+value withdraw | withdrawal
+value grant | conferral
+value enter | entering an agreement
+value emit | emission
+value require | a mandatory requirement
+value engage | engagement
+value tax | a tax
+value duty | a duty
+value impost | an impost
+value excise | an excise
+value capita | a capitation
+value income | income
+value money | money
+value commerce | commerce
+value naturalization | naturalization
+value bankruptcy | bankruptcy
+value coinage | current coin
+value foreign_coin | foreign coin
+value standards | standards of weights and measures
+value counterfeiting | counterfeiting
+value securities | securities
+value post_office | post office
+value post_road | post road
+value writing | a writing
+value discovery | a discovery
+value tribunal | a tribunal
+value piracy | piracy
+value felony | felony
+value international_offence | an offense against the law of nations
+value war | war
+value privateering | letters of marque and reprisal
+value captures | captures on land or water
+value army | the army
+value navy | the navy
+value militia | the militia
+value district | the federal district
+value site | a federal site
+value habeas | the privilege of habeas corpus
+value attainder | a bill of attainder
+value retroactive | an ex post facto law
+value imports | imports
+value exports | articles exported from a State
+value port | port regulation
+value vessel | shipping
+value treasury | the federal Treasury
+value nobility | a title of nobility
+value treaty | treaty
+value alliance | alliance
+value confederation | confederation
+value bills_of_credit | bills of credit
+value tender | tender
+value contract | a contract
+value tonnage | tonnage
+value troops | troops
+value warships | warships
+value compact | a compact or agreement
+value debts | paying federal debts
+value defence | common defense
+value welfare | general welfare
+value progress | progress in science and useful arts
+value execution | executing federal law
+value insurrection | suppressing insurrections
+value invasion | repelling invasions
+value buildings | erecting necessary federal buildings
+value interstate | interstate
+value foreign | foreign
+value tribal | with Indian tribes
+value high_seas | on the high seas
+value federal | to the United States
+role protection Protection | guarantee G
+implements | $1 is legislation to enforce $2
+appropriate | $1 is appropriate legislation for $2
+enforcement_power | Congress has authority to enact $1 to enforce $2
+value abolition | abolition of slavery
+value reconstruction | Fourteenth Amendment guarantees
+value racial_ballot | equal voting regardless of race
+value equal_ballot | equal voting regardless of sex
+value district_vote | presidential electors for the District
+value tax_ballot | federal voting free of tax conditions
+value adult_ballot | the voting protection from age eighteen

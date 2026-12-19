@@ -1,5 +1,5 @@
 # Article V and Amendments XVIII and XXI. Further articles extend Article.
-type Article = XVIII, XXI
+type Article = XVIII, XX, XXI, XXII
 type Mode = legislatures, conventions
 point Date = yyyymmdd
 # The year of waiting and the seven-year submission period have different starts.
@@ -8,16 +8,20 @@ input first.through(Date, Date) open
 # "as the one or the other Mode of Ratification may be proposed by the Congress"
 input selected_mode(Article,Mode) closed
 assume every a:Article (count m:Mode (selected_mode(a,m)) <= 1)
-assume every m:Mode (not selected_mode(@XVIII,m) and not selected_mode(@XXI,m))
+assume every m:Mode (not selected_mode(@XVIII,m) and not selected_mode(@XXI,m) and not selected_mode(@XX,m) and not selected_mode(@XXII,m))
 define mode(a:Article,m:Mode)
   under "XVIII.3 State legislatures" if a = @XVIII and m = @legislatures
+  under "XX.6 State legislatures" if a = @XX and m = @legislatures
+  under "XXII.2 State legislatures" if a = @XXII and m = @legislatures
   under "XXI.3 State conventions" if a = @XXI and m = @conventions
   under "V Mode selected by Congress" if selected_mode(a,m)
 # the moment at which three fourths of the states had ratified in that mode
 input three_fourths(Article, Mode, Date) closed
-# section 3 of XVIII and of XXI
+# Ratification time limits in XVIII, XX, XXI and XXII
 define lapse_clause(a:Article)
   under "XVIII.3 Seven year limit" if a = @XVIII
+  under "XX.6 Seven year limit" if a = @XX
+  under "XXII.2 Seven year limit" if a = @XXII
   under "XXI.3 Seven year limit" if a = @XXI
 # The dated assemblies replace this assessment with the comparison.
 input within_seven_years(Article) open

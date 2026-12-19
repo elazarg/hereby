@@ -14,7 +14,18 @@ async function run(browser) {
   assert.equal(await page.locator('section').count(), 134);
   assert.equal(await page.locator('#toc a').count(), 35);
   assert(await treason.evaluate(n => n.getBoundingClientRect().top < 120));
-  assert.equal(await page.locator('section .meta button').count(), 32);
+  const mapped = await page.evaluate(() => Object.values(sections).filter(u => Object.keys(u.groups).length).length);
+  assert.equal(mapped, 114);
+  assert.equal(await page.locator('section .meta button').count(), mapped);
+  assert.equal(await page.locator('#toc .tally').count(), 35);
+  const enforcement = page.locator('[id="A.XIII.2"]');
+  assert.equal(await enforcement.locator('.clause:visible').count(),1);
+  await enforcement.locator('summary').click();
+  assert.equal(await enforcement.locator('.clause:visible').count(),7);
+  await page.locator('[id="A.V"] .meta button').click();
+  assert.match(await page.locator('dialog').innerText(), /define taking_violation/);
+  assert.match(await page.locator('dialog').innerText(), /define grand_violation/);
+  await page.keyboard.press('Escape');
   const total = await page.evaluate(() => {
     let count = 0;
     for (const [name, {entries,assumptions}] of Object.entries(books)) {
@@ -44,14 +55,19 @@ async function run(browser) {
   assert.equal(await page.locator('section .rule').count(), 0);
   await page.click('#rules');
   await page.selectOption('#filter','mapped');
-  assert.equal(await page.locator('section').count(),32);
+  assert.equal(await page.locator('section').count(),mapped);
   assert.equal(await page.locator('section .original').count(),0);
-  await page.fill('#search','treason');
+  await page.fill('#search','clears_treason_tests');
   assert.equal(await page.locator('section').count(),1);
   await page.fill('#search','');
   await page.selectOption('#filter','');
+  await page.goto(url + '#I.8.18');
+  await page.waitForFunction(() => reading?.section.id === 'I.8.18');
   for (const width of [375,1280]) {
     await page.setViewportSize({width,height:800});
+    await page.waitForFunction(w => readingWidth === w, width);
+    assert.equal(await page.evaluate(() => reading?.section.id), 'I.8.18');
+    assert.equal(await page.locator('#outline').isVisible(), width>800);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   assert.deepEqual(errors, []);

@@ -2,7 +2,6 @@
 # repeated succession, vice presidential departure or second contest.
 type Exit = death, removal, resignation
 input left_office(poll.Line,Exit) closed
-assume every p:poll.Line (count exit:Exit (left_office(p,exit)) <= 1)
 define vacancy()
   under "XXV.1 Incumbent left" for p:poll.Line,exit:Exit if president_at_start(p) and left_office(p,exit)
 define president_now(p:poll.Line)

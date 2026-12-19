@@ -1,0 +1,31 @@
+# Separate claims between States, each directed to an identified government.
+type Instrument = public_act, record, judgment
+type FederalAsset = territory, property
+input origin(Instrument,State) closed
+input charged(State) closed
+input fled(State) closed
+input demand(State) closed
+input found(State) closed
+input invasion(State) closed
+input domestic_violence(State) closed
+input legislature_applies(State) closed
+input executive_applies(State) closed
+input cannot_convene(State) open
+input federal(FederalAsset) open
+input needful(FederalAsset) open
+category needful = Assessment
+assume every document:Instrument (count s:State (origin(document,s)) <= 1)
+assume count s:State (found(s)) <= 1
+define recognition(document:Instrument,s:State)
+  under "IV.1 Sister State source" for t:State if origin(document,t) and not s = t
+category recognition = Obligation
+define delivery(s:State,t:State)
+  under "IV.2.2 Executive demand after flight" if not s = t and charged(s) and fled(s) and demand(s) and found(t)
+category delivery = Obligation
+define property_power(asset:FederalAsset)
+  under "IV.3.2 Property of the United States" if federal(asset) and needful(asset)
+define protection(s:State)
+  under "IV.4 Invasion" if invasion(s)
+  under "IV.4 Legislative application" if domestic_violence(s) and legislature_applies(s)
+  under "IV.4 Executive fallback" if domestic_violence(s) and executive_applies(s) and cannot_convene(s)
+category protection = Obligation

@@ -16,7 +16,16 @@ LAW = ROOT / ".lake/build/bin/law"
 # supplied, and these shapes must never be used to evaluate the law.
 OPENING = "poll.Line poll.State poll.V poll.Attendance Seats Electors Years EarlierTerm Minute"
 SHAPES = {
-    "opening": OPENING, "presidency": OPENING,
+    "states": "State",
+    "service": "Amount",
+    "offices": "Votes",
+    "civil": "State Dollars",
+    "process": "State",
+    "impeachment": OPENING + " Count",
+    "chambers": "Days Count",
+    "review": "Measure Months Votes Day",
+    "opening": OPENING,
+    "presidency": OPENING,
     "congress": "Person State Years",
     "dispute": OPENING + " Votes Elapsed",
     "legislation": "Votes Day",
@@ -35,7 +44,7 @@ def project(name):
         domains = []
         for sort in SHAPES[name].split():
             symbol = "0"
-            if sort in {"poll.State", "EarlierTerm", "State", "Founder", "Election", "Person", "Witness", "Act"}:
+            if sort in {"Measure", "poll.State", "EarlierTerm", "State", "Founder", "Election", "Person", "Witness", "Act"}:
                 symbol = "member"
             elif sort == "poll.Line":
                 symbol = "not_voting"
@@ -79,19 +88,45 @@ def project(name):
             text = p["text"].replace("‹", "").replace("›", "")
             parts.append([text, p["kind"], link, p["code"]])
         rule["blocks"].append(dict(kind=block["kind"], parts=parts))
-    return dict(entries=entries, assumptions=assumptions)
+    # Only actual legal vocabularies. Never publish the type-checking rosters.
+    domains = [line for key, line in lines.items() if key.startswith("type.")
+               and not origins[key].startswith("record · ")]
+    return dict(entries=entries, assumptions=assumptions, domains=domains)
 
 
 # Different institutions can use the same name with different signatures.
 # Keep each provision in its own assembly and link through its own definitions.
 ORIGINS = {
-    "congress": "congress",
+    "sitting": "chambers", "powers": "review", "limits": "review",
     "presentment": "legislation", "priority": "legislation",
-    "election": "opening", "opening": "opening", "succession": "presidency",
-    "ratification": "prohibition", "treason": "treason", "union": "union", "voting": "voting",
+    "election": "opening", "succession": "presidency", "ratification": "prohibition", "liquor": "prohibition",
 }
 # Additional entry points, including the two sides of a contested reading.
 ALSO = {
+    "A.XXII.2": "mode inoperative",
+    "A.XX.6": "mode inoperative",
+    "A.XIX": "review:enforcement_power",
+    "II.2.1": "clemency",
+    "I.9.8": "offices:benefit_violation",
+    "A.XIV.3": "disability_removed",
+    "II.2.2": "appointment_clears",
+    "I.6.2": "incompatible",
+    "A.I": "speech_violation",
+    "A.XVII": "chambers:election_writ chambers:temporary_appointment",
+    "A.VII": "review_violation",
+    "A.XIV.1": "national_citizen state_citizen process_violation",
+    "A.VI": "missing_right",
+    "A.V": "grand_exception jeopardy_objection compulsion_violation civil:process_violation civil:taking_violation",
+    "A.IV": "intrusion_violation",
+    "III.2.3": "venue_met",
+    "II.3": "convening_power",
+    "I.6.1": "arrest_exception speech_protection",
+    "II.4": "left_office vacancy president_now",
+    "I.3.6": "trial_ready concurrence",
+    "A.XVI": "apportionment_bar",
+    "I.10.2": "proceeds_violation",
+    "I.8.12": "army_limit",
+    "I.8.1": "uniformity_bar",
     "A.XII": "poll.president poll.vice_president",
     "A.XX.3": "succeeds_at_start needs_statutory_rule",
     "A.XXV.4": "within_four_days timely_decision decision_due",
@@ -105,14 +140,21 @@ def edition():
     sections = {}
     books = {name: project(name) for name in SHAPES}
     for key, (point, grade, file, signature) in index().items():
-        assembly = {"V": "amendment", "A.XXV.4": "dispute"}.get(key, ORIGINS.get(file))
-        names = [signature.split("(")[0], *ALSO.get(key, "").split()] if file else []
-        if names:
-            entries = books[assembly]["entries"]
-            item = entries[names[0]]
-            if not item["origin"].endswith(file + ".law") or not all(entries[n]["blocks"] for n in names):
-                raise ValueError((key, names))
-        sections[key] = dict(point=point, grade=grade, url=source(key), book=assembly, names=names)
+        assembly = {"VI.2": "review", "V": "amendment", "A.XXV.4": "dispute"}.get(key, ORIGINS.get(file, file))
+        groups = {}
+        if file:
+            primary = signature.split("(")[0]
+            if not books[assembly]["entries"][primary]["origin"].endswith(file + ".law"):
+                raise ValueError((key, primary, file))
+            for ref in [primary, *ALSO.get(key, "").split()]:
+                owner, _, name = ref.rpartition(":")
+                context = owner or assembly
+                if not books[context]["entries"][name]["blocks"]:
+                    raise ValueError((key, context, name))
+                groups.setdefault(context, []).append(name)
+        sections[key] = dict(point=point, grade=grade, url=source(key), groups=groups)
+    if ALSO.keys() - sections.keys():
+        raise ValueError("Additional rules must refer to indexed provisions")
     return dict(sections=sections, books=books)
 
 

@@ -1,0 +1,8 @@
+# One vote per body. The client identifies the denominator and checks quorum.
+unit Votes = 1
+input ayes(Body,Votes)
+input electorate(Body,Votes)
+define reported(body:Body)
+  under "One coherent tally" for n:Votes,d:Votes if ayes(body,n) and electorate(body,d) and d > 0 and n >= 0 and n <= d and count v:Votes (ayes(body,v)) = 1 and count v:Votes (electorate(body,v)) = 1
+define passed(body:Body) when reported(body)
+  under "At least two thirds" for n:Votes,d:Votes if ayes(body,n) and electorate(body,d) and 3 * n >= 2 * d

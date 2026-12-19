@@ -1,0 +1,18 @@
+# Article III §3 cl.1. One charge against one person. The fact finder
+# identifies qualifying conduct, overt acts and testimony to each act.
+input levied_war() open
+input adhered_to_enemies() open
+input gave_aid_and_comfort() open
+input overt(Act) open
+input testifies(Witness,Act) closed
+input confessed_in_open_court() open
+define conduct()
+  under "III.3.1 Levying war" if levied_war()
+  under "III.3.1 Adherence with aid and comfort" if adhered_to_enemies() and gave_aid_and_comfort()
+define corroborated(a:Act)
+  under "III.3.1 Two witnesses to this overt act" if overt(a) and count w:Witness (testifies(w,a)) >= 2
+define proof()
+  under "III.3.1 Testimony" for a:Act if corroborated(a)
+  under "III.3.1 Confession" if confessed_in_open_court()
+define clears_treason_tests()
+  under "III.3.1 Both necessary conditions" if conduct() and proof()

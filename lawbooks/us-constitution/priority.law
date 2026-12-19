@@ -1,0 +1,19 @@
+# Review one enacted federal measure against one state rule at the cutoff.
+# The triggering election, if any, occurred after enactment and by review.
+input varies_congressional_pay() closed
+input intervening_house_election() closed
+input abridges_speech() open
+category abridges_speech = Assessment
+input otherwise_in_pursuance() open
+category otherwise_in_pursuance = Assessment
+input state_rule_conflicts() open
+category state_rule_conflicts = Assessment
+
+define pay_delay()
+  under "XXVII Await a House election" if enacted() and varies_congressional_pay() and not intervening_house_election()
+define speech_violation()
+  under "I amendment Speech restriction" if enacted() and abridges_speech()
+define operative_federal_law()
+  under "VI.2 Federal law in pursuance under this reading" if enacted() and not pay_delay() and otherwise_in_pursuance() and not speech_violation()
+define federal_priority()
+  under "VI.2 Contrary state rule" if operative_federal_law() and state_rule_conflicts()

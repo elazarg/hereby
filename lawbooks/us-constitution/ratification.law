@@ -1,0 +1,45 @@
+# Article V and Amendments XVIII and XXI. Further articles extend Article.
+type Article = XVIII, XXI
+type Mode = legislatures, conventions
+point Date = yyyymmdd
+# The year of waiting and the seven-year submission period have different starts.
+input first.through(Date, Date) open
+
+# "as the one or the other Mode of Ratification may be proposed by the Congress"
+input selected_mode(Article,Mode) closed
+assume every a:Article (count m:Mode (selected_mode(a,m)) <= 1)
+assume every m:Mode (not selected_mode(@XVIII,m) and not selected_mode(@XXI,m))
+define mode(a:Article,m:Mode)
+  under "XVIII.3 State legislatures" if a = @XVIII and m = @legislatures
+  under "XXI.3 State conventions" if a = @XXI and m = @conventions
+  under "V Mode selected by Congress" if selected_mode(a,m)
+# the moment at which three fourths of the states had ratified in that mode
+input three_fourths(Article, Mode, Date) closed
+# section 3 of XVIII and of XXI
+define lapse_clause(a:Article)
+  under "XVIII.3 Seven year limit" if a = @XVIII
+  under "XXI.3 Seven year limit" if a = @XXI
+# The dated assemblies replace this assessment with the comparison.
+input within_seven_years(Article) open
+# Article V, last proviso
+input deprives(Article, State) closed
+input consents(Article, State) closed
+
+define entrenched(a:Article)
+  under V Equal suffrage in the Senate for state:State if deprives(a,state) and not consents(a,state)
+# No crossing in the selected mode is a definite negative. Competing
+# dates leave the threshold unsettled for both operation and commencement.
+define crossing_clear(a:Article)
+  under "Single crossing in the proposed mode" if count r:Date (some m:Mode (mode(a,m) and three_fourths(a,m,r))) <= 1
+define valid(a:Article, t:Date) when crossing_clear(a)
+  under V Ratified in the proposed mode for m:Mode, r:Date if mode(a,m) and three_fourths(a,m,r) and not (t < r) and not entrenched(a)
+define inoperative(a:Article)
+  under Section 3 Seven years if lapse_clause(a) and not timely(a)
+define timely(a:Article)
+  under Section 3 Within the period if within_seven_years(a)
+define repealed(a:Article, t:Date)
+  under XXI.1 Repeal if a = @XVIII and operative(@XXI,t)
+define operative(a:Article, t:Date)
+  under V Part of this Constitution if valid(a,t) and not inoperative(a) and not repealed(a,t)
+define prohibition(t:Date)
+  under XVIII.1 After one year for m:Mode, r:Date if operative(@XVIII,t) and mode(@XVIII,m) and three_fourths(@XVIII,m,r) and r < t and not first.through(r,t)

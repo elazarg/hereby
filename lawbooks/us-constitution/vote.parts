@@ -1,0 +1,7 @@
+book roll.law
+use ../../library/decision/two-thirds.lib as vote expect decision.two-thirds@1
+bind vote.Body Chamber
+bind vote.Votes Votes
+bind vote.ayes affirmative
+bind vote.electorate counted
+terms vote.terms

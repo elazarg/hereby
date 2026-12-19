@@ -1,0 +1,61 @@
+# Post-amendment election. Each state appoints its full
+# entitlement. The District adds electors but has no state delegation.
+unit Seats = 1
+unit Electors = 1
+input house_seats(poll.State,Seats) closed
+assume every seats:Seats (seats >= 1)
+input least_populous(poll.State) closed
+input district_house_equivalent(Seats) closed
+assume every s:poll.State (count seats:Seats (house_seats(s,seats)) = 1)
+assume count s:poll.State (least_populous(s)) = 1
+assume count seats:Seats (district_house_equivalent(seats)) = 1
+
+define district_base(seats:Seats)
+  under "XXIII.1 District below cap" if district_house_equivalent(seats) and every s:poll.State (not least_populous(s) or every k:Seats (not house_seats(s,k) or seats <= k))
+  under "XXIII.1 Cap at the least populous state" for s:poll.State,k:Seats if least_populous(s) and house_seats(s,seats) and district_house_equivalent(k) and seats < k
+define district_electors(total:Electors)
+  under "XXIII.1 Add the Senate equivalent" for seats:Seats if district_base(seats) and total = seats + 2
+define full_count(b:poll.Body)
+  under "II.1.2 State delegations plus XXIII.1 District" for total:Electors if district_electors(total) and not b = @in_senate and sum p:poll.Line,tallySize:poll.V (poll.tally(b,p,tallySize)) = 2 * size poll.State + sum s:poll.State,k:Seats (house_seats(s,k)) + total
+# A tally shortage cannot by itself establish that nobody has been chosen.
+input final_count(poll.Body) open
+define certified(b:poll.Body)
+  under "Complete certified return at the cutoff" if final_count(b) and full_count(b)
+define presidential_return(p:poll.Line) when certified(@for_president)
+  under "XII Presidential selection" if poll.person(p) and poll.president(p)
+define vice_return(p:poll.Line) when certified(@for_vice)
+  under "XII Vice presidential selection" if poll.person(p) and poll.vice_president(p)
+
+# Closed ballot rosters even when certification is pending. Only listed
+# presidential and vice-presidential candidates may be selected.
+input candidate(poll.Body,poll.Line) closed
+assume every b:poll.Body (every p:poll.Line (b = @in_senate or p = @not_voting or not some tallySize:poll.V (poll.tally(b,p,tallySize)) or candidate(b,p)))
+assume not candidate(@for_president,@not_voting) and not candidate(@for_vice,@not_voting)
+define president_elect(p:poll.Line)
+  under "Presidential slate" if candidate(@for_president,p) and presidential_return(p)
+define vice_elect(p:poll.Line)
+  under "Vice presidential slate" if candidate(@for_vice,p) and vice_return(p)
+
+# Require one age and one residence assessment for every person on the roll.
+unit Years = year
+input age(poll.Line,Years) closed
+input residence(poll.Line,Years) closed
+input natural_born(poll.Line) open
+input citizen_at_adoption(poll.Line) closed
+input previously_elected(poll.Line,EarlierTerm) closed
+input served_over_two_of_anothers_term(poll.Line) open
+category served_over_two_of_anothers_term = Assessment
+input election_bar_extends_to_vice() open
+assume every p:poll.Line (count duration:Years (age(p,duration)) <= 1 and count duration:Years (residence(p,duration)) <= 1)
+assume every p:poll.Line (p = @not_voting or (some duration:Years (age(p,duration)) and some duration:Years (residence(p,duration))))
+define years_suffice(p:poll.Line)
+  under "II.1.5 Age and residence" for a:Years,r:Years if age(p,a) and a >= 35:Years and residence(p,r) and r >= 14:Years
+define eligible_for_office(p:poll.Line)
+  under "II.1.5 Citizenship" if poll.person(p) and (natural_born(p) or citizen_at_adoption(p)) and years_suffice(p)
+define election_bar(p:poll.Line)
+  under "XXII.1 Elected twice" if poll.person(p) and count prior:EarlierTerm (previously_elected(p,prior)) >= 2
+  under "XXII.1 Long service and one election" if poll.person(p) and served_over_two_of_anothers_term(p) and some prior:EarlierTerm (previously_elected(p,prior))
+define eligible_for_election(p:poll.Line)
+  under "II and XXII Presidential election" if eligible_for_office(p) and not election_bar(p)
+define eligible_for_vice(p:poll.Line)
+  under "XII Qualification with a selected reading of XXII" if eligible_for_office(p) and not (election_bar_extends_to_vice() and election_bar(p))

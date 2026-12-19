@@ -1,0 +1,85 @@
+language | en
+type poll.State | States
+type Minute | minutes from midnight
+type Years | years
+value for_president | the presidential ballot
+value for_vice | the vice-presidential ballot
+value in_senate | the Senate ballot
+value not_voting | the nonvoting entry
+role a Years | age A
+role duration Years | length Y
+role r Years | residence period R
+role amount poll.V | vote total A
+role tallySize poll.V | vote total V
+role w poll.V | vote total W
+role attendance poll.Attendance | attendance count N
+role b poll.Body | the ballot
+role c poll.Line | candidate C
+role rival poll.Line | candidate D
+role p poll.Line | person P
+role q poll.Line | person Q
+role x poll.Line | entry X
+role s poll.State | State S
+role k Seats | seat count K
+role seats Seats | seat count N
+role prior EarlierTerm | term T
+role minute Minute | the time on January 20
+role total Electors | elector count E
+poll.person | $1 represents a person
+poll.tally | on $1 the return for $2 is $3
+poll.present_nonvoters | the Senate reports $1 present without voting
+poll.absent | $1 has no representation at the House vote
+!poll.absent | $1 is represented at the House vote
+poll.ballot | $1 votes for $2
+house_seats | $1 is entitled to $2 Representatives
+least_populous | $1 is the least populous State
+district_house_equivalent | the District would have $1 Representatives as a State
+final_count | the return on $1 is final
+candidate | the slate for $1 includes $2
+age | the age of $1 is $2
+residence | the residence of $1 in the United States amounts to $2
+natural_born | $1 is a natural born citizen
+citizen_at_adoption | $1 was a citizen when the Constitution was adopted
+previously_elected | $1 was elected President for $2
+served_over_two_of_anothers_term | $1 served in the office, including in an acting capacity, for over two years of another’s term
+election_bar_extends_to_vice | the presidential election bar extends to the vice presidency
+died_before_noon | $1 died before the term began
+!died_before_noon | $1 was alive at the beginning of the term
+otherwise_qualified | $1 meets the remaining qualifications
+poll.majority | on $1 a majority of the whole number favors $2
+poll.above | on $1 the total for $2 is greater than that for $3
+poll.rank_settled | the House cutoff is settled for $1
+poll.finalist | $1 is among the candidates from whom the House may choose
+poll.quorate | the House has a quorum of States
+poll.chosen | the House chooses $1
+poll.president | $1 is the presidential choice
+poll.vice_rank_settled | the Senate cutoff is settled for $1
+poll.runner | $1 is among the candidates from whom the Senate may choose
+poll.attendance_known | Senate attendance suffices to determine quorum
+poll.seated | the Senate has a quorum for the contingent election
+poll.vice_president | $1 is the vice-presidential choice
+district_base | the capped House equivalent for the District is $1
+district_electors | the District is entitled to $1
+full_count | the tally on $1 accounts for the full electoral allotment
+certified | the certified count on $1 is complete
+presidential_return | the presidential return names $1
+vice_return | the vice-presidential return names $1
+president_elect | $1 is President elect
+vice_elect | $1 is Vice President elect
+years_suffice | $1 meets the required age as well as the residence test
+eligible_for_office | $1 meets the Article II qualifications for President
+election_bar | the presidential election limit bars $1
+!election_bar | the presidential election limit does not bar $1
+eligible_for_election | $1 qualifies for election as President under these tests
+eligible_for_vice | $1 qualifies for the vice presidency under the selected reading
+ready_president | $1 is a living qualified President elect
+!ready_president | $1 does not qualify to assume the presidency at noon
+ready_vice | $1 is a living qualified Vice President elect
+succeeds_at_start | $1 succeeds to the presidency at the start of the term
+!succeeds_at_start | $1 does not succeed to the presidency at the start of the term
+president_at_start | $1 becomes President when the new term begins
+acting_at_start | $1 acts as President when the new term begins
+vice_at_start | $1 takes office as Vice President
+needs_statutory_rule | a statutory rule is needed to identify who should act
+term_started | the new term has begun by $1
+new_term_authority | $1 has the powers of the new term at $2

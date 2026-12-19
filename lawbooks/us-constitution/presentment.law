@@ -1,0 +1,31 @@
+# One ordinary non-revenue bill. Days are consecutive offsets after
+# presentment (day zero). No other procedure has independent effect here.
+point Day = day
+assume some day:Day (day = 0:Day)
+type Duration = 1
+unit Duration = day
+assume every day:Day (day = 0:Day or (day > 0:Day and some t:Day (t + 1:Duration = day)))
+input passed_bill(Chamber) closed
+input presented() closed
+input sunday(Day) closed
+input signed(Day) closed
+input returned_with_objections(Day) closed
+input adjournment_prevented_return() open
+category adjournment_prevented_return = Assessment
+input reconsidered_in_order() closed
+assume count day:Day (signed(day)) + count day:Day (returned_with_objections(day)) <= 1
+
+define delivered()
+  under "I.7.2 Presentment after passage" if every h:Chamber (passed_bill(h)) and presented()
+define timely(day:Day)
+  under "I.7.2 Still within ten days" if count t:Day (t > 0:Day and t < day and not sunday(t)) < 10
+define expired(day:Day)
+  under "I.7.2 Close of tenth counted day" if count t:Day (t > 0:Day and t <= day and not sunday(t)) >= 10
+define veto()
+  under "I.7.2 Timely return" for t:Day if delivered() and returned_with_objections(t) and timely(t)
+define approved()
+  under "I.7.2 Timely signature" for t:Day if delivered() and signed(t) and timely(t)
+define enacted()
+  under "I.7.2 Signed" if approved()
+  under "I.7.2 Repassed by both houses" if veto() and reconsidered_in_order() and every h:Chamber (vote.passed(h))
+  under "I.7.2 No timely disposition" if delivered() and not veto() and not approved() and some day:Day (expired(day)) and not adjournment_prevented_return()

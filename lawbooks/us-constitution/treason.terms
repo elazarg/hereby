@@ -1,0 +1,13 @@
+language | en
+role a Act | act A
+role w Witness | witness W
+levied_war | the accused levied war against the United States
+adhered_to_enemies | the accused adhered to their enemies
+gave_aid_and_comfort | the accused gave those enemies aid as well as comfort
+overt | $1 is an overt act
+testifies | $1 testifies to $2
+confessed_in_open_court | the accused confessed in open court
+conduct | the conduct falls within the definition of treason
+corroborated | $1 has the required corroboration
+proof | the constitutional requirement of proof is met
+clears_treason_tests | the charge meets both constitutional tests

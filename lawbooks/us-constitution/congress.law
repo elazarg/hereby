@@ -1,0 +1,21 @@
+# Single review of qualifications. State elector standards are themselves
+# subject to constitutional constraints outside this comparison.
+unit Years = year
+input age(Person,Years) closed
+input citizenship(Person,Years) closed
+input inhabitant_at_election(Person,State) open
+input state_elector(Person,State) open
+category state_elector = Assessment
+
+assume every p:Person (count a:Years (age(p,a)) = 1 and count y:Years (citizenship(p,y)) = 1)
+assume every p:Person (every a:Years (every y:Years (not age(p,a) or not citizenship(p,y) or (y >= 0:Years and y <= a))))
+
+define house_elector(p:Person,s:State)
+  under "I.2.1 State elector standard" if state_elector(p,s)
+define senate_elector(p:Person,s:State)
+  under "XVII State elector standard" if state_elector(p,s)
+
+define house_qualifications(p:Person,s:State)
+  under "I.2.2 Representative" for a:Years,y:Years if age(p,a) and a >= 25:Years and citizenship(p,y) and y >= 7:Years and inhabitant_at_election(p,s)
+define senate_qualifications(p:Person,s:State)
+  under "I.3.3 Senator" for a:Years,y:Years if age(p,a) and a >= 30:Years and citizenship(p,y) and y >= 9:Years and inhabitant_at_election(p,s)

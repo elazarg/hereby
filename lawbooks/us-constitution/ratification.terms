@@ -1,0 +1,32 @@
+language | en
+role a Article | amendment A
+role m Mode | ratification mode M
+role r Date | ratification date R
+role state State | State S
+role t Date | date T
+value XVIII | the Eighteenth Amendment
+value XXI | the Twenty-first Amendment
+value legislatures | ratification by legislatures
+value conventions | ratification by conventions
+selected_mode | Congress selected $2 for $1
+three_fourths | three fourths of the States first ratified $1 by $2 on $3
+deprives | $1 deprives $2 of equal suffrage in the Senate
+consents | $2 consents to the deprivation under $1
+!consents | $2 has not consented to the deprivation under $1
+mode | $1 requires $2
+lapse_clause | $1 is subject to the seven-year limit
+entrenched | the equal suffrage proviso bars $1
+!entrenched | the equal suffrage proviso does not bar $1
+crossing_clear | the record gives at most one threshold date for $1 in the required mode
+valid | $1 satisfies the Article V ratification test by $2
+inoperative | $1 fails under its time limit
+!inoperative | $1 does not fail under its time limit
+timely | $1 satisfies the ratification deadline
+!timely | $1 fails to meet the ratification deadline
+repealed | $1 has been repealed by $2
+!repealed | $1 has not been repealed by $2
+operative | $1 forms part of the Constitution on $2
+prohibition | the federal prohibition is in effect on $1
+within_seven_years | $1 was ratified within seven years of submission
+first.through | the first anniversary of $1 has not passed on $2
+!first.through | the first anniversary of $1 has passed on $2

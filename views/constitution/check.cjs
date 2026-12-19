@@ -1,0 +1,64 @@
+// Check the independently built document, including its definition links.
+const assert = require('node:assert/strict');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require('playwright');
+const url = process.argv[2] || pathToFileURL('.lake/us-constitution/index.html').href;
+
+async function run(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(url + '#III.3.1');
+  const treason = page.locator('[id="III.3.1"]');
+  assert.equal(await page.locator('section').count(), 134);
+  assert.equal(await page.locator('#toc a').count(), 35);
+  assert(await treason.evaluate(n => n.getBoundingClientRect().top < 120));
+  assert.equal(await page.locator('section .meta button').count(), 32);
+  const total = await page.evaluate(() => {
+    let count = 0;
+    for (const [name, {entries,assumptions}] of Object.entries(books)) {
+      for (const entry of [...Object.values(entries), ...assumptions]) {
+        for (const block of entry.blocks) for (const [,kind,link] of block.parts) {
+          if (link && !entries[link]) throw Error(name + ' missing ' + link);
+          if (link) count++;
+        }
+      }
+    }
+    return count;
+  });
+  assert(!/Adams|Johnson|20300102|examples\/|cases\/|\btype Person =/.test(await page.content()));
+  await page.click('#explain');
+  await treason.locator('.link').first().click();
+  assert.match(await page.locator('dialog pre').first().innerText(), /^define conduct/);
+  await page.locator('dialog .link').first().click();
+  assert.match(await page.locator('dialog pre').first().innerText(), /^input levied_war/);
+  await page.click('#back');
+  assert.match(await page.locator('dialog pre').first().innerText(), /^define conduct/);
+  await page.keyboard.press('Escape');
+  await treason.locator('button').click();
+  assert(await page.locator('dialog .original').isVisible());
+  await page.keyboard.press('Escape');
+  await page.click('#original');
+  assert.equal(await page.locator('section .original').count(), 134);
+  assert.equal(await page.locator('section .rule').count(), 0);
+  await page.click('#rules');
+  await page.selectOption('#filter','mapped');
+  assert.equal(await page.locator('section').count(),32);
+  assert.equal(await page.locator('section .original').count(),0);
+  await page.fill('#search','treason');
+  assert.equal(await page.locator('section').count(),1);
+  await page.fill('#search','');
+  await page.selectOption('#filter','');
+  for (const width of [375,1280]) {
+    await page.setViewportSize({width,height:800});
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  assert.deepEqual(errors, []);
+  console.log('Constitution · all 134 provisions,',total,'links, source comparison and nested definitions passed');
+}
+
+(async () => {
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
+  try { await run(browser); } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

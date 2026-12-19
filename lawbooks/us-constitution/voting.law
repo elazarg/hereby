@@ -1,0 +1,36 @@
+# One citizen. The record identifies elections to the federal offices in XXIV.
+input federal_primary_election(Election) closed
+input federal_general_election(Election) closed
+input denied(Election) open
+input tax_unpaid() open
+input tax_ground(Election) open
+input tax_decisive(Election) open
+define covered_election(e:Election)
+  under "XXIV.1 Federal primary" if federal_primary_election(e)
+  under "XXIV.1 Federal general election" if federal_general_election(e)
+input sufficient_ground_counts() open
+define tax_violation(e:Election)
+  under "XXIV.1 Decisive cause" if covered_election(e) and tax_unpaid() and denied(e) and tax_decisive(e)
+  under "XXIV.1 Sufficient ground reading" if covered_election(e) and denied(e) and tax_unpaid() and sufficient_ground_counts() and tax_ground(e)
+define readings_differ(e:Election)
+  under "Outcome depends on the causal test" if across some (sufficient_ground_counts()) (tax_violation(e)) and not across every (sufficient_ground_counts()) (tax_violation(e))
+
+# A second provider assesses the grounds of a government denial.
+# The list of established grounds is complete for this review.
+type Ground = race, color, prior_servitude, sex, age
+input based_on(Election,Ground) closed
+category based_on = Assessment
+unit Age = year
+input voter_age(Age) closed
+assume count n:Age (voter_age(n)) = 1
+define race_violation(e:Election)
+  under "XV.1 Race color or previous servitude" if denied(e) and (based_on(e,@race) or based_on(e,@color) or based_on(e,@prior_servitude))
+define sex_violation(e:Election)
+  under "XIX Sex" if denied(e) and based_on(e,@sex)
+define age_violation(e:Election)
+  under "XXVI.1 Age" for n:Age if denied(e) and based_on(e,@age) and voter_age(n) and n >= 18:Age
+define voting_violation(e:Election)
+  under "Denial under XV" if race_violation(e)
+  under "Denial under XIX" if sex_violation(e)
+  under "Denial under XXIV" if tax_violation(e)
+  under "Denial under XXVI" if age_violation(e)

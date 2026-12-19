@@ -1,0 +1,6 @@
+define reported(body:Body)
+define passed(body:Body)
+define complete(body:Body)
+  under "Expect a positive denominator and one valid total" if reported(body)
+define threshold(body:Body)
+  under "At least two supporters per other counted vote" for n:Votes,d:Votes if ayes(body,n) and electorate(body,d) and ((passed(body) and n >= 2 * (d - n)) or (not passed(body) and n < 2 * (d - n)))

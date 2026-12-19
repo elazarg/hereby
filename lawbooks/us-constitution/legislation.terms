@@ -1,0 +1,34 @@
+language | en
+role day Day | day D
+role t Day | day T
+type Day | days from presentment
+type Duration | day
+passed_bill | $1 passed the bill
+presented | the bill has been presented to the President
+sunday | $1 is a Sunday
+!sunday | $1 is not a Sunday
+signed | the President signed the bill on $1
+returned_with_objections | the President returned the bill with objections on $1
+adjournment_prevented_return | adjournment prevented return of the bill
+!adjournment_prevented_return | adjournment did not prevent return of the bill
+reconsidered_in_order | the houses reconsidered the bill in the required order
+varies_congressional_pay | the measure varies congressional compensation
+intervening_house_election | an election of Representatives has intervened
+!intervening_house_election | no election of Representatives has intervened
+abridges_speech | the measure abridges freedom of speech
+otherwise_in_pursuance | the measure otherwise accords with the Constitution
+state_rule_conflicts | the State rule conflicts with the measure
+delivered | the bill was presented after passage by both houses
+timely | $1 falls within the time allowed for action
+expired | the time allowed has expired by the close of $1
+veto | the President made a timely return with objections
+!veto | the President made no timely return with objections
+approved | the President signed the bill in time
+!approved | the President did not sign the bill in time
+enacted | the bill becomes law under the presentment procedure
+pay_delay | the measure must await an election of Representatives
+!pay_delay | the compensation provision causes no further delay
+speech_violation | the enacted measure violates the speech guarantee
+!speech_violation | no violation of the speech guarantee is found
+operative_federal_law | the measure has effect as a federal law under this reading
+federal_priority | the federal law prevails over the contrary State rule

@@ -1,0 +1,19 @@
+# Article V, one article proposed in the modern period.
+# The convention application count alone never proposes a text.
+input draft(Article) closed
+assume count a:Article (draft(a)) = 1 and not draft(@XVIII) and not draft(@XXI)
+input application(State) closed
+input called() closed
+input convention_proposed() closed
+input congressional_vote() closed
+input assent(State,Mode,Date) closed
+assume every state:State (every m:Mode (count t:Date (assent(state,m,t)) <= 1))
+
+define must_call()
+  under "V Applications from two thirds of states" if 3 * count state:State (application(state)) >= 2 * size State
+category must_call = Obligation
+define proposed()
+  under "V Proposal in Congress" if congressional_vote() and every h:Chamber (vote.passed(h))
+  under "V Convention proposes" if must_call() and called() and convention_proposed()
+define three_fourths(a:Article,m:Mode,t:Date)
+  under "V First crossing on a proposal" if draft(a) and proposed() and 4 * count state:State (some stamp:Date (assent(state,m,stamp) and stamp <= t)) >= 3 * size State and 4 * count state:State (some stamp:Date (assent(state,m,stamp) and stamp < t)) < 3 * size State

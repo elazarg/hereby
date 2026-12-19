@@ -1,0 +1,52 @@
+# One subsequent review in the same term. No intervening qualification,
+# repeated succession, vice presidential departure or second contest.
+type Exit = death, removal, resignation
+input left_office(poll.Line,Exit) closed
+assume every p:poll.Line (count exit:Exit (left_office(p,exit)) <= 1)
+define vacancy()
+  under "XXV.1 Incumbent left" for p:poll.Line,exit:Exit if president_at_start(p) and left_office(p,exit)
+define president_now(p:poll.Line)
+  under "Continue in office" if president_at_start(p) and not vacancy()
+  under "XXV.1 Vice President succeeds" if vacancy() and vice_at_start(p)
+
+# Written declarations here include proper transmission to both recipients.
+# A return declaration is the President's statement of ability.
+input unable_notice(poll.Line) closed
+input restored_notice(poll.Line) closed
+input vice_declaration(poll.Line) closed
+input body_majority() closed
+input renewed_joint_notice() closed
+input within_four_days() open
+input decision_due() open
+input timely_decision() closed
+input two_thirds_unable(Chamber) closed
+define initiated()
+  under "XXV.4 Vice President and required majority" for deputy:poll.Line if vice_at_start(deputy) and vice_declaration(deputy) and body_majority()
+define contested()
+  under "XXV.4 Timely renewed declaration" if initiated() and renewed_joint_notice() and within_four_days()
+define continues()
+  under "XXV.4 Pending congressional decision" if not timely_decision() and not decision_due()
+  under "XXV.4 Congress determines inability" if timely_decision() and every h:Chamber (two_thirds_unable(h))
+define unable(p:poll.Line)
+  under "XXV.3 Voluntary declaration" if president_at_start(p) and not vacancy() and unable_notice(p) and not restored_notice(p)
+  under "XXV.4 Initial declaration" if president_at_start(p) and not vacancy() and initiated() and not restored_notice(p)
+  under "XXV.4 Contested restoration" if president_at_start(p) and not vacancy() and restored_notice(p) and contested() and continues()
+define acting_now(p:poll.Line)
+  under "XX.3 Still awaiting qualification" if acting_at_start(p)
+  under "XXV.3 and 4 Temporary exercise" for q:poll.Line if vice_at_start(p) and unable(q)
+define exercises(p:poll.Line)
+  under "Incumbent able to serve" if president_now(p) and not unable(p)
+  under "Acting President" if acting_now(p)
+
+# A nomination is considered after a vacancy. Confirmation and the
+# nominee's qualifications are supplied for this single nomination.
+input nominated(poll.Line) closed
+assume count p:poll.Line (nominated(p)) <= 1 and not nominated(@not_voting)
+input nominee_qualified(poll.Line) open
+input majority_confirms(Chamber) closed
+define must_nominate()
+  under "XXV.2 Vacancy in the vice presidency" if some p:poll.Line (president_now(p)) and (vacancy() or not some q:poll.Line (vice_at_start(q)))
+category must_nominate = Obligation
+define vice_now(p:poll.Line)
+  under "Vice President continues" if vice_at_start(p) and not vacancy()
+  under "XXV.2 Confirmation by both houses" if must_nominate() and nominated(p) and eligible_for_vice(p) and nominee_qualified(p) and every h:Chamber (majority_confirms(h)) and not president_now(p)

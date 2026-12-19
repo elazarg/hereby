@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Constitution of the United States · Lawbook</title>
+<style>
+:root{--ink:#1b2938;--muted:#596677;--line:#dce0e3;--accent:#884531;--sea:#18685f;--paper:#fffefa;--rail:17.5rem;--top:62px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;background:none;border:0}
+button,select,summary{cursor:pointer}button{padding:0}
+a,button:hover{color:var(--sea)}
+a{text-decoration-thickness:1px;text-underline-offset:3px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:20px;height:var(--top);border-bottom:1px solid var(--line);padding:0 4%;position:sticky;top:0;background:var(--paper);z-index:5;font-size:14px}
+#menu{font-size:20px}header b{font-family:Georgia,serif;font-size:18px;font-weight:normal}
+nav{margin-left:auto;display:flex;gap:18px;height:100%}
+nav button{border-bottom:3px solid transparent;padding-top:3px}
+nav button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#outline{position:fixed;inset:var(--top) auto 0 0;width:var(--rail);overflow:auto;border-right:1px solid var(--line);padding:22px 20px 50px;background:#f7f7f3;z-index:4}
+#outline a{display:block;text-decoration:none;line-height:1.45;color:var(--ink);padding:5px 0;font-size:14px}
+#outline a[aria-current],#outline a:hover{color:var(--accent);font-weight:600}
+#outline a i{display:inline-block;min-width:44px;color:var(--muted);font:16px Georgia,serif}
+#outline input,#outline select{width:100%;padding:9px;border-radius:4px;background:white;border:1px solid #cdd3d8;margin-bottom:8px;font-size:14px}
+small,.meta,.kicker{font:12px system-ui,sans-serif;color:var(--muted)}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin:22px 0 7px;color:var(--accent)}
+#outline small{display:block;padding:2px 0}
+main{margin-left:var(--rail);padding:45px 5% 20vh}
+body.closed main{margin-left:0}
+article{max-width:740px;margin:auto}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal;margin:0}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.15;text-wrap:balance}
+h2{font-size:30px;margin:36px 0 20px;padding-top:30px;border-top:1px solid #a5aab0}
+h3{font-size:21px;color:var(--accent);margin:26px 0 14px}
+#scope{max-width:70ch;font-size:14px;line-height:1.55;color:var(--muted);margin:16px 0}
+#key{font-size:14px;color:var(--muted);line-height:1.55}
+#key summary{color:var(--sea)}
+section{margin:0 0 27px;scroll-margin-top:calc(var(--top) + 18px)}
+.meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:8px}
+.meta a{font-weight:600;text-decoration:none}
+.meta a:first-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.meta a:last-child{margin-left:auto;font-weight:normal}
+.meta button,.meta a:last-child{color:var(--sea);border-bottom:1px dotted}
+.grade{color:var(--accent);font-weight:600}
+p{margin:9px 0 13px;line-height:1.6}
+.original,.sentence{font:19px/1.62 Georgia,serif;overflow-wrap:anywhere}
+.original p{margin:7px 0}
+.note{margin:4px 0 10px;font-size:14px;line-height:1.45;color:var(--muted)}
+.rule+.rule{margin-top:19px}
+.rule .heading{font-weight:bold}
+.heading + .scope{font-style:italic;color:var(--muted)}
+.clause{margin:6px 0 6px 24px}
+.clause::first-letter{ text-transform:uppercase }
+.options{padding-left:26px;list-style:lower-alpha;margin:0}
+.options .clause{margin-left:4px}
+.options li::marker{color:var(--muted)}
+.sentence button{font:inherit;text-align:inherit;border-bottom:1px dotted transparent;display:inline;white-space:normal}
+.sentence .link{cursor:pointer;color:inherit;text-decoration:none}
+.sentence .link:hover,.explain .link,.ctrl .link{background:#e3f1eb;color:#15574f;text-decoration:underline}
+.explain .link[data-input],.ctrl .link[data-input]{background:#fcf0d9;color:#7b4a07}
+.explain .role,.ctrl .role{color:#754696}
+.explain .label,.ctrl .label{display:block;color:var(--muted);font:12px system-ui;margin:12px 0 4px}
+.label{display:none}
+pre{background:#f2f3f1;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;padding:13px;border-radius:3px;font-size:13px}
+dialog{margin:0 0 0 auto;width:min(570px,100%);height:100%;max-height:none;max-width:100%;border:0;border-left:1px solid var(--line);color:var(--ink);background:var(--paper);padding:0}
+dialog::backdrop{background:#10293c36}
+dialog form{position:sticky;top:0;display:flex;gap:12px;padding:17px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+dialog form button:last-child{margin-left:auto}
+#panel{padding:25px}#panel h2{font-size:25px;overflow-wrap:anywhere;padding-top:0;border:0;margin-top:5px}
+#panel details{margin:22px 0}
+#panel .sentence{font-size:18px}
+@media(max-width:800px){
+ main{margin:0;padding:28px 5% 80px}
+ #outline{width:min(325px,90vw);box-shadow:4px 9px 30px #1029421a}
+ header{gap:12px;font-size:13px}
+ nav{gap:14px}header b{display:none}
+ .original,.sentence{font-size:18px}
+ .meta{gap:9px}
+ #panel{padding:20px}
+}
+@media print{
+ header,#outline,.meta button,.meta a:last-child,#key{display:none}
+ main{margin:0;padding:0}.meta,h2,h3{break-after:avoid}
+}
+</style>
+<header>
+<button id="menu" aria-label="Contents" aria-controls="outline">☰</button>
+<b>United States</b>
+<nav aria-label="View">
+<button id="rules" aria-pressed="true">Lawbook</button>
+<button id="original" aria-pressed="false">Original</button>
+<button id="explain" aria-pressed="false">Explain</button>
+</nav>
+</header>
+<aside id="outline">
+<input type="search" id="search" placeholder="Find a provision or phrase" aria-label="Find a provision or phrase">
+<select id="filter" aria-label="Coverage">
+<option value="">Entire document</option><option value="mapped">With formal rules</option><option>Rule</option><option>Reading</option><option>Assessment</option><option>Context</option><option>Open</option>
+</select>
+<small id="count" aria-live="polite"></small><div id="toc"></div>
+</aside>
+<main><article>
+<h1>Constitution of the United States</h1>
+<p id="scope"></p>
+<details id="key"><summary>How to read this edition</summary>
+<p><b>Rule</b> gives the formal test for one question. <b>Reading</b> involves a choice of interpretation. <b>Assessment</b> depends substantially on an external judgment. A heading holds if any one of its clauses holds within its stated scope. The smaller notes describe limits on each question.</p>
+<p><b>Open</b> and <b>Context</b> show only the National Archives text. Original wording includes provisions later changed or repealed. Follow the Archives links for the editorial notes and the changes marked by asterisks.</p>
+<p>Choose <b>Explain</b> or hold Ctrl or ⌘ to mark definitions in green and inputs in gold. Choose a phrase to follow its definition. The formal rule and the assumptions of its assembly are available under <b>Details</b>.</p>
+</details>
+<div id="document"></div>
+</article></main>
+<dialog id="detail" aria-labelledby="panelTitle"><form method="dialog"><button type="button" id="back">← Back</button><button>Close ×</button></form><div id="panel"></div></dialog>
+<script>
+const {sections,books,roman} = /*DATA*/{};
+const byId = id => document.getElementById(id);
+const keys = Object.keys(sections);
+const small = matchMedia('(max-width:800px)');
+const on = id => byId(id).getAttribute('aria-pressed') === 'true';
+const press = (id,value) => byId(id).setAttribute('aria-pressed',String(value));
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if(text !== undefined) n.textContent = text;
+  if(cls) n.className = cls;
+  return n;
+}
+function button(text, action) {
+  const n = el('button',text);
+  n.onclick = action;
+  return n;
+}
+function link(text,href) {
+  const n = el('a',text); n.href = href;
+  return n;
+}
+function outline(open) {
+  byId('outline').hidden = !open;
+  byId('menu').setAttribute('aria-expanded',String(open));
+  document.body.classList.toggle('closed',!open);
+}
+outline(!small.matches);
+byId('menu').onclick = () => outline(byId('outline').hidden);
+const articles = ['Congress','The executive','The judiciary','The States','Amendment','Supremacy and oaths','Ratification'];
+const amendments = ['Freedoms','Arms','Quartering','Search and seizure','Due process','Criminal trials','Civil trials','Bail and punishments','Retained rights','Reserved powers','Suits against States','Electoral votes','Slavery','Citizenship','Voting rights','Income taxes','Senate elections','Prohibition','Voting and sex','Terms of office','Repeal','Presidential terms','District electors','Poll taxes','Succession','Voting age','Congressional pay'];
+function cite(key) {
+  if(key === 'Preamble') return key;
+  const [a,b,c] = key.split('.');
+  if(a === 'A') return 'Amendment '+b+(c?' § '+c:'');
+  return 'Art. '+a+(b?(a==='VI'?' cl. ':' § ')+b:'')+(c?' cl. '+c:'');
+}
+function original(parent,unit) {
+  const box = el('div',undefined,'original');
+  unit.text.forEach(p => box.append(el('p',p)));
+  parent.append(box);
+}
+function paragraph(block, book, tag='div') {
+  const line = el(tag,undefined,'sentence '+block.kind);
+  for(const [text,kind,target,code] of block.parts) {
+    let n;
+    if(target) {
+      n = link(text, '#definition');
+      n.className = 'link';
+      if(!books[book].entries[target].blocks.length) n.dataset.input = '';
+      n.onclick = event => {event.preventDefault(); show(book,target);};
+    } else n = el('span',text,kind);
+    if(code && kind) n.title = code;
+    line.append(n);
+  }
+  return line;
+}
+function wording(item,book) {
+  const node = el('div',undefined,'rule');
+  const multiple = item.blocks.filter(b => b.kind === 'clause').length > 1;
+  const list = el('ol',undefined,'options');
+  for(const b of item.blocks) {
+    const li = multiple && b.kind === 'clause';
+    (li ? list : node).append(paragraph(b,book,li?'li':'div'));
+  }
+  if(list.childNodes.length) node.append(list);
+  return node;
+}
+let historyStack = [];
+function show(book,name,key) {
+  const modal = byId('detail');
+  if(!modal.open) historyStack = [];
+  historyStack.push([book,name,key]);
+  byId('back').hidden = historyStack.length === 1;
+  const panel = byId('panel');
+  const assembly = books[book];
+  const unit = sections[key];
+  const title = el('h2',unit?cite(key):name.replaceAll('_',' '));
+  title.id = 'panelTitle';
+  panel.replaceChildren(title);
+  if(unit) {
+    panel.append(el('p',unit.point,'note'));
+    if(on('rules')) original(panel,unit);
+  }
+  for(const prop of unit?unit.names:[name]) {
+    const item = assembly.entries[prop];
+    panel.append(el('div',item.origin,'kicker'));
+    if(item.blocks.length) panel.append(wording(item,book));
+    else panel.append(el('p',item.code[0].endsWith(' closed')?'Input from a complete list. Unlisted rows are false.':'This is an input. Its value comes from the record or a separate provider.'));
+    panel.append(el('pre',item.code.join('\n')));
+  }
+  if(assembly.assumptions.length) {
+    const extra = el('details');
+    extra.append(el('summary','Assumptions of this assembly'));
+    for(const item of assembly.assumptions) extra.append(wording(item,book),el('pre',item.code[0]));
+    panel.append(extra);
+  }
+  if(!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+  modal.querySelector('form button:last-child').focus();
+}
+byId('back').onclick = () => { historyStack.pop(); show(...historyStack.pop()); };
+function render() {
+  const query = byId('search').value.trim().toLowerCase();
+  const filter = byId('filter').value;
+  const body = byId('document'), toc = byId('toc');
+  body.replaceChildren(); toc.replaceChildren();
+  let count=0, lastGroup, lastChapter;
+  for(const [key,u] of Object.entries(sections)) {
+    const mapped = !!u.names.length;
+    const haystack = [cite(key), key, u.point, ...u.names, ...u.text].join(' ').toLowerCase();
+    if(!haystack.includes(query) || (filter && (filter === 'mapped' ? !mapped : u.grade !== filter))) continue;
+    const [a,b] = key.split('.');
+    const group = a === 'A' ? 'Amendments' : 'Articles';
+    const chapter = a === 'A' ? 'Amendment '+b : a === 'Preamble' ? a : 'Article '+a;
+    if(group!==lastGroup) toc.append(el('div',group,'kicker'));
+    if(chapter!==lastChapter) {
+      const id = a === 'A'?b:a;
+      const item = link('', '#'+key);
+      if(id==='Preamble') item.textContent = id;
+      else item.append(el('i',id), (a==='A'?amendments:articles)[roman.indexOf(id)]);
+      item.onclick = () => { if(small.matches) outline(false); };
+      toc.append(item);
+    }
+    const section = el('section');
+    section.id = key;
+    if(chapter!==lastChapter) section.append(el('h2',chapter));
+    lastGroup = group; lastChapter = chapter;
+    const meta = el('div',undefined,'meta');
+    meta.append(link(cite(key),'#'+key), el('span',u.grade,mapped?'grade':''));
+    if(mapped) meta.append(button('Details',()=>show(u.book,null,key)));
+    const archive = link('Archives ↗',u.url);
+    archive.target = '_blank'; archive.rel = 'noopener'; meta.append(archive);
+    section.append(meta);
+    if(mapped && on('rules')) {
+      section.append(el('div',u.point,'note'));
+      for(const name of u.names) section.append(wording(books[u.book].entries[name],u.book));
+    } else original(section,u);
+    body.append(section);
+    count++;
+  }
+  if(!count) body.append(el('p','No provisions match the current filters.'));
+  byId('count').textContent = count+' of '+keys.length+' provisions';
+  byId('scope').textContent = on('rules')
+    ? 'Generated rules for selected questions in '+keys.filter(k=>sections[k].book).length+' provisions. Elsewhere the text follows the National Archives. This edition includes historical provisions.'
+    : 'National Archives transcription in document order. Later amendments may change or repeal earlier text. Use Details for the corresponding formal rules.';
+  mark();
+}
+function mark() {
+  const links = [...byId('toc').querySelectorAll('a')];
+  const active = links.filter(a => byId(a.hash.slice(1)).getBoundingClientRect().top <= 100).pop() || links[0];
+  for(const a of links) a.toggleAttribute('aria-current',a===active);
+}
+function go() {
+  const target = byId(location.hash.slice(1));
+  if(target && target.tagName==='SECTION') target.scrollIntoView();
+}
+for(const id of ['rules','original']) byId(id).onclick = () => {
+  const current = [...document.querySelectorAll('section')].find(s=>s.getBoundingClientRect().bottom>90);
+  press('rules',id==='rules'); press('original',id==='original');
+  render(); if(current && scrollY>0) byId(current.id).scrollIntoView();
+};
+byId('explain').onclick = () => {
+  press('explain',!on('explain')); document.body.classList.toggle('explain',on('explain'));
+};
+for(const id of ['search','filter']) byId(id).oninput = () => {render();scrollTo(0,0);};
+addEventListener('hashchange', go);
+addEventListener('scroll',mark,{passive:true});
+for(const event of ['keydown','keyup']) addEventListener(event,e=>document.body.classList.toggle('ctrl',e.ctrlKey || e.metaKey));
+addEventListener('blur',()=>document.body.classList.remove('ctrl'));
+render(); go();
+</script>
+</html>

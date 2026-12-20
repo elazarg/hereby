@@ -77,6 +77,10 @@ def Evaluation.validate (stage : Phase) (x : Except String α) : Evaluation α :
 
 def Evaluation.text (x : Evaluation α) : Except String α := x.mapError Failure.render
 
+theorem Evaluation.text_ok {x : Evaluation α} {v : α} :
+    Evaluation.text x = .ok v ↔ x = .ok v := by
+  cases x <;> simp [Evaluation.text, Except.mapError]
+
 def Execution.load (stage : Phase) (x : IO α) : Execution α :=
   x.toEIO fun e => Failure.invalid stage e.toString
 

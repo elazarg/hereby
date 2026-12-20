@@ -25,12 +25,7 @@ theorem enumerate_ok {α : Type} {m : Model} {ports : List Wire}
     {ps : List Parameter} {rows : List α}
     (h : m.enumerate ports project o = .ok (ps,rows)) :
     ps = (m.prepare ports o).parameters ∧ rows = records m ports project o := by
-  unfold Model.enumerate at h
-  simp only [bind,Except.bind,pure,Except.pure,throw,throwThe,MonadExceptOf.throw] at h
-  repeat' (split at h)
-  all_goals first
-    | contradiction
-    | (injection h with h; injection h with h1 h2; exact ⟨h1.symm,h2.symm⟩)
+  exact Model.enumerate_ok h
 
 private theorem guarded {α : Type} (c : Prop) [Decidable c] (x a : α) :
     (do guard c; return x : Option α) = some a ↔ c ∧ x = a := by

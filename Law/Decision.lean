@@ -411,6 +411,24 @@ def Model.enumerate (m : Model) (ports : List Wire)
     (project : List Parameter → State Wire Bool → α) (o : Options := {}) :=
   Evaluation.text (m.enumerateChecked ports project o)
 
+/-- The public enumeration lists exactly the rows admitted by the assumptions.
+    The typed error channel and its rendering agree on every successful result. -/
+theorem Model.enumerate_ok {m : Model} {ports : List Wire}
+    {project : List Parameter → State Wire Bool → α} {o : Options}
+    {ps : List Parameter} {rows : List α}
+    (h : m.enumerate ports project o = .ok (ps,rows)) :
+    let query := m.prepare ports o
+    ps = query.parameters ∧ rows = (Decision.settings query.parameters).filterMap fun on => do
+      let w := Decision.overlay query.parameters on.contains o.base
+      guard (m.admissible.eval w)
+      return project on (query.run w) := by
+  rw [Model.enumerate, Evaluation.text_ok, Model.enumerateChecked] at h
+  simp only [bind,Except.bind,pure,Except.pure,throw,throwThe,MonadExceptOf.throw] at h
+  repeat' split at h
+  all_goals first
+    | contradiction
+    | (injection h with h; injection h with h1 h2; exact ⟨h1.symm,h2.symm⟩)
+
 def Options.partition (names : List String) (xs : List Parameter) :=
   xs.partition fun x => match x with | .finding n => names.contains n | _ => false
 

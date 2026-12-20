@@ -17,16 +17,17 @@ vary police_request(שעון) = demand
 ? ask must_hand_to_police(שעון) --without 2(b) Permission after notice = demand
 
 == The premises rule has no low-value exception. Receipt and demand are distinct.
-yes on_premises(ארנק)
+yes took(ארנק,לוי)
+yes found_on(ארנק,ראובן)
 yes abandoned_for_value(ארנק)
-vary occupier_request(ארנק) = requested
-vary received_by_occupier(ארנק) = received
+vary delivery_request(ראובן,ארנק,לוי) = requested
+vary received_by(ארנק,ראובן) = received
 ? ask finder_duty(ארנק) = never
-? ask must_notify_occupier(ארנק) = always
-? ask must_hand_to_occupier(ארנק) = requested
-? ask occupier_is_finder(ארנק) = received
-? ask must_notify_occupier(מפתח) = never
-? why must_notify_occupier(ארנק) = 3 Notice to occupier!
+? ask must_notify_occupier(לוי,ארנק,ראובן) = always
+? ask must_hand_to_occupier(לוי,ארנק,ראובן) = requested
+? ask occupier_is_finder(ארנק,ראובן) = received
+? ask must_notify_occupier(ראובן,מפתח,לוי) = never
+? why must_notify_occupier(לוי,ארנק,ראובן) = 3 Notice to occupier!
 
 == One duty with two routes. Promptness alone cannot make a notice happen.
 no abandoned_for_value(שעון)

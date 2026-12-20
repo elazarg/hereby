@@ -8,7 +8,6 @@ title_holder | $2 holds title to $1 | $1 בבעלות $2
 entitled_to_possess | $2 is entitled to possess $1 | $2 זכאי להחזיק ב־$1
 owner | $2 is an owner of $1 for purposes of this law | $2 נחשב לבעל $1 לעניין חוק זה
 !owner | $2 is not an owner of $1 for purposes of this law | $2 אינו נחשב לבעל $1 לעניין חוק זה
-took | $2 took $1 upon finding it | $2 מצא ונטל את $1
 handover | $2 handed $1 to $3 | $2 מסר את $1 לידי $3
 reported | $2 notified the police about $1 | $2 הודיע למשטרה על $1
 timely_notice | the first notice by $2 about $1 was prompt | ההודעה הראשונה של $2 על $1 נמסרה בהקדם
@@ -33,3 +32,4 @@ same_owners | $1 has exactly the same owners as $2 | בעלי $1 הם בדיוק
 title | the record identifies $2 as a title holder of $1 | לפי הרישום $1 בבעלות $2
 possession_right | the record establishes the right of $2 to possess $1 | לפי הרישום $2 זכאי להחזיק ב־$1
 each_returned_or_presumed | return by the finder, presumed abandonment, or both account for every owner of $1 | לגבי כל אחד מבעלי $1 התקיימה השבה בידי המוצא או חזקת ייאוש
+other_receipt | there is separate evidence that $2 received $1 | יש ראיה נפרדת לכך ש־$2 קיבל את $1

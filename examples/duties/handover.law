@@ -4,7 +4,7 @@ type Demand = police, occupier
 type Move = give_to_police, give_to_occupier, retain
 define due(item:Item,duty:Demand)
   under "Demand by police" if duty = @police and must_hand_to_police(item)
-  under "Demand by occupier" if duty = @occupier and must_hand_to_occupier(item)
+  under "Demand by occupier" for f:Person, o:Person if duty = @occupier and must_hand_to_occupier(f,item,o)
 category due = Obligation
 # This table says which kind of move would satisfy which kind of demand.
 # Whether anyone actually demands this particular item is tested above.

@@ -4,11 +4,16 @@ vary one_return_suffices() = oneReturn
 vary one_presumption_suffices() = onePresumption
 
 vary police_request(שעון) = demanded
-yes on_premises(מפתח)
-yes occupier_request(מפתח)
-vary received_by_occupier(מפתח) = received
-yes on_premises(ארנק)
-yes received_by_occupier(ארנק)
+
+# Reuven found the key on Levi's premises. Shimon owns the key.
+# Vary the requester independently of who took possession.
+yes found_on(מפתח,לוי)
+vary delivery_request(לוי,מפתח,ראובן) = byOccupier
+vary delivery_request(שמעון,מפתח,ראובן) = not byOccupier
+vary other_receipt(מפתח,לוי) = received
+# Reuven is also the occupier for the wallet. His receipt follows from
+# Levi's handover below, with no demand needed.
+yes found_on(ארנק,ראובן)
 
 # Watch. Reuven has both grounds. Shimon has only the right to possess.
 yes title(שעון,ראובן)

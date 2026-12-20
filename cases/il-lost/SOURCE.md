@@ -4,6 +4,7 @@
 - Selected text from sections 2–3 checked on 2026-12-18. Brackets omit the defined label for the finder.
 - [Section 2(a), consolidated text](https://he.wikisource.org/wiki/חוק_השבת_אבידה#סעיף_2)
 - [Section 2(b), statute as enacted](https://fs.knesset.gov.il/7/law/7_lsr_209702.pdf#page=1)
+- [Section 3, statute as enacted](https://fs.knesset.gov.il/7/law/7_lsr_209702.pdf#page=1). The [premises tests](premises.law) treat the demand as directed to the finder. They use the same person for בעל הרשות, לו and דרישתו.
 - [Section 3, Ministry of Justice reproduction](https://www.gov.il/BlobFolder/reports/hofesh-abituy-kobi/he/parshanot_Restoration_of_lost_property_michael_wygoda.pdf#page=153)
 - Each item represents one finding and taking of a lost movable. The [example with people](owners.parts) takes title and entitlement to possession from the record. The two tests for multiple owners in §2(a) are illustrative readings. The [abstract example](assessment.parts) takes the resulting judgments as inputs. Both assess §2(a) performance up to review. Sections 2(b) and 3 cover the triggers and effect of receipt only. No decision on liability, later acquisition of ownership or successive finders.
 

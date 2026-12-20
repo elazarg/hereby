@@ -300,7 +300,7 @@ def build(folder, name, title, path, note):
 # are questions about these examples, not claims about a legal standard.
 DEFINITIONS = [
     ("lost", "Lost property", None, ["lost"], None,
-     "Shimon got his key back. Reuven found it and made no police report. Clear the low-value presumption, then switch who returned the key. If Levi took it from Reuven and returned it independently, the return counts toward receipt alone. This example tests the finder’s own acts. It leaves legal discharge by others open. Reuven owns the watch and both he and Shimon may possess it. Levi reported the watch and handed the wallet only to Reuven. Try joint title to the wallet. Only Shimon is presumed to have given it up. Clearing either reading requires all owners for that test.",
+     "Reuven found Shimon’s key on Levi’s premises. Switch who demanded the key from Reuven, then change whether Levi received it. For §2, clear the low-value presumption and switch who returned the key to Shimon. Reuven made no police report. This tests his own acts and leaves discharge by others open. For the wallet, Levi returned it to Reuven alone. Try joint title with Shimon, the only person presumed to have given it up.",
      [("The duty under §2(a) applies to the watch", "finder_duty(שעון)"),
       ("The finder fulfilled that duty for the watch", "finder.met(שעון)"),
       ("The finder may hand the watch to police", "may_hand_to_police(שעון)"),
@@ -311,8 +311,10 @@ DEFINITIONS = [
       ("Shimon received the key back", "owner_received(מפתח,שמעון)"),
       ("Reuven returned the key to Shimon", "returned_to(ראובן,מפתח,שמעון)"),
       ("Levi returned the key to Shimon", "returned_to(לוי,מפתח,שמעון)"),
-      ("The finder must tell the occupier about the key", "must_notify_occupier(מפתח)"),
-      ("The occupier is treated as finder of the key", "occupier_is_finder(מפתח)"),
+      ("Reuven must tell Levi about the key", "must_notify_occupier(ראובן,מפתח,לוי)"),
+      ("Levi is treated as finder of the key", "occupier_is_finder(מפתח,לוי)"),
+      ("Reuven must hand the key to Levi under §3", "must_hand_to_occupier(ראובן,מפתח,לוי)"),
+      ("Reuven must hand the key to Shimon under §3", "must_hand_to_occupier(ראובן,מפתח,שמעון)"),
       ("Reuven qualifies for the watch under §1", "owner(שעון,ראובן)"),
       ("Shimon qualifies for the watch under §1", "owner(שעון,שמעון)"),
       ("More than one person holds title to the watch", "co_owned(שעון)"),
@@ -328,7 +330,8 @@ DEFINITIONS = [
       ("That duty applies to the wallet and remains unmet", "finder.unmet(ארנק)")],
      [("timely", "The report about the watch was prompt"), ("demanded", "Police demanded the watch"),
       ("returned", "Reuven, the finder, returned the key instead of Levi"), ("abandoned", "Presume abandonment because the key has little value"),
-      ("received", "The occupier received the key"),
+      ("byOccupier", "Levi, the occupier, demanded the key instead of Shimon, its owner"),
+      ("received", "Levi received the key"),
       ("joint", "Shimon also holds title to the wallet"),
       ("oneReturn", "Reading · return to one owner suffices"),
       ("onePresumption", "Reading · presumed abandonment by one owner suffices")]),
@@ -598,8 +601,10 @@ def expanded(folder, name, title, base, manifests, tables, note, questions, find
         book["audit"] = role_audit(book["path"],
             [("The finder fulfilled the duty", "finder.met"),
              ("The owner received the item back", "owner_received"),
-             ("Two items have the same owners", "same_owners")],
-            [("Person holding title", ["title.person"]), ("Person handing it back", ["handover.sender"])])
+             ("Two items have the same owners", "same_owners"),
+             ("Delivery to the occupier is required", "must_hand_to_occupier")],
+            [("Person holding title", ["title.person"]), ("Person handing it back", ["handover.sender"]),
+             ("Requester", ["delivery_request.requester"])])
     return book
 
 

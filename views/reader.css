@@ -170,11 +170,11 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 #relationships code{display:block;background:none;text-align:left;font-size:14px;padding:6px 0}
 #relationships .relPhrase{font-size:16px}
 #relationships .relSlot{border-radius:3px;padding:1px 2px}
-:is(#reader,#relationships) [data-linked-slot="1"]{background:#dcecff;color:#214e77}
-:is(#reader,#relationships) [data-linked-slot="2"]{background:#eee5fb;color:#58328c}
-:is(#reader,#relationships) [data-linked-slot="3"]{background:#ffebce;color:#783e13}
-:is(#reader,#relationships) [data-linked-slot="4"]{background:#f5dbee;color:#763457}
-:is(#reader,#relationships) [data-linked-slot="5"]{background:#e3eccb;color:#395722}
+:is(#reader,#popup) [data-linked-slot="1"]{background:#dcecff;color:#214e77}
+:is(#reader,#popup) [data-linked-slot="2"]{background:#eee5fb;color:#58328c}
+:is(#reader,#popup) [data-linked-slot="3"]{background:#ffebce;color:#783e13}
+:is(#reader,#popup) [data-linked-slot="4"]{background:#f5dbee;color:#763457}
+:is(#reader,#popup) [data-linked-slot="5"]{background:#e3eccb;color:#395722}
 #relationships .relMatch{outline:1.5px solid currentColor}
 #relationships .relTools{margin-top:8px}
 #relationships button{font-size:13px;padding:4px 8px}
@@ -293,6 +293,12 @@ body:has(#reader.inspecting) #back{bottom:50px}
   #reference,#reference[dir=rtl]{inset:auto 0 0;width:min(100%,640px);max-height:48dvh;min-height:32dvh;margin:auto;box-shadow:0 -6px 38px #14231e27;border-radius:12px 12px 0 0;border:1px solid var(--line)}
   #reader:has(#reference:not([hidden])){padding-bottom:48dvh}
   #bookNav #definitions span{display:none}
+}
+@media screen and (max-width:740px){
+  /* Leave room to scroll the last clause above the inspector. A
+     definition already occupies the lower part of a phone screen. */
+  body:has(#popup:not([hidden],.inDefinition)) #reader{padding-bottom:54dvh}
+  #popup.inDefinition{top:calc(var(--bar) + 6px);bottom:auto;max-height:calc(52dvh - var(--bar) - 12px)}
 }
 @media(max-width:780px){
   #bookNav .controls{gap:1px}

@@ -1,4 +1,4 @@
-book ../../cases/il-lost/rules.law
+include ../../cases/il-lost/core.parts
 interpretation handover.law
 record demands.law
 use ../../library/compatibility.lib as joint expect duty.compatibility@1 within item:Item varying required

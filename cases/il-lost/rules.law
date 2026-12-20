@@ -1,6 +1,7 @@
-# Abstract §2–3 interface, one taking per item. See owners.parts for the people and rights.
-# Only the premises, requests and occupier receipt are closed at review.
+# One finding per item. See owners.parts for the evidence behind the §2 tests and receipt.
+# The §3 conditions are defined from the record in premises.law.
 type Item = שעון, מפתח, ארנק
+type Person = ראובן, שמעון, לוי
 input abandoned_for_value(Item) open
 category abandoned_for_value = Assessment
 input returned_to_owner(Item) open
@@ -10,9 +11,7 @@ category notified_police = Event
 input prompt(Item) open
 category prompt = Assessment
 input police_request(Item) closed
-input on_premises(Item) closed
-input occupier_request(Item) closed
-input received_by_occupier(Item) closed
+input received_by(i:Item,recipient:Person) closed
 
 # The timing judgment concerns the first notice, only if notice occurred.
 define finder_duty(i:Item)
@@ -27,11 +26,12 @@ category may_hand_to_police = Permission
 define must_hand_to_police(i:Item)
   under "2(b) Police demand" if notified_police(i) and police_request(i)
 category must_hand_to_police = Obligation
-define must_notify_occupier(i:Item)
-  under "3 Notice to occupier" if on_premises(i)
+
+define must_notify_occupier(finder:Person,i:Item,occupier:Person)
+  under "3 Notice to occupier" if found_on_others_premises(finder,i,occupier)
 category must_notify_occupier = Obligation
-define must_hand_to_occupier(i:Item)
-  under "3 Demand by occupier" if on_premises(i) and occupier_request(i)
+define must_hand_to_occupier(finder:Person,i:Item,occupier:Person)
+  under "3 Demand by occupier" if occupier_request(occupier,i,finder)
 category must_hand_to_occupier = Obligation
-define occupier_is_finder(i:Item)
-  under "3 Receipt by occupier" if on_premises(i) and received_by_occupier(i)
+define occupier_is_finder(i:Item,occupier:Person)
+  under "3 Receipt by occupier" if on_premises(i,occupier) and received_by(i,occupier)

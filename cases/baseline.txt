@@ -9,7 +9,7 @@ il-contracts/contracts.cases 15
 il-gift/gift.cases 27
 il-knesset/votes.cases 14
 il-lost/lost.cases 38
-il-lost/owners.cases 70
+il-lost/owners.cases 99
 me-overtime/overtime.cases 21
 survivorship/survivorship.cases 31
 uk-land-charges/charges.cases 21

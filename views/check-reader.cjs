@@ -258,6 +258,26 @@ async function run(browser){
   await page.waitForFunction(()=>location.hash==='#knesset');
   await go('agency');
   assert.match(await page.innerText('#text'),/לפני שהשולח אישר/);
+  const beforeRequest=page.viewportSize();
+  await page.setViewportSize({width:390,height:844});
+  await go('lost?rule=must_hand_to_occupier&inspect=occupier_request');
+  await page.waitForSelector('#slots [data-linked-slot]');
+  assert.equal(await page.innerText('#code'),'occupier_request(occupier, i, finder)');
+  assert.deepEqual(await page.locator('#slots [data-linked-slot]').allTextContents(),
+    ['$1 · occupier','$2 · i','$3 · finder']);
+  assert.deepEqual(await page.locator('#text [lang=he] [data-linked-slot]').evaluateAll(els=>
+    els.map(el=>[el.dataset.linkedSlot,el.word.part.code])),[
+      ['3','finder:Person'],['2','i:Item'],['1','occupier:Person'],
+      ['1','occupier:Person'],['3','finder:Person'],['2','i:Item']
+    ]);
+  assert(await page.evaluate(()=>Array.from(reading.querySelectorAll('[data-linked-slot]'))
+    .every(el=>el.getBoundingClientRect().bottom<=popup.getBoundingClientRect().top)));
+  await click('#jump');
+  assert.match(await page.innerText('#supplement'),/בעל הרשות דרש מאת המוצא/);
+  await click('#supplement [lang=he] [data-kind=input]:visible');
+  assert.equal(await page.innerText('#code'),'delivery_request(occupier, i, finder)');
+  assert(await page.evaluate(()=>popup.getBoundingClientRect().bottom<=reference.getBoundingClientRect().top));
+  await page.setViewportSize(beforeRequest);
   await go('lost?rule=qualifying_act&inspect=returned_to_owner');
   await page.waitForSelector('#relationships code');
   assert.equal(await page.innerText('#relationships code'),'returned_to(sender, i, recipient)');
@@ -289,15 +309,18 @@ async function run(browser){
     const base=ref(render(original));
     if(base?.text!=='‹it›'||base.target!=='r7.head.1'||base.antecedent!=='r7.c0.body.l.1')return false;
     const rival=structuredClone(heading);
-    rival.parts.push({kind:'role',node:'r7.head.2',code:'other:Item',text:'‹another item›'});
+    rival.parts.push({kind:'role',node:'r7.head.3',code:'other:Item',text:'‹another item›'});
     if(render(original,rival))return false;
     const different=structuredClone(heading);
     different.parts.find(p=>p.kind==='rule').pattern='the receipt identifies $1';
     if(ref(render(original,different))?.text!=='‹that item›')return false;
     const tree=projectionTree(original,e);
     const second=structuredClone(tree.body.r);
-    second.args[0].p.target='r7.head.2';
+    second.args[0].p.target='r7.head.3';
     const match=body=>shortReference(original,{...tree,body},heading,forms);
+    const swapped=structuredClone(tree.body.r);
+    swapped.args[1].p.target='unrelated';
+    if(ref(match({...tree.body,r:swapped}))?.text==='‹it›')return false;
     if(match({...tree.body,r:second})||match({...tree.body,kind:'or'})||
        match({...tree.body,r:{kind:'neg',l:tree.body.r}}))return false;
     const edited=structuredClone(original);
@@ -337,7 +360,7 @@ async function run(browser){
   assert.deepEqual(await page.locator('.relRoute li button').allTextContents(),
     ['returned_to_any(f, i)','returned_to(sender, i, p)']);
   await click('.relBinding');
-  assert(await visible('#supplement [lang=he] [data-node="r19.c0.w.0"].jump'));
+  assert.equal(await page.locator('#supplement [lang=he] .jump').first().evaluate(el=>el.word.part.code),'f:Person');
   await click('#back');
   await click(returnItem);
   assert.equal(await page.innerText(related+' code .relMatch'),'i');
@@ -346,7 +369,7 @@ async function run(browser){
   await click('.relTools [aria-expanded]');
   assert.deepEqual(await page.locator('.relBinding bdi:last-child').allTextContents(),['i:Item','f:Person','p:Person']);
   await click('.relTools button:nth-child(2)');
-  assert(await visible('#supplement [lang=he] [data-node="r11.c0.body.l"].jump'));
+  assert.equal(await page.locator('#supplement [lang=he] .jump').first().evaluate(el=>el.word.part.code),'handover(i, sender, recipient)');
   await click('#back');
   await page.selectOption('#language','en');
   await click('#text [lang=en] [data-node="r2.c0.body.l"]');
@@ -399,6 +422,15 @@ async function run(browser){
   assert.deepEqual((await tallies()).slice(7,10),['Yes','Yes','No']);
   await click('#switches input[title=returned]');
   assert.deepEqual((await tallies()).slice(4,10),['Yes','No','Yes','Yes','No','Yes']);
+  // The occupier, the owner and the finder are three different people.
+  const premises=async()=> (await tallies()).slice(10,14);
+  assert.deepEqual(await premises(),['Yes','Yes','Yes','No']);
+  await click('#switches input[title=byOccupier]');
+  assert.deepEqual(await premises(),['Yes','Yes','No','No']);
+  await click('#switches input[title=received]');
+  assert.deepEqual(await premises(),['Yes','No','No','No']);
+  await click('#switches input[title=byOccupier]');
+  assert.deepEqual(await premises(),['Yes','No','Yes','No']);
   await click('#audit summary');
   assert.match(await page.innerText('#comparison'),/finder.met\(ארנק\)/);
   assert.match(await page.textContent('#comparison details'),/oneReturn=false/);
@@ -406,16 +438,21 @@ async function run(browser){
   assert.match(await page.innerText('#comparison'),/finder.met\(מפתח\)/);
   await page.selectOption('#askRole',{index:1});
   assert.match(await page.innerText('#comparison'),/same within each group/);
+  await page.selectOption('#askRole',{index:3});
+  await page.selectOption('#omit',{index:2});
+  assert.match(await page.innerText('#comparison'),/must_hand_to_occupier\(ראובן, מפתח, לוי\)/);
+  assert.deepEqual((await page.locator('#comparison td code').allTextContents()).sort(),
+    ['delivery_request(לוי, מפתח, ראובן)','delivery_request(שמעון, מפתח, ראובן)']);
   await click('#audit summary');
   // One wallet, two holders. Vary the two readings independently.
-  assert.deepEqual((await tallies()).slice(12,18),['Yes','Yes','No','Yes','Yes','Yes']);
+  assert.deepEqual((await tallies()).slice(14,20),['Yes','Yes','No','Yes','Yes','Yes']);
   assert.deepEqual((await tallies()).slice(-6),['Yes','Yes','No','No','No','No']);
   await click('#switches input[title=onePresumption]');
   assert.deepEqual((await tallies()).slice(-3),['Yes','Yes','No']);
   await click('#switches input[title=oneReturn]');
   assert.deepEqual((await tallies()).slice(-3),['Yes','No','Yes']);
   await click('#switches input[title=joint]');
-  assert.equal((await tallies())[17],'No');
+  assert.equal((await tallies())[19],'No');
   assert.deepEqual((await tallies()).slice(-6),['No','Yes','Yes','Yes','Yes','No']);
   await page.keyboard.press('Escape');
   await go('lost?ask=owner(שעון,ראובן)');

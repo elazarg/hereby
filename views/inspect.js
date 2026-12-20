@@ -425,6 +425,9 @@ function describe(word){
   const patterns=byId('patterns');
   patterns.replaceChildren();
   const patternId=separate?parentOf(p.node):parent?parent.part.node:p.node;
+  const pattern=findWord(patternId,lang)?.part;
+  const fields=signatures[pattern?.target];
+  const direct=plain&&!pattern?.mention&&fields?.length>1;
   for(const language of view.parallel?Object.keys(styledEdition.styles):[lang]){
     let template=findWord(patternId,language)?.part.pattern;
     if(!template)continue;
@@ -437,7 +440,8 @@ function describe(word){
       else{
         const slot=add(row,'bdi',bit,'role');
         slot.dir='ltr';
-        if(Number(bit.slice(1))===p.slot)slot.style.background='#b7e6d9';
+        if(direct)slot.dataset.linkedSlot=bit.slice(1);
+        else if(Number(bit.slice(1))===p.slot)slot.style.background='#b7e6d9';
       }
     }
   }
@@ -445,7 +449,6 @@ function describe(word){
   const slots=byId('slots');
   slots.replaceChildren();
   if(!patterns.hidden){
-    const fields=signatures[findWord(patternId,lang)?.part.target];
     for(let index=1; ;index++){
       const node=patternId+'.'+index;
       const hidden=inherited(node,lang);
@@ -456,7 +459,8 @@ function describe(word){
       const row=add(slots,'div','');
       if(index===p.slot)row.className='current';
       const field=fields?.[index-1]?.[0];
-      add(row,'bdi','$'+index+(field?' · '+field:''));
+      const label=add(row,'bdi','$'+index+(field?' · '+field:''));
+      if(direct)label.dataset.linkedSlot=index;
       const full=arg.part.antecedent&&findWord(arg.part.antecedent,lang);
       add(row,'bdi',(full||arg).part.text);
       if(hidden){
@@ -500,7 +504,9 @@ function describe(word){
 }
 function position(word,evt){
   popup.style.maxHeight=popup.style.top=popup.style.left='';
-  if(mobile.matches)return;
+  const inDefinition=supplement.contains(word.el);
+  popup.classList.toggle('inDefinition',inDefinition);
+  if(mobile.matches&&inDefinition)return;
   const rects=Array.from(word.el.getClientRects());
   const box=rects.find(r=>evt && r.top<=evt.clientY && r.bottom>=evt.clientY) || rects[0];
   if(!box)return;
@@ -511,6 +517,12 @@ function position(word,evt){
     .filter(el=>el.word.lang===word.lang&&
       (el.word.part.node===id||el.word.part.slot&&parentOf(el.word.part.node)===id))
     .flatMap(el=>Array.from(el.getClientRects()));
+  if(mobile.matches){
+    const end=Math.max(box.bottom,...phrase.map(r=>r.bottom));
+    const gap=popup.getBoundingClientRect().top-12;
+    if(pinned&&end>gap)window.scrollBy(0,Math.min(end-gap+24,box.top-innerHeight*.2));
+    return;
+  }
   const start=Math.min(box.left,...phrase.map(r=>r.left));
   const end=Math.max(box.right,...phrase.map(r=>r.right));
   const above=Math.min(box.top,...phrase.map(r=>r.top))-20;
@@ -537,8 +549,6 @@ function inspect(word,lock,evt){
   popup.classList.toggle('preview',!lock);
   popup.hidden=false;
   position(word,evt);
-  if(lock && mobile.matches && word.el.getBoundingClientRect().bottom>popup.getBoundingClientRect().top-12)
-    window.scrollBy(0,word.el.getBoundingClientRect().top-innerHeight*.2);
 }
 function dismiss(refocus=false){
   const was=active;

@@ -56,7 +56,27 @@ function showRelationships(word,call){
   box.replaceChildren();
   box.hidden=true;
   const results=relatedRoles(styledEdition,lang,call);
-  if(!results.length)return;
+  if(!results.length){
+    // Already explicit. Preserve slot identity even when the sentence
+    // puts the arguments in a different order from the signature.
+    const fields=signatures[call.target];
+    if(!call.mention&&fields?.length>1){
+      const bindings=new Map();
+      for(let i=1;i<=fields.length;i++){
+        const id=call.node+'.'+i;
+        const arg=inherited(id,lang)||findWord(id,lang)?.part;
+        if(!['role','implicit'].includes(arg?.kind))continue;
+        // A role filling two slots has no unique color away from the call.
+        bindings.set(arg.target,bindings.has(arg.target)?null:i);
+      }
+      for(const {el,part:p} of words){
+        const slot=p.slot&&parentOf(p.node)===call.node?p.slot:
+          p.kind==='role'&&bindings.get(p.target);
+        if(slot)el.dataset.linkedSlot=slot;
+      }
+    }
+    return;
+  }
   setLanguage(box,lang);
   box.hidden=false;
   const title=add(box,'div','','relTitle');

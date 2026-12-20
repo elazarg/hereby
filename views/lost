@@ -1,14 +1,20 @@
 language | en | he
 role i Item | the lost item | האבידה
+role finder Person | the finder | המוצא
+role occupier Person | the occupier | בעל הרשות
 role subject Item | the item under review | האבידה הנדונה
 noun role i | singular | definite
 abandoned_for_value | the exception for presumed abandonment because of the low value of $1 applies | חל החריג בשל ייאוש משוער מחמת מיעוט שוויה של $1
 !abandoned_for_value | the exception for presumed abandonment because of the low value of $1 does not apply | לא חל החריג בשל ייאוש משוער מחמת מיעוט שוויה של $1
 notified_police | the finder notified the police about $1 | המוצא הודיע למשטרה על $1
 police_request | the police demanded delivery of $1 | המשטרה דרשה את מסירת $1
-on_premises | $1 was found on another person’s premises | $1 נמצאה ברשותו של אדם אחר
-occupier_request | the occupier requested delivery of $1 | בעל הרשות דרש את מסירת $1
-received_by_occupier | the occupier took possession of $1 | בעל הרשות קיבל את $1 לידיו
+took | $2 took $1 upon finding it | $2 מצא ונטל את $1
+found_on | the record places the finding of $1 on the premises of $2 | לפי הרישום $1 נמצאה ברשותו של $2
+delivery_request | $1 requested delivery of $2 from $3 | $1 דרש מאת $3 את מסירת $2
+found_on_others_premises | $1 found $2 on the premises of another person ($3) | $1 מצא את $2 ברשותו של אדם אחר ($3)
+on_premises | $1 was found on $2’s premises | $1 נמצאה ברשותו של $2
+occupier_request | $1 called on $3 to deliver $2 | $1 דרש מ־$3 למסור לידיו את $2
+received_by | $2 took possession of $1 | $2 קיבל את $1 לידיו
 returned_to_owner | the finder personally returned $1 as required | המוצא השיב את $1 לבעליה
 prompt | the notice about $1 was prompt | ההודעה על $1 נמסרה בהקדם
 finder_duty | the finder’s duty under section 2(a) applies to $1 | חובת המוצא לפי סעיף 2(א) חלה על $1
@@ -17,6 +23,8 @@ finder.met | the finder fulfilled the duty under section 2(a) for $1 | המוצ�
 finder.unmet | the finder has yet to fulfil the applicable duty under section 2(a) for $1 | המוצא טרם קיים את חובתו לפי סעיף 2(א) בעניין $1
 may_hand_to_police | the finder may deliver $1 to the police | המוצא רשאי למסור את $1 למשטרה
 must_hand_to_police | the finder must deliver $1 to the police | המוצא חייב למסור את $1 למשטרה
-must_notify_occupier | the finder must notify the occupier about $1 | המוצא חייב להודיע לבעל הרשות על $1
-must_hand_to_occupier | the finder must deliver $1 to the occupier | המוצא חייב למסור את $1 לבעל הרשות
-occupier_is_finder | the occupier is deemed to be the finder of $1 | רואים את בעל הרשות כמי שמצא את $1
+must_notify_occupier | $1 must notify $3 about $2 | $1 חייב להודיע ל־$3 על $2
+must_hand_to_occupier | $1 must deliver $2 to $3 | $1 חייב למסור את $2 ל־$3
+occupier_is_finder | $2 is deemed to be the finder of $1 | רואים את $2 כמי שמצא את $1
+noun role finder | singular | definite
+noun role occupier | singular | construct

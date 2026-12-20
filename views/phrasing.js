@@ -144,7 +144,12 @@ function shortReference(block,tree,head,forms){
   const noun=forms.nouns.get(first.p.text.replace(/[‹›]/g,''));
   if(!noun)return;
   const title=head.parts.find(p=>p.node===heading);
-  const bare=roles.length===1&&from.bare&&to.bare&&forms.bareHeadings?.has(title?.pattern)&&noun.pronoun;
+  // A second participant is safe in a licensed frame only when the same
+  // heading roles occur exactly once in both calls. The item must still
+  // have no competitor of its type, even when the nouns differ.
+  const sameParticipants=[l,r].every(call=>call.args.length===roles.length&&
+    roles.every(role=>call.args.some(a=>a.p.target===role.node)));
+  const bare=sameParticipants&&from.bare&&to.bare&&forms.bareHeadings?.has(title?.pattern)&&noun.pronoun;
   const text=bare||noun.named;
   if(!text)return;
   const {parts}=block;

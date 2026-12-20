@@ -1,6 +1,5 @@
 # One finding and taking per item at this review. Other people may hand
 # over the item or report it. Only the identified finder's acts count here.
-input took(item:Item,finder:Person) closed
 assume every i:Item (count f:Person (took(i,f)) = 1)
 input handover(item:Item,sender:Person,recipient:Person) open
 input reported(item:Item,reporter:Person) open
@@ -27,6 +26,7 @@ define returned_to(sender:Person,i:Item,recipient:Person)
 category returned_to = Event
 define owner_received(i:Item,recipient:Person)
   under "Receipt from any sender" for sender:Person if returned_to(sender,i,recipient)
+  under "Other receipt by an owner" if owner(i,recipient) and other_receipt(i,recipient)
 define finder_returned_to(i:Item,recipient:Person)
   under "Receipt from the finder" for f:Person if original_finder(i,f) and returned_to(f,i,recipient)
 define presumed_for(i:Item,p:Person)
@@ -78,3 +78,10 @@ define same_owners(i:Item,j:Item)
 # This diagnostic has no effect on the duty or its performance.
 define each_returned_or_presumed(i:Item)
   under "Test each person separately" if some p:Person (owner(i,p)) and every p:Person (not owner(i,p) or (finder_returned_to(i,p) or presumed_for(i,p)))
+
+# A completed handover establishes receipt, even if the recipient does
+# not qualify as an owner under §1. Receipt alone gives no sender.
+input other_receipt(item:Item,recipient:Person) closed
+define received_by(i:Item,recipient:Person)
+  under "Receipt by handover" for sender:Person if handover(i,sender,recipient)
+  under "Receipt otherwise recorded" if other_receipt(i,recipient)

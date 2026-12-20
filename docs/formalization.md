@@ -25,6 +25,8 @@ Try `law forget examples/parts/lost.parts finder.met title.person`. The reported
 
 If “the item was returned” is the only fact, a [return by a third party](../cases/il-lost/REVIEW.md#who-got-it-back-and-who-returned-it) looks just like a return by the finder. Keep `returned_to(sender,item,recipient)` visible. Bind the sender to the finder to test the finder's own conduct. Quantify over senders to test receipt. Whether a third party can discharge someone else's duty calls for its own legal rule. Hold the item and recipient fixed and change the sender. Receipt should stay constant while the answer about the finder’s act changes.
 
+A description like “at the occupier’s request” can hide an identity test. Record who asked whom for what. In [§3](../cases/il-lost/premises.law), the requester must control the place where the item was found. Use that same person as the recipient in the resulting duty. Try `law forget examples/parts/lost.parts must_hand_to_occupier delivery_request.requester`. Without the requester, a demand by the owner looks identical to one by the occupier. Even two qualifying occupiers can differ in who asked and who received the item.
+
 ## Expand the words shared by alternatives
 
 In [Gift Law §5(c)](../cases/il-gift/SOURCE.md), “כלפי הנותן או כלפי בן־משפחתו” shares a description of the conduct. Read the phrase twice, once with each target. A single [clause](../cases/il-gift/rules.law) can bind an incident `m` and require

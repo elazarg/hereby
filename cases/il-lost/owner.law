@@ -1,4 +1,4 @@
-# §1. The roster is supplied by the record. Both grounds may hold.
+# §1. Both grounds may hold.
 define owner(i:Item,p:Person)
   under "1 Title" if title_holder(i,p)
   under "1 Entitled to possess" if entitled_to_possess(i,p)

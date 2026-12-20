@@ -9,7 +9,7 @@ python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 723 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
+There are 752 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
 
 ```sh
 (export LC_ALL=C; cd cases && grep -cH '^?' */*.cases | tr : ' ' > baseline.txt)
@@ -28,7 +28,7 @@ For a comparison by meaning, see [what the answers establish](../docs/semantics.
 | [`il-agency`](il-agency/REVIEW.md) | Agency Law 1965 (Israel) | Powers: authority, ratification, termination. A third party's election as someone else's variable, and what the principal can secure whatever that choice is. |
 | [`il-contracts`](il-contracts/REVIEW.md) | Contracts (General Part) Law 1973 (Israel) | A tie bars one withdrawal but allows another. Giving notice and receiving it are different events. |
 | [`il-knesset`](il-knesset/REVIEW.md) | Basic Law: The Knesset (Israel) | A change at one of three readings can defeat an entrenched majority even while an ordinary majority survives. |
-| [`il-lost`](il-lost/REVIEW.md) | Lost Property Law 1973 (Israel) | Shared owners, title and possession rights. Two independent readings of a duty with alternative ways to perform it. |
+| [`il-lost`](il-lost/REVIEW.md) | Lost Property Law 1973 (Israel) | Shared owners, title and possession rights. Personal performance and demands by the occupier. |
 | [`eu-flight`](eu-flight/REVIEW.md) | Regulation (EC) 261/2004 arts 5 to 7; *Sturgeon* | Brackets and boundary words ("at least", "less than", "not exceed"). A required fact that is missing. A court's reading as a clause that can be switched. |
 | [`cisg-formation`](cisg-formation/REVIEW.md) | CISG arts 15 to 23 | Order of events where dispatch and receipt of one message matter to different rules. Ties. A period that rolls over holidays. |
 | [`uk-subsidiary`](uk-subsidiary/REVIEW.md) | Companies Act 2006 s. 1159 | Recursion written in the statute, once positively and once under "no members except". |
@@ -83,7 +83,7 @@ The new direct grounds for `in_time` and `timely` refer to the assessment. Ask `
 
 ## What the cases found
 
-**Performance.** [Lost property](il-lost/assessment.parts) and [limited admission](us-hearsay/assessment.parts) bind the same library to different rules. Run the manifests for the combined questions. A bare rules file defines applicability and qualifying conduct separately. The [finder contract](il-lost/finder.contract) checks the connection directly from evidence, including records where nothing about the return is known.
+**Performance.** [Lost property](il-lost/assessment.parts) and [limited admission](us-hearsay/assessment.parts) bind the same library to different rules. Run the manifests for the combined questions. Each book defines applicability and qualifying conduct separately. For the lost-property rules without the performance library, use [core.parts](il-lost/core.parts). The [finder contract](il-lost/finder.contract) checks the connection directly from evidence, including records where nothing about the return is known.
 
 **Repeal and recursion.** The two general repeal checks in [the amendment case](us-amendment/amendment.cases) are permanent regressions. In [general.law](us-amendment/general.law), the operative status of XVIII depends on XXI. The condition `a = @XVIII` rules out the reverse dependency. Scheduling each article at each moment separately also allows [state-dependent powers](../books/title.law).
 

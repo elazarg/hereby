@@ -123,7 +123,7 @@ locales.he.gloss=p=>{
 // Leave "bare" out when another noun could attract the pronoun.
 locales.en.anaphora={
   option:'Shorten repeated role names',link:'Refers back to',
-  bareHeadings:new Set(['the occupier is deemed to be the finder of $1']),
+  bareHeadings:new Set(['$2 is deemed to be the finder of $1']),
   nouns:new Map([
     ['the lost item',{pronoun:'it',named:'that item'}],
     ['conduct',{named:'that conduct'}],
@@ -132,7 +132,7 @@ locales.en.anaphora={
     ['action A',{named:'that action'}]
   ]),
   introduces:new Map([
-    ['$1 was found on another person’s premises',{slot:1,bare:true}],
+    ['$1 was found on $2’s premises',{slot:1,bare:true}],
     ['the finder notified the police about $1',{slot:1}],
     ['$1 engaged in $2',{slot:2}],
     ['an admitted source supports $1',{slot:1}],
@@ -140,8 +140,7 @@ locales.en.anaphora={
     ['$1 satisfies the state duty',{slot:1}]
   ]),
   resumes:new Map([
-    ['the occupier took possession of $1',{slot:1,bare:true}],
-    ['the occupier requested delivery of $1',{slot:1}],
+    ['$2 took possession of $1',{slot:1,bare:true}],
     ['the police demanded delivery of $1',{slot:1}],
     ['$1 was directed toward $2',{slot:1}],
     ['an admitted source disputes $1',{slot:1}],
@@ -152,7 +151,7 @@ locales.en.anaphora={
 };
 locales.he.anaphora={
   option:'קיצור שמות חוזרים',link:'אזכור קודם של',
-  bareHeadings:new Set(['רואים את בעל הרשות כמי שמצא את $1']),
+  bareHeadings:new Set(['רואים את $2 כמי שמצא את $1']),
   nouns:new Map([
     ['האבידה',{pronoun:'אותה',named:'אותה אבידה'}],
     ['ההתנהגות',{named:'התנהגות זו'}],
@@ -161,7 +160,7 @@ locales.he.anaphora={
     ['פעולה א',{named:'פעולה זו'}]
   ]),
   introduces:new Map([
-    ['$1 נמצאה ברשותו של אדם אחר',{slot:1,bare:true}],
+    ['$1 נמצאה ברשותו של $2',{slot:1,bare:true}],
     ['המוצא הודיע למשטרה על $1',{slot:1}],
     ['$2 היא התנהגותו של $1',{slot:2}],
     ['יש ראיה שהתקבלה התומכת ב־$1',{slot:1}],
@@ -169,8 +168,7 @@ locales.he.anaphora={
     ['$1 מקיימת את החובה לפי דין המדינה',{slot:1}]
   ]),
   resumes:new Map([
-    ['בעל הרשות קיבל את $1 לידיו',{slot:1,bare:true,absorb:'את '}],
-    ['בעל הרשות דרש את מסירת $1',{slot:1}],
+    ['$2 קיבל את $1 לידיו',{slot:1,bare:true,absorb:'את '}],
     ['המשטרה דרשה את מסירת $1',{slot:1}],
     ['$1 כוונה כלפי $2',{slot:1}],
     ['יש ראיה שהתקבלה השוללת את $1',{slot:1}],

@@ -1,0 +1,13 @@
+# The record names the person controlling the place at this finding.
+# A request is directed to a person. It need not come from an occupier.
+input took(item:Item,finder:Person) closed
+input found_on(item:Item,occupier:Person) closed
+input delivery_request(requester:Person,item:Item,addressee:Person) closed
+category delivery_request = Event
+
+define found_on_others_premises(finder:Person,i:Item,occupier:Person)
+  under "3 Another person's premises" if took(i,finder) and found_on(i,occupier) and not finder = occupier
+define on_premises(i:Item,occupier:Person)
+  under "3 Place of finding" for finder:Person if found_on_others_premises(finder,i,occupier)
+define occupier_request(occupier:Person,i:Item,finder:Person)
+  under "3 Request to this finder" if found_on_others_premises(finder,i,occupier) and delivery_request(occupier,i,finder)

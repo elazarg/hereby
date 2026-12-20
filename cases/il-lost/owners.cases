@@ -185,3 +185,66 @@ no one_return_suffices()
 ? ask returned_to_all(ראובן,ארנק) = never
 ? ask returned_to_all(שמעון,ארנק) = never
 ? ask returned_to_owner(ארנק) = never
+
+== Only the occupier's own demand to the finder for this item triggers delivery under §3
+yes found_on(מפתח,לוי)
+yes title(מפתח,שמעון)
+vary delivery_request(לוי,מפתח,ראובן) = byOccupier
+vary delivery_request(שמעון,מפתח,ראובן) = not byOccupier
+yes delivery_request(לוי,מפתח,שמעון)
+yes delivery_request(לוי,ארנק,ראובן)
+? ask occupier_request(לוי,מפתח,ראובן) = byOccupier
+? ask occupier_request(שמעון,מפתח,ראובן) = never
+? ask occupier_request(לוי,מפתח,שמעון) = never
+? ask must_notify_occupier(ראובן,מפתח,לוי) = always
+? ask must_notify_occupier(ראובן,מפתח,שמעון) = never
+? ask must_hand_to_occupier(ראובן,מפתח,לוי) = byOccupier
+? ask must_hand_to_occupier(ראובן,מפתח,שמעון) = never
+? ask must_hand_to_occupier(שמעון,מפתח,לוי) = never
+? ask must_hand_to_occupier(ראובן,ארנק,לוי) = never
+
+== Two occupiers. One asks and the other receives the item from someone other than the finder.
+yes found_on(שעון,ראובן)
+yes found_on(שעון,שמעון)
+yes delivery_request(ראובן,שעון,לוי)
+yes handover(שעון,ראובן,שמעון)
+no handover(שעון,לוי,ראובן)
+no handover(שעון,שמעון,ראובן)
+no handover(שעון,ראובן,ראובן)
+? ask must_notify_occupier(לוי,שעון,ראובן) = always
+? ask must_notify_occupier(לוי,שעון,שמעון) = always
+? ask must_hand_to_occupier(לוי,שעון,ראובן) = always
+? ask must_hand_to_occupier(לוי,שעון,שמעון) = never
+? ask occupier_is_finder(שעון,ראובן) = never
+? ask occupier_is_finder(שעון,שמעון) = always
+? ask original_finder(שעון,שמעון) = never
+? ask original_finder(שעון,לוי) = always
+
+== A demand to oneself on one's own premises cannot create the duty to another person
+yes found_on(ארנק,לוי)
+yes delivery_request(לוי,ארנק,לוי)
+yes other_receipt(ארנק,לוי)
+? ask must_notify_occupier(לוי,ארנק,לוי) = never
+? ask occupier_request(לוי,ארנק,לוי) = never
+? ask must_hand_to_occupier(לוי,ארנק,לוי) = never
+? ask occupier_is_finder(ארנק,לוי) = never
+
+== Evidence of receipt can lack a sender. A different person's receipt does not settle the occupier's.
+yes found_on(מפתח,לוי)
+yes title(מפתח,שמעון)
+yes other_receipt(מפתח,שמעון)
+no handover(מפתח,שמעון,לוי)
+no handover(מפתח,לוי,לוי)
+? ask owner_received(מפתח,שמעון) = always
+? ask finder_returned_to(מפתח,שמעון) = pending handover(מפתח,ראובן,שמעון)
+? ask occupier_is_finder(מפתח,שמעון) = never
+? ask occupier_is_finder(מפתח,לוי) = pending handover(מפתח,ראובן,לוי)
+
+== An occupier who also qualifies under §1 can receive the item without evidence of a particular sender
+yes found_on(ארנק,ראובן)
+yes possession_right(ארנק,ראובן)
+yes other_receipt(ארנק,ראובן)
+? ask owner_received(ארנק,ראובן) = always
+? ask occupier_is_finder(ארנק,ראובן) = always
+? ask must_hand_to_occupier(לוי,ארנק,ראובן) = never
+? ask finder_returned_to(ארנק,ראובן) = pending handover(ארנק,לוי,ראובן)

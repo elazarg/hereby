@@ -45,7 +45,8 @@ function checkCommands({menu, report}, file, get, analysis) {
   assert.equal(preserve.status, recovers ? 0 : 2);
   const [count, result] = preserve.output.split('\n');
   assert.equal(count, 'admitted settings ' + records.length + ' · distinct summaries ' + groups.length);
-  if (recovers) assert.equal(result, 'preserved');
+  const exact = groups.length === records.length;
+  if (recovers) assert.equal(result, exact ? 'preserved · no settings merged' : 'preserved');
   else assert(result.startsWith('answers differ for ' + menu + '('));
 
   const inquiry = get('inquire', file, menu, report, '--json').output;
@@ -55,7 +56,8 @@ function checkCommands({menu, report}, file, get, analysis) {
   assert.equal(inquiry.maxRequests, 1);
   assert.equal(inquiry.tree.ask, report);
   const branches = inquiry.tree.branches.map(b => [key(b.signal), key(b.then.actions)]);
-  assert.deepEqual(branches.sort(), groups.map(g => [key(g.signal), key(g.safe)]).sort());
+  assert.equal(branches.length, groups.length);
+  assert.deepEqual(new Map(branches), new Map(groups.map(g => [key(g.signal), key(g.safe)])));
 }
 
 module.exports = {analyze, checkCommands};

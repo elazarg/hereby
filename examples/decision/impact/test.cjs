@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const {analyze} = require('./policy.cjs');
-const {propose} = require('./evidence.cjs');
+const {analyze, checkCommands} = require('./policy.cjs');
+const {propose, execute} = require('./evidence.cjs');
 const {replay} = require('./check.cjs');
 const {report} = require('./report.cjs');
 const {book, verify} = require('./scope.cjs');
@@ -21,6 +21,26 @@ try {
   assert.deepEqual(propose(original), accepted);
   fs.writeFileSync(file, JSON.stringify({...original, sources: {}}));
   assert.throws(() => report(['--recheck', file]), /assembly files differ/);
+  // One observation per record. Complete information gives no action at
+  // first. Adding a raised entrance makes even the observation unnecessary.
+  fs.writeFileSync(path.join(temp, 'shelter.law'), `type Door = front, back
+input flooded()
+vary flooded() = storm
+define alert()
+  under "Flood warning" if flooded()
+define enter(door:Door)
+  under "Use the front entrance" if door = @front and not flooded()
+define visit(door:Door)
+  under "Dry access" if enter(door)
+  under "Use the raised back entrance" if door = @back
+`);
+  for (const menu of ['enter', 'visit']) {
+    const back = menu === 'visit' ? ['visit(back)'] : [];
+    const d = analyze([{signal: [], actions: [menu + '(front)', ...back]},
+                       {signal: ['alert()'], actions: back}]);
+    assert(d.recovers && d.canChoose === (menu === 'visit'));
+    checkCommands({menu, report: 'alert'}, 'shelter.law', (...args) => execute(temp, args), d);
+  }
 } finally {
   fs.rmSync(temp, {recursive: true, force: true});
 }
@@ -83,4 +103,4 @@ reject((b, reply) => {
 }, assert.AssertionError, true);
 
 console.log('Amendment report matched. Checked', original.replies.length,
-  'requests, five policies, a triple obstruction and', rejected + 2, 'rejections.');
+  'requests, five client policies, two exact notices, a triple obstruction and', rejected + 2, 'rejections.');

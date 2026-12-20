@@ -101,4 +101,4 @@ function inspect(bundle, accepted) {
   return {get, books, results};
 }
 
-module.exports = {collect, propose, inspect};
+module.exports = {collect, propose, inspect, execute};

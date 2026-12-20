@@ -15,15 +15,37 @@ The [worked example](../examples/decision/README.md) also changes the electorate
 ## What is being compared?
 
 1. **Outputs.** Name one defined relation. Its category, ordered role names, sorts, carriers and units must match. Two uses of the same library identity must have the same formal definition and contract. A changed roster can add or remove tuples. Only common tuples have two answers.
-2. **Records.** A finding is shared by name. A pending input is shared by tuple, a provider answer by key and subject. A dimension used on only one side varies freely on the other. Provisions are enabled in both books. Check these conventions before drawing conclusions. Identical names in independent records can be accidental.
+2. **Records.** A pending input is shared by tuple, a provider answer by key and subject. Their ordered roles, sorts, carriers, units and categories must agree. Named findings follow the [correspondence rule](#when-a-finding-moves) below. A dimension used on only one side varies freely on the other. Provisions are enabled in both books. Check these conventions before drawing conclusions. Identical names in independent records can be accidental.
 3. **Answers.** Each side has its own assumptions. An answer differs where both admit the record and exactly one accepts the tuple. For each changed answer the engine completes a path through the disagreement tree and runs both programs again. Settling evidence in the source would change what an `across` expression can ask.
-4. **Grounds.** A direct application is identified by clause label, head tuple and named witnesses. A missing application contributes no support. A label change can therefore change the grounds while every answer stays fixed. An unchanged direct ground can rely on different premises. Review the intermediate relation to follow those changes.
+4. **Grounds.** A direct application is identified by clause label, head tuple and named witnesses. Common applications must have compatible witness sorts. A missing application contributes no support. A label change can therefore change the grounds while every answer stays fixed. An unchanged direct ground can rely on different premises. Review the intermediate relation to follow those changes.
 
-Use `distinguish` for one tuple. It checks the same output signature and library identities, then requires the tuple on both rosters and a common admissible record. For instance, two results called `due(1)` cannot be compared if one position measures euros and the other measures days.
+Use `distinguish` for one tuple. It checks the same output signature, evidence and library identities, then requires the tuple on both rosters and a common admissible record. For instance, two results called `due(1)` cannot be compared if one position measures euros and the other measures days.
 
-**Inspect the evidence on both sides.** Run `law types BEFORE` and `law types AFTER`. Trace the target with `law trace BOOK RELATION` and inspect the assumptions. Check the roles, units, subjects, finding names and witness bindings that a comparison treats as shared. A zero-argument result can hide a difference between [days and euros in a pending input](review.md#shared-names-can-hide-incompatible-evidence). Even a successful replay can preserve the mistaken correspondence. Qualify independent names or supply an explicit conversion before comparing.
+**Inspect the evidence on both sides.** Run `law types BEFORE` and `law types AFTER`. Trace the target with `law trace BOOK RELATION` and inspect the assumptions. Check the roles, units, subjects, finding names and witness bindings that a comparison treats as shared. The checker now rejects the [days and euros example](review.md#shared-names-can-hide-incompatible-evidence), even for an output with no arguments. Two compatible fields may still describe different events. Qualify independent names or supply an explicit conversion before comparing.
 
 When the domains are disjoint, there are no outcomes to compare. `distinguish` reports that there is no common admissible world. A complete `review` also computes each side's own answers and can [exceed its limit](review.md#unrelated-work-can-exhaust-the-budget) even then. Inspect `possible` on each book to see the two restrictions separately.
+
+### When a finding moves
+
+Suppose both applications require Alice and Bob to sign. One record confirms Bob's signature and calls Alice's `?report`. The other confirms Alice's and calls Bob's `?report`. The Boolean formula is the same. By default a comparison stops and lists both observations. The reviewer can now ask two different questions.
+
+```sh
+work=$(mktemp -d)
+signatures() {
+  printf '%s\n' 'type Person = Alice, Bob' 'input signed(who:Person)' \
+    "yes signed($1)" "vary signed($2) = report" \
+    'define approved()' '  under Both if every p:Person (signed(p))'
+}
+signatures Bob Alice > "$work/before.law"
+signatures Alice Bob > "$work/after.law"
+"$law" review "$work/before.law" "$work/after.law" approved --share report
+"$law" review "$work/before.law" "$work/after.law" approved --separate report
+```
+
+- `--share report` makes a substantive assumption. Both names refer to one fact. Here the verdicts agree for either value.
+- `--separate report` leaves the second answer free. It renames the finding to `?after.report` throughout the second record, including complements, assumptions and alternatives. Here a witness sets one report to true and the other to false. This makes no probability assumption.
+
+Repeat a choice for each disputed name. Both `distinguish` and `snapshot review` accept the same options. Choices for unused names, collisions with existing names and conflicting choices fail. A finding reached on both sides implicitly matches when its full set of signed aliases agrees, in any order. Changing even one declared alias requires a choice. Sharing cannot override incompatible types on a common field. A finding reached on only one side needs no choice. Laws with different units, different scales or a more complex correspondence need an explicit adapter.
 
 ## How agreement can hide a change
 
@@ -48,7 +70,7 @@ The amendment loses exactly `¬?x`. On the remaining records both versions say y
 
 | Field in `review --json` | Interpretation |
 | --- | --- |
-| `alignment` | Reachable parameters for the whole requested relation, split into `shared`, `beforeOnly` and `afterOnly`. A fixed or irrelevant finding can disappear before this step. |
+| `alignment` | Reachable parameters for the whole requested relation, split into `shared`, `beforeOnly` and `afterOnly`. A fixed or irrelevant finding can disappear before this step. `findings` gives the signed aliases on both sides, the effective names and whether an explicit choice was made. |
 | `beforeDomain`, `afterDomain`, `domain` | Each admissibility test and their intersection. |
 | `lost`, `gained` | Records admitted only before, or only after. |
 | `removed`, `added` | Tuple names absent from the new or original roster. |
@@ -82,7 +104,11 @@ node checks/snapshot.cjs "$work/report.json" "$work/alignment.json"
 
 This gives one changed answer and three changed direct applications. A verdict-only consumer misses two of those applications at the bridge. A proposed correspondence carries no authority of its own. Supplying it is an explicit acceptance of identity by name. Each revision is a SHA-256 digest of the JSON array of canonical source, interface and ordered library descriptions, serialized with JavaScript `JSON.stringify`. It pins those inputs, without certifying the judgment that the mapping is appropriate.
 
-### Format law.snapshot/1
+### Snapshot formats
+
+Questions retain `law.snapshot/1`. Reviews use `law.snapshot/2`. The [v1](../checks/fixtures/v1) and [v2](../checks/fixtures/v2) examples describe the same two revisions and yield the same answer and ground changes. Retain each with its own approved alignment. Rebuild a review from its assembly to obtain the stronger checks.
+
+A v2 comparison saves each side's port declarations, witness types and original finding names. The program uses the effective names while the source keeps the originals. The proposal records finding choices and binds the programs and declarations as well as the source, interface and library descriptions. The [independent identity check](../checks/correspondence.cjs) compares these declarations, including the signed uses in the program. It cannot reconstruct library implementations, prove that the supplied declarations follow from the files or decide that two observations refer to the same event. Historical v1 replay checks the earlier role and program guarantees only.
 
 The envelope carries `format`, `operation` and `status`. Success includes `books` in command order and `result`. Each book has the canonical assembled `source` including evidence and assumptions, its `interface` including inferred units, `libraries` with bound concept identities and a focused version 1 `program`. Keep the snapshot private when the record is private. Flattening preserves executable meaning. Retain the original files separately for editorial attribution, translations, contract review and version lineage.
 

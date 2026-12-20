@@ -8,7 +8,7 @@ The [implementation review](review.md) records the starting behavior and runnabl
 
 | ID | Deliverable | Needs | State | Owner |
 | --- | --- | --- | --- | --- |
-| [W01](#w01) | Check shared evidence before comparison | — | Active | Comparison |
+| [W01](#w01) | Check shared evidence before comparison | — | Review | Comparison |
 | [W02](#w02) | Detect an empty contract and expose what ran | — | Active | Verification |
 | [W03](#w03) | Carry typed failures to the command boundary | — | Ready | Query interface |
 | [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Ready | Linking |
@@ -62,6 +62,8 @@ For integration run `bash checks/stability.sh`. Before closing a group of change
 ## Acceptance checks
 
 ### W01
+
+[Evidence correspondence](amendments.md#when-a-finding-moves) applies to focused comparisons and saved reviews. [Tests](../checks/test-correspondence.cjs) include moving a signed alias, qualification of the second record and damage to declarations. The Overtime lock was reviewed again. Both source programs, selected readings, four projections, verification and both changed answers and grounds are unchanged.
 
 **Check shared evidence.** Start with [days versus money](review.md#shared-names-can-hide-incompatible-evidence). In [Review](../Law/Review.lean), retain the typed declarations for the parameters that survive focusing, including inputs to assumptions and grounds. Check the ordered roles, sorts, carriers, units and categories of shared pending cells. Check the subject of a shared provider key and the sorts of shared witnesses. Make the assumption behind a repeated finding name visible even when types agree.
 

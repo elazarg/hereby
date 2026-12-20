@@ -44,6 +44,7 @@ fi
 if "$reader"; then
   node checks/components.cjs
   node checks/test-snapshot.cjs
+  node checks/test-correspondence.cjs
   node checks/edition.cjs
   python3 -B views/audit.py
   node views/check-explore.cjs

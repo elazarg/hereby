@@ -1,4 +1,4 @@
-import Law.Compose
+import Law.Alignment
 
 /-! Audit an amendment across two finite books. Ground application identity
     includes the label, head and named witnesses. The shared domain is kept
@@ -51,19 +51,6 @@ structure Result extends Change where
   target : Atom
   grounds : List (Ground × Change)
 
-/-- List the reachable record dimensions before reducing the answers.
-    Equal identities align across books. One-sided dimensions vary freely
-    in the other book. -/
-structure Alignment where
-  shared : List Parameter
-  beforeOnly : List Parameter
-  afterOnly : List Parameter
-
-def align (m n : Model) (left right : List Atom) : Alignment :=
-  let xs := m.parameters (left.map Wire.cell)
-  let ys := n.parameters (right.map Wire.cell)
-  ⟨xs.filter ys.contains, xs.filter (!ys.contains ·), ys.filter (!xs.contains ·)⟩
-
 /-- Only the admitting side has outcomes. The other side rejects this
     setting, even if its circuit would happen to compute an answer. -/
 structure ScopeWitness where
@@ -110,7 +97,7 @@ private def result (m n : Model) (common : Tree) (target : Atom) : Except String
     if c.disagreement != .result false then grounds := grounds.push (g,c)
   return ⟨outcome,target,grounds.toList⟩
 
-def review (m n : Model) (name : String) : Except String Report := do
+private def evaluate (m n : Model) (name : String) (binding : Alignment) : Except String Report := do
   let targets := fun (book : Model) => book.outputs.filter (·.name == name)
   let left := targets m
   let right := targets n
@@ -120,35 +107,50 @@ def review (m n : Model) (name : String) : Except String Report := do
   let new := Std.HashSet.ofList right
   let shared := left.filter new.contains
   let rows ← shared.mapM fun a => (result m n d.common a).mapError (fun e => s!"{a} — {e}")
-  let binding := align m n left right
   let ps := binding.shared ++ binding.beforeOnly ++ binding.afterOnly
   return ⟨name,d,binding,left.filter (!new.contains ·),right.filter (!old.contains ·),rows,
     ← scopeWitness m n left ps d.lost, ← scopeWitness n m right ps d.gained⟩
 
-/-- An amendment compares like-typed positions. Changing the roster is
-    allowed. A role keeps its carrier and a quantity keeps its unit. -/
-private def checkAlignment (a b : Compose.Assembly) (name : String) : Except String Unit := do
-  Library.checkIdentities (a.instances ++ b.instances)
-  let signature := fun (book : Book) => do
-    let some r := book.relations.find? (·.name == name) | throw s!"missing output {name}"
-    let sort := fun t => (book.annotation t).map SortSpec.normal
-    return (book.category name, r.roles.map fun (x,t) =>
-      (x,t,sort t,sort (book.carrier t)))
-  unless (← signature a.book) == (← signature b.book) do
-    throw s!"incompatible output signatures for {name}"
+/-- A low-level comparison of models that already use the same coordinates.
+    Use `prepare` or `ofBooks` for distinct source books. -/
+def review (m n : Model) (name : String) : Except String Report :=
+  let targets := fun (book : Model) => book.outputs.filter (·.name == name)
+  evaluate m n name (align m n (targets m) (targets n))
 
-/-- A single-tuple comparison has the same interface requirements as a
-    review. Keep the focused programs and the one-tuple roster check. -/
+/-- Preserve the checked correspondence for text, JSON and replay. -/
+structure Pair where
+  private mk ::
+  name : String
+  left : Model
+  right : Model
+  afterBook : Book
+  binding : Alignment
+
+def Pair.report (pair : Pair) : Except String Report :=
+  evaluate pair.left pair.right pair.name pair.binding
+
+def prepare (a b : Compose.Assembly) (name : String) (policy : Policy := {})
+    (target : Option Atom := none) : Except String Pair := do
+  checkOutput a b name
+  let after ← policy.apply a.book b.book
+  let load := fun (book : Book) => do
+    if let some t := target then
+      unless t.name == name do throw s!"expected {name}, got {t}"
+      book.buildFor [t]
+    else book.buildRelations [name]
+  let m ← load a.book
+  let n ← load after
+  return ⟨name,m,n,after,← checkEvidence a.book after m n name policy⟩
+
 def forTarget (a b : Compose.Assembly) (target : Atom) : Except String (Model × Model) := do
-  checkAlignment a b target.name
-  return (← a.book.buildFor [target], ← b.book.buildFor [target])
+  let pair ← prepare a b target.name {} (some target)
+  return (pair.left,pair.right)
 
 def models (a b : Compose.Assembly) (name : String) : Except String (Model × Model) := do
-  checkAlignment a b name
-  return (← a.book.buildRelations [name], ← b.book.buildRelations [name])
+  let pair ← prepare a b name
+  return (pair.left,pair.right)
 
-def ofBooks (a b : Compose.Assembly) (name : String) : Except String Report := do
-  let (m,n) ← models a b name
-  review m n name
+def ofBooks (a b : Compose.Assembly) (name : String) (policy : Policy := {}) : Except String Report := do
+  (← prepare a b name policy).report
 
 end Law.Review

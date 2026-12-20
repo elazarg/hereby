@@ -34,9 +34,10 @@ law why BOOK 'result(args)' [--vary label] [--without label] [--json]
 law plan BOOK actions [report ...]
 law reports BOOK actions [report ...] [--json]
 law inquire BOOK actions [report ...] [--json]
-law distinguish BOOK OTHER 'result(args)' [--json]
-law review BOOK OTHER relation [--json]
-law snapshot (ask BOOK 'result(args)' OPTIONS | why BOOK 'result(args)' OPTIONS | review BOOK OTHER relation)"
+law distinguish BOOK OTHER 'result(args)' [ALIGNMENT] [--json]
+law review BOOK OTHER relation [ALIGNMENT] [--json]
+ALIGNMENT = [--share finding | --separate finding] ...
+law snapshot (ask BOOK 'result(args)' OPTIONS | why BOOK 'result(args)' OPTIONS | review BOOK OTHER relation [ALIGNMENT])"
 
 private def options : List String → Except String Law.Options
   | [] => return {}
@@ -122,11 +123,23 @@ private def query (m : Model) (args : List String) : Except String (List String)
     return [if json then (Output.tree (fun k => ("report",Lean.toJson k)) d).compress else d.render]
   | _ => throw usage
 
-private def compareBooks (m n : Model) (a : Atom) : Except String (List String) := do
+private def comparisonOptions : List String → Except String Review.Policy
+  | [] => return {}
+  | flag :: name :: rest => do
+    let p ← comparisonOptions rest
+    match flag with
+    | "--share" => return {p with share := name :: p.share}
+    | "--separate" => return {p with separate := name :: p.separate}
+    | _ => throw usage
+  | _ => throw usage
+
+private def compareBooks (pair : Review.Pair) (a : Atom) : Except String (List String) := do
+  let (m,n) := (pair.left,pair.right)
   let d ← m.distinguish n a
   let record ← Review.domains m n
   let scope := if record.lost == .result false && record.gained == .result false then [] else
     [s!"shared records only · lost {record.lost.render} · gained {record.gained.render}"]
+  let scope := pair.binding.findings.map Review.Finding.render ++ scope
   let some w ← Review.replay m n a d | return scope ++ ["agree on " ++ toString a]
   let setup := binding (w.settings.map fun (k,v) => (toString k, toString v))
   return scope ++ [s!"disagree when {d.render}", s!"[{setup}] gives {w.before} vs {w.after}"]
@@ -191,12 +204,15 @@ private def reader (args : List String) : IO (Reader × List String) := do
 
 /-- A snapshot retains the executable revision, including the original
     findings and assumptions. No file lookup is needed to read the record. -/
-private def revision (a : Compose.Assembly) (m : Model) : Except String Lean.Json := do
+private def revision (a : Compose.Assembly) (m : Model)
+    (comparison : Option (String × Book) := none) : Except String Lean.Json := do
   let b ← a.book.elaborate
-  return Lean.Json.mkObj [("source", Lean.toJson (← Text.write a.book)),
-    ("program",(← Explore.ofModel a.book m).setObjVal! "provisions" (Lean.toJson m.provisions)),
+  let extra := comparison.toList.map fun (name,_) => ("declarations",Output.declarations a.book name)
+  let program ← Explore.ofModel ((comparison.map Prod.snd).getD a.book) m
+  return Lean.Json.mkObj (extra ++ [("source", Lean.toJson (← Text.write a.book)),
+    ("program",program.setObjVal! "provisions" (Lean.toJson m.provisions)),
     ("interface",Lean.toJson (← Text.write b.contract)),
-    ("libraries",Lean.toJson (a.instances.map Library.Instance.description))]
+    ("libraries",Lean.toJson (a.instances.map Library.Instance.description))])
 
 -- Only recognize the evaluator's own diagnostic shapes. Arbitrary clause
 -- text or a path ending in these words is still an input error.
@@ -228,16 +244,20 @@ private def checkReplay (m n : Model) (report : Review.Report) : Except String U
       throw s!"{r.target} — replay needs {count} parameters, enumeration limit is {Decision.maxParameters}"
 
 private def snapshot (read : Reader) (args : List String) : IO UInt32 := do
-  let header := [("format",Lean.toJson "law.snapshot/1"),("operation",Lean.toJson args.head?)]
+  let format := if args.head? == some "review" then "law.snapshot/2" else "law.snapshot/1"
+  let header := [("format",Lean.toJson format),("operation",Lean.toJson args.head?)]
   try
     let (books, result) ← match args with
-      | ["review",file,other,name] => do
+      | "review" :: file :: other :: name :: flags => do
         let l ← loadSource read file
         let r ← loadSource read other
-        let (m,n) ← getResult (Review.models l r name)
-        let report ← getResult (Review.review m n name)
-        getResult (checkReplay m n report)
-        pure ([(l,m),(r,n)],Output.reviewJson report)
+        let policy ← getResult (comparisonOptions flags)
+        let pair ← getResult (Review.prepare l r name policy)
+        let report ← getResult pair.report
+        getResult (checkReplay pair.left pair.right report)
+        let left ← getResult (revision l pair.left (some (name,l.book)))
+        let right ← getResult (revision r pair.right (some (name,pair.afterBook)))
+        pure ([left,right],Output.reviewJson report)
       | op :: file :: q :: flags => do
         unless op == "ask" || op == "why" do throw (IO.userError usage)
         let a ← loadSource read file
@@ -248,11 +268,10 @@ private def snapshot (read : Reader) (args : List String) : IO UInt32 := do
         if op == "why" && !(o.hide.isEmpty && o.someOf.isEmpty) then
           throw (IO.userError "why shows the grounds before quantification")
         let grounds ← if op == "why" then some <$> getResult (m.why target o) else pure none
-        pure ([(a,m)],Output.answerJson answer grounds)
+        pure ([← getResult (revision a m)],Output.answerJson answer grounds)
       | _ => throw (IO.userError usage)
-    let sources ← getResult (books.mapM (fun (a,m) => revision a m))
     IO.println (Lean.Json.mkObj (header ++ [("status",Lean.toJson "ok"),
-      ("books",Lean.toJson sources),("result",result)])).compress
+      ("books",Lean.toJson books),("result",result)])).compress
     return 0
   catch e =>
     let message := e.toString
@@ -423,19 +442,21 @@ def main (args : List String) : IO UInt32 := do
       discard <| getResult b.build
       IO.print s
       return 0
-    if let "review" :: file :: other :: name :: flags := args then
-      unless flags.isEmpty || flags == ["--json"] do throw (IO.userError usage)
-      let r ← getResult (Review.ofBooks (← loadSource read file) (← loadSource read other) name)
-      IO.println (if flags.isEmpty then Output.reviewText r else (Output.reviewJson r).compress)
-      return 0
-    if let "distinguish" :: file :: other :: q :: flags := args then
-      unless flags.isEmpty || flags == ["--json"] do throw (IO.userError usage)
-      let a ← getResult (Text.atom q)
-      let (m,n) ← getResult (Review.forTarget (← loadSource read file) (← loadSource read other) a)
-      if flags.isEmpty then
-        for row in ← getResult (compareBooks m n a) do IO.println row
-      else IO.println (← getResult (Output.comparisonJson m n a)).compress
-      return 0
+    if let cmd :: file :: other :: q :: flags := args then
+      if cmd == "review" || cmd == "distinguish" then
+        let json := flags.getLast? == some "--json"
+        let policy ← getResult (comparisonOptions (if json then flags.dropLast else flags))
+        let l ← loadSource read file
+        let r ← loadSource read other
+        if cmd == "review" then
+          let report ← getResult (Review.ofBooks l r q policy)
+          IO.println (if json then (Output.reviewJson report).compress else Output.reviewText report)
+        else
+          let a ← getResult (Text.atom q)
+          let pair ← getResult (Review.prepare l r a.name policy (some a))
+          if json then IO.println (← getResult (Output.comparisonJson pair a)).compress
+          else for row in ← getResult (compareBooks pair a) do IO.println row
+        return 0
     let cmd :: file :: rest := args | throw (IO.userError usage)
     let m ← loadBook read file (requested (cmd :: rest))
     for row in ← getResult (query m (cmd :: rest)) do IO.println row

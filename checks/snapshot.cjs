@@ -4,6 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
+const {correspondence}=require('./correspondence.cjs');
 const {runCircuit} = require('../views/circuit.js');
 
 function key(p) {
@@ -103,7 +104,7 @@ function validateProgram(m) {
 }
 // Follow register references backwards. A focused program can still contain
 // intermediate calculations that never reach a returned tuple.
-function keys(m,options={},ports=Array.from(rows(m).values(),a=>a.port)) {
+function keys(m,options={},ports=[...rows(m).values()].flatMap(a=>[a.port,...a.grounds.map(g=>g.port)])) {
   const seen = new Set(), stack = [m.allowed,...ports];
   while(stack.length) {
     const x = stack.pop();
@@ -135,14 +136,24 @@ function sameKeys(actual,expected) {
   assert.deepEqual([...actual].sort(),[...expected].sort());
 }
 function binding(s) {
-  for(const b of s.books)validateProgram(b.program);
+  assert(['law.snapshot/1','law.snapshot/2'].includes(s.format),'unknown format');
+  assert.equal(s.operation,'review');
+  assert.equal(s.books.length,2);
+  const typed=s.format==='law.snapshot/2';
+  for(const b of s.books) {
+    assert.equal(Object.hasOwn(b,'declarations'),typed,'declaration version mismatch');
+    validateProgram(b.program);
+  }
   const [l,r]=s.books.map(b=>keys(b.program));
-  return {relation:s.result.relation,
-    revisions:s.books.map(({source,interface:signature,libraries}) =>
-      createHash('sha256').update(JSON.stringify([source,signature,libraries])).digest('hex')),
+  const result={relation:s.result.relation,
+    revisions:s.books.map(({source,interface:signature,libraries,declarations,program}) =>
+      createHash('sha256').update(JSON.stringify(typed?[source,signature,libraries,declarations,program]:
+        [source,signature,libraries])).digest('hex')),
     shared:l.filter(k=>r.includes(k)).sort().map(k=>JSON.parse(k)),
     beforeOnly:l.filter(k=>!r.includes(k)).sort().map(k=>JSON.parse(k)),
     afterOnly:r.filter(k=>!l.includes(k)).sort().map(k=>JSON.parse(k))};
+  if(typed)result.findings=correspondence(s,result);
+  return result;
 }
 function question(op,r,m) {
   const outputs=rows(m), row=outputs.get(r.target);
@@ -278,7 +289,7 @@ function review(r,programs) {
     changedGrounds:r.results.flatMap(x=>x.grounds).length,added:r.added,removed:r.removed};
 }
 function check(s,alignment) {
-  assert.equal(s.format,'law.snapshot/1','unknown format');
+  assert(s.format==='law.snapshot/1'||(s.operation==='review'&&s.format==='law.snapshot/2'),'unknown format');
   assert.equal(s.status,'ok','no answer to check');
   for(const b of s.books) {
     for(const field of ['source','interface'])assert(typeof b[field]==='string' && b[field].trim(),field);

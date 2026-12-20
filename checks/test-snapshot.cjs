@@ -12,6 +12,10 @@ const historical=check(fixture('review'),fixture('alignment'));
 assert.deepEqual([historical.common,historical.lost,historical.changedAnswers,historical.changedGrounds],
                  [1,1,0,2]);
 
+const typed=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/v2',name+'.json'),'utf8'));
+assert.deepEqual(check(typed('review'),typed('alignment')),historical);
+assert.throws(()=>check(typed('review'),fixture('alignment')));
+
 const dir = fs.mkdtempSync(path.join(os.tmpdir(),'law-snapshot-'));
 let index=0, total=0;
 function book(source) {

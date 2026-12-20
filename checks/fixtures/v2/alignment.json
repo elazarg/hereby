@@ -1,0 +1,28 @@
+{
+  "relation": "timely",
+  "revisions": [
+    "5dd012ed0d8ea4312cbc0d1727cb6cac6d721686dce6469e4387efa2d7f63135",
+    "b61f330ba1f0fb86c0676b1c46a8aa3eb89ffd64ae3ed74b8dd04e940cc79bdb"
+  ],
+  "shared": [
+    [
+      "finding",
+      "receipt"
+    ]
+  ],
+  "beforeOnly": [],
+  "afterOnly": [],
+  "findings": [
+    {
+      "after": [
+        "received()"
+      ],
+      "afterName": "receipt",
+      "before": [
+        "received()"
+      ],
+      "explicit": false,
+      "name": "receipt"
+    }
+  ]
+}

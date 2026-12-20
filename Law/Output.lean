@@ -53,8 +53,11 @@ private def domains (d : Review.Domains) : Fields :=
 
 private def alignment (a : Review.Alignment) : String × Json :=
   let keys := fun ps => toJson (List.map (fun p => Json.mkObj [parameter p]) ps)
+  let findings := a.findings.map fun f => Json.mkObj
+    [("name",toJson f.name),("afterName",toJson f.afterName),("explicit",toJson f.explicit),
+      ("before",toJson f.before),("after",toJson f.after)]
   ("alignment",Json.mkObj [("shared",keys a.shared),("beforeOnly",keys a.beforeOnly),
-    ("afterOnly",keys a.afterOnly)])
+    ("afterOnly",keys a.afterOnly),("findings",toJson findings)])
 
 private def settings (xs : List (Parameter × Bool)) :=
   toJson (xs.map fun (p,b) => Json.mkObj [parameter p,("value",toJson b)])
@@ -71,10 +74,27 @@ private def scopeWitness (lost : Bool) : Option Review.ScopeWitness → Json
     Json.mkObj [("settings",settings w.settings),("before",if lost then outcomes else .null),
       ("after",if lost then .null else outcomes)]
 
-def comparisonJson (m n : Model) (a : Atom) : Except String Json := do
+/-- The declaration shapes travel with the saved comparison. A reader can
+    check the same equalities without having to parse the source language. -/
+def declarations (b : Book) (relation : String) : Json :=
+  let positions := fun (p : Review.Positions) =>
+    Json.mkObj [("roles",toJson p.roles),("types",toJson p.declarations)]
+  let ports := b.signatures.map fun s =>
+    let p := Review.port b s
+    (s.name,Json.mkObj [("input",toJson p.input),("category",toJson p.category),
+      ("columns",positions p.columns)])
+  let witnesses := (Review.witnessTypes b relation).map fun (l,w) => (l,positions w)
+  let names := b.evidence.flatMap fun (_,e) => e.vars.filterMap fun k => do
+    let .finding x := k | none
+    return x
+  Json.mkObj [("ports",Json.mkObj ports),("witnesses",Json.mkObj witnesses),
+    ("findings",toJson names.eraseDups)]
+
+def comparisonJson (pair : Review.Pair) (a : Atom) : Except String Json := do
+  let (m,n) := (pair.left,pair.right)
   let change ← m.distinguish n a
   let example? ← Review.replay m n a change
-  return Json.mkObj (domains (← Review.domains m n) ++ [alignment (Review.align m n [a] [a]),
+  return Json.mkObj (domains (← Review.domains m n) ++ [alignment pair.binding,
     ("target",toJson a.text),
     ("disagreement",decisionJson change),("witness",witness example?)])
 
@@ -110,6 +130,7 @@ def reviewText (r : Review.Report) : String := Id.run do
   for (kind,ps) in [("shared",r.alignment.shared), ("before only",r.alignment.beforeOnly),
       ("after only",r.alignment.afterOnly)] do
     if !ps.isEmpty then lines := lines.push s!"  {kind}  {String.intercalate ", " (ps.map toString)}"
+  for f in r.alignment.findings do lines := lines.push ("  " ++ f.render)
   for a in r.removed do lines := lines.push s!"  removed tuple {a}"
   for a in r.added do lines := lines.push s!"  added tuple {a}"
   if d.common == .result false then

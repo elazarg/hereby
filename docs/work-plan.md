@@ -4,7 +4,7 @@
 
 The [implementation review](review.md) gives the starting behavior and runnable counterexamples at `4bcb610`. The [roadmap](roadmap.md#0--reproduce-the-baseline) gives the commands for the current version. The [milestones](milestones.md) record the independent tests, corrections and limits for each group.
 
-**Current pilot.** Combine the [council and trust comparisons](../examples/decision/README.md) into one amendment report. Require a second reader to explain why a decision changed, why a contract began to pass or why an official could no longer act. The [acceptance cases](#one-amendment-report) also ask whether an official can choose safely without knowing every option.
+The [completed report](../examples/decision/REPORT.md) follows an amendment through two clients. It uses the same findings throughout the trust comparisons. The [current example](#same-case-different-evidence) asks what to compare when one record supplies an assessment and another gives dates.
 
 ## Queue
 
@@ -23,7 +23,8 @@ The [implementation review](review.md) gives the starting behavior and runnable 
 | [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Done | Integration |
 | [W12](#w12) | Pin source expectations to reviewed obligations | W02 | Done | Source audit |
 | [W13](#w13) | Preserve option-shaped finding names | W01, W11 | Done | Query interface |
-| [W14](#one-amendment-report) | Pilot one amendment report across clients | W05, W06, W12, W13 | Active | Comparison |
+| [W14](#one-amendment-report) | Pilot one amendment report across clients | W05, W06, W12, W13 | Done | Comparison |
+| [W15](#same-case-different-evidence) | Check an assessment against dated cases | W01 | Active | Comparison |
 
 ### Review decisions
 
@@ -33,6 +34,8 @@ The [implementation review](review.md) gives the starting behavior and runnable 
 | [Did we evaluate the requested question?](milestones.md#13--did-we-evaluate-the-requested-question) | W03, W04, W07, W08, W09 | Validate a reading selector without expanding the other inputs. Keep the failure protocol when the book argument is missing. State what enumeration returns in the kernel. |
 | [Can a second reader check the result?](milestones.md#14--can-a-second-reader-check-the-result) | W05, W06, W11 | Reject a report from another request, contradictory fields and impossible grounds. Keep provider answers distinct by subject. Run replay on every push. |
 | [Can an obligation quietly disappear?](milestones.md#15--can-an-obligation-quietly-disappear) | W12, W13 | Compare with a separate inventory. Check requests for known gaps too. Treat a name in an option pair as data. |
+
+[The amendment review](milestones.md#16--can-the-registrar-act-on-the-available-information) closed W14. An exact report can reveal that no available act works. A different report can support a safe choice without revealing every option.
 
 The [combined checks](milestones.md#integration-after-the-three-reviews) include source cases, independent program replay, the browser, the archived implementation and separate clients. The [proof inventory](kernel.md#what-a-successful-schedule-certifies) distinguishes guarantees on the ordinary schedule from assumptions still needed for nested alternatives.
 
@@ -202,6 +205,8 @@ Promote a pilot when an actual client needs the distinction and a small independ
 
 ### One amendment report
 
+The [report](../examples/decision/REPORT.md) and [replay instructions](../examples/decision/impact/README.md) meet the following acceptance cases.
+
 Start with a list of clients, revisions, questions and obligations that a reviewer has accepted. Keep the original assemblies and the accepted correspondence for each comparison. Name the report the official can use. A list of true decisions in each record does not say what the official can observe.
 
 | Test | Evidence the reader must recover |
@@ -215,3 +220,9 @@ Start with a list of clients, revisions, questions and obligations that a review
 The last three rows are separate controls. For each claim, keep a replayable record or group of records. `snapshot review` and `snapshot domains` support independent replay. For `verify`, `plan` and `preserve`, keep the original requests and repeat them on the retained assemblies. Record which conclusions require rerunning Law.
 
 Reject a report missing a required client, using a witness from another revision, or presenting a change in the admitted records as a repair. Stop when an independent reviewer can reproduce the distinctions. Use a new example to justify a wider format or a new operator.
+
+### Same case, different evidence
+
+Use the [nullity books](../cases/uk-nullity/REVIEW.md) and their existing choice about the anniversary. Try an explicit relation between the two records in Law. Keep the decision being tested out of that relation. Show a record on each side without a partner, two dates represented by the same assessment, a changed decision at the boundary and restored agreement on the original pairs. Give an empty relation its own test. Preserve an unanswered date as such.
+
+Stop at a reproducible example with an independent check of the pairings. The test concerns the supplied records and readings. No general correspondence syntax or change to `review` is proposed.

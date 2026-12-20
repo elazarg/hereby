@@ -30,7 +30,8 @@ function render({results, profiles, aliases, books}) {
   // Fail closed if a new example would invalidate the captions or require a
   // different witness. A changed scenario needs its own reviewed narrative.
   assert(ties.witness && !ties.witness.actions.length && !limited.witness);
-  assert.deepEqual(new Set(lost.map(key)), new Set(ties.decision.blocked.map(key)));
+  assert.deepEqual(new Set(lost.map(key)), new Set(ties.decision.blocked.map(key)),
+    'lost records differ from blocked records');
   assert(lost.some(r => key(r) === key(ties.witness)));
   const restriction = results.find(c => c.after === limited.id && c.operation === 'review');
   assert(!summary.gained && !restriction.summary.changedAnswers && !restriction.summary.changedGrounds);

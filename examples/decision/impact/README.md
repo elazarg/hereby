@@ -37,4 +37,6 @@ The [approval](accepted.json) binds the source files and the ordered requests an
 
 For an intentional change, `node examples/decision/impact/report.cjs --propose` prints a candidate approval to standard output. Inspect the actual amendments, requests, examples and alignments before accepting a new run. Keep a new approval separate from any evidence a reader receives. No mode updates the committed inventories, approval or Markdown.
 
-Run `node examples/decision/impact/test.cjs` for the regression. A separate shelter example distinguishes an exact warning that leaves no usable entrance from an entrance that is always safe. The tests also cover a three-record obstruction and damaged evidence, including changes that must fail even when a test recalculates a candidate digest.
+Run `node examples/decision/impact/test.cjs` for the regression. A second run requires Cy to sign a plan. The safeguard still passes and all surviving entries and grounds still agree. This time the restriction has removed 13 records, including seven in which the registrar could act. Even with fresh digests the report refuses to say that exactly the blocked cases disappeared.
+
+A separate shelter example distinguishes an exact warning that leaves no usable entrance from an entrance that is always safe. The tests also cover a three-record obstruction and damaged evidence, including changes that must fail even when a test recalculates a candidate digest.

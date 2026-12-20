@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {analyze, checkCommands} = require('./policy.cjs');
-const {propose, execute} = require('./evidence.cjs');
+const {collect, propose, execute} = require('./evidence.cjs');
+const {render} = require('./render.cjs');
 const {replay} = require('./check.cjs');
 const {report} = require('./report.cjs');
 const {book, verify} = require('./scope.cjs');
@@ -102,5 +103,19 @@ reject((b, reply) => {
   q.output.tree.branches[0].then.actions = ['response(refer)'];
 }, assert.AssertionError, true);
 
+// The same obligation can pass when extra, solvable cases disappear too.
+// Rebuild the real assemblies. Even after inspecting a new candidate, the
+// editor must remove the old explanation before publishing such a change.
+const narrower = {...original.sources};
+narrower['examples/decision/no-split.law'] += 'assume signs(@Cy,@West) or signs(@Cy,@East)\n';
+const changed = collect(narrower);
+assert.throws(() => replay(changed, accepted), /accepted files/);
+const rerun = replay(changed, propose(changed));
+const restriction = rerun.results.find(c => c.after === 'no-split' && c.operation === 'review');
+assert.equal(rerun.profiles.get('no-split').witness, undefined);
+assert.deepEqual([restriction.summary.common, restriction.lost.length, restriction.summary.changedAnswers,
+  restriction.summary.changedGrounds], [14, 13, 0, 0]);
+assert.throws(() => render(rerun), /lost records differ from blocked records/);
+
 console.log('Amendment report matched. Checked', original.replies.length,
-  'requests, five client policies, two exact notices, a triple obstruction and', rejected + 2, 'rejections.');
+  'requests, five client policies, two exact notices, a triple obstruction and', rejected + 4, 'rejections.');

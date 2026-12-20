@@ -2,7 +2,7 @@
 
 **First make an existing book safe to question, change and compare.** The near-term deliverable is a finite reference implementation with inspectable assumptions and reproducible answers. The [design](design.md) sets out the domains and boundaries. This plan orders work by what can invalidate a result.
 
-**Current position.** The [implementation review](review.md) found that compatible outputs could hide incompatible evidence and an empty contract could pass. The [amendment](amendments.md#when-a-finding-moves) and [verification](types.md#keep-a-reviewed-list-of-obligations) guides show how to check these cases today. The [work plan](work-plan.md) records the three completed reviews and the next proposed experiments.
+**Current position.** The [implementation review](review.md) found that compatible outputs could hide incompatible evidence and an empty contract could pass. The [amendment](amendments.md#when-a-finding-moves) and [verification](types.md#keep-a-reviewed-list-of-obligations) guides show how to check these cases today. The [work plan](work-plan.md) records the completed reviews and the next proposed experiments.
 
 | Milestone | Decision it enables | State |
 | --- | --- | --- |
@@ -22,7 +22,8 @@
 | 13. Check execution | Was the requested calculation selected, completed and checked within its limits? | [Execution and proof review](milestones.md#13--did-we-evaluate-the-requested-question) |
 | 14. Replay the answer | Does the client preserve admission, support and the identity of the request? | [Independent reader review](milestones.md#14--can-a-second-reader-check-the-result) |
 | 15. Retain the intended checks | Would a missing property or a misread finding name be detected? | [Inventory and comparison review](milestones.md#15--can-an-obligation-quietly-disappear) |
-| 16. Combine client findings | Can a second reader explain a loss of choice and tell it from a loss of information? | [Pilot in progress](work-plan.md#one-amendment-report) |
+| 16. Combine client findings | Can a second reader explain a loss of choice and tell it from a loss of information? | [Amendment report](milestones.md#16--can-the-registrar-act-on-the-available-information) |
+| 17. Compare different records | Can a supplied judgment and a date calculation agree on one question and differ on another? | [Pilot in progress](work-plan.md#same-case-different-evidence) |
 
 Milestones 1 and 2 define the first stability target. The two shared calculations have explicit conventions and independent client checks. The outside comparison remains a bounded pilot. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package and a proof of the whole compiler remain separate proposals. [Symbolic checks](scale.md) are opt-in.
 

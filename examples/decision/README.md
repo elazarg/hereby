@@ -2,9 +2,11 @@
 
 A council and a trust both use [strict majority](../../library/decision/majority.lib). Consider replacing it with [at least half](../../library/decision/half.lib). The very same amendment lets a school motion pass and leaves a registrar with no permitted action.
 
+Read the [combined report](REPORT.md) for the consequences and the records that show them. A second reader can [replay the comparisons and policies](impact/README.md) with Node alone after receiving the saved evidence.
+
 Each client binds two predicates, who counts and who favours the proposal. [The new rule](../../library/decision/half.law) requires a nonempty electorate and compares twice the number of eligible supporters with its size. Its [contract](../../library/decision/half.contract) checks the result independently. At least one eligible voter must support the proposal and supporters must be at least as numerous as all other eligible voters. Both versions use the same English and Hebrew terms for passing.
 
-The registrar needs to know which entry to make from the published list. Compare four arrangements.
+The registrar sees a published list. Compare four rules for making an entry and a fifth arrangement that [allows referral](#can-the-registrar-choose-safely-without-knowing-every-option).
 
 | What counts as approval? | What appears on the list? | Admitted records | Records with no permitted entry | Does the list suffice? |
 | --- | --- | ---: | ---: | --- |
@@ -79,9 +81,9 @@ law=.lake/build/bin/law
 d=examples/decision
 before="$d/pair-half.parts"
 after="$d/no-split.parts"
-inventory=.lake/exclusive.verify.json
+inventory="$d/impact/exclusive.json"
 # Expect the first verification to find a counterexample and exit 2.
-"$law" verify "$before" "$d/exclusive.contract" --json > "$inventory" || test "$?" = 2
+"$law" verify "$before" "$d/exclusive.contract" --expect "$inventory" || test "$?" = 2
 "$law" verify "$after" "$d/exclusive.contract" --expect "$inventory"
 "$law" domains "$before" "$after" disposition
 "$law" review "$before" "$after" disposition

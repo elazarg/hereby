@@ -1,0 +1,39 @@
+[
+  {
+    "declarations": [
+      "define vote.passed(motion:Plan)"
+    ],
+    "observed": [
+      "category on_panel = Proposition",
+      "category signs = Proposition",
+      "category vote.passed = Proposition",
+      "define vote.passed(motion:Plan)",
+      "input on_panel(Trustee, Plan) closed",
+      "input signs(Trustee, Plan)",
+      "type Plan = East, West",
+      "type Trustee = Ada, Bo, Cy"
+    ],
+    "properties": [
+      {
+        "name": "vote.complete",
+        "roles": [
+          [
+            "motion",
+            "Plan"
+          ]
+        ],
+        "tuples": 2
+      },
+      {
+        "name": "vote.sound",
+        "roles": [
+          [
+            "motion",
+            "Plan"
+          ]
+        ],
+        "tuples": 2
+      }
+    ]
+  }
+]

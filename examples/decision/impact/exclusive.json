@@ -1,0 +1,19 @@
+[
+  {
+    "declarations": [
+      "define vote.passed(motion:Plan)"
+    ],
+    "observed": [
+      "category vote.passed = Proposition",
+      "define vote.passed(motion:Plan)",
+      "type Plan = East, West"
+    ],
+    "properties": [
+      {
+        "name": "exclusive",
+        "roles": [],
+        "tuples": 1
+      }
+    ]
+  }
+]

@@ -1,0 +1,237 @@
+{
+  "sources": {
+    "examples/decision/council.parts": "1b6158c86d3833838b19fb61982e731fd9a872e4f03975d2ddd9951c1f11e47a",
+    "examples/decision/council-half.parts": "d3d68ca9150c3e3d9a7cd1d3d8152b24ce63b28496287e0b3debf20dc16d7e35",
+    "examples/decision/pair.parts": "8280940470302190ea54fdad6f4b083e8999b03b09191cdd015c2e93271818f3",
+    "examples/decision/pair-half.parts": "50f41b3bbe61116d7e1d880531c75a197138049157e1a5d9492c2e4d4b059124",
+    "examples/decision/no-split.parts": "94bcb8c39fb5da40456029cc853e03ac1ee6c3a6333095a020c6a5075e51d57e",
+    "examples/decision/notice.parts": "3acaf1b2fd227f9ff756090d305f6365061f50c688dd44c3eb121941a9143216",
+    "examples/decision/referral.parts": "629ba2b5f1d6307f012c80cd2d879f613d8c0e981ab962b0a3c737262a525d0c",
+    "examples/decision/exclusive.contract": "a83b35015e84bc0d2c8befb0357b7b3eebae833b7610aa7961ad2c829a17a18a",
+    "examples/decision/impact/council.json": "7ba055064070dfe0895efcde2c3a760691901cf968fafc574e336963848cff3b",
+    "examples/decision/impact/trust.json": "de1d5cdcd5a5f7f6c930ea34ab3ba6de59ef85cc052bc12130c2f150b3d0ad20",
+    "examples/decision/impact/notice.json": "b360855ef4dfe0aeddf1d333f875fed871211cf1affb0281dc4c0989024e51da",
+    "examples/decision/impact/exclusive.json": "3de75049ed709fff5aa9125c0e36197a8439efc17ae548f0315c478de2c64d8b",
+    "examples/decision/council.law": "e513646eac0d2180d3c1420dff413ce610b794904afd52acde6c815043ff4a30",
+    "examples/decision/entitled.law": "6e35dd9b839c1eac8ed4ca08dfb7e5d172c64522b2bd84f6ed684a66fe5cf2f1",
+    "examples/decision/ballots.law": "931dcaf4252e1ff8a265f08a66113e28ad6151ccd3ba075bbf8aef45c58cc76a",
+    "examples/decision/council.terms": "3fb64bc685bfe575933a3d2729879b7002b96f7ab66df2e723f5bdc85341dcaa",
+    "examples/decision/electorate.terms": "0b5108ae8f59487f908b4733af1b1343bb2513ca3375621c8f61ff29c02e07ec",
+    "examples/decision/trustees.law": "c2f19a0e04bc7e0d7a8334af78712233b4830b2a1603e183b55c380a49c618c8",
+    "examples/decision/pair.law": "2b0380b6577b9d32b74cd2b4a1b97ddc708e8edd1c1059675141da1a9892cbdc",
+    "examples/decision/signatures.law": "1e7b46b816035dcb3a2f418432ecf23ff239fcee84cdac594b6e7e90e5f5c553",
+    "examples/decision/register.law": "783ec47fb90a62bbd717db029a4851b94a188e0f847fa6ab0a32aaf56b9ce965",
+    "examples/decision/no-split.law": "d074279f7e20e0f85b88b1e0c6a41dd805f25ae71367f0b7239456da0fc6880b",
+    "examples/decision/referral.law": "f4af2b08312ce1b1780d97796a72e435881fe567da5e323b56a923fe58cf2323",
+    "examples/decision/trustees.terms": "eb4dfdece600663def654ddf56734d8c6b749c1fdac670791d44b62cb0e4a231",
+    "examples/decision/register.terms": "711e403d212c9b61ea8deca074ae0c23e2febd6e09c141a5b2d21df59f650e28",
+    "examples/decision/referral.terms": "598b2105a920c03eec440b07b547be9e6bc4556453a74dec6328465445b8cb2e",
+    "library/decision/majority.lib": "3c84c7436997b5feea553720fd3fb6525dcae9e5f5e80044a8889fcd1e0d108c",
+    "library/decision/majority.law": "6ee00b37570ac3a35f184a08f6ed2b3fd3d356959411c40012e0592d7420bd6a",
+    "library/decision/majority.contract": "f14b9031733c7d50e9ea4deeebeb0e2e05884d263ad6720a04ffb7b8fc19ea19",
+    "library/decision/majority.terms": "1a97160cbda6bd3d835e4b503542620e34420f884e9912f537018edcd2649eee",
+    "library/decision/half.lib": "6d274c784769f640672031fec10c7d5def167962d3c410f04b35c9535e2f1c77",
+    "library/decision/half.law": "334ac72a72b49ef8b803fc1f44d7bb5a54a3f544f209feb6f4cf6c640e1dcb61",
+    "library/decision/half.contract": "bfc75198af60cdb0295cf85c0ee79f8a60483d818475503f419825fbd3c48772"
+  },
+  "transcript": "0a7bc5577b7bd37355c3bcfc626025474c831c705c213bac045120c38cf30945",
+  "maps": [
+    {
+      "shared": [],
+      "beforeOnly": [],
+      "afterOnly": [],
+      "findings": []
+    },
+    {
+      "shared": [
+        [
+          "finding",
+          "adaEast"
+        ],
+        [
+          "finding",
+          "adaWest"
+        ],
+        [
+          "finding",
+          "boEast"
+        ],
+        [
+          "finding",
+          "boWest"
+        ],
+        [
+          "finding",
+          "cyEast"
+        ],
+        [
+          "finding",
+          "cyWest"
+        ]
+      ],
+      "beforeOnly": [],
+      "afterOnly": [],
+      "findings": [
+        {
+          "after": [
+            "signs(Ada, East)"
+          ],
+          "afterName": "adaEast",
+          "before": [
+            "signs(Ada, East)"
+          ],
+          "explicit": false,
+          "name": "adaEast"
+        },
+        {
+          "after": [
+            "signs(Ada, West)"
+          ],
+          "afterName": "adaWest",
+          "before": [
+            "signs(Ada, West)"
+          ],
+          "explicit": false,
+          "name": "adaWest"
+        },
+        {
+          "after": [
+            "signs(Bo, East)"
+          ],
+          "afterName": "boEast",
+          "before": [
+            "signs(Bo, East)"
+          ],
+          "explicit": false,
+          "name": "boEast"
+        },
+        {
+          "after": [
+            "signs(Bo, West)"
+          ],
+          "afterName": "boWest",
+          "before": [
+            "signs(Bo, West)"
+          ],
+          "explicit": false,
+          "name": "boWest"
+        },
+        {
+          "after": [
+            "signs(Cy, East)"
+          ],
+          "afterName": "cyEast",
+          "before": [
+            "signs(Cy, East)"
+          ],
+          "explicit": false,
+          "name": "cyEast"
+        },
+        {
+          "after": [
+            "signs(Cy, West)"
+          ],
+          "afterName": "cyWest",
+          "before": [
+            "signs(Cy, West)"
+          ],
+          "explicit": false,
+          "name": "cyWest"
+        }
+      ]
+    }
+  ],
+  "approvals": [
+    {
+      "request": [
+        "review",
+        "council",
+        "council-half",
+        "vote.passed"
+      ],
+      "revisions": [
+        "79b53c5361de46dce5524f6ce067d0d27c8767d648bf9896b5fc4e869521a26e",
+        "fca5d542640b50edd4ae48325e993fdf8e40b8b672dff70490d7d0812e8583dd"
+      ],
+      "map": 0
+    },
+    {
+      "request": [
+        "review",
+        "pair",
+        "pair-half",
+        "vote.passed"
+      ],
+      "revisions": [
+        "141436e359d0444d94572939bc1623ee550270c60b4745da890c451dda349a77",
+        "956ed0b961f80611f0d2a3db76fcfa09b26588950fcb367090445fdd37b7d9a1"
+      ],
+      "map": 1
+    },
+    {
+      "request": [
+        "review",
+        "pair",
+        "pair-half",
+        "disposition"
+      ],
+      "revisions": [
+        "8fde23c7c96eb7e73f486b094cba6037304b76cd11840c30ef33f2cff3209d1e",
+        "4ef1235afd2d7f530a7aeb2214105e507f396422db270477626e9a61003dd50e"
+      ],
+      "map": 1
+    },
+    {
+      "request": [
+        "review",
+        "pair-half",
+        "no-split",
+        "disposition"
+      ],
+      "revisions": [
+        "4ef1235afd2d7f530a7aeb2214105e507f396422db270477626e9a61003dd50e",
+        "705e647111e23f809e1ecbfad9d24da851cd026d7922ac7c09dc0240345fa161"
+      ],
+      "map": 1
+    },
+    {
+      "request": [
+        "domains",
+        "pair-half",
+        "no-split",
+        "disposition"
+      ],
+      "revisions": [
+        "92967fd9efc859144f22c3b027ebbc90f64783f5e331134eef0b4d0796b15a80",
+        "f9b28c5db35ead865bbeda0048307db24aa409838ead29cad9012f2278ed0306"
+      ],
+      "map": 1
+    },
+    {
+      "request": [
+        "review",
+        "pair",
+        "notice",
+        "disposition"
+      ],
+      "revisions": [
+        "8fde23c7c96eb7e73f486b094cba6037304b76cd11840c30ef33f2cff3209d1e",
+        "f0d46870c136ce90c4fc4072579f2862840dbf793b5f06bd28aa368d908f59fe"
+      ],
+      "map": 1
+    },
+    {
+      "request": [
+        "review",
+        "notice",
+        "referral",
+        "disposition"
+      ],
+      "revisions": [
+        "f0d46870c136ce90c4fc4072579f2862840dbf793b5f06bd28aa368d908f59fe",
+        "41c48226102e21b8496e9412b7683ff00d3280a5921a33478381f819cdf7b010"
+      ],
+      "map": 1
+    }
+  ]
+}

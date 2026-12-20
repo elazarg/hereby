@@ -10,6 +10,8 @@ d=examples/decision
 "$law" review "$d/pair.parts" "$d/pair-half.parts" disposition --json
 ```
 
+The [combined report](../examples/decision/REPORT.md) checks two clients and shows what an official can still do. Its [replay guide](../examples/decision/impact/README.md) distinguishes claims a reader can check offline from those that require running Law again.
+
 The [worked example](../examples/decision/README.md) also changes the electorate and the wording independently. The [reader](../views/README.md#replay-an-amendment) lets you try the records in both languages.
 
 ## What is being compared?

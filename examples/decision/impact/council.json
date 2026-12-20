@@ -1,0 +1,39 @@
+[
+  {
+    "declarations": [
+      "define vote.passed(motion:Motion)"
+    ],
+    "observed": [
+      "category aye = Proposition",
+      "category electorate = Proposition",
+      "category vote.passed = Proposition",
+      "define electorate(member:Member, item:Motion)",
+      "define vote.passed(motion:Motion)",
+      "input aye(Member, Motion) closed",
+      "type Member = Ada, Bo, Cy",
+      "type Motion = park, school, empty, bridge"
+    ],
+    "properties": [
+      {
+        "name": "vote.complete",
+        "roles": [
+          [
+            "motion",
+            "Motion"
+          ]
+        ],
+        "tuples": 4
+      },
+      {
+        "name": "vote.sound",
+        "roles": [
+          [
+            "motion",
+            "Motion"
+          ]
+        ],
+        "tuples": 4
+      }
+    ]
+  }
+]

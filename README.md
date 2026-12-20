@@ -174,9 +174,9 @@ The [equipment desk](examples/relations/README.md) combines selection of the nex
 
 The school motion now passes. The bridge passes either way, on different grounds. At the trust, Ada signs East and Bo signs West. Both plans now pass. The register has one slot and must record every approval. Even knowing all the votes leaves the registrar with no permitted entry.
 
-[Review an amendment](docs/amendments.md) explains how to distinguish a changed answer, a changed reason and a changed set of admissible records. The [worked comparison](examples/decision/README.md) checks both clients and their separate safeguards.
+[Review an amendment](docs/amendments.md) explains how to distinguish a changed answer, a changed reason and a changed set of admissible records. The [amendment report](examples/decision/REPORT.md) follows the change through both clients and their separate safeguards. [Replay the evidence](examples/decision/impact/README.md) with an independent reader.
 
-Two controls show why the comparison matters. In [one edit](examples/decision/README.md#can-a-contract-pass-because-records-disappeared) the safeguard passes because all six blocked records disappear. In [another](examples/decision/README.md#can-a-longer-list-leave-the-registrar-less-informed) the registrar receives a different list. Every record still has exactly one permitted entry. The list no longer shows which one to make.
+Two controls show why the comparison matters. In [one edit](examples/decision/README.md#can-a-contract-pass-because-records-disappeared) the safeguard passes because all six blocked records disappear. In [another](examples/decision/README.md#can-a-longer-list-leave-the-registrar-less-informed) the registrar receives a different list. Every record still has exactly one permitted entry. The list no longer shows which one to make. [Allowing referral](examples/decision/README.md#can-the-registrar-choose-safely-without-knowing-every-option) restores a safe response while leaving some options unknown.
 
 ```sh
 "$law" domains "$d/pair-half.parts" "$d/no-split.parts" disposition

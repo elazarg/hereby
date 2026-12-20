@@ -6,3 +6,4 @@ node checks/test-snapshot.cjs
 node checks/test-domains.cjs
 node checks/test-correspondence.cjs
 node checks/edition.cjs
+node examples/decision/impact/test.cjs

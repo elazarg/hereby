@@ -44,10 +44,7 @@ if "$legacy"; then
 fi
 if "$reader"; then
   node checks/components.cjs
-  node checks/test-snapshot.cjs
-  node checks/test-domains.cjs
-  node checks/test-correspondence.cjs
-  node checks/edition.cjs
+  bash checks/interchange.sh
   python3 -B views/audit.py
   node views/check-explore.cjs
   node views/check-answer.cjs

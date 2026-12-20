@@ -30,7 +30,7 @@ bash checks/stability.sh
 bash checks/stability.sh --all
 ```
 
-The [default](../checks/stability.sh) builds the executable, runs Lean, backend and case-runner tests and replays all [source cases](../cases/README.md) in strict mode. It checks [decisions](../examples/decision/README.md), [calendars](../examples/calendar/README.md), [external references](../examples/environment/README.md), [issues](../examples/issues/README.md), [challenges](../examples/challenges/README.md) and [shared relations](../examples/relations/README.md). Strict mode fails on empty selections, unexecuted expectations and known gaps. Use the ordinary case runner while developing a new example.
+The [default](../checks/stability.sh) builds the executable, runs Lean, [command](../checks/test-cli.py), backend and case-runner tests and replays all [source cases](../cases/README.md) in strict mode. It checks [decisions](../examples/decision/README.md), [calendars](../examples/calendar/README.md), [external references](../examples/environment/README.md), [issues](../examples/issues/README.md), [challenges](../examples/challenges/README.md) and [shared relations](../examples/relations/README.md). Strict mode fails on empty selections, unexecuted expectations and known gaps. Use the ordinary case runner while developing a new example. CI follows the default suite with [plain Node replay](../checks/interchange.sh) of saved results. Run `bash checks/interchange.sh` after the build to repeat this step locally.
 
 | Option | Adds | Requirements |
 | --- | --- | --- |

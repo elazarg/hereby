@@ -63,6 +63,11 @@ jobs:
           awk -F'[/ ]' '{sources[$1]=1; total += $NF}
             END {print total, "checks passed in", length(sources), "source cases."}' cases/baseline.txt >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Replay saved results and reject damaged reports
+        run: |
+          node --version
+          bash checks/interchange.sh
+
   reader:
     if: inputs.reader
     runs-on: ubuntu-26.04

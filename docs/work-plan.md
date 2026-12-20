@@ -10,17 +10,17 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | --- | --- | --- | --- | --- |
 | [W01](#w01) | Check shared evidence before comparison | — | Done | Comparison |
 | [W02](#w02) | Detect an empty contract and expose what ran | — | Done | Verification |
-| [W03](#w03) | Carry typed failures to the command boundary | — | Review | Query interface |
-| [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Review | Linking |
+| [W03](#w03) | Carry typed failures to the command boundary | — | Done | Query interface |
+| [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Done | Linking |
 | [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Review | Comparison |
 | [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Review | Query interface |
-| [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Review | Evaluation |
-| [W08](#w08) | Automate a reproducible baseline | — | Review | Integration |
-| [W09](#w09) | Validate the schedule consumed by the evaluator | — | Review | Proofs |
+| [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Done | Evaluation |
+| [W08](#w08) | Automate a reproducible baseline | — | Done | Integration |
+| [W09](#w09) | Validate the schedule consumed by the evaluator | — | Done | Proofs |
 | [W10](#w10) | Test the consequences of omissions in the source books | — | Done | Source audit |
 | [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Active | Integration |
 
-The [first independent review](milestones.md#12--which-comparisons-and-obligations-ran) found a reader compatibility error and two undetected contract deletions. The corrected reader replays 96 comparison commands. W06 brought the source inventory from 814 to 816 checks. The remaining groups build on those controls.
+The [first independent review](milestones.md#12--which-comparisons-and-obligations-ran) found a reader compatibility error and two undetected contract deletions. The corrected reader replays 96 comparison commands. W06 brought the source inventory from 814 to 816 checks. The [second review](milestones.md#13--did-we-evaluate-the-requested-question) closed two error-reporting gaps and the combined run exposed one downstream proof that relied on the old implementation. The last group checks how clients use these results.
 
 ### Integration order
 
@@ -89,7 +89,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 [Failure reports](amendments.md#failure-reports) now come from [typed reasons](../Law/Failure.lean) (`d21d5aa`). Checks include equal messages with distinct causes, invalid and misleading labels, file loading, contradictory assumptions, limits in four phases, timeouts and missing or rejected solver evidence. [Saved commands](../LawCLI/Snapshot.lean) and [verification](../LawSearch/Verify.lean) use the same fields.
 
-**Classify failures where they arise.** Replace the diagnostic matching in [Main.snapshotStatus](../Main.lean) with a typed reason carried through loading, building, querying and replay. Include the stage and relevant subject, requested size and bound where known. Render prose at the edge.
+**Classify failures where they arise.** Replace the old `Main.snapshotStatus` diagnostic matching with a typed reason carried through loading, building, querying and replay. Include the stage and relevant subject, requested size and bound where known. Render prose at the edge.
 
 - Test malformed input, contradictory assumptions, query expansion, scoped replay and comparison limits. Change the diagnostic wording and use misleading text in a clause name. Existing snapshot statuses and documented exit codes must be stable.
 - Exercise a solver timeout, missing evidence of a result and rejected replay. No incomplete search may report verification success. Keep counterexamples distinct from process failures and pending evidence distinct from missing required input.
@@ -115,7 +115,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W06
 
-The [answer reader](../views/README.md#reading-a-complete-answer) checks typed settings for complete answers. [Chromium checks](../views/check-answer.cjs) compare 85 settings with the independently evaluated circuit. The [case runner](../cases/README.md) checks the projected domain of both `ask` and `why` against the case's own expectations, including two new explicit restrictions. Compact tree consumers remain supported.
+The [answer reader](../views/README.md#reading-a-complete-answer) (`ba67f19`) checks typed settings for complete answers. [Chromium checks](../views/check-answer.cjs) compare 85 settings with the independently evaluated circuit. The [case runner](../cases/README.md) checks the projected domain of both `ask` and `why` against the case's own expectations, including two new explicit restrictions. Compact tree consumers remain supported.
 
 **Give consumers a domain-preserving result.** Use the existing `Answer` and `--full-json` fields for target, free parameters, options, projected domain and condition. Keep direct applications selectable and identify their pre-projection setting. Carry W02's coverage and W03's failure distinctions into structured verification. Use [the existing formats](books.md#asking-questions) to describe migration before changing defaults.
 

@@ -94,6 +94,7 @@ The caller can vary or repeal provisions explicitly. The traversal rejects hidde
 | `Alternatives.eval_agreement`, `Alternatives.universal`, `Alternatives.existential` | Agreement tests equality of report vectors. Given correct answers and observations at the replay ports, the final gates quantify over admissible matching replacements. |
 | `Program.slice_correct`, `Model.focus_correct` | The selected assignments give the same result at every requested port. The two initial states need only agree on the inputs of the slice. |
 | `Program.residual_correct`, `Model.prepare_correct`, `Model.prepare_parameters` | Propagating fixed values and slicing again preserves each requested result when inputs outside the query’s parameter list keep their declared defaults or interventions. The parameter list stays unchanged. |
+| [`Model.enumerate_ok`](../Law/Decision.lean) | A successful enumeration returns the prepared parameters and exactly the projected rows of their admitted settings in enumeration order. |
 | `Program.run_correct`, `Program.compile_correct` | The sparse evaluator and compiled expressions both agree with the functional assignment semantics. |
 | `Model.correct`, `Model.grounds_correct` | In every world each wire and the list of supported applications agree between compilation and execution. |
 | `Decision.tabulate_correct` | The reduced decision gives the original function with the listed parameters set by the reader and all others fixed at the base. |

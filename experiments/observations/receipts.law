@@ -1,0 +1,3 @@
+# An observation of the selected lost-property record.
+define any_owner_received(i:Item)
+  under "Some owner received it" for p:Person if owner_received(i,p)

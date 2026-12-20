@@ -39,11 +39,36 @@ yes ballot(NY, Adams)
 ? ask president(Adams) = always
 ? why president(Adams) = 12 House of Representatives!
 ? ask president(Jackson) = never
+? verify roll.contract = ok
+
+== A complete hypothetical roll with no selection by New York
+? ask president(Adams) = never
+? why president(Adams) = none
+? ask quorate() = always
 
 == 1825: with New York's vote in doubt, twelve states are not "a majority of all the states"
 vary ballot(NY, Adams) = york
+? admissible = true
 ? ask president(Adams) = york
+? why president(Adams) = 12 House of Representatives
 ? ask chosen(Jackson) = never
+
+== Reopen competing selections and the representation record together
+vary ballot(NY, Adams) = york
+vary ballot(NY, Jackson) = rival
+vary absent(NY) = away
+? admissible = not (york and rival)
+? ask quorate() = always
+? ask president(Adams) = york and not away
+? why president(Adams) = 12 House of Representatives
+? ask president(Jackson) = never
+
+== With a recorded vote for Adams, no rival entry for that state is possible
+yes ballot(NY, Adams)
+vary ballot(NY, Jackson) = rival
+? admissible = not rival
+? ask president(Adams) = always
+? why president(Adams) = 12 House of Representatives!
 
 == a state that votes for a name outside the three does not help that name
 yes ballot(NY, Clay)
@@ -73,3 +98,11 @@ yes ballot(NY, Adams)
 vary absent(NY) = away
 ? ask quorate() = always
 ? ask chosen(Adams) = not away
+
+== A copied roll wrongly marks New York absent despite recording its selection
+yes ballot(NY, Adams)
+yes absent(NY)
+? ask quorate() = always
+? ask president(Adams) = never
+? why president(Adams) = none
+? verify roll.contract = fails recorded_winner()

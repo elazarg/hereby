@@ -1,0 +1,7 @@
+# A client testing the sale with exactly one disputed entry at time 3
+# needs to retain both possible outcomes and the evidence for each.
+define can_retract(o:Offer)
+define at_receipt()
+  under "The notice can still arrive with acceptance" if across some record (acceptance_notice(@מכר,@3) and can_retract(@מכר))
+define no_notice()
+  under "There may also be no withdrawal" if across some record (not some t:Time (acceptance_notice(@מכר,t)) and not can_retract(@מכר))

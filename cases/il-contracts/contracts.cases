@@ -13,6 +13,37 @@ yes acceptance_notice(מכר,3)
 ? ask can_retract(שכירות) = never
 ? why can_retract(מכר) = 10 No later than receipt [t=3, u=3]!
 
+== The complete receipt log contains no withdrawal of acceptance
+yes offer_notice(מכר,2)
+? ask can_retract(מכר) = never
+? why can_retract(מכר) = none
+
+== Only the entry at receipt is in doubt
+yes offer_notice(מכר,2)
+vary acceptance_notice(מכר,3) = together
+? admissible = true
+? ask can_retract(מכר) = together
+? why can_retract(מכר) = 10 No later than receipt [t=3, u=3]
+? ask can_revoke(מכר) = never
+? verify receipt.contract = ok
+
+== A clerk files the same disputed receipt under the lease instead of the sale
+yes offer_notice(מכר,2)
+vary acceptance_notice(שכירות,3) = together
+? admissible = true
+? ask can_retract(מכר) = never
+? verify receipt.contract = fails at_receipt()
+
+== Reopen three gaps in the same log. Only one receipt is possible.
+yes offer_notice(מכר,2)
+vary acceptance_notice(מכר,2) = early
+vary acceptance_notice(מכר,3) = together
+vary acceptance_notice(מכר,4) = late
+? admissible = not (early and together) and not (late and (early or together))
+? ask can_retract(מכר) = early or together
+? why can_retract(מכר) = 10 No later than receipt [t=2, u=3]; 10 No later than receipt [t=3, u=3]
+? ask can_revoke(מכר) = never
+
 == An earlier notice still cannot undo an offer with either bar
 yes offer_notice(מכר,1)
 vary deadline(מכר) = fixed
@@ -26,6 +57,7 @@ yes acceptance_notice(מכר,4)
 yes offer_notice(שירות,2)
 yes acceptance_notice(שירות,3)
 ? ask can_retract(מכר) = never
+? why can_retract(מכר) = none
 ? ask can_revoke(שירות) = always
 ? ask can_retract(שירות) = always
 

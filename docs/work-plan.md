@@ -17,7 +17,7 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Measure first | Evaluation |
 | [W08](#w08) | Automate a reproducible baseline | — | Ready | Integration |
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Active | Proofs |
-| [W10](#w10) | Test the consequences of omissions in the source books | — | Active | Source audit |
+| [W10](#w10) | Test the consequences of omissions in the source books | — | Review | Source audit |
 | [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Capture behavior | Integration |
 
 ### Integration order
@@ -130,6 +130,8 @@ For integration run `bash checks/stability.sh`. Before closing a group of change
 - Add separate tests and proof obligations for private replay registers, scope isolation and admission. Inspect theorem assumptions. Track grounding, query selection, observation-task construction and concrete diagrams as separate remaining links.
 
 ### W10
+
+The [receipt log](../cases/il-contracts/REVIEW.md) admits four of eight settings for three disputed times. The [House roll](../cases/us-contingent-election/REVIEW.md) admits six of eight for two selections and one absence. Both client checks detect a misplaced row. The receipt example also exposed a binder that read as withdrawal time when it meant acceptance. Both languages now distinguish giving and receipt. The House case has no published projection.
 
 **Audit completeness claims.** Start with [withdrawal notices](../cases/il-contracts/REVIEW.md) and the [House roll](../cases/us-contingent-election/REVIEW.md). Use the notice at the time of receipt in [the withdrawal cases](../cases/il-contracts/contracts.cases) and the deciding New York ballot in [the election cases](../cases/us-contingent-election/house.cases). Record the source, responsible party, key, period and reason omissions count as negative. Follow [the author procedure](formalization.md#challenge-a-completeness-claim).
 

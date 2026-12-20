@@ -1,0 +1,7 @@
+# Compare the reconstruction of the first House ballot with the totals
+# and result in DATA.md §2. Other hypothetical rolls can differ.
+define president(c:Line)
+define recorded_totals()
+  under "The three reported totals" if count s:State (ballot(s,@Adams)) = 13 and count s:State (ballot(s,@Jackson)) = 7 and count s:State (ballot(s,@Crawford)) = 4
+define recorded_winner()
+  under "The reported winner alone" if president(@Adams) and count c:Line (president(c)) = 1

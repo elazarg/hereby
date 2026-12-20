@@ -9,7 +9,7 @@ python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 779 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
+There are 812 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
 
 ```sh
 (export LC_ALL=C; cd cases && grep -cH '^?' */*.cases | tr : ' ' > baseline.txt)
@@ -48,6 +48,21 @@ For a comparison by meaning, see [what the answers establish](../docs/semantics.
 | [`de-appropriation`](de-appropriation/REVIEW.md) | BGB § 366 | A cascade of criteria, each applied only among equals on the earlier ones, ending in proportion. |
 
 Aspects that recur everywhere are tested once on purpose and otherwise ride along. A disputed fact that turns the answer into a condition appears in every case. Alternative grounds and the listing of the ground that decides are checked in `uk-nullity`, exceptions to exceptions in `il-gift` and `eu-flight`, correlated unknowns in `cisg-formation` and `chess-castling`.
+
+## When a row is missing
+
+The [sale receipt](il-contracts/REVIEW.md) and [New York vote](us-contingent-election/REVIEW.md) compare a complete record with a disputed entry and with several disputed entries together. Run both with `python3 -B cases/check.py --strict il-contracts us-contingent-election`. The cases use a separate `vary` name for each gap so `? admissible` can check every combination. A rejected combination supplies no answer.
+
+To repeat the [omission audit](../docs/books.md#inspecting-the-record) in Bash, start with the shared facts of the House cases. This hypothetical roll has no New York selection. The original book ignores the three new questions. Across the eight assignments to those questions, `reopen` reports the two double selections as lost and compares the result and its grounds on the other six.
+
+```bash
+house_without_new_york() {
+  cat cases/us-contingent-election/rules.law
+  sed '/^==/,$d' cases/us-contingent-election/house.cases
+}
+.lake/build/bin/law audit <(house_without_new_york) president
+.lake/build/bin/law reopen <(house_without_new_york) 'president(Adams)' 'ballot(NY, Adams)' 'ballot(NY, Jackson)' 'absent(NY)'
+```
 
 ## Changes to records
 

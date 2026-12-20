@@ -1,5 +1,7 @@
 language | en | he
 role o Offer | the offer | ההצעה
+role g Time | the time of giving notice of acceptance | מועד מתן הודעת הקיבול
+role r Time | the time of receipt of acceptance | מועד מסירת הודעת הקיבול למציע
 role t Time | the withdrawal time | מועד החזרה
 role u Time | the relevant time | המועד הקובע
 irrevocable | the offeror stipulated that $1 was irrevocable | המציע קבע כי $1 היא ללא חזרה

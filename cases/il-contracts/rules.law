@@ -9,11 +9,11 @@ input sent(Offer, Time) closed
 input arrived(Offer, Time) closed
 input offer_notice(Offer, Time) closed
 input acceptance_notice(Offer, Time) closed
-assume every o:Offer (count t:Time (sent(o,t)) = 1)
-assume every o:Offer (count t:Time (arrived(o,t)) = 1)
+assume every o:Offer (count g:Time (sent(o,g)) = 1)
+assume every o:Offer (count r:Time (arrived(o,r)) = 1)
 assume every o:Offer (count t:Time (offer_notice(o,t)) <= 1)
 assume every o:Offer (count t:Time (acceptance_notice(o,t)) <= 1)
-assume every o:Offer (every t:Time (every u:Time (not sent(o,t) or not arrived(o,u) or t <= u)))
+assume every o:Offer (every g:Time (every r:Time (not sent(o,g) or not arrived(o,r) or g <= r)))
 
 define locked(o:Offer)
   under "3(b) Irrevocable offer" if irrevocable(o)

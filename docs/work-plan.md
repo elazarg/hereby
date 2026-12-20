@@ -24,7 +24,7 @@ The [completed report](../examples/decision/REPORT.md) follows an amendment thro
 | [W12](#w12) | Pin source expectations to reviewed obligations | W02 | Done | Source audit |
 | [W13](#w13) | Preserve option-shaped finding names | W01, W11 | Done | Query interface |
 | [W14](#one-amendment-report) | Pilot one amendment report across clients | W05, W06, W12, W13 | Done | Comparison |
-| [W15](#same-case-different-evidence) | Check an assessment against dated cases | W01 | Active | Comparison |
+| [W15](#same-case-different-evidence) | Check an assessment against dated cases | W01 | Review | Comparison |
 
 ### Review decisions
 
@@ -223,6 +223,6 @@ Reject a report missing a required client, using a witness from another revision
 
 ### Same case, different evidence
 
-Use the [nullity books](../cases/uk-nullity/REVIEW.md) and their existing choice about the anniversary. Try an explicit relation between the two records in Law. Keep the decision being tested out of that relation. Show a record on each side without a partner, two dates represented by the same assessment, a changed decision at the boundary and restored agreement on the original pairs. Give an empty relation its own test. Preserve an unanswered date as such.
+Use the [nullity books](../cases/uk-nullity/REVIEW.md) and their existing choice about the anniversary. The [worked example](../examples/calendar/records/README.md) uses an explicit relation between the two records in Law. Keep the decision being tested out of that relation. Show a record on each side without a partner, two dates represented by the same assessment, a changed decision at the boundary and restored agreement on the original pairs. Give an empty relation its own test. Preserve an unanswered date as such.
 
 Stop at a reproducible example with an independent check of the pairings. The test concerns the supplied records and readings. No general correspondence syntax or change to `review` is proposed.

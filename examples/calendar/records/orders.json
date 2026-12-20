@@ -1,0 +1,26 @@
+[
+  {
+    "declarations": [
+      "define differs()",
+      "define paired()"
+    ],
+    "observed": [
+      "category differs = Proposition",
+      "category paired = Proposition",
+      "define differs()",
+      "define paired()"
+    ],
+    "properties": [
+      {
+        "name": "overlap",
+        "roles": [],
+        "tuples": 1
+      },
+      {
+        "name": "same_order",
+        "roles": [],
+        "tuples": 1
+      }
+    ]
+  }
+]

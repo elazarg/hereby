@@ -51,6 +51,8 @@ Repeat a choice for each disputed name. Both `distinguish` and `snapshot review`
 
 The value after `--share` or `--separate` is always a name, even if it looks like an option. For a finding literally named `--json`, end the comparison with `--share --json` for text or `--share --json --json` for structured output. This works for `review`, `domains` and `distinguish`.
 
+The [timing example](../examples/calendar/records/README.md) uses a relation between whole records. One assessment can match two filing dates. Moving one date to a different assessment can hide a change in the decision while preserving both coverage sets and the total number of pairs. Compare the actual matches before relying on an agreement claim.
+
 ## How agreement can hide a change
 
 Try this in a temporary directory using the same `law` variable.

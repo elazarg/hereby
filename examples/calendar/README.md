@@ -2,6 +2,8 @@
 
 [Nullity](../../cases/uk-nullity/dated.parts) uses the marriage and institution dates. [Amendment](../../cases/us-amendment/dated.parts) uses submission and the crossing of the threshold in the selected mode. Each binds [calendar.window@1](../../library/time/window.law). These illustrative readings include both endpoints. A book can choose `period.until` for a final date excluded from the period.
 
+Can a supplied timing assessment replace the dates? The [paired records](records/README.md) compare decisions, show gaps on both sides and reveal how reclassifying a single filing can conceal a changed deadline.
+
 The [first year](../../cases/us-amendment/first-year.law) is a separate instance of the same window. The waiting period starts at ratification and includes its last day. Commencement requires a later observation outside that period. The [test](check.py) moves that endpoint without changing the seven-year result, then removes the calendar row and checks which comparison awaits an answer. The bare rules leave the one-year comparison open. Use [assessed.parts](../../cases/us-amendment/assessed.parts) to supply a judgment about seven years while still computing the first anniversary.
 
 The [calendar adapter](civil.py) writes a small table of anniversaries, visible in each book. It uses Python's Gregorian date operations. The book evaluates without Python once the table is supplied. The adapter accepts real eight-digit dates in years 1000 through 9999. On a leap-day start with no corresponding anniversary the caller must choose February 28 or March 1. The two published examples choose February 28. Their current start dates never require that choice.

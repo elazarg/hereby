@@ -1,0 +1,17 @@
+# The only pleaded ground is the same on both sides.
+yes assessed.present(consent)
+yes present(consent)
+
+# Four assessments, independent of the detailed files.
+vary assessed.within_three_years() = timely
+vary assessed.leave() = assessmentLeave
+
+# Five files. The dated book admits at most one filing date.
+yes wedding(20190301)
+vary instituted(20220228) = dayBefore
+vary instituted(20220301) = anniversary
+vary instituted(20220302) = dayAfter
+vary leave() = fileLeave
+
+# A sampling choice. The only file with leave was filed on 2 March.
+assume not leave() or instituted(@20220302)

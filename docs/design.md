@@ -98,7 +98,7 @@ Today `ask --full-json` supplies the domain and condition. `why --json` includes
 
 A comparison needs a correspondence between cases, and an observation on each side. Two separately named records may represent the same situation. Two records with the same names may represent different transactions. Check which situations each side covers **before** measuring agreement on the overlap.
 
-For example, the [nullity scenarios](../cases/uk-nullity/nullity.cases) can supply a finding or compute it from two dates. Compare the downstream decision on records where the supplied finding equals the result of that calculation. A finding alone cannot recover either date. The two descriptions can agree on availability of an order while supporting different questions about the evidence. Comparing them with all their inputs varying independently asks a different question.
+For example, the [nullity scenarios](../cases/uk-nullity/nullity.cases) can supply a finding or compute it from two dates. The [worked comparison](../examples/calendar/records/README.md) fixes four pairs from a reviewed timing convention before testing the calculation. Matching against the calculation under test could conceal an error in it. The two descriptions agree on availability of an order in those pairs. A supplied answer still cannot tell the filing day. Comparing them with all their inputs varying independently asks a different question.
 
 For comparisons beyond the current name-based alignment, specify a relation **R** between admissible cases on the two sides. Several dated cases may correspond to one assessment. Report three things separately.
 

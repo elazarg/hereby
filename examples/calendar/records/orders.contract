@@ -1,0 +1,6 @@
+define paired()
+define differs()
+define overlap()
+  under "At least one pair" if across some record (paired())
+define same_order()
+  under "Order agrees on every pair" if not differs()

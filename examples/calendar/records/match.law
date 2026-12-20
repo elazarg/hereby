@@ -1,0 +1,20 @@
+# A reviewed correspondence for the sample in which every wedding is on
+# 1 March 2019. Keep these matches fixed when checking a different cutoff.
+define same_leave()
+  under "Both grant leave" if assessed.leave() and leave()
+  under "Neither grants leave" if not assessed.leave() and not leave()
+define paired()
+  under "Timely assessment" if same_leave() and assessed.within_three_years() and (instituted(@20220228) or instituted(@20220301))
+  under "Late assessment" if same_leave() and not assessed.within_three_years() and instituted(@20220302)
+
+# Search the opposite roster. Fix the assessment, then vary it instead.
+define unmatched_assessment()
+  under "No dated counterpart" if not across some record matching (assessed.within_three_years(), assessed.leave()) (paired())
+define unmatched_file()
+  under "No assessment counterpart" if not across some (assessed.within_three_years(), assessed.leave()) (paired())
+
+define differs()
+  under "Order only on the assessment" if paired() and assessed.order() and not order()
+  under "Order only on the dates" if paired() and order() and not assessed.order()
+define hidden_anniversary()
+  under "Another day fits the same assessment" if paired() and instituted(@20220301) and across some record matching (assessed.within_three_years(), assessed.leave()) (paired() and not instituted(@20220301))

@@ -7,3 +7,4 @@ node checks/test-domains.cjs
 node checks/test-correspondence.cjs
 node checks/edition.cjs
 node examples/decision/impact/test.cjs
+node examples/calendar/records/check.cjs

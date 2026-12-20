@@ -9,7 +9,7 @@ python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 814 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
+There are 816 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
 
 ```sh
 (export LC_ALL=C; cd cases && grep -cH '^?' */*.cases | tr : ' ' > baseline.txt)
@@ -129,13 +129,13 @@ A contract check uses a file relative to the scenario directory. `? verify alloc
 | Line | Meaning |
 | --- | --- |
 | `? ask r(a) [--all f or --some f] [--without label] [--vary label] = always` | The answer is exactly `always`, or `never`. |
-| `? admissible = not (f and g)` | Check every complete record against this expected domain. Place this before conditional checks in the same scenario. |
+| `? admissible = not (f and g)` | Check every complete record against this expected domain. Place this before the first `ask` or `why` in a scenario with restricted records. |
 | `? ask r(a) = f and not g` | The answer is this condition on the scenario's findings. The runner reads the returned decision tree at every admissible assignment. Closing the source evidence first could change the alternatives seen inside the rule. A varied clause is written `[label]`. |
 | `? ask r(a) = pending cell(a)` | The result equals precisely that missing open input. Use `not pending cell(a)` for its complement. |
 | `? ask r(a) = awaiting key(a)` | The result equals the outside answer for `r(a)` under this coverage key. Use `awaiting key(a) for s(a)` when the outside answer concerns another subject. Both forms allow a leading `not`. |
 | `? ask r(a) = error text` | The book is rejected with this text. |
 | `? value sum i:Item, a:Amount (paid(i,a)) = 500` | The quantity has one fixed value in all admissible records. |
-| `? why r(a) = label [x=v]!; label` | Exactly these grounds can apply. `!` marks one that applies in every world. |
+| `? why r(a) = label [x=v]!; label` | Exactly these grounds can apply on admitted records. `!` marks one that applies on every admitted record. |
 | `? plan actions [report ...] = policy` | One action is acceptable in every world that looks the same through the reports. `none` otherwise. |
 | `? reports matches knows interest = knows or interest` | For every subset of the offered reports, check the returned disclosure condition and the corresponding `plan` result. |
 | `? inquire actions [report ...] = 2` | The minimum worst-case number of reports requested by a policy. Use `none` if no policy suffices. |
@@ -145,8 +145,17 @@ A contract check uses a file relative to the scenario directory. `? verify alloc
 | `! ...` | A check the engine is known to fail. The runner reports the day it passes. |
 | `~ ...` | An expectation that cannot be written yet. Counted, never run. |
 
-A condition is compared world by world, so a correct answer printed in another form still passes, and an answer of the right form that is wrong in one world fails.
+The runner reads [`ask --full-json` and `why --json`](../docs/books.md#asking-questions) for each successful `ask` and `why`. It checks the target and options, checks both trees against the list of free parameters, and compares the projected domain with the case's own expectation. **By default every visible combination must be admitted.** If a scenario excludes records, declare the restriction with `? admissible` before the first `? ask` or `? why`, even for `always`, `never`, `pending` or `awaiting`. The runner checks that declaration against `possible` and a separate `check` of each completed record. For example, the [flight case](eu-flight/flight.cases) varies the occurrence of a storm and then assumes it occurred.
 
-For `distinguish`, the runner checks the two returned domains against separate `possible` calls. It checks the records gained, lost and shared on every assignment. Disagreement must be false outside the intersection. Inside the intersection the runner checks both books with `ask` and compares the results with the expectation. Every completion of a witness must be a genuine disagreement. Its displayed outcomes must replay in the original books. Tabulation in this runner uses up to ten named parameters.
+```text
+vary occurred(F) = storm
+assume occurred(@F)
+? admissible = storm
+? ask extraordinary(F) = always
+```
 
-[The runner tests](test_runner.py) put different assumptions in the two books. They also change the returned JSON in memory to check that an incorrect comparison, a missing or reversed witness and an incorrect disclosure condition each fail the test.
+With either `--all` or `--some`, a visible combination is admitted if at least one completion of the hidden findings satisfies the declaration. For [Dispatch](../books/dispatch.law), hiding west leaves three combinations of north and east. Both may be false and both cannot be true. The runner compares the condition only on admitted combinations. An excluded branch can have any Boolean value, but even there neither tree may read a hidden finding. A formula is compared by its truth table, so equivalent forms pass.
+
+For `distinguish`, the runner checks both the comparison domains and the domains of the two separate answers against independent `possible` calls. It checks the records gained, lost and shared on every assignment. Disagreement must be false outside the intersection. Inside the intersection the runner checks both books with `ask` and compares the results with the expectation. Every completion of a witness must be a genuine disagreement. Its displayed outcomes must replay in the original books. Tabulation in this runner uses up to ten parameters. A constant answer over an unrestricted domain can be checked without enumerating unrelated findings.
+
+[The runner tests](test_runner.py) put different assumptions in the two books. They also change the returned JSON in memory to check that a lost exclusion, an undeclared input, an incorrect comparison, a missing or reversed witness and an incorrect disclosure condition each fail the test.

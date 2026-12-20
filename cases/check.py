@@ -90,23 +90,48 @@ def settings(names):
         yield dict(zip(names, bits))
 
 
+def parameter(item):
+    """Named settings use the case notation. Unnamed ones keep their kind."""
+    if isinstance(item, dict) and len(item) == 1:
+        kind, name = next(iter(item.items()))
+        if isinstance(name, str) and name:
+            if kind == "finding":
+                return name
+            if kind == "provision":
+                return "[" + name + "]"
+            if kind == "pending":
+                return (kind, name)
+        if (kind == "provider" and isinstance(name, dict) and set(name) == {"key", "subject"}
+                and all(isinstance(v, str) and v for v in name.values())):
+            return (kind, name["key"], name["subject"])
+    raise Failure(f"invalid answer parameter: {item}")
+
+
+def decision_parameter(tree):
+    if not isinstance(tree, dict) or "yes" not in tree or "no" not in tree:
+        raise Failure(f"invalid decision tree: {tree}")
+    return {k: v for k, v in tree.items() if k not in ("yes", "no")}
+
+
 def evaluate(tree, values, *, reports=False):
     """Read one leaf without changing the alternatives available inside a rule."""
     while not isinstance(tree, bool):
-        if not isinstance(tree, dict) or "yes" not in tree or "no" not in tree:
-            raise Failure("invalid decision tree: %s" % tree)
         if reports:
-            key = tree.get("report")
-        elif "finding" in tree:
-            key = tree["finding"]
-        elif "provision" in tree:
-            key = "[" + tree["provision"] + "]"
+            if not isinstance(tree, dict) or set(tree) != {"report", "yes", "no"}:
+                raise Failure(f"invalid report tree: {tree}")
+            key = tree["report"]
         else:
-            raise Failure("unexpected provider in answer: %s" % tree)
+            key = parameter(decision_parameter(tree))
         if key not in values:
-            raise Failure("unexpected parameter in answer: %s" % key)
+            raise Failure(f"unexpected parameter in answer: {key}")
         tree = tree["yes" if values[key] else "no"]
     return tree
+
+
+def atom(text):
+    text = re.sub(r"\(\s+", "(", text)
+    text = re.sub(r"\s+\)", ")", text)
+    return re.sub(r"\s*,\s*", ", ", text)
 
 
 def replay(witness, names, disagreement, before, after):
@@ -165,13 +190,77 @@ class Scenario:
         return out
 
     def json_result(self, *args):
-        code, out, err = law([*args, "--json"], self.lex)
+        flag = "--full-json" if args[0] == "ask" else "--json"
+        code, out, err = law([*args, flag], self.lex)
         if code:
             raise Failure(err or out)
         try:
             return json.loads(out)
         except json.JSONDecodeError as exc:
             raise Failure("invalid %s response: %s" % (args[0], exc)) from exc
+
+    def answer(self, path, query, flags, names, *, grounds=False):
+        """Read an answer to exactly this question, including its free inputs."""
+        data = self.json_result("why" if grounds else "ask", path, query, *flags)
+        options = {key: [] for key in ("all", "some", "vary", "without")}
+        for flag, value in zip(flags[::2], flags[1::2]):
+            options[flag.removeprefix("--")].append(value)
+        if (not isinstance(data, dict) or not isinstance(data.get("parameters"), list)
+                or "domain" not in data or "condition" not in data):
+            raise Failure("expected a complete answer")
+        if data.get("target") != atom(query) or any(data.get(k) != v for k, v in options.items()):
+            raise Failure("answer to a different question")
+        hidden = options["all"] + options["some"]
+        free = [n for n in names if n not in hidden] + ["[" + v + "]" for v in options["vary"]]
+        roster = set()
+        for item in data["parameters"]:
+            key = parameter(item)
+            if (key in roster or ("finding" in item and (key not in names or key in hidden))
+                    or ("provision" in item and item["provision"] not in options["vary"])):
+                raise Failure(f"duplicate or unexpected free parameter: {key}")
+            roster.add(key)
+
+        # Even a branch reachable only outside the domain must not require
+        # a hidden finding. Unused parameters can remain in a focused query.
+        used = []
+
+        def inspect(tree):
+            if isinstance(tree, bool):
+                return
+            item = decision_parameter(tree)
+            if item not in data["parameters"]:
+                raise Failure(f"undeclared decision input: {item}")
+            key = parameter(item)
+            if key not in used:
+                used.append(key)
+            inspect(tree["no"])
+            inspect(tree["yes"])
+
+        inspect(data["domain"])
+        inspect(data["condition"])
+        if grounds:
+            if hidden or not isinstance(data.get("grounds"), list):
+                raise Failure("expected direct applications before quantification")
+            for row in data["grounds"]:
+                if not isinstance(row, dict) or "condition" not in row:
+                    raise Failure("invalid ground")
+                inspect(row["condition"])
+        return data, free, used
+
+    def admitted_settings(self, data, free, used, *, formula_expected=False):
+        # A constant can be about a large book. Tabulate the inputs read
+        # by either tree, plus every named setting in the case expectation.
+        names = free if formula_expected or self.admitted is not None else []
+        for values in settings(list(dict.fromkeys(names + used))):
+            # Both quantifiers retain settings with at least one completion.
+            # Never let the returned domain decide which expectations to skip.
+            admitted = self.admitted is None or any(
+                all(k not in values or values[k] == b for k, b in world.items())
+                for world in self.admitted)
+            if evaluate(data["domain"], values) != admitted:
+                raise Failure(f"wrong projected domain for {values} (check ? admissible)")
+            if admitted:
+                yield values
 
     def admissible(self, tmp, want):
         """Check the expected domain independently, including every exclusion."""
@@ -205,14 +294,14 @@ class Scenario:
             if want[5:].strip() not in err + out:
                 raise Failure("another error: %s" % (err or out))
             return
-        # A question can turn on the absence of a fact. Checking the
-        # printed key alone would also accept the opposite answer, or one
-        # that needs a second fact. A provider additionally owns a subject.
+        data, free, used = self.answer(self.write(tmp, lines), query, flags, findings(lines, self.words))
+        tree = data["condition"]
+        test = symbolic = None
+        # A printed key alone cannot distinguish the opposite polarity,
+        # another subject or dependence on a second input.
         single = re.fullmatch(r"(not )?(pending|awaiting) (.+)", want)
         if single:
             negative, kind, key = single.groups()
-            tree = self.json_result("ask", self.write(tmp, lines), query, *flags)
-            atom = lambda text: re.sub(r"\s*,\s*", ", ", text)
             expected = {"yes": not negative, "no": bool(negative)}
             if kind == "pending":
                 expected["pending"] = atom(key)
@@ -221,61 +310,66 @@ class Scenario:
                 expected["provider"] = {"key": atom(gate), "subject": atom(subject or query)}
             if tree != expected:
                 raise Failure("expected %s, got %s" % (expected, tree))
-            return
-        got = self.verdict(tmp, lines, query, flags)
-        if want in ("always", "never"):
-            if got != want:
-                raise Failure("expected %s, got %s" % (want, got))
-            return
-        if want == "open":
-            if got in ("always", "never"):
-                raise Failure("expected an open answer, got %s" % got)
-            return
-        symbolic = got
-        pairs = list(zip(flags[0::2], flags[1::2]))
-        hidden = [v for k, v in pairs if k in ("--all", "--some")]
-        clauses = ["[%s]" % v for k, v in pairs if k == "--vary"]
-        tree = self.json_result("ask", self.write(tmp, lines), query, *flags)
-        free = [n for n in findings(lines, self.words) if n not in hidden] + clauses
-        test = formula(want, free)
+        else:
+            symbolic = self.verdict(tmp, lines, query, flags)
+            if want in ("always", "never"):
+                if symbolic != want:
+                    raise Failure("expected %s, got %s" % (want, symbolic))
+            elif want == "open":
+                if symbolic in ("always", "never"):
+                    raise Failure("expected an open answer, got %s" % symbolic)
+            else:
+                test = formula(want, free)
+
         seen = set()
-        for values in settings(free):
-            if self.admitted is not None and not any(
-                    all(k not in values or values[k] == b for k, b in world.items())
-                    for world in self.admitted):
-                continue
+        for values in self.admitted_settings(data, free, used, formula_expected=test is not None):
             got = "always" if evaluate(tree, values) else "never"
-            target = "always" if test(values) else "never"
-            seen.add(target)
-            if got != target:
-                setting = ", ".join("%s=%s" % (k, "yes" if b else "no") for k, b in values.items())
-                raise Failure("with %s expected %s, got %s" % (setting or "no findings", target, got))
-        constant = len(seen) == 1
-        if constant != (symbolic in ("always", "never")) or (constant and symbolic not in seen):
-            raise Failure("symbolic answer %s disagrees with its leaves" % symbolic)
+            seen.add(got)
+            if test is not None:
+                target = "always" if test(values) else "never"
+                if got != target:
+                    setting = ", ".join("%s=%s" % (k, "yes" if b else "no") for k, b in values.items())
+                    raise Failure("with %s expected %s, got %s" % (setting or "no findings", target, got))
+        if symbolic is not None:
+            constant = len(seen) == 1
+            if constant != (symbolic in ("always", "never")) or (constant and symbolic not in seen):
+                raise Failure("symbolic answer %s disagrees with its leaves" % symbolic)
 
     def why(self, tmp, query, flags, want):
         expected = [] if want == "none" else [g.strip() for g in want.split(";")]
         if any(not g or g == "none" for g in expected):
             raise Failure("expected a list of grounds or none")
-        answer = self.json_result("why", self.write(tmp, self.source(self.base)), query, *flags)
-        got = {}
+        lines = self.source(self.base)
+        answer, free, used = self.answer(self.write(tmp, lines), query, flags,
+                                          findings(lines, self.words), grounds=True)
+        ground = {}
         for row in answer["grounds"]:
-            if row["condition"] is False:
-                continue
-            witness = ", ".join(f"{role}={value}" for role, value in row["witnesses"])
-            name = row["label"] + (f" [{witness}]" if witness else "")
-            if (name in got or name.endswith("!") or name == "none"
-                    or re.search(r" \[[^\]]*=.*\]$", row["label"])):
+            label, bindings = row.get("label"), row.get("witnesses")
+            if (not isinstance(label, str) or not label or not isinstance(bindings, list)
+                    or not all(isinstance(pair, list) and len(pair) == 2
+                               and all(isinstance(x, str) and x for x in pair) for pair in bindings)
+                    or len({pair[0] for pair in bindings}) != len(bindings)):
+                raise Failure("invalid ground label or witness bindings")
+            witness = ", ".join(f"{role}={value}" for role, value in bindings)
+            name = label + (f" [{witness}]" if witness else "")
+            if (name in ground or name.endswith("!") or name == "none"
+                    or re.search(r" \[[^\]]*=.*\]$", label)):
                 raise Failure(f"ambiguous ground in case notation: {name}")
-            got[name] = row["condition"]
+            ground[name] = row["condition"]
         names = {g.removesuffix("!").strip() for g in expected}
         if len(names) != len(expected):
             raise Failure("duplicate expected ground")
-        if set(got) != names:
-            raise Failure("expected grounds %s, got %s" % (sorted(names), sorted(got)))
+        possible, certain = set(), set(ground)
+        for values in self.admitted_settings(answer, free, used):
+            active = {name for name, tree in ground.items() if evaluate(tree, values)}
+            if active and not evaluate(answer["condition"], values):
+                raise Failure(f"active ground for a negative answer at {values}")
+            possible.update(active)
+            certain.intersection_update(active)
+        if possible != names:
+            raise Failure("expected grounds %s, got %s" % (sorted(names), sorted(possible)))
         for g in expected:
-            if g.endswith("!") and got[g[:-1].strip()] is not True:
+            if g.endswith("!") and g[:-1].strip() not in certain:
                 raise Failure("ground %s is not certain" % g)
 
     def policy(self, tmp, action, reports):
@@ -317,12 +411,17 @@ class Scenario:
         # Ask each book separately. Settling the facts in advance can change
         # an across question, and either book can restrict the shared records.
         left, right = (self.json_result("possible", path) for path in (a, b))
-        before, after = (self.json_result("ask", path, query) for path in (a, b))
-        free = list(dict.fromkeys(findings(mine, self.words) + findings(theirs, self.words)))
+        first, second = findings(mine, self.words), findings(theirs, self.words)
+        lhs, _, _ = self.answer(a, query, [], first)
+        rhs, _, _ = self.answer(b, query, [], second)
+        before, after = lhs["condition"], rhs["condition"]
+        free = list(dict.fromkeys(first + second))
         test = None if want in ("agree", "differ") else formula(want, free)
         common, some = False, False
         for values in settings(free):
             x, y = evaluate(left, values), evaluate(right, values)
+            if evaluate(lhs["domain"], values) != x or evaluate(rhs["domain"], values) != y:
+                raise Failure(f"ask and possible disagree on domain for {values}")
             both = x and y
             differs = both and evaluate(before, values) != evaluate(after, values)
             for key, expected in (("beforeDomain", x), ("afterDomain", y),

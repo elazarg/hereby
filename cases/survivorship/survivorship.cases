@@ -68,6 +68,7 @@ yes established(wife,husband)
 
 == Allocation as an independent check on all three possible findings
 book split.parts
+? admissible = not (hers and his)
 ? ask division.share(husband,5000) = his
 ? ask division.share(wife,2500) = not his and not hers
 ? ask division.missing(wife) = never

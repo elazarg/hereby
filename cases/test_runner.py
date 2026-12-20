@@ -53,11 +53,20 @@ define accepted()
         line = "ask accepted() = pending filed()"
         pending = {"pending": "filed()", "yes": True, "no": False}
         provider = {"provider": {"key": "filed()", "subject": "accepted()"}, "yes": True, "no": False}
+        answer = dict(target="accepted()", domain=True, all=[], some=[], vary=[], without=[],
+                      parameters=[{"pending": "filed()"}, {"provider": provider["provider"]},
+                                  {"finding": "filing"}])
         for tree in [provider, {**pending, "yes": False, "no": True},
-                     {**pending, "yes": {"finding": "extra", "yes": True, "no": False}}]:
-            with patch.object(self.scenario, "json_result", return_value=tree), self.assertRaises(check.Failure):
+                     {**pending, "yes": {"finding": "filing", "yes": True, "no": False}}]:
+            with patch.object(self.scenario, "json_result", return_value=dict(answer, condition=tree)), \
+                    self.assertRaisesRegex(check.Failure, "expected .*pending"):
                 self.scenario.run(self.folder, line)
-        with patch.object(self.scenario, "json_result", return_value=provider):
+        with patch.object(self.scenario, "json_result", return_value=dict(answer, condition=pending)):
+            self.scenario.run(self.folder, line)
+        with patch.object(self.scenario, "json_result", return_value=dict(answer, condition=pending, domain=False)), \
+                self.assertRaisesRegex(check.Failure, "wrong projected domain"):
+            self.scenario.run(self.folder, line)
+        with patch.object(self.scenario, "json_result", return_value=dict(answer, condition=provider)):
             self.scenario.run(self.folder, "ask accepted() = awaiting filed()")
             with self.assertRaises(check.Failure):
                 self.scenario.run(self.folder, "ask accepted() = awaiting filed() for withdrawn()")
@@ -222,17 +231,89 @@ define accepted()
                 if admitted:
                     self.assertEqual(check.evaluate(data["condition"], record), not any(record.values()))
 
-    def reject(self, line, corrupt, reason):
+    def alter(self, command, corrupt):
         original = check.law
 
         def altered(args, lex):
             code, out, err = original(args, lex)
-            if args[0] == line.split()[0] and code == 0:
+            if args[0] == command and code == 0 and args[-1] in ("--json", "--full-json"):
                 out = json.dumps(corrupt(json.loads(out)))
             return code, out, err
 
-        with patch.object(check, "law", altered), self.assertRaisesRegex(check.Failure, reason):
+        return patch.object(check, "law", altered)
+
+    def reject(self, line, corrupt, reason):
+        with self.alter(line.split()[0], corrupt), self.assertRaisesRegex(check.Failure, reason):
             self.scenario.run(self.folder, line)
+
+    def test_compact_constant_cannot_replace_the_complete_answer(self):
+        code, out, err = check.law(["ask", "books/dispatch.law", "needed()", "--json"])
+        self.assertEqual(code, 0, err)
+        self.assertIs(json.loads(out), True)
+        code, out, err = check.law(["ask", "books/dispatch.law", "deliver(West)", "--json"])
+        self.assertEqual(code, 0, err)
+        tree = json.loads(out)
+        for called in ("north", "east", "west"):
+            record = {depot: depot == called for depot in ("north", "east", "west")}
+            self.assertEqual(check.evaluate(tree, record), called == "west")
+        self.reject("ask accepted() --all filing = never", lambda a: a["condition"], "complete answer")
+
+    def test_ask_requires_declared_exclusions_even_for_constants(self):
+        for line in ["ask accepted() = filing", "ask accepted() = open",
+                     "ask accepted() --all filing = never", "ask accepted() --some filing = always"]:
+            with self.subTest(line=line), self.assertRaisesRegex(check.Failure, "wrong projected domain"):
+                self.scenario.run(self.folder, line)
+        self.scenario.run(self.folder, "admissible = registration")
+        self.scenario.run(self.folder, "ask accepted() = open")
+        with patch.object(self.scenario, "verdict", return_value="always"), \
+                self.assertRaisesRegex(check.Failure, "expected never"):
+            self.scenario.run(self.folder, "ask accepted() --all filing = never")
+        self.reject("ask accepted() = filing", lambda a: dict(a, domain=False), "wrong projected domain")
+        self.reject("ask accepted() --all filing = never", lambda a: dict(a, domain=True),
+                    "wrong projected domain")
+        self.reject("ask accepted() --some filing = always", lambda a: dict(a, condition=False),
+                    "disagrees with its leaves")
+
+    def test_ask_checks_the_question_and_free_parameters(self):
+        self.scenario.run(self.folder, "admissible = registration")
+        self.scenario.run(self.folder, "ask accepted( ) = filing")
+        line = "ask accepted() --vary Disputed filing = filing and [Disputed filing]"
+        self.scenario.run(self.folder, line)
+        for changes in [dict(target="filed()"), dict(vary=[]), dict(without=["Disputed filing"])]:
+            self.reject(line, lambda a: dict(a, **changes), "different question")
+        self.reject(line, lambda a: dict(a, parameters=[]), "undeclared decision input")
+        self.reject(line, lambda a: dict(a, parameters=a["parameters"] * 2), "duplicate")
+        self.reject(line, lambda a: dict(a, condition=True), "expected never, got always")
+
+    def test_projected_case_reads_only_visible_inputs_and_only_admitted_outcomes(self):
+        dispatch = (Path(check.ROOT) / "books" / "dispatch.law").read_text()
+        (self.folder / "before.law").write_text(dispatch)
+        self.scenario.run(self.folder, "admissible = (north and not east and not west) or "
+                          "(east and not north and not west) or (west and not north and not east)")
+        self.scenario.run(self.folder, "ask needed() = always")
+        for quantifier in ["all", "some"]:
+            line = f"ask deliver(West) --{quantifier} west = not (north or east)"
+            self.scenario.run(self.folder, line)
+            self.reject(line, lambda a: dict(a, domain=True), "wrong projected domain")
+            self.reject(line, lambda a: dict(a, parameters=a["parameters"] + [{"finding": "west"}]),
+                        "unexpected free parameter")
+
+            # Both north and east true is excluded. The result there is arbitrary,
+            # but the consumer must never need a value of west in either tree.
+            def at_excluded(other):
+                return dict(finding="north", no=dict(finding="east", no=True, yes=False),
+                            yes=dict(finding="east", no=False, yes=other))
+
+            with self.alter("ask", lambda a: dict(a, condition=at_excluded(True))):
+                self.scenario.run(self.folder, line)
+            hidden = dict(finding="west", yes=True, no=False)
+            self.reject(line, lambda a: dict(a, condition=at_excluded(hidden)), "undeclared decision input")
+            self.reject(line, lambda a: dict(a, domain=hidden), "undeclared decision input")
+
+    def test_comparison_cross_checks_each_answer_domain(self):
+        with self.alter("ask", lambda a: dict(a, domain=True)), \
+                self.assertRaisesRegex(check.Failure, "ask and possible disagree"):
+            self.scenario.run(self.folder, self.compare)
 
     def test_disagreement(self):
         self.reject(self.compare, lambda r: dict(r, disagreement=r["domain"]), "wrong disagreement")
@@ -262,6 +343,32 @@ define accepted()
             return result
 
         self.reject(self.compare, reverse, "witness outcomes do not replay")
+
+    def test_why_requires_direct_support_on_the_admitted_domain(self):
+        query = "why accepted() = Disputed filing"
+        self.scenario.run(self.folder, "admissible = registration")
+        self.scenario.run(self.folder, query)
+        self.reject(query, lambda a: dict(a, domain=True), "wrong projected domain")
+        self.reject(query, lambda a: dict(a, condition=False), "active ground")
+        self.reject(query, lambda a: dict(a, grounds=a["grounds"] * 2), "ambiguous ground")
+        self.reject(query, lambda a: dict(a, target="other()"), "different question")
+        self.reject(query, lambda a: dict(a, grounds=[dict(a["grounds"][0],
+                    condition={"finding": "typo", "no": False, "yes": True})]), "undeclared")
+        with self.assertRaisesRegex(check.Failure, "not certain"):
+            self.scenario.run(self.folder, query + "!")
+
+    def test_excluded_setting_does_not_support_or_defeat_a_ground(self):
+        self.scenario.run(self.folder, "admissible = registration")
+        registration = {"finding": "registration", "no": False, "yes": True}
+        outside = dict(registration, no=True, yes=False)
+
+        def change(a):
+            return dict(a, condition=True, grounds=[
+                dict(a["grounds"][0], condition=registration),
+                dict(a["grounds"][0], label="Excluded only", condition=outside)])
+
+        with self.alter("why", change):
+            self.scenario.run(self.folder, "why accepted() = Disputed filing!")
 
     def test_ground_identity(self):
         (self.folder / "before.law").write_text('''type G = D

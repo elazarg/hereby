@@ -49,6 +49,7 @@ if "$reader"; then
   node checks/edition.cjs
   python3 -B views/audit.py
   node views/check-explore.cjs
+  node views/check-answer.cjs
   node views/check-reader.cjs
   node views/check-interview.cjs
 fi

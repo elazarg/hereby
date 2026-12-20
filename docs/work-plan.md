@@ -13,14 +13,14 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W03](#w03) | Carry typed failures to the command boundary | — | Review | Query interface |
 | [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Review | Linking |
 | [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Review | Comparison |
-| [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Active | Query interface |
+| [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Review | Query interface |
 | [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Review | Evaluation |
 | [W08](#w08) | Automate a reproducible baseline | — | Review | Integration |
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Review | Proofs |
 | [W10](#w10) | Test the consequences of omissions in the source books | — | Done | Source audit |
 | [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Active | Integration |
 
-The [first independent review](milestones.md#12--which-comparisons-and-obligations-ran) found a reader compatibility error and two undetected contract deletions. The corrected reader now replays 96 comparison commands and the source inventory has 814 checks. The remaining groups build on those controls.
+The [first independent review](milestones.md#12--which-comparisons-and-obligations-ran) found a reader compatibility error and two undetected contract deletions. The corrected reader replays 96 comparison commands. W06 brought the source inventory from 814 to 816 checks. The remaining groups build on those controls.
 
 ### Integration order
 
@@ -114,6 +114,8 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 - Test partial overlap, equal domains, no common tuple and an admission calculation that itself exceeds the limit. Keep the full v1 meaning, including each side's own conditions and the outcomes promised for scope witnesses.
 
 ### W06
+
+The [answer reader](../views/README.md#reading-a-complete-answer) checks typed settings for complete answers. [Chromium checks](../views/check-answer.cjs) compare 85 settings with the independently evaluated circuit. The [case runner](../cases/README.md) checks the projected domain of both `ask` and `why` against the case's own expectations, including two new explicit restrictions. Compact tree consumers remain supported.
 
 **Give consumers a domain-preserving result.** Use the existing `Answer` and `--full-json` fields for target, free parameters, options, projected domain and condition. Keep direct applications selectable and identify their pre-projection setting. Carry W02's coverage and W03's failure distinctions into structured verification. Use [the existing formats](books.md#asking-questions) to describe migration before changing defaults.
 

@@ -118,6 +118,7 @@ yes distance(F,1200)
 yes cancelled(F)
 vary occurred(F) = storm
 assume occurred(@F)
+? admissible = storm
 ? ask extraordinary(F) = always
 ? ask compensation(F,250) = never
 

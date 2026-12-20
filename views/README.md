@@ -159,6 +159,28 @@ If the bounds leave a question open, the interpreter selects an unsettled parame
 
 After building the collection, run `node views/check-explore.cjs`. The [reference](Reference.lean) rebuilds printed books with the ordinary compiler and evaluates every output and ground over the relevant settings. The test compares these with the browser interpreter, including witness bindings, and recompiles examples with changed facts. This is a differential test. The [Lean proofs](../docs/kernel.md) cover the kernel, leaving JSON export and browser execution outside their scope.
 
+### Reading a complete answer
+
+A client can read a CLI answer without loading the book or the evaluator. Use [answer.js](answer.js) as a browser script or a CommonJS module. Give `readAnswer` the parsed object from [`ask --full-json` or `why --json`](../docs/books.md#asking-questions). The compact `ask --json` form omits the domain. Keep using it only where the admissibility test is already available separately.
+
+```sh
+.lake/build/bin/law ask books/dispatch.law 'needed()' --all north --full-json |
+  node -e '
+    const {readAnswer} = require("./views/answer.js")
+    const question = readAnswer(JSON.parse(require("node:fs").readFileSync(0, "utf8")))
+    const east = {finding:"east", value:true}
+    console.log(question.at([east]))
+    console.log(question.at([east, {finding:"west", value:true}]))
+    console.log(question.at([east, {finding:"west", value:false}]))
+  '
+```
+
+Dispatch requires exactly one caller. After hiding North the first call reports `incomplete` with West missing. The second is `excluded` because two visible depots called. The third says `yes`. With both visible calls false there is also a legal completion in which North called. A caller never supplies North to this projected query.
+
+Read `question.parameters` for the complete list of free inputs. Attach a Boolean `value` to each, in any order. Keep the kind, name and both fields of a provider identity. The same spelling on a provision and a finding denotes different inputs. `at` returns `yes` or `no` only on admitted records. When reading `why` it also returns the active direct grounds with named witnesses. A provider can make a verdict true without any active ground. A direct ground refers to a single record before projection.
+
+The reader checks structure and input identities. It cannot detect every change of meaning in a plausible report. [The browser test](check-answer.cjs) compares all settings with a separate circuit evaluation. For a retained program and independent replay use [snapshots](../docs/amendments.md#saving-and-replaying-a-result).
+
 ## Inspect a phrase
 
 Enable **Explain** in the rules view and hover, click or tap a phrase. In parallel mode both readings highlight the same part of the rule. Click to pin the explanation. Ctrl-click or ⌘-click follows a definition. With the keyboard, use Tab to reach a phrase, Enter to inspect, F12 or Ctrl-Enter to follow it and Escape to dismiss or return.

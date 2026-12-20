@@ -7,6 +7,7 @@ python3 -B cases/check.py                 # build, then run everything
 python3 -B cases/check.py --strict        # also reject empty cases, known gaps and pending checks
 python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
+python3 -B cases/replay.py                # after building, compare the reader with saved programs (Node)
 ```
 
 There are 816 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.

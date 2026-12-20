@@ -114,6 +114,21 @@ try {
   const keyed=valid('ask',amount,'ok(1)');
   corrupt(keyed,s=>s.books[0].program.relations[0].roles=[]);
   const branch=valid('ask',a,'ok()');
+  // The two answers have identical counts after reversing the two records.
+  // A client still has to give each answer to the right record.
+  const wrong=readAnswer({...branch.result,condition:{finding:'x',no:true,yes:false}});
+  const outcomes=[];
+  check(branch,undefined,(settings,expected)=>{
+    assert.notDeepEqual(wrong.at(settings),expected);
+    outcomes.push([settings,expected]);
+  });
+  assert.deepEqual(outcomes,[
+    [[{finding:'x',value:false}],{kind:'no'}],
+    [[{finding:'x',value:true}],{kind:'yes'}]
+  ]);
+  const reasons=[];
+  check(valid('why',b,'ok()'),undefined,(_,expected)=>reasons.push(expected));
+  assert.deepEqual(reasons,[{kind:'excluded'},{kind:'yes',grounds:[{label:'Base',witnesses:[]}]}]);
   // An annotation cannot turn a bare identity into a setting or a branch
   // into another kind of parameter, even if the truth table is unchanged.
   for(const edit of [

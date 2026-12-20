@@ -156,6 +156,22 @@ def replay(witness, names, disagreement, before, after):
         raise Failure("witness outcomes do not replay: %s" % witness)
 
 
+def parse_check(line):
+    split = line.rpartition if line.startswith("value ") else line.partition
+    command, separator, want = split(" = ")
+    if not separator or not command.strip() or not want.strip():
+        raise Failure("missing expectation in: " + line)
+    kind, _, rest = command.strip().partition(" ")
+    return kind, rest, want.strip()
+
+
+def question_args(rest):
+    m = re.match(r"\s*(\S+\(.*?\))\s*(.*)$", rest)
+    if not m:
+        raise Failure("expected a result such as name(args)")
+    return m.group(1), question_options(m.group(2))
+
+
 def question_options(text):
     """An option takes one value. Clause labels may have spaces or start with --."""
     args = []
@@ -590,12 +606,7 @@ class Scenario:
             raise Failure(f"invalid verification report for {contract}") from exc
 
     def run(self, tmp, line):
-        split = line.rpartition if line.startswith("value ") else line.partition
-        command, separator, want = split(" = ")
-        if not separator or not command.strip() or not want.strip():
-            raise Failure("missing expectation in: " + line)
-        want = want.strip()
-        kind, _, rest = command.strip().partition(" ")
+        kind, rest, want = parse_check(line)
         parts = rest.split()
         if kind in ("check", "roundtrip", "admissible") and parts:
             raise Failure("unexpected arguments to " + kind)
@@ -608,11 +619,8 @@ class Scenario:
         elif kind == "admissible":
             self.admissible(tmp, want)
         elif kind in ("ask", "why"):
-            m = re.match(r"\s*(\S+\(.*?\))\s*(.*)$", rest)
-            if not m:
-                raise Failure("expected a result such as name(args)")
-            args = question_options(m.group(2))
-            (self.ask if kind == "ask" else self.why)(tmp, m.group(1), args, want)
+            query, args = question_args(rest)
+            (self.ask if kind == "ask" else self.why)(tmp, query, args, want)
         elif kind == "plan":
             if not parts:
                 raise Failure("missing action for plan")

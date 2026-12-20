@@ -175,7 +175,9 @@ function binding(s) {
   if(domains)result.operation='domains';
   return result;
 }
-function question(op,r,m) {
+// A consumer test can visit every projected setting, including exclusions.
+// Give it the outcome from the register values independently of the answer trees.
+function question(op,r,m,visit) {
   const fields=['all','some','vary','without','target','domain','condition','parameters'];
   if(op==='why')fields.push('grounds');
   sameKeys(Object.keys(r),fields);
@@ -206,10 +208,13 @@ function question(op,r,m) {
   let count=0;
   each(visible,state=>{
     const answers=[];
+    let grounds;
     each(quantified,extra=>{
       const registers=run(m,new Map([...state,...extra]),r);
       if(!registers)return;
       answers.push(registers[row.port]);
+      if(visit&&op==='why')
+        grounds=row.grounds.filter(g=>registers[g.port]).map(({label,witnesses})=>({label,witnesses}));
       let supported=false;
       for(const [condition,port,label] of applications) {
         const active=tree(condition,state);
@@ -226,9 +231,14 @@ function question(op,r,m) {
       }
     });
     assert.equal(tree(r.domain,state),answers.length>0);
-    if(!answers.length)return;
-    count++;
-    assert.equal(tree(r.condition,state),r.some.length?answers.some(Boolean):answers.every(Boolean));
+    let kind='excluded';
+    if(answers.length){
+      count++;
+      const verdict=r.some.length?answers.some(Boolean):answers.every(Boolean);
+      assert.equal(tree(r.condition,state),verdict);
+      kind=verdict?'yes':'no';
+    }
+    if(visit)visit(r.parameters.map(p=>({...p,value:state.get(key(p))})),grounds?{kind,grounds}:{kind});
   });
   assert(count>0,'empty answer domain');
   return {target:r.target,settings:count};
@@ -416,7 +426,7 @@ function review(r,programs) {
     changes.size?'changed':'agree on overlap',changedAnswers:r.results.filter(x=>changes.has(x)).length,
     changedGrounds:r.results.flatMap(x=>x.grounds).length,added:r.added,removed:r.removed};
 }
-function check(s,alignment) {
+function check(s,alignment,visit) {
   const comparison=s.operation==='review'||s.operation==='domains';
   success(s);
   assert(comparison||s.format==='law.snapshot/1','unknown question format');
@@ -436,7 +446,7 @@ function check(s,alignment) {
   }
   assert(['ask','why'].includes(s.operation)&&programs.length===1);
   validateProgram(programs[0]);
-  return question(s.operation,s.result,programs[0]);
+  return question(s.operation,s.result,programs[0],visit);
 }
 module.exports={binding,check};
 if(require.main===module) {

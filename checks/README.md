@@ -8,7 +8,7 @@ In **Actions → Stability → Run workflow**, select any combination below. Eac
 
 | Job | Local command | Additional checks |
 | --- | --- | --- |
-| `reader` | `bash checks/stability.sh --reader` | Components, [v1 and v2 replay](test-snapshot.cjs), [admission](test-domains.cjs), [complete answers](../views/check-answer.cjs), [evidence checks](test-correspondence.cjs), editions, browser and interviews |
+| `reader` | `bash checks/stability.sh --reader` | Components, [v1 and v2 replay](test-snapshot.cjs), [source replay](#replay-the-source-questions), [admission](test-domains.cjs), [complete answers](../views/check-answer.cjs), [evidence checks](test-correspondence.cjs), editions, browser and interviews |
 | `legacy` | `bash checks/stability.sh --legacy` | Differential comparison with [the archived package](../archive/v1/README.md) |
 | `sqlite` | `bash checks/stability.sh --external` | Independent [SQLite calendar comparison](../examples/calendar/README.md#an-independent-calculation) |
 | `research` | `bash checks/stability.sh --research` | SAT and diagram comparisons and the [selected experiments](../docs/roadmap.md#0--reproduce-the-baseline) |
@@ -22,6 +22,14 @@ The [external client](../examples/issues/README.md) stays local. Use `bash check
 The baseline runs `python3 -B checks/test-cli.py` after the Lean tests. Its [command matrix](test-cli.py) exercises the exit codes and output channels of the public commands, reads the generated English and Hebrew editions and checks one amendment witness in both formats. These tests complement the replay and case suites.
 
 When moving code, save the executable first. Run `python3 -B checks/test-cli.py --against PATH` after each step. The comparison runs the same requests on both binaries, with the same source files. A change in the exit code, standard output or standard error fails the comparison. For intentional changes in output, use the case and replay checks to evaluate the changed content.
+
+## Replay the source questions
+
+Run `python3 -B cases/replay.py` after `lake build law`. This part of the reader suite needs only Python and Node. Add `--against PATH` to compare the direct commands with a previous binary, including exit status and both output streams.
+
+For each executable `ask` or `why` in [the source cases](../cases/README.md), [the driver](../cases/replay.py) requests a complete answer and a snapshot separately. [The reader test](replay-cases.cjs) checks that the two answers agree. It then supplies the direct answer alone to the reader. For every assignment to the free parameters it compares exclusion, verdict and active grounds with the independently executed program. For an expected error the driver checks both failures and the diagnostic.
+
+The [case runner](../cases/check.py) checks the authors' expectations. Replay checks agreement between the compiler's outputs and the consumer. An author and a compiler could still make the same mistake.
 
 ## A missing case can leave every executed check green
 

@@ -361,6 +361,19 @@ def Model.checkOptions (m : Model) (o : Options) : Except String Unit := do
     unless m.circuit.any (fun step => step.value.vars.contains (.param (.finding name))) do
       throw s!"unknown finding {name}"
 
+/-- Check the public registers before a backend can search them.
+    The evaluator's initial false value cannot stand in for an unknown port. -/
+def Model.checkPorts (m : Model) (ports : List Wire) : Except String Unit := do
+  let writes := Std.HashSet.ofList (m.circuit.map Assignment.target)
+  for port in ports do
+    match port with
+    | .param p =>
+      unless m.admissible.vars.contains p || m.circuit.any (·.value.vars.contains port) do
+        throw s!"unknown parameter {p}"
+    | .cell a => unless writes.contains port do throw s!"missing {a}"
+    | .ground g => unless writes.contains port do throw s!"missing ground {g.label} for {g.head}"
+    | .copy .. => throw "private replay port"
+
 /-- Read several questions together in the original model. Include a
     parameter port explicitly to retain a finding used only by the caller.
     Each row receives the true subset of the returned parameter list and
@@ -373,15 +386,7 @@ def Model.enumerate (m : Model) (ports : List Wire)
   unless o.hide.isEmpty && o.someOf.isEmpty do
     throw "enumeration needs unquantified records, use across in a rule"
   m.checkOptions o
-  let writes := Std.HashSet.ofList (m.circuit.map Assignment.target)
-  for port in ports do
-    match port with
-    | .param p =>
-      unless m.admissible.vars.contains p || m.circuit.any (·.value.vars.contains port) do
-        throw s!"unknown parameter {p}"
-    | .cell a => unless writes.contains port do throw s!"missing {a}"
-    | .ground g => unless writes.contains port do throw s!"missing ground {g.label} for {g.head}"
-    | .copy .. => throw "private replay port"
+  m.checkPorts ports
   let query := m.prepare ports o
   let ps := query.parameters
   Decision.checkSize ps.length

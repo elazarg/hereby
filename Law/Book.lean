@@ -146,13 +146,16 @@ private def assumptionsOn (b : Book) (inputs : List (Atom × Expr Parameter)) :
     unless facts.contains a do throw s!"missing {a}"
   return q.subst (fun a => facts.getD a (.lit false))
 
-private def constraint (b : Book) (inputs : List (Atom × Expr Parameter)) :
+private def domainCondition (b : Book) (inputs : List (Atom × Expr Parameter)) :
     Except String (Expr Parameter) := do
   let allowed ← b.assumptionsOn inputs
   let ps := allowed.vars.eraseDups
   for p in ps do
     unless p.isFinding do throw "assumptions can depend only on findings"
-  let d ← decideOn ps {} (fun w => allowed.eval w)
+  return allowed
+
+private def byEnumeration (allowed : Expr Parameter) : Except String (Expr Parameter) := do
+  let d ← decideOn allowed.vars.eraseDups {} (fun w => allowed.eval w)
   if d == .result false then throw "no admissible world"
   return if d == .result true then .lit true else allowed
 
@@ -179,16 +182,37 @@ def record (b : Book) : Except String (List (Atom × Expr Parameter)) := do
       | .openRows => inputs := inputs.push (a,.var (.pending a))
   return inputs.toList
 
-/-- Validate the complete input first. An omitted row only supplies a
-    negative value for an explicitly closed relation. -/
-private def buildWith (checked : CheckedBook) (query : Grounding α)
-    (select : List Table → Option (List Atom) := fun _ => none) : Except String (Model × α) := do
+/-- Grounding is independent of the search for an admissible setting.
+    The witness path checks the original assumptions here, in pure code.
+    Both paths still validate all references and components before use. -/
+structure Request where
+  private mk ::
+  domain : Expr Parameter
+  private finish : Expr Parameter → Except String Schedule
+
+def Request.admit (r : Request) (on : List Parameter) : Except String Schedule := do
+  unless on.Nodup && on.all r.domain.vars.contains do throw "assumptions — unexpected witness parameter"
+  unless r.domain.eval on.contains do throw "assumptions — invalid admission witness"
+  r.finish r.domain
+
+def Request.reference (r : Request) : Except String Schedule := do
+  let d ← (byEnumeration r.domain).mapError fun msg => s!"assumptions — {msg}"
+  r.finish d
+
+private def requestWith (checked : CheckedBook) (query : Grounding α)
+    (select : List Table → Option (List Atom)) : Except String (Request × α) := do
   let b := checked.source
   let inputs ← b.record
   let (tables,questions) ← (b.relations.mapM b.table).run #[]
-  let admissible ← (b.constraint inputs).mapError fun msg => s!"assumptions — {msg}"
+  let domain ← (b.domainCondition inputs).mapError fun msg => s!"assumptions — {msg}"
   let (result,questions) ← query.run questions
-  return (← link inputs tables questions admissible (select tables),result)
+  let finish := fun d => scheduleTables inputs tables questions d (select tables)
+  return (⟨domain,finish⟩,result)
+
+private def buildWith (checked : CheckedBook) (query : Grounding α) :
+    Except String (Model × α) := do
+  let (r,result) ← requestWith checked query (fun _ => none)
+  return (← (← r.reference).expand,result)
 
 def build (b : Book) : Except String Model := do
   return (← buildWith (← b.elaborate) (pure ())).1
@@ -199,7 +223,7 @@ def editableModel (b : Book) : Except String (Model × Option String) := do
   discard <| b.elaborate
   let record ← b.record
   let (tables,questions) ← (b.relations.mapM b.table).run #[]
-  let allowed ← (b.constraint record).mapError fun msg => s!"assumptions — {msg}"
+  let allowed ← (b.domainCondition record >>= byEnumeration).mapError fun msg => s!"assumptions — {msg}"
   let original ← link record tables questions allowed
   let inputs := record.map fun (a,e) => match e with
     | .lit v => (a,Expr.var (.fixed a v))
@@ -208,22 +232,28 @@ def editableModel (b : Book) : Except String (Model × Option String) := do
   | .ok m => return (m,none)
   | .error reason => return (original,some reason)
 
+def requestFor (b : Book) (targets : List Atom) : Except String Request := do
+  return (← requestWith (← b.elaborate) (pure ()) (fun _ => some targets)).1
+
 /-- Check the whole book and emit only the components required for these
     public tuples. The model exports their grounds and all supplied inputs.
     An empty request keeps the record and admissibility test alone. -/
 def buildFor (b : Book) (targets : List Atom) : Except String Model := do
-  return (← buildWith (← b.elaborate) (pure ()) (fun _ => some targets)).1
+  (← (← b.requestFor targets).reference).expand
 
-/-- Request every tuple of the named outputs, including replies that are
-    false throughout. Use this for consumers of complete relations. -/
-def buildRelations (b : Book) (names : List String) : Except String Model := do
+def requestRelations (b : Book) (names : List String) : Except String Request := do
   let checked ← b.elaborate
   for name in names do
     unless b.relations.any (·.name == name) do throw s!"unknown output relation {name}"
   let selected := Std.HashSet.ofList names
   let select := fun (tables : List Table) =>
     some <| (tables.filter (fun t => selected.contains t.name)).flatMap (·.cells.map Definition.head)
-  return (← buildWith checked (pure ()) select).1
+  return (← requestWith checked (pure ()) select).1
+
+/-- Request every tuple of the named outputs, including replies that are
+    false throughout. Use this for consumers of complete relations. -/
+def buildRelations (b : Book) (names : List String) : Except String Model := do
+  (← (← b.requestRelations names).reference).expand
 
 /-- Calculate the range on admissible records. A result needs no domain of
     candidate numbers. Only the rows counted or summed need finite types. -/

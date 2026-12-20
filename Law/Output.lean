@@ -8,7 +8,7 @@ namespace Law.Output
 open Lean (Json toJson)
 abbrev Fields := List (String × Json)
 
-private def parameter : Parameter → String × Json
+def parameter : Parameter → String × Json
   | .pending a => ("pending", toJson a.text)
   | .finding name => ("finding", toJson name)
   | .fixed a _ => ("fixed", toJson a.text)

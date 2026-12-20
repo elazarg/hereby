@@ -62,7 +62,9 @@ inductive Question where
 
 def Question.key (n : Nat) : Atom := ⟨"",[toString n]⟩
 
-private structure Gate where
+/-- An observation of an earlier stratum. A whole-record scope binds
+    unsettled inputs. An explicit list binds just those identities. -/
+structure Gate where
   question : Expr Wire
   -- No source list means every relevant record parameter.
   hidden : Option (List Parameter) := some []
@@ -119,12 +121,35 @@ private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
   let q := Alternatives.reduce scope g.all hidden allowed g.question g.reports
   return out.push ⟨.cell target,q⟩
 
+/-- Keep a quantifier once, at its dependency boundary. A backend
+    can interpret it without generating a circuit per alternative. -/
+inductive Stage where
+  | writes (steps : Circuit)
+  | scope (target : Atom) (gate : Gate)
+
+structure Schedule where
+  stages : List Stage
+  outputs : List Atom
+  grounds : List Ground
+  admissible : Expr Parameter
+  provisions : List String
+
+/-- Reference interpretation. Replay only the prefix needed by a scope.
+    The resulting program is also the portable, unquantified format. -/
+def Schedule.expand (s : Schedule) : Except String Model := do
+  let mut code := #[]
+  for stage in s.stages do
+    match stage with
+    | .writes steps => code := code ++ steps.toArray
+    | .scope a g => code ← g.emit a s.admissible code
+  return ⟨code.toList,s.outputs,s.grounds,s.admissible,s.provisions⟩
+
 /-- Tarjan orders prerequisites first. Traverse that order backwards to
     propagate demand through whole components. Check every edge, even in
     components outside the request, before materializing any replays. -/
 private def schedule (ds : List Definition) (cells : Std.HashMap Atom Definition)
-    (gates : List (Atom × Gate)) (initial : Circuit) (allowed : Expr Parameter)
-    (targets : Option (Std.HashSet Atom)) : Except String Circuit := do
+    (gates : List (Atom × Gate)) (initial : Circuit)
+    (targets : Option (Std.HashSet Atom)) : Except String (List Stage) := do
   let extra := Std.HashMap.ofList gates
   let nodes := (ds.map fun d => (d.head,d.deps)) ++ gates.map fun (a,g) => (a,g.deps)
   let graph := Std.HashMap.ofList (nodes.map fun (a,rs) =>
@@ -146,17 +171,17 @@ private def schedule (ds : List Definition) (cells : Std.HashMap Atom Definition
         else if keep && targets.isSome then
           needed := needed.insert r.cell
     if keep then plan := (component,recursive) :: plan
-  let mut code := initial.toArray
+  let mut stages := #[Stage.writes initial]
   for (component,recursive) in plan do
     if let [a] := component then
       if let some g := extra[a]? then
-        code ← g.emit a allowed code
+        stages := stages.push (.scope a g)
         continue
     let members ← component.mapM fun a => do
       let some d := cells[a]? | throw s!"unknown component member {a}"
       return d
-    code := code ++ (← checkedStratum members recursive).toArray
-  return code.toList
+    stages := stages.push (.writes (← checkedStratum members recursive))
+  return stages.toList
 
 private def Definition.specialize (known : Atom → Option Bool) (d : Definition) : Definition :=
   let guard := d.coverage.bind known
@@ -167,9 +192,9 @@ private def Definition.specialize (known : Atom → Option Bool) (d : Definition
 /-- Distinct input declarations and exhaustive output tables allow a check
     of every reference before any scenario is chosen. A request narrows
     the exported heads and applications only after validating the book. -/
-def link (facts : List (Atom × Expr Parameter)) (tables : List Table)
+def scheduleTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
     (questions : Array Question := #[]) (admissible : Expr Parameter := .lit true)
-    (targets : Option (List Atom) := none) : Except String Model := do
+    (targets : Option (List Atom) := none) : Except String Schedule := do
   let ds := tables.flatMap Table.cells
   let mut available : Std.HashSet Atom := ∅
   let keys := (List.range questions.size).map Question.key
@@ -217,14 +242,19 @@ def link (facts : List (Atom × Expr Parameter)) (tables : List Table)
   for a in targets.getD [] do
     unless cells.contains a do throw s!"unknown result {a}"
   let selected := targets.map Std.HashSet.ofList
-  let circuit ← schedule settled cells gates initial admissible selected
+  let stages ← schedule settled cells gates initial selected
   let outputs := ds.map Definition.head
   if let some keep := selected then
     return {
-      circuit, admissible
+      stages, admissible
       outputs := outputs.filter keep.contains
       grounds := grounds.filter (fun g => keep.contains g.head)
       provisions := (grounds.map Ground.label).eraseDups}
-  return {circuit, outputs, grounds, admissible}
+  return ⟨stages,outputs,grounds,admissible,[]⟩
+
+def link (facts : List (Atom × Expr Parameter)) (tables : List Table)
+    (questions : Array Question := #[]) (admissible : Expr Parameter := .lit true)
+    (targets : Option (List Atom) := none) : Except String Model := do
+  (← scheduleTables facts tables questions admissible targets).expand
 
 end Law

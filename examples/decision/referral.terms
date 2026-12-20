@@ -1,0 +1,7 @@
+language | en | he
+value fileEast | filing East | רישום תוכנית המזרח
+value fileWest | filing West | רישום תוכנית המערב
+value close | closing the case | סגירת התיק
+value refer | referring the case for review | העברת התיק לעיון
+role reply Response | response S | תגובה א
+response | the registrar may choose the response $1 | הרשם רשאי לבחור בתגובה $1

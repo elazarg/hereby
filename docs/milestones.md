@@ -173,3 +173,13 @@ The [combined run](roadmap.md#0--reproduce-the-baseline) used the sources at `dc
 Two [decision controls](../examples/decision/README.md) sharpen the next question. Excluding six blocked records makes a safeguard pass with no change on the remaining records (`9b37ff3`). Changing only the notice can defeat a registrar's policy even though every record still permits exactly one entry (`fa50c23`). A separate run at `fa50c23` covered nine books in both languages and six reviews. Reference, diagram and SAT checks agreed on both losses of information between the lists.
 
 **Decision.** Close W01–W11. The [next pilot](work-plan.md#one-amendment-report) needs independent evidence about the information available to an actor as well as the entries permitted in each record. Retain the current language and the proof limits above.
+
+## 15 · Can an obligation quietly disappear?
+
+At `4faedee`, deleting one property at a time from the seven contracts used in the source cases left nine of 16 deletions undetected by the affected verification requests. In a separate trial all 283 checks in four sources still passed after **seven properties disappeared together**. Each affected contract still had at least one property. A successful report agreed with its own shortened list.
+
+[W12](work-plan.md#w12) gives the 18 requests [11 reviewed inventories](../cases/README.md#what-a-verification-must-check). Five share a payment contract but use different amount rosters. Every original result survived. The runner rejected all 41 affected requests across the 16 deletions. Another test assigns both 200 and 300 of a 500 payment to rent. Conservation passes. Relaxing uniqueness from one credit to two keeps the inventory and breaks the expected counterexample.
+
+The independent review supplied boat rules with a changing roster. The proposal tool overlooked a known gap, accepted a contract without a property and reused a temporary book path. It now checks both executed line kinds, requires a completed property check for each request and rejects stale replies. The reviewer repeated the controls and confirmed that all 11 proposals reproduce the reviewed files. A proposal still needs human review. The runner checks results against the inventory and expected failures. It relies on the verifier to replay the failing tuple and settings.
+
+[W13](work-plan.md#w13) keeps a finding literally named `--json` in a comparison. Two new lamp books passed 82 independent command checks, including two option-shaped names at once. Text, structured results and snapshots agreed. The [ordinary command matrix](../checks/test-cli.py) retained all 83 exit codes and output streams. Close both follow-ups.

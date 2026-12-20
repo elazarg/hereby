@@ -132,3 +132,30 @@ terms="$d/trustees.terms,$d/register.terms,$d/notice.terms"
 "$law" publish "$book" en "$terms"
 "$law" publish "$book" he "$terms"
 ```
+
+## Can the registrar choose safely without knowing every option?
+
+An additional [hypothetical power](referral.law) allows referral for review whenever the notice lists a plan. A referral sends the case to a reviewer. It makes no entry in the register. The [new assembly](referral.parts) keeps all the original voting, notice and registration rules.
+
+| Same notice | Permitted response when the registrar sees the signatures | Safe on the notice alone |
+| --- | --- | --- |
+| East, with just Ada signing East | Close or refer | Refer |
+| East, with Ada and Bo signing East | File East or refer | Refer |
+
+The first two records still need different entries. The registrar can **close on an empty notice and refer on any nonempty notice**. When the notice lists both plans, closing is also safe. Choosing a response requires less information here than reconstructing every available response.
+
+```sh
+law=.lake/build/bin/law
+d=examples/decision
+book="$d/referral.parts"
+"$law" review "$d/notice.parts" "$book" disposition
+"$law" plan "$book" disposition notice.passed
+"$law" plan "$book" response notice.passed
+"$law" inquire "$book" response notice.passed --json
+# Each search should find a separating pair and exit 2.
+for backend in reference diagram sat; do
+  "$law" --backend "$backend" preserve "$book" response --from notice.passed || test "$?" = 2
+done
+```
+
+`plan` checks for a common action in each group. `preserve` checks whether the entire set of actions is constant in each group. These are different requirements even when the same person sees exactly the same list.

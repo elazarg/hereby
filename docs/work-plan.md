@@ -1,10 +1,10 @@
 # Work plan after the implementation review
 
-**All eleven tasks are complete. Each of the three milestones received an independent review.** A reviewer can compare two books, see which evidence was treated as shared, check which obligations ran and distinguish a negative answer from an excluded record or an unfinished computation.
+**The eleven stabilization tasks and two follow-ups are complete.** Each milestone received an independent review. A reviewer can compare two books, see which evidence was treated as shared, check which obligations ran and distinguish a negative answer from an excluded record or an unfinished computation.
 
 The [implementation review](review.md) gives the starting behavior and runnable counterexamples at `4bcb610`. The [roadmap](roadmap.md#0--reproduce-the-baseline) gives the commands for the current version. The [milestones](milestones.md) record the independent tests, corrections and limits for each group.
 
-**Recommended next pilot.** Combine the existing [council and trust comparisons](../examples/decision/README.md) into one amendment report. Require a second reader to explain why a decision changed, why a contract began to pass or why an official could no longer act. The [acceptance cases](#one-amendment-report) distinguish all three with the current language.
+**Current pilot.** Combine the [council and trust comparisons](../examples/decision/README.md) into one amendment report. Require a second reader to explain why a decision changed, why a contract began to pass or why an official could no longer act. The [acceptance cases](#one-amendment-report) also ask whether an official can choose safely without knowing every option.
 
 ## Queue
 
@@ -21,6 +21,9 @@ The [implementation review](review.md) gives the starting behavior and runnable 
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Done | Proofs |
 | [W10](#w10) | Test the consequences of omissions in the source books | — | Done | Source audit |
 | [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Done | Integration |
+| [W12](#w12) | Pin source expectations to reviewed obligations | W02 | Done | Source audit |
+| [W13](#w13) | Preserve option-shaped finding names | W01, W11 | Done | Query interface |
+| [W14](#one-amendment-report) | Pilot one amendment report across clients | W05, W06, W12, W13 | Active | Comparison |
 
 ### Review decisions
 
@@ -29,6 +32,7 @@ The [implementation review](review.md) gives the starting behavior and runnable 
 | [Which comparisons and obligations ran?](milestones.md#12--which-comparisons-and-obligations-ran) | W01, W02, W10 | Preserve identifiers exactly and require the precise failures of the disputed receipt and ballot checks. |
 | [Did we evaluate the requested question?](milestones.md#13--did-we-evaluate-the-requested-question) | W03, W04, W07, W08, W09 | Validate a reading selector without expanding the other inputs. Keep the failure protocol when the book argument is missing. State what enumeration returns in the kernel. |
 | [Can a second reader check the result?](milestones.md#14--can-a-second-reader-check-the-result) | W05, W06, W11 | Reject a report from another request, contradictory fields and impossible grounds. Keep provider answers distinct by subject. Run replay on every push. |
+| [Can an obligation quietly disappear?](milestones.md#15--can-an-obligation-quietly-disappear) | W12, W13 | Compare with a separate inventory. Check requests for known gaps too. Treat a name in an option pair as data. |
 
 The [combined checks](milestones.md#integration-after-the-three-reviews) include source cases, independent program replay, the browser, the archived implementation and separate clients. The [proof inventory](kernel.md#what-a-successful-schedule-certifies) distinguishes guarantees on the ordinary schedule from assumptions still needed for nested alternatives.
 
@@ -172,13 +176,21 @@ The [native entry point](../Tests.lean) now calls behavior modules under [Tests]
 - Capture the command and exit-code matrix before moving code. Compare ordinary output, structured output and snapshot replay after each move.
 - Keep the browser interpreter independent. Share fixtures and compare evaluated answers, grounds and edited records. Avoid making the new implementation its own only oracle.
 
+### W12
+
+Each [verification in the case suite](../cases/README.md#what-a-verification-must-check) now has an inventory selected independently of the answer (`50b410c`). Keep all 18 results. Require rejection for every request affected by deleting any one of the 16 properties. Also exercise two credits to one debt that conserve the sum. A weaker body can pass the inventory and fail this behavioral test. The proposal tool checks all users of an inventory, including executable gaps (`3e18db9`).
+
+### W13
+
+The [comparison tests](../checks/test-correspondence.cjs) exercise `--json` as a name after both alignment choices for all three comparisons (`296c26c`). Require agreement between text, JSON and the available snapshot operations. A final format switch still works after a complete pair.
+
 ## Pilots
 
 A common question ties the next experiments together. Group admitted records by what a person can observe. A verdict is recoverable if it is constant in each group. A safe choice exists if the acceptable actions in each group have a common member. Three records can defeat that test even when every pair admits a common action. A follow-up question splits a group. A change of law can alter the groups, the answers or the available actions independently.
 
 | Direction | Start after | Smallest useful demonstration |
 | --- | --- | --- |
-| Amendment impact across clients | W01, W02, W05, W06 | [One amendment report](#one-amendment-report) using existing commands and two controls on the trust. |
+| Amendment impact across clients | W05, W06, W12, W13 | [One amendment report](#one-amendment-report) using existing commands and three controls on the trust. |
 | Different descriptions of one case | W01 | Specify [a correspondence between records](design.md#the-same-case-under-a-second-description). Compare a supplied assessment with dates. Show both uncovered sides and one mismatched pair, then recover agreement on the stated overlap. |
 | Explanation and editing | W06, W10 | In the [reader](../views/README.md), link an application to the source and its bindings. Distinguish direct support, a sufficient set of premises and a change that reverses the answer. Include [recursive support](review.md#a-direct-ground-can-depend-on-the-answer) and an edited sentence in both languages. |
 | Larger queries | W07 | Keep shared decision diagrams for one wide condition. Reproduce all smaller answers and domains, compare [symbolic search](scale.md) with enumeration and check an exported witness separately. Measure memory and output size. |
@@ -198,7 +210,8 @@ Start with a list of clients, revisions, questions and obligations that a review
 | [Apply the same change at the trust](../examples/decision/README.md#check-the-same-amendment-at-the-trust) | A split vote authorizes both plans. One record suffices to show that even perfect information cannot help. |
 | [Exclude split votes](../examples/decision/README.md#can-a-contract-pass-because-records-disappeared) | The same obligation passes because the six blocked records disappear. All entries and grounds on the remaining 21 agree. |
 | [Change the notice alone](../examples/decision/README.md#can-a-longer-list-leave-the-registrar-less-informed) | All 27 records and their permitted entries remain. Two records give the same notice but require different entries. |
+| [Allow referral](../examples/decision/README.md#can-the-registrar-choose-safely-without-knowing-every-option) | The same notice now suffices to choose a safe response. It still hides a difference between the available responses. |
 
-The last two rows are separate controls. For each claim, keep a replayable record or group of records. `snapshot review` and `snapshot domains` support independent replay. For `verify`, `plan` and `preserve`, keep the original requests and repeat them on the retained assemblies. Record which conclusions require rerunning Law.
+The last three rows are separate controls. For each claim, keep a replayable record or group of records. `snapshot review` and `snapshot domains` support independent replay. For `verify`, `plan` and `preserve`, keep the original requests and repeat them on the retained assemblies. Record which conclusions require rerunning Law.
 
 Reject a report missing a required client, using a witness from another revision, or presenting a change in the admitted records as a repair. Stop when an independent reviewer can reproduce the distinctions. Use a new example to justify a wider format or a new operator.

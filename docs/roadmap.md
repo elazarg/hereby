@@ -21,6 +21,8 @@
 | 12. Compare evidence and obligations | What correspondence and contract did a successful check use? | [Evidence and contract review](milestones.md#12--which-comparisons-and-obligations-ran) |
 | 13. Check execution | Was the requested calculation selected, completed and checked within its limits? | [Execution and proof review](milestones.md#13--did-we-evaluate-the-requested-question) |
 | 14. Replay the answer | Does the client preserve admission, support and the identity of the request? | [Independent reader review](milestones.md#14--can-a-second-reader-check-the-result) |
+| 15. Retain the intended checks | Would a missing property or a misread finding name be detected? | [Inventory and comparison review](milestones.md#15--can-an-obligation-quietly-disappear) |
+| 16. Combine client findings | Can a second reader explain a loss of choice and tell it from a loss of information? | [Pilot in progress](work-plan.md#one-amendment-report) |
 
 Milestones 1 and 2 define the first stability target. The two shared calculations have explicit conventions and independent client checks. The outside comparison remains a bounded pilot. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package and a proof of the whole compiler remain separate proposals. [Symbolic checks](scale.md) are opt-in.
 
@@ -53,7 +55,7 @@ python3 -B experiments/symmetry/check.py
 bash experiments/realization/check.sh
 ```
 
-The first review increased coverage from 509 to 617 source expectations. The [omission audit](work-plan.md#w10) added 35 checks on withdrawal notices and a House ballot. Two [domain checks](work-plan.md#w06) cover a disputed storm and an allocation. The current suite has 816 expectations in 22 sources, six [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The first review increased coverage from 509 to 617 source expectations. The [omission audit](work-plan.md#w10) added 35 checks on withdrawal notices and a House ballot. Two [domain checks](work-plan.md#w06) cover a disputed storm and an allocation. The current suite has 816 expectations in 22 sources, seven [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
 ## 1 · Review the books before expanding them
 

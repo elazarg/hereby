@@ -27,8 +27,11 @@ def publications(book):
     # Two imports call the same voter and motion roles by the same names.
     # Give authorization and the notice distinct phrases in both languages.
     vocab = "@"
-    if book == "notice":
-        vocab = ",".join(str(HERE / (n + ".terms")) for n in ("trustees", "register", "notice"))
+    if book in ("notice", "referral"):
+        files = ["trustees", "register", "notice"]
+        if book == "referral":
+            files.append("referral")
+        vocab = ",".join(str(HERE / (n + ".terms")) for n in files)
     terms = "@" + str(HERE / (book + ".parts")) if vocab == "@" else vocab
     with TemporaryDirectory() as folder:
         page = Path(folder) / "page"
@@ -63,14 +66,18 @@ def trustees(book):
             east, west = (choices[:2].count(plan) >= required for plan in ["East", "West"])
         answers = {"vote.passed(East)": east, "vote.passed(West)": west,
                    "double_authorization()": east and west}
-        if book in ["pair", "pair-half", "notice"]:
+        if book in ["pair", "pair-half", "notice", "referral"]:
             answers.update({"approval()": east or west,
                             "disposition(fileEast)": east and not west,
                             "disposition(fileWest)": west and not east,
                             "disposition(close)": not (east or west)})
-        if book == "notice":
+        if book in ("notice", "referral"):
             for plan in ("East", "West"):
                 answers[f"notice.passed({plan})"] = plan in choices[:2]
+        if book == "referral":
+            for action in ("fileEast", "fileWest", "close"):
+                answers[f"response({action})"] = answers[f"disposition({action})"]
+            answers["response(refer)"] = any(choices[:2])
         yield facts, answers
 
 
@@ -81,13 +88,13 @@ def evaluate(tree, facts):
 
 
 worlds = {book: list(council(book)) for book in ["council", "participants", "council-wording", "council-half"]}
-trusts = ["trustees", "panels", "pair", "pair-half", "notice"]
+trusts = ["trustees", "panels", "pair", "pair-half", "notice", "referral"]
 worlds.update({book: list(trustees(book)) for book in trusts})
 pages = {}
 for book, records in worlds.items():
     report = law("verify", book)
     tests = ["vote.sound", "vote.complete"]
-    if book == "notice":
+    if book in ("notice", "referral"):
         tests += ["notice.sound", "notice.complete"]
     for test in tests:
         expect(f"verified {test} " in report, True, book, report)
@@ -118,6 +125,19 @@ expect(json.loads(law("reports", "notice", "disposition", "vote.passed", "notice
        {"report": "vote.passed", "yes": True, "no": False})
 blocked = law("plan", "notice", "disposition", "notice.passed")
 expect((blocked.startswith("no policy"), "allows []" in blocked), (True, False))
+
+# The list still hides a distinction. Referral makes one common response
+# possible without changing which entries belong in the register.
+law("preserve", "referral", "response", "--from", "notice.passed", status=2)
+expect(json.loads(law("inquire", "referral", "disposition", "notice.passed", "--json")), None)
+policy = json.loads(law("inquire", "referral", "response", "notice.passed", "--json"))
+expect(policy["maxRequests"], 1)
+expect(policy["tree"]["ask"], "notice.passed")
+branches = {tuple(b["signal"]): b["then"]["actions"] for b in policy["tree"]["branches"]}
+east, west = "notice.passed(East)", "notice.passed(West)"
+expect(set(branches), {(), (east,), (west,), (east, west)})
+for signal, actions in branches.items():
+    expect(("response(refer)" if signal else "response(close)") in actions, True)
 expect("disagree when ¬?objection" in law("distinguish", "council", HERE / "participants.parts",
                                         "vote.passed(park)"), True)
 
@@ -131,7 +151,7 @@ def review(before, after, relation="vote.passed"):
     alignment = data["alignment"]
     expect(alignment["beforeOnly"], [], before, after)
     expect(alignment["afterOnly"], [{"finding": "objection"}] if after == "participants" else [], after)
-    expect(sorted(x["finding"] for x in alignment["shared"]), sorted(names) if before == "pair" else [], after)
+    expect(sorted(x["finding"] for x in alignment["shared"]), sorted(names) if before in trusts else [], after)
     for bits in product([False, True], repeat=len(names)):
         facts = dict(zip(names, bits))
         admitted = any(old == facts for old, _ in records)
@@ -175,4 +195,5 @@ review("council", "council-half")
 review("pair", "pair-half")
 review("pair", "pair-half", "disposition")
 review("pair", "notice", "disposition")
-print("decision · nine books, two languages, both council records, all signature profiles and six reviews")
+review("notice", "referral", "disposition")
+print("decision · ten books, two languages, both council records, all signature profiles and seven reviews")

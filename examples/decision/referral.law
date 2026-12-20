@@ -1,0 +1,8 @@
+# Hypothetical additional power. A referral is a response to the notice,
+# outside the register. Keep the original three entries and duties intact.
+type Response = fileEast, fileWest, close, refer
+define response(reply:Response)
+  under "File East" if reply = @fileEast and disposition(@fileEast)
+  under "File West" if reply = @fileWest and disposition(@fileWest)
+  under "Close the case" if reply = @close and disposition(@close)
+  under "Refer the case for review" if reply = @refer and some deed:Plan (notice.passed(deed))

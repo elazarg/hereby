@@ -61,6 +61,8 @@ def render (e : Failure) : String :=
         let label := if query then "query" else e.stage.name
         let unit := if query then "Boolean parameters" else resource
         s!"{label} needs {n} {unit}, enumeration limit is {bound}"
+      else if e.stage == .output && resource == "UTF-8 bytes" then
+        s!"output needs at least {n} {resource}, limit is {bound}"
       else s!"{e.stage.name} needs {n} {resource}, limit is {bound}"
   String.intercalate " — " (e.context ++ [detail])
 

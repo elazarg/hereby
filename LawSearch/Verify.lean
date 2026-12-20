@@ -127,30 +127,28 @@ def run (id : String) (engine : Option Engine) (load : String → IO Compose.Ass
   let method := (engine.map Engine.name).getD "reference"
   let header := [("format",toJson "law.verify/1"),("book",toJson book),
     ("backend",toJson id),("method",toJson method)]
-  match ← (execute engine load book args).toBaseIO with
-  | .error e =>
-    unless args.contains "--json" do throw (IO.userError e.render)
-    IO.println (Json.mkObj (header ++ [("status",toJson "error")] ++ Output.failureFields e)).compress
-    return 1
-  | .ok ⟨r,obligations,results,skipped⟩ =>
-    let passed := results.all (·.2.passed)
-    if r.json then
+  let result ← (execute engine load book args).toBaseIO
+  if args.contains "--json" then
+    let response := result.map fun c =>
+      let passed := c.results.all (·.2.passed)
       let status := if passed then "verified" else "counterexample"
-      let selection := if r.contract.isSome then "explicit" else "attached"
-      IO.println (Json.mkObj (header ++ [("status",toJson status),("selection",toJson selection),
-        ("skipped",toJson skipped),("obligations",toJson obligations),
-        ("contracts",toJson (results.map (fun (src,v) => resultJson src v)))])).compress
-    else
-      for (source,v) in results do
-        let scope := if r.contract.isSome then " · explicit contract only" else ""
-        let label := if engine.isSome then " · " ++ method else ""
-        IO.println (source ++ scope ++ label)
-        let lines := match engine with
-          | none => v.lines
-          | some e => symbolicLines e v
-        let indent := if r.contract.isSome then "" else "  "
-        for line in lines do IO.println (indent ++ line)
-      for source in skipped do IO.println s!"skipped attached contract · {source}"
-    return if passed then 0 else 2
+      let selection := if c.request.contract.isSome then "explicit" else "attached"
+      let reports := c.results.map fun (src,v) => resultJson src v
+      (if passed then (0 : UInt32) else 2,
+        [("status",toJson status),("selection",toJson selection),("skipped",toJson c.skipped),
+          ("obligations",toJson c.obligations),("contracts",toJson reports)])
+    return ← Output.send header response (fun _ => "error")
+  let ⟨r,_,results,skipped⟩ ← IO.ofExcept (Evaluation.text result)
+  for (source,v) in results do
+    let scope := if r.contract.isSome then " · explicit contract only" else ""
+    let label := if engine.isSome then " · " ++ method else ""
+    IO.println (source ++ scope ++ label)
+    let lines := match engine with
+      | none => v.lines
+      | some e => symbolicLines e v
+    let indent := if r.contract.isSome then "" else "  "
+    for line in lines do IO.println (indent ++ line)
+  for source in skipped do IO.println s!"skipped attached contract · {source}"
+  return if results.all (·.2.passed) then 0 else 2
 
 end Law.Scale.Verify

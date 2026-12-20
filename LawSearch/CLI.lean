@@ -64,8 +64,8 @@ private def preserve (engine : Option Engine) (b : Book) (r : Observations.Reque
 private def forget (engine : Engine) (b : Book) (result : String) (cols : List String) (json : Bool) : IO Unit := do
   let d ← engine.forget b result cols
   if json then
-    IO.println (Lean.Json.mkObj [("backend",Lean.toJson engine.name),
-      ("difference",Lean.toJson d)]).compress
+    Serialization.write (Lean.Json.mkObj [("backend",Lean.toJson engine.name),
+      ("difference",Lean.toJson d)])
   else
     match d with
     | some pair => IO.println s!"{engine.name} · replayed · {pair.render}"
@@ -89,7 +89,7 @@ def check (backend : Backend) (load : String → IO Compose.Assembly)
     if let some e := backend.engine then forget e b result cols json
     else
       let report ← IO.ofExcept (Projection.check b result cols)
-      IO.println (if json then (Lean.toJson report).compress else report.render)
+      if json then Serialization.write (Lean.toJson report) else IO.println report.render
     return 0
   | "preserve" :: rest =>
     let r ← IO.ofExcept (Observations.parse rest)

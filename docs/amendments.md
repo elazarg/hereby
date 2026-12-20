@@ -164,4 +164,6 @@ For a 17-parameter scoped calculation a reader can receive the following failure
 {"stage":"across","reason":"limit","context":["ok()"],"resource":"parameters","requested":17,"bound":16}
 ```
 
+A [compact JSON limit](scale.md#exporting-a-result) also applies to successful payloads. A size failure may report a lower bound when a larger exact count is unnecessary.
+
 Process failures, malformed global options before command selection and unreadable output can leave no report. Treat those as unfinished requests. The existence of an admitted record, the truth of a claim and the presence of missing evidence are separate questions.

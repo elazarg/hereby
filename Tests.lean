@@ -3,6 +3,7 @@ import Tests.Estimate
 import Tests.Expansion
 import Tests.Inquiry
 import Tests.Failures
+import Tests.Serialization
 import Tests.Schedule
 import Tests.Quantity
 import Tests.Evaluation
@@ -21,6 +22,7 @@ def main : IO Unit := do
   Inquiry.run
   Failures.run
   Quantity.check
+  Serialization.run
   Schedule.run
   Evaluation.emission
   Review.readingCatalogues

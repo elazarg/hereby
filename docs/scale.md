@@ -101,6 +101,12 @@ The [15-voter test](../checks/test-backends.py) needs 31 × 32,768 = 1,015,808 c
 
 The [boundary tests](../Tests/Expansion.lean) use small `Expansion.Limits` values with `scheduleTablesChecked` for ordinary components and `Schedule.expandWith` for scoped replay. The latter returns the model together with cumulative replay counts. A supplied low-level schedule already contains its ordinary writes. To apply their construction limits, start at the linker.
 
+### Exporting a result
+
+The standard CLI [checks compact JSON](../Law/Serialization.lean) against 16 MiB per successful payload, excluding the final newline. Every accepted payload uses Lean’s normal printer. A failure reports the first lower bound known to exceed the allowance. A completed verification with counterexamples also needs space to show its evidence. If the report cannot be delivered, `verify --json` exits 1 with a [failure envelope](amendments.md#failure-reports). The same rule applies to snapshots.
+
+The portable program first checks a lower bound from its instruction count and repeated labels and bindings. The final byte check walks the JSON tree before building its compact string. This still requires constructing the tree. It does not bound all memory use or the size of ordinary prose output. The [serialization tests](../Tests/Serialization.lean) include non-ASCII text, escaped control characters, exact byte boundaries, earlier snapshots and an oversized counterexample.
+
 ## Cheap deductions before search
 
 A partial record can yield a sound bound on a signed sum. For an undecided term with coefficient `k`, add the interval from `min(0,k)` to `max(0,k)`. For a settled term, add its exact contribution. If the comparison is constant on the entire interval the answer is settled for every completion. Otherwise continue solving. For example, equality can fail at both endpoints and hold in the interior.

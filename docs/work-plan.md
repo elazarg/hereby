@@ -14,7 +14,7 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Review | Linking |
 | [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Review | Comparison |
 | [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Active | Query interface |
-| [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Active | Evaluation |
+| [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Review | Evaluation |
 | [W08](#w08) | Automate a reproducible baseline | — | Review | Integration |
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Review | Proofs |
 | [W10](#w10) | Test the consequences of omissions in the source books | — | Done | Source audit |
@@ -122,7 +122,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W07
 
-The [structural estimator](scale.md#before-grounding) (`6f1c82c`) runs ahead of grounding. The [growth experiment](../experiments/scale/Estimate.lean) distinguishes rows, terms, replay copies and search visits. The [emission checks](scale.md#from-a-schedule-to-an-answer) count recursive passes and copied instructions before expansion. Export is checked separately.
+The [structural estimator](scale.md#before-grounding) (`6f1c82c`) runs ahead of grounding. The [growth experiment](../experiments/scale/Estimate.lean) distinguishes rows, terms, replay copies and search visits. The [emission checks](scale.md#from-a-schedule-to-an-answer) count recursive passes and copied instructions before expansion (`6428541`). The [export limit](scale.md#exporting-a-result) covers each complete CLI JSON payload.
 
 **Bound intermediate work.** Instrument the [costs by stage](scale.md#where-the-work-occurs). Estimate products of domains and witness lists before allocation. Track aggregate expansion, recursive writes, replay copies, search states, diagram nodes and serialized size separately. Start with measured growth for one scope and two.
 

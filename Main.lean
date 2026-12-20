@@ -26,16 +26,16 @@ private partial def inquiryJson : Choice.Inquiry → Lean.Json
 private def query (m : Model) (args : List String) : Except String (List String) := do
   match args with
   | ["check"] => return [s!"{m.outputs.length} tuples, {m.grounds.length} clause applications"]
-  | ["possible","--json"] => return [(Output.decisionJson (← m.possible)).compress]
+  | ["possible","--json"] => return [← Serialization.text (Output.decisionJson (← m.possible))]
   | ["possible"] => return [(← m.possible).render]
   | ["run"] => m.outputs.mapM fun a => do
     return s!"{a}  {(← m.ask a).render}"
   | "ask" :: q :: flags => do
     if flags.length % 2 == 1 && flags.getLast? == some "--full-json" then
-      return [(Output.answerJson (← m.answer (← Text.atom q) (← options flags.dropLast))).compress]
+      return [← Serialization.text (Output.answerJson (← m.answer (← Text.atom q) (← options flags.dropLast)))]
     let json := flags.length % 2 == 1 && flags.getLast? == some "--json"
     let d ← m.ask (← Text.atom q) (← options (if json then flags.dropLast else flags))
-    return [if json then (Output.decisionJson d).compress else d.render]
+    return [← if json then Serialization.text (Output.decisionJson d) else pure d.render]
   | "why" :: q :: flags => do
     let a ← Text.atom q
     let json := flags.length % 2 == 1 && flags.getLast? == some "--json"
@@ -43,7 +43,7 @@ private def query (m : Model) (args : List String) : Except String (List String)
     unless o.hide.isEmpty && o.someOf.isEmpty do throw "why shows the grounds before quantification"
     let answer ← m.answer a o
     let hits ← m.why a o
-    if json then return [(Output.answerJson answer (some hits)).compress]
+    if json then return [← Serialization.text (Output.answerJson answer (some hits))]
     let rows := hits.filterMap fun (g,d) =>
       if d == .result false then none else
         let extra := if g.witnesses.isEmpty then "" else " [" ++ binding g.witnesses ++ "]"
@@ -68,7 +68,7 @@ private def query (m : Model) (args : List String) : Except String (List String)
     let p ← Choice.prepare m action (if json then names.dropLast else names)
     let some (depth,tree) ← p.inquire | return [if json then "null" else "no policy"]
     if json then
-      return [(Lean.Json.mkObj [("maxRequests",Lean.toJson depth),("tree",inquiryJson tree)]).compress]
+      return [← Serialization.text (Lean.Json.mkObj [("maxRequests",Lean.toJson depth),("tree",inquiryJson tree)])]
     let unit := if depth == 1 then "request" else "requests"
     return s!"minimum worst case {depth} {unit}" :: inquiryText "" tree
   | "reports" :: action :: names => do
@@ -76,7 +76,7 @@ private def query (m : Model) (args : List String) : Except String (List String)
     let names := if json then names.dropLast else names
     let p ← Choice.prepare m action names
     let d ← p.disclosures names
-    return [if json then (Output.tree (fun k => ("report",Lean.toJson k)) d).compress else d.render]
+    return [← if json then Serialization.text (Output.tree (fun k => ("report",Lean.toJson k)) d) else pure d.render]
   | _ => throw usage
 
 private def compareBooks (pair : Review.Pair) (a : Atom) : Except String (List String) := do
@@ -157,7 +157,7 @@ private def readingQuery (read : Reader) (args : List String) : IO Unit := do
   let books ← files.mapM (loadSource read)
   match flags,books with
   | [],[a] =>
-    if json then IO.println (Lean.toJson a.readings).compress
+    if json then Serialization.write (Lean.toJson a.readings)
     else
       if a.readings.isEmpty then IO.println "No reading catalogue attached."
       for t in a.readings do
@@ -184,7 +184,7 @@ private def readingQuery (read : Reader) (args : List String) : IO Unit := do
       issues := issues.push id
       tail := more
     let report ← getResult (Readings.compare books (← getResult (Text.atom atom)) issues.toList)
-    if json then IO.println (Output.readingsJson report).compress
+    if json then Serialization.write (Output.readingsJson report)
     else for line in report.lines do IO.println line
   | _,_ => throw (IO.userError usage)
 
@@ -236,12 +236,12 @@ def main (args : List String) : IO UInt32 := do
               ("inputs",Lean.toJson i.mapping.inputs),("context",Lean.toJson i.context),("exports",Lean.toJson (i.rules.relations.map Relation.name)),
               ("properties",Lean.toJson (tests.map Relation.name))]
           let variants ← if flags == ["--styles"] then getResult (v.variants book blocks) else pure []
-          IO.println (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
+          Serialization.write (Lean.Json.mkObj [("page",Lean.toJson page),("blocks",Lean.toJson blocks),
             ("language",Lean.toJson lang),("style",Lean.toJson style),("variants",Lean.toJson variants),
             ("dictionary",Lean.toJson v.sources),("readings",Lean.toJson assembly.readings),
             ("contracts",Lean.toJson (assembly.contracts.map Prod.fst)),
             ("concepts",Lean.toJson concepts),("references",Lean.toJson refs),
-            ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
+            ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)])
         return 0
     if let "estimate" :: file :: rest := args then
       let b ← getResult (← loadSource read file).book.elaborate
@@ -297,7 +297,7 @@ def main (args : List String) : IO UInt32 := do
     if let ["explore", file] := args then
       let a ← loadSource read file
       let program ← getResult (Explore.ofBook a.book)
-      IO.println (program.setObjVal! "readings" (Lean.toJson a.readings)).compress
+      Serialization.write (program.setObjVal! "readings" (Lean.toJson a.readings))
       return 0
     if let "audit" :: file :: rest := args then
       let json := rest.getLast? == some "--json"
@@ -306,13 +306,13 @@ def main (args : List String) : IO UInt32 := do
         | [name] => pure (some name)
         | _ => throw (IO.userError usage)
       let result ← getResult (Evidence.audit (← loadSource read file).book root)
-      IO.println (if json then (Lean.toJson result).compress else result.render)
+      if json then Serialization.write (Lean.toJson result) else IO.println result.render
       return 0
     if let "reopen" :: file :: target :: rest := args then
       let json := rest.getLast? == some "--json"
       let cells ← getResult ((if json then rest.dropLast else rest).mapM Text.atom)
       let r ← getResult (Evidence.reopen (← loadSource read file).book (← getResult (Text.atom target)) cells)
-      if json then IO.println (Output.reviewJson r).compress
+      if json then Serialization.write (Output.reviewJson r)
       else
         for row in r.results do IO.println s!"{row.target}  {row.before.render} → {row.after.render}"
         IO.println (Output.reviewText r)
@@ -340,14 +340,14 @@ def main (args : List String) : IO UInt32 := do
         let r ← loadSource read other
         if cmd == "domains" then
           let (_,report) ← getResult (Evaluation.text (Review.admissionChecked l r q policy))
-          IO.println (if json then (Output.admissionJson report).compress else Output.admissionText report)
+          if json then Serialization.write (Output.admissionJson report) else IO.println (Output.admissionText report)
         else if cmd == "review" then
           let report ← getResult (Review.ofBooks l r q policy)
-          IO.println (if json then (Output.reviewJson report).compress else Output.reviewText report)
+          if json then Serialization.write (Output.reviewJson report) else IO.println (Output.reviewText report)
         else
           let a ← getResult (Text.atom q)
           let pair ← getResult (Review.prepare l r a.name policy (some a))
-          if json then IO.println (← getResult (Output.comparisonJson pair a)).compress
+          if json then Serialization.write (← getResult (Output.comparisonJson pair a))
           else for row in ← getResult (compareBooks pair a) do IO.println row
         return 0
     let cmd :: file :: rest := args | throw (IO.userError usage)

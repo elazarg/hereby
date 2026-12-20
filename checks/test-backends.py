@@ -291,7 +291,22 @@ define ready()
             assert report["status"] == "verified" and report["contracts"][0]["properties"][0]["checked"] == 1
 
 
+def check_output_budget(tmp):
+    """A small verdict can have an oversized program of labelled grounds."""
+    book = tmp / "addresses.law"
+    roster = ", ".join(f"p{i}" for i in range(220))
+    label = "w" * 80000
+    book.write_text(f'type Person = {roster}\ndefine ok()\n  under "{label}" for x:Person if x = x\n')
+    assert invoke("ask", book, "ok()").strip() == "always"
+    saved = json.loads(invoke("snapshot", "ask", book, "ok()", code=1))
+    why = saved["failure"]
+    assert saved["status"] == "limit" and "result" not in saved and "books" not in saved
+    assert why["stage"] == "output" and why["resource"] == "UTF-8 bytes"
+    assert why["requested"] > why["bound"] == 16 * 1024 * 1024
+
+
 def check(tmp, sat):
+    check_output_budget(tmp)
     check_replay_budget(tmp, sat)
     check_grounding(tmp, sat)
     check_verification(tmp, sat)

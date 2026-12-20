@@ -1,6 +1,6 @@
 import Law.Review
 import Law.Interpretation
-import Lean.Data.Json
+import Law.Serialization
 
 /-! Presentation of finite queries. Keep the decision tree available for
     legacy consumers, as well as complete answers with projected domains. -/
@@ -20,6 +20,30 @@ def failureJson (e : Failure) : Json :=
 
 def failureFields (e : Failure) : Fields :=
   [("failure",failureJson e),("diagnostic",toJson e.render)]
+
+/-- A completed counterexample (exit 2) still requires a complete report.
+    Budget the whole success object before writing any part of it. -/
+def response (header : Fields) (result : Evaluation (UInt32 × Fields))
+    (failureStatus : Reason → String := Reason.name) (bound := Serialization.defaultBytes) :
+    UInt32 × String :=
+  let encoded := result.bind fun (code,fields) => do
+    return (code,← Serialization.render (Json.mkObj (header ++ fields)) bound)
+  match encoded with
+  | .ok pair => pair
+  | .error e =>
+    let error := fun (failure : Failure) => Json.mkObj
+      (header ++ [("status",toJson (failureStatus failure.reason))] ++ failureFields failure)
+    -- Preserve a small failure envelope even when the diagnostic itself
+    -- would be too large. Only the fixed protocol header is repeated.
+    match Serialization.render (error e) with
+    | .ok message => (1,message)
+    | .error oversized => (1,(error oversized).compress)
+
+def send (header : Fields) (result : Evaluation (UInt32 × Fields))
+    (failureStatus : Reason → String := Reason.name) : IO UInt32 := do
+  let (code,line) := response header result failureStatus
+  IO.println line
+  return code
 
 def parameter : Parameter → String × Json
   | .pending a => ("pending", toJson a.text)

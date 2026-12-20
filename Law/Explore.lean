@@ -1,5 +1,5 @@
 import Law.Readings
-import Lean.Data.Json
+import Law.Serialization
 
 /-! A portable instance of the linked program. Each read refers to the
     latest *preceding* write. This includes the rounds of a recursive
@@ -33,9 +33,21 @@ private def parameter (uses : Std.HashMap Parameter (Array String)) : Parameter 
   | .pending a => Json.mkObj [("kind",toJson "pending"), ("name",toJson a.text)]
   | .provider k a => Json.mkObj [("kind",toJson "provider"), ("name",toJson a.text), ("key",toJson k.text)]
 
+/-- Every instruction consumes at least one character plus its separator.
+    Each published application repeats the full label and bindings. This
+    lower bound can reject large fan-out before building the JSON object. -/
+def checkSize (m : Model) (bound : Nat := Serialization.defaultBytes) : Evaluation Unit := do
+  let mut used := 2*m.circuit.length
+  Serialization.check bound used
+  for g in m.grounds do
+    used := used + g.label.utf8ByteSize
+    for (name,value) in g.witnesses do
+      used := used + name.utf8ByteSize + value.utf8ByteSize
+    Serialization.check bound used
+
 /-- Serialize exactly the evaluated program. Snapshots retain settled
     inputs, while the interactive editor can also offer adjustable ones. -/
-def ofModel (b : Book) (m : Model) (warning : Option String := none) : Except String Json := do
+private def encodeModel (b : Book) (m : Model) (warning : Option String) : Except String Json := do
   let mut uses : Std.HashMap Parameter (Array String) := ∅
   for (a,e) in b.evidence do
     for p in e.vars.eraseDups do
@@ -45,12 +57,19 @@ def ofModel (b : Book) (m : Model) (warning : Option String := none) : Except St
       uses := uses.alter p fun xs => some ((xs.getD #[]).push use)
   let mut ids : Std.HashMap Wire Nat := ∅
   let mut params := #[]
-  let roots := m.admissible.vars.map Wire.param ++ m.circuit.flatMap (·.value.vars)
-  for k in roots do
-    if let .param p := k then
-      unless ids.contains k do
-        ids := ids.insert k params.size
-        params := params.push (parameter uses p)
+  -- Visit variables a step at a time. Flattening the entire circuit here
+  -- would keep a temporary list of every read in every replay alive.
+  for p in m.admissible.vars do
+    let k := Wire.param p
+    unless ids.contains k do
+      ids := ids.insert k params.size
+      params := params.push (parameter uses p)
+  for step in m.circuit do
+    for k in step.value.vars do
+      if let .param p := k then
+        unless ids.contains k do
+          ids := ids.insert k params.size
+          params := params.push (parameter uses p)
   let allowed := encode (fun p => toJson (ids[Wire.param p]?)) m.admissible
   let mut code := #[]
   for step in m.circuit do
@@ -80,6 +99,13 @@ def ofModel (b : Book) (m : Model) (warning : Option String := none) : Except St
         fields := fields.push choices
   return Json.mkObj [("fields",toJson fields), ("version",toJson 1), ("params",Json.arr params), ("code",Json.arr code),
     ("allowed",allowed), ("relations",toJson relations), ("warning",toJson warning)]
+
+def ofModelChecked (b : Book) (m : Model) (warning : Option String := none) : Evaluation Json := do
+  checkSize m
+  Evaluation.validate .output (encodeModel b m warning)
+
+def ofModel (b : Book) (m : Model) (warning : Option String := none) :=
+  Evaluation.text (ofModelChecked b m warning)
 
 /-- Specialization may be essential for stratification. In that case retain
     the original program, explicitly reporting why facts cannot be edited. -/

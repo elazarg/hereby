@@ -206,6 +206,35 @@ The reviewer tried two additional books. A rail discount revealed one boundary e
 
 ## 18 · How large can a settled question be?
 
-The [structural limits](scale.md#why-count-applications-separately) introduced in W07 stopped two larger books before the requested result could be calculated. The number of open findings is a poor estimate of this work. A rule may have many candidate witnesses even for a settled record.
+The [structural limits](scale.md#why-count-applications-separately) introduced in W07 stopped two larger books before the requested result could be calculated, even with compatible units. The number of open findings is a poor estimate of this work. A rule may have many candidate witnesses even for a settled record.
 
 The [districts regression](../checks/test-backends.py) uses the new application and binding budgets exactly. It checks both the one possible supporting pair and a neighboring district with a single person in both roles. Separate changes exceed each budget by one and expand the formula beyond the unchanged expression budget. All three must fail in grounding without returning an answer.
+
+The independent review added a farm subsidy, a market allocation and a berth rule. The farm test checked all 4,096 grounds, including the one supporting triple. The market test checked 512 grounds and the last eligible vendor. Other tests reached both limits at one head, distinguished two provider subjects and rejected incompatible units and missing mandatory evidence. Exceeding any of the application, binding, input, head, expression and enumeration bounds by one returned a limit with no answer.
+
+### Outside trial
+
+A separate twelve-book suite predates typed quantities and provider subjects. Running it unchanged at `4faedee` and `e034507` gave the same 202 passes and 68 failures. The 31 priority checks stopped during grounding. The [new limits](scale.md#why-count-applications-separately) (`5e7a147`) allowed all 31 to run. Twenty-nine passed. Two expected an unavailable answer on the final decision, while the unavailable answer concerned a premise.
+
+| Run | Passed | Failed | Known gaps | Pending |
+| --- | ---: | ---: | ---: | ---: |
+| Original files, earlier limits | 202 | 68 | 2 | 3 |
+| Original files, revised limits | 231 | 39 | 2 | 3 |
+| Temporary copies with the migrations below | 272 | 0 | 1 | 3 |
+
+The 39 remaining failures in the original files comprise 23 kinship checks, eleven score checks and five expectations about missing evidence. The following changes were confined to temporary copies.
+
+- Kinship gives `Degree` and `Steps` the same unit. The score converts proposal numbers to points with a rate of one point per number and states the rounding tolerance in points. This also let the old single-role sum check run.
+- Each affected `awaiting` expectation names the actual provider subject. In one case a second finding determines whether the unavailable answer matters. Testing both values separately added a check.
+
+The remaining gap asks directly about 20 Boolean parameters. A contract expressing the same existential question passed with diagrams and with SAT after diagram scope reduction. Testing the contrary returned two different separating votes, both replayed. See the [public board example](scale.md#a-wide-claim-and-a-concrete-vote) for the method. Three expectations about supplying rule text and self-defeating enactments were left pending.
+
+**Decision.** Close W16. Keep the separate structural checks and the reference limit. The measured books justify the two adjustments. They establish no worst-case time or memory bound. The outside results document compatibility with an earlier notation. The public acceptance suite remains separate.
+
+### Integration after the follow-ups
+
+The clean build at `5e7a147` passed all 816 source checks in this repository and 39 runner tests. A separate run matched the previous executable at `4faedee` on all 83 CLI requests and on the direct results of 685 source questions, 53 explanations and three expected errors. This comparison includes both output streams and the exit status. The new option-name tests exercise the deliberate difference separately.
+
+The archived implementation agreed on 121 books, 791 readings, 49,068 tuples and 469,822 clause applications. The outside civil-law client at `17aca77` passed its five-book checks. The [interchange suite](../checks/interchange.sh) exercised 39 live snapshots, 42 admission commands, 115 correspondence commands, the two interpretations of the overtime passage, the 72-request amendment report and the comparison of four assessments with five files.
+
+The [report](../examples/decision/REPORT.md) at `ec9d2c1` also checks that widening the notice leaves every approval and entry intact. The retained evidence and approval are unchanged. Running the [offline reader](../examples/decision/impact/README.md) with only the reader code, separate approval and saved evidence reproduced the Markdown byte for byte.

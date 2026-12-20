@@ -1,6 +1,6 @@
 # Work plan after the implementation review
 
-**The eleven stabilization tasks and two follow-ups are complete.** Each milestone received an independent review. A reviewer can compare two books, see which evidence was treated as shared, check which obligations ran and distinguish a negative answer from an excluded record or an unfinished computation.
+**W01–W16 are complete.** Each milestone received an independent review and a test on previously unused books. A reviewer can compare two books, see which evidence was treated as shared, check which obligations ran and distinguish a negative answer from an excluded record or an unfinished computation.
 
 The [implementation review](review.md) gives the starting behavior and runnable counterexamples at `4bcb610`. The [roadmap](roadmap.md#0--reproduce-the-baseline) gives the commands for the current version. The [milestones](milestones.md) record the independent tests, corrections and limits for each group.
 
@@ -25,7 +25,7 @@ The [completed report](../examples/decision/REPORT.md) follows an amendment thro
 | [W13](#w13) | Preserve option-shaped finding names | W01, W11 | Done | Query interface |
 | [W14](#one-amendment-report) | Pilot one amendment report across clients | W05, W06, W12, W13 | Done | Comparison |
 | [W15](#same-case-different-evidence) | Check an assessment against dated cases | W01 | Done | Comparison |
-| [W16](#w16) | Calibrate the grounding limits on larger clients | W07 | Review | Evaluation |
+| [W16](#w16) | Calibrate the grounding limits on larger clients | W07 | Done | Evaluation |
 
 ### Review decisions
 
@@ -35,14 +35,13 @@ The [completed report](../examples/decision/REPORT.md) follows an amendment thro
 | [Did we evaluate the requested question?](milestones.md#13--did-we-evaluate-the-requested-question) | W03, W04, W07, W08, W09 | Validate a reading selector without expanding the other inputs. Keep the failure protocol when the book argument is missing. State what enumeration returns in the kernel. |
 | [Can a second reader check the result?](milestones.md#14--can-a-second-reader-check-the-result) | W05, W06, W11 | Reject a report from another request, contradictory fields and impossible grounds. Keep provider answers distinct by subject. Run replay on every push. |
 | [Can an obligation quietly disappear?](milestones.md#15--can-an-obligation-quietly-disappear) | W12, W13 | Compare with a separate inventory. Check requests for known gaps too. Treat a name in an option pair as data. |
+| [Can an official act on the report?](milestones.md#16--can-the-registrar-act-on-the-available-information) | W14 | An exact report can reveal that no action works. A less informative one may suffice to choose safely. |
+| [Do these records describe the same case?](milestones.md#17--which-records-describe-the-same-case) | W15 | Check which records match. A reassignment can preserve both coverage sets and the number of pairs. |
+| [How much work does one settled question require?](milestones.md#18--how-large-can-a-settled-question-be) | W16 | Allow the larger witness products observed in two outside books. Keep the other structural limits and the enumeration bound. |
 
-[The amendment review](milestones.md#16--can-the-registrar-act-on-the-available-information) closed W14. An exact report can reveal that no available act works. A different report can support a safe choice without revealing every option.
+The [initial integration](milestones.md#integration-after-the-three-reviews) and [follow-up checks](milestones.md#integration-after-the-follow-ups) include source cases, independent program replay, the browser, the archived implementation and separate clients. The [proof inventory](kernel.md#what-a-successful-schedule-certifies) distinguishes guarantees on the ordinary schedule from assumptions still needed for nested alternatives.
 
-The [paired record review](milestones.md#17--which-records-describe-the-same-case) closed W15. Preserving both coverage sets and the number of matches can still conceal a different pairing.
-
-The [combined checks](milestones.md#integration-after-the-three-reviews) include source cases, independent program replay, the browser, the archived implementation and separate clients. The [proof inventory](kernel.md#what-a-successful-schedule-certifies) distinguishes guarantees on the ordinary schedule from assumptions still needed for nested alternatives.
-
-Each group ends with a fresh review and a small set of previously unused books. A reproduced wrong answer, false assurance or unsupported claim blocks that group's sign-off. Fix it and replay the original examples, controls and new case. Record a new question separately if it needs another model or a broader proof. The [pilots](#pilots) stay outside these groups.
+Each group ends with a fresh review and a small set of previously unused books. A reproduced wrong answer, false assurance or unsupported claim blocks that group's sign-off. Fix it and replay the original examples, controls and new case. Record a new question separately if it needs another model or a broader proof. Further [pilots](#pilots) need a concrete client and a test that can detect a wrong answer.
 
 **Shared files.** Integrate one change at a time in `Main.lean`, `Tests.lean`, `Law/Link.lean` and `checks/test-snapshot.cjs`. Keep each implementation and its own tests together. Rerun the combined checks after integration, even when each change passed alone.
 
@@ -192,18 +191,18 @@ The [comparison tests](../checks/test-correspondence.cjs) exercise `--json` as a
 
 ### W16
 
-The first grounding limits were based on the in-tree books. Two older outside clients reach those limits before the evaluator can answer. Measure the application count and witness bindings separately from input cardinality, expression size and the number of Boolean settings. Keep the latter limits fixed.
+The first grounding limits were based on the in-tree books. Two older outside clients exceeded them before the evaluator could answer. The [revised defaults](scale.md#why-count-applications-separately) (`5e7a147`) allow 131,072 applications and 262,144 witness bindings. The limits on input cardinality, expression size and Boolean enumeration remain fixed.
 
-Recheck a priority rule and a kinship calculation. Retain a public test that fits the proposed bounds exactly, checks a particular pair of witnesses and rejects the next application and the next binding independently. Keep the unit and provider checks intact. Compare the original outside fixtures and any migrated examples separately.
+The [public check](../checks/test-backends.py) fits the revised bounds exactly, checks a particular pair of witnesses and rejects the next application and the next binding independently. The [outside trial](milestones.md#18--how-large-can-a-settled-question-be) reports results on the original fixtures and on migrated copies separately.
 
 ## Pilots
 
-A common question ties the next experiments together. Group admitted records by what a person can observe. A verdict is recoverable if it is constant in each group. A safe choice exists if the acceptable actions in each group have a common member. Three records can defeat that test even when every pair admits a common action. A follow-up question splits a group. A change of law can alter the groups, the answers or the available actions independently.
+A common question ties these experiments together. Group admitted records by what a person can observe. A verdict is recoverable if it is constant in each group. A safe choice exists if the acceptable actions in each group have a common member. Three records can defeat that test even when every pair admits a common action. A follow-up question splits a group. A change of law can alter the groups, the answers or the available actions independently.
 
-| Direction | Start after | Smallest useful demonstration |
+| Direction | Status or prerequisite | Smallest useful demonstration |
 | --- | --- | --- |
-| Amendment impact across clients | W05, W06, W12, W13 | [One amendment report](#one-amendment-report) using existing commands and three controls on the trust. |
-| Different descriptions of one case | W01 | Specify [a correspondence between records](design.md#the-same-case-under-a-second-description). Compare a supplied assessment with dates. Show both uncovered sides and one mismatched pair, then recover agreement on the stated overlap. |
+| Amendment impact across clients | Done in W14 | [One amendment report](#one-amendment-report) using existing commands and three controls on the trust. |
+| Different descriptions of one case | Done in W15 | [A correspondence between records](#same-case-different-evidence) compares a supplied assessment with dates. Check unmatched cases on both sides and keep one disagreeing pair. |
 | Explanation and editing | W06, W10 | In the [reader](../views/README.md), link an application to the source and its bindings. Distinguish direct support, a sufficient set of premises and a change that reverses the answer. Include [recursive support](review.md#a-direct-ground-can-depend-on-the-answer) and an edited sentence in both languages. |
 | Larger queries | W07 | Keep shared decision diagrams for one wide condition. Reproduce all smaller answers and domains, compare [symbolic search](scale.md) with enumeration and check an exported witness separately. Measure memory and output size. |
 | Information and power | W06 | Use [observations](../experiments/observations/README.md), [preservation](../experiments/preservation/README.md) and [access](../experiments/access/README.md) to separate what a sender can publish, a recipient can infer and an actor can secure. Retain a pair for lost knowledge and a three-record obstruction for lost choice. |

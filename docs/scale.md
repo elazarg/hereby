@@ -43,6 +43,32 @@ The [board fixture](../experiments/scale/board.law) isolates three failures in t
 
 Two [small counterexamples](review.md#unrelated-work-can-exhaust-the-budget) separate the cost of the question from the work currently requested. Before [W04](work-plan.md#w04), `value` could expand a scope unrelated to its expression. The query now selects dependencies from the grounded quantity. A full `review` can exceed the limit on individual answers even when the domains are already known to be disjoint. [Focusing a quantity](work-plan.md#w04) preserves its result. [`domains`](amendments.md#comparing-admission-alone) compares the same admission predicates and roster while omitting all outcomes and grounds.
 
+### A wide claim and a concrete vote
+
+The board asks whether any vote separates two rules. The following checks use the standard CLI. First verify the existential claim. Then ask the solver for a concrete vote by testing its contrary.
+
+```sh
+law=.lake/build/bin/law
+book=experiments/scale/board.parts
+work=$(mktemp -d)
+cat > "$work/possible.contract" <<'END'
+define possible()
+define difference_exists()
+  under "One separating vote" if possible()
+END
+cat > "$work/agreement.contract" <<'END'
+define separate()
+define agree()
+  under "All decisions coincide" if not separate()
+END
+"$law" --backend diagram verify "$book" "$work/possible.contract"
+"$law" --backend sat --scopes diagram verify "$book" "$work/possible.contract"
+"$law" --backend diagram verify "$book" "$work/agreement.contract" || test "$?" = 2
+"$law" --backend sat verify "$book" "$work/agreement.contract" || test "$?" = 2
+```
+
+The first two commands verify `possible()`, which uses `across some record`. The last two return a replayed vote with at least nine supporters, no permanent objection and at least one permanent member who did not vote in favour. The two solvers may select different votes. Direct reference `ask` on this example still reaches the 16-parameter limit.
+
 ### Before grounding
 
 `law estimate BOOK` counts the work implied by the typed declarations before building any product of rows. Supply an extra quantity to include it. The command prints counts even for a book above the grounding budget and exits 1 in that case. A successful estimate says nothing about admissibility, dependencies or outcomes. Use `check` to build the book.

@@ -24,7 +24,7 @@
 | 15. Retain the intended checks | Would a missing property or a misread finding name be detected? | [Inventory and comparison review](milestones.md#15--can-an-obligation-quietly-disappear) |
 | 16. Combine client findings | Can a second reader explain a loss of choice and tell it from a loss of information? | [Amendment report](milestones.md#16--can-the-registrar-act-on-the-available-information) |
 | 17. Compare different records | Can a supplied judgment and a date calculation agree on one question and differ on another? | [Review of the paired cases](milestones.md#17--which-records-describe-the-same-case) |
-| 18. Calibrate structural limits | Can a large roster with few open questions still be evaluated? | [Grounding trial](work-plan.md#w16) |
+| 18. Calibrate structural limits | Can a large roster with few open questions still be evaluated? | [Grounding calibration](milestones.md#18--how-large-can-a-settled-question-be) |
 
 Milestones 1 and 2 define the first stability target. The two shared calculations have explicit conventions and independent client checks. The outside comparison remains a bounded pilot. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package and a proof of the whole compiler remain separate proposals. [Symbolic checks](scale.md) are opt-in.
 

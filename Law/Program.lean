@@ -56,20 +56,15 @@ def retain (s : Assignment K) (rest : Slice K) : Slice K :=
 def slice (steps : Program K) (ports : List K) : Slice K :=
   steps.foldr retain ⟨[],.ofList ports⟩
 
-/-- A closed expression can still be a count or weighted comparison. -/
-private def constant (e : Expr K) : Option Bool :=
-  if e.vars.isEmpty then some (e.eval fun _ => false) else none
+/-- Specialization with bounds folds even a closed weighted comparison. -/
+private def constant : Expr K → Option Bool
+  | .lit b => some b
+  | _ => none
 
 omit [DecidableEq K] [Hashable K] in
 private theorem constant_correct (e : Expr K) (env : K → Bool) (v : Bool)
     (h : constant e = some v) : e.eval env = v := by
-  unfold constant at h
-  split at h
-  · next he =>
-    rw [← Option.some.inj h]
-    apply Expr.eval_congr
-    simp [List.isEmpty_iff.mp he]
-  · contradiction
+  cases e <;> simp_all [constant,Expr.eval]
 
 /-- Propagate known inputs through the writes in order. A new unknown
     must shadow both an earlier constant and any initial value. -/
@@ -77,7 +72,7 @@ private def propagate (known : K → Option Bool) (writes : Std.HashMap K (Optio
     Program K → Program K → Program K
   | [], acc => acc.reverse
   | step :: rest, acc =>
-    let e := step.value.specialize fun k => writes.getD k (known k)
+    let e := step.value.specialize (fun k => writes.getD k (known k)) (bounds := true)
     propagate known (writes.insert step.target (constant e)) rest ({step with value := e} :: acc)
 
 private theorem propagate_acc (known : K → Option Bool)
@@ -97,7 +92,7 @@ private theorem propagate_correct (known : K → Option Bool)
   | nil => rfl
   | cons s rest ih =>
     rw [propagate, propagate_acc, List.reverse_singleton, List.singleton_append, denote, denote, ih]
-    · simp [Expr.eval_specialize _ _ env agree]
+    · simp [Expr.eval_specialize _ _ env agree true]
     · intro x b h
       rw [Std.HashMap.getD_insert] at h
       by_cases hx : x = s.target
@@ -110,27 +105,46 @@ private theorem propagate_correct (known : K → Option Bool)
 def compile (steps : Program K) (input : K → Expr X) : State K (Expr X) :=
   fill Expr.subst input ∅ steps
 
-/-- One simulation applies to the direct evaluator and the compiler. -/
-private theorem simulate {V : Type} (op : (K → V) → Expr K → V) (see : V → Bool)
-    (law : ∀ f e, see (op f e) = e.eval (fun k => see (f k)))
-    (base : K → V) (writes : Std.HashMap K V) (steps : Program K) (k : K) :
-    see (fill op base writes steps k) =
-      denote steps (fun a => see (writes.getD a (base a))) k := by
-  induction steps generalizing writes with
-  | nil => rfl
+/-- Any interpretation that preserves a relation on one expression preserves
+    it after any sequence of writes, including overwrites of the same key. -/
+private theorem simulate {V : Type} (op : (K → V) → Expr K → V) (R : V → Bool → Prop)
+    (law : ∀ f g, (∀ k, R (f k) (g k)) → ∀ e, R (op f e) (e.eval g))
+    (base : K → V) (writes : Std.HashMap K V) (steps : Program K) (env : K → Bool)
+    (agree : ∀ k, R (writes.getD k (base k)) (env k)) (k : K) :
+    R (fill op base writes steps k) (denote steps env k) := by
+  induction steps generalizing writes env with
+  | nil => exact agree k
   | cons step rest ih =>
-    rw [fill, ih, denote]
-    congr 1
-    funext a
+    rw [fill, denote]
+    apply ih
+    intro a
     rw [Std.HashMap.getD_insert]
     by_cases eq : a = step.target
     · subst a
-      simp [law]
-    · simp [eq, Ne.symm eq]
+      simpa using law _ _ agree step.value
+    · simpa [eq, Ne.symm eq] using agree a
 
 theorem run_correct (steps : Program K) (input : K → Bool) (k : K) :
     run steps input k = denote steps input k := by
-  simpa [run] using simulate Expr.eval id (by intros; rfl) input ∅ steps k
+  apply simulate Expr.eval Eq _ input ∅ steps input (by simp) k
+  intro f g h
+  rw [show f = g from funext h]
+  exact fun _ => rfl
+
+/-- A known Boolean holds for every completion. An unknown result may
+    reflect loose bounds, including correlations between weighted terms. -/
+def analyze (steps : Program K) (known : K → Option Bool) : State K (Option Bool) :=
+  fill (fun f e => constant (e.specialize f (bounds := true))) known ∅ steps
+
+theorem analyze_correct (steps : Program K) (known : K → Option Bool) (env : K → Bool)
+    (agree : ∀ k b, known k = some b → env k = b) (k : K) :
+    ∀ b, analyze steps known k = some b → run steps env k = b := by
+  rw [run_correct]
+  apply simulate (fun f e => constant (e.specialize f (bounds := true)))
+    (fun v x => ∀ b, v = some b → x = b) _ known ∅ steps env (by simpa using agree) k
+  intro f g h e b hb
+  rw [← Expr.eval_specialize e f g h true]
+  exact constant_correct _ g b hb
 
 /-- A query can discard irrelevant steps and vary any unobserved input.
     This holds even for programs writing the same key many times. -/
@@ -176,8 +190,10 @@ theorem residual_correct (steps : Program K) (ports : List K) (known : K → Opt
 theorem compile_correct (steps : Program K) (input : K → Expr X) (env : X → Bool) (k : K) :
     (compile steps input k).eval env =
       denote steps (fun a => (input a).eval env) k := by
-  simpa [compile] using simulate Expr.subst (Expr.eval env)
-    (fun f e => Expr.eval_subst e f env) input ∅ steps k
+  apply simulate Expr.subst (fun q b => q.eval env = b) _ input ∅ steps
+    (fun a => (input a).eval env) (by simp) k
+  intro f g h e
+  rw [Expr.eval_subst, show (fun a => (f a).eval env) = g from funext h]
 
 theorem specialize (steps : Program K) (input : K → Expr X) (env : X → Bool) (q : Expr K) :
     (q.subst (compile steps input)).eval env =

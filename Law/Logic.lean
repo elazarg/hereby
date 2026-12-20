@@ -19,6 +19,24 @@ def Comparison.test (op : Comparison) (x y : Int) : Bool :=
   | .ge => x ≥ y
   | .gt => x > y
 
+/-- A result shared by every integer in the interval. For equality, the
+    endpoints can both fail while an interior point succeeds. -/
+def Comparison.onInterval (op : Comparison) (lo hi t : Int) : Option Bool :=
+  match op with
+  | .lt => if hi < t then some true else if t ≤ lo then some false else none
+  | .le => if hi ≤ t then some true else if t < lo then some false else none
+  | .eq => if lo = t ∧ hi = t then some true else if hi < t ∨ t < lo then some false else none
+  | .ge => if t ≤ lo then some true else if hi < t then some false else none
+  | .gt => if t < lo then some true else if hi ≤ t then some false else none
+
+theorem Comparison.onInterval_correct (op : Comparison) {lo hi t n : Int} {b : Bool}
+    (range : lo ≤ n ∧ n ≤ hi) (h : op.onInterval lo hi t = some b) :
+    op.test n t = b := by
+  cases op <;> simp only [onInterval] at h <;> split at h
+  all_goals try split at h
+  all_goals simp at h
+  all_goals subst b; simp [test]; omega
+
 /-- Signed weights allow quantities on both sides of a comparison.
     The smart constructor below supplies exactly one weight per candidate. -/
 inductive Test where
@@ -143,16 +161,55 @@ private def isLit (v : Bool) : Expr X → Bool
   | .lit b => b == v
   | _ => false
 
-private def reduceGroup (op : Test) (xs : List (Expr X)) : Expr X :=
+private def contribution (q : Expr X) (k : Int) : Int × Int :=
+  match q with
+  | .lit true => (k,k)
+  | .lit false => (0,0)
+  | _ => (min 0 k,max 0 k)
+
+private theorem contribution_bounds (q : Expr X) (k : Int) (w : X → Bool) :
+    (contribution q k).1 ≤ (if q.eval w then k else 0) ∧
+    (if q.eval w then k else 0) ≤ (contribution q k).2 := by
+  cases q with
+  | lit b => cases b <;> simp [contribution, eval]
+  | _ => simp only [contribution]; split <;> omega
+
+/-- Walk operands and weights in lockstep, matching the zip in Test.accepts.
+    Repeated operands may give loose bounds. No independence is assumed. -/
+private def sumBounds : List (Expr X) → List Int → Int → Int → Int × Int
+  | q :: qs, k :: ks, lo, hi =>
+    let (a,b) := contribution q k
+    sumBounds qs ks (lo + a) (hi + b)
+  | _, _, lo, hi => (lo,hi)
+
+private theorem sumBounds_correct (xs : List (Expr X)) (ks : List Int) (lo hi : Int) (w : X → Bool) :
+    let n := (((xs.map (eval w)).zip ks).map fun (b,k) => if b then k else 0).sum
+    (sumBounds xs ks lo hi).1 ≤ lo + n ∧ hi + n ≤ (sumBounds xs ks lo hi).2 := by
+  induction xs generalizing ks lo hi with
+  | nil => simp [sumBounds]
+  | cons q qs ih =>
+    cases ks with
+    | nil => simp [sumBounds]
+    | cons k ks =>
+      have range := contribution_bounds q k w
+      have tail := ih ks (lo + (contribution q k).1) (hi + (contribution q k).2)
+      simp only [sumBounds, List.map_cons, List.zip_cons_cons, List.sum_cons] at tail ⊢
+      omega
+
+private def reduceGroup (bounds : Bool) (op : Test) (xs : List (Expr X)) : Expr X :=
   match op with
   | .all => if xs.any (isLit false) then .lit false
             else if xs.all (isLit true) then .lit true else all xs
   | .any => if xs.any (isLit true) then .lit true
             else if xs.all (isLit false) then .lit false else any xs
-  | op => fold op xs
+  | .linear c t ks =>
+    if bounds then
+      let (lo,hi) := sumBounds xs ks 0 0
+      if let some b := c.onInterval lo hi t then .lit b else fold op xs
+    else fold op xs
 
-private theorem eval_reduceGroup (op : Test) (xs : List (Expr X)) (w : X → Bool) :
-    (reduceGroup op xs).eval w = op.accepts (xs.map (eval w)) := by
+private theorem eval_reduceGroup (bounds : Bool) (op : Test) (xs : List (Expr X)) (w : X → Bool) :
+    (reduceGroup bounds op xs).eval w = op.accepts (xs.map (eval w)) := by
   have lit (b : Bool) (q : Expr X) (h : isLit b q = true) : q.eval w = b := by
     cases q <;> simp_all [isLit, eval]
   cases op with
@@ -180,21 +237,34 @@ private theorem eval_reduceGroup (op : Test) (xs : List (Expr X)) (w : X → Boo
       simp [eval, Test.accepts]
       exact fun x hx => lit false x (List.all_eq_true.mp h x hx)
     exact eval_fold ..
-  | linear => exact eval_fold ..
+  | linear c t ks =>
+    cases bounds with
+    | false => exact eval_fold ..
+    | true =>
+      simp only [reduceGroup, ↓reduceIte]
+      split
+      · next h =>
+        have range := sumBounds_correct xs ks 0 0 w
+        simp only [Int.zero_add] at range
+        exact (c.onInterval_correct range h).symm
+      · exact eval_fold ..
 
 private def reduceNeg : Expr X → Expr X
   | .lit b => .lit (!b)
   | q => .neg q
 
-def specialize (known : X → Option Bool) : Expr X → Expr X
+/-- The linker needs the original aggregate dependencies to check cycles
+    and collect inputs. Enable bounds on the resulting scheduled program. -/
+def specialize (known : X → Option Bool) (e : Expr X) (bounds := false) : Expr X :=
+  match e with
   | .lit b => .lit b
   | .var x => match known x with | some b => .lit b | none => .var x
-  | .neg q => reduceNeg (specialize known q)
-  | .group op _ q => reduceGroup op (List.ofFn fun i => specialize known (q i))
+  | .neg q => reduceNeg (specialize known q bounds)
+  | .group op _ q => reduceGroup bounds op (List.ofFn fun i => specialize known (q i) bounds)
 
 theorem eval_specialize (q : Expr X) (known : X → Option Bool) (w : X → Bool)
-    (agrees : ∀ x b, known x = some b → w x = b) :
-    (q.specialize known).eval w = q.eval w := by
+    (agrees : ∀ x b, known x = some b → w x = b) (bounds := false) :
+    (q.specialize known bounds).eval w = q.eval w := by
   induction q with
   | lit => rfl
   | var x =>
@@ -203,7 +273,7 @@ theorem eval_specialize (q : Expr X) (known : X → Option Bool) (w : X → Bool
     | some b => simp [specialize, h, eval, agrees x b h]
   | neg q ih =>
     simp only [specialize, eval, ← ih]
-    cases specialize known q <;> simp [reduceNeg, eval]
+    cases specialize known q bounds <;> simp [reduceNeg, eval]
   | group op n q ih =>
     simp [specialize, eval_reduceGroup, eval, List.map_ofFn, Function.comp_def, ih]
 

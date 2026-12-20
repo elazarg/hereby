@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const {investigate,runCircuit,pairReadings}=require('./circuit.js');
+require('./check-bounds.cjs');
 
 const html=fs.readFileSync('.lake/audit/index.html','utf8');
 const data=JSON.parse(html.split('const data = ')[1].split(';\nconst byId')[0]);

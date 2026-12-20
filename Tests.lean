@@ -1789,6 +1789,45 @@ yes owes(loan,2)\n"
   reject (source.replace "unit Payment = EUR" "unit Payment = day") "cannot compare"
   IO.println "allocation · two clients, eight amounts, roster gaps, rank, units and a reversed priority"
 
+private def intervals : IO Unit := do
+  let x := Expr.var (0 : Nat)
+  let y := Expr.var 1
+  let signed := [(-3,x),(0,y),(2,y)]
+  let steps : Program Nat := [
+    ⟨2,.linear .ge (-3) signed⟩, ⟨2,.linear .eq 0 signed⟩, ⟨3,.neg (.var 2)⟩,
+    ⟨2,.linear .gt 2 signed⟩, ⟨4,.count .eq 1 [x,.neg x]⟩]
+  let openInputs := fun (_ : Nat) => none
+  let after := fun n => Program.analyze (steps.take n) openInputs
+  expect (after 1 2 == some true && after 2 2 == none && after 3 3 == none &&
+    after 4 2 == some false) "signed endpoints or interior equality on an overwritten cell"
+  for px in [none,some true,some false] do
+    for py in [none,some true,some false] do
+      let known := fun (k : Nat) => if k == 0 then px else if k == 1 then py else none
+      for i in [:steps.length+1] do
+        let part : Program Nat := steps.take i
+        let bounds := part.analyze known
+        let ports := [2,3,4]
+        let reduced := part.residual ports known
+        for on in Decision.settings [0,1] do
+          let w := fun k => (known k).getD (on.contains k)
+          let direct := part.run w
+          let result := reduced.run w
+          for k in ports do
+            expect ((bounds k).all (· == direct k) && result k == direct k)
+              "a compatible completion disagrees with interval analysis"
+  let rule := "define enough()\nunder Threshold if 2 >= count t:T (signed(t))"
+  let m ← get (parse ("type T = a, b\ninput signed(T) open\n" ++ rule))
+  let port := Wire.cell ⟨"enough",[]⟩
+  let q := m.prepare [port]
+  expect (q.parameters.length == 2 && q.parameters == m.parameters [port] && q.steps.length == 1)
+    "a decisive threshold should discard the calculation and retain both inputs"
+  check m "enough()" "always"
+  check m "enough()" "never" {repeal := ["Threshold"]}
+  reject ("type T = a, b\ninput signed(T)\n" ++ rule) "missing signed(a)"
+  reject "type T = a, b\ndefine signed(x:T)\nunder Cycle if 2 >= count t:T (signed(t))" "cycle"
+  reject "type T = a, b\ninput signed(T) open\nassume 2 < count t:T (signed(t))" "no admissible world"
+  IO.println "intervals · signed bounds, interior equality, repeated writes and original scope"
+
 private def prepared : IO Unit := do
   let b ← get (Text.read "type T = a, b
 input seen(T) closed
@@ -2127,6 +2166,7 @@ def main : IO Unit := do
   evidenceAudit
   focused
   prepared
+  intervals
   amendments
   libraries
   duties

@@ -1,38 +1,73 @@
 // Interpreter for Law.Explore. A partially evaluated gate returns true,
 // false, or the index of an unsettled parameter worth splitting on. The
 // index is a hint, never a truth value. A split fixes *every* use of it.
-function evaluateGate(expr, registers){
+function evaluateGate(expr,registers,model){
   if(typeof expr==='number')return registers[expr];
   if(typeof expr==='boolean')return expr;
   const op=expr[0];
   if(op==='!'){
-    const value=evaluateGate(expr[1],registers);
+    const value=evaluateGate(expr[1],registers,model);
     return typeof value==='boolean'?!value:value;
   }
   if(op==='&'||op==='|'){
     const stop=op==='|';
     let result=!stop;
     for(let i=1;i<expr.length;i++){
-      const v=evaluateGate(expr[i],registers);
+      const v=evaluateGate(expr[i],registers,model);
       if(v===stop)return stop;
       if(typeof v==='number')result=v;
     }
     return result;
   }
-  const threshold=BigInt(expr[1]),weights=expr[2];
-  let sum=0n;
+  return evaluateThreshold(expr,registers,model);
+}
+
+// A repeated read of a register has the same value at every occurrence.
+// Trace copies and negations to the original input or gate. Different
+// expressions can suggest the same split, so the hint cannot identify them.
+function evaluateThreshold(expr,registers,model){
+  const [op,raw,weights]=expr,threshold=BigInt(raw);
+  let offset=0n,terms;
   for(let i=0;i<weights.length&&i+3<expr.length;i++){
     if(weights[i]==='0')continue;
-    const v=evaluateGate(expr[i+3],registers);
-    if(typeof v==='number')return v;
-    if(v)sum+=BigInt(weights[i]);
+    let term=expr[i+3];
+    const v=evaluateGate(term,registers,model);
+    if(v===false)continue;
+    let weight=BigInt(weights[i]);
+    if(v===true){offset+=weight;continue}
+    if(typeof v!=='number')throw Error('Invalid comparison operand');
+    // k·¬x = k − k·x. A composite gate is keyed by its array identity.
+    while(true){
+      if(typeof term==='number'&&model&&term>=model.params.length)
+        term=model.code[term-model.params.length];
+      else if(Array.isArray(term)&&term[0]==='!'){
+        offset+=weight;
+        weight=-weight;
+        term=term[1];
+      }else break;
+    }
+    terms??=new Map();
+    const existing=terms.get(term);
+    if(existing)existing.weight+=weight;
+    else terms.set(term,{weight,split:v});
+  }
+  // Every completion lies in [lo,hi]. The endpoints and the integers
+  // between them need not be attainable, so a crossing still needs search.
+  let lo=offset,hi=offset,split;
+  if(terms)for(const t of terms.values()){
+    if(t.weight===0n)continue;
+    if(t.weight<0n)lo+=t.weight;
+    else hi+=t.weight;
+    split??=t.split;
   }
   switch(op){
-    case '<':return sum<threshold;
-    case '<=':return sum<=threshold;
-    case '=':return sum===threshold;
-    case '>=':return sum>=threshold;
-    case '>':return sum>threshold;
+    case '<':return hi<threshold?true:lo>=threshold?false:split;
+    case '<=':return hi<=threshold?true:lo>threshold?false:split;
+    case '=':
+      if(lo===hi)return lo===threshold;
+      return threshold<lo||threshold>hi?false:split;
+    case '>=':return lo>=threshold?true:hi<threshold?false:split;
+    case '>':return lo>threshold?true:hi<=threshold?false:split;
     default:throw Error('Unknown comparison');
   }
 }
@@ -40,9 +75,9 @@ function evaluateGate(expr, registers){
 function runCircuit(model,values){
   if(model.version!==1||values.length!==model.params.length)throw Error('Invalid program');
   const registers=values.map((v,i)=>v??i);
-  const allowed=evaluateGate(model.allowed,registers);
+  const allowed=evaluateGate(model.allowed,registers,model);
   if(allowed===true)
-    for(const expr of model.code)registers.push(evaluateGate(expr,registers));
+    for(const expr of model.code)registers.push(evaluateGate(expr,registers,model));
   return {registers,allowed};
 }
 

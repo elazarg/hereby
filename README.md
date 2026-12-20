@@ -127,7 +127,7 @@ The [interaction experiment](experiments/interaction/README.md) derives what eac
 
 The charge is measured in crowns. The checker rejects a reversal of the sender and recipient roles and a comparison of money with elapsed time. The contract checks a separate promise that each late delivery has exactly one charge. See [types, agreement and contracts](docs/types.md).
 
-A [manifest](docs/types.md#checks-inherited-through-composition) can attach its own checks with `contract FILE`. Run `"$law" verify examples/challenges/dispatch.parts` to check both custody and the signature required for each release. Giving a second file to `verify` tests just that contract. Check the reported obligations against the ones you expect. An [empty contract](docs/review.md#a-contract-can-succeed-with-no-obligations) currently succeeds.
+A [manifest](docs/types.md#checks-inherited-through-composition) can attach its own checks with `contract FILE`. Run `"$law" verify examples/challenges/dispatch.parts` to check both custody and the signature required for each release. Giving a second file to `verify` tests just that contract. Each file needs a declaration or property. Use [`--json` and `--expect FILE`](docs/types.md#keep-a-reviewed-list-of-obligations) to detect a missing obligation. A separate [coverage property](docs/types.md#can-the-trigger-occur) checks whether a release is possible for each parcel.
 
 ## Check a wide record
 

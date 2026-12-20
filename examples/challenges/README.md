@@ -42,6 +42,16 @@ Each deletion loses information. For instance Bo can sign the same parcel at tic
 
 **What could go wrong?** Add a simultaneous second grant from Ada to Cy. The [signature contract](dispatch.contract) alone still passes. The inherited [custody contract](keys.contract) identifies two custodians at tick 1. Its guarantee ends at the last observed tick. To test the consequences of an instruction at tick 2, include tick 3.
 
+**Can a parcel ever be released?** The [optional coverage contract](reachable.contract) asks for at least one admissible release of each parcel. The [blocked scenario](blocked.parts) excludes the only signature for rice. The signature requirement still holds, but the coverage check fails on rice.
+
+```sh
+"$law" verify "$d/reachable.parts" --json
+"$law" verify "$d/blocked.parts"             # exit 2
+"$law" verify "$d/blocked.parts" "$d/dispatch.contract"  # only the signature requirement
+```
+
+See [verification coverage](../../docs/types.md#can-the-trigger-occur) for a way to require the same checks on later runs.
+
 ## Can a vote fail both tests?
 
 [Emergency repairs](repairs.law) require a quorum of six and a two-thirds majority. Four vote in favor and one against. Should abstentions count in the denominator? Keep the five votes fixed and vary the roll.

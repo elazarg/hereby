@@ -1,0 +1,2 @@
+# The only possible signature on rice is excluded in this scenario.
+assume not signed(@rice,@Bo,@1)

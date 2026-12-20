@@ -9,13 +9,13 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | ID | Deliverable | Needs | State | Owner |
 | --- | --- | --- | --- | --- |
 | [W01](#w01) | Check shared evidence before comparison | — | Review | Comparison |
-| [W02](#w02) | Detect an empty contract and expose what ran | — | Active | Verification |
-| [W03](#w03) | Carry typed failures to the command boundary | — | Ready | Query interface |
-| [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Ready | Linking |
+| [W02](#w02) | Detect an empty contract and expose what ran | — | Review | Verification |
+| [W03](#w03) | Carry typed failures to the command boundary | — | Active | Query interface |
+| [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Active | Linking |
 | [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Waiting | Comparison |
 | [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Design | Query interface |
 | [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Measure first | Evaluation |
-| [W08](#w08) | Automate a reproducible baseline | — | Ready | Integration |
+| [W08](#w08) | Automate a reproducible baseline | — | Active | Integration |
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Active | Proofs |
 | [W10](#w10) | Test the consequences of omissions in the source books | — | Review | Source audit |
 | [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Capture behavior | Integration |
@@ -63,7 +63,7 @@ For integration run `bash checks/stability.sh`. Before closing a group of change
 
 ### W01
 
-[Evidence correspondence](amendments.md#when-a-finding-moves) applies to focused comparisons and saved reviews. [Tests](../checks/test-correspondence.cjs) include moving a signed alias, qualification of the second record and damage to declarations. The Overtime lock was reviewed again. Both source programs, selected readings, four projections, verification and both changed answers and grounds are unchanged.
+[Evidence correspondence](amendments.md#when-a-finding-moves) (`d1f0885`) applies to focused comparisons and saved reviews. [Tests](../checks/test-correspondence.cjs) include moving a signed alias, qualification of the second record and damage to declarations. The Overtime lock was reviewed again. Both source programs, selected readings, four projections, verification and both changed answers and grounds are unchanged.
 
 **Check shared evidence.** Start with [days versus money](review.md#shared-names-can-hide-incompatible-evidence). In [Review](../Law/Review.lean), retain the typed declarations for the parameters that survive focusing, including inputs to assumptions and grounds. Check the ordered roles, sorts, carriers, units and categories of shared pending cells. Check the subject of a shared provider key and the sorts of shared witnesses. Make the assumption behind a repeated finding name visible even when types agree.
 
@@ -73,6 +73,8 @@ For integration run `bash checks/stability.sh`. Before closing a group of change
 - Extend [snapshot tests](../checks/test-snapshot.cjs). Specify which checks can be repeated from a saved interface and which require the original assembly. Keep the [v1 fixtures](../checks/fixtures/v1) replayable. A reviewer still decides whether two compatible fields refer to the same event.
 
 ### W02
+
+The [verification report](types.md#keep-a-reviewed-list-of-obligations) checks one inventory across reference, diagram and SAT. The [dispatch example](types.md#can-the-trigger-occur) separates safety from reachability. An accepted inventory fixes selected requirements, rosters and typed property heads. It leaves the proof obligations' bodies and the evidence open for revision.
 
 **Make verification coverage observable.** Check for an obligation when loading each [contract](../Law/Contract.lean), including contracts inherited via [composition](../Law/Compose.lean). Use the same rule on the [backend paths](../LawSearch/CLI.lean). Count roster, unit, category and interface requirements as well as properties.
 
@@ -133,7 +135,7 @@ For integration run `bash checks/stability.sh`. Before closing a group of change
 
 ### W10
 
-The [receipt log](../cases/il-contracts/REVIEW.md) admits four of eight settings for three disputed times. The [House roll](../cases/us-contingent-election/REVIEW.md) admits six of eight for two selections and one absence. Both client checks detect a misplaced row. The receipt example also exposed a binder that read as withdrawal time when it meant acceptance. Both languages now distinguish giving and receipt. The House case has no published projection.
+In `c0fe31c` the [receipt log](../cases/il-contracts/REVIEW.md) admits four of eight settings for three disputed times. The [House roll](../cases/us-contingent-election/REVIEW.md) admits six of eight for two selections and one absence. Both client checks detect a misplaced row. The receipt example also exposed a binder that read as withdrawal time when it meant acceptance. Both languages now distinguish giving and receipt. The House case has no published projection.
 
 **Audit completeness claims.** Start with [withdrawal notices](../cases/il-contracts/REVIEW.md) and the [House roll](../cases/us-contingent-election/REVIEW.md). Use the notice at the time of receipt in [the withdrawal cases](../cases/il-contracts/contracts.cases) and the deciding New York ballot in [the election cases](../cases/us-contingent-election/house.cases). Record the source, responsible party, key, period and reason omissions count as negative. Follow [the author procedure](formalization.md#challenge-a-completeness-claim).
 

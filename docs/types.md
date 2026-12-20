@@ -91,14 +91,13 @@ Double quotes protect unit names that could be read as numbers or quotients. In 
 
 Each definition with clauses in the contract is a fresh property. It must hold for every tuple of its head in every admissible record of this book. Properties can use ordinary quantifiers, counts, other properties and comparisons across records. The contract cannot add evidence or assumptions. All provisions are enabled. The book's roster, evidence and assumptions bound this guarantee. As for ordinary questions, enumeration can report a resource limit.
 
-**Check what ran.** An [empty contract](review.md#a-contract-can-succeed-with-no-obligations) currently exits successfully on every backend. Compare the selected files, declarations and reported properties with the client's intended checks. Signature count alone can mislead in both directions. An interface can require no properties, and a contract containing only properties can report `matched 0 signatures`. For example, reference verification of `examples/challenges/dispatch.parts` should check `unique_custody` on three tuples and `signed_release` on two.
+Each supplied contract needs at least one declaration or property. A single `unit` line, a roster or a bare signature is enough. A comment-only or zero-byte file is an error, even beside a valid contract. The verifier names each selected source and lists its requirements. A contract with properties alone can report `matched 0 signatures`.
 
-The [delivery contract](../examples/typed/delivery.contract) checks uniqueness and coverage separately. Delete 15 from the possible charges and the book is still well typed. The missing amount prevents the rule from deriving any charge in the later record. The verifier reports
+The [delivery contract](../examples/typed/delivery.contract) checks uniqueness and coverage separately. Delete 15 from the possible charges and the book is still well typed. The missing amount prevents the rule from deriving any charge in the later record. After the declarations, the reference verifier reports
 
 ```text
-matched 2 signatures
 verified unique on 4 tuples in all admissible records
-contract failed at covered(Ada, Bo, Box) on [?later=true]
+contract failed at covered(Ada, Bo, Box) on [?later=true] · tuple 2 of 4
 ```
 
 The [impartiality contract](../examples/typed/impartial.contract) checks a whole enactment. Run it against the grant proposal with its personal preference.
@@ -122,6 +121,45 @@ contract dispatch.contract
 
 Resolve each path relative to the declaring manifest. Use `contract FILE lexicon DICTIONARY` for a different keyword vocabulary. Write the properties against the assembled names, including any namespace and context arguments. Each contract sees only the assembled book and its own properties. A book cannot call the tests and one contract cannot supply an input to another.
 
-Loading checks signatures and types. Run `law verify BOOK` to evaluate **all** inherited, local and library contracts in the supplied scenario. Failed properties leave counterexamples available to ordinary queries. `law verify BOOK FILE` selects only that file. Exporting flat source omits manifest obligations, so keep the original manifest when auditing a composition.
+Loading checks signatures and types. Run `law verify BOOK` to evaluate **all** inherited, local and library contracts in the supplied scenario. Failed properties leave counterexamples available to ordinary queries. `law verify BOOK FILE` selects **only that file**. The loader still checks the attached declarations and property types. The report lists the attached contracts whose properties it skipped. Exporting flat source omits manifest obligations, so keep the original manifest when auditing a composition.
 
 For example, [keys.parts](../examples/challenges/keys.parts) requires a single custodian at each tick. [Dispatch](../examples/challenges/dispatch.parts) adds a check on who signed a release. A second simultaneous grant can give two people custody even though every release has an authorized signature.
+
+### Can the trigger occur?
+
+An implication holds whenever its premise is false. If an audit also needs a scenario that exercises the rule, add a separate property. The [dispatch rule](../examples/challenges/dispatch.contract) requires an authorized signature whenever a parcel is released. The [extra check](../examples/challenges/reachable.contract) asks whether release is possible for **each** parcel.
+
+```text
+define release_possible(x:Parcel)
+  under "Exercise each parcel" if across some record (released(x))
+```
+
+```sh
+law=.lake/build/bin/law
+"$law" verify examples/challenges/reachable.parts
+"$law" verify examples/challenges/blocked.parts
+```
+
+The first book admits a release of tea and a release of rice. They may occur in different records. In the second book an [assumption](../examples/challenges/blocked.law) excludes the only possible signature for rice. Both original properties still pass. The extra check fails at `release_possible(rice)` with exit 2. Use `across some record (some x:Parcel (released(x)))` in a nullary property if a single example for **any** parcel suffices.
+
+### Keep a reviewed list of obligations
+
+```sh
+law=.lake/build/bin/law
+book=examples/challenges/dispatch.parts
+"$law" verify "$book" --json > .lake/dispatch.verify.json
+python3 -m json.tool .lake/dispatch.verify.json
+"$law" --backend diagram verify "$book" --expect .lake/dispatch.verify.json
+```
+
+Review the inventory before accepting it. `--expect FILE` takes a saved report or just its `obligations` array. It checks the selected contracts before search. Removing a property from a nonempty file, losing a signature, or changing a roster while keeping the same number of people all give exit 1. Selecting just `dispatch.contract` against this inventory also fails because it omits the inherited custody check.
+
+Each entry separates explicit `declarations` from the `observed` interface and lists the typed heads and tuple counts of its `properties`. The observed interface records the ports required or directly referenced by the contract, their categories, and the relevant roles, carriers, units and rosters. This optional comparison can therefore detect a change of carrier even for a contract that allows the book to choose its roster. It respects contract boundaries and repeated attachments. Moving a file, reordering properties or switching backends leaves the inventory unchanged. It does not pin clause bodies, assumptions or evidence. Retain the reviewed sources for those comparisons.
+
+On every backend, `--json` emits a `law.verify/1` report. A completed report includes the backend, selection (`attached` or `explicit`), skipped sources and one result in `contracts` for each entry of `obligations`, in the same order. Match properties within an entry by name. The typed head determines `tuples`. Before searching a property the verifier checks that each tuple of its head occurs exactly once. It stops at the first failing tuple of each property, so `checked` counts the tuples actually tested, including that failure. A non-null `failure` contains the tuple and the focused settings replayed on the linked model. A failure of an `across` property shows the current record at which the quantified claim is false.
+
+| Status | Exit | Meaning |
+| --- | --- | --- |
+| `verified` | 0 | All selected declarations matched and every property tuple passed. |
+| `counterexample` | 2 | At least one property failed. Check each property's `failure`. |
+| `error` | 1 | The request or evaluation failed. See `diagnostic`. No completed verification is reported. |

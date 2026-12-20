@@ -248,8 +248,8 @@ def withLibraries (parts : List Part) (supply extend : List String)
     let checked ← a.book.elaborate
     for (name,spec) in contracts do
       let validate := do
-        let (_,tests) ← checked.prepareContract spec
-        discard <| {a.book with relations := a.book.relations ++ tests}.elaborate
+        let c ← checked.prepareContract spec
+        discard <| c.combined.elaborate
       validate.mapError fun e => s!"contract for {name} — {e}"
   return {a with instances, contracts}
 
@@ -374,7 +374,7 @@ def load (path : System.FilePath) : IO Assembly := do
       if kind == "contract" then
         if opts.scope.isSome || !opts.rest.isEmpty then
           throw (IO.userError s!"{loc} — expected contract PATH [lexicon PATH]")
-        let spec ← checked file (Text.read (← IO.FS.readFile (dir / file)) lex)
+        let spec ← checked file (Text.readContract (← IO.FS.readFile (dir / file)) lex)
         contracts := contracts.push (file,spec)
         continue
       let category ← checked loc (layer kind)

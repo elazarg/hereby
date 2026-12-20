@@ -1,4 +1,4 @@
-import LawSearch.Challenges
+import LawSearch.Verify
 import LawSearch.Reference
 import Lean.Util.Path
 
@@ -49,29 +49,6 @@ def select (args : List String) (bundled : Option String := none) : IO (Backend 
     | exe => pure (Search.Solver.external exe)
   return (.sat s (scopes == some "diagram"),tail)
 
-private def verify (engine : Engine) (a : Compose.Assembly) (spec : Option String) : IO UInt32 := do
-  let b ← IO.ofExcept a.book.elaborate
-  let contracts ← match spec with
-    | some file => do pure [(file,← IO.ofExcept (Text.read (← IO.FS.readFile file)))]
-    | none => pure a.contracts
-  if contracts.isEmpty then throw (IO.userError "no attached contracts, specify a contract file")
-  let mut failed := false
-  for (name,contract) in contracts do
-    let report ← try engine.counterexample b contract
-      catch err => throw (IO.userError s!"{name} — {err}")
-    if spec.isNone then IO.println name
-    IO.println s!"matched {report.signatures} signatures · {engine.name}"
-    for (property,n) in report.passed do
-      IO.println s!"  {property} · {n} {if n == 1 then "tuple" else "tuples"} · no counterexample"
-    for (a,on) in report.failures do
-      IO.println s!"contract failed at {a} · replayed"
-      for (p,v) in on do IO.println s!"  {p} = {v}"
-      failed := true
-    if report.failures.isEmpty then
-      if report.refutations == 0 then IO.println "no property tuples to test"
-      else IO.println s!"No counterexample in the encoding · {engine.refutation report.refutations}"
-  return if failed then 2 else 0
-
 private def preserve (engine : Option Engine) (b : Book) (r : Observations.Request) : IO UInt32 := do
   if let some e := engine then
     if let some d ← e.preserve b r then
@@ -100,20 +77,11 @@ def check (backend : Backend) (load : String → IO Compose.Assembly)
     (args : List String) : IO UInt32 := do
   match args with
   | "verify" :: file :: names =>
-    unless names.length ≤ 1 do throw (IO.userError "expected verify BOOK [CONTRACT]")
-    let a ← load file
-    if let some e := backend.engine then return ← verify e a names.head?
-    if let [spec] := names then
-      let b ← IO.ofExcept a.book.elaborate
-      let contract ← IO.ofExcept (Text.read (← IO.FS.readFile spec))
-      let result ← IO.ofExcept (b.verify contract)
-      for line in result.lines do IO.println line
-      return if result.passed then 0 else 2
-    let results ← IO.ofExcept a.verify
-    for (name,result) in results do
-      IO.println name
-      for line in result.lines do IO.println ("  " ++ line)
-    return if results.all (·.2.passed) then 0 else 2
+    let id := match backend with
+      | .reference => "reference"
+      | .sat .. => "sat"
+      | .diagram => "diagram"
+    Verify.run id backend.engine load file names
   | "forget" :: file :: result :: columns =>
     let json := columns.getLast? == some "--json"
     let cols := if json then columns.dropLast else columns

@@ -23,7 +23,7 @@ law transcribe BOOK LEXICON
 law check BOOK
 law types BOOK ['quantity']
 law concepts BOOK [BOOK ...]
-law [BACKEND] verify BOOK [CONTRACT]
+law [BACKEND] verify BOOK [CONTRACT] [--expect FILE] [--json]
 BACKEND = --backend reference (default) | --backend diagram | --backend sat [--solver cadical|EXECUTABLE] [--scopes expand|diagram]
 Symbolic backends are experimental. Only reference counts records and summaries.
 law possible BOOK [--json]

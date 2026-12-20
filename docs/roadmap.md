@@ -2,7 +2,7 @@
 
 **First make an existing book safe to question, change and compare.** The near-term deliverable is a finite reference implementation with inspectable assumptions and reproducible answers. The [design](design.md) sets out the domains and boundaries. This plan orders work by what can invalidate a result.
 
-**Next work.** The [implementation review](review.md) found that compatible outputs can hide incompatible evidence and an empty contract can pass. Start with those two cases. The [work plan](work-plan.md) tracks ownership, dependencies, acceptance checks and proposed extensions. The milestones below describe the scope of earlier work.
+**Next work.** The [implementation review](review.md) found that compatible outputs can hide incompatible evidence and an empty contract can pass. The [amendment](amendments.md#when-a-finding-moves) and [verification](types.md#keep-a-reviewed-list-of-obligations) guides describe the changes that address both. The [work plan](work-plan.md) tracks ownership, dependencies, acceptance checks and proposed extensions. The milestones below describe the scope of earlier work.
 
 | Milestone | Decision it enables | State |
 | --- | --- | --- |

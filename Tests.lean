@@ -657,6 +657,25 @@ private def languages (terms : String) : IO (Prose.Vocabulary × Prose.Vocabular
   let words ← IO.FS.readFile ("views/" ++ terms)
   return (← get (Prose.vocabulary "en" grammar words),← get (Prose.vocabulary "he" grammar words))
 
+private def contractCoverage (b : CheckedBook) (contract : Book) : IO Unit := do
+  bad (b.verify {}) "empty contract"
+  bad (Text.readContract "# missing obligations") "empty contract"
+  let unitOnly ← get (b.verify (← get (Text.read "unit Amount = crown")))
+  expect (unitOnly.passed && unitOnly.declarations == ["unit Amount = crown"] &&
+    unitOnly.properties.isEmpty) "omitted a unit-only obligation"
+  let plan ← get (b.prepareContract contract)
+  let model ← get (← get (← get plan.request).reference).expand
+  let first :: second :: rest := model.outputs | throw (IO.userError "missing test tuples")
+  let damaged := fun outputs => plan.check (m := IO) {model with outputs} (fun _ => pure none)
+  bad (← damaged (second :: rest)) "property tuples"
+  bad (← damaged (first :: first :: rest)) "duplicate property tuple"
+  bad (← damaged ({first with name := "other"} :: second :: rest)) "property tuples"
+  bad (← damaged ({first with args := []} :: second :: rest)) "wrong arity"
+  let outside := {first with args := "Unknown" :: first.args.drop 1}
+  bad (← damaged (outside :: second :: rest)) "outside Sender"
+  let bogus ← plan.check model (fun _ => pure (some []))
+  bad bogus "failed witness replay"
+
 private def typedBooks : IO Unit := do
   let src ← IO.FS.readFile "examples/typed/delivery.law"
   let book ← get (Text.read src)
@@ -698,6 +717,7 @@ private def typedBooks : IO Unit := do
   let contract ← get (Text.read script)
   let verified ← get (b.verify contract)
   expect (verified.passed && verified.signatures == 2 && verified.properties.length == 2) "contract did not check both properties"
+  contractCoverage b contract
   let emitted ← get (Text.write b.contract)
   discard <| get (b.verify (← get (Text.read emitted)))
   -- A complete export preserves the dimensions of client expressions,

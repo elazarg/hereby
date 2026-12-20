@@ -52,6 +52,7 @@ private def Template.validate (t : Template) : Except String Unit := do
   for name in t.sorts do
     unless used.contains name do throw s!"unused sort parameter {name}"
   for i in b.inputs do i.checkRoles
+  if let some spec := t.contract then spec.checkContract
   let spec := t.contract.getD {}
   unless (spec.inputs.map Input.name).Nodup && (spec.categories.map Prod.fst).Nodup do
     throw "duplicate declaration in contract"
@@ -196,12 +197,12 @@ def load (path : System.FilePath) : IO Template := do
     fields := (key,args) :: fields
   let some [identity] := fields.lookup "concept" | throw (IO.userError s!"{path} — missing concept")
   let some [file] := fields.lookup "rules" | throw (IO.userError s!"{path} — missing rules")
-  let read := fun (f : String) => do
-    match Text.read (← IO.FS.readFile (dir / f)) with
+  let read := fun (parse : String → Except String Book) (f : String) => do
+    match parse (← IO.FS.readFile (dir / f)) with
     | .ok b => pure b
     | .error e => throw (IO.userError s!"{dir / f} — {e}")
-  let contract ← ((fields.lookup "contract").bind List.head?).mapM read
+  let contract ← ((fields.lookup "contract").bind List.head?).mapM (read (Text.readContract ·))
   let terms := ((fields.lookup "terms").getD []).map fun (f : String) => dir / f
-  return ⟨identity,(fields.lookup "sorts").getD [],← read file,contract,terms⟩
+  return ⟨identity,(fields.lookup "sorts").getD [],← read (Text.read ·) file,contract,terms⟩
 
 end Law.Library

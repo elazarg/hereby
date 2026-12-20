@@ -6,7 +6,7 @@ open Law
 namespace Law.Scale
 
 def usage := "check.sh [--backend reference|sat|diagram] [--solver cadical|EXECUTABLE] " ++
-  "[--scopes expand|diagram] (BOOK 'question(...)' [OPTIONS] | verify BOOK [CONTRACT] | " ++
+  "[--scopes expand|diagram] (BOOK 'question(...)' [OPTIONS] | verify BOOK [CONTRACT] [--expect FILE] [--json] | " ++
   "forget BOOK RESULT INPUT.ROLE ... [--json] | preserve " ++ Observations.usage ++ ")"
 
 def options : List String → Except String Law.Options

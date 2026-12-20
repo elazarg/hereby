@@ -33,14 +33,14 @@ The [Wednesday example](../../books/mandate.law) gives an unconditional yes with
 | One output tuple | Domain and decision tree | Search both polarities, replay each example | Always, never or depends |
 | `--without LABEL`, `--vary LABEL` | Yes | Yes | Yes |
 | `--all NAME`, `--some NAME` | Yes | Unsupported | Yes |
-| `--json` last | Existing complete answer and grounds | Unsupported | Shared diagram with domain and grounds |
-| `verify BOOK [CONTRACT]` | Reference verification | Search for a counterexample | Search for a counterexample |
+| `--json` for one output tuple | Existing complete answer and grounds | Unsupported | Shared diagram with domain and grounds |
+| `verify BOOK [CONTRACT] [--expect FILE] [--json]` | Reference verification | Search for a counterexample | Search for a counterexample |
 | `forget BOOK RESULT INPUT.ROLE ...` | Counts and possible pair | Search for a pair | Search for a pair |
 | `preserve BOOK Q... --from S... [--grounds]` | Exact counts and possible pair | Search for a pair | Search for a pair |
 | Wide assumptions | Up to 16 varying bits | Check a proposed model | Check a path through the domain |
 | `across` in a rule | Explicit replay | Explicit replay or `--scopes diagram` | Direct quantification |
 
-With no contract filename, `verify` checks the manifest's full list of inherited and local contracts. With a filename, it checks just that contract. The check stops at the first failure per property and reports every failing property. A contract cannot supply evidence or assumptions. For `forget`, a completed search exits 0 whether or not a role matters. Symbolic `--json` includes the backend and the same `difference` as reference mode, without counts.
+With no contract filename, `verify` checks the manifest's full list of inherited and local contracts. With a filename, it checks just that contract. The check stops at the first failure per property and reports every failing property. All three backends can [report and compare coverage](../../docs/types.md#keep-a-reviewed-list-of-obligations). A contract cannot supply evidence or assumptions. For `forget`, a completed search exits 0 whether or not a role matters. Symbolic `--json` includes the backend and the same `difference` as reference mode, without counts.
 
 A witness is one possible assignment. A value supplied for an awaiting fact does not settle that fact. A single query exits 0 on a completed search, including when both answers are possible. For `verify` and `preserve`, exit 2 reports a replayed failure and exit 0 reports no failure found by the selected method. Exit 1 indicates an error such as an impossible domain, exhausted budget or unsupported operation. No backend silently falls back to another.
 

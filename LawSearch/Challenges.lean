@@ -41,9 +41,7 @@ private def diagramTests (m : Model) : IO Refute := do
     if bad == 0 then return none
     let on ← {d with store}.witness bad
     let ps := m.parameters [.cell a]
-    let w := Decision.overlay ps on.contains (Law.Options.base {})
-    unless m.admissible.eval w && !m.run w (.cell a) do throw "failed diagram witness replay"
-    return some (ps.map fun p => (p,w p))
+    return some (ps.map fun p => (p,on.contains p))
 
 def diagram : Engine where
   name := "diagram"
@@ -56,32 +54,15 @@ def diagram : Engine where
     return some (← t.replay x y)
   refutation := fun n => if n == 1 then "1 empty counterexample diagram" else s!"{n} empty counterexample diagrams"
 
-structure ContractReport where
-  signatures : Nat
-  refutations : Nat
-  passed : List (String × Nat)
-  failures : List (Atom × Settings)
+/-- Search each tuple in the same order as the reference interpreter.
+    The engine also checks the witness or the absence of a counterexample. -/
+def Engine.verify (e : Engine) (c : PreparedContract) : IO Verification := do
+  let m ← e.link (← IO.ofExcept c.request)
+  IO.ofExcept (← c.check m (← e.refute m))
 
-/-- As in Law.verify, test each property independently until its first
-    failure. Report every failing property, even in an inherited contract. -/
 def Engine.counterexample (e : Engine) (book : CheckedBook) (contract : Book) :
-    IO ContractReport := do
-  let (signatures,tests,request) ← IO.ofExcept (book.requestContract contract)
-  let m ← e.link request
-  let refute ← e.refute m
-  let mut failures := #[]
-  let mut count := 0
-  let mut passed := #[]
-  for name in tests do
-    let targets := m.outputs.filter (·.name == name)
-    let start := count
-    for a in targets do
-      if let some on ← refute a then
-        failures := failures.push (a,on)
-        break
-      count := count + 1
-    if count - start == targets.length then passed := passed.push (name,targets.length)
-  return ⟨signatures,count,passed.toList,failures.toList⟩
+    IO Verification := do
+  e.verify (← IO.ofExcept (book.prepareContract contract))
 
 /-- Compile relational projection to a collection of disjunctions. A
     shortened input key cannot be a source cell because each input has

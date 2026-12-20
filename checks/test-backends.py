@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import shutil
 from subprocess import run
 from tempfile import TemporaryDirectory
 
@@ -73,7 +74,165 @@ def check_reports(tmp, sat):
                code=2, contains="answers differ for required(")
 
 
+def check_verification(tmp, sat):
+    """Portable inventories, valid declaration-only contracts and non-vacuity."""
+    def write(name, text):
+        path = tmp / name
+        path.write_text(text)
+        return path
+
+    base = """type T = 1, 2
+unit T = day
+input provided(t:T) open
+category provided = Event
+define ok(t:T)
+  under Rule if provided(t)
+"""
+    book = write("days.law", base)
+    money = write("money.law", base.replace("day", "EUR"))
+    changed = write("roster.law", base.replace("1, 2", "1, 3"))
+    blank = write("blank.contract", "")
+    comment = write("comment.contract", "# intended checks\n")
+    unit = write("unit.contract", "unit T = day")
+    roster = write("roster.contract", "type T = 1, 2")
+    port = write("port.contract", "define ok(t:T)")
+    echo = "define echo(t:T)\n  under Echo if not provided(t) or ok(t)\n"
+    reverse = "define reverse(t:T)\n  under Other if provided(t) or not ok(t)\n"
+    signature = "input provided(t:T) open\ncategory provided = Event\n"
+    full = write("both.contract", signature + echo + reverse)
+    moved = write("moved.contract", signature + reverse + echo)
+    deleted = write("deleted.contract", signature + echo)
+    stripped = write("stripped.contract", echo + reverse)
+    unclassified = write("unclassified.contract", "input provided(t:T) open\n" + echo + reverse)
+    revised = write("revised.law", base.replace("unit T = day", "unit T = hour * day / hour"))
+    malformed = write("bad.json", "not JSON")
+    extra = write("extra.json", "[]")
+    wrong = write("wrong.contract", """define deny(t:T)
+  under No if not provided(t)
+define require(t:T)
+  under Yes if provided(t)
+""")
+    write("valid.parts", "book days.law\ncontract unit.contract\n")
+    inherited = write("empty.parts", "include valid.parts\ncontract blank.contract\n")
+    for ext in ("lib", "law", "contract"):
+        shutil.copy(ROOT / "library" / f"performance.{ext}", tmp)
+    write("empty.lib", (tmp / "performance.lib").read_text().replace(
+        "performance.contract", "blank.contract"))
+    write("duties.law", """type Petition = park
+input original(Petition) closed
+category original = Obligation
+input appeal(Petition) closed
+category appeal = Obligation
+input served(Petition) closed
+category served = Conduct
+yes original(park)
+yes served(park)
+""")
+    client = write("client.contract", """define service_counts(p:Petition)
+  under Client if not original(p) or not served(p) or work.met(p)
+""")
+    parts = """book duties.law
+use performance.lib as work
+bind work.Subject Petition
+bind work.required appeal
+bind work.conforms served
+"""
+    misbound = write("library.parts", parts)
+    joint = write("joint.parts", parts + "contract client.contract\n")
+    correct = write("correct.parts", parts.replace("required appeal", "required original")
+                    + "contract client.contract\n")
+    bad_library = write("bad-library.parts", parts.replace("performance.lib", "empty.lib"))
+    inventory = write("reference.json", invoke("verify", book, full, "--json"))
+    expected = json.loads(inventory.read_text())["obligations"]
+    assert expected[0]["declarations"] == ["category provided = Event", "input provided(t:T) open"]
+    assert {"type T = 1, 2", "unit T = day"} <= set(expected[0]["observed"])
+    assert [p["name"] for p in expected[0]["properties"]] == ["echo", "reverse"]
+    lock = write("obligations.json", json.dumps(expected))
+    dispatch = ROOT / "examples/challenges"
+    for method in ["reference", "diagram"] + (["sat"] if sat else []):
+        def verify(*args, code=0):
+            out = invoke("--backend", method, "verify", *args, "--json", code=code)
+            data = json.loads(out)
+            assert data["format"] == "law.verify/1" and data["backend"] == method
+            assert data["status"] == {0: "verified", 1: "error", 2: "counterexample"}[code]
+            if code == 1:
+                assert "contracts" not in data and data["diagnostic"]
+            return data
+
+        for args, source in [((book, blank), blank), ((book, comment), comment),
+                             ((inherited,), blank), ((inherited, full), blank),
+                             ((bad_library,), blank)]:
+            error = verify(*args, code=1)["diagnostic"]
+            assert source.name in error and "empty contract" in error
+        invoke("--backend", method, "verify", book, blank, code=1, contains=blank.name)
+        assert "no attached contracts" in verify(book, code=1)["diagnostic"]
+        for file, declaration, count in [(unit, "unit T = day", 0), (roster, "type T = 1, 2", 0),
+                                         (port, "define ok(t:T)", 1)]:
+            result = verify(book, file)
+            assert result["obligations"][0]["declarations"] == [declaration]
+            assert result["contracts"] == [{"source": str(file), "signatures": count,
+                                            "declarations": 1, "properties": []}]
+        assert "expected unit T = day" in verify(money, unit, code=1)["diagnostic"]
+        assert "domain mismatch" in verify(changed, roster, code=1)["diagnostic"]
+        assert verify(book, moved, "--expect", inventory)["obligations"] == expected
+        assert verify(book, moved, "--expect", lock)["obligations"] == expected
+        verify(revised, full, "--expect", lock)
+        for target, contract, missing in [(book, deleted, "reverse"),
+                                          (book, unclassified, "category provided = Event"),
+                                          (book, stripped, "declarations"),
+                                          (money, full, "unit T = day"),
+                                          (changed, full, "type T = 1, 2")]:
+            verify(target, contract)
+            error = verify(target, contract, "--expect", lock, code=1)["diagnostic"]
+            assert "missing or changed contract obligations" in error and missing in error
+        assert "unexpected contract" in verify(book, full, "--expect", extra, code=1)["diagnostic"]
+        assert "bad.json" in verify(book, full, "--expect", malformed, code=1)["diagnostic"]
+        verify(book, full, "--expect", lock, "--expect", lock, code=1)
+        verify(book, full, "--expect", code=1)
+        verify(book, full, "--json", code=1)
+        result = verify(book, wrong, code=2)["contracts"][0]
+        assert [p["name"] for p in result["properties"]] == ["deny", "require"]
+        for p, value in zip(result["properties"], (True, False)):
+            assert (p["checked"], p["tuples"]) == (1, 2)
+            assert p["failure"] == {"tuple": p["name"] + "(1)", "replayed": True,
+                                    "settings": [{"pending": "provided(1)", "value": value}]}
+
+        # A valid library instance can be connected to the wrong obligation.
+        library = verify(misbound)["contracts"]
+        assert len(library) == 1 and library[0]["source"] == "duty.performance@1 as work"
+        assert verify(correct)["status"] == "verified"
+        together = verify(joint, code=2)["contracts"]
+        assert together[0] == library[0]
+        assert together[1]["properties"][0]["failure"]["tuple"] == "service_counts(park)"
+        alone = verify(misbound, client, code=2)
+        assert alone["selection"] == "explicit" and alone["skipped"] == [library[0]["source"]]
+        assert len(alone["contracts"]) == 1 and alone["contracts"][0]["source"] == str(client)
+
+        # Release may be impossible while every actual release is authorized.
+        reachable = verify(dispatch / "reachable.parts")
+        assert reachable["selection"] == "attached" and not reachable["skipped"]
+        blocked = verify(dispatch / "blocked.parts", code=2)
+        assert blocked["obligations"] == reachable["obligations"]
+        rows = [c["properties"][0] for c in blocked["contracts"]]
+        assert [(p["name"], p["checked"], p["tuples"]) for p in rows] == [
+            ("unique_custody", 3, 3), ("signed_release", 2, 2), ("release_possible", 2, 2)]
+        assert [p["failure"] for p in rows[:2]] == [None, None]
+        assert rows[2]["failure"] == {"tuple": "release_possible(rice)", "replayed": True,
+                                      "settings": [{"finding": "other", "value": False}]}
+        explicit = verify(dispatch / "blocked.parts", dispatch / "dispatch.contract")
+        assert explicit["skipped"] == ["keys.contract", "dispatch.contract", "reachable.contract"]
+        assert len(explicit["contracts"]) == 1
+        assert explicit["contracts"][0]["properties"] == [rows[1]]
+        attached = write("attached.json", json.dumps(reachable["obligations"][::-1]))
+        verify(dispatch / "blocked.parts", "--expect", attached, code=2)
+        verify(dispatch / "blocked.parts", dispatch / "dispatch.contract", "--expect", attached,
+               code=1)
+        invoke("--backend", method, "verify", dispatch / "blocked.parts", dispatch / "dispatch.contract",
+               contains="skipped attached contract · reachable.contract")
+
+
 def check(tmp, sat):
+    check_verification(tmp, sat)
     check_reports(tmp, sat)
     dispatch = "examples/challenges/dispatch.parts"
     ordinary = invoke("verify", dispatch)
@@ -117,6 +276,13 @@ def check(tmp, sat):
         adapter.chmod(0o700)
         invoke("--backend", "sat", "--solver", adapter, "verify", REGISTER,
                code=1, contains="missing LRAT")
+        failed = json.loads(invoke("--backend", "sat", "--solver", adapter, "verify", REGISTER,
+                                   "--json", code=1, contains="missing LRAT"))
+        assert failed["status"] == "error" and "contracts" not in failed
+        no_contracts = tmp / "none.json"
+        no_contracts.write_text("[]")
+        invoke("--backend", "sat", "--solver", adapter, "verify", REGISTER,
+               "--expect", no_contracts, code=1, contains="unexpected contract obligations")
         adapter.write_text('#!/bin/sh\nexec "$(lean --print-prefix)/bin/cadical" -q --lrat --plain "$@"\n')
         invoke("--backend", "sat", "--solver", adapter, "verify", REGISTER,
                contains="6 refutations checked")

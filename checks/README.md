@@ -2,7 +2,7 @@
 
 The [Stability workflow](../.github/workflows/stability.yml) runs `bash checks/stability.sh` on pushes and pull requests. The `baseline` job starts from a fresh checkout with the [pinned Lean toolchain](../lean-toolchain), Bash and Python. It prints tool versions and suite results. The job summary counts source checks only after strict replay agrees with [the inventory](../cases/baseline.txt).
 
-After the reference suite, CI runs [`bash checks/interchange.sh`](interchange.sh) with the runner's Node. That step checks historical and current snapshots, damaged reports, alignments, the edition lock, the [two-client amendment report](../examples/decision/impact/README.md) and the [comparison of assessments with dates](../examples/calendar/records/README.md) on every change. Locally, run it after `lake build law`. The optional browser suite includes the same checks.
+After the reference suite, CI runs [`bash checks/interchange.sh`](interchange.sh) with Node and Python. That step checks [isolated reader publication](reader.py), historical and current snapshots, damaged reports, alignments, the edition lock, the [two-client amendment report](../examples/decision/impact/README.md) and the [comparison of assessments with dates](../examples/calendar/records/README.md) on every change. Locally, run it after `lake build law`. The optional browser suite includes the same checks.
 
 In **Actions → Stability → Run workflow**, select any combination below. Each selected job runs in its own checkout and includes the baseline, just like its local command. Unselected jobs show as skipped.
 

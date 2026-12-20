@@ -4,7 +4,11 @@ from pathlib import Path
 import json
 import subprocess
 import tempfile
-from catalogue import catalogue
+
+from publish_book import export_book
+# Keep these imports available to existing publishers.
+from inspection import occurrences, references, variants
+from reader_data import bundle, payload_of
 
 ASSETS = Path(__file__).resolve().parent
 LAW = ASSETS.parent / ".lake/build/bin/law"
@@ -46,92 +50,6 @@ def write(folder, name, text):
     path = folder / name
     path.write_text(text, encoding="utf-8")
     return path
-
-
-def occurrences(blocks, origins):
-    """Check both readers can navigate every annotation exposed by this edition."""
-    nodes = set()
-    for block in blocks:
-        if block["origin"] not in origins:
-            raise ValueError("paragraph has no compact source")
-        for piece in block["parts"]:
-            if piece["node"]:
-                nodes.add((piece["node"], piece["kind"], piece["code"], piece["target"], piece["slot"],
-                           tuple(piece["mention"]["slots"]) if piece["mention"] else ()))
-            elif piece["text"].strip(" (),.\n"):
-                raise ValueError(f"unmapped text {piece['text']!r}")
-    targets = set(origins) | {node for node, *_ in nodes}
-    for node, kind, _, target, _, slots in nodes:
-        if kind == "claim":
-            parent = node.removesuffix(".claim")
-            if parent not in targets or any(f"{parent}.{i}" not in targets for i in slots):
-                raise ValueError(f"unbound claim at {node}")
-        if target and target not in targets:
-            raise ValueError(f"{node} has no definition for {target}")
-    # An omitted role keeps its binding. The explicit negator and verb
-    # together correspond to a single direct negative in another style.
-    negated = {node[:-4]: code for node, kind, code, *_ in nodes
-               if kind == "neg" and node.endswith(".not")}
-    if not negated.keys() <= {node for node, *_ in nodes}:
-        raise ValueError("negation without a predicate")
-    return {(node, "role" if kind == "implicit" else kind, negated.get(node, code), target, slot, slots)
-            for node, kind, code, target, slot, slots in nodes if not node.endswith(".not")}
-
-
-def variants(doc, origins, language):
-    """Keep one copy of each changed block for all checked combinations."""
-    versions, blocks, seen = {}, [], {}
-    expected = occurrences(doc["blocks"], origins)
-    dictionary = dict(doc["dictionary"])
-    for entry in dictionary.values():
-        entry["file"] = str(Path(entry["file"]).resolve().relative_to(Path.cwd()))
-    for keys, changes in doc["variants"]:
-        page = doc["blocks"].copy()
-        patches = []
-        for index, block in changes:
-            if block["origin"] != page[index]["origin"]:
-                raise ValueError("style moved a paragraph")
-            page[index] = block
-            key = (index, json.dumps(block, sort_keys=True))
-            if key not in seen:
-                seen[key] = len(blocks)
-                blocks.append(block)
-            patches.append((index, seen[key]))
-        if occurrences(page, origins) != expected:
-            raise ValueError(f"wording changed a source occurrence in {language} for {keys}")
-        nodes = {p["node"] for block in page for p in block["parts"]}
-        for block in page:
-            for p in block["parts"]:
-                if p["antecedent"] and p["antecedent"] not in nodes:
-                    raise ValueError("missing source for a shared subject")
-                if change := p["change"]:
-                    if any(k not in dictionary for k in change["keys"]) or not set(change["rules"]) <= set(keys):
-                        raise ValueError(f"untraced wording rule in {language} at {p['node']}")
-        versions[",".join(keys)] = patches
-    if len(versions) != 8:
-        raise ValueError("missing style check")
-    return dict(versions=versions, blocks=blocks, dictionary=dictionary)
-
-
-def references(doc):
-    """Check predicate links against calls in Lean, independently of wording."""
-    heads = {name: f"r{i}.head" for i, (name, _) in enumerate(doc["references"])}
-    calls = {key: [] for key in heads.values()}
-    for block in doc["blocks"]:
-        if block["kind"] == "assume":
-            continue
-        key = block["origin"].split(".")[0] + ".head"
-        for p in block["parts"]:
-            if p["kind"] in ("input", "rule") and p["node"] != p["target"] and not p["mention"]:
-                calls[key].append(p["target"])
-    graph = {}
-    for name, refs in doc["references"]:
-        key = heads[name]
-        targets = [heads.get(ref, "input." + ref) for ref in refs]
-        if set(calls[key]) != set(targets):
-            raise ValueError(f"unpaired references in {name}: {calls[key]} versus {targets}")
-        graph[key] = dict(name=name, reads=targets)
-    return graph
 
 
 def edition(folder, name, path, *flags, terms=None):
@@ -613,34 +531,10 @@ def expanded(folder, name, title, base, manifests, tables, note, questions, find
     return book
 
 
-def render_html(payload):
-    template = Path("views/audit.html").read_text(encoding="utf-8")
-    for token, file in [("INSPECTOR", "inspect.js"), ("STYLES", "styles.js"), ("REVIEW", "review.js"),
-                        ("COLLECTION", "collection.js"), ("COLLECTION_CSS", "collection.css"),
-                        ("READER", "reader.js"), ("READER_CSS", "reader.css"), ("QUERY", "query.js"),
-                        ("TREE", "tree.js"), ("TREE_CSS", "tree.css"),
-                        ("INTERVIEW", "interview.js"), ("INTERVIEW_CSS", "interview.css"),
-                        ("PHRASING", "phrasing.js"), ("REFERENCE", "reference.js"),
-                        ("BINDINGS", "bindings.js"), ("RELATIONSHIPS", "relationships.js"), ("LOCALES", "locales.js"),
-                        ("OUTCOMES", "outcomes.js"), ("CIRCUIT", "circuit.js"),
-                        ("READINGS", "readings.js"), ("EXPLORE", "explore.js"), ("EXPLORE_CSS", "explore.css")]:
-        template = template.replace(f"/*{token}*/", Path("views", file).read_text(encoding="utf-8"))
-    return template.replace("/*BOOKS*/[]", payload)
-
-
-def payload_of(data):
-    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-
-
 def standalone(path):
-    """Render a caller's book with the assets and executable of this checkout."""
-    template = (ASSETS / "standalone.html").read_text(encoding="utf-8")
-    model = json.loads(run(LAW, "explore", path))
-    source = run(LAW, "source", path)
-    payload = payload_of(dict(title=path.name, model=model, source=source))
-    for token, file in [("CIRCUIT", "circuit.js"), ("READINGS", "readings.js"), ("EXPLORE", "explore.js"), ("EXPLORE_CSS", "explore.css")]:
-        template = template.replace(f"/*{token}*/", (ASSETS / file).read_text(encoding="utf-8"))
-    return template.replace("/*BOOK*/{}", payload)
+    """Compatibility entry point used by the US guided cases."""
+    from render import render
+    return render(export_book(path, LAW))
 
 
 def link_readings(books):
@@ -669,7 +563,8 @@ def link_readings(books):
                     candidate.setdefault("partners", []).append(index)
 
 
-def collection():
+def export_collection():
+    from catalogue import catalogue
     import interviews
     run("lake", "build", "Law.Examples.Survivorship", "Law.Examples.Quorum")
     with tempfile.TemporaryDirectory() as tmp:
@@ -679,17 +574,30 @@ def collection():
     interviews.attach(data)
     # A shared identity on this page requires the same formal source everywhere.
     run(LAW, "concepts", *(e["path"] for b in data for e in b["editions"] if e.get("concepts")))
-    return render_html(payload_of(catalogue(data)))
+    return bundle("collection", catalogue(data))
+
+
+def collection():
+    from render import render
+    return render(export_collection())
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("book", nargs="?", type=Path, help="Explore just this book, with no vocabulary required")
-    parser.add_argument("--out", type=Path)
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--out", type=Path, help="Write a self-contained HTML page")
+    output.add_argument("--export", type=Path, help="Write reader data only, without HTML or scripts")
     args = parser.parse_args()
+    if args.book and any(path and path.resolve() == args.book.resolve() for path in (args.export, args.out)):
+        parser.error("choose an output distinct from the book")
     subprocess.run(["lake", "build", "law"], cwd=ASSETS.parent, check=True, stdout=subprocess.PIPE)
-    page = standalone(args.book) if args.book else collection()
-    out = args.out or Path(".lake/explore/index.html" if args.book else ".lake/audit/index.html")
+    if args.export:
+        data = export_book(args.book, LAW) if args.book else export_collection()
+        out, contents = args.export, payload_of(data) + "\n"
+    else:
+        out = args.out or Path(".lake/explore/index.html" if args.book else ".lake/audit/index.html")
+        contents = standalone(args.book) if args.book else collection()
     out.parent.mkdir(exist_ok=True, parents=True)
-    out.write_text(page, encoding="utf-8")
+    out.write_text(contents, encoding="utf-8")
     print(out)

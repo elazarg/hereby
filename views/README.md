@@ -4,6 +4,8 @@ The publication target is a [`Law.Book`](../Law/Syntax.lean). It retains the rol
 
 To compare 25 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script builds the guided examples and embeds a compiled program for each edition. The explorer runs those programs locally, including when the browser is offline.
 
+To publish a book for another machine, see [Publish once, read offline](interface.md). It covers the versioned JSON format and the portable Python renderer.
+
 ## Read a document
 
 A plain book link opens the automatic projection of the rules in the book's own language. The fifteen examples with cited passages offer **Source** for comparison. The running title identifies the layer. Print uses the paper alone. The menu **…** includes size, the book list, definition lookup, checks on wording and the formal record.

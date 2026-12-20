@@ -203,6 +203,8 @@ Try `node checks/edition.cjs` after building Hereby to reproduce the [overtime e
 
 The Hebrew page says that A is younger than B. The English page says that B is older than A. Reading either restores the same roles, clause label and rule. Edit the sentence to reverse the two people and `distinguish` can find a record where the result changes.
 
+[Export a book for offline reading](views/interface.md) with a portable renderer that needs no Lean installation.
+
 Run `python3 -B views/audit.py` to build the [bilingual reader](views/README.md) in `.lake/audit/index.html`. Browse the [published collection](https://elazarg.github.io/law/) by region, expand a book in the side panel or search in either language. Books open on the generated rules. Choose **Source** to compare a cited passage. Try **Aiding an attempt** to [test a sentencing property](docs/properties.md#can-a-helper-face-a-higher-minimum-sentence) under two readings, or **Council majority** and **One registry slot** to replay an amendment. Hold Ctrl or ⌘ for temporary highlighting or enable **Explain** to inspect expressions and their argument bindings. Ctrl-click or ⌘-click to follow a definition. Press **Q** to ask a question.
 
 Choose **Explore all results** to change facts, disable clauses or find a counterexample to an implication between two rows. To [explore your own book](views/README.md#explore-any-book) without a vocabulary or custom interface, run `python3 -B views/audit.py books/ledger.law` with your path in place of `books/ledger.law`. Open `.lake/explore/index.html`.

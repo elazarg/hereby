@@ -1,0 +1,217 @@
+{
+  "format": "hereby.reader/1",
+  "kind": "explorer",
+  "content": {
+    "title": "notice.parts",
+    "model": {
+      "allowed": true,
+      "code": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        [
+          "&",
+          6,
+          [
+            "&",
+            10,
+            9
+          ]
+        ],
+        [
+          "|",
+          14
+        ],
+        [
+          "&",
+          6,
+          [
+            "&",
+            11,
+            8
+          ]
+        ],
+        [
+          "|",
+          16
+        ],
+        [
+          "&",
+          7,
+          [
+            "&",
+            10,
+            [
+              "!",
+              9
+            ]
+          ]
+        ],
+        [
+          "|",
+          18
+        ],
+        [
+          "&",
+          7,
+          [
+            "&",
+            11,
+            [
+              "!",
+              8
+            ]
+          ]
+        ],
+        [
+          "|",
+          20
+        ]
+      ],
+      "fields": [],
+      "params": [
+        {
+          "args": [
+            "ב"
+          ],
+          "initial": true,
+          "kind": "fixed",
+          "name": "נשלח"
+        },
+        {
+          "kind": "finding",
+          "name": "sent",
+          "uses": [
+            "נשלח(א)"
+          ]
+        },
+        {
+          "args": [
+            "א"
+          ],
+          "initial": true,
+          "kind": "fixed",
+          "name": "נדרש"
+        },
+        {
+          "args": [
+            "ב"
+          ],
+          "initial": false,
+          "kind": "fixed",
+          "name": "נדרש"
+        },
+        {
+          "args": [
+            "א"
+          ],
+          "initial": false,
+          "kind": "fixed",
+          "name": "התקבל"
+        },
+        {
+          "args": [
+            "ב"
+          ],
+          "initial": false,
+          "kind": "fixed",
+          "name": "התקבל"
+        },
+        {
+          "initial": true,
+          "kind": "provision",
+          "name": "חובה.Required conduct occurred"
+        },
+        {
+          "initial": true,
+          "kind": "provision",
+          "name": "חובה.Required conduct missing at review"
+        }
+      ],
+      "readings": [],
+      "relations": [
+        {
+          "name": "חובה.met",
+          "roles": [
+            [
+              "subject",
+              "תיק"
+            ]
+          ],
+          "rows": [
+            {
+              "args": [
+                "א"
+              ],
+              "grounds": [
+                {
+                  "label": "חובה.Required conduct occurred",
+                  "port": 14,
+                  "witnesses": []
+                }
+              ],
+              "port": 15
+            },
+            {
+              "args": [
+                "ב"
+              ],
+              "grounds": [
+                {
+                  "label": "חובה.Required conduct occurred",
+                  "port": 16,
+                  "witnesses": []
+                }
+              ],
+              "port": 17
+            }
+          ]
+        },
+        {
+          "name": "חובה.unmet",
+          "roles": [
+            [
+              "subject",
+              "תיק"
+            ]
+          ],
+          "rows": [
+            {
+              "args": [
+                "א"
+              ],
+              "grounds": [
+                {
+                  "label": "חובה.Required conduct missing at review",
+                  "port": 18,
+                  "witnesses": []
+                }
+              ],
+              "port": 19
+            },
+            {
+              "args": [
+                "ב"
+              ],
+              "grounds": [
+                {
+                  "label": "חובה.Required conduct missing at review",
+                  "port": 20,
+                  "witnesses": []
+                }
+              ],
+              "port": 21
+            }
+          ]
+        }
+      ],
+      "version": 1,
+      "warning": null
+    },
+    "source": "type תיק = א, ב\ncategory נדרש = Obligation\ncategory נשלח = Conduct\ncategory התקבל = Conduct\ninput נדרש(תיק) closed\ninput נשלח(תיק) closed\ninput התקבל(תיק) closed\nyes נדרש(א)\nvary נשלח(א) = sent\nyes נשלח(ב)\n\ndefine חובה.met(subject:תיק)\n  under \"חובה.Required conduct occurred\" if (נדרש(subject) and נשלח(subject))\n\ndefine חובה.unmet(subject:תיק)\n  under \"חובה.Required conduct missing at review\" if (נדרש(subject) and not נשלח(subject))\n"
+  },
+  "sha256": "7df87d69f9e1bbfcdf5c87ae5ff1c2e3af8d1c9126b3ef608a8a23bb434a72a5"
+}

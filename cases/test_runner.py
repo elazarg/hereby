@@ -287,6 +287,33 @@ define credited(d:Debt, k:Amount)
             with self.assertRaisesRegex(check.Failure, "different inventory"):
                 inventory.propose(target)
 
+    def test_proposals_cover_known_gaps_and_require_fresh_property_results(self):
+        case = self.folder / "cases" / "sample"
+        case.mkdir(parents=True)
+        source = case / "test.cases"
+        contract = case / "post.contract"
+        target = case / "post.contract.json"
+        (case / "rules.law").write_text("type Box = one\ninput item(Box) closed\n")
+        contract.write_text("input item(Box) closed\n")
+        source.write_text("! verify post.contract = ok\n")
+        with patch.object(check, "ROOT", str(self.folder)):
+            with self.assertRaisesRegex(check.Failure, "expected property checks"):
+                inventory.propose(target)
+            contract.write_text("define empty(b:Box)\nunder Test if not item(b)\n")
+            self.assertEqual(inventory.propose(target)[0]["properties"][0]["tuples"], 1)
+            source.write_text("? verify post.contract = ok\n== two\nextend Box = two\n! verify post.contract = ok\n")
+            with self.assertRaisesRegex(check.Failure, "different inventory"):
+                inventory.propose(target)
+            previous = []
+            original = check.law
+            def stale(*args):
+                if not previous:
+                    previous.append(original(*args))
+                return previous[0]
+            with patch.object(check, "law", stale), self.assertRaisesRegex(check.Failure, "different book"):
+                inventory.propose(target)
+        self.assertFalse(target.exists())
+
     def test_verification_requires_this_run_of_this_book(self):
         self.promise("define denied()\nunder Denial if not accepted()\n")
         line = "verify promise.contract = ok"

@@ -10,27 +10,33 @@ import check
 def requests():
     for path in sorted((Path(check.ROOT) / "cases").glob("*/*.cases")):
         for scenario in check.read(str(path.parent), path):
-            for line in scenario.checks:
-                kind, args, want = check.parse_check(line)
-                if kind == "verify":
-                    contract, inventory = check.verification_paths(scenario.case, args)
-                    yield scenario, contract, Path(inventory), want
+            for line in scenario.checks + scenario.gaps:
+                if not line.startswith("verify "):
+                    continue
+                _, args, want = check.parse_check(line)
+                contract, inventory = check.verification_paths(scenario.case, args)
+                yield scenario, contract, Path(inventory), want
 
 
 def propose(target):
     first = None
-    with tempfile.TemporaryDirectory() as tmp:
-        for scenario, contract, path, _ in requests():
-            if path.resolve() != target.resolve():
-                continue
+    for scenario, contract, path, _ in requests():
+        if path.resolve() != target.resolve():
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
             book = scenario.write(tmp, scenario.source(scenario.base))
             code, out, err = check.law(["verify", book, contract, "--json"], scenario.lex)
-            if code not in (0, 2):
-                raise check.Failure(err or out or "verification failed")
-            rows = json.loads(out)["obligations"]
-            if first is not None and rows != first:
-                raise check.Failure(f"{scenario.name} needs a different inventory · use --expect")
-            first = rows
+        if code not in (0, 2):
+            raise check.Failure(err or out or "verification failed")
+        try:
+            result = json.loads(out)
+            check.verified_failures(result, book, contract, code)
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise check.Failure(f"invalid verification report for {contract}") from exc
+        rows = result["obligations"]
+        if first is not None and rows != first:
+            raise check.Failure(f"{scenario.name} needs a different inventory · use --expect")
+        first = rows
     if first is None:
         raise check.Failure(f"no source verification uses {target}")
     return first

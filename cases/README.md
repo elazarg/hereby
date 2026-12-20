@@ -173,7 +173,7 @@ The [flight contract](eu-flight/amount.contract) requires coverage, uniqueness a
 - `? verify FILE --expect INVENTORY = …` selects a different file relative to the case directory. The [payment cases](de-appropriation/payment.cases) share one contract but need five inventories because their amount rosters differ.
 - Both ordinary and strict runs require the inventory. The verifier compares it before searching. The runner compares the returned obligations against it again. It also checks the fresh book path, contract, method, property results, counts, exact failures and replay flags.
 
-To propose an inventory after a deliberate change, name the path used by the case. The [proposal command](inventory.py) prints only the candidate. It works when the file does not yet exist. It checks that every request using this path produces the same inventory. A counterexample is a completed calculation and can supply an inventory.
+To propose an inventory after a deliberate change, name the path used by the case. The [proposal command](inventory.py) prints only the candidate. It works when the file does not yet exist. Every executable request using this path must produce the same inventory, including known gaps marked with `!`. Each request needs at least one property result. A counterexample is a completed calculation and can supply an inventory. Declaration-only contracts remain available in the CLI.
 
 ```sh
 lake build law

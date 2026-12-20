@@ -197,7 +197,7 @@ def verification_paths(case, request):
     return os.path.join(case, contract), os.path.join(case, inventory)
 
 
-def verified_failures(result, book, source, code, reviewed):
+def verified_failures(result, book, source, code):
     """These requests use the reference evaluator on a flattened book with one explicit contract."""
     status = "counterexample" if code == 2 else "verified"
     if result["book"] != book:
@@ -231,8 +231,6 @@ def verified_failures(result, book, source, code, reviewed):
 
     if coverage(inventory["properties"]) != coverage(entry["properties"]):
         raise Failure("verification omitted a property or changed its coverage")
-    if result["obligations"] != reviewed:
-        raise Failure("verification differs from the reviewed inventory")
     failures = []
     for prop in entry["properties"]:
         counterexample = prop["failure"]
@@ -623,7 +621,10 @@ class Scenario:
                 detail = err or out or "verification failed"
             raise Failure(f"verify {request} · {detail}")
         try:
-            failures = verified_failures(json.loads(out), path, source, code, reviewed)
+            result = json.loads(out)
+            failures = verified_failures(result, path, source, code)
+            if result["obligations"] != reviewed:
+                raise Failure("verification differs from the reviewed inventory")
             if sorted(failures) != sorted(expected):
                 raise Failure(f"expected failures {expected}, received {failures}")
         except (ValueError, KeyError, TypeError, AttributeError) as exc:

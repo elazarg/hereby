@@ -82,7 +82,7 @@ private inductive Comparison where
 
 private def compareBooks (read : Reader) (mode : Comparison) (file other q : String)
     (flags : List String) : IO Unit := do
-  let (flags,json) := splitJson flags
+  let (flags,json) := pairedJson flags
   let policy ← IO.ofExcept (comparisonOptions flags)
   let l ← loadSource read file
   let r ← loadSource read other

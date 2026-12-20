@@ -58,6 +58,10 @@ def requireGroundOptions (o : Law.Options) : Except String Unit := do
 def splitJson (args : List String) : List String × Bool :=
   if args.getLast? == some "--json" then (args.dropLast,true) else (args,false)
 
+/-- After a paired option, even a literal `--json` names the finding or clause. -/
+def pairedJson (args : List String) : List String × Bool :=
+  if args.length % 2 == 0 then (args,false) else splitJson args
+
 def comparisonOptions : List String → Except String Review.Policy
   | [] => return {}
   | flag :: name :: rest => do
@@ -104,8 +108,8 @@ def ModelQuery.parse (file : String) : List String → Except String ModelQuery
     let (args,format) := answerFormat flags
     return .ask (← inBook file (Text.atom q)) args format
   | "why" :: q :: flags => do
-    let json := flags.length % 2 == 1 && flags.getLast? == some "--json"
-    return .why (← inBook file (Text.atom q)) (if json then flags.dropLast else flags) json
+    let (args,json) := pairedJson flags
+    return .why (← inBook file (Text.atom q)) args json
   | "plan" :: action :: names => return .plan action names
   | "reports" :: action :: flags => do
     let (names,json) := splitJson flags

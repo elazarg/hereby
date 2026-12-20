@@ -108,6 +108,24 @@ try {
   const independent=compare(old,same,'--separate','x');
   assert.deepEqual(independent.result.alignment.shared,[]);
   assert.equal(check(independent,binding(independent)).lost,1);
+
+  // A literal --json can name a finding. Only the next token sets the format.
+  const named=alias('--json');
+  for(const op of ['review','distinguish','domains']) {
+    const target=op==='distinguish'?'ok()':'ok';
+    for(const option of ['--share','--separate']) {
+      const request=[op,named,named,target,option,'--json'];
+      const text=command(0,...request);
+      assert.match(text,option==='--share'?/share .*--json/:/separate .*--json/);
+      const report=JSON.parse(command(0,...request,'--json'));
+      const [finding]=report.alignment.findings;
+      assert.equal(finding.name,'--json');
+      assert.equal(finding.explicit,true);
+      assert.equal(finding.afterName,option==='--share'?'--json':'after.--json');
+      if(op!=='distinguish')assert.deepEqual(command(0,'snapshot',...request).result,report);
+    }
+    command(1,op,named,named,target,'--share');
+  }
   console.log('Checked evidence identity in '+runs+' commands, including signed aliases and damaged declarations.');
 } finally {
   fs.rmSync(dir,{recursive:true,force:true});

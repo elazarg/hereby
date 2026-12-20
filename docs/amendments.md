@@ -47,6 +47,8 @@ signatures Alice Bob > "$work/after.law"
 
 Repeat a choice for each disputed name. Both `distinguish` and `snapshot review` accept the same options. Choices for unused names, collisions with existing names and conflicting choices fail. A finding reached on both sides implicitly matches when its full set of signed aliases agrees, in any order. Changing even one declared alias requires a choice. Sharing cannot override incompatible types on a common field. A finding reached on only one side needs no choice. Laws with different units, different scales or a more complex correspondence need an explicit adapter.
 
+The value after `--share` or `--separate` is always a name, even if it looks like an option. For a finding literally named `--json`, end the comparison with `--share --json` for text or `--share --json --json` for structured output. This works for `review`, `domains` and `distinguish`.
+
 ## How agreement can hide a change
 
 Try this in a temporary directory using the same `law` variable.

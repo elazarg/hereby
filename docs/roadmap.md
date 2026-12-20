@@ -2,7 +2,7 @@
 
 **First make an existing book safe to question, change and compare.** The near-term deliverable is a finite reference implementation with inspectable assumptions and reproducible answers. The [design](design.md) sets out the domains and boundaries. This plan orders work by what can invalidate a result.
 
-**Next work.** The [implementation review](review.md) found that compatible outputs can hide incompatible evidence and an empty contract can pass. The [amendment](amendments.md#when-a-finding-moves) and [verification](types.md#keep-a-reviewed-list-of-obligations) guides describe the changes that address both. The [work plan](work-plan.md) tracks ownership, dependencies, acceptance checks and proposed extensions. The milestones below describe the scope of earlier work.
+**Current position.** The [implementation review](review.md) found that compatible outputs could hide incompatible evidence and an empty contract could pass. The [amendment](amendments.md#when-a-finding-moves) and [verification](types.md#keep-a-reviewed-list-of-obligations) guides show how to check these cases today. The [work plan](work-plan.md) records the three completed reviews and the next proposed experiments.
 
 | Milestone | Decision it enables | State |
 | --- | --- | --- |
@@ -18,6 +18,9 @@
 | 9. Challenge the transition between legal rules | Does a change of law, conflicting evidence or an unreported event change only the right answers? | [Calendar review](milestones.md#9--a-change-of-constitutional-calendar) |
 | 10. Reconcile independent records | Does an individual objection, a mismatched total or a missing event affect the correct office and stage? | [Reconciliation review](milestones.md#10--reconcile-an-election) |
 | 11. Isolate a modeling choice | Can a small record show which distinction is lost and which observations stay fixed? | [Four examples and one composition](../examples/challenges/README.md) |
+| 12. Compare evidence and obligations | What correspondence and contract did a successful check use? | [Evidence and contract review](milestones.md#12--which-comparisons-and-obligations-ran) |
+| 13. Check execution | Was the requested calculation selected, completed and checked within its limits? | [Execution and proof review](milestones.md#13--did-we-evaluate-the-requested-question) |
+| 14. Replay the answer | Does the client preserve admission, support and the identity of the request? | [Independent reader review](milestones.md#14--can-a-second-reader-check-the-result) |
 
 Milestones 1 and 2 define the first stability target. The two shared calculations have explicit conventions and independent client checks. The outside comparison remains a bounded pilot. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package and a proof of the whole compiler remain separate proposals. [Symbolic checks](scale.md) are opt-in.
 
@@ -35,7 +38,7 @@ The [default](../checks/stability.sh) builds the executable, runs Lean, [command
 | Option | Adds | Requirements |
 | --- | --- | --- |
 | `--legacy` | [Relational comparison](kernel.md#what-we-compare) | The archived Lake project in this checkout |
-| `--reader` | Components, independent snapshot replay, [overtime edition](../examples/edition/README.md), local [reader](../views/README.md), exploration and interviews | Node, Playwright and Chromium. Use `CHROMIUM` to select a compatible executable. |
+| `--reader` | Components, independent snapshot and [source replay](../checks/README.md#replay-the-source-questions), [overtime edition](../examples/edition/README.md), local [reader](../views/README.md), exploration and interviews | Node, Playwright and Chromium. Use `CHROMIUM` to select a compatible executable. |
 | `--external` | Independent calendar comparison | Python with SQLite date modifiers `floor` and `ceiling` |
 | `--research` | SAT backend tests, judgments, populations, access, invariance, bitsets, observations, scale, diagrams and confidence | GNU `timeout`, CaDiCaL from the pinned toolchain and `flock` for incremental builds |
 | `--all` | All four groups above | Their combined requirements |
@@ -50,7 +53,7 @@ python3 -B experiments/symmetry/check.py
 bash experiments/realization/check.sh
 ```
 
-The first review increased coverage from 509 to 617 source expectations. The [omission audit](work-plan.md#w10) added 35 checks on withdrawal notices and a House ballot. Two [domain checks](work-plan.md#w06) cover a disputed storm and an allocation. The current suite has 816 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The first review increased coverage from 509 to 617 source expectations. The [omission audit](work-plan.md#w10) added 35 checks on withdrawal notices and a House ballot. Two [domain checks](work-plan.md#w06) cover a disputed storm and an allocation. The current suite has 816 expectations in 22 sources, six [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
 ## 1 · Review the books before expanding them
 
@@ -80,7 +83,7 @@ The original [amendment review](amendments.md) replayed only changed answers. Th
 
 **Exit.** A small independent reader can reconstruct each distinction from saved results. It rejects a corrupted example, an incompatible version and a comparison with a missing or mismatched alignment file. The reviewer judges whether the correspondence makes sense. [Shared evidence checks](amendments.md#when-a-finding-moves) reject incompatible declarations and require a choice when a finding moves. A no-overlap result cannot be mistaken for universal agreement. The CLI and the reader agree on the same fixtures.
 
-Treat JSON outside the snapshot envelope as revision-specific. Document incompatible changes with a before/after fixture and migration instructions. Once versioned, keep fixtures for each supported version and announce changes of meaning with a new version. Wording, layout and internal circuit shape stay free to evolve.
+Treat unversioned JSON as revision-specific. The [verification report](types.md#keep-a-reviewed-list-of-obligations) has its own version. Document incompatible changes with a before/after fixture and migration instructions. Once versioned, keep fixtures for each supported version and announce changes of meaning with a new version. Wording, layout and internal circuit shape stay free to evolve.
 
 ## 3 · Share calculations where the conventions agree
 

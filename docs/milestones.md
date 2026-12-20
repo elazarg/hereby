@@ -1,6 +1,6 @@
 # Milestone reviews
 
-These entries record decisions at the time of each review. See the [implementation review](review.md) for the later cross-check and the [work plan](work-plan.md) for open items.
+These entries record decisions at the time of each review. See the [implementation review](review.md) for the findings that led to milestones 12–14 and the [work plan](work-plan.md) for the next proposed pilots.
 
 Each [milestone](roadmap.md) gets a reviewer outside the implementation work and a small, separate set of laws. A reproducible wrong answer, false pass, or unsupported claim of coverage calls for a correction and a focused rerun. Record distinct questions for later work. Stop the iteration when the original counterexamples and controls pass. The final combined run checks interaction across stages.
 
@@ -143,3 +143,33 @@ A fourth book attached a reading to a badge register. Looking up the selector ha
 [W09](work-plan.md#w09) checks the ordinary schedule and proves its component guarantees (`bfba7e3`). The review inspected the axioms of 13 theorems. The private replay proofs still have hypotheses about reads and fresh registers. The [proof boundary](kernel.md#what-a-successful-schedule-certifies) leaves the full mixed schedule, selection and grounding open.
 
 At `688546b` a clean combined run passed the strict 814-check suite, the browser, the client, the archived comparison and the solver checks. It then caught a proof in the weights experiment that unfolded the old text-only error handling. [`Model.enumerate_ok`](../Law/Decision.lean) now states the property the experiment needs. The updated proof and the experiment's 600 generated problems passed on a fresh export (`6b5200b`).
+
+## 14 · Can a second reader check the result?
+
+[W05](work-plan.md#w05) separates admission and roster comparison (`79abc9e`). [W06](work-plan.md#w06) retains the domain in complete answers and checks it against source expectations (`ba67f19`). [W11](work-plan.md#w11) separates the native tests (`69de31a`) and the command interface (`4dddd56`). All 83 commands in the [matrix](../checks/test-cli.py) matched the previous executable on both output streams and exit status. In a disposable build, changing one line of the embedded grammar changed a projection when invoked from outside the checkout. Restoring the line reproduced the original text.
+
+A fresh reviewer wrote four books and compared 54 command invocations and 40 hand-evaluated settings. An amendment to the wharf rules admitted four common records, lost one and gained two. There was one changed verdict and one changed ground on the overlap. In another book, separating a finding from an alias gave five shared, one lost and one gained record. Two grounds changed while the verdict stayed the same.
+
+The reviewer substituted a genuine verification response from the first wharf book for the second. The same contract passed in the first and failed in the second. The [case runner](../cases/test_runner.py) had accepted the stale success. It now requires a fresh book path for each verification and checks the book, method, contract, inventory and counts. It rejects repeated properties and an error attached to a completed result. A clause literally named `--json` can now be disabled in a case as in the CLI.
+
+Two other tests removed the only active ground and gave a disabled clause credit. For a positive direct answer, the [reader](../views/answer.js) now checks for an enabled ground or a true provider answer for **this tuple**. A provider for a premise cannot stand in for the head. The [snapshot checker](../checks/snapshot.cjs) also rejects parameter identities carrying values, conflicting decision tags and mixed success and failure envelopes. The reviewer repeated the controls and the damaged cases successfully after the fixes (`17d71c9`). [Node replay](../checks/interchange.sh) runs on each push and pull request (`3270568`).
+
+The checks on a standalone answer are necessary conditions. The answer cannot identify a plausible substitute condition or an extra unused input on its own. A retained program lets a reader check the result and roster against that program. A reviewer still decides whether the program represents the intended source, whether the selected properties are adequate and which observations should count as shared.
+
+### Integration after the three reviews
+
+The [combined run](roadmap.md#0--reproduce-the-baseline) used the sources at `dc7f7c0`, all four optional groups and the separately pinned civil-law client. The tools were Lean 4.37.1, Python 3.14.4, Node 22.22.1, Playwright 1.66.1, Chrome 159 and SQLite 3.46.1. Only the baseline and [plain Node checks](../checks/interchange.sh) run automatically in CI.
+
+| Check | What passed |
+| --- | --- |
+| Source expectations | 816 checks on 22 sources, with no gaps or pending items. The runner passed 34 tests. Six previously used outside books passed all 102 checks unchanged. |
+| [Complete answers](../checks/README.md#replay-the-source-questions) (`dc7f7c0`) | 685 answers, 53 explanations and three expected errors. The direct commands matched the executable from before the command split. Independent replay and the reader agreed at 39,237 positive, 22,102 negative and 55 excluded settings. |
+| [Interchange](../checks/README.md) | 39 live snapshots, historical fixtures, 42 admission commands and 96 evidence commands. A consumer reversing the two verdicts on a pair of records was detected even though its totals agreed. |
+| [Components](kernel.md#what-we-compare) and archived comparison | 24,576 editable and 288 focused answers. The archived calculation agreed on 121 books, 791 readings, 49,068 tuples and 469,822 applications. |
+| Browser and calendar | 37 editions, 13 interview paths and 87 settings for complete answers in Chromium. SQLite agreed on 38 baseline records and found 10 changed answers after the boundary edit. |
+| Outside clients | Five civil-law books at `17aca77` passed seven properties. In a separate local trial, SAT and diagrams matched on 68 property tuples in seven assemblies. Omitting one property from each expected inventory caused seven rejections. |
+| Research | The combined checks included search, diagrams and 600 generated confidence problems. Separate runs of preservation, interaction, symmetry and the metatheory bridge passed. The 15 sampled theorem dependencies used only `propext`, `Classical.choice` and `Quot.sound`. |
+
+Two [decision controls](../examples/decision/README.md) sharpen the next question. Excluding six blocked records makes a safeguard pass with no change on the remaining records (`9b37ff3`). Changing only the notice can defeat a registrar's policy even though every record still permits exactly one entry (`fa50c23`). A separate run at `fa50c23` covered nine books in both languages and six reviews. Reference, diagram and SAT checks agreed on both losses of information between the lists.
+
+**Decision.** Close W01–W11. The [next pilot](work-plan.md#one-amendment-report) needs independent evidence about the information available to an actor as well as the entries permitted in each record. Retain the current language and the proof limits above.

@@ -1,8 +1,10 @@
 # Work plan after the implementation review
 
-**First objective** — a reviewer can compare two books, tell which evidence was treated as shared, see which obligations actually ran and distinguish a negative answer from an excluded record or an unfinished computation.
+**All eleven tasks are complete. Each of the three milestones received an independent review.** A reviewer can compare two books, see which evidence was treated as shared, check which obligations ran and distinguish a negative answer from an excluded record or an unfinished computation.
 
-The [implementation review](review.md) records the starting behavior and runnable counterexamples. The [roadmap](roadmap.md) and [milestone log](milestones.md) retain the earlier decisions. Use this page for current work. The queue names the responsibility for each change. The handoffs below group changes by the question an independent reviewer must be able to answer.
+The [implementation review](review.md) gives the starting behavior and runnable counterexamples at `4bcb610`. The [roadmap](roadmap.md#0--reproduce-the-baseline) gives the commands for the current version. The [milestones](milestones.md) record the independent tests, corrections and limits for each group.
+
+**Recommended next pilot.** Combine the existing [council and trust comparisons](../examples/decision/README.md) into one amendment report. Require a second reader to explain why a decision changed, why a contract began to pass or why an official could no longer act. The [acceptance cases](#one-amendment-report) distinguish all three with the current language.
 
 ## Queue
 
@@ -12,21 +14,23 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W02](#w02) | Detect an empty contract and expose what ran | — | Done | Verification |
 | [W03](#w03) | Carry typed failures to the command boundary | — | Done | Query interface |
 | [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Done | Linking |
-| [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Review | Comparison |
-| [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Review | Query interface |
+| [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Done | Comparison |
+| [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Done | Query interface |
 | [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Done | Evaluation |
 | [W08](#w08) | Automate a reproducible baseline | — | Done | Integration |
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Done | Proofs |
 | [W10](#w10) | Test the consequences of omissions in the source books | — | Done | Source audit |
-| [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Review | Integration |
+| [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Done | Integration |
 
-The [first independent review](milestones.md#12--which-comparisons-and-obligations-ran) found a reader compatibility error and two undetected contract deletions. The corrected reader replays 96 comparison commands. W06 brought the source inventory from 814 to 816 checks. The [second review](milestones.md#13--did-we-evaluate-the-requested-question) closed two error-reporting gaps and the combined run exposed one downstream proof that relied on the old implementation. The last group checks how clients use these results.
+### Review decisions
 
-### Integration order
+| Question | Changes | What the independent test changed |
+| --- | --- | --- |
+| [Which comparisons and obligations ran?](milestones.md#12--which-comparisons-and-obligations-ran) | W01, W02, W10 | Preserve identifiers exactly and require the precise failures of the disputed receipt and ballot checks. |
+| [Did we evaluate the requested question?](milestones.md#13--did-we-evaluate-the-requested-question) | W03, W04, W07, W08, W09 | Validate a reading selector without expanding the other inputs. Keep the failure protocol when the book argument is missing. State what enumeration returns in the kernel. |
+| [Can a second reader check the result?](milestones.md#14--can-a-second-reader-check-the-result) | W05, W06, W11 | Reject a report from another request, contradictory fields and impossible grounds. Keep provider answers distinct by subject. Run replay on every push. |
 
-1. **Can we trust a successful comparison or verification?** W01 and W02 can both prevent false assurance. Work independently on the comparison and contract layers. Share the contract inventory across every backend. Record the edited and inherited checks separately. W10 supplies source cases with known changes to the domain, verdict or support. Capture command behavior before moving entry points.
-2. **Did we evaluate the question requested?** Set the result contract now. Keep the existing `Law.Answer` and give a request for admission alone its own operation. Use W03 to preserve reasons for unsuccessful requests. Agree on public and internal roots for W04 and W09 before changing the linker. Measure W07 on the original examples before setting bounds. Run W08 on a clean source tree.
-3. **Can another reader check the result?** Integrate W05 and W06 with the independent checker and the browser. Recheck W07 at its boundaries. Finish the W11 split behind stable entry points. Retain historical snapshots and test both local and inherited contracts, including negative controls. State exactly which parts of W09 are proved.
+The [combined checks](milestones.md#integration-after-the-three-reviews) include source cases, independent program replay, the browser, the archived implementation and separate clients. The [proof inventory](kernel.md#what-a-successful-schedule-certifies) distinguishes guarantees on the ordinary schedule from assumptions still needed for nested alternatives.
 
 Each group ends with a fresh review and a small set of previously unused books. A reproduced wrong answer, false assurance or unsupported claim blocks that group's sign-off. Fix it and replay the original examples, controls and new case. Record a new question separately if it needs another model or a broader proof. The [pilots](#pilots) stay outside these groups.
 
@@ -54,7 +58,8 @@ After `lake build law`, run the relevant checks below from the root. They cover 
 | Change | Focused checks |
 | --- | --- |
 | Library semantics or proofs | `lake test` and the affected [theorem checks](review.md#evidence-from-the-review) |
-| Comparison, status or saved result | `node checks/test-snapshot.cjs` and `python3 -B examples/decision/check.py` |
+| Comparison, status or saved result | `bash checks/interchange.sh` and `python3 -B examples/decision/check.py` |
+| Complete answer or consumer | `python3 -B cases/replay.py` and `node views/check-answer.cjs` with the [reader prerequisites](roadmap.md#0--reproduce-the-baseline) |
 | Verification or search | `python3 -B checks/test-backends.py --sat` |
 | Linking or scheduling | `node checks/components.cjs` and `bash checks/compare.sh` |
 | Case or interpretation | `python3 -B cases/check.py --no-build --strict` and `bash checks/stability.sh --reader` for published wording |
@@ -115,7 +120,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W06
 
-The [answer reader](../views/README.md#reading-a-complete-answer) (`ba67f19`) checks typed settings for complete answers. [Chromium checks](../views/check-answer.cjs) compare 87 settings with the independently evaluated circuit. The [case runner](../cases/README.md) checks the projected domain of both `ask` and `why` against the case's own expectations, including two new explicit restrictions. Compact tree consumers remain supported.
+The [answer reader](../views/README.md#reading-a-complete-answer) (`ba67f19`) checks typed settings for complete answers. [Chromium checks](../views/check-answer.cjs) compare 87 settings with the independently evaluated circuit. The [case runner](../cases/README.md) checks the projected domain of both `ask` and `why` against the case's own expectations, including two new explicit restrictions. Compact tree consumers remain supported. The [follow-up controls](milestones.md#14--can-a-second-reader-check-the-result) (`17d71c9`) cover stale verification, conflicting success and failure fields, and direct support.
 
 **Give consumers a domain-preserving result.** Use the existing `Answer` and `--full-json` fields for target, free parameters, options, projected domain and condition. Keep direct applications selectable and identify their pre-projection setting. Carry W02's coverage and W03's failure distinctions into structured verification. Use [the existing formats](books.md#asking-questions) to describe migration before changing defaults.
 
@@ -133,7 +138,7 @@ The [structural estimator](scale.md#before-grounding) (`6f1c82c`) runs ahead of 
 
 ### W08
 
-The [first hosted baseline](https://github.com/elazarg/law/actions/runs/50624119624) passed at `83c7971`. The [stability jobs](../checks/README.md) use the local runner. In a fresh source export, removing the 11-check tie file made strict replay fail while every executed test remained green. The negative test was local. The external client stays separate.
+The [plain Node checks](../checks/interchange.sh) now run as a separate step on every push and pull request (`3270568`). The [first hosted baseline](https://github.com/elazarg/law/actions/runs/50624119624) passed at `83c7971`. The [stability jobs](../checks/README.md) use the local runner. In a fresh source export, removing the 11-check tie file made strict replay fail while every executed test remained green. The negative test was local. The external client stays separate.
 
 **Automate regression checks.** Start a CI job with the pinned toolchain and `bash checks/stability.sh` on a fresh checkout. Separate browser, legacy, SQLite, research and optional external client runs so their requirements and results are visible. Use the [baseline matrix](roadmap.md#0--reproduce-the-baseline).
 
@@ -160,7 +165,7 @@ In `c0fe31c` the [receipt log](../cases/il-contracts/REVIEW.md) admits four of e
 
 ### W11
 
-The [native entry point](../Tests.lean) now calls behavior modules under [Tests](../Tests). The first split retained all 35 calls in order and the same 34 output lines. The [command matrix](../checks/test-cli.py) (`4dddd56`) grew from 39 to 83 invocations including malformed input, verification counterexamples and both output styles. [The entry point](../Main.lean) selects the protocol and backend. The [option parser](../LawCLI/Args.lean), [loader](../LawCLI/Load.lean), [commands](../LawCLI/Commands.lean), [focused queries](../LawCLI/Query.lean), [rendering](../LawCLI/Render.lean), [documents](../LawCLI/Documents.lean) and [snapshots](../LawCLI/Snapshot.lean) have separate responsibilities.
+The [native entry point](../Tests.lean) now calls behavior modules under [Tests](../Tests). The first split (`69de31a`) retained all 35 calls in order and the same 34 output lines. The [command matrix](../checks/test-cli.py) (`4dddd56`) grew from 39 to 83 invocations including malformed input, verification counterexamples and both output styles. [The entry point](../Main.lean) selects the protocol and backend. The [option parser](../LawCLI/Args.lean), [loader](../LawCLI/Load.lean), [commands](../LawCLI/Commands.lean), [focused queries](../LawCLI/Query.lean), [rendering](../LawCLI/Render.lean), [documents](../LawCLI/Documents.lean) and [snapshots](../LawCLI/Snapshot.lean) have separate responsibilities.
 
 **Make responsibilities easier to change.** Isolate argument parsing, assembly loading, command execution and presentation in [Main](../Main.lean). Group [tests](../Tests.lean) by the same public behaviors. Keep a single normal test entry point.
 
@@ -173,7 +178,7 @@ A common question ties the next experiments together. Group admitted records by 
 
 | Direction | Start after | Smallest useful demonstration |
 | --- | --- | --- |
-| Amendment impact across clients | W01, W05 | Follow the [council edit](../examples/decision/README.md) through both clients. Replay a changed verdict, a changed ground, lost admission and loss of a permitted action as separate findings. Use a separate edit if needed for lost admission. |
+| Amendment impact across clients | W01, W02, W05, W06 | [One amendment report](#one-amendment-report) using existing commands and two controls on the trust. |
 | Different descriptions of one case | W01 | Specify [a correspondence between records](design.md#the-same-case-under-a-second-description). Compare a supplied assessment with dates. Show both uncovered sides and one mismatched pair, then recover agreement on the stated overlap. |
 | Explanation and editing | W06, W10 | In the [reader](../views/README.md), link an application to the source and its bindings. Distinguish direct support, a sufficient set of premises and a change that reverses the answer. Include [recursive support](review.md#a-direct-ground-can-depend-on-the-answer) and an edited sentence in both languages. |
 | Larger queries | W07 | Keep shared decision diagrams for one wide condition. Reproduce all smaller answers and domains, compare [symbolic search](scale.md) with enumeration and check an exported witness separately. Measure memory and output size. |
@@ -182,3 +187,18 @@ A common question ties the next experiments together. Group admitted records by 
 | Time, knowledge and uncertainty | Separate experiments | Let one report change a later choice in [interaction](../experiments/interaction/README.md). Separately test which answer survives every allowed weighting in [confidence](../experiments/confidence/README.md). State the added assumptions and compare each with the unweighted, single-record model. |
 
 Promote a pilot when an actual client needs the distinction and a small independent test can expose a wrong result. Keep the reference evaluator usable on its own. For a proposed correspondence with a wider theory, state the interpretation and its hypotheses as in [the realization work](realization.md).
+
+### One amendment report
+
+Start with a list of clients, revisions, questions and obligations that a reviewer has accepted. Keep the original assemblies and the accepted correspondence for each comparison. Name the report the official can use. A list of true decisions in each record does not say what the official can observe.
+
+| Test | Evidence the reader must recover |
+| --- | --- |
+| [Accept a tie in the council](../examples/decision/README.md#change-one-line-of-the-council-manifest) | The school motion changes verdict. The bridge passes on a different ground. |
+| [Apply the same change at the trust](../examples/decision/README.md#check-the-same-amendment-at-the-trust) | A split vote authorizes both plans. One record suffices to show that even perfect information cannot help. |
+| [Exclude split votes](../examples/decision/README.md#can-a-contract-pass-because-records-disappeared) | The same obligation passes because the six blocked records disappear. All entries and grounds on the remaining 21 agree. |
+| [Change the notice alone](../examples/decision/README.md#can-a-longer-list-leave-the-registrar-less-informed) | All 27 records and their permitted entries remain. Two records give the same notice but require different entries. |
+
+The last two rows are separate controls. For each claim, keep a replayable record or group of records. `snapshot review` and `snapshot domains` support independent replay. For `verify`, `plan` and `preserve`, keep the original requests and repeat them on the retained assemblies. Record which conclusions require rerunning Law.
+
+Reject a report missing a required client, using a witness from another revision, or presenting a change in the admitted records as a repair. Stop when an independent reviewer can reproduce the distinctions. Use a new example to justify a wider format or a new operator.

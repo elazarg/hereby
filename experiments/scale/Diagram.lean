@@ -1,0 +1,216 @@
+import Gates
+
+/-! Bounded reduced ordered decision diagrams for scoped questions. An
+    edge is a node number and a complement bit. Edges 0 and 1 denote
+    false and true. Report placeholders precede all record variables. -/
+namespace Diagram
+open Law
+
+structure Node where
+  level : Nat
+  low : Nat
+  high : Nat
+  deriving BEq, Hashable, Inhabited
+
+structure Store where
+  nodes : Array Node := #[]
+  unique : Std.HashMap Node Nat := ∅
+  cache : Std.HashMap (Nat × Nat × Nat) Nat := ∅
+  budget : Nat := 100000
+
+abbrev Build := StateT Store (Except String)
+def inv (x : Nat) := x ^^^ 1
+
+def branch (level low high : Nat) : Build Nat := do
+  if low == high then return low
+  let sign := low % 2
+  let n : Node := ⟨level,low ^^^ sign,high ^^^ sign⟩
+  if let some k := (← get).unique[n]? then return k + sign
+  let k := 2 * ((← get).nodes.size + 1)
+  if k / 2 > (← get).budget then throw "diagram node budget exhausted"
+  modify fun s => {s with nodes := s.nodes.push n, unique := s.unique.insert n k}
+  return k + sign
+
+def Store.read (s : Store) (k : Nat) : Node :=
+  let n := s.nodes[k / 2 - 1]!
+  ⟨n.level,n.low ^^^ (k % 2),n.high ^^^ (k % 2)⟩
+
+/-- Split the three operands at their earliest variable. Every recursive
+    call advances at least one operand and leaves the order intact. -/
+partial def choose (test yes no : Nat) : Build Nat := do
+  if test == 1 || yes == no then return yes
+  if test == 0 then return no
+  if yes == 1 && no == 0 then return test
+  if yes == 0 && no == 1 then return inv test
+  let key := (test,yes,no)
+  if let some x := (← get).cache[key]? then return x
+  let a := (← get).read test
+  let split := fun (s : Store) k => if k < 2 then Node.mk a.level k k else s.read k
+  let b := split (← get) yes
+  let c := split (← get) no
+  let i := min a.level (min b.level c.level)
+  let part := fun k (n : Node) => if n.level == i then (n.low,n.high) else (k,k)
+  let (l,r) := part test a
+  let (u,v) := part yes b
+  let (p,q) := part no c
+  let result ← branch i (← choose l u p) (← choose r v q)
+  if (← get).cache.size >= (← get).budget * 4 then throw "diagram operation budget exhausted"
+  modify fun s => {s with cache := s.cache.insert key result}
+  return result
+
+def ops : Search.Gates Build Nat :=
+  ⟨Bool.toNat, inv, fun a b => choose a b 0, fun a b => choose a 1 b,
+    fun a b => choose a (inv b) b⟩
+
+/-- The child functions of an ordinary node mention only later variables.
+    OR the two cofactors for a hidden variable. Placeholder substitution
+    happens last, so a left report can still depend on the current value
+    of a variable hidden in the *alternative* record. -/
+private partial def project (hidden : Nat → Bool) (left : Array Nat) (root : Nat) :
+    StateT (Std.HashMap Nat Nat) Build Nat := do
+  if root < 2 then return root
+  if let some k := (← get)[root]? then return k
+  let n ← liftM (m := Build) (do pure ((← get).read root))
+  let l ← project hidden left n.low
+  let r ← project hidden left n.high
+  let k ← liftM (m := Build) (if let some x := left[n.level]? then choose x r l
+    else if hidden n.level then ops.disj l r else branch n.level l r)
+  modify (·.insert root k)
+  return k
+
+def forget (hidden : Nat → Bool) (root : Nat) (left : Array Nat := #[]) : Build Nat :=
+  (project hidden left root).run' ∅
+
+private def scope (g : Gate) (read : Wire → Nat) (allowed : Nat) (hidden : Nat → Bool) :
+    Build Nat := do
+  let body ← ops.lower read g.question
+  let mut guard ← ops.conj allowed (if g.all then inv body else body)
+  let mut left := #[]
+  for (here,there) in g.reports do
+    let placeholder ← branch left.size 0 1
+    left := left.push (read here)
+    guard ← ops.conj guard (inv (← ops.diff placeholder (read there)))
+  let someMatch ← forget hidden guard left
+  return if g.all then inv someMatch else someMatch
+
+structure Result where
+  store : Store
+  levels : Array Parameter
+  offset : Nat
+  domain : Nat
+  outputs : List Nat
+
+private def varying (o : Law.Options) : Parameter → Bool
+  | .fixed .. => false
+  | .provision name => o.vary.contains name
+  | _ => true
+
+/-- A schedule contains all source inputs. Keep its full roster even when
+    a rule or a projected answer becomes constant. -/
+private def inputs (s : Schedule) (o : Law.Options) : Array Parameter := Id.run do
+  let mut seen : Std.HashSet Parameter := ∅
+  let mut ps := #[]
+  for p in s.admissible.vars ++ (s.stages.flatMap fun stage =>
+    match stage with
+    | .writes steps => steps.flatMap fun step => step.value.vars.filterMap fun
+        | .param p => some p
+        | _ => none
+    | .scope _ g => g.question.vars.filterMap fun
+        | .param p => some p
+        | _ => none) do
+    if varying o p && !seen.contains p then
+      seen := seen.insert p
+      ps := ps.push p
+  return ps
+
+def interpret (s : Schedule) (ports : List Wire) (o : Law.Options := {})
+    (budget : Nat := 100000) : Except String Result := do
+  for name in o.vary ++ o.repeal do
+    unless s.provisions.contains name || s.grounds.any (·.label == name) do
+      throw s!"unknown clause {name}"
+    if o.vary.contains name && o.repeal.contains name then throw s!"both varied and disabled {name}"
+  let ps := inputs s o
+  let offset := s.stages.foldl (fun n stage => match stage with
+    | .scope _ g => max n g.reports.length
+    | _ => n) 0
+  let work : Build (Nat × List Nat) := do
+    let mut vars : Std.HashMap Parameter Nat := ∅
+    for (p,i) in ps.zipIdx do vars := vars.insert p (← branch (offset+i) 0 1)
+    let input := fun p => vars.getD p (o.base p).toNat
+    let allowed ← ops.lower input s.admissible
+    if allowed == 0 then throw "no admissible world"
+    let base := fun k => match k with
+      | Wire.param p => input p
+      | _ => 0
+    let mut state : Std.HashMap Wire Nat := ∅
+    for stage in s.stages do
+      match stage with
+      | .writes steps => state ← ops.execute base steps state
+      | .scope a g =>
+        let hidden := fun i => Id.run do
+          if i < offset then return false
+          let some p := ps[i - offset]? | return false
+          return match g.hidden with
+          | some xs => xs.contains p
+          | none => !(p matches .fixed .. | .provision ..)
+        let reply ← scope g (fun k => state.getD k (base k)) allowed hidden
+        state := state.insert (.cell a) reply
+    let output ← ports.mapM fun k => do
+      let some v := state[k]? | throw "missing diagram port"
+      return v
+    unless o.hide.isEmpty || o.someOf.isEmpty do throw "cannot mix every and some"
+    let names := o.hide ++ o.someOf
+    if names.isEmpty then return (allowed,output)
+    for name in names do
+      unless ps.contains (.finding name) do throw s!"unknown finding {name}"
+    let hide := fun i => match ps[i-offset]? with
+      | some (.finding name) => names.contains name
+      | _ => false
+    let domain ← forget hide allowed
+    let all := o.someOf.isEmpty
+    let answers ← output.mapM fun q => do
+      let y ← forget hide (← ops.conj allowed (if all then inv q else q))
+      return if all then inv y else y
+    return (domain,answers)
+  let ((domain,answers),store) ← work.run {budget}
+  return ⟨store,ps,offset,domain,answers⟩
+
+def Result.eval (d : Result) (w : Parameter → Bool) (root : Nat) : Except String Bool := do
+  let mut k := root
+  for _ in [:d.levels.size+1] do
+    if k < 2 then return k == 1
+    let n := d.store.read k
+    if n.level < d.offset then throw "unbound report"
+    let some p := d.levels[n.level-d.offset]? | throw "bad level"
+    k := if w p then n.high else n.low
+  throw "unordered diagram"
+
+/-- Pick a satisfying path. The complete record sets skipped bits false. -/
+def Result.witness (d : Result) (root : Nat) : Except String (List Parameter) := do
+  let mut k := root
+  let mut on := []
+  for _ in [:d.levels.size+1] do
+    if k == 1 then return on
+    if k == 0 then throw "empty diagram"
+    let n := d.store.read k
+    if n.level < d.offset then throw "unbound report"
+    if n.low == 0 then
+      let some p := d.levels[n.level-d.offset]? | throw "bad level"
+      on := p :: on
+      k := n.high
+    else k := n.low
+  throw "unordered diagram"
+
+/-- The diagram backend can admit a book without calling an external solver. -/
+def admit (r : Book.Request) (budget : Nat := 100000) : Except String Schedule := do
+  let d ← interpret ⟨[],[],[],r.domain,[]⟩ [] (budget := budget)
+  r.admit (← d.witness d.domain)
+
+def Result.classify (d : Result) (root : Nat) : Except String String := do
+  let outcome : Build String := do
+    if (← ops.conj d.domain root) == 0 then return "never"
+    if (← ops.conj d.domain (inv root)) == 0 then return "always"
+    return "depends"
+  outcome.run' d.store
+
+end Diagram

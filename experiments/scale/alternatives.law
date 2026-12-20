@@ -1,0 +1,7 @@
+# The general exclusion is redundant in this board. Grounding it
+# introduces all fifteen support bits, even for fixed non-objectors.
+assume every v:Voter (not (supports(v) and objects(v)))
+define possible()
+  under "Separation is possible" if across some record (separate())
+define implication()
+  under "Express support implies no veto" if across every record (not impossible())

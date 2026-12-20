@@ -52,5 +52,8 @@ if "$external"; then
 fi
 if "$research"; then
   bash experiments/bitsets/check.sh
+  bash experiments/observations/run.sh --check
+  bash experiments/scale/check.sh
+  python3 -B experiments/scale/check-diagram.py
   bash experiments/confidence/check.sh
 fi

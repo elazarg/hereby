@@ -1,8 +1,8 @@
 # Beyond sixteen Boolean parameters
 
-**Proposal. Keep one meaning for a book and let the requested result determine the computation.** Use checked satisfiability search for examples and counterexamples. Retain shared circuits for conditions. Keep enumeration as a reference and for clients that ask for every record. Preserve alternatives as scoped operations until a backend can evaluate them.
+**Keep one meaning for a book and let the requested result determine the computation.** Use checked satisfiability search for examples and counterexamples. Retain shared circuits for conditions. Keep enumeration as a reference and for clients that ask for every record. Preserve alternatives as scoped operations until a backend can evaluate them.
 
-The [Lean experiment](../experiments/scale/README.md) tests the search part. No public command, limit, language feature or proof about Law has changed.
+The [experimental runner](../experiments/scale/README.md) offers three selectable backends. The reference evaluator enumerates, the SAT backend seeks witnesses and refutations, and the diagram backend handles nested scopes and produces portable conditions. The ordinary `law` commands retain their original bounds. The reader and Lean evaluator also use signed bounds to avoid unnecessary work.
 
 ## What we should be able to ask
 
@@ -24,7 +24,7 @@ The [original evaluator](https://github.com/elazarg/law/blob/e626387/Law/Decisio
 | [Querying](../Law/Decision.lean) | Reachable varying parameters plus the domain's parameters | A parameter shared by many cells counts once. Named findings hidden by `--all` or `--some` still cost work. Equal branches are reduced after evaluation. |
 | Returning the answer | Records, report subsets, grounds, distinct summaries or a printed decision tree | A small circuit may have a huge tree or many distinct outputs. Changing the search cannot shorten a requested list. |
 
-The [board fixture](../experiments/scale/board.law) isolates three failures. Its five exclusions use ten variables. Restating them over all 15 voters brings ten additional support bits into the assumptions, even though their corresponding objections are fixed false. Admission fails. With the five exclusions alone, admission succeeds and the ordinary question reaches 20 bits. Put the question inside `across some record` and linking fails first.
+The [board fixture](../experiments/scale/board.law) isolates three failures in the reference evaluator. Its five exclusions use ten variables. Restating them over all 15 voters brings ten additional support bits into the assumptions, even though their corresponding objections are fixed false. Admission fails. With the five exclusions alone, admission succeeds and the ordinary question reaches 20 bits. Put the question inside `across some record` and expansion fails first. The [combined test](../experiments/scale/board.parts) keeps the general assumption and both quantifiers. It runs via the diagram backend.
 
 The signature experiment measures **linked writes before any final query**. A filing exists if someone signed. The single scope asks whether any record contains a filing. The nested scopes ask whether, in every record, varying just the first half of the signatures can produce one.
 
@@ -35,6 +35,17 @@ The signature experiment measures **linked writes before any final query**. A fi
 | 12 | 25 | 102,428 | 104,093 |
 
 The 12-signature book fits the current limit, yet the linker spends over 100,000 writes on a question with a one-bit answer. Raising the ceiling from 16 to 20 would multiply the maximum number of settings per scope by 16.
+
+## Cheap deductions before search
+
+A partial record can yield a sound bound on a signed sum. For an undecided term with coefficient `k`, add the interval from `min(0,k)` to `max(0,k)`. For a settled term, add its exact contribution. If the comparison is constant on the entire interval the answer is settled for every completion. Otherwise continue solving. For example, equality can fail at both endpoints and hold in the interior.
+
+Two distinctions matter.
+
+- **Imprecision and dependence.** Both values remaining possible in an approximation is inconclusive. To establish dependence, exhibit admitted settings giving each result. To establish a constant answer, also establish that its domain is inhabited.
+- **Identity and a hint.** In the reader `x` and `x ∧ y` can both suggest splitting on `x`. Group contributions only when the same register is read, possibly through copies and negations. This settles the [watch roster](../books/watch.law) without splitting. The Lean interval pass conservatively treats repeated unsettled operands separately.
+
+[Program.analyze_correct](../Law/Program.lean) applies after any prefix, including overwrites. The linker checks references and strict dependencies before using the new arithmetic simplification in residual programs. This keeps a decisive count from masking a missing input or a cycle.
 
 ## Keep the condition as the interface
 
@@ -71,7 +82,7 @@ Separate construction of a **candidate** from its admission. Keep type, omission
 
 For admission, first substitute settled literals. Splitting a conjunction into components with disjoint parameter sets lets us cache one witness per component. Every component still needs a witness, even outside the question. A disconnected contradiction invalidates the whole record space. Preserve the full domain in the answer. If a component is omitted during search, restore its validated witness before replay. To preserve today's roster when the whole domain is tautological, also check whether `¬D` has a witness before replacing `D` by true. Invalidate cached evidence when its definitions or pins change.
 
-For search, compile a focused goal into an AND-inverter graph, with Boolean inputs for the original parameters and internal gates for computations. The [prototype](../experiments/scale/Search.lean) uses exact signed thresholds and Lean's [verified conversion to clauses](https://lean-lang.org/doc/api/Std/Sat/AIG/CNF.html#Std.Sat.AIG.toCNF_equisat). It invokes CaDiCaL once per goal. Positive witnesses are checked against the clauses and replayed with `Model.run` on the same linked model. Rebuilding with evidence settled could change the alternatives. Negative answers use [LRAT proof checking](https://lean-lang.org/doc/api/Std/Tactic/BVDecide/LRAT/Checker.html#Std.Tactic.BVDecide.LRAT.check_sound).
+For search, compile a focused goal into an AND-inverter graph, with Boolean inputs for the original parameters and internal gates for computations. The [prototype](../experiments/scale/Search.lean) uses integer thresholds and Lean's [verified conversion to clauses](https://lean-lang.org/doc/api/Std/Sat/AIG/CNF.html#Std.Sat.AIG.toCNF_equisat). By default it invokes CaDiCaL once per goal. A [solver adapter](../experiments/scale/Solver.lean) can supply a model or proof for those same clauses. Positive witnesses are checked against the clauses and replayed with `Model.run` on the same linked model. Rebuilding with evidence settled could change the alternatives. Negative answers use [LRAT proof checking](https://lean-lang.org/doc/api/Std/Tactic/BVDecide/LRAT/Checker.html#Std.Tactic.BVDecide.LRAT.check_sound).
 
 **The outstanding proof** is that a graph for either polarity is satisfiable exactly when some selectable setting is admitted and the original port has that value. Prove the signed adder invariant, then expression lowering, then the correspondence between registers and the latest write. Compose this with `Model.focus_correct`. Replay already protects positive findings against a bad translation. A missing branch in the translation could still cause a false negative even with a valid LRAT certificate. Production verification waits for this proof.
 
@@ -107,10 +118,13 @@ Start with closed existential questions and their universal duals. A free-input 
 - [Reduced ordered decision diagrams](https://people.eecs.berkeley.edu/~russell/classes/cs289/f04/readings/Bryant%3A1986.pdf) share identical branches and support projection by combining cofactors. Trial them for repeated interactive restrictions and small projected answers, with a node budget. Try grouping related cells, particularly paired records in a summary test. Ordering matters, and [some weighted thresholds](https://arxiv.org/abs/1401.5860) are large under every order. A diagram need not become the storage format for every book.
 - Counting distinct observable summaries requires [projected counting](https://arxiv.org/abs/1507.07648). Count each summary once regardless of how many records realize it. Count records over their original roster, never over auxiliary solver variables. Neither count supplies weights or votes. Plans, adaptive inquiries and weighted evidence keep their separate contracts.
 
-## Implementation order and acceptance tests
+## What runs and what remains
 
-1. **Admission and witness search.** Prove the lowering result above. Add an opt-in backend for admission and [contract verification](../Law/Contract.lean). Require agreement on small books, replay of every failure, rejection of corrupted certificates, disconnected contradictions, tautological domains and a genuine open 100-signer book. Run the 20-bit board with the general exclusion unchanged.
-2. **Scoped execution.** Support a single scope without copying its slice per setting. Require the unchanged 20-bit outer question to succeed, differential checks for empty matches, aliases, asymmetric reports and provider keys, and structural measurements showing the replay copies have disappeared. Keep unsupported nesting on the bounded reference path until its semantics are tested and proved.
-3. **Portable conditions.** Offer a versioned circuit result with typed identities, pins, domains, named grounds and an independent reader. Compare small answers extensionally on their domains. Keep [snapshot v1](../checks/snapshot.cjs) replayable. A solver transcript alone cannot replace a snapshot. Trial diagram projection only where a client needs it.
+| Layer | Implemented | Before promoting it |
+| --- | --- | --- |
+| Admission | [Book.Request](../Law/Book.lean) checks a proposed witness directly on the domain. The SAT path uses reference admission up to 16 bits. Both symbolic methods admit the open 100-signature book. | Handle tautologies and disconnected factors efficiently, preserving the chosen counting roster. Witness admission conservatively retains the original domain expression. |
+| Witness search | Explicit contracts and [whole-table preservation](../experiments/observations/README.md) use checked models and graph refutations. The handover test uses 45 free bits per copy. | Prove lowering, then test integration with inherited contracts and versioned replay. |
+| Scoped execution | [Schedule](../Law/Link.lean) records each binding once. [ScopeLaw](../experiments/scale/ScopeLaw.lean) proves the semantic elimination law. A [diagram interpreter](../experiments/scale/Diagram.lean) handles nested scopes with shared nodes. Two scopes over 100 signatures take five stages and 5,050 allocated diagram nodes. | Prove that the concrete implementation realizes the elimination law. Characterize order sensitivity and enforce budgets across the whole request. |
+| Portable answers | [Diagram export](../experiments/scale/Portable.lean) stores the domain, answer and grounds in a single DAG. A [Python reader](../experiments/scale/check-diagram.py) compares every retained setting in four cases. | The export carries conditions, not the original program. Keep [snapshot v1](../checks/snapshot.cjs) for independent replay. |
 
-At each stage report the exhausted resource and the phase. Budget grounded instances, emitted writes, solver and proof resources, projection nodes and returned rows separately. A timeout, invalid certificate, unsupported operation or oversized rendering must never become a legal answer, an awaiting input, or a successful verification. Keep the original 16-bit limit for actual reference enumerations.
+Separate resource exhaustion by phase. A timeout, invalid certificate, unsupported operation or oversized representation must never become a legal answer, an awaiting input, or a successful verification. The reference limit remains 16 bits per enumeration.

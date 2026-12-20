@@ -19,7 +19,7 @@ The [external client](../examples/issues/README.md) stays local. Use `bash check
 
 ## Checking a command change
 
-The baseline runs `python3 -B checks/test-cli.py` after the Lean tests. Its [command matrix](test-cli.py) exercises the exit codes and output channels of the public commands, reads the generated English and Hebrew editions and checks one amendment witness in both formats. These tests complement the replay and case suites.
+The baseline runs `python3 -B checks/test-cli.py` after the Lean tests. Its [command matrix](test-cli.py) exercises the exit codes and output channels of the public commands, reads the generated English and Hebrew editions and checks one amendment witness in both formats. These tests complement the replay and case suites. The [backend checks](test-backends.py) exercise [large witness products](../docs/scale.md#why-count-applications-separately) even in the reference run.
 
 When moving code, save the executable first. Run `python3 -B checks/test-cli.py --against PATH` after each step. The comparison runs the same requests on both binaries, with the same source files. A change in the exit code, standard output or standard error fails the comparison. For intentional changes in output, use the case and replay checks to evaluate the changed content.
 

@@ -32,14 +32,14 @@ namespace Estimate
 
 /-- Inclusive cumulative bounds. Clause positions are bounded by applications
     because checked carriers are nonempty. Products are included in terms.
-    The reference books and cases fit well below these guardrails. The
-    largest observed formula trees used about 205,000 nodes. These are
-    work counts and do not imply a memory or elapsed-time guarantee. -/
+    Count witness products independently of formula size. A priority
+    rule can try two numbers for each pair of rules even with no open
+    evidence. These work limits do not bound memory or elapsed time. -/
 structure Budget where
   inputs : Nat := 65_536
   heads : Nat := 32_768
-  applications : Nat := 65_536
-  witnesses : Nat := 131_072
+  applications : Nat := 131_072
+  witnesses : Nat := 262_144
   quantified : Nat := 524_288
   terms : Nat := 524_288
   questions : Nat := 4_096

@@ -54,20 +54,34 @@ lake build law
 
 The market has 17 input tuples, eight heads and 13 clause positions. Witness choices turn those positions into 30 applications with 38 witness bindings. The extra quantity contributes two aggregate terms. Even the cells of a closed or required input count, since the completion step visits them. A checked input with 70 binary roles would need 2⁷⁰ rows, which the estimator can count without constructing one row.
 
-[Grounding limits](../Law/Estimate.lean) apply cumulatively to a request. Products of sums contribute one term per pair in addition to the original operands. On a survey of the example books and source scenarios the largest counts observed were 1,520 inputs, 506 heads, 3,361 applications, 4,720 witness bindings, 54,374 quantified branches, 49,759 terms, 108 private questions and 204,494 expression nodes. The defaults allow room above those measurements. They are engineering choices. Each counter describes structural work and makes no promise about elapsed time or memory.
+[Grounding limits](../Law/Estimate.lean) apply cumulatively to a request. Products of sums contribute one term per pair in addition to the original operands. On the original survey of example books and source scenarios the largest counts observed were 1,520 inputs, 506 heads, 3,361 applications, 4,720 witness bindings, 54,374 quantified branches, 49,759 terms, 108 private questions and 204,494 expression nodes. Two outside examples needed larger witness products. The defaults below are engineering choices. Each counter describes structural work and makes no promise about elapsed time or memory.
 
 | Counter | Inclusive default |
 | --- | ---: |
 | Potential input tuples | 65,536 |
 | Defined heads | 32,768 |
-| Clause applications | 65,536 |
-| Witness bindings | 131,072 |
+| Clause applications | 131,072 |
+| Witness bindings | 262,144 |
 | Quantifier branches | 524,288 |
 | Aggregate terms | 524,288 |
 | Private questions | 4,096 |
 | Expression nodes | 2,097,152 |
 
 The [tests](../Tests/Estimate.lean) compare counts against grounded programs and exercise each boundary. `CheckedBook.estimate` gives counts. `CheckedBook.preflight` checks them with a configurable `Estimate.Budget`. Both accept an optional quantity after `CheckedBook.measure` checks it. A focused request still grounds the book. An evidence audit only needs the products of the selected input tables.
+
+### Why count applications separately?
+
+Two [outside books](milestones.md#18--how-large-can-a-settled-question-be) combine several roles even when most facts are fixed. A priority clause tries two numbers for each ordered pair of rules at each turn. A kinship clause tries a common ancestor and two path lengths. The totals below include all other clauses in each book. The kinship test annotates the two lengths and the resulting degree with the same unit.
+
+| Book | Heads | Applications | Witness bindings | Expression nodes |
+| --- | ---: | ---: | ---: | ---: |
+| Priority | 2,870 | 116,617 | 192,036 | 1,715,487 |
+| Kinship | 1,694 | 89,056 | 243,694 | 864,182 |
+| [Districts regression](../checks/test-backends.py) | 32 | 131,072 | 262,144 | 786,432 |
+
+The last book checks 32 districts with two witnesses chosen from 64 electors. A reported fact and an objection must come from different electors. One disputed fact is open. The checker retains all 4,096 possible grounds for a district but only one can support the decision in the first district. The second has the same elector on both sides and fails. A separate example uses four witnesses on each application and reaches the binding limit in half as many applications.
+
+The first limits of 65,536 applications and 131,072 bindings rejected both outside books. The defaults now cover the two products and still reject the next application, the next binding and an oversized expression tree separately. A larger witness product gives no additional room for input tuples, output cells, expression nodes, replay work or Boolean enumeration.
 
 ### From a schedule to an answer
 

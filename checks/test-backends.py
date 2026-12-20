@@ -305,6 +305,54 @@ def check_grounding(tmp, sat):
     assert saved["failure"]["context"] == ["ready()", "input cube"] and "result" not in saved
 
 
+def check_witness_products(tmp):
+    """An exact limit, one extra application, one extra binding, or a larger body."""
+    book = tmp / "disputes.law"
+
+    def roster(name, prefix, size):
+        return f"type {name} = " + ", ".join(f"{prefix}{i+1}" for i in range(size)) + "\n"
+
+    # 32 × 64² applications, each retaining both choices in its ground.
+    districts = roster("District", "D", 32) + roster("Elector", "E", 64) + """input reported(Elector,District) closed
+input objected(Elector,District) closed
+yes reported(E1,D1)
+vary objected(E2,D1) = challenge
+yes reported(E3,D2)
+yes objected(E3,D2)
+define disputed(d:District)
+  under "Opposing accounts" for a:Elector, b:Elector if reported(a,d) and objected(b,d) and not a = b
+"""
+    book.write_text(districts)
+    invoke("estimate", book, contains="131072 applications · 262144 witness bindings")
+    answer = json.loads(invoke("why", book, "disputed(D1)", "--json"))
+    condition = {"finding": "challenge", "no": False, "yes": True}
+    assert answer["condition"] == condition and len(answer["grounds"]) == 64**2
+    assert [g for g in answer["grounds"] if g["condition"] is not False] == [
+        {"label": "Opposing accounts", "witnesses": [["a", "E1"], ["b", "E2"]], "condition": condition}]
+    assert invoke("ask", book, "disputed(D2)").strip() == "never"
+
+    def reject(source, question, resource, count, bound):
+        book.write_text(source)
+        reply = json.loads(invoke("snapshot", "ask", book, question, code=1))
+        assert reply["status"] == "limit" and "result" not in reply
+        why = reply["failure"]
+        assert (why["stage"], why["resource"], why["requested"], why["bound"]) == (
+            "grounding", resource, count, bound)
+
+    reject(districts + "define extra()\n  under Another if 1 = 1\n",
+           "disputed(D1)", "clause applications", 131073, 131072)
+    # Four witnesses use the full binding allowance in only 65,536 applications.
+    places = roster("Place", "P", 16) + """type Only = here
+define enough()
+  under "Four places" for a:Place, b:Place, c:Place, d:Place if a = b and c = d
+  under "One more" for e:Only if e = @here
+"""
+    reject(places, "enough()", "witness bindings", 262145, 262144)
+    # The same witness roster does not buy extra expression space.
+    body = " and reported(a,d) and objected(b,d) and not a = b and reported(a,d) and objected(b,d)"
+    reject(districts.rstrip() + body + "\n", "disputed(D1)", "expression nodes", 17 * 131072, 2097152)
+
+
 def check_replay_budget(tmp, sat):
     """Enumeration width alone does not bound copies of earlier writes."""
     book, contract = tmp / "filing.law", tmp / "filing.contract"
@@ -353,6 +401,7 @@ def check(tmp, sat):
     check_output_budget(tmp)
     check_replay_budget(tmp, sat)
     check_grounding(tmp, sat)
+    check_witness_products(tmp)
     check_verification(tmp, sat)
     check_reports(tmp, sat)
     dispatch = "examples/challenges/dispatch.parts"

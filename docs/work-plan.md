@@ -4,7 +4,7 @@
 
 The [implementation review](review.md) gives the starting behavior and runnable counterexamples at `4bcb610`. The [roadmap](roadmap.md#0--reproduce-the-baseline) gives the commands for the current version. The [milestones](milestones.md) record the independent tests, corrections and limits for each group.
 
-The [completed report](../examples/decision/REPORT.md) follows an amendment through two clients. It uses the same findings throughout the trust comparisons. The [current example](#same-case-different-evidence) asks what to compare when one record supplies an assessment and another gives dates.
+The [completed report](../examples/decision/REPORT.md) follows an amendment through two clients. It uses the same findings throughout the trust comparisons. The [timing example](#same-case-different-evidence) shows what to compare when one record supplies an assessment and another gives dates.
 
 ## Queue
 
@@ -24,7 +24,8 @@ The [completed report](../examples/decision/REPORT.md) follows an amendment thro
 | [W12](#w12) | Pin source expectations to reviewed obligations | W02 | Done | Source audit |
 | [W13](#w13) | Preserve option-shaped finding names | W01, W11 | Done | Query interface |
 | [W14](#one-amendment-report) | Pilot one amendment report across clients | W05, W06, W12, W13 | Done | Comparison |
-| [W15](#same-case-different-evidence) | Check an assessment against dated cases | W01 | Review | Comparison |
+| [W15](#same-case-different-evidence) | Check an assessment against dated cases | W01 | Done | Comparison |
+| [W16](#w16) | Calibrate the grounding limits on larger clients | W07 | Review | Evaluation |
 
 ### Review decisions
 
@@ -36,6 +37,8 @@ The [completed report](../examples/decision/REPORT.md) follows an amendment thro
 | [Can an obligation quietly disappear?](milestones.md#15--can-an-obligation-quietly-disappear) | W12, W13 | Compare with a separate inventory. Check requests for known gaps too. Treat a name in an option pair as data. |
 
 [The amendment review](milestones.md#16--can-the-registrar-act-on-the-available-information) closed W14. An exact report can reveal that no available act works. A different report can support a safe choice without revealing every option.
+
+The [paired record review](milestones.md#17--which-records-describe-the-same-case) closed W15. Preserving both coverage sets and the number of matches can still conceal a different pairing.
 
 The [combined checks](milestones.md#integration-after-the-three-reviews) include source cases, independent program replay, the browser, the archived implementation and separate clients. The [proof inventory](kernel.md#what-a-successful-schedule-certifies) distinguishes guarantees on the ordinary schedule from assumptions still needed for nested alternatives.
 
@@ -186,6 +189,12 @@ Each [verification in the case suite](../cases/README.md#what-a-verification-mus
 ### W13
 
 The [comparison tests](../checks/test-correspondence.cjs) exercise `--json` as a name after both alignment choices for all three comparisons (`296c26c`). Require agreement between text, JSON and the available snapshot operations. A final format switch still works after a complete pair.
+
+### W16
+
+The first grounding limits were based on the in-tree books. Two older outside clients reach those limits before the evaluator can answer. Measure the application count and witness bindings separately from input cardinality, expression size and the number of Boolean settings. Keep the latter limits fixed.
+
+Recheck a priority rule and a kinship calculation. Retain a public test that fits the proposed bounds exactly, checks a particular pair of witnesses and rejects the next application and the next binding independently. Keep the unit and provider checks intact. Compare the original outside fixtures and any migrated examples separately.
 
 ## Pilots
 

@@ -193,3 +193,19 @@ The independent reader reproduced the Markdown offline without books or Law, the
 Three new transport books separated a three-record obstruction from a common bus option and a warning that uniquely identifies each situation. The warning reveals when the available set is empty. In that case the reader rejected the additional text `no settings merged` in a correct preservation result. It now checks whether the number of groups equals the number of settings. The three controls passed again. A shelter test also covers the case where a safe entrance makes the warning unnecessary.
 
 **Decision.** Close W14 with a [bounded example](../examples/decision/impact/README.md) (`8b315a1`, `e034507`). The independent replay checks programs, admissions, policy groups and examples. Contract bodies and the original commands still require Law. Keep the scope, wording and accepted identities under review. There is no new report format for arbitrary clients.
+
+## 17 · Which records describe the same case?
+
+In the [timing example](../examples/calendar/records/README.md) one instance of the nullity book uses a supplied judgment. Another uses a filing date and a calendar. An independent reviewer checked all 64 settings of the six findings and both possible replies on the undated file. Twenty combinations are admitted. Four pairs correspond. One assessment and one file have no counterpart. The matched decisions agree but two filing days give the same assessment.
+
+Moving the cutoff excludes the anniversary. One pair now disagrees. Moving the match for that filing to the late assessment makes the comparison pass again. The same assessments and files have partners and the number of pairs stays fixed. A check of the pairs themselves detects the substitution. Removing every pair fails the separate overlap requirement.
+
+The reviewer tried two additional books. A rail discount revealed one boundary error among three pairs. Matching a tap against a different assessment concealed the error. Six theatre pairs exposed a crew access denial. Dropping the crew pairing made the decisions agree and left the crew file uncovered.
+
+**Decision.** Close W15 (`582477a`). Use ordinary relations to declare the matches and existing quantifiers to ask about partners. Keep the correspondence independent of the conclusion under test. The sample, meanings and acceptance table are supplied by the author. The result gives no guarantee about other files or other questions.
+
+## 18 · How large can a settled question be?
+
+The [structural limits](scale.md#why-count-applications-separately) introduced in W07 stopped two larger books before the requested result could be calculated. The number of open findings is a poor estimate of this work. A rule may have many candidate witnesses even for a settled record.
+
+The [districts regression](../checks/test-backends.py) uses the new application and binding budgets exactly. It checks both the one possible supporting pair and a neighboring district with a single person in both roles. Separate changes exceed each budget by one and expand the formula beyond the unchanged expression budget. All three must fail in grounding without returning an answer.

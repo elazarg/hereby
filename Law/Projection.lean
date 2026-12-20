@@ -84,16 +84,26 @@ private def project (cols : List (String × Nat)) (a : Atom) : Atom :=
   {a with args := a.args.zipIdx.filterMap fun (x,j) =>
     if cols.contains (a.name,j) then none else some x}
 
-/-- Compare entire answer relations. Keep all other input rows and all
-    provider choices fixed. A positive projected row has at least one
-    positive preimage. Sorting by a common list of keys makes source order
-    and duplicate witnesses unobservable. -/
-def check (b : Book) (result : String) (remove : List String) : Except String Report := do
-  let cols ← columns b remove
-  let m ← b.buildRelations [result]
-  let outputs := m.outputs.filter (·.name == result)
-  if outputs.isEmpty then throw s!"unknown output relation {result}"
-  let allRows ← b.record
+/-- The common record projection for enumeration and symbolic search.
+    Keep the unprojected inputs for replay, including directly visible
+    independent findings factored out of the search. -/
+structure Problem where
+  model : Model
+  cols : List (String × Nat)
+  evidence : List (Atom × Expr Parameter)
+  free : List Parameter
+
+def Problem.project (p : Problem) := Law.Projection.project p.cols
+
+def Problem.affected (p : Problem) (a : Atom) := p.cols.any (·.1 == a.name)
+
+def Problem.keys (p : Problem) := (p.evidence.reverse.map fun (a,_) => p.project a).eraseDups
+
+def Problem.ports (p : Problem) := (p.model.outputs ++ p.evidence.map Prod.fst).map Wire.cell
+
+private def prepare (cols : List (String × Nat)) (allRows : List (Atom × Expr Parameter))
+    (m : Model) : Problem :=
+  let outputs := m.outputs
   let affected := (cols.map Prod.fst).eraseDups
   let selected := fun (a : Atom) => affected.contains a.name
   -- An untouched cell exposing a finding directly also reveals that bit
@@ -108,48 +118,86 @@ def check (b : Book) (result : String) (remove : List String) : Except String Re
   let (independent,evidence) := allRows.partition fun row =>
     visible row && !row.2.vars.any needed.contains
   let free := (independent.flatMap fun row => row.2.vars).eraseDups
-  let ports := (outputs ++ evidence.map Prod.fst).map Wire.cell
-  let (parameters,records) ← m.enumerate ports fun on state =>
-    let rows := evidence.filterMap fun (a,_) =>
-      if state (.cell a) then some (project cols a) else none
-    (on,rows,outputs.filter fun a => state (.cell a))
-  let keys := (evidence.reverse.map fun (a,_) => project cols a).eraseDups
+  ⟨m,cols,evidence,free⟩
+
+/-- A search strategy supplies admission and scope evaluation. The
+    choice of observable inputs is fixed before that search begins. -/
+def request (b : Book) (result : String) (remove : List String) :
+    Except String (Book.Request × (Model → Except String Problem)) := do
+  let cols ← columns b remove
+  let r ← b.requestRelations [result]
+  let rows ← b.record
+  return (r, fun m => do
+    if m.outputs.isEmpty || m.outputs.any (·.name != result) then
+      throw s!"expected output relation {result}"
+    return prepare cols rows m)
+
+/-- Compare the actual input rows as sets after removing the selected
+    columns. Two different tuples may have the same image. -/
+private def Problem.observe (p : Problem) (keys : List Atom) (state : State Wire Bool) :=
+  let live := Std.HashSet.ofList (p.evidence.filterMap fun (a,_) =>
+    if state (.cell a) then some (p.project a) else none)
+  keys.filter live.contains
+
+/-- Recheck candidate settings on the original program. In particular,
+    providers must agree even if no retained input row mentions them. -/
+def Problem.replay (p : Problem) (first second : List Parameter) : Except String Difference := do
+  let ps := p.model.parameters p.ports
+  let keys := p.keys
+  let providers := ps.filter (· matches .provider ..)
+  let read := fun (on : List Parameter) => do
+    let env := Decision.overlay ps on.contains (Options.base {})
+    unless on.Nodup && on.all ps.contains && p.model.admissible.eval env do
+      throw "invalid projection witness"
+    let state := p.model.run env
+    return (state, (p.observe keys state, providers.filter on.contains))
+  let (x,s) ← read first
+  let (y,t) ← read second
+  unless s == t do throw "projection differs between records"
+  let some a := p.model.outputs.find? (fun a => x (.cell a) != y (.cell a))
+    | throw "no answer differs between records"
+  let witness := fun (on : List Parameter) (state : State Wire Bool) =>
+    let env := Decision.overlay ps on.contains (Options.base {})
+    let settings := (ps ++ p.free).map fun k => s!"{k}={env k}"
+    let facts := p.evidence.reverse.filterMap fun (k,_) =>
+      if p.affected k && state (.cell k) then some (toString k) else none
+    Example.mk settings facts (state (.cell a))
+  return ⟨toString a,(s.1.filter p.affected).map toString,witness first x,witness second y⟩
+
+def check (b : Book) (result : String) (remove : List String) : Except String Report := do
+  let (r,problem) ← request b result remove
+  let p ← problem (← (← r.reference).expand)
+  let keys := p.keys
+  let (parameters,records) ← p.model.enumerate p.ports fun on state =>
+    (on,p.observe keys state,p.model.outputs.filter fun a => state (.cell a))
   let providers := parameters.filter (· matches .provider ..)
   let mut seen : Std.HashMap (List Atom × List Parameter) (List Parameter × List Atom) := ∅
   let mut difference := none
   for (bits,rows,yes) in records do
-    let live := Std.HashSet.ofList rows
-    let signal := (keys.filter live.contains,providers.filter bits.contains)
+    let signal := (rows,providers.filter bits.contains)
     if let some (old,answer) := seen[signal]? then
-      if difference.isSome then continue
-      if let some a := outputs.find? (fun x => answer.contains x != yes.contains x) then
-        let witness := fun (on : List Parameter) holds =>
-          let env := Decision.overlay parameters on.contains (Options.base {})
-          -- Complete both witnesses with the same default assignment.
-          let settings := (parameters ++ free).map fun p => s!"{p}={env p}"
-          let facts := evidence.reverse.filterMap fun (k,q) =>
-            if selected k && q.eval env then some (toString k) else none
-          Example.mk settings facts holds
-        difference := some (Difference.mk (toString a) ((signal.1.filter selected).map toString)
-          (witness old (answer.contains a)) (witness bits (yes.contains a)))
+      if difference.isNone && answer != yes then
+        difference := some (← p.replay old bits)
     else
       seen := seen.insert signal (bits,yes)
-  let copies := 2 ^ free.length
+  let copies := 2 ^ p.free.length
   return ⟨records.length * copies,seen.size * copies,difference⟩
+
+def Difference.render (d : Difference) : String :=
+  let line := fun (e other : Example) =>
+    let shown := if e.settings.length ≤ Decision.maxParameters then e.settings else
+      (e.settings.zip other.settings).filterMap fun (a,b) =>
+        if a == b && a.endsWith "=false" then none else some a
+    let note := if shown.length == e.settings.length then "" else " (remaining settings false)"
+    s!"  {shown}{note}  {e.rows}  →  {e.holds}"
+  String.intercalate "\n" ["answers differ for " ++ d.question,
+    s!"  same projection {d.summary}",line d.first d.second,line d.second d.first]
 
 def Report.render (r : Report) : String :=
   let count := s!"{r.records} " ++ (if r.records == 1 then "record" else "records") ++
     s!", {r.summaries} " ++ (if r.summaries == 1 then "summary" else "summaries")
   match r.difference with
   | none => count ++ if r.records == r.summaries then ", no records merged" else ", answers preserved"
-  | some d =>
-    let line := fun (e other : Example) =>
-      let shown := if e.settings.length ≤ Decision.maxParameters then e.settings else
-        (e.settings.zip other.settings).filterMap fun (a,b) =>
-          if a == b && a.endsWith "=false" then none else some a
-      let note := if shown.length == e.settings.length then "" else " (remaining settings false)"
-      s!"  {shown}{note}  {e.rows}  →  {e.holds}"
-    String.intercalate "\n" [count ++ ", answers differ for " ++ d.question,
-      s!"  same projection {d.summary}",line d.first d.second,line d.second d.first]
+  | some d => count ++ ", " ++ d.render
 
 end Law.Projection

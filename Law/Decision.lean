@@ -318,16 +318,33 @@ theorem Model.focus_correct (m : Model) (ports : List Wire) (o : Options)
     (m.focus ports o).run w k = m.run w k :=
   Program.slice_correct m.circuit ports _ _ (fun _ _ => rfl) k hk
 
-/-- Prepare repeated evaluations for one set of interventions. Keep the
-    original parameter roster, even if a coverage test becomes constant. -/
-def Model.prepare (m : Model) (ports : List Wire) (o : Options := {}) : Query :=
-  let q := m.focus ports o
-  -- For one or two runs the extra pass can cost more than it saves.
-  if q.parameters.length < 2 || q.parameters.length > Decision.maxParameters then q else
+/-- Specialization keeps the original roster even when a comparison or
+    coverage test simplifies to a constant. It has no enumeration limit. -/
+def Model.Query.specialize (q : Model.Query) (ports : List Wire) (o : Options) : Model.Query :=
+  let free := Std.HashSet.ofList q.parameters
   let known := fun k => match k with
-    | .param p => if q.parameters.contains p then none else some (o.base p)
+    | Wire.param p => if free.contains p then none else some (o.base p)
     | _ => some false
   {q with steps := Program.residual q.steps ports known}
+
+theorem Model.Query.specialize_correct (q : Model.Query) (ports : List Wire) (o : Options)
+    (w : Parameter → Bool) (fixed : ∀ p ∉ q.parameters, w p = o.base p)
+    (k : Wire) (hk : k ∈ ports) : (q.specialize ports o).run w k = q.run w k := by
+  apply Program.residual_correct _ _ _ _ _ k hk
+  intro x b h
+  cases x with
+  | param p =>
+    by_cases hp : p ∈ q.parameters
+    · simp [hp] at h
+    · simpa [Model.input, Expr.eval, fixed p hp] using (by simpa [hp] using h : o.base p = b)
+  | _ => simpa [Model.input,Expr.eval] using h
+
+/-- Skip the extra pass for one or two runs and for queries exceeding
+    the enumeration budget. Symbolic clients can specialize directly. -/
+def Model.prepare (m : Model) (ports : List Wire) (o : Options := {}) : Query :=
+  let q := m.focus ports o
+  if q.parameters.length < 2 || q.parameters.length > Decision.maxParameters then q else
+    q.specialize ports o
 
 theorem Model.prepare_parameters (m : Model) (ports : List Wire) (o : Options) :
     (m.prepare ports o).parameters = (m.focus ports o).parameters := by
@@ -341,14 +358,7 @@ theorem Model.prepare_correct (m : Model) (ports : List Wire) (o : Options)
   simp only [prepare]
   split
   · rfl
-  apply Program.residual_correct _ _ _ _ _ k hk
-  intro x b h
-  cases x with
-  | param p =>
-    by_cases hp : p ∈ (m.focus ports o).parameters
-    · simp [hp] at h
-    · simpa [input, Expr.eval, fixed p hp] using (by simpa [hp] using h : o.base p = b)
-  | _ => simpa [input,Expr.eval] using h
+  · exact Query.specialize_correct _ ports o w fixed k hk
 
 def Model.parameters (m : Model) (ports : List Wire) (o : Options := {}) :=
   (m.focus ports o).parameters

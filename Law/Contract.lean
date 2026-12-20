@@ -70,10 +70,18 @@ def CheckedBook.prepareContract (b : CheckedBook) (spec : Book) : Except String 
       unless k == port.category do throw s!"expected {k} for {name}, got {port.category}"
   return (exports.length,tests)
 
-def CheckedBook.verify (b : CheckedBook) (spec : Book) : Except String Verification := do
+/-- Generate the same obligations for every evaluation strategy. Keep
+    property bodies local to this contract and use only the book's domain. -/
+def CheckedBook.requestContract (b : CheckedBook) (spec : Book) :
+    Except String (Nat × List String × Book.Request) := do
   let (count,tests) ← b.prepareContract spec
   let combined := {b.source with relations := b.source.relations ++ tests}
-  let m ← combined.buildRelations (tests.map Relation.name)
-  return ⟨count,← tests.mapM fun t => checkProperty m t.name⟩
+  let names := tests.map Relation.name
+  return (count,names,← combined.requestRelations names)
+
+def CheckedBook.verify (b : CheckedBook) (spec : Book) : Except String Verification := do
+  let (count,names,r) ← b.requestContract spec
+  let m ← (← r.reference).expand
+  return ⟨count,← names.mapM (checkProperty m)⟩
 
 end Law

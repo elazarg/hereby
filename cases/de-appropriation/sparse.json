@@ -1,0 +1,41 @@
+[
+  {
+    "declarations": [
+      "define credited(d:Debt, k:Amount)",
+      "unit Amount = EUR",
+      "unit Payment = EUR"
+    ],
+    "observed": [
+      "category credited = Proposition",
+      "category determined = Proposition",
+      "category owes = Proposition",
+      "category paid = Proposition",
+      "define credited(d:Debt, k:Amount)",
+      "define determined()",
+      "input owes(Debt, Amount) closed",
+      "input paid(Payment) closed",
+      "type Amount = 0, 400, 600",
+      "type Debt = loan, rent, tax, invoice",
+      "type Payment = 0, 500",
+      "unit Amount = EUR",
+      "unit Payment = EUR"
+    ],
+    "properties": [
+      {
+        "name": "conserved",
+        "roles": [],
+        "tuples": 1
+      },
+      {
+        "name": "single_credit",
+        "roles": [
+          [
+            "d",
+            "Debt"
+          ]
+        ],
+        "tuples": 4
+      }
+    ]
+  }
+]

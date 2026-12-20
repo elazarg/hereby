@@ -1,0 +1,50 @@
+[
+  {
+    "declarations": [
+      "define compensation(f:Flight, e:Euro)",
+      "define entitled(f:Flight)",
+      "unit Euro = EUR"
+    ],
+    "observed": [
+      "category compensation = Proposition",
+      "category entitled = Proposition",
+      "define compensation(f:Flight, e:Euro)",
+      "define entitled(f:Flight)",
+      "type Euro = 125, 200, 250, 300, 400, 600",
+      "type Flight = F",
+      "unit Euro = EUR"
+    ],
+    "properties": [
+      {
+        "name": "covered",
+        "roles": [
+          [
+            "f",
+            "Flight"
+          ]
+        ],
+        "tuples": 1
+      },
+      {
+        "name": "justified",
+        "roles": [
+          [
+            "f",
+            "Flight"
+          ]
+        ],
+        "tuples": 1
+      },
+      {
+        "name": "unique",
+        "roles": [
+          [
+            "f",
+            "Flight"
+          ]
+        ],
+        "tuples": 1
+      }
+    ]
+  }
+]

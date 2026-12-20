@@ -1,0 +1,27 @@
+[
+  {
+    "declarations": [
+      "define passes(x:Person, a:Amount)",
+      "unit Amount = currency",
+      "unit Balance = currency"
+    ],
+    "observed": [
+      "category joint = Proposition",
+      "category passes = Proposition",
+      "define passes(x:Person, a:Amount)",
+      "input joint(Balance) closed",
+      "type Amount = 2000, 2500, 4000, 5000, 8000",
+      "type Balance = 4000, 5000, 8000",
+      "type Person = husband, wife",
+      "unit Amount = currency",
+      "unit Balance = currency"
+    ],
+    "properties": [
+      {
+        "name": "accounted",
+        "roles": [],
+        "tuples": 1
+      }
+    ]
+  }
+]

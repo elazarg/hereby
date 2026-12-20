@@ -1,0 +1,85 @@
+[
+  {
+    "declarations": [
+      "define finder.met(finder:Person, subject:Item)",
+      "define finder.unmet(finder:Person, subject:Item)"
+    ],
+    "observed": [
+      "category abandoned_for_value = Assessment",
+      "category finder.met = Proposition",
+      "category finder.unmet = Proposition",
+      "category reported = Event",
+      "category returned_to_owner = Event",
+      "category timely_notice = Assessment",
+      "category took = Proposition",
+      "define finder.met(finder:Person, subject:Item)",
+      "define finder.unmet(finder:Person, subject:Item)",
+      "input abandoned_for_value(Item) open",
+      "input reported(reporter:Person, item:Item, recipient:Institution) open",
+      "input returned_to_owner(finder:Person, i:Item) open",
+      "input timely_notice(reporter:Person, item:Item, recipient:Institution) open",
+      "input took(item:Item, finder:Person) closed",
+      "type Institution = IsraelPolice, Municipality",
+      "type Item = שעון, מפתח, ארנק",
+      "type Person = ראובן, שמעון, לוי"
+    ],
+    "properties": [
+      {
+        "name": "exception",
+        "roles": [
+          [
+            "f",
+            "Person"
+          ],
+          [
+            "i",
+            "Item"
+          ]
+        ],
+        "tuples": 9
+      },
+      {
+        "name": "neither",
+        "roles": [
+          [
+            "f",
+            "Person"
+          ],
+          [
+            "i",
+            "Item"
+          ]
+        ],
+        "tuples": 9
+      },
+      {
+        "name": "notice_suffices",
+        "roles": [
+          [
+            "f",
+            "Person"
+          ],
+          [
+            "i",
+            "Item"
+          ]
+        ],
+        "tuples": 9
+      },
+      {
+        "name": "return_suffices",
+        "roles": [
+          [
+            "f",
+            "Person"
+          ],
+          [
+            "i",
+            "Item"
+          ]
+        ],
+        "tuples": 9
+      }
+    ]
+  }
+]

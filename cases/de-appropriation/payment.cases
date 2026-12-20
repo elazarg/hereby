@@ -49,7 +49,7 @@ yes paid(500)
 ? value sum d:Debt, k:Amount (credited(d,k)) = 500
 ? ask credited(rent,250) = never
 ? ask credited(loan,100) = never
-? verify allocation.contract = ok
+? verify allocation.contract --expect equal-ranks.json = ok
 
 == Pay the higher rank first and carry the remainder to the next
 extend Amount = 100, 600, 700, 900
@@ -62,7 +62,7 @@ yes paid(700)
 ? value sum d:Debt, k:Amount (credited(d,k)) = 700
 ? ask credited(loan,700) = never
 ? why credited(loan,100) = 366.2 Proportional remainder [p=700, b=900]!
-? verify allocation.contract = ok
+? verify allocation.contract --expect carry.json = ok
 
 == Keeping only the original balances loses both shares and fails conservation
 extend Amount = 400, 600
@@ -73,7 +73,7 @@ yes paid(500)
 ? ask division.missing(rent) = always
 ? ask division.missing(tax) = always
 ? ask division.missing(loan) = never
-? verify allocation.contract = fails conserved()
+? verify allocation.contract --expect sparse.json = fails conserved()
 
 == Half a unit per debt needs a precision or rounding decision
 extend Amount = 1, 2
@@ -83,7 +83,7 @@ yes owes(tax,2)
 yes paid(1)
 ? ask credited(rent,1) = never
 ? ask credited(tax,1) = never
-? verify allocation.contract = fails conserved()
+? verify allocation.contract --expect fractional.json = fails conserved()
 ? ask division.positive(rent) = always
 ? ask division.missing(rent) = always
 
@@ -96,4 +96,4 @@ yes paid(10)
 ? ask credited(rent,5) = always
 ? ask credited(tax,5) = always
 ? ask division.missing(rent) = never
-? verify allocation.contract = ok
+? verify allocation.contract --expect exact.json = ok

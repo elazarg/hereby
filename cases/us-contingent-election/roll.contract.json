@@ -1,0 +1,27 @@
+[
+  {
+    "declarations": [
+      "define president(c:Line)"
+    ],
+    "observed": [
+      "category ballot = Proposition",
+      "category president = Proposition",
+      "define president(c:Line)",
+      "input ballot(State, Line) closed",
+      "type Line = Jackson, Adams, Crawford, Clay, Johnson, Granger, Tyler, Smith, not_voting",
+      "type State = AL, CT, DE, GA, IL, IN, KY, LA, ME, MD, MA, MS, MO, NH, NJ, NY, NC, OH, PA, RI, SC, TN, VT, VA"
+    ],
+    "properties": [
+      {
+        "name": "recorded_totals",
+        "roles": [],
+        "tuples": 1
+      },
+      {
+        "name": "recorded_winner",
+        "roles": [],
+        "tuples": 1
+      }
+    ]
+  }
+]

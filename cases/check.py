@@ -27,7 +27,7 @@ class Failure(Exception):
 def lexicon(path):
     words = dict(WORDS)
     if path:
-        for line in open(path, encoding="utf-8"):
+        for line in Path(path).read_text(encoding="utf-8").split("\n"):
             parts = line.split("#")[0].split()
             if len(parts) == 2 and parts[0] in words:
                 words[parts[0]] = parts[1]
@@ -185,7 +185,19 @@ def question_options(text):
     return args
 
 
-def verified_failures(result, book, source, code):
+def verification_paths(case, request):
+    """Several scenarios may share a contract while requiring different rosters."""
+    fields = request.split()
+    if len(fields) == 1:
+        contract, inventory = fields[0], fields[0] + ".json"
+    elif len(fields) == 3 and fields[1] == "--expect":
+        contract, inventory = fields[0], fields[2]
+    else:
+        raise Failure("expected verify CONTRACT [--expect INVENTORY]")
+    return os.path.join(case, contract), os.path.join(case, inventory)
+
+
+def verified_failures(result, book, source, code, reviewed):
     """These requests use the reference evaluator on a flattened book with one explicit contract."""
     status = "counterexample" if code == 2 else "verified"
     if result["book"] != book:
@@ -219,6 +231,8 @@ def verified_failures(result, book, source, code):
 
     if coverage(inventory["properties"]) != coverage(entry["properties"]):
         raise Failure("verification omitted a property or changed its coverage")
+    if result["obligations"] != reviewed:
+        raise Failure("verification differs from the reviewed inventory")
     failures = []
     for prop in entry["properties"]:
         counterexample = prop["failure"]
@@ -586,24 +600,34 @@ class Scenario:
         if needle not in err + out:
             raise Failure("rejected for another reason: %s" % (err or out))
 
-    def verify(self, tmp, contract, want):
+    def verify(self, tmp, request, want):
         expected = [] if want == "ok" else [x.strip() for x in want.removeprefix("fails ").split(";")]
         if expected and (not want.startswith("fails ") or not all(expected)):
             raise Failure("expected ok or fails followed by tuples")
-        source = os.path.join(self.case, contract)
+        source, inventory = verification_paths(self.case, request)
+        try:
+            reviewed = json.loads(Path(inventory).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise Failure(f"cannot read reviewed inventory {inventory} · {exc}") from exc
+        if not isinstance(reviewed, list) or len(reviewed) != 1:
+            raise Failure(f"expected one contract in the inventory array {inventory}")
         # A case directory can contain several scenarios using the same
         # contract. Even a valid reply for an earlier scenario must fail.
         with tempfile.TemporaryDirectory(dir=tmp) as folder:
             path = self.write(folder, self.source(self.base))
-            code, out, err = law(["verify", path, source, "--json"], self.lex)
+            code, out, err = law(["verify", path, source, "--expect", inventory, "--json"], self.lex)
         if code not in (0, 2):
-            raise Failure(err or out or "verification failed")
+            try:
+                detail = json.loads(out)["diagnostic"]
+            except (ValueError, KeyError, TypeError):
+                detail = err or out or "verification failed"
+            raise Failure(f"verify {request} · {detail}")
         try:
-            failures = verified_failures(json.loads(out), path, source, code)
+            failures = verified_failures(json.loads(out), path, source, code, reviewed)
             if sorted(failures) != sorted(expected):
                 raise Failure(f"expected failures {expected}, received {failures}")
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
-            raise Failure(f"invalid verification report for {contract}") from exc
+            raise Failure(f"invalid verification report for {source}") from exc
 
     def run(self, tmp, line):
         kind, rest, want = parse_check(line)
@@ -645,7 +669,7 @@ class Scenario:
 def read(case, path):
     base, lex, scenarios = ["rules.law"], None, []
     current = Scenario(case, "(shared facts only)", base, lex)
-    for raw in open(path, encoding="utf-8").read().split("\n"):
+    for raw in Path(path).read_text(encoding="utf-8").split("\n"):
         line = raw.rstrip()
         if not line.strip() or line.lstrip().startswith("#"):
             continue

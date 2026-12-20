@@ -125,7 +125,7 @@ Each case is a directory.
 
 A scenario starts at `== title`. The lines that follow are facts in the book's own notation, added to `rules.law`. Facts above the first title are shared by every scenario in the file.
 
-A contract check uses a file relative to the scenario directory. `? verify allocation.contract = ok` requires all properties to pass. `? verify allocation.contract = fails conserved()` requires exactly that failure. List several expected failures with `;`, in either order, as in the [House ballot](us-contingent-election/house.cases). The runner uses a fresh file for each verification and requires that same book, contract and reference method in the structured reply. It checks the selected declarations, property names, tuple counts and replay flags. This detects a response left over from an earlier scenario. The path alone cannot authenticate the file contents. Invalid input, a missing property result or a different failure cannot satisfy the check.
+A contract check names both the expected result and an independently reviewed [inventory](#what-a-verification-must-check). Use `? verify amount.contract = ok` to require all properties to pass. Use `? verify allocation.contract --expect sparse.json = fails conserved()` to require exactly that failure. List several expected failures with `;`, in either order, as in the [House ballot](us-contingent-election/house.cases).
 
 | Line | Meaning |
 | --- | --- |
@@ -164,3 +164,24 @@ With either `--all` or `--some`, a visible combination is admitted if at least o
 For `distinguish`, the runner checks both the comparison domains and the domains of the two separate answers against independent `possible` calls. It checks the records gained, lost and shared on every assignment. Disagreement must be false outside the intersection. Inside the intersection the runner checks both books with `ask` and compares the results with the expectation. Every completion of a witness must be a genuine disagreement. Its displayed outcomes must replay in the original books. Tabulation in this runner uses up to ten parameters. A constant answer over an unrestricted domain can be checked without enumerating unrelated findings.
 
 [The runner tests](test_runner.py) put different assumptions in the two books. They also change the returned JSON in memory to check that a lost exclusion, an undeclared input, an incorrect comparison, a missing or reversed witness and an incorrect disclosure condition each fail the test.
+
+## What a verification must check
+
+The [flight contract](eu-flight/amount.contract) requires coverage, uniqueness and justification. The four scenarios test different records against the same [reviewed inventory](eu-flight/amount.contract.json). Deleting the uniqueness requirement could otherwise let the remaining checks pass.
+
+- `? verify FILE = …` reads `FILE.json` beside the contract. The file holds the `obligations` array accepted by [`law verify --expect`](../docs/types.md#keep-a-reviewed-list-of-obligations). Each file here describes one explicit contract.
+- `? verify FILE --expect INVENTORY = …` selects a different file relative to the case directory. The [payment cases](de-appropriation/payment.cases) share one contract but need five inventories because their amount rosters differ.
+- Both ordinary and strict runs require the inventory. The verifier compares it before searching. The runner compares the returned obligations against it again. It also checks the fresh book path, contract, method, property results, counts, exact failures and replay flags.
+
+To propose an inventory after a deliberate change, name the path used by the case. The [proposal command](inventory.py) prints only the candidate. It works when the file does not yet exist. It checks that every request using this path produces the same inventory. A counterexample is a completed calculation and can supply an inventory.
+
+```sh
+lake build law
+candidate=$(mktemp)
+python3 -B cases/inventory.py cases/eu-flight/amount.contract.json > "$candidate"
+diff -u cases/eu-flight/amount.contract.json "$candidate"
+```
+
+Review the requested properties, declarations, observed inputs, roles, units and rosters against the book before accepting a change. Keep the reviewed file under version control. Ordinary runs never create or replace it.
+
+A property can become weaker without changing any of those fields. The [runner tests](test_runner.py) credit two amounts to rent. They add up to the full payment. Even though conservation holds, `single_credit(rent)` must fail. Changing the permitted count from one to two passes the inventory check and breaks that expectation.

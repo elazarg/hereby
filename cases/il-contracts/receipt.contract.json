@@ -1,0 +1,28 @@
+[
+  {
+    "declarations": [
+      "define can_retract(o:Offer)"
+    ],
+    "observed": [
+      "category acceptance_notice = Proposition",
+      "category can_retract = Proposition",
+      "define can_retract(o:Offer)",
+      "input acceptance_notice(Offer, Time) closed",
+      "point Time = tick",
+      "type Offer = מכר, שכירות, שירות",
+      "type Time = 1, 2, 3, 4"
+    ],
+    "properties": [
+      {
+        "name": "at_receipt",
+        "roles": [],
+        "tuples": 1
+      },
+      {
+        "name": "no_notice",
+        "roles": [],
+        "tuples": 1
+      }
+    ]
+  }
+]

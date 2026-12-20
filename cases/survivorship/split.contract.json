@@ -1,0 +1,42 @@
+[
+  {
+    "declarations": [],
+    "observed": [
+      "category division.missing = Proposition",
+      "category division.share = Proposition",
+      "category passes = Proposition",
+      "define division.missing(x:Person)",
+      "define division.share(x:Person, k:Amount)",
+      "define passes(x:Person, a:Amount)",
+      "type Amount = 2000, 2500, 4000, 5000, 8000",
+      "type Person = husband, wife",
+      "unit Amount = currency"
+    ],
+    "properties": [
+      {
+        "name": "complete_distribution",
+        "roles": [
+          [
+            "x",
+            "Person"
+          ]
+        ],
+        "tuples": 2
+      },
+      {
+        "name": "same_shares",
+        "roles": [
+          [
+            "x",
+            "Person"
+          ],
+          [
+            "a",
+            "Amount"
+          ]
+        ],
+        "tuples": 10
+      }
+    ]
+  }
+]

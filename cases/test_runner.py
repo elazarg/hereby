@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import check
+import inventory
 
 
 class RunnerTest(unittest.TestCase):
@@ -170,7 +171,17 @@ define accepted()
         self.assertEqual(code, 1)
         self.assertIn("cannot put crown in Days", err)
 
+    def promise(self, text):
+        """Make a private baseline before damaging this test's book or response."""
+        source = self.folder / "promise.contract"
+        source.write_text(text)
+        code, out, err = check.law(["verify", str(self.folder / "before.law"), str(source), "--json"])
+        self.assertIn(code, (0, 2), err or out)
+        (self.folder / "promise.contract.json").write_text(json.dumps(json.loads(out)["obligations"]))
+        return source
+
     def test_failure_needs_a_counterexample_for_the_requested_property(self):
+        self.promise("define conserved()\nunder Check if 0 = 1\n")
         line = "verify promise.contract = fails conserved()"
         for reply in [(1, "", "syntax error"), (2, "contract failed at different() on []", ""),
                       (0, "verified conserved on 1 tuples in all admissible records", "")]:
@@ -178,8 +189,7 @@ define accepted()
                 self.scenario.run(self.folder, line)
 
     def test_contract_expects_the_exact_replayed_failures(self):
-        contract = self.folder / "promise.contract"
-        contract.write_text("define a()\nunder A if 0 = 1\ndefine b()\nunder B if 0 = 1\n")
+        contract = self.promise("define a()\nunder A if 0 = 1\ndefine b()\nunder B if 0 = 1\n")
         line = "verify promise.contract = fails b(); a()"
         self.scenario.run(self.folder, line)
         def modify(result):
@@ -202,11 +212,83 @@ define accepted()
             with self.subTest(damage=damage):
                 self.reject(line, modify, reason)
         contract.write_text("define a()\nunder A if 0 = 1\n")
-        with self.assertRaisesRegex(check.Failure, "expected failures"):
+        with self.assertRaisesRegex(check.Failure, "missing or changed contract obligations"):
             self.scenario.run(self.folder, line)
 
+    def test_deleting_a_passing_property_cannot_shrink_its_own_inventory(self):
+        first = "define a()\nunder A if 1 = 1\n"
+        contract = self.promise(first + "define b()\nunder B if 1 = 1\n")
+        line = "verify promise.contract = ok"
+        self.scenario.run(self.folder, line)
+
+        def omit(result):
+            for key in ("contracts", "obligations"):
+                result[key][0]["properties"].pop()
+            return result
+
+        self.reject(line, omit, "reviewed inventory")
+        saved = self.folder / "promise.contract.json"
+        original = saved.read_bytes()
+        contract.write_text(first)
+        with self.assertRaisesRegex(check.Failure, "missing or changed contract obligations"):
+            self.scenario.run(self.folder, line)
+        self.assertEqual(saved.read_bytes(), original)
+        saved.unlink()
+        with self.assertRaisesRegex(check.Failure, "cannot read reviewed inventory"):
+            self.scenario.run(self.folder, line)
+        self.assertFalse(saved.exists())
+
+    def test_an_inventory_is_specific_to_the_reviewed_roster(self):
+        self.promise("define action(d:Decision)\ndefine checked(d:Decision)\nunder A if d = d\n")
+        line = "verify promise.contract --expect saved.json = ok"
+        (self.folder / "promise.contract.json").rename(self.folder / "saved.json")
+        self.scenario.run(self.folder, line)
+        book = self.folder / "before.law"
+        book.write_text(book.read_text().replace("reject", "decline"))
+        with self.assertRaisesRegex(check.Failure, "missing or changed contract obligations"):
+            self.scenario.run(self.folder, line)
+
+    def test_conservation_alone_cannot_replace_one_credit_per_debt(self):
+        # The two positive credits add up to the entire payment. Both are
+        # assigned to the same debt. Use the real contract and reviewed roster.
+        case = Path(check.ROOT) / "cases" / "de-appropriation"
+        (self.folder / "bad.law").write_text("""type Debt = loan, rent, tax, invoice
+type Amount = 0, 100, 200, 250, 300, 400, 500, 600
+type Payment = 0, 500
+unit Amount = EUR
+unit Payment = EUR
+input owes(Debt, Amount) closed
+input paid(Payment) closed
+yes owes(rent,600)
+yes owes(tax,400)
+yes paid(500)
+define determined()
+  under None if 0 = 1
+define credited(d:Debt, k:Amount)
+  under Both if d = @rent and (k = @200 or k = @300)
+""")
+        contract = (case / "allocation.contract").read_text()
+        (self.folder / "allocation.contract").write_text(contract)
+        (self.folder / "equal-ranks.json").write_bytes((case / "equal-ranks.json").read_bytes())
+        bad = check.Scenario(str(self.folder), "double credit", ["bad.law"], None)
+        line = "verify allocation.contract --expect equal-ranks.json = fails single_credit(rent)"
+        bad.run(self.folder, line)
+        (self.folder / "allocation.contract").write_text(contract.replace("<= 1", "<= 2"))
+        with self.assertRaisesRegex(check.Failure, "expected failures"):
+            bad.run(self.folder, line)
+
+    def test_inventory_proposals_do_not_pick_one_of_two_incompatible_rosters(self):
+        base = Path(check.ROOT) / "cases" / "de-appropriation"
+        target = base / "equal-ranks.json"
+        self.assertEqual(inventory.propose(target), json.loads(target.read_text()))
+        collision = [(s, contract, target, want) for s, contract, path, want in inventory.requests()
+                     if path.parent == base]
+        with patch.object(inventory, "requests", return_value=collision):
+            with self.assertRaisesRegex(check.Failure, "different inventory"):
+                inventory.propose(target)
+
     def test_verification_requires_this_run_of_this_book(self):
-        (self.folder / "promise.contract").write_text("define denied()\nunder Denial if not accepted()\n")
+        self.promise("define denied()\nunder Denial if not accepted()\n")
         line = "verify promise.contract = ok"
         original, replies = check.law, []
 
@@ -223,7 +305,7 @@ define accepted()
             self.scenario.run(self.folder, line)
 
     def test_verification_rejects_conflicting_results_and_bad_counts(self):
-        (self.folder / "promise.contract").write_text(
+        self.promise(
             "define accepted()\ndefine ok()\nunder Total if accepted() or not accepted()\n")
         line = "verify promise.contract = ok"
         self.scenario.run(self.folder, line)

@@ -66,6 +66,12 @@ Two uses of these bounds are worth separating.
 - `represents_iff_triples` applies to any executable model under the registry reading. Check validity, then check that each selection of up to three answers has some explanation. Those explanations may differ. The theorem gives a single explanation for the entire table.
 - `Reading.pool` applies the metatheory's [sample coverage theorem](https://github.com/elazarg/normative-metatheory/blob/57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5/Normative/CommonWitness.lean). Suppose each source file has an explanation. If every group of up to three records from their union occurs together in some file, one system explains all the files. With known effects, pairs suffice. These are sufficient conditions for pooling.
 
+## Can we combine answers by voting?
+
+[Quotas.lean](Quotas.lean) turns the conflict bounds into voting thresholds. For every positive k, `audit_iff_quota` equates the k-entry audit guarantee with compatibility of every file whose entries each have strictly fewer than one in k dissenters. Use a fixed panel and let each voter answer according to one system. Checking this for panels of k + 1 voters already suffices.
+
+The registry allows strict majority with the carry rule. With unspecified effects a three-person majority can fail, while support strictly above two thirds suffices. See [the argument and the scope of the result](../../docs/realization.md#combining-answers-from-different-reviewers) and the [book experiment](../judgments/README.md).
+
 ## Which reports can replace one another?
 
 [Choice.lean](Choice.lean) connects the language's one-step policy expression to [policy feasibility](https://github.com/elazarg/normative-metatheory/blob/57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5/Normative/Policy.lean). The expressions comparing reports must implement equality of the indicated views. `tupleGuidance_screen_iff` gives a second test for a fixed action relation. Filtering the available menu for permission before choice must always give the same answer as filtering the chosen acts afterwards.

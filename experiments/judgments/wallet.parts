@@ -1,0 +1,5 @@
+include ../../cases/il-lost/owners.parts
+record wallet.law
+readings ../../examples/parts/lost-return.readings.json by one_return_suffices() one all
+readings ../../examples/parts/lost-presumption.readings.json by one_presumption_suffices() one all
+interpretation controls.law

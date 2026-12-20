@@ -16,4 +16,4 @@ rev = "57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5"
 
 [[lean_lib]]
 name = "Realization"
-roots = ["Reading", "Audit", "Choice", "Reports", "Slips", "RegistryTypes", "Registry", "Identification", "Carry", "Conflicts"]
+roots = ["Reading", "Audit", "Choice", "Reports", "Slips", "RegistryTypes", "Registry", "Identification", "Carry", "Conflicts", "Quotas"]

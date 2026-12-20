@@ -1,0 +1,12 @@
+# Stretch the same example. A third owner has neither kind of entry.
+type Person = יהודה
+yes title(ארנק,יהודה)
+no possession_right(ארנק,יהודה)
+no presumed_abandonment(ארנק,יהודה)
+no handover(ארנק,לוי,יהודה)
+no handover(ארנק,ראובן,יהודה)
+no handover(ארנק,שמעון,יהודה)
+no handover(ארנק,יהודה,ראובן)
+no handover(ארנק,יהודה,שמעון)
+no handover(ארנק,יהודה,לוי)
+no handover(ארנק,יהודה,יהודה)

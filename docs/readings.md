@@ -2,6 +2,8 @@
 
 A passage can be identified independently of its translations, the clauses used to implement it and the particular questions it raises. A **reading** is a proposed answer to one of those questions. Several readings can be available at once. A **profile** picks one reading of each issue being compared.
 
+The [review experiment](../experiments/judgments/README.md) searches for the shortest interview that distinguishes profiles. It can also test whether separate majority answers to several questions fit any single profile.
+
 The manifest carries these identities and attributions. The laws still use ordinary inputs, rules and assumptions. Removing a catalogue from a valid manifest leaves its executable book unchanged. The compact source printer and reversible prose describe that book. Keep the manifest and catalogues to preserve the editorial information.
 
 ## Compare answers at the same facts

@@ -1,0 +1,27 @@
+# Levi found the wallet. Two owners, no police report. Only the four
+# facts varied below and the two reading choices matter to this trial.
+yes title(ארנק,ראובן)
+yes title(ארנק,שמעון)
+no title(ארנק,לוי)
+no possession_right(ארנק,ראובן)
+no possession_right(ארנק,שמעון)
+no possession_right(ארנק,לוי)
+no reported(לוי,ארנק,IsraelPolice)
+no timely_notice(לוי,ארנק,IsraelPolice)
+no handover(ארנק,לוי,לוי)
+no presumed_abandonment(ארנק,לוי)
+
+vary one_return_suffices() = oneReturn
+vary one_presumption_suffices() = onePresumption
+vary handover(ארנק,לוי,ראובן) = returnR
+vary handover(ארנק,לוי,שמעון) = returnS
+vary presumed_abandonment(ארנק,ראובן) = presumeR
+vary presumed_abandonment(ארנק,שמעון) = presumeS
+
+# No handovers by either owner. Only Levi's handover varies.
+no handover(ארנק,ראובן,ראובן)
+no handover(ארנק,ראובן,שמעון)
+no handover(ארנק,ראובן,לוי)
+no handover(ארנק,שמעון,ראובן)
+no handover(ארנק,שמעון,שמעון)
+no handover(ארנק,שמעון,לוי)

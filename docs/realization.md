@@ -17,6 +17,22 @@ The [Lean experiment](../experiments/realization/README.md) tests this reading w
 
 A different question asks how many answers can expose an impossible account. [The conflict proofs](../experiments/realization/Conflicts.lean) show that three always suffice with unspecified effects and two with the carry rule. For instance, under the genuine signature, suppose opening rent is absent and repairs go from live to absent. Without rent there is no grant, so the filing must preserve repairs. With unspecified effects every pair of these answers has an explanation.
 
+## Combining answers from different reviewers
+
+How many people must support each reported answer so that **one account can explain the whole report**? Fix a nonempty panel. Each person gives answers from a single possible system under the same reading. The panel can leave questions unanswered.
+
+[Quotas.lean](../experiments/realization/Quotas.lean) connects the existing audit bound to a [quota rule for judgment aggregation](https://personal.lse.ac.uk/list/PDF-files/QuotaRules.pdf). For every positive integer k these guarantees are equivalent on a finite set of questions.
+
+1. Every incompatible file has an incompatible subset of at most k signed answers.
+2. For every finite panel size n greater than zero, any collection of answers each disputed by strictly fewer than n/k voters has a common explanation.
+3. The second guarantee holds for panels of size k + 1.
+
+For the first direction, any k accepted answers together have fewer than n dissenters even when we add the dissent counts. Someone supports all of them. The audit guarantee gives one explanation of the whole file. Conversely, suppose all small subsets have explanations. For a larger file, choose k + 1 different entries. By induction, each voter can explain the entire file except possibly one different chosen entry. Each entry has at most one dissenter. The quota guarantee gives a common explanation.
+
+For the registry with the carry rule, **strict majority** suffices. With unspecified effects, **more than two thirds** suffices and exactly two thirds can fail. Let each of three reviewers support a different pair of the incompatible answers about opening rent and the two repairs balances above. Each entry gets two votes. The distinction between an exclusive and inclusive threshold matters. A stricter quota can leave a question unresolved.
+
+These results concern what one system can explain. They say nothing about who has legal authority to vote or whether the collective answer is true. The [panel experiment](../experiments/judgments/README.md) tests the majority case directly on book outputs.
+
 ## The common mathematical object
 
 For a fixed [book](../Law/Book.lean) and choice of provision switches, take the admissible assignments $w\in\Omega$ and a list $X$ of requested tuples and clause applications. The [model](../Law/Model.lean) supplies the table

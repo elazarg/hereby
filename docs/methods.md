@@ -10,6 +10,8 @@ The [worked example](../experiments/observations/bulletin.md) uses the same book
 
 The 45 methods below are grouped by the work they could do. The links give background. The applications and [four proposed experiments](#four-experiments-worth-doing-first) are specific to Law. The [roadmap](roadmap.md) sets project commitments.
 
+The [companion survey](borrowings.md) looks beyond computing. Its [review interview](../experiments/judgments/README.md) reverses the task. The clerk knows the rule and wants to learn the facts. A reviewer supplies hypothetical facts to learn which rule someone is using.
+
 ## Start from the result a user needs
 
 | Request | Evidence to return | Starting point in Law |

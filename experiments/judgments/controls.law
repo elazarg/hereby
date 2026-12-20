@@ -1,0 +1,9 @@
+# Restrict the vignettes to at most one handover by the finder.
+assume not handover(@ארנק,@לוי,@ראובן) or not handover(@ארנק,@לוי,@שמעון)
+
+# Two controls for this wallet with no notice. The first
+# asks about each person. The second deliberately counts a person twice.
+define by_person()
+  under "Someone has neither" if not each_returned_or_presumed(@ארנק)
+define by_tally()
+  under "Too few entries" if count p:Person (finder_returned_to(@ארנק,p)) + count q:Person (presumed_for(@ארנק,q)) < count o:Person (owner(@ארנק,o))

@@ -1,0 +1,11 @@
+# One review, one notice per file. Neither has a recorded receipt.
+type תיק = א, ב
+input נדרש(תיק) closed
+category נדרש = Obligation
+input נשלח(תיק) closed
+category נשלח = Conduct
+input התקבל(תיק) closed
+category התקבל = Conduct
+yes נדרש(א)
+vary נשלח(א) = sent
+yes נשלח(ב)

@@ -1,10 +1,1 @@
-language | en | he
-role i Issue | proposition I | טענה א
-role s Source | source S | מקור א
-reports | $1 affirms $2 | $1 תומך ב־$2
-disputes | $1 denies $2 | $1 שולל את $2
-admitted | $1 is admitted | $1 התקבל כראיה
-supported | an admitted source supports $1 | יש ראיה שהתקבלה התומכת ב־$1
-opposed | an admitted source disputes $1 | יש ראיה שהתקבלה השוללת את $1
-!opposed | no admitted source disputes $1 | אין ראיה שהתקבלה השוללת את $1
-contested | admitted sources take both sides on $1 | הראיות שהתקבלו חלוקות לגבי $1
+../library/evidence.terms

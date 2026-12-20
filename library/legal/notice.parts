@@ -1,0 +1,6 @@
+book notice.law
+use ../performance.lib as חובה expect duty.performance@1
+bind חובה.Subject תיק
+bind חובה.required נדרש
+bind חובה.conforms נשלח
+terms notice.terms

@@ -2,4 +2,4 @@ concept evidence.admitted@1
 sorts Source Issue
 rules evidence.law
 contract evidence.contract
-terms ../views/evidence
+terms evidence.terms

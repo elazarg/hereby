@@ -1,0 +1,9 @@
+language | en | he
+role subject תיק | the file | התיק
+נדרש | notice is required for $1 | נדרשת הודעה בעניין $1
+נשלח | notice was sent for $1 | נשלחה הודעה בעניין $1
+!נשלח | notice was not sent for $1 | לא נשלחה הודעה בעניין $1
+חובה.met | the duty to give notice was fulfilled for $1 | חובת ההודעה מולאה בעניין $1
+חובה.unmet | the duty to give notice remains unfulfilled for $1 | חובת ההודעה טרם מולאה בעניין $1
+התקבל | notice was received for $1 | התקבלה הודעה בעניין $1
+!התקבל | notice was not received for $1 | לא התקבלה הודעה בעניין $1

@@ -294,6 +294,25 @@ under L if applies \"K\" known(x) and sum y:P, n:Coin (seen(y)) - 1:Coin >= 0:Co
   expect (flat.contains "one.Tag" && flat.contains "1:Price" && flat.contains "matching (appears(x))")
     "renaming missed a nested reference"
   let grammar ← IO.FS.readFile "lexicons/grammar"
+  -- One concept, two standards of compliance, two languages per standard.
+  let notice ← Compose.load "library/legal/notice.parts"
+  let receipt ← Compose.load "library/legal/receipt.parts"
+  let court ← Compose.load "cases/us-hearsay/assessment.parts"
+  get (Library.checkIdentities (lost.instances ++ court.instances ++ notice.instances ++ receipt.instances))
+  for (client,met,unmet,en,he) in
+      [(notice,"?sent","¬?sent","was sent","נשלחה הודעה"),
+       (receipt,"never","always","was received","התקבלה הודעה")] do
+    let [(_,report)] ← get client.verify | throw (IO.userError "missing notice contract")
+    expect report.passed "notice contract failed"
+    let model ← get client.book.build
+    check model "חובה.met(א)" met
+    check model "חובה.unmet(א)" unmet
+    check model "חובה.met(ב)" "never"
+    check model "חובה.unmet(ב)" "never"
+    for (lang,phrase) in [("en",en),("he",he)] do
+      let v ← client.vocabulary lang grammar
+      let page ← get (v.publish client.book)
+      expect (page.contains phrase) "notice projection lost its conduct binding"
   for file in ["council","participants","trustees","panels"] do
     let assembly ← Compose.load ("examples/decision/" ++ file ++ ".parts")
     expect ((← get assembly.verify).all (·.2.passed)) "library contract failed"

@@ -1,5 +1,7 @@
 # Shared concepts
 
+The [legal standard library](legal/README.md) collects definitions that different legal systems can share. Its bilingual example compares two standards of notice using one definition of duty performance.
+
 A shared definition fixes a computation. The importing book specifies what its parameters mean locally. For instance, a strict majority is a comparison of counts. Whether abstainers count toward the electorate is a further question.
 
 | Concept | What it fixes | What each book supplies |

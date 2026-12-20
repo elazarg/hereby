@@ -1,4 +1,1 @@
-language | en | he
-role u Time | time U | זמן א
-role v Time | time V | זמן ב
-before | $1 is before $2 | $1 קודם ל־$2
+../library/order.terms

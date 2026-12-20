@@ -10,6 +10,8 @@ The command is `law`, the Lean namespace is `Law` and book files use `.law`. See
 
 Hereby shares a logic programming foundation with the [Game Description Language (GDL)](docs/gdl.md). An optional experiment uses GDL-II's model of simultaneous moves and private observations. It compares what participants learn in two procedures with an independent GDL-III engine. Ordinary books need no players, turns or payoffs.
 
+Explore the [legal standard library](library/legal/README.md). Two books import the same definition of duty performance under a Hebrew name. Does dispatch suffice, or must the notice arrive?
+
 Try [four small challenges](examples/challenges/README.md). Which batch should be recalled if the display might be reversed? Can a signature be effective before a handover? Can two objections to a vote both succeed? Do two flood losses share a payout cap? Then combine the vote and the loss calculation to test who can release the payment.
 
 See [references to other law](examples/environment/README.md), [one dispute across several laws](examples/issues/README.md) and [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs.

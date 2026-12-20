@@ -1,0 +1,32 @@
+# Fictional board. Any member can support. Five members can object.
+# Compare express support from all five with no objection from any.
+type Voter = v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14
+input supports(Voter) open
+input objects(Voter) closed
+input permanent(Voter) closed
+yes permanent(v0)
+vary objects(v0) = against0
+yes permanent(v1)
+vary objects(v1) = against1
+yes permanent(v2)
+vary objects(v2) = against2
+yes permanent(v3)
+vary objects(v3) = against3
+yes permanent(v4)
+vary objects(v4) = against4
+assume not (supports(@v0) and objects(@v0))
+assume not (supports(@v1) and objects(@v1))
+assume not (supports(@v2) and objects(@v2))
+assume not (supports(@v3) and objects(@v3))
+assume not (supports(@v4) and objects(@v4))
+
+define enough()
+  under "Quota" if count v:Voter (supports(v)) >= 9
+define strict()
+  under "Positive" if enough() and every v:Voter (not permanent(v) or supports(v))
+define lenient()
+  under "No objection" if enough() and not some v:Voter (objects(v))
+define separate()
+  under "Abstention" if lenient() and not strict()
+define impossible()
+  under "Reverse" if strict() and not lenient()

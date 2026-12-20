@@ -1,0 +1,5 @@
+# Would dropping the sender from the record lose a distinction?
+# Seek an owner who received the item from a third person, and
+# no handover of this item from the original finder to that owner.
+define sender_matters()
+  under "Another sender" for i:Item,r:Person,s:Person if not s = r and not original_finder(i,r) and returned_to(s,i,r) and not finder_returned_to(i,r)

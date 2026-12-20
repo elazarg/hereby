@@ -4,6 +4,15 @@ A council and a trust both use [strict majority](../../library/decision/majority
 
 Each client binds two predicates, who counts and who favours the proposal. [The new rule](../../library/decision/half.law) requires a nonempty electorate and compares twice the number of eligible supporters with its size. Its [contract](../../library/decision/half.contract) checks the result independently. At least one eligible voter must support the proposal and supporters must be at least as numerous as all other eligible voters. Both versions use the same English and Hebrew terms for passing.
 
+The registrar needs to know which entry to make from the published list. Compare four arrangements.
+
+| What counts as approval? | What appears on the list? | Admitted records | Records with no permitted entry | Does the list suffice? |
+| --- | --- | ---: | ---: | --- |
+| [Strict majority](pair.parts) | Approved plans | 27 | 0 | Yes |
+| [At least half](pair-half.parts) | Approved plans | 27 | 6 | No |
+| [At least half, excluding split votes](#can-a-contract-pass-because-records-disappeared) | Approved plans | 21 | 0 | Yes |
+| [Strict majority](#can-a-longer-list-leave-the-registrar-less-informed) | All plans with at least half | 27 | 0 | No |
+
 Run from the repository root after `lake build`.
 
 ```sh
@@ -84,3 +93,42 @@ done
 The same obligation now passes and the list of approved plans suffices to choose an action. What changed? Each trustee can sign East, sign West or abstain. There are 27 records. The two ways to split Ada and Bo each combine with three choices by Cy. Those six records disappear. In each of them both plans passed and the registrar could neither file a single plan nor close the case. All decisions and direct grounds on the 21 remaining records agree.
 
 The [regression](../../checks/test-domains.cjs) checks the inventory, replays both snapshots and inspects a lost record. Use `--expect` to pin **which obligations were tested** and `domains` to compare **where they applied**.
+
+## Can a longer list leave the registrar less informed?
+
+Keep strict majority for approval. Change only the notice the registrar receives. The [notice](notice.parts) lists every plan with at least half the votes. Both calculations use the same trustees, panels and signatures.
+
+| Signatures | Notice | Approved | Required entry |
+| --- | --- | --- | --- |
+| Ada signs East, Bo abstains | East | None | Close |
+| Ada and Bo sign East | East | East | File East |
+
+Cy has no seat, so the example works for any of Cy's three choices. Every one of the 27 records still allows exactly one entry. The notice now has **four** possible lists instead of three. It distinguishes a split vote from two abstentions and loses the distinction in the table. Neither list determines the other.
+
+```sh
+law=.lake/build/bin/law
+d=examples/decision
+book="$d/notice.parts"
+"$law" concepts "$book"
+"$law" verify "$book"
+"$law" verify "$book" "$d/exclusive.contract"
+"$law" review "$d/pair.parts" "$book" disposition
+"$law" plan "$book" disposition notice.passed
+"$law" reports "$book" disposition vote.passed notice.passed
+"$law" preserve "$book" disposition --from vote.passed
+# The next two commands each return a separating pair and exit 2.
+"$law" preserve "$book" disposition --from notice.passed
+"$law" preserve "$book" notice.passed --from vote.passed
+```
+
+`review` finds no change to the decisions or their direct grounds. `plan` shows two records where the **same** notice calls for incompatible entries. In the tie amendment, a single record already left the registrar unable to act. Here a better report would solve the problem. Because each record permits exactly one entry, preserving all the decisions and being able to choose an entry coincide in this example.
+
+The choice of rule for the notice needs review too. In a test copy, replacing `half.lib` with `majority.lib` for the notice still passed both libraries' contracts, the trust's safeguard and the [original inventory](../../docs/types.md#keep-a-reviewed-list-of-obligations). The two libraries use the same names and types for their properties. Their tests check different thresholds. `concepts` identifies the selected rule. The first row above catches the substitution.
+
+Both imported libraries use the same words for passing. Automatic vocabulary selection with `@` rejects the duplicate entries. The [combined vocabulary](notice.terms) gives separate phrases to what the trust authorizes and what the notice lists. The [test](check.py) reads both editions back and compares each with the assembled book.
+
+```sh
+terms="$d/trustees.terms,$d/register.terms,$d/notice.terms"
+"$law" publish "$book" en "$terms"
+"$law" publish "$book" he "$terms"
+```

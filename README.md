@@ -10,7 +10,7 @@ Try [four small challenges](examples/challenges/README.md). Which batch should b
 
 See [references to other law](examples/environment/README.md), [one dispute across several laws](examples/issues/README.md) and [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs.
 
-**For contributors** — the [implementation review](docs/review.md) traces a book through the engine, distinguishes proofs from tests and reproduces known limitations. Use the [work plan](docs/work-plan.md) to coordinate changes and the [roadmap](docs/roadmap.md#0--reproduce-the-baseline) to reproduce the baseline.
+**For contributors** — the [implementation review](docs/review.md) traces a book through the engine at the reviewed revision. The [work plan](docs/work-plan.md) records the fixes, independent tests and remaining proposals. Follow the [roadmap](docs/roadmap.md#0--reproduce-the-baseline) to reproduce the current baseline.
 
 ## Try it
 
@@ -175,6 +175,13 @@ The [equipment desk](examples/relations/README.md) combines selection of the nex
 The school motion now passes. The bridge passes either way, on different grounds. At the trust, Ada signs East and Bo signs West. Both plans now pass. The register has one slot and must record every approval. Even knowing all the votes leaves the registrar with no permitted entry.
 
 [Review an amendment](docs/amendments.md) explains how to distinguish a changed answer, a changed reason and a changed set of admissible records. The [worked comparison](examples/decision/README.md) checks both clients and their separate safeguards.
+
+Two controls show why the comparison matters. In [one edit](examples/decision/README.md#can-a-contract-pass-because-records-disappeared) the safeguard passes because all six blocked records disappear. In [another](examples/decision/README.md#can-a-longer-list-leave-the-registrar-less-informed) the registrar receives a different list. Every record still has exactly one permitted entry. The list no longer shows which one to make.
+
+```sh
+"$law" domains "$d/pair-half.parts" "$d/no-split.parts" disposition
+"$law" plan "$d/notice.parts" disposition notice.passed
+```
 
 Before relying on agreement, inspect the [shared evidence](docs/amendments.md#what-is-being-compared). Matching output types alone cannot tell you whether two inputs named alike measure the same thing.
 

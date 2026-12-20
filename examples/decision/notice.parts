@@ -1,0 +1,7 @@
+# The vote still requires a strict majority. A separate list includes ties.
+include pair.parts
+use ../../library/decision/half.lib as notice
+bind notice.Voter Trustee
+bind notice.Proposal Plan
+bind notice.eligible on_panel
+bind notice.favours signs

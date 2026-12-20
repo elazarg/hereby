@@ -24,11 +24,16 @@ def expect(actual, expected, *where):
 
 def publications(book):
     source = law("source", book)
-    terms = "@" + str(HERE / (book + ".parts"))
+    # Two imports call the same voter and motion roles by the same names.
+    # Give authorization and the notice distinct phrases in both languages.
+    vocab = "@"
+    if book == "notice":
+        vocab = ",".join(str(HERE / (n + ".terms")) for n in ("trustees", "register", "notice"))
+    terms = "@" + str(HERE / (book + ".parts")) if vocab == "@" else vocab
     with TemporaryDirectory() as folder:
         page = Path(folder) / "page"
         for language in ["en", "he"]:
-            page.write_text(law("publish", book, language, "@"))
+            page.write_text(law("publish", book, language, vocab))
             recovered = subprocess.check_output([LAW, "--prose", language, terms, "source", page], text=True)
             expect(recovered, source, book, language)
             yield page.read_text()
@@ -58,11 +63,14 @@ def trustees(book):
             east, west = (choices[:2].count(plan) >= required for plan in ["East", "West"])
         answers = {"vote.passed(East)": east, "vote.passed(West)": west,
                    "double_authorization()": east and west}
-        if book in ["pair", "pair-half"]:
+        if book in ["pair", "pair-half", "notice"]:
             answers.update({"approval()": east or west,
                             "disposition(fileEast)": east and not west,
                             "disposition(fileWest)": west and not east,
                             "disposition(close)": not (east or west)})
+        if book == "notice":
+            for plan in ("East", "West"):
+                answers[f"notice.passed({plan})"] = plan in choices[:2]
         yield facts, answers
 
 
@@ -73,11 +81,15 @@ def evaluate(tree, facts):
 
 
 worlds = {book: list(council(book)) for book in ["council", "participants", "council-wording", "council-half"]}
-worlds.update({book: list(trustees(book)) for book in ["trustees", "panels", "pair", "pair-half"]})
+trusts = ["trustees", "panels", "pair", "pair-half", "notice"]
+worlds.update({book: list(trustees(book)) for book in trusts})
 pages = {}
 for book, records in worlds.items():
     report = law("verify", book)
-    for test in ["vote.sound", "vote.complete"]:
+    tests = ["vote.sound", "vote.complete"]
+    if book == "notice":
+        tests += ["notice.sound", "notice.complete"]
+    for test in tests:
         expect(f"verified {test} " in report, True, book, report)
     pages[book] = list(publications(book))
     for target in records[0][1]:
@@ -89,12 +101,23 @@ expect(law("source", "council"), law("source", "council-wording"), "wording")
 for old, new in zip(pages["council"], pages["council-wording"]):
     expect(old != new, True, "the publication should change")
 
-for book in ["trustees", "panels", "pair", "pair-half"]:
+for book in trusts:
     status = 2 if book in ["panels", "pair-half"] else 0
     law("verify", book, HERE / "exclusive.contract", status=status)
 expect(law("reports", "pair", "disposition", "approval", "vote.passed").strip(), "vote.passed")
 expect(law("reports", "pair-half", "disposition", "approval", "vote.passed").strip(), "never")
 expect("allows []" in law("plan", "pair-half", "disposition", "vote.passed"), True)
+
+# Every record still has exactly one action. More distinct lists can
+# nevertheless hide which action it is. Test the two information losses.
+for report, count, status in [("vote.passed", 3, 0), ("notice.passed", 4, 2)]:
+    summaries = law("preserve", "notice", "disposition", "--from", report, status=status)
+    expect(summaries.splitlines()[0], f"admitted settings 27 · distinct summaries {count}")
+law("preserve", "notice", "notice.passed", "--from", "vote.passed", status=2)
+expect(json.loads(law("reports", "notice", "disposition", "vote.passed", "notice.passed", "--json")),
+       {"report": "vote.passed", "yes": True, "no": False})
+blocked = law("plan", "notice", "disposition", "notice.passed")
+expect((blocked.startswith("no policy"), "allows []" in blocked), (True, False))
 expect("disagree when ¬?objection" in law("distinguish", "council", HERE / "participants.parts",
                                         "vote.passed(park)"), True)
 
@@ -151,4 +174,5 @@ review("council", "participants")
 review("council", "council-half")
 review("pair", "pair-half")
 review("pair", "pair-half", "disposition")
-print("decision · eight books, two languages, both council records, all signature profiles and five reviews")
+review("pair", "notice", "disposition")
+print("decision · nine books, two languages, both council records, all signature profiles and six reviews")

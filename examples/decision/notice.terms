@@ -1,0 +1,7 @@
+language | en | he
+role motion Plan | plan P | תוכנית א
+role voter Trustee | trustee V | נאמן א
+vote.passed | $1 is authorized | $1 מאושרת
+!vote.passed | $1 is not authorized | $1 אינה מאושרת
+notice.passed | the notice lists $1 | ההודעה כוללת את $1
+!notice.passed | the notice omits $1 | ההודעה אינה כוללת את $1

@@ -8,8 +8,8 @@ The [implementation review](review.md) records the starting behavior and runnabl
 
 | ID | Deliverable | Needs | State | Owner |
 | --- | --- | --- | --- | --- |
-| [W01](#w01) | Check shared evidence before comparison | — | Review | Comparison |
-| [W02](#w02) | Detect an empty contract and expose what ran | — | Review | Verification |
+| [W01](#w01) | Check shared evidence before comparison | — | Done | Comparison |
+| [W02](#w02) | Detect an empty contract and expose what ran | — | Done | Verification |
 | [W03](#w03) | Carry typed failures to the command boundary | — | Active | Query interface |
 | [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Review | Linking |
 | [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Waiting | Comparison |
@@ -17,8 +17,10 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Active | Evaluation |
 | [W08](#w08) | Automate a reproducible baseline | — | Active | Integration |
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Review | Proofs |
-| [W10](#w10) | Test the consequences of omissions in the source books | — | Review | Source audit |
+| [W10](#w10) | Test the consequences of omissions in the source books | — | Done | Source audit |
 | [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Capture behavior | Integration |
+
+The [first independent review](milestones.md#12--which-comparisons-and-obligations-ran) found a reader compatibility error and two undetected contract deletions. The corrected reader now replays 96 comparison commands and the source inventory has 814 checks. The remaining groups build on those controls.
 
 ### Integration order
 
@@ -92,7 +94,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W04
 
-[Quantity tests](../Tests/Quantity.lean) compare every attainable amount with equality checks in a full book. The same expressions work alongside a wide scope. Direct inputs and private registers are valid internal dependencies and remain unavailable as public results.
+[Quantity tests](../Tests/Quantity.lean) (`10ecb80`) compare every attainable amount with equality checks in a full book. The same expressions work alongside a wide scope. Direct inputs and private registers are valid internal dependencies and remain unavailable as public results.
 
 **Focus quantity queries.** Find the cells and private scope keys needed by the typed expression in [Book.value](../Law/Book.lean) before [linking](../Law/Link.lean). Keep assumptions, switch handling, unit checks and whole-book validation, including illegal cycles.
 

@@ -102,7 +102,7 @@ Review the correspondence before accepting it. The proposal lists the relation, 
 node checks/snapshot.cjs "$work/report.json" "$work/alignment.json"
 ```
 
-This gives one changed answer and three changed direct applications. A verdict-only consumer misses two of those applications at the bridge. A proposed correspondence carries no authority of its own. Supplying it is an explicit acceptance of identity by name. Each revision is a SHA-256 digest of the JSON array of canonical source, interface and ordered library descriptions, serialized with JavaScript `JSON.stringify`. It pins those inputs, without certifying the judgment that the mapping is appropriate.
+This gives one changed answer and three changed direct applications. A verdict-only consumer misses two of those applications at the bridge. A proposed correspondence carries no authority of its own. Supplying it is an explicit acceptance of identity by name. Each revision is a SHA-256 digest of a JSON array serialized with JavaScript `JSON.stringify`. Both versions start with the canonical source, interface and ordered library descriptions. Version 2 appends the typed declarations and the program, in that order. It pins those inputs, without certifying the judgment that the mapping is appropriate.
 
 ### Snapshot formats
 

@@ -45,6 +45,7 @@ yes ballot(NY, Adams)
 ? ask president(Adams) = never
 ? why president(Adams) = none
 ? ask quorate() = always
+? verify roll.contract = fails recorded_totals(); recorded_winner()
 
 == 1825: with New York's vote in doubt, twelve states are not "a majority of all the states"
 vary ballot(NY, Adams) = york

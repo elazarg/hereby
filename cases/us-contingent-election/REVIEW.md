@@ -18,7 +18,7 @@ The key for `ballot` is state and candidate on this ballot. A recorded selection
 
 Reopen the choices of Adams and Jackson together with New York's absence. Six of eight assignments survive. Selecting both candidates is excluded regardless of attendance. A recorded selection for an absent state is admitted but contributes no vote. Quorum holds throughout. Only a represented New York choosing Adams gives him the House ground. Jackson never wins. With the Adams entry fixed, reopening only the Jackson entry forces it false and preserves the result.
 
-The [client contract](roll.contract) checks the reported totals and sole winner separately. A copy that marks New York absent while retaining its selection still matches all three totals. It loses the decisive vote and fails only `recorded_winner()`. This is a check on a historical reconstruction. The book prescribes no action for an officer facing an incomplete return. The [reader catalogue](../../views/catalogue.py) has no published edition of this case.
+The [client contract](roll.contract) checks the reported totals and sole winner separately. A copy that marks New York absent while retaining its selection still matches all three totals. It loses the decisive vote and fails only `recorded_winner()`. The complete hypothetical roll with no New York selection fails both checks. A swap of two other selections preserving the totals and winner can pass both. This is a check on a historical reconstruction. The book prescribes no action for an officer facing an incomplete return. The [reader catalogue](../../views/catalogue.py) has no published edition of this case.
 
 ## Other evidence and checks
 

@@ -9,7 +9,7 @@ python3 -B cases/check.py uk-nullity --verbose
 python3 -B cases/test_runner.py           # after building, test the runner itself
 ```
 
-There are 812 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
+There are 814 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
 
 ```sh
 (export LC_ALL=C; cd cases && grep -cH '^?' */*.cases | tr : ' ' > baseline.txt)
@@ -124,7 +124,7 @@ Each case is a directory.
 
 A scenario starts at `== title`. The lines that follow are facts in the book's own notation, added to `rules.law`. Facts above the first title are shared by every scenario in the file.
 
-A contract check uses a file relative to the scenario directory. `? verify allocation.contract = ok` requires all properties to pass. `? verify allocation.contract = fails conserved()` requires exactly that failure. Invalid input or a different failure cannot satisfy it.
+A contract check uses a file relative to the scenario directory. `? verify allocation.contract = ok` requires all properties to pass. `? verify allocation.contract = fails conserved()` requires exactly that failure. List several expected failures with `;`, in either order, as in the [House ballot](us-contingent-election/house.cases). The runner checks the selected contract, coverage and replay flags in the structured report. Invalid input, a missing property result or a different failure cannot satisfy the check.
 
 | Line | Meaning |
 | --- | --- |

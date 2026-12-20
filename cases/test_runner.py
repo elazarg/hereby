@@ -168,6 +168,31 @@ define accepted()
             with patch.object(check, "law", return_value=reply), self.assertRaises(check.Failure):
                 self.scenario.run(self.folder, line)
 
+    def test_contract_expects_the_exact_replayed_failures(self):
+        contract = self.folder / "promise.contract"
+        contract.write_text("define a()\nunder A if 0 = 1\ndefine b()\nunder B if 0 = 1\n")
+        line = "verify promise.contract = fails b(); a()"
+        self.scenario.run(self.folder, line)
+        code, out, err = check.law(["verify", self.folder / "before.law", contract, "--json"])
+        self.assertEqual(code, 2, err)
+        for damage in ("unreplayed", "omitted", "wrong head", "unchecked"):
+            result = json.loads(out)
+            props = result["contracts"][0]["properties"]
+            if damage == "unreplayed":
+                props[1]["failure"]["replayed"] = False
+            elif damage == "omitted":
+                props.pop()
+            elif damage == "wrong head":
+                props[0]["name"], props[1]["name"] = props[1]["name"], props[0]["name"]
+            else:
+                props[0]["checked"] = 0
+            with self.subTest(damage=damage), patch.object(check, "law", return_value=(2, json.dumps(result), "")):
+                with self.assertRaises(check.Failure):
+                    self.scenario.run(self.folder, line)
+        contract.write_text("define a()\nunder A if 0 = 1\n")
+        with self.assertRaisesRegex(check.Failure, "expected failures"):
+            self.scenario.run(self.folder, line)
+
     def test_same_answer_on_a_smaller_domain(self):
         before, after = self.folder / "full.law", self.folder / "limited.law"
         source = "input p()\nvary p() = x\ndefine ok()\nunder Original if p()\n"

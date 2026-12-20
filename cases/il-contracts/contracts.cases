@@ -12,6 +12,7 @@ yes acceptance_notice(מכר,3)
 ? ask can_retract(מכר) = always
 ? ask can_retract(שכירות) = never
 ? why can_retract(מכר) = 10 No later than receipt [t=3, u=3]!
+? verify receipt.contract = fails no_notice()
 
 == The complete receipt log contains no withdrawal of acceptance
 yes offer_notice(מכר,2)

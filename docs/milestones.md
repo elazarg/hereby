@@ -121,3 +121,13 @@ The [small challenges](../examples/challenges/README.md) exercise shared uncerta
 The fresh review broke two contracts without first triggering a failure. Checking for a signature overlooks a signer who had authority at another time. A total below all insured damage can still omit one covered loss. Comparing each award to the evidence and reconciling the final total catch both the omission and a fabricated total. The regression suite checks these mutations, two conflicting transfers and a missing candidate value.
 
 The [turnout comparison](../examples/challenges/README.md#can-a-vote-fail-both-tests) isolates an open design question. When evidence is unavailable, which conclusions need a shared underlying value? A book can express the dependency explicitly. Independent provider answers carry no such guarantee.
+
+## 12 · Which comparisons and obligations ran?
+
+[W01](work-plan.md#w01), [W02](work-plan.md#w02) and [W10](work-plan.md#w10) address three ways a successful check could mislead a reviewer. The changes compare typed evidence and signed aliases (`d1f0885`), report verification coverage (`e65504c`) and challenge the completeness of two source records (`c0fe31c`).
+
+An independent reviewer tried a two-move exchange of signed findings. Independent replay matched the predicted ten common settings, two lost, two gained, two changed answers and two changes of ground. An identifier containing a nonbreaking space succeeded in Lean and failed in the JavaScript checker. The [new regression](../checks/test-correspondence.cjs) uses the exact declared name (`57c2b5e`). Historical reviews remain replayable under their original guarantees.
+
+The reviewer ran 38 additional contract checks across all three backends, then reconstructed the House roll and varied both the ballot and the quorum. A swap preserving totals and winner still passes the historical contract. The contract checks just those properties. Deleting `recorded_totals` from the House contract and `no_notice` from the receipt contract left all 89 source checks passing. Two new controls now require the precise set of replayed failures. Repeating both deletions gave 89 passes and exactly two failures. Restoring them brought both books to 91 passes. The [runner](../cases/check.py) reads structured verification results. Each of the four properties can now fail in a tested scenario.
+
+The reviewed inventory fixes declarations, property heads and rosters. A reviewer must still check the property bodies, the source evidence and the decision to align two observations. These limits remain explicit in the [contract](types.md#keep-a-reviewed-list-of-obligations) and [comparison](amendments.md#when-a-finding-moves) guides.

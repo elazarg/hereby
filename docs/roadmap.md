@@ -50,7 +50,7 @@ python3 -B experiments/symmetry/check.py
 bash experiments/realization/check.sh
 ```
 
-The first review increased coverage from 509 to 617 source expectations. The [omission audit](work-plan.md#w10) added 33 checks on withdrawal notices and a House ballot. The current suite has 812 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The first review increased coverage from 509 to 617 source expectations. The [omission audit](work-plan.md#w10) added 35 checks on withdrawal notices and a House ballot. The current suite has 814 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
 ## 1 · Review the books before expanding them
 

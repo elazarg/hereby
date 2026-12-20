@@ -379,6 +379,48 @@ class Scenario:
         if needle not in err + out:
             raise Failure("rejected for another reason: %s" % (err or out))
 
+    def verify(self, tmp, contract, want):
+        expected = [] if want == "ok" else [x.strip() for x in want.removeprefix("fails ").split(";")]
+        if expected and (not want.startswith("fails ") or not all(expected)):
+            raise Failure("expected ok or fails followed by tuples")
+        source = os.path.join(self.case, contract)
+        path = self.write(tmp, self.source(self.base))
+        code, out, err = law(["verify", path, source, "--json"], self.lex)
+        if code not in (0, 2):
+            raise Failure(err or out or "verification failed")
+        try:
+            result = json.loads(out)
+            status = "counterexample" if code == 2 else "verified"
+            if (result["format"], result["status"], result["selection"]) != ("law.verify/1", status, "explicit"):
+                raise Failure("wrong verification result or selection")
+            entry, = result["contracts"]
+            inventory, = result["obligations"]
+            if entry["source"] != source or not entry["properties"]:
+                raise Failure("expected property checks for " + contract)
+            promised = sorted((p["name"], p["tuples"]) for p in inventory["properties"])
+            checked = sorted((p["name"], p["tuples"]) for p in entry["properties"])
+            if promised != checked:
+                raise Failure("verification omitted a property or changed its coverage")
+            failures = []
+            for prop in entry["properties"]:
+                counterexample = prop["failure"]
+                if not 0 < prop["checked"] <= prop["tuples"]:
+                    raise Failure("invalid verification counts")
+                if counterexample is None:
+                    if prop["checked"] != prop["tuples"]:
+                        raise Failure("property check stopped early")
+                else:
+                    target = counterexample["tuple"]
+                    if counterexample["replayed"] is not True or not target.startswith(prop["name"] + "("):
+                        raise Failure("expected a replayed failure of " + prop["name"])
+                    failures.append(target)
+            if bool(failures) != (code == 2):
+                raise Failure("verification status and failures disagree")
+            if sorted(failures) != sorted(expected):
+                raise Failure(f"expected failures {expected}, received {failures}")
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise Failure(f"invalid verification report for {contract}") from exc
+
     def run(self, tmp, line):
         split = line.rpartition if line.startswith("value ") else line.partition
         command, separator, want = split(" = ")
@@ -394,14 +436,7 @@ class Scenario:
             if code or out.split() != [want, "always"]:
                 raise Failure(err or "expected a fixed value of %s, received %s" % (want, out))
         elif kind == "verify":
-            path = self.write(tmp, self.source(self.base))
-            code, out, err = law(["verify", path, os.path.join(self.case, rest)], self.lex)
-            failures = re.findall(r"^contract failed at (\S+?\(.*?\)) on ", out, re.M)
-            if want == "ok":
-                if code != 0 or failures or "verified " not in out:
-                    raise Failure(err or out or "expected a verified property")
-            elif not want.startswith("fails ") or code != 2 or failures != [want[6:]]:
-                raise Failure(err or out or "expected exactly one contract failure at " + want)
+            self.verify(tmp, rest, want)
         elif kind == "admissible":
             self.admissible(tmp, want)
         elif kind in ("ask", "why"):

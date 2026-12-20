@@ -105,7 +105,7 @@ The [impartiality contract](../examples/typed/impartial.contract) checks a whole
 "$law" verify examples/properties/grants.parts examples/typed/impartial.contract
 ```
 
-Ada can receive the award when Bea with the same exam outcome and residence would be denied. A failure shows the tuple and relevant settings of the current record. An `across` expression evaluates its own alternative records internally. The CLI exits with 0 for success, 2 for a counterexample and 1 for an invalid request or evaluation error. Lean clients can inspect `Verification.properties` directly.
+Ada can receive the award when Bea with the same exam outcome and residence would be denied. A failure shows the tuple and relevant settings of the current record. An `across` expression evaluates its own alternative records internally. The CLI exits with 0 for success, 2 for a counterexample and 1 for an invalid request or evaluation error. Lean clients can inspect `Verification.properties` directly. [Symbolic verification](books.md#choosing-a-backend-for-checks) uses the same signature and property checks, including the restriction against supplying assumptions. It reports a counterexample per failing property or the evidence for an unsuccessful search.
 
 ### Checks inherited through composition
 

@@ -28,3 +28,25 @@ srcDir = "checks"
 name = "compare"
 root = "Compare"
 srcDir = "checks"
+
+# Keep the search implementations out of the language library.
+[[lean_lib]]
+name = "LawSearch"
+leanOptions.warningAsError = true
+
+# Native runners for the repeatable experiments.
+[[lean_lib]]
+name = "ScaleChecks"
+roots = ["experiments.scale.DiagramTest", "experiments.scale.PairTest",
+         "experiments.scale.SolverTest", "experiments.scale.Portable"]
+leanOptions.warningAsError = true
+
+[[lean_exe]]
+name = "scale"
+root = "experiments.scale.Run"
+leanOptions.warningAsError = true
+
+[[lean_exe]]
+name = "scaleTests"
+root = "experiments.scale.Check"
+leanOptions.warningAsError = true

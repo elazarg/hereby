@@ -7,7 +7,7 @@ import Std.Tactic.BVDecide.LRAT.Parser
 
 open Std.Sat Std.Tactic.BVDecide
 
-namespace Search
+namespace Law.Search
 
 inductive Evidence where
   | model (on : Std.HashSet Nat)
@@ -81,4 +81,4 @@ def external (executable : String) : Solver :=
   ⟨"external",run executable #[]⟩
 
 end Solver
-end Search
+end Law.Search

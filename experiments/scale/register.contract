@@ -1,0 +1,2 @@
+define recorded(y:Year)
+  under "A required topic has a bulletin" if not some t:Topic (required(t,y)) or bulletin(y)

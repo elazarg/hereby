@@ -2,7 +2,7 @@
 
 **Keep one meaning for a book and let the requested result determine the computation.** Use checked satisfiability search for examples and counterexamples. Retain shared circuits for conditions. Keep enumeration as a reference and for clients that ask for every record. Preserve alternatives as scoped operations until a backend can evaluate them.
 
-The [experimental runner](../experiments/scale/README.md) offers three selectable backends. The reference evaluator enumerates, the SAT backend seeks witnesses and refutations, and the diagram backend handles nested scopes and produces portable conditions. The ordinary `law` commands retain their original bounds. The reader and Lean evaluator also use signed bounds to avoid unnecessary work.
+The [standard CLI](books.md#choosing-a-backend-for-checks) offers three backends for `verify`, `forget` and `preserve`. The default enumerates. SAT searches for witnesses or checked refutations. Decision diagrams support both searches and nested scopes. The [experimental runner](../experiments/scale/README.md) additionally exports conditions as portable diagrams. Other commands retain their original bounds. The reader and Lean evaluator also use signed bounds to avoid unnecessary work.
 
 ## What we should be able to ask
 
@@ -11,6 +11,21 @@ The [experimental runner](../experiments/scale/README.md) offers three selectabl
 Consider two records in which Levi found the watch and Reuven holds title. In the first, Shimon hands it to Reuven. In the second, Levi does. All rows of `owner_received` agree, while `finder_returned_to` changes. The experiment replays this pair. It also finds an example of a third-party return from the open book using 88 solver clauses. The two tests establish different things. Finding a third-party return only needs one record. Showing that a proposed summary loses information requires two.
 
 That is the modeling goal. Authors should be able to keep the sender, the recipient, the institution and the item even when most questions mention only some of them. Closing the evidence table to cut down the search would assert something about the evidence.
+
+### What changes with the question?
+
+The [bulletin](../experiments/scale/register.law) has seven topics and six years. The board selects at most one topic each year. The duty to report a topic requires its selection and publication in the same year. With both input relations open there are 84 Boolean parameters. The assumptions alone mention 42.
+
+```sh
+law=.lake/build/bin/law
+book=experiments/scale/register.parts
+"$law" --backend sat verify "$book"
+"$law" --backend sat forget "$book" required published.topic
+"$law" --backend diagram forget "$book" bulletin published.topic
+"$law" --backend diagram preserve "$book" required --from bulletin
+```
+
+In one pair the board selects water in year six. Water is published in one record and schools in the other. The publication year and every selection agree. The duty changes. Testing the existence of a bulletin instead gives agreement. Testing what the bulletin alone reveals gives the observer less information again. The [independent CLI test](../checks/test-backends.py) checks the two selections, the two projections and the changed duty directly from the returned settings. It accepts other valid examples.
 
 ## Where the work occurs
 
@@ -82,13 +97,21 @@ Separate construction of a **candidate** from its admission. Keep type, omission
 
 For admission, first substitute settled literals. Splitting a conjunction into components with disjoint parameter sets lets us cache one witness per component. Every component still needs a witness, even outside the question. A disconnected contradiction invalidates the whole record space. Preserve the full domain in the answer. If a component is omitted during search, restore its validated witness before replay. To preserve today's roster when the whole domain is tautological, also check whether `¬D` has a witness before replacing `D` by true. Invalidate cached evidence when its definitions or pins change.
 
-For search, compile a focused goal into an AND-inverter graph, with Boolean inputs for the original parameters and internal gates for computations. The [prototype](../experiments/scale/Search.lean) uses integer thresholds and Lean's [verified conversion to clauses](https://lean-lang.org/doc/api/Std/Sat/AIG/CNF.html#Std.Sat.AIG.toCNF_equisat). By default it invokes CaDiCaL once per goal. A [solver adapter](../experiments/scale/Solver.lean) can supply a model or proof for those same clauses. Positive witnesses are checked against the clauses and replayed with `Model.run` on the same linked model. Rebuilding with evidence settled could change the alternatives. Negative answers use [LRAT proof checking](https://lean-lang.org/doc/api/Std/Tactic/BVDecide/LRAT/Checker.html#Std.Tactic.BVDecide.LRAT.check_sound).
+For search, compile a focused goal into an AND-inverter graph, with Boolean inputs for the original parameters and internal gates for computations. The [SAT compiler](../LawSearch/Search.lean) uses integer thresholds and Lean's [verified conversion to clauses](https://lean-lang.org/doc/api/Std/Sat/AIG/CNF.html#Std.Sat.AIG.toCNF_equisat). By default it invokes CaDiCaL once per goal. A [solver adapter](../LawSearch/Solver.lean) can supply a model or proof for those same clauses. Positive witnesses are checked against the clauses and replayed with `Model.run` on the same linked model. Rebuilding with evidence settled could change the alternatives. Negative answers use [LRAT proof checking](https://lean-lang.org/doc/api/Std/Tactic/BVDecide/LRAT/Checker.html#Std.Tactic.BVDecide.LRAT.check_sound).
 
-**The outstanding proof** is that a graph for either polarity is satisfiable exactly when some selectable setting is admitted and the original port has that value. Prove the signed adder invariant, then expression lowering, then the correspondence between registers and the latest write. Compose this with `Model.focus_correct`. Replay already protects positive findings against a bad translation. A missing branch in the translation could still cause a false negative even with a valid LRAT certificate. Production verification waits for this proof.
+**What a successful check establishes.** The [arithmetic proof](../LawSearch/Arithmetic.lean) covers the unary recurrence, binary adder, negative offsets and all five comparisons, then expression lowering and register writes. The [graph proof](../LawSearch/ArithmeticAIG.lean) instantiates those laws on the actual graph builder. A graph extension preserves all earlier gate values. For a successful translation the following results hold.
+
+| Result | Meaning |
+| --- | --- |
+| `Search.checked_domain` | A checked refutation excludes every setting of the supplied assumptions. Positive admission still requires a witness checked directly against those assumptions. |
+| `Search.goal_iff`, `Search.checked_goal` | A satisfying assignment exists exactly when an admitted setting of the focused parameters produces the requested value in `Model.run`. A checked refutation rules out that value. |
+| `Search.checked_pair` | If the two-record search is refuted, some function of the named reports gives the promised answers on all admitted settings of the supplied [task](../LawSearch/Observations.lean). An accepted separating pair rules out every such function. |
+
+The proof begins at a linked model or task. The [common verification path](../Law/Contract.lean) prepares properties and signatures for each backend. [Column projection](../Law/Projection.lean) selects inputs and provider answers, and the [search layer](../LawSearch/Challenges.lean) builds one disjunction per projected row. Every proposed pair is checked again on the original input rows. Constructing these tasks, building the model, invoking the solver and presenting results remain outside the proofs. The diagram algorithms are tested. When `--scopes diagram` is selected, the SAT theorem applies to the model **after** scope reduction.
 
 ## Treat alternatives as a binding operation
 
-Keep the scheduler's dependency and stratification checks. At the point where the linker currently calls `Gate.emit`, retain a reference to the earlier slice together with the quantifier, the hidden identities, the left and right report ports and the body. The existing expansion remains an interpreter for small scopes. The next interpreter can work directly on scoped expressions.
+Keep the scheduler's dependency and stratification checks. At the point where the linker currently calls `Gate.emit`, retain a reference to the earlier slice together with the quantifier, the hidden identities, the left and right report ports and the body. The existing expansion remains an interpreter for small scopes. [Diagram.reduce](../LawSearch/Reduce.lean) instead evaluates the program through its last scope, then emits shared decision nodes as private Law registers. It retains all ordinary assignments in their original order. Each binding reads its compiled condition. Replaying a candidate uses this reduced program with the same provision pins, without reinterpreting the alternatives on newly settled facts. The [comparison tests](../experiments/scale/DiagramTest.lean) check every output and ground of the reduced program against explicit expansion on small records.
 
 For current record `x`, let `y` be `x` with fresh variables substituted **only** for the hidden set `H`. Replace all aliases together. Whole-record variation includes provider answers and keeps settled edits and provision switches fixed. Left reports are read in `x`, right reports and the body in `y`. Use fresh bindings at each nesting level.
 
@@ -108,7 +131,7 @@ N(X)  = ∃ H. D(X,H) ∧ ¬Q(X,H)
 
 On `D′`, the existential answer is `Y` and the universal answer is `¬N`. Outside `D′` there is no answer. Apply this to the result and to each ground separately. The two routes on Wednesday in [mandate](../books/mandate.law) illustrate why a universal result may have no universal ground.
 
-Start with closed existential questions and their universal duals. A free-input projection must eliminate the hidden inputs or preserve their binder in an explicitly supported format. Do not move a quantifier past a choice, negation or another scope without proving the transformation. Selecting one action for a report shared by many records is stronger than finding some action in each record.
+A free-input projection must eliminate the hidden inputs or preserve their binder in an explicitly supported format. Do not move a quantifier past a choice, negation or another scope without proving the transformation. Selecting one action for a report shared by many records is stronger than finding some action in each record.
 
 ## Why several evaluation methods
 
@@ -120,11 +143,11 @@ Start with closed existential questions and their universal duals. A free-input 
 
 ## What runs and what remains
 
-| Layer | Implemented | Before promoting it |
+| Layer | Implemented | Open work |
 | --- | --- | --- |
 | Admission | [Book.Request](../Law/Book.lean) checks a proposed witness directly on the domain. The SAT path uses reference admission up to 16 bits. Both symbolic methods admit the open 100-signature book. | Handle tautologies and disconnected factors efficiently, preserving the chosen counting roster. Witness admission conservatively retains the original domain expression. |
-| Witness search | Explicit contracts and [whole-table preservation](../experiments/observations/README.md) use checked models and graph refutations. The handover test uses 45 free bits per copy. | Prove lowering, then test integration with inherited contracts and versioned replay. |
-| Scoped execution | [Schedule](../Law/Link.lean) records each binding once. [ScopeLaw](../experiments/scale/ScopeLaw.lean) proves the semantic elimination law. A [diagram interpreter](../experiments/scale/Diagram.lean) handles nested scopes with shared nodes. Two scopes over 100 signatures take five stages and 5,050 allocated diagram nodes. | Prove that the concrete implementation realizes the elimination law. Characterize order sensitivity and enforce budgets across the whole request. |
+| Witness search | Explicit and inherited contracts, projected inputs and [whole-table preservation](../experiments/observations/README.md) use SAT or diagrams. The graph translation and checked refutations are proved at the linked model. | Prove the construction of projection tasks and support independent, versioned replay of submitted evidence. |
+| Scoped execution | [Schedule](../Law/Link.lean) records each binding once. [ScopeLaw](../LawSearch/ScopeLaw.lean) proves the semantic elimination law. A [diagram interpreter](../LawSearch/Diagram.lean) handles nested scopes with shared nodes. Two scopes over 100 signatures take five stages and 5,050 allocated diagram nodes. | Prove that the concrete implementation realizes the elimination law. Characterize order sensitivity and enforce budgets across the whole request. |
 | Portable answers | [Diagram export](../experiments/scale/Portable.lean) stores the domain, answer and grounds in a single DAG. A [Python reader](../experiments/scale/check-diagram.py) compares every retained setting in four cases. | The export carries conditions, not the original program. Keep [snapshot v1](../checks/snapshot.cjs) for independent replay. |
 
 Separate resource exhaustion by phase. A timeout, invalid certificate, unsupported operation or oversized representation must never become a legal answer, an awaiting input, or a successful verification. The reference limit remains 16 bits per enumeration.

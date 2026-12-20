@@ -1,9 +1,9 @@
-import Gates
+import LawSearch.Gates
 
 /-! Bounded reduced ordered decision diagrams for scoped questions. An
     edge is a node number and a complement bit. Edges 0 and 1 denote
     false and true. Report placeholders precede all record variables. -/
-namespace Diagram
+namespace Law.Diagram
 open Law
 
 structure Node where
@@ -100,6 +100,17 @@ structure Result where
   domain : Nat
   outputs : List Nat
 
+/-- Ignore temporary nodes introduced during projection. Both the portable
+    answer and the residual Law program share this traversal. -/
+def Result.reachable (d : Result) (roots : List Nat) : Std.HashSet Nat := Id.run do
+  let mut live := Std.HashSet.ofList (roots.map (· / 2))
+  for j in [:d.store.nodes.size] do
+    let k := d.store.nodes.size - j
+    if live.contains k then
+      let n := d.store.nodes[k-1]!
+      live := (live.insert (n.low / 2)).insert (n.high / 2)
+  return live
+
 private def varying (o : Law.Options) : Parameter → Bool
   | .fixed .. => false
   | .provision name => o.vary.contains name
@@ -107,10 +118,10 @@ private def varying (o : Law.Options) : Parameter → Bool
 
 /-- A schedule contains all source inputs. Keep its full roster even when
     a rule or a projected answer becomes constant. -/
-private def inputs (s : Schedule) (o : Law.Options) : Array Parameter := Id.run do
+private def inputs (s : Schedule) (direct : List Parameter) : Array Parameter := Id.run do
   let mut seen : Std.HashSet Parameter := ∅
   let mut ps := #[]
-  for p in s.admissible.vars ++ (s.stages.flatMap fun stage =>
+  for p in direct ++ s.admissible.vars ++ (s.stages.flatMap fun stage =>
     match stage with
     | .writes steps => steps.flatMap fun step => step.value.vars.filterMap fun
         | .param p => some p
@@ -118,18 +129,19 @@ private def inputs (s : Schedule) (o : Law.Options) : Array Parameter := Id.run 
     | .scope _ g => g.question.vars.filterMap fun
         | .param p => some p
         | _ => none) do
-    if varying o p && !seen.contains p then
+    if !seen.contains p then
       seen := seen.insert p
       ps := ps.push p
   return ps
 
-def interpret (s : Schedule) (ports : List Wire) (o : Law.Options := {})
+private def interpretWith (direct : List Parameter) (s : Schedule) (ports : List Wire) (o : Law.Options := {})
     (budget : Nat := 100000) : Except String Result := do
   for name in o.vary ++ o.repeal do
     unless s.provisions.contains name || s.grounds.any (·.label == name) do
       throw s!"unknown clause {name}"
     if o.vary.contains name && o.repeal.contains name then throw s!"both varied and disabled {name}"
-  let ps := inputs s o
+  let roster := inputs s direct
+  let ps := roster.filter (varying o)
   let offset := s.stages.foldl (fun n stage => match stage with
     | .scope _ g => max n g.reports.length
     | _ => n) 0
@@ -156,6 +168,9 @@ def interpret (s : Schedule) (ports : List Wire) (o : Law.Options := {})
         let reply ← scope g (fun k => state.getD k (base k)) allowed hidden
         state := state.insert (.cell a) reply
     let output ← ports.mapM fun k => do
+      if let .param p := k then
+        unless roster.contains p do throw s!"missing diagram parameter {p}"
+        return input p
       let some v := state[k]? | throw "missing diagram port"
       return v
     unless o.hide.isEmpty || o.someOf.isEmpty do throw "cannot mix every and some"
@@ -174,6 +189,22 @@ def interpret (s : Schedule) (ports : List Wire) (o : Law.Options := {})
     return (domain,answers)
   let ((domain,answers),store) ← work.run {budget}
   return ⟨store,ps,offset,domain,answers⟩
+
+def interpret (s : Schedule) (ports : List Wire) (o : Law.Options := {})
+    (budget : Nat := 100000) : Except String Result :=
+  interpretWith [] s ports o budget
+
+/-- Evaluate only the instructions needed by the requested ports.
+    The original model remains available for replay. -/
+def evaluate (m : Model) (ports : List Wire) : Except String Result := do
+  m.checkPorts ports
+  let q := m.focus ports
+  -- A requested parameter may be read only in a write removed by focus.
+  -- Keep it after validation, including a pinned provision's base value.
+  let direct := ports.filterMap fun
+    | .param p => some p
+    | _ => none
+  interpretWith direct ⟨[.writes q.steps],m.outputs,m.grounds,m.admissible,m.provisions⟩ ports
 
 def Result.eval (d : Result) (w : Parameter → Bool) (root : Nat) : Except String Bool := do
   let mut k := root
@@ -213,4 +244,4 @@ def Result.classify (d : Result) (root : Nat) : Except String String := do
     return "depends"
   outcome.run' d.store
 
-end Diagram
+end Law.Diagram

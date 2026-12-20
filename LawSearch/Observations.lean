@@ -3,7 +3,7 @@ import Law
 /-! Does a named collection of *derived* tables determine the answers to
     the promised questions? Both search methods share these ports and the
     same replay check. No extra assumptions or evidence belong to the test. -/
-namespace Observations
+namespace Law.Observations
 open Law
 
 structure Task where
@@ -133,4 +133,4 @@ def parse (args : List String) : Except String Request := do
       (names == ["-"] || names.all valid) do throw usage
   return ⟨path, if names == ["-"] then [] else names, questions, grounds⟩
 
-end Observations
+end Law.Observations

@@ -52,7 +52,7 @@ The counterexample lists the common positive report rows, the true open paramete
 
 [Projection.factors_iff](../../Law/Projection.lean) proves the criterion. Some function of the summary answers the questions on the admitted records exactly when equal summaries always give equal answers. A particular implementation of that function deserves its own [contract check](../../docs/types.md). This test covers the selected questions in one model. Additional questions, future events or a changed domain may require more information.
 
-[Reference.lean](Reference.lean) enumerates admitted settings of the parameters reaching the requested ports or the assumptions. The counts are for this focused roster. It keeps one representative per summary and compares each subsequent answer with that representative. The joint limit is 16 varying parameters. Admission and scoped queries have their own build limits. [Observations.lean](Observations.lean) reruns proposed pairs on the original linked model. Its theorem `Task.replay_sound` shows that accepting a pair rules out every decoder on the selected ports. The success path through enumeration and grouping is tested.
+[Reference.lean](../../LawSearch/Reference.lean) enumerates admitted settings of the parameters reaching the requested ports or the assumptions. The counts are for this focused roster. It keeps one representative per summary and compares each subsequent answer with that representative. The joint limit is 16 varying parameters. Admission and scoped queries have their own build limits. [Observations.lean](../../LawSearch/Observations.lean) reruns proposed pairs on the original linked model. Its theorem `Task.replay_sound` shows that accepting a pair rules out every decoder on the selected ports. The success path through enumeration and grouping is tested.
 
 ```sh
 experiments/observations/run.sh --check
@@ -60,10 +60,10 @@ experiments/observations/run.sh --check
 
 [Check.lean](Check.lean) compares the reference search with a direct test of all record pairs on all 4,096 combinations of a domain, report and Boolean answer over two findings. It also checks scope changes, hidden provider answers, grounded witnesses, replay rejection and the examples above.
 
-For a wider book the [SAT backend](../scale/README.md) uses the same task and pair replay. It searches for a counterexample without counting records or summaries.
+The standard CLI accepts the same requests as `law preserve`. For a wider book, the [SAT and diagram backends](../scale/README.md) use the same task and pair replay. They search without counting records or summaries. [`Search.checked_pair`](../../LawSearch/ArithmeticAIG.lean) proves that a checked SAT refutation establishes sufficiency for the supplied observation task.
 
 ```sh
-bash experiments/scale/check.sh --backend sat preserve cases/il-lost/owners.parts finder_returned_to --from owner_received
+.lake/build/bin/law --backend sat preserve cases/il-lost/owners.parts finder_returned_to --from owner_received
 ```
 
 Related tools ask different questions. [`forget`](../../docs/definitions.md#can-a-record-discard-a-role) projects specified input columns and keeps the other facts and provider answers visible. [Decision preservation](../preservation/README.md) concerns permissible actions and policies. Here only the declared output tables are visible, and each question has a single answer per record.

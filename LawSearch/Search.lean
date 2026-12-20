@@ -1,20 +1,72 @@
-import Gates
-import Solver
-import Observations
+import LawSearch.Gates
+import LawSearch.Solver
+import LawSearch.Observations
 import Std.Sat.AIG
 
 /-! Experimental existence checks. Every proposed model is replayed on
-    the original inputs. Negative certificates apply to the lowered graph. -/
+    the original inputs. ArithmeticAIG proves refutations on the linked model. -/
 open Law Std.Sat
 open Std.Tactic.BVDecide
 
-namespace Search
+namespace Law.Search
 
 /-- A record tag gives two disjoint parameter spaces without renaming user identifiers. -/
 abbrev Bit := Bool × Parameter
 abbrev Graph := AIG Bit
 abbrev Edge := AIG.Fanin
-abbrev Build := StateT Graph (Except String)
+
+/-- Only append declarations. A reference can then be interpreted in
+    the final graph even when its creator ran many steps earlier. -/
+structure Build (α : Type) where
+  run : Graph → Except String (α × Graph)
+  extendsGraph : ∀ g x r, run g = .ok (x,r) → AIG.IsPrefix g.decls r.decls
+
+namespace Build
+
+theorem extend {g r t : Graph} (hg : AIG.IsPrefix g.decls r.decls)
+    (hr : AIG.IsPrefix r.decls t.decls) : AIG.IsPrefix g.decls t.decls := by
+  refine ⟨Nat.le_trans hg.size_le hr.size_le,?_⟩
+  intro i hi
+  exact (hr.idx_eq i (Nat.lt_of_lt_of_le hi hg.size_le)).trans (hg.idx_eq i hi)
+
+instance : Monad Build where
+  pure a := ⟨fun g => .ok (a,g), by
+    intro g x r h
+    cases h
+    exact .rfl⟩
+  bind x f := ⟨fun g => match x.run g with
+    | .ok (a,i) => (f a).run i
+    | .error e => .error e, by
+      intro g b r h
+      split at h
+      · next a i hx => exact extend (x.extendsGraph g a i hx) ((f a).extendsGraph i b r h)
+      · contradiction⟩
+
+theorem run_bind (x : Build α) (f : α → Build β) (g : Graph) :
+    (x >>= f).run g = match x.run g with
+    | .ok (a,i) => (f a).run i
+    | .error e => .error e := rfl
+
+private theorem ext {x y : Build α} (h : ∀ g, x.run g = y.run g) : x = y := by
+  cases x; cases y; congr; exact funext h
+
+instance : LawfulMonad Build := LawfulMonad.mk' _
+  (by
+    intro α x
+    apply ext
+    intro g
+    change (x >>= pure).run g = _
+    rw [run_bind]
+    cases x.run g <;> rfl)
+  (by intros; rfl)
+  (by
+    intro α β γ x f k
+    apply ext
+    intro g
+    simp only [run_bind]
+    cases x.run g <;> rfl)
+
+end Build
 
 def lit (b : Bool) : Edge := .mk 0 b
 def inv (a : Edge) := a.flip true
@@ -23,16 +75,26 @@ def ref (g : Graph) (a : Edge) : Except String (AIG.Ref g) :=
   if h : a.gate < g.decls.size then .ok ⟨a.gate,a.invert,h⟩
   else .error "forward graph reference"
 
-def push (e : AIG.Entrypoint Bit) : Build Edge := do
-  set e.aig
-  return .mk e.ref.gate e.ref.invert
+private def push (e : AIG.Entrypoint Bit) : Edge × Graph :=
+  (.mk e.ref.gate e.ref.invert,e.aig)
+
+def atom (b : Bit) : Build Edge :=
+  ⟨fun g => .ok (push (g.mkAtomCached b)), by
+    intro g x r h
+    cases h
+    exact AIG.LawfulOperator.isPrefix_aig (f := AIG.mkAtomCached) g b⟩
 
 def binary (op : (g : Graph) → AIG.BinaryInput g → AIG.Entrypoint Bit)
-    (a b : Edge) : Build Edge := do
-  let g ← get
-  let x ← ofExcept (ref g a)
-  let y ← ofExcept (ref g b)
-  push (op g ⟨x,y⟩)
+    [AIG.LawfulOperator Bit AIG.BinaryInput op] (a b : Edge) : Build Edge :=
+  ⟨fun g => match ref g a, ref g b with
+    | .ok x, .ok y => .ok (push (op g ⟨x,y⟩))
+    | .error e, _ | _, .error e => .error e, by
+      intro g x r h
+      split at h
+      · next a b _ _ =>
+        cases h
+        exact AIG.LawfulOperator.isPrefix_aig (f := op) g ⟨a,b⟩
+      all_goals contradiction⟩
 
 def conj := binary AIG.mkAndCached
 def disj := binary AIG.mkOrCached
@@ -43,16 +105,12 @@ def ops : Gates Build Edge := ⟨lit, inv, conj, disj, diff⟩
 /-- Retain the public roster. Constants may include pins and initial false
     registers. A later write shadows either kind of constant. -/
 def prepare (m : Model) (ports : List Wire) (o : Law.Options := {}) : Model.Query :=
-  let q := m.focus ports o
-  let free := Std.HashSet.ofList q.parameters
-  let known := fun k => match k with
-    | Wire.param p => if free.contains p then none else some (o.base p)
-    | _ => some false
-  {q with steps := Program.residual q.steps ports known}
+  (m.focus ports o).specialize ports o
 
 def inputs (side : Bool) (ps : List Parameter) (o : Law.Options) : Build (Parameter → Edge) := do
-  let mut vars : Std.HashMap Parameter Edge := ∅
-  for p in ps do vars := vars.insert p (← push ((← get).mkAtomCached (side,p)))
+  let vars ← ps.foldlM (fun table p => do
+    return table.insert p (← atom (side,p)))
+    (∅ : Std.HashMap Parameter Edge)
   return fun p => vars.getD p (lit (o.base p))
 
 def run (m : Model) (q : Model.Query) (side : Bool) (o : Law.Options) :
@@ -74,8 +132,8 @@ def build (task : Build Edge) : Except String (AIG.Entrypoint Bit) := do
   let (e,g) ← task.run .empty
   return ⟨g,← ref g e⟩
 
-/-- The proof boundary starts at the graph. The translation from Law
-    above it is tested against enumeration, not verified. -/
+/-- The common certificate step. ArithmeticAIG composes it with the
+    lowering proofs for admission, a single port and a pair of records. -/
 theorem checked (e : AIG.Entrypoint Bit) (proof : Array LRAT.IntAction)
     (h : LRAT.check proof (AIG.toCNF e)) : e.Unsat :=
   (AIG.toCNF_equisat e).mp (LRAT.check_sound _ _ h)
@@ -92,12 +150,15 @@ def solve (solver : Solver) (e : AIG.Entrypoint Bit) : IO (Option (List Bit) × 
 def extract (side : Bool) (bits : List Bit) : List Parameter :=
   bits.filterMap fun (s,p) => if s == side then some p else none
 
+def domainGoal (domain : Expr Parameter) : Build Edge := do
+  ops.lower (← inputs false domain.vars.eraseDups {}) domain
+
 /-- Preserve canonical domain simplification on reference-sized books.
     For a wider domain only the checked positive witness permits linking. -/
 def admit (solver : Solver) (r : Book.Request) : IO Schedule := do
   let ps := r.domain.vars.eraseDups
   if ps.length ≤ Decision.maxParameters then return ← IO.ofExcept r.reference
-  let graph ← IO.ofExcept <| build do ops.lower (← inputs false ps {}) r.domain
+  let graph ← IO.ofExcept <| build (domainGoal r.domain)
   let (some bits,_) ← solve solver graph
     | throw (IO.userError "assumptions — no admissible world in the SAT encoding")
   IO.ofExcept (r.admit (extract false bits))
@@ -152,21 +213,4 @@ def search (solver : Solver) (m : Model) (target : Wire) (value : Bool)
       for (p,v) in settings do IO.println s!"  {p} = {v}"
   return found.isSome
 
-structure ContractReport where
-  signatures : Nat
-  refutations : Nat
-  failure : Option (Atom × List (Parameter × Bool)) := none
-
-/-- One counterexample suffices. We do not issue Law's 'verified' result
-    on an unchecked translation, even with a checked graph refutation. -/
-def counterexample (solver : Solver) (book : CheckedBook) (contract : Book) :
-    IO ContractReport := do
-  let (signatures,tests) ← IO.ofExcept (book.prepareContract contract)
-  let combined := {book.source with relations := book.source.relations ++ tests}
-  let request ← IO.ofExcept (combined.requestRelations (tests.map Relation.name))
-  let m ← IO.ofExcept (← admit solver request).expand
-  for (a,i) in m.outputs.zipIdx do
-    if let some on ← seek solver m (.cell a) false then return ⟨signatures,i,some (a,on)⟩
-  return ⟨signatures,m.outputs.length,none⟩
-
-end Search
+end Law.Search

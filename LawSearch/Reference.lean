@@ -1,6 +1,6 @@
-import Observations
+import LawSearch.Observations
 
-namespace Observations
+namespace Law.Observations
 open Law
 
 structure Report where
@@ -30,4 +30,4 @@ def Report.render (r : Report) : String :=
     | some d => d.render
     | none => if r.records == r.summaries then "preserved · no settings merged" else "preserved"
 
-end Observations
+end Law.Observations

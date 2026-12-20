@@ -1,10 +1,10 @@
-import Diagram
+import LawSearch.Diagram
 import Law.Output
 
 /-! A self-contained conditional answer. The construction store also
     contains temporary nodes for reports and hidden assignments. Export
     only reachable nodes, renumbering after projection. -/
-namespace Diagram
+namespace Law.Diagram
 open Law
 open Lean (Json toJson)
 
@@ -15,12 +15,7 @@ private def renumber (ids : Std.HashMap Nat Nat) (edge : Nat) : Except String Na
 
 def Result.encode (d : Result) (target : Atom) (grounds : List Ground)
     (o : Law.Options := {}) : Except String Json := do
-  let mut live := Std.HashSet.ofList ((d.domain :: d.outputs).map (· / 2))
-  for j in [:d.store.nodes.size] do
-    let k := d.store.nodes.size - j
-    if live.contains k then
-      let n := d.store.nodes[k-1]!
-      live := (live.insert (n.low / 2)).insert (n.high / 2)
+  let live := d.reachable (d.domain :: d.outputs)
   let hidden := o.hide ++ o.someOf
   let mut levels : Std.HashMap Nat Nat := ∅
   let mut ps := #[]
@@ -48,4 +43,4 @@ def Result.encode (d : Result) (target : Atom) (grounds : List Ground)
     ("nodes",toJson nodes),("domain",toJson (← renumber ids d.domain)),
     ("answer",toJson answer),("grounds",toJson reasons)]
 
-end Diagram
+end Law.Diagram

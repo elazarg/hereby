@@ -1,6 +1,6 @@
-import Reference
+import LawSearch.Reference
 
-namespace Observations
+namespace Law.Observations
 open Law
 
 private def require (ok : Bool) (msg : String) : IO Unit := do
@@ -121,8 +121,9 @@ private def oracle : IO Unit := do
           report.difference.isSome == loss) s!"disagreement on masks {d}, {signal}, {answer}"
   IO.println "Exhaustive two-finding oracle · 4,096 domain, summary and answer combinations"
 
-end Observations
+end Law.Observations
 
+open Law in
 def main : IO Unit := do
   Observations.cases
   Observations.oracle

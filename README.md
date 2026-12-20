@@ -125,6 +125,22 @@ The charge is measured in crowns. The checker rejects a reversal of the sender a
 
 A [manifest](docs/types.md#checks-inherited-through-composition) can attach its own checks with `contract FILE`. Run `"$law" verify examples/challenges/dispatch.parts` to check both custody and the signature required for each release. Giving a second file to `verify` tests just that contract.
 
+## Check a wide record
+
+A [board](experiments/scale/register.law) selects at most one topic a year. A reporting duty arises if that topic appears in the bulletin. Can the archive discard the topic and keep just the publication year?
+
+```sh
+book=experiments/scale/register.parts
+"$law" --backend sat verify "$book"
+"$law" --backend diagram forget "$book" bulletin published.topic
+"$law" --backend sat forget "$book" required published.topic
+"$law" --backend diagram preserve "$book" required --from bulletin
+```
+
+The [contract](experiments/scale/register.contract) holds across all six years. A list of years tells us when a bulletin appeared. It cannot tell us whether the board's selected topic appeared. Try the third command to see two records that agree on the selection and bulletin years but disagree about the duty. The fourth gives the reader only the bulletin table, so even the selections can differ.
+
+These [opt-in backends](experiments/scale/README.md) can check the 84 open cells without listing every record. The default enumerator still counts records and summaries within its 16-bit limit. SAT uses GNU `timeout` and the active Lean toolchain's CaDiCaL or a [chosen solver](experiments/scale/README.md#choosing-a-sat-solver). The diagram method runs in process.
+
 ## Share definitions across books
 
 Two statutes can both define `effective()` under a clause called `1 commencement`. [Give each statute a name](docs/definitions.md#link-two-statutes) to ask about them independently. Try `"$law" trace examples/statutes/linked.parts second.effective` to see exactly where one statute starts relying on the other.
@@ -221,7 +237,7 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 - [Writing books and running queries](docs/books.md) covers evidence, witnesses, recursion, aggregates, coverage and the command line.
 - [Meaning and verification](docs/kernel.md) gives the proof boundary, the comparison with the first generation and the limits of this implementation.
 - [Interaction](experiments/interaction/README.md) follows knowledge through private and public moves. Its assembly votes on a replacement for its own voting rule.
-- [Selectable backends](experiments/scale/README.md) search for counterexamples with a checked SAT solver or evaluate nested alternatives using decision diagrams. The [design notes](docs/scale.md) describe the remaining proof obligations.
+- [Selectable backends](experiments/scale/README.md) search for counterexamples with checked SAT evidence or evaluate nested alternatives using decision diagrams. The [design notes](docs/scale.md) describe the remaining proof obligations.
 - [What can a library safely forget?](experiments/observations/README.md) tests whether a set of published tables determines the answers and grounds its clients need.
 - [Comparing larger books](experiments/bitsets/README.md) searches batches of assignments for a single disagreement and replays the witness in both books.
 - [Metatheory](https://github.com/elazarg/normative-metatheory) is an independent research project on law, morality and conventions. The [realization proofs](experiments/realization/README.md) import both libraries. The executable still has no external library dependencies.

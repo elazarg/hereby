@@ -1,11 +1,13 @@
-import Search
-import DiagramTest
-import SolverTest
-import ScopeLaw
-import Reference
+import LawSearch.Challenges
+import experiments.scale.PairTest
+import LawSearch.ArithmeticAIG
+import experiments.scale.DiagramTest
+import experiments.scale.SolverTest
+import LawSearch.ScopeLaw
+import LawSearch.Reference
 
 open Law
-namespace Search
+namespace Law.Search
 
 open Std.Sat
 
@@ -51,7 +53,7 @@ def checkArithmetic : IO Unit := do
     for op in [Comparison.lt,.le,.eq,.ge,.gt] do
       for t in [-(2^80),-6,-5,-3,-2,-1,0,1,2,3,2^70-2,2^70+3,2^80] do
         let e ← IO.ofExcept <| build do
-          let es ← terms.mapM fun (p,w) => do return (← push ((← get).mkAtomCached (false,p)),w)
+          let es ← terms.mapM fun (p,w) => do return (← atom (false,p),w)
           ops.linear op t es
         for on in Decision.settings [x,y] do
           let test := Test.linear op t (terms.map Prod.snd)
@@ -112,6 +114,21 @@ def board (solver : Solver) : IO Unit := do
   let diagram ← IO.ofExcept (Diagram.interpret stages (stages.outputs.map Wire.cell))
   unless diagram.outputs == [1,1] do throw (IO.userError "bad whole-record result")
   IO.println s!"20-bit scope · {stages.stages.length} stages · {diagram.store.nodes.size} diagram nodes"
+  let spec ← IO.ofExcept (Text.read "define consequences()
+  under Both if possible() and implication()
+define agreement()
+  under Equal if not possible()
+define reverse()
+  under Backwards if not implication()")
+  let checked ← IO.ofExcept general.elaborate
+  for e in [Scale.diagram,Scale.sat solver true] do
+    let report ← e.counterexample checked spec
+    unless report.refutations == 1 && report.failures.map (·.1.name) == ["agreement","reverse"] do
+      throw (IO.userError "wide contract failed to check every property")
+    unless (← e.forget general "possible" ["supports.1"]).isNone do
+      throw (IO.userError "wide scope varied with a hidden vote")
+    let r : Observations.Request := ⟨"",["possible"],["separate"],false⟩
+    unless (← e.preserve general r).isSome do throw (IO.userError "possibility reveals the current vote")
   for (name,expected) in [("separate",true),("impossible",false)] do
     let a := Atom.mk name []
     IO.ofExcept (m.checkTarget a)
@@ -146,16 +163,17 @@ def constrained (solver : Solver) : IO Unit := do
 
   let spec ← IO.ofExcept (Text.read "define filed()\ndefine holds()\n  under Test if filed()")
   let checked ← IO.ofExcept b.elaborate
-  let report ← counterexample solver checked spec
-  unless report.failure.isNone && report.refutations == 1 do throw (IO.userError "bad contract result")
   let reversed ← IO.ofExcept (Text.read "define filed()\ndefine denied()\n  under Test if not filed()")
-  let some (target,setting) := (← counterexample solver checked reversed).failure
-    | throw (IO.userError "missed a false contract")
-  unless target == ⟨"denied",[]⟩ && setting.length == n && (setting.filter Prod.snd).length == 1 do
-    throw (IO.userError "wrong counterexample on an open record")
   let signature ← IO.ofExcept (Text.read "define filed()")
-  let empty ← counterexample solver checked signature
-  unless empty.signatures == 1 && empty.refutations == 0 do throw (IO.userError "spurious proof")
+  for engine in [Scale.sat solver,Scale.diagram] do
+    let report ← engine.counterexample checked spec
+    unless report.failures.isEmpty && report.refutations == 1 do throw (IO.userError "bad contract result")
+    let [(target,setting)] := (← engine.counterexample checked reversed).failures
+      | throw (IO.userError "missed a false contract")
+    unless target == ⟨"denied",[]⟩ && setting.length == n && (setting.filter Prod.snd).length == 1 do
+      throw (IO.userError "wrong counterexample on an open record")
+    let empty ← engine.counterexample checked signature
+    unless empty.signatures == 1 && empty.refutations == 0 do throw (IO.userError "spurious proof")
   let narrowed ← IO.ofExcept (Text.read "assume 1 = 1")
   expectLimit (checked.prepareContract narrowed) "cannot supply evidence or assumptions"
   let contradiction ← IO.ofExcept (Text.read (source ++ "assume not some x:Member (signed(x))\n"))
@@ -180,16 +198,52 @@ def checkPairs (solver : Solver) : IO Unit := do
        (receipts,["owner_received"],"owner_received",true)] do
     let task ← IO.ofExcept (Observations.prepare (← Observations.load path) summary [question] grounds)
     let ref ← IO.ofExcept task.check
-    unless ref.difference.isSome == (← separate solver task).isSome do
-      throw (IO.userError s!"observation check disagrees on {question}")
+    for e in [Scale.sat solver,Scale.diagram] do
+      unless ref.difference.isSome == (← e.separate task).isSome do
+        throw (IO.userError s!"{e.name} disagrees on {question}")
   let b ← Observations.load "cases/il-lost/owners.parts"
   let wide ← IO.ofExcept (Observations.prepare b ["owner_received"] ["finder_returned_to"])
-  unless wide.parameters.length == 45 && (← separate solver wide).isSome do
-    throw (IO.userError "expected a replayable 45-bit example")
   let enlarged ← IO.ofExcept (Observations.prepare b ["owner_received","finder_returned_to"]
     ["finder_returned_to"])
-  if (← separate solver enlarged).isSome then throw (IO.userError "lost a visible relation")
+  for e in [Scale.sat solver,Scale.diagram] do
+    unless wide.parameters.length == 45 && (← e.separate wide).isSome do
+      throw (IO.userError "expected a replayable 45-bit example")
+    if (← e.separate enlarged).isSome then throw (IO.userError "lost a visible relation")
   IO.println "Preservation agrees on six reference checks and separates the open handover pair."
+
+def checkProjection (solver : Solver) : IO Unit := do
+  let gift := "examples/contexts/gifts.parts"
+  let roles := ["delivered.sender","delivered.receiver"]
+  for (path,name,cols) in [(gift,"completed",roles),(gift,"handed_over",roles),
+      (gift,"completed",["delivered.2"]),("books/mandate.law","effective",["begins.1"]),
+      ("books/mandate.law","effective",["ends.1"]),
+      ("examples/challenges/dispatch.parts","released",["signed.actor"])] do
+    let book ← Observations.load path
+    let report ← IO.ofExcept (Projection.check book name cols)
+    for e in [Scale.sat solver,Scale.diagram] do
+      let loss ← e.forget book name cols
+      unless report.difference.isSome == loss.isSome do
+        throw (IO.userError s!"{e.name} differs on {cols} in {path}")
+  let b ← Observations.load "books/mandate.law"
+  let (r,problem) ← IO.ofExcept (Projection.request b "effective" ["begins.1"])
+  let p ← IO.ofExcept (r.reference >>= Schedule.expand >>= problem)
+  let external := Parameter.provider ⟨"covered",["Thu"]⟩ ⟨"effective",["Thu"]⟩
+  expectLimit (p.replay [] [external]) "projection differs"
+  expectLimit (p.replay [] []) "no answer differs"
+  expectLimit (p.replay [] [.finding "invented"]) "invalid projection witness"
+  -- Keeping an aliased finding elsewhere repairs the lost role.
+  let source := "type P = a, b
+input mark(P) closed
+vary mark(a) = choice
+vary mark(b) = not choice
+define first()
+  under First if mark(@a)"
+  for (extra,lost) in [("",true),("\ninput seen() closed\nvary seen() = choice",false)] do
+    let book ← IO.ofExcept (Text.read (source ++ extra))
+    for e in [Scale.sat solver,Scale.diagram] do
+      unless (← e.forget book "first" ["mark.1"]).isSome == lost do
+        throw (IO.userError "shared finding was split")
+  IO.println "Role projection agrees on named and positional roles, providers and shared findings."
 
 def expansion : IO Unit := do
   for n in [4,8,12] do
@@ -215,7 +269,7 @@ def expansion : IO Unit := do
   unless d.outputs == [1] do throw (IO.userError "nested scopes disagree")
   IO.println s!"100 signatures, two scopes · {s.stages.length} stages · {d.store.nodes.size} diagram nodes"
 
-end Search
+end Law.Search
 
 open Search in
 def main (args : List String) : IO Unit := do
@@ -223,6 +277,8 @@ def main (args : List String) : IO Unit := do
   let solver := Solver.cadical solver
   Solver.test
   Diagram.test
+  Diagram.testPair
+  checkProjection solver
   checkArithmetic
   checkPairs solver
   let mut ports := 0

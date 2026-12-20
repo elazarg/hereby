@@ -1,8 +1,8 @@
-import Solver
+import LawSearch.Solver
 
 open Std.Sat
 
-namespace Search.Solver
+namespace Law.Search.Solver
 
 private def reject (s : Solver) (cnf : CNF Nat) (reason : String) : IO Unit := do
   try
@@ -44,4 +44,4 @@ def test : IO Unit := IO.FS.withTempDir fun dir => do
   reject ⟨"empty proof",fun _ => pure (.proof #[])⟩ unsat "invalid LRAT"
   reject ⟨"empty model",fun _ => pure (.model ∅)⟩ sat "invalid SAT"
 
-end Search.Solver
+end Law.Search.Solver

@@ -2,14 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 dir=experiments/observations
-lib=$(lake query Law:shared)
-out=$(mktemp -d)
-trap 'rm -r "$out"' EXIT
-export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
+# Use the same modules as the symbolic runner. Lake places its build
+# directory first on LEAN_PATH, ahead of any temporary compilation.
+lib=$(flock . lake -q query +LawSearch.Reference Law:shared | tail -n 1)
 lean=(lake env lean -DautoImplicit=false -DwarningAsError=true -R "$dir" --load-dynlib="$lib")
-for module in Observations Reference; do
-  "${lean[@]}" -o "$out/$module.olean" "$dir/$module.lean"
-done
 if [[ $# == 1 && $1 == --check ]]; then
   "${lean[@]}" "$dir/Run.lean"
   "${lean[@]}" --run "$dir/Check.lean"

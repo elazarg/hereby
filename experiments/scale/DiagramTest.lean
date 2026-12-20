@@ -1,10 +1,10 @@
-import Diagram
+import LawSearch.Reduce
 
 /-! Read every output and every distinct ground under all settings of
     each small schedule. The reference runs the expanded program and
     projects the resulting truth table directly. -/
 
-namespace Diagram
+namespace Law.Diagram
 open Law
 
 private def compare (s : Schedule) (o : Law.Options) : Except String Nat := do
@@ -12,6 +12,7 @@ private def compare (s : Schedule) (o : Law.Options) : Except String Nat := do
   m.checkOptions o
   let ports := m.outputs.map Wire.cell ++ m.grounds.map Wire.ground
   let d ← interpret s ports o
+  let compact ← reduce s {o with hide := [], someOf := []}
   -- The cofactor argument in ScopeLaw.eliminate_node needs the child
   -- functions to be independent of their parent's bit. Check the order
   -- even on paths that the admissibility test will later rule out.
@@ -29,6 +30,10 @@ private def compare (s : Schedule) (o : Law.Options) : Except String Nat := do
   let mut checked := 0
   for on in Decision.settings ps do
     let w := Decision.overlay ps on.contains o.base
+    if m.admissible.eval w then
+      let x := compact.run w
+      let y := m.run w
+      unless ports.all (fun k => x k == y k) do throw s!"compiled scope changed a port on {on}"
     -- Test every setting of the hidden bits, too. The projected diagram
     -- must give the same answer for every such completion.
     let rows := (Decision.settings hidden).filterMap fun vs => do
@@ -55,6 +60,13 @@ private def check (name source : String) (options : List Law.Options := [{}]) : 
 
 def test : IO Unit := do
   let book := fun name => IO.FS.readFile s!"books/{name}.law"
+  let watch ← IO.ofExcept (Text.read (← book "watch") >>= Book.build)
+  let shift := Parameter.finding "shift"
+  let direct ← IO.ofExcept (evaluate watch [.param shift,.param (.provision "Night duty")])
+  let [x,1] := direct.outputs | throw (IO.userError "lost a pinned parameter")
+  unless direct.levels == #[shift] && (← IO.ofExcept (direct.classify x)) == "depends" do
+    throw (IO.userError "slicing dropped a requested parameter")
+  if (evaluate watch [.param (.finding "missing")]).isOk then throw (IO.userError "unknown input")
   -- A choice of interpretation and a repeal stay fixed across alternatives.
   let mut n ← check "review" (← book "review")
     [{vary := ["Correction","Independent access"]},{repeal := ["Independent access"]}]
@@ -105,4 +117,4 @@ define visible()
   under Read if across some record matching (derived()) (live())" [{vary := ["Base","Repeat"]}])
   IO.println s!"Diagram agrees with explicit replay on {n} output and ground evaluations."
 
-end Diagram
+end Law.Diagram

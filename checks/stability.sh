@@ -28,6 +28,7 @@ done
 export LAW="$PWD/.lake/build/bin/law"
 lake build law
 lake test
+if "$research"; then python3 -B checks/test-backends.py --sat; else python3 -B checks/test-backends.py; fi
 python3 -B cases/test_runner.py
 python3 -u -B cases/check.py --no-build --strict
 python3 -B examples/decision/check.py

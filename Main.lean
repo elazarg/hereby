@@ -1,6 +1,8 @@
 import Law
 import Law.Output
 import Law.Explore
+import LawSearch
+import LawSearch.CLI
 
 open Law
 
@@ -15,12 +17,15 @@ law readings BOOK [BOOK ...] --on 'result(args)' [--issue ID ...] [--json]
 law trace BOOK RELATION
 law audit BOOK [RELATION] [--json]
 law reopen BOOK 'result(args)' 'input(args)' ... [--json]
-law forget BOOK RESULT INPUT.ROLE ... [--json]
+law [BACKEND] forget BOOK RESULT INPUT.ROLE ... [--json]
+law [BACKEND] preserve BOOK QUESTION ... --from REPORT ... [--grounds]
 law transcribe BOOK LEXICON
 law check BOOK
 law types BOOK ['quantity']
 law concepts BOOK [BOOK ...]
-law verify BOOK [CONTRACT]
+law [BACKEND] verify BOOK [CONTRACT]
+BACKEND = --backend reference (default) | --backend diagram | --backend sat [--solver cadical|EXECUTABLE] [--scopes expand|diagram]
+Symbolic backends are experimental. Only reference counts records and summaries.
 law possible BOOK [--json]
 law run BOOK
 law ask BOOK 'result(args)' [--all finding | --some finding] [--vary label] [--without label] [--json | --full-json]
@@ -297,6 +302,13 @@ def main (args : List String) : IO UInt32 := do
   try
     if args == ["--help"] then IO.println usage; return 0
     let (read,args) ← reader args
+    if args.head?.any (["--solver","--scopes"].contains ·) then
+      throw (IO.userError "solver and scope options require --backend sat")
+    if let "--backend" :: _ := args then
+      let (backend,args) ← Scale.select args
+      return ← Scale.check backend (loadSource read) args
+    if args.head?.any (["verify","forget","preserve"].contains ·) then
+      return ← Scale.check .reference (loadSource read) args
     if let "snapshot" :: rest := args then return ← snapshot read rest
     if let "readings" :: flags := args then
       readingQuery read flags
@@ -353,18 +365,6 @@ def main (args : List String) : IO UInt32 := do
         for i in a.instances do
           for line in i.describe do IO.println ("  " ++ line)
       return 0
-    if let ["verify",file] := args then
-      let results ← getResult (← loadSource read file).verify
-      for (name,result) in results do
-        IO.println name
-        for line in result.lines do IO.println ("  " ++ line)
-      return if results.all (·.2.passed) then 0 else 2
-    if let ["verify",file,spec] := args then
-      let b ← getResult (← loadSource read file).book.elaborate
-      let contract ← getResult (Text.read (← IO.FS.readFile spec))
-      let result ← getResult (b.verify contract)
-      for line in result.lines do IO.println line
-      return if result.passed then 0 else 2
     if let "value" :: file :: term :: flags := args then
       let b := (← loadSource read file).book
       let q ← getResult (Text.measure term)
@@ -410,12 +410,6 @@ def main (args : List String) : IO UInt32 := do
       return 0
     if let ["source",file] := args then
       IO.print (← getResult (Text.write (← loadSource read file).book))
-      return 0
-    if let "forget" :: file :: result :: columns := args then
-      let json := columns.getLast? == some "--json"
-      let b := (← loadSource read file).book
-      let report ← getResult (Projection.check b result (if json then columns.dropLast else columns))
-      IO.println (if json then (Lean.toJson report).compress else report.render)
       return 0
     if let ["trace",file,name] := args then
       for line in ← getResult ((← loadSource read file).trace name) do IO.println line

@@ -1,5 +1,6 @@
-import Reference
+import LawSearch.Reference
 
+open Law in
 def main (args : List String) : IO UInt32 := do
   if args == ["--help"] then
     IO.println Observations.usage

@@ -4,7 +4,7 @@ import Law
     reports in the current record. The proof concerns Boolean functions,
     independently of the diagram used to represent them. -/
 
-namespace ScopeLaw
+namespace Law.ScopeLaw
 open Law Law.Decision
 
 abbrev World := Parameter → Bool
@@ -160,4 +160,4 @@ theorem bind_record (all : Bool) (steps : Circuit) (allowed : Expr Parameter)
   rw [bind_hit]
   simp only [part,ps,Alternatives.record_complete]
 
-end ScopeLaw
+end Law.ScopeLaw

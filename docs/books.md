@@ -227,7 +227,8 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 "$law" inquire books/inquiry.law correct east west district
 ```
 
-- `forget BOOK RESULT INPUT.ROLE ...` checks whether projection loses any answers to RESULT, returning an example pair when it does. Use a one-based position for an unnamed argument, such as `delivered.2`. Use `--json` last for structured output. The experiment enumerates up to 16 Boolean parameters including all varied input rows. See [context and projection](definitions.md#can-a-record-discard-a-role).
+- `forget BOOK RESULT INPUT.ROLE ...` checks whether projection loses any answers to RESULT, returning an example pair when it does. Use a one-based position for an unnamed argument, such as `delivered.2`. Use `--json` last for structured output. The reference calculation enumerates up to 16 Boolean parameters after factoring out independent visible inputs. See [context and projection](definitions.md#can-a-record-discard-a-role).
+- `preserve BOOK QUESTION ... --from REPORT ... [--grounds]` tests whether the named output tables alone determine every tuple of the promised relations. Use `--from -` for no reports. Add `--grounds` to require that their direct grounds can also be recovered. See [what a library can forget](../experiments/observations/README.md).
 - [`readings BOOK`](readings.md) lists attributed interpretations. Add `--on 'result(args)'` to compare them at the same facts and `--issue ID` to select a question.
 - `trace BOOK RELATION` follows structural dependencies from a relation name, including all alternative clauses. In an assembly it also shows where each definition and its input rows come from.
 - `check` validates and builds the book. `run` lists conditions for all derived tuples.
@@ -250,6 +251,20 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 - `transcribe BOOK DICTIONARY` emits the book in another vocabulary. Use `--lexicon DICTIONARY` before the command to set the input vocabulary. Each dictionary line maps one default keyword to one token. Unmapped keywords retain their spelling. Duplicates and ambiguous spellings are rejected.
 
 For a new example, keep the source and interpretation separate. Record which clauses you selected, which alternatives are open, and one expected answer or distinguishing pair. To model different laws of effect, separate the filed act, permission, release, violation and resulting state. The [registry example](../books/registry.law) gives a small fictional instance.
+
+### Choosing a backend for checks
+
+`verify`, `forget` and `preserve` accept `--backend reference|sat|diagram` **before** the command and after any reader options. Omitting the flag selects `reference`. The same manifests, inherited contracts, language dictionaries, omission policies and record assumptions apply. There is no automatic fallback.
+
+```sh
+"$law" --backend sat verify examples/challenges/dispatch.parts
+"$law" --backend diagram forget experiments/scale/register.parts required published.topic --json
+"$law" --backend sat --scopes diagram preserve experiments/scale/board.parts possible --from -
+```
+
+For SAT, `--solver cadical` selects the default toolchain binary. Supply a [compatible executable](../experiments/scale/README.md#choosing-a-sat-solver) to select another. SAT normally expands each `across` by explicit replay. Use `--scopes diagram` for symbolic alternatives, including nested scopes. The diagram backend uses symbolic alternatives directly. The [proofs](scale.md#admission-and-trust) cover different parts of these paths.
+
+`verify` and `preserve` exit 2 on a counterexample and 0 on success. `forget` is exploratory and exits 0 for either completed result. All three exit 1 on invalid input or resource failure. Symbolic `forget --json` returns `backend` and `difference` with the same example fields as the enumerator. A null difference means no pair was found. Only enumeration gives `records` and `summaries`.
 
 ## A pattern for priority in time
 

@@ -13,11 +13,12 @@ path = "views/grammar"
 [[lean_lib]]
 name = "LawCLI"
 globs = ["LawCLI.+"]
+needs = ["grammar"]
+leanOptions.warningAsError = true
 
 [[lean_exe]]
 name = "law"
 root = "Main"
-needs = ["grammar"]
 
 [[lean_lib]]
 name = "Tests"

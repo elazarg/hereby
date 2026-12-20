@@ -1,0 +1,151 @@
+"""Check exit status and output channels, optionally against a previous build."""
+import argparse
+import json
+import shlex
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# First column is the expected exit code. Keep cases independent of the host.
+MATRIX = """\
+0 check books/market.law
+0 check books/dispatch.law
+0 source books/market.law
+0 types books/market.law
+0 audit books/market.law --json
+0 run books/market.law
+0 explore books/market.law
+0 plan books/inquiry.law correct district
+0 reports books/inquiry.law correct east west district
+0 inquire books/inquiry.law correct east west district --json
+0 possible books/dispatch.law --json
+0 ask books/market.law 'covered()'
+0 ask books/market.law 'covered()' --all pass --full-json
+0 ask books/dispatch.law 'needed()' --json
+0 ask books/dispatch.law 'needed()' --full-json
+0 why books/mandate.law 'review(Thu)' --json
+0 why books/market.law 'covered()'
+0 value books/market.law '1'
+1 value books/market.law 'absent'
+1 value books/market.law '1' --into Someone
+1 ask books/market.law 'missing()'
+1 ask books/market.law 'covered()' --bad
+1 check books/dispatch.law --bad
+1 run books/dispatch.law --all
+1 ask books/market.law
+1 ask books/market.law abc(
+1 ask books/market.law absent() --bad
+1 possible nowhere.law
+0 review examples/decision/council.parts examples/decision/council-half.parts vote.passed
+0 review examples/decision/pair.parts examples/decision/pair-half.parts disposition --json
+0 distinguish examples/decision/council.parts examples/decision/participants.parts 'vote.passed(park)' --json
+0 distinguish examples/decision/council.parts examples/decision/participants.parts 'vote.passed(park)'
+0 snapshot why books/mandate.law 'review(Thu)'
+0 snapshot review examples/decision/council.parts examples/decision/council-half.parts vote.passed
+1 snapshot ask books/dispatch.law 'absent()'
+0 verify examples/challenges/dispatch.parts
+0 --backend diagram verify examples/challenges/dispatch.parts
+2 verify examples/decision/pair-half.parts examples/decision/exclusive.contract
+0 readings examples/edition/drivers.parts --json
+0 inspect examples/edition/drivers.parts he views/overtime
+1 trace examples/challenges/dispatch.parts nonsense
+1 help
+0 --help
+0 --lexicon - check books/market.law
+0 transcribe books/market.law -
+1 transcribe examples/parts/drivers.parts -
+0 readings examples/parts/drivers.parts
+0 readings examples/edition/dairy.parts examples/edition/drivers.parts --on 'exempt(driver)' --issue distribution --json
+0 inspect examples/edition/drivers.parts en views/overtime --styles
+0 trace examples/parts/drivers.parts exempt
+0 concepts examples/decision/council.parts
+0 types books/ledger.law 'sum i:Item, a:Amount (payable(i,a))'
+0 estimate books/ledger.law 'sum i:Item, a:Amount (payable(i,a))'
+1 estimate books/market.law 'malformed'
+2 value books/ledger.law 'sum i:Item, a:Amount (payable(i,a))' --into Amount
+0 audit examples/parts/gift.parts דחה
+0 reopen examples/parts/gift.parts 'דחה(טבעת)' 'response(Noa,Ari,טבעת,reject,3)' 'reasonable(טבעת,1,3)' --json
+0 domains examples/decision/council.parts examples/decision/council-half.parts vote.passed
+0 domains examples/decision/council.parts examples/decision/council-half.parts vote.passed --json
+0 snapshot domains examples/decision/council.parts examples/decision/council-half.parts vote.passed
+0 snapshot ask books/market.law 'covered()' --some pass
+1 snapshot why books/market.law 'covered()' --some pass
+1 why books/market.law 'covered()' --all pass
+0 ask books/market.law 'covered()' --some pass --json
+0 ask books/market.law 'covered()' --vary '8.2 Delay' --without '8.2 Shortfall' --full-json
+0 possible books/dispatch.law
+0 reports books/inquiry.law correct east west district --json
+0 inquire books/inquiry.law correct east west district
+0 plan books/inquiry.law correct
+0 forget books/dispatch.law deliver called.1 --json
+0 preserve books/dispatch.law deliver --from northern eastern western
+2 preserve books/dispatch.law deliver --from -
+0 verify examples/challenges/dispatch.parts --json
+1 verify --json
+1 --lexicon nowhere.tsv verify books/dispatch.law --json
+1 --lexicon nowhere.tsv snapshot ask books/dispatch.law 'needed()'
+1 --backend unknown verify examples/challenges/dispatch.parts
+1 --solver cadical verify examples/challenges/dispatch.parts
+2 verify examples/decision/pair-half.parts examples/decision/exclusive.contract --json
+"""
+
+
+def exercise(law, against, line):
+    code, cmd = line.split(" ", 1)
+    args = shlex.split(cmd)
+
+    def run(binary):
+        r = subprocess.run([binary, *args], capture_output=True, cwd=ROOT, timeout=30)
+        return r.returncode, r.stdout, r.stderr
+
+    status, out, err = run(law)
+    if status != int(code):
+        raise ValueError(f"{cmd} exited {status}, expected {code}\n{(err or out)[:500]!r}")
+    if against and (status, out, err) != run(against):
+        raise ValueError(f"{cmd} changed its exit status or output")
+    structured = ("snapshot" in args or args[0] in {"inspect", "explore"}
+                  or args[-1] in {"--json", "--full-json"})
+    if status == 1 and not structured:
+        if out or not err:
+            raise ValueError(f"{cmd} should report an error on stderr")
+    else:
+        if err or not out:
+            raise ValueError(f"{cmd} should write to stdout only")
+        if structured:
+            json.loads(out)
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--against", type=Path, help="compare both streams byte for byte with another law executable")
+    args = parser.parse_args()
+    against = args.against.resolve() if args.against else None
+    law = ROOT / ".lake/build/bin/law"
+    lines = MATRIX.splitlines()
+    comparisons = {}
+    for line in lines:
+        out = exercise(law, against, line)
+        if line.startswith("0 distinguish "):
+            comparisons[line.endswith(" --json")] = out
+    # This pair differs only when the objection is false. Exercise both
+    # presentations against the same hand-checked setting and outcomes.
+    w = json.loads(comparisons[True])["witness"]
+    if (w != {"settings": [{"finding": "objection", "value": False}], "before": False, "after": True}
+            or b"[?objection=false] gives false vs true" not in comparisons[False]):
+        raise ValueError("the two presentations must show the council counterexample")
+    with tempfile.TemporaryDirectory() as temp:
+        # Read the freshly printed pages from outside the checkout.
+        for lang in ("en", "he"):
+            page = Path(temp) / lang
+            line = f"0 publish examples/edition/drivers.parts {lang} views/overtime"
+            page.write_bytes(exercise(law, against, line))
+            exercise(law, against, f"0 --prose {lang} views/overtime check {shlex.quote(str(page))}")
+    print(f"Checked exit codes and output channels for {len(lines) + 4} commands"
+          + (" and matched both streams against the previous build." if against else "."))
+
+
+if __name__ == "__main__":
+    main()

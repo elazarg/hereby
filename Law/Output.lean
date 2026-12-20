@@ -128,10 +128,8 @@ def declarations (b : Book) (relation : String) : Json :=
     ("findings",toJson names.eraseDups)]
 
 def comparisonJson (pair : Review.Pair) (a : Atom) : Except String Json := do
-  let (m,n) := (pair.left,pair.right)
-  let change ← m.distinguish n a
-  let example? ← Review.replay m n a change
-  return Json.mkObj (domains (← Review.domains m n) ++ [alignment pair.binding,
+  let (change,record,example?) ← pair.distinguish a
+  return Json.mkObj (domains record ++ [alignment pair.binding,
     ("target",toJson a.text),
     ("disagreement",decisionJson change),("witness",witness example?)])
 

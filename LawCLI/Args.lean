@@ -50,6 +50,14 @@ def options : List String → Except String Law.Options
     | _ => throw usage
   | _ => throw usage
 
+/-- Ground conditions refer to settings before any question-level projection. -/
+def requireGroundOptions (o : Law.Options) : Except String Unit := do
+  unless o.hide.isEmpty && o.someOf.isEmpty do
+    throw "why shows the grounds before quantification"
+
+def splitJson (args : List String) : List String × Bool :=
+  if args.getLast? == some "--json" then (args.dropLast,true) else (args,false)
+
 def comparisonOptions : List String → Except String Review.Policy
   | [] => return {}
   | flag :: name :: rest => do
@@ -58,6 +66,53 @@ def comparisonOptions : List String → Except String Review.Policy
     | "--share" => return {p with share := name :: p.share}
     | "--separate" => return {p with separate := name :: p.separate}
     | _ => throw usage
+  | _ => throw usage
+
+inductive AnswerFormat where
+  | text | compact | full
+
+/-- Question options come in pairs. A value such as `--json` in a pair
+    is an ordinary name, even at the very end of the argument list. -/
+private def answerFormat (flags : List String) : List String × AnswerFormat :=
+  if flags.length % 2 == 0 then (flags,.text)
+  else match flags.getLast? with
+    | some "--json" => (flags.dropLast,.compact)
+    | some "--full-json" => (flags.dropLast,.full)
+    | _ => (flags,.text)
+
+/-- Decode the target once for both root selection and evaluation.
+    As in the text interface, validate the target before its options. -/
+inductive ModelQuery where
+  | check
+  | run
+  | possible (json : Bool)
+  | ask (a : Atom) (flags : List String) (format : AnswerFormat)
+  | why (a : Atom) (flags : List String) (json : Bool)
+  | plan (action : String) (names : List String)
+  | reports (action : String) (names : List String) (json : Bool)
+  | inquire (action : String) (names : List String) (json : Bool)
+
+def inBook (file : String) (r : Except String α) : Except String α :=
+  r.mapError fun msg => s!"{file} — {msg}"
+
+def ModelQuery.parse (file : String) : List String → Except String ModelQuery
+  | ["check"] => return .check
+  | ["run"] => return .run
+  | ["possible"] => return .possible false
+  | ["possible","--json"] => return .possible true
+  | "ask" :: q :: flags => do
+    let (args,format) := answerFormat flags
+    return .ask (← inBook file (Text.atom q)) args format
+  | "why" :: q :: flags => do
+    let json := flags.length % 2 == 1 && flags.getLast? == some "--json"
+    return .why (← inBook file (Text.atom q)) (if json then flags.dropLast else flags) json
+  | "plan" :: action :: names => return .plan action names
+  | "reports" :: action :: flags => do
+    let (names,json) := splitJson flags
+    return .reports action names json
+  | "inquire" :: action :: flags => do
+    let (names,json) := splitJson flags
+    return .inquire action names json
   | _ => throw usage
 
 end Law.CLI

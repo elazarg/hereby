@@ -18,7 +18,7 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W08](#w08) | Automate a reproducible baseline | — | Done | Integration |
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Done | Proofs |
 | [W10](#w10) | Test the consequences of omissions in the source books | — | Done | Source audit |
-| [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Active | Integration |
+| [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Review | Integration |
 
 The [first independent review](milestones.md#12--which-comparisons-and-obligations-ran) found a reader compatibility error and two undetected contract deletions. The corrected reader replays 96 comparison commands. W06 brought the source inventory from 814 to 816 checks. The [second review](milestones.md#13--did-we-evaluate-the-requested-question) closed two error-reporting gaps and the combined run exposed one downstream proof that relied on the old implementation. The last group checks how clients use these results.
 
@@ -160,7 +160,7 @@ In `c0fe31c` the [receipt log](../cases/il-contracts/REVIEW.md) admits four of e
 
 ### W11
 
-The [native entry point](../Tests.lean) now calls behavior modules under [Tests](../Tests). The first split retained all 35 calls in order and the same 34 output lines. The command comparison currently covers 39 invocations including malformed input, verification counterexamples and both output styles.
+The [native entry point](../Tests.lean) now calls behavior modules under [Tests](../Tests). The first split retained all 35 calls in order and the same 34 output lines. The [command matrix](../checks/test-cli.py) grew from 39 to 83 invocations including malformed input, verification counterexamples and both output styles. [The entry point](../Main.lean) selects the protocol and backend. The [option parser](../LawCLI/Args.lean), [loader](../LawCLI/Load.lean), [commands](../LawCLI/Commands.lean), [focused queries](../LawCLI/Query.lean), [rendering](../LawCLI/Render.lean), [documents](../LawCLI/Documents.lean) and [snapshots](../LawCLI/Snapshot.lean) have separate responsibilities.
 
 **Make responsibilities easier to change.** Isolate argument parsing, assembly loading, command execution and presentation in [Main](../Main.lean). Group [tests](../Tests.lean) by the same public behaviors. Keep a single normal test entry point.
 

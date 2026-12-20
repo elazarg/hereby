@@ -15,6 +15,12 @@ The workflow pins the checkout action by commit and verifies the [Elan release](
 
 The [external client](../examples/issues/README.md) stays local. Use `bash checks/stability.sh --israel PATH` with a separate repository. Even `--all` leaves it out. CI checks out only this repository, uploads no artifacts and has no deployment step.
 
+## Checking a command change
+
+The baseline runs `python3 -B checks/test-cli.py` after the Lean tests. Its [command matrix](test-cli.py) exercises the exit codes and output channels of the public commands, reads the generated English and Hebrew editions and checks one amendment witness in both formats. These tests complement the replay and case suites.
+
+When moving code, save the executable first. Run `python3 -B checks/test-cli.py --against PATH` after each step. The comparison runs the same requests on both binaries, with the same source files. A change in the exit code, standard output or standard error fails the comparison. For intentional changes in output, use the case and replay checks to evaluate the changed content.
+
 ## A missing case can leave every executed check green
 
 In a disposable checkout, removing [the tie scenarios](../cases/us-contingent-election/tie.cases) left every other expectation passing. Running the `baseline` job's **Reference and strict source checks** command locally gave exit 1 with `us-contingent-election/tie.cases missing (expected 11 checks)`. Restoring the file made the election suite pass again.

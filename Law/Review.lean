@@ -136,6 +136,12 @@ structure Pair where
   afterBook : Book
   binding : Alignment
 
+/-- The two presentations of a single-tuple comparison use the same
+    disagreement, domain and replayed witness. -/
+def Pair.distinguish (pair : Pair) (a : Atom) : Except String (Tree × Domains × Option Witness) := do
+  let change ← pair.left.distinguish pair.right a
+  return (change,← domains pair.left pair.right,← replay pair.left pair.right a change)
+
 def Pair.reportChecked (pair : Pair) : Evaluation Report :=
   evaluate pair.left pair.right pair.name pair.binding
 

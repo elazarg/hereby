@@ -56,8 +56,7 @@ private def saved (load : String → IO Compose.Assembly) (args : List String) :
     EIO.ofExcept <| (do
       let o ← Evaluation.validate .arguments (options flags)
       let target ← Evaluation.validate .arguments (Text.atom q)
-      if op == "why" && !(o.hide.isEmpty && o.someOf.isEmpty) then
-        throw (Failure.invalid .arguments "why shows the grounds before quantification")
+      if op == "why" then Evaluation.validate .arguments (requireGroundOptions o)
       let m ← a.book.buildForChecked [target]
       let answer ← m.answerChecked target o
       let grounds ← if op == "why" then some <$> m.whyChecked target o else pure none

@@ -7,14 +7,22 @@ const {createHash} = require('node:crypto');
 const {correspondence}=require('./correspondence.cjs');
 const {runCircuit} = require('../views/circuit.js');
 
-function key(p) {
-  const kinds = ['pending','finding','provider','provision'].filter(k => Object.hasOwn(p,k));
-  assert.equal(kinds.length,1,'expected one parameter identity');
-  const kind = kinds[0], v = p[kind];
-  const parts = kind === 'provider' ? [v.key,v.subject] : [v];
-  assert(parts.every(x => typeof x === 'string'));
+// A parameter name, a decision and a witness binding are different wire
+// types. Reject a second interpretation even when it changes no truth value.
+function identity(p,fields) {
+  assert(p && typeof p==='object' && !Array.isArray(p),'expected parameter object');
+  const kinds=Object.keys(p).filter(k=>!fields.includes(k));
+  assert(kinds.length===1&&fields.every(f=>Object.hasOwn(p,f)),'expected one parameter identity');
+  const kind=kinds[0], v=p[kind];
+  assert(['pending','finding','provider','provision'].includes(kind),'unknown parameter');
+  if(kind==='provider')sameKeys(Object.keys(v),['key','subject']);
+  const parts=kind==='provider'?[v.key,v.subject]:[v];
+  assert(parts.every(x=>typeof x==='string'&&x.length),'empty parameter identity');
   return JSON.stringify([kind,...parts]);
 }
+const key=p=>identity(p,[]);
+const branch=p=>identity(p,['no','yes']);
+const setting=p=>identity(p,['value']);
 const param = p => p.kind === 'provider' ? {provider:{key:p.key,subject:p.name}} : {[p.kind]:p.name};
 const ground = g => JSON.stringify([g.label,g.witnesses]);
 function unique(entries) {
@@ -31,13 +39,13 @@ function decisions(keys,trees) {
     const x=todo.pop();
     if(typeof x==='boolean')continue;
     assert(x&&typeof x==='object'&&Object.hasOwn(x,'no')&&Object.hasOwn(x,'yes'),'incomplete decision');
-    assert(allowed.has(key(x)),'undeclared decision input');
+    assert(allowed.has(branch(x)),'undeclared decision input');
     todo.push(x.no,x.yes);
   }
 }
 function tree(node, state) {
   while(typeof node !== 'boolean') {
-    const bit = state.get(key(node));
+    const bit = state.get(branch(node));
     assert.equal(typeof bit,'boolean','unbound decision input');
     node = bit ? node.yes : node.no;
   }
@@ -137,8 +145,13 @@ function each(keys,test) {
 function sameKeys(actual,expected) {
   assert.deepEqual([...actual].sort(),[...expected].sort());
 }
-function binding(s) {
+function success(s) {
   assert(['law.snapshot/1','law.snapshot/2'].includes(s.format),'unknown format');
+  assert.equal(s.status,'ok','no answer to check');
+  sameKeys(Object.keys(s),['books','format','operation','result','status']);
+}
+function binding(s) {
+  success(s);
   const typed=s.format==='law.snapshot/2', domains=s.operation==='domains';
   assert(s.operation==='review'||(typed&&domains),'unknown comparison operation');
   assert.equal(s.books.length,2);
@@ -163,6 +176,9 @@ function binding(s) {
   return result;
 }
 function question(op,r,m) {
+  const fields=['all','some','vary','without','target','domain','condition','parameters'];
+  if(op==='why')fields.push('grounds');
+  sameKeys(Object.keys(r),fields);
   const outputs=rows(m), row=outputs.get(r.target);
   assert(row && outputs.size===1,'wrong target');
   for(const field of ['all','some','vary','without'])
@@ -181,8 +197,11 @@ function question(op,r,m) {
     assert.equal(hidden.size,0);
     const ports=groundPorts(row);
     sameKeys(r.grounds.map(ground),ports.keys());
-    for(const g of r.grounds)applications.push([g.condition,ports.get(ground(g))]);
-  } else assert(!('grounds' in r));
+    for(const g of r.grounds) {
+      sameKeys(Object.keys(g),['condition','label','witnesses']);
+      applications.push([g.condition,ports.get(ground(g)),g.label]);
+    }
+  }
   decisions(visible,[r.domain,r.condition,...(r.grounds||[]).map(g=>g.condition)]);
   let count=0;
   each(visible,state=>{
@@ -191,8 +210,20 @@ function question(op,r,m) {
       const registers=run(m,new Map([...state,...extra]),r);
       if(!registers)return;
       answers.push(registers[row.port]);
-      for(const [condition,port] of applications)
-        assert.equal(tree(condition,state),registers[port]);
+      let supported=false;
+      for(const [condition,port,label] of applications) {
+        const active=tree(condition,state);
+        assert.equal(active,registers[port]);
+        if(!active)continue;
+        assert(!r.without.includes(label)&&(!r.vary.includes(label)||state.get(key({provision:label}))),
+          'active ground for a disabled provision');
+        supported=true;
+      }
+      if(op==='why'&&supported!==registers[row.port]) {
+        assert(!supported,'active ground for a negative answer');
+        assert(r.parameters.some(p=>p.provider?.subject===r.target&&state.get(key(p))),
+          'positive answer has neither a ground nor a provider');
+      }
     });
     assert.equal(tree(r.domain,state),answers.length>0);
     if(!answers.length)return;
@@ -203,7 +234,7 @@ function question(op,r,m) {
   return {target:r.target,settings:count};
 }
 function replay(programs,ids,w,condition) {
-  const state=unique(w.settings.map(p=>[key(p),p.value]));
+  const state=unique(w.settings.map(p=>[setting(p),p.value]));
   for(const [k,v] of state)assert(ids.includes(k)&&typeof v==='boolean','bad witness binding');
   assert(tree(condition,state),'witness outside difference');
   return programs.map(m=>run(m,state));
@@ -239,6 +270,7 @@ function compareAdmission(r,programs,ids,outputs) {
     assert.equal(tree(r.gained,state),!!h&&!l);
     if(l&&h)domain.common++; else if(l)domain.lost++; else if(h)domain.gained++;
   });
+  assert(domain.common||(domain.lost&&domain.gained),'empty admission domain');
   // Only a full review counts the completions of outcome-only dimensions.
   for(const field of Object.keys(domain)) {
     const n=BigInt(domain[field]) << BigInt(ids.length-admission.length);
@@ -247,15 +279,15 @@ function compareAdmission(r,programs,ids,outputs) {
   for(const k of ['lost','gained']) {
     const w=r[k+'Witness'];
     if(!domain[k]){assert.equal(w,null);continue}
-    sameKeys(w.settings.map(key),ids);
+    sameKeys(w.settings.map(setting),ids);
     const [l,h]=replay(programs,ids,w,r[k]);
     if(outputs) {
+      sameKeys(Object.keys(w),['settings','before','after']);
       const outcomes=(bits,t)=>bits&&Object.fromEntries([...t].map(([k,a])=>[k,bits[a.port]]));
       assert.deepEqual(w.before,outcomes(l,outputs[0]));
       assert.deepEqual(w.after,outcomes(h,outputs[1]));
     } else {
       sameKeys(Object.keys(w),['settings','beforeAdmitted','afterAdmitted']);
-      for(const p of w.settings)assert.equal(Object.keys(p).length,2,'unexpected witness setting');
       assert.equal(w.beforeAdmitted,!!l);
       assert.equal(w.afterAdmitted,!!h);
     }
@@ -307,7 +339,6 @@ function domains(r,books) {
   sameKeys(Object.keys(r),['coverage','relation','alignment','beforeDomain','afterDomain','domain',
     'lost','gained','removed','added','commonTuples','lostWitness','gainedWitness']);
   assert.equal(r.coverage,'admission');
-  sameKeys(Object.keys(r.alignment),['shared','beforeOnly','afterOnly','findings']);
   for(const xs of [r.commonTuples,r.removed,r.added])
     assert(Array.isArray(xs)&&xs.every(x=>typeof x==='string'),'expected atom list');
   const a=product(books[0],r.relation,r.commonTuples.concat(r.removed));
@@ -316,10 +347,11 @@ function domains(r,books) {
   sameKeys(r.removed,[...a].filter(k=>!b.has(k)));
   sameKeys(r.added,[...b].filter(k=>!a.has(k)));
   const counts=compareAdmission(r,books.map(b=>b.program));
-  assert(counts.common||(counts.lost&&counts.gained),'empty admission domain');
   return {...counts,coverage:r.coverage,commonTuples:r.commonTuples,removed:r.removed,added:r.added};
 }
 function review(r,programs) {
+  sameKeys(Object.keys(r),['results','relation','alignment','beforeDomain','afterDomain','domain',
+    'lost','gained','removed','added','lostWitness','gainedWitness']);
   const [left,right]=programs, [a,b]=programs.map(rows);
   const ids=[...new Set(programs.flatMap(m=>keys(m)))];
   const signatures=programs.map(m=>m.relations.find(x=>x.name===r.relation)?.roles);
@@ -335,7 +367,10 @@ function review(r,programs) {
   // side of that tuple, including the two admission tests. Equal supports
   // reuse one replay. Never infer the support from the report being checked.
   const groups=new Map();
+  const change=['before','after','disagreement','witness'];
   for(const [t,x] of targets) {
+    sameKeys(Object.keys(x),['target','grounds',...change]);
+    for(const g of x.grounds)sameKeys(Object.keys(g),['label','witnesses',...change]);
     const ports=row=>[row.port,...row.grounds.map(g=>g.port)];
     const support=[...new Set([...keys(left,{},ports(a.get(t))),...keys(right,{},ports(b.get(t)))])].sort();
     const id=JSON.stringify(support);
@@ -368,8 +403,9 @@ function review(r,programs) {
   for(const {tests} of groups.values())for(const [x,i,j] of tests)if(x) {
     if('label' in x)assert(changes.has(x),'spurious ground');
     if(!changes.has(x)){assert.equal(x.witness,null);continue}
+    sameKeys(Object.keys(x.witness),['settings','before','after']);
     const required=new Set([...keys(left,{},[i]),...keys(right,{},[j])]);
-    sameKeys(x.witness.settings.map(key),required);
+    sameKeys(x.witness.settings.map(setting),required);
     const [l,h]=replay(programs,ids,x.witness,x.disagreement);
     assert(l&&h);
     assert.equal(x.witness.before,read(l,i));
@@ -382,8 +418,8 @@ function review(r,programs) {
 }
 function check(s,alignment) {
   const comparison=s.operation==='review'||s.operation==='domains';
-  assert(s.format==='law.snapshot/1'||(comparison&&s.format==='law.snapshot/2'),'unknown format');
-  assert.equal(s.status,'ok','no answer to check');
+  success(s);
+  assert(comparison||s.format==='law.snapshot/1','unknown question format');
   for(const b of s.books) {
     for(const field of ['source','interface'])assert(typeof b[field]==='string' && b[field].trim(),field);
     assert(Array.isArray(b.libraries) && b.libraries.every(x=>typeof x==='string'),'libraries');
@@ -393,8 +429,9 @@ function check(s,alignment) {
     assert.equal(programs.length,2);
     assert(alignment,'review the proposed alignment first');
     assert.deepEqual(binding(s),alignment,'alignment or revisions differ');
-    for(const k of ['shared','beforeOnly','afterOnly'])
-      sameKeys(s.result.alignment[k].map(key),alignment[k].map(v=>JSON.stringify(v)));
+    const lists=['shared','beforeOnly','afterOnly'];
+    sameKeys(Object.keys(s.result.alignment),s.format==='law.snapshot/1'?lists:[...lists,'findings']);
+    for(const k of lists)sameKeys(s.result.alignment[k].map(key),alignment[k].map(v=>JSON.stringify(v)));
     return s.operation==='domains'?domains(s.result,s.books):review(s.result,programs);
   }
   assert(['ask','why'].includes(s.operation)&&programs.length===1);

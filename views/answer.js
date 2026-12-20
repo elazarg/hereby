@@ -33,6 +33,8 @@ function readAnswer(result){
   }
 
   requireField(object(result)&&text(result.target)&&Array.isArray(result.parameters),'expected a complete answer');
+  const fields=['target','all','some','vary','without','parameters','domain','condition','grounds'];
+  requireField(Object.keys(result).every(k=>fields.includes(k)),'unexpected answer field');
   const {target,all,some,vary,without,parameters}=result;
   for(const option of [all,some,vary,without])
     requireField(Array.isArray(option)&&option.every(text),'question options');
@@ -57,13 +59,18 @@ function readAnswer(result){
   }
   const domain=decision(result.domain),condition=decision(result.condition);
   const metadata=retain({target,parameters,all,some,vary,without});
+  const providers=[], switches=new Map();
+  for(const [i,p] of metadata.parameters.entries()){
+    if(p.provider?.subject===target)providers.push(i);
+    if(p.provision)switches.set(p.provision,i);
+  }
   let applications;
   if(Object.hasOwn(result,'grounds')){
     // A direct ground is about one record before any quantification.
     requireField(!hidden.size&&Array.isArray(result.grounds),'grounds require an unquantified answer');
     const seen=new Set();
     applications=result.grounds.map(g=>{
-      requireField(object(g),'direct application');
+      requireField(object(g)&&Object.keys(g).length===3,'direct application');
       const {label,witnesses,condition}=g;
       requireField(text(label)&&Array.isArray(witnesses)&&
         witnesses.every(w=>Array.isArray(w)&&w.length===2&&w.every(text))&&
@@ -94,6 +101,13 @@ function readAnswer(result){
     if(applications){
       outcome.grounds=applications.filter(g=>evaluate(g.tree)).map(({label,witnesses})=>({label,witnesses}));
       requireField(outcome.kind==='yes'||!outcome.grounds.length,'active ground for a negative answer');
+      // Definition.publish can also receive a provider answer for this
+      // exact target. A provider read by a premise cannot replace a ground.
+      requireField(outcome.kind==='no'||outcome.grounds.length||providers.some(i=>bits[i]),
+        'positive answer has neither a ground nor a provider');
+      for(const {label} of outcome.grounds)
+        requireField(!metadata.without.includes(label)&&(!metadata.vary.includes(label)||bits[switches.get(label)]),
+          'active ground for a disabled provision');
     }
     return outcome;
   }

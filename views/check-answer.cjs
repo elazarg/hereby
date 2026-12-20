@@ -86,6 +86,7 @@ define order()
   await test(four,'deliver(West)',{some:['west','south']},{yes:1,no:2,excluded:1});
   const varied=await test(four,'order()',{all:['west'],vary:['west']},{yes:1,no:15,excluded:16});
   const thursday=await test('books/mandate.law','review(Thu)',{},{yes:3,no:1},true);
+  const valid=await test('books/mandate.law','effective(Thu)',{},{yes:1,no:1},true);
 
   const at=(result,settings)=>page.evaluate(({result,settings})=>readAnswer(result).at(settings),{result,settings});
   const east={finding:'east',value:false};
@@ -107,9 +108,23 @@ define order()
   for(const settings of [[east,east],[{...east,value:0}],[{finding:'north',value:true}]])
     await assert.rejects(at(free,settings),/setting/);
 
+  const all=(answer,value)=>answer.parameters.map(p=>({...p,value}));
+  assert.deepEqual(await at(valid,all(valid,true)),{kind:'yes',grounds:[]});
+  await assert.rejects(at({...valid,condition:true},all(valid,false)),/neither a ground nor a provider/);
+  await assert.rejects(at({...thursday,grounds:[]},all(thursday,true)),/neither a ground nor a provider/);
+  await assert.rejects(at({...valid,failure:{}},all(valid,true)),/unexpected answer field/);
+  // Route B still supports the verdict when Route A is disabled.
+  for(const flag of ['--without','--vary']){
+    const data=law('why','books/mandate.law','review(Thu)',flag,'Route A','--json');
+    const input=data.parameters.map(p=>({...p,value:!!p.provider}));
+    assert.deepEqual((await at(data,input)).grounds.map(g=>g.label),['Route B']);
+    data.grounds.find(g=>g.label==='Route A').condition=true;
+    await assert.rejects(at(data,input),/disabled provision/);
+  }
   const contradicted={...reasons,condition:false};
   const record=on=>reasons.parameters.map(p=>({...p,value:on.includes(p.finding)}));
   await assert.rejects(at(contradicted,record(['east'])),/active ground/);
+  await assert.rejects(at({...reasons,grounds:[]},record(['east'])),/neither a ground nor a provider/);
   assert.deepEqual(await at(contradicted,record(['east','north'])),{kind:'excluded'});
 
   // Reusing the source object for edits must leave the checked reader intact.

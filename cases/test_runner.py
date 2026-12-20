@@ -182,10 +182,7 @@ define accepted()
         contract.write_text("define a()\nunder A if 0 = 1\ndefine b()\nunder B if 0 = 1\n")
         line = "verify promise.contract = fails b(); a()"
         self.scenario.run(self.folder, line)
-        code, out, err = check.law(["verify", self.folder / "before.law", contract, "--json"])
-        self.assertEqual(code, 2, err)
-        for damage in ("unreplayed", "omitted", "wrong head", "unchecked"):
-            result = json.loads(out)
+        def modify(result):
             props = result["contracts"][0]["properties"]
             if damage == "unreplayed":
                 props[1]["failure"]["replayed"] = False
@@ -193,14 +190,62 @@ define accepted()
                 props.pop()
             elif damage == "wrong head":
                 props[0]["name"], props[1]["name"] = props[1]["name"], props[0]["name"]
-            else:
+            elif damage == "unchecked":
                 props[0]["checked"] = 0
-            with self.subTest(damage=damage), patch.object(check, "law", return_value=(2, json.dumps(result), "")):
-                with self.assertRaises(check.Failure):
-                    self.scenario.run(self.folder, line)
+            elif damage == "bad setting":
+                props[0]["failure"]["settings"] = [{"finding": "x", "value": 1}]
+            return result
+
+        for damage, reason in [("unreplayed", "expected a replayed failure"),
+                               ("omitted", "omitted a property"), ("wrong head", "expected a replayed failure"),
+                               ("unchecked", "invalid verification counts"), ("bad setting", "invalid counterexample")]:
+            with self.subTest(damage=damage):
+                self.reject(line, modify, reason)
         contract.write_text("define a()\nunder A if 0 = 1\n")
         with self.assertRaisesRegex(check.Failure, "expected failures"):
             self.scenario.run(self.folder, line)
+
+    def test_verification_requires_this_run_of_this_book(self):
+        (self.folder / "promise.contract").write_text("define denied()\nunder Denial if not accepted()\n")
+        line = "verify promise.contract = ok"
+        original, replies = check.law, []
+
+        def record(args, lex):
+            reply = original(args, lex)
+            replies.append(reply)
+            return reply
+
+        other = check.Scenario(str(self.folder), "other", ["after.law"], None)
+        with patch.object(check, "law", record):
+            other.run(self.folder, line)
+        self.scenario.run(self.folder, "verify promise.contract = fails denied()")
+        with patch.object(check, "law", return_value=replies[0]), self.assertRaisesRegex(check.Failure, "different book"):
+            self.scenario.run(self.folder, line)
+
+    def test_verification_rejects_conflicting_results_and_bad_counts(self):
+        (self.folder / "promise.contract").write_text(
+            "define accepted()\ndefine ok()\nunder Total if accepted() or not accepted()\n")
+        line = "verify promise.contract = ok"
+        self.scenario.run(self.folder, line)
+        self.reject(line, lambda r: dict(r, failure={"reason": "timeout"}), "both a result and an error")
+        self.reject(line, lambda r: dict(r, skipped=["promise.contract"]), "selection")
+        self.reject(line, lambda r: dict(r, backend="diagram"), "selection")
+
+        def modify(result):
+            c = result["contracts"][0]
+            if damage == "duplicate":
+                for key in ("contracts", "obligations"):
+                    result[key][0]["properties"] *= 2
+            elif damage == "boolean":
+                c["properties"][0]["checked"] = True
+            else:
+                c[damage] = 0
+            return result
+
+        for damage, reason in [("duplicate", "duplicate property"), ("boolean", "invalid verification counts"),
+                               ("declarations", "count for declarations"), ("signatures", "count for signatures")]:
+            with self.subTest(damage=damage):
+                self.reject(line, modify, reason)
 
     def test_same_answer_on_a_smaller_domain(self):
         before, after = self.folder / "full.law", self.folder / "limited.law"
@@ -236,7 +281,7 @@ define accepted()
 
         def altered(args, lex):
             code, out, err = original(args, lex)
-            if args[0] == command and code == 0 and args[-1] in ("--json", "--full-json"):
+            if args[0] == command and code in (0, 2) and args[-1] in ("--json", "--full-json"):
                 out = json.dumps(corrupt(json.loads(out)))
             return code, out, err
 
@@ -356,6 +401,33 @@ define accepted()
                     condition={"finding": "typo", "no": False, "yes": True})]), "undeclared")
         with self.assertRaisesRegex(check.Failure, "not certain"):
             self.scenario.run(self.folder, query + "!")
+
+    def test_positive_why_needs_a_ground_or_its_own_true_provider(self):
+        (self.folder / "before.law").write_text(
+            "input covered() closed\ndefine status() when covered()\nunder Record if 1 = 1\n"
+            "define review()\nunder Refer if status()\n")
+        direct = "why status() = none"
+        self.scenario.run(self.folder, direct)
+        self.reject(direct, lambda a: dict(a, condition=True), "neither a ground nor a provider")
+        self.scenario.run(self.folder, "why review() = Refer")
+        self.reject("why review() = none", lambda a: dict(a, grounds=[]), "neither a ground nor a provider")
+        self.reject(direct, lambda a: dict(a, failure={"reason": "limit"}), "unexpected complete answer")
+
+    def test_disabled_grounds_and_flag_shaped_labels(self):
+        (self.folder / "before.law").write_text(
+            'define survives()\nunder First if 1 = 1\nunder "--json" if 1 = 1\n')
+        self.scenario.run(self.folder, "why survives() --without --json = First")
+        self.scenario.run(self.folder, "ask survives() --without --json --without First = never")
+        self.scenario.run(self.folder, "why survives() --vary --json = First; --json")
+
+        def enable(answer):
+            for g in answer["grounds"]:
+                if g["label"] == "--json":
+                    g["condition"] = True
+            return answer
+
+        for flag in ("--without", "--vary"):
+            self.reject(f"why survives() {flag} --json = First; --json", enable, "disabled provision")
 
     def test_excluded_setting_does_not_support_or_defeat_a_ground(self):
         self.scenario.run(self.folder, "admissible = registration")

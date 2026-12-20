@@ -107,6 +107,9 @@ try {
   for(const k of ['beforeDomain','afterDomain','domain','lost','gained'])
     corrupt(disjoint,s=>s.result[k]=true);
   corrupt(disjoint,s=>s.result.alignment.shared=[]);
+  corrupt(disjoint,s=>s.result.alignment.shared[0].value=true);
+  corrupt(disjoint,s=>s.result.beforeDomain.fixed='p()');
+  corrupt(disjoint,s=>s.failure={reason:'limit',stage:'replay',context:[]});
   corrupt(disjoint,s=>s.result.lostWitness.settings[0].value=false);
   corrupt(disjoint,s=>s.result.lostWitness.settings[0].before=true);
   corrupt(disjoint,s=>s.result.lostWitness.settings.push({pending:'q()',value:false}));

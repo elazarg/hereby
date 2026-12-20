@@ -124,7 +124,7 @@ Each case is a directory.
 
 A scenario starts at `== title`. The lines that follow are facts in the book's own notation, added to `rules.law`. Facts above the first title are shared by every scenario in the file.
 
-A contract check uses a file relative to the scenario directory. `? verify allocation.contract = ok` requires all properties to pass. `? verify allocation.contract = fails conserved()` requires exactly that failure. List several expected failures with `;`, in either order, as in the [House ballot](us-contingent-election/house.cases). The runner checks the selected contract, coverage and replay flags in the structured report. Invalid input, a missing property result or a different failure cannot satisfy the check.
+A contract check uses a file relative to the scenario directory. `? verify allocation.contract = ok` requires all properties to pass. `? verify allocation.contract = fails conserved()` requires exactly that failure. List several expected failures with `;`, in either order, as in the [House ballot](us-contingent-election/house.cases). The runner uses a fresh file for each verification and requires that same book, contract and reference method in the structured reply. It checks the selected declarations, property names, tuple counts and replay flags. This detects a response left over from an earlier scenario. The path alone cannot authenticate the file contents. Invalid input, a missing property result or a different failure cannot satisfy the check.
 
 | Line | Meaning |
 | --- | --- |
@@ -145,6 +145,8 @@ A contract check uses a file relative to the scenario directory. `? verify alloc
 | `! ...` | A check the engine is known to fail. The runner reports the day it passes. |
 | `~ ...` | An expectation that cannot be written yet. Counted, never run. |
 
+A question option takes a value, even when that value begins with two hyphens. For example, `? why survives() --without --json = First` disables a clause literally named `--json`. The runner supplies its own output options.
+
 The runner reads [`ask --full-json` and `why --json`](../docs/books.md#asking-questions) for each successful `ask` and `why`. It checks the target and options, checks both trees against the list of free parameters, and compares the projected domain with the case's own expectation. **By default every visible combination must be admitted.** If a scenario excludes records, declare the restriction with `? admissible` before the first `? ask` or `? why`, even for `always`, `never`, `pending` or `awaiting`. The runner checks that declaration against `possible` and a separate `check` of each completed record. For example, the [flight case](eu-flight/flight.cases) varies the occurrence of a storm and then assumes it occurred.
 
 ```text
@@ -153,6 +155,8 @@ assume occurred(@F)
 ? admissible = storm
 ? ask extraordinary(F) = always
 ```
+
+For `why` the runner also checks each reported ground on each admitted setting. An active ground must have its provision enabled and its conclusion true. A true conclusion requires a ground or a true provider answer for that same tuple. For example, a provider can supply `effective(Thu)` in [Mandate](../books/mandate.law). A positive `review(Thu)` must still have a review ground. A complete answer alone cannot establish whether every available ground and every unused input was reported. Use [program replay](../docs/amendments.md#saving-and-replaying-a-result) for that check.
 
 With either `--all` or `--some`, a visible combination is admitted if at least one completion of the hidden findings satisfies the declaration. For [Dispatch](../books/dispatch.law), hiding west leaves three combinations of north and east. Both may be false and both cannot be true. The runner compares the condition only on admitted combinations. An excluded branch can have any Boolean value, but even there neither tree may read a hidden finding. A formula is compared by its truth table, so equivalent forms pass.
 

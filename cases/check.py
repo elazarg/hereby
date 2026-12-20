@@ -156,6 +156,80 @@ def replay(witness, names, disagreement, before, after):
         raise Failure("witness outcomes do not replay: %s" % witness)
 
 
+def question_options(text):
+    """An option takes one value. Clause labels may have spaces or start with --."""
+    args = []
+    while text:
+        key, _, tail = text.partition(" ")
+        if key not in ("--vary", "--without", "--all", "--some") or not tail.strip():
+            raise Failure("expected a question option and its value")
+        fields = re.split(r" +(?=--(?:all|some|vary|without)(?: |$))", tail.strip(), maxsplit=1)
+        args.extend([key, fields[0]])
+        text = fields[1] if len(fields) == 2 else ""
+    return args
+
+
+def verified_failures(result, book, source, code):
+    """These requests use the reference evaluator on a flattened book with one explicit contract."""
+    status = "counterexample" if code == 2 else "verified"
+    if result["book"] != book:
+        raise Failure("verification answered for a different book")
+    expected = dict(format="law.verify/1", status=status, selection="explicit",
+                    backend="reference", method="reference", skipped=[])
+    if any(result[key] != value for key, value in expected.items()):
+        raise Failure("wrong verification result or selection")
+    if "failure" in result or "diagnostic" in result:
+        raise Failure("verification returned both a result and an error")
+    entry, = result["contracts"]
+    inventory, = result["obligations"]
+    if entry["source"] != source or not entry["properties"]:
+        raise Failure("expected property checks for " + source)
+    declarations = inventory["declarations"]
+    if not isinstance(declarations, list) or not all(isinstance(x, str) for x in declarations):
+        raise Failure("invalid contract declarations")
+    signatures = sum(x.startswith(("define ", "input ")) for x in declarations)
+    for key, value in (("signatures", signatures), ("declarations", len(declarations))):
+        if type(entry[key]) is not int or entry[key] != value:
+            raise Failure("wrong verification count for " + key)
+
+    def coverage(properties):
+        seen = {}
+        for prop in properties:
+            name, n = prop["name"], prop["tuples"]
+            if not isinstance(name, str) or not name or name in seen or type(n) is not int or n < 1:
+                raise Failure("invalid or duplicate property in verification")
+            seen[name] = n
+        return seen
+
+    if coverage(inventory["properties"]) != coverage(entry["properties"]):
+        raise Failure("verification omitted a property or changed its coverage")
+    failures = []
+    for prop in entry["properties"]:
+        counterexample = prop["failure"]
+        if type(prop["checked"]) is not int or not 0 < prop["checked"] <= prop["tuples"]:
+            raise Failure("invalid verification counts")
+        if counterexample is None:
+            if prop["checked"] != prop["tuples"]:
+                raise Failure("property check stopped early")
+            continue
+        target = counterexample["tuple"]
+        if counterexample["replayed"] is not True or not target.startswith(prop["name"] + "("):
+            raise Failure("expected a replayed failure of " + prop["name"])
+        values = counterexample["settings"]
+        if not isinstance(values, list):
+            raise Failure("expected a list of counterexample settings")
+        seen = set()
+        for item in values:
+            key = parameter({k: v for k, v in item.items() if k != "value"})
+            if key in seen or type(item["value"]) is not bool:
+                raise Failure("invalid counterexample setting")
+            seen.add(key)
+        failures.append(target)
+    if bool(failures) != (code == 2):
+        raise Failure("verification status and failures disagree")
+    return failures
+
+
 class Scenario:
     def __init__(self, case, name, base, lex):
         self.case, self.name, self.base, self.lex = case, name, base, lex
@@ -210,6 +284,11 @@ class Scenario:
             raise Failure("expected a complete answer")
         if data.get("target") != atom(query) or any(data.get(k) != v for k, v in options.items()):
             raise Failure("answer to a different question")
+        fields = {"target", "parameters", "condition", "domain", *options}
+        if grounds:
+            fields.add("grounds")
+        if set(data) != fields:
+            raise Failure("unexpected complete answer fields")
         hidden = options["all"] + options["some"]
         free = [n for n in names if n not in hidden] + ["[" + v + "]" for v in options["vary"]]
         roster = set()
@@ -242,7 +321,7 @@ class Scenario:
             if hidden or not isinstance(data.get("grounds"), list):
                 raise Failure("expected direct applications before quantification")
             for row in data["grounds"]:
-                if not isinstance(row, dict) or "condition" not in row:
+                if not isinstance(row, dict) or set(row) != {"label", "witnesses", "condition"}:
                     raise Failure("invalid ground")
                 inspect(row["condition"])
         return data, free, used
@@ -355,15 +434,28 @@ class Scenario:
             if (name in ground or name.endswith("!") or name == "none"
                     or re.search(r" \[[^\]]*=.*\]$", label)):
                 raise Failure(f"ambiguous ground in case notation: {name}")
-            ground[name] = row["condition"]
+            ground[name] = (label, row["condition"])
         names = {g.removesuffix("!").strip() for g in expected}
         if len(names) != len(expected):
             raise Failure("duplicate expected ground")
+        # Test the support law even if a damaged report has removed the
+        # last occurrence of a provision or provider from its trees.
+        providers = [parameter(p) for p in answer["parameters"]
+                     if p.get("provider", {}).get("subject") == answer["target"]]
+        switches = [parameter(p) for p in answer["parameters"] if "provision" in p]
         possible, certain = set(), set(ground)
-        for values in self.admitted_settings(answer, free, used):
-            active = {name for name, tree in ground.items() if evaluate(tree, values)}
-            if active and not evaluate(answer["condition"], values):
+        for values in self.admitted_settings(answer, free, used + providers + switches):
+            active = {name for name, (_, tree) in ground.items() if evaluate(tree, values)}
+            holds = evaluate(answer["condition"], values)
+            if active and not holds:
                 raise Failure(f"active ground for a negative answer at {values}")
+            if holds and not active and not any(values[p] for p in providers):
+                raise Failure(f"positive answer has neither a ground nor a provider at {values}")
+            for name in active:
+                label = ground[name][0]
+                if (label in answer["without"] or
+                        (label in answer["vary"] and not values.get("[" + label + "]"))):
+                    raise Failure(f"active ground for a disabled provision at {values}")
             possible.update(active)
             certain.intersection_update(active)
         if possible != names:
@@ -483,38 +575,15 @@ class Scenario:
         if expected and (not want.startswith("fails ") or not all(expected)):
             raise Failure("expected ok or fails followed by tuples")
         source = os.path.join(self.case, contract)
-        path = self.write(tmp, self.source(self.base))
-        code, out, err = law(["verify", path, source, "--json"], self.lex)
+        # A case directory can contain several scenarios using the same
+        # contract. Even a valid reply for an earlier scenario must fail.
+        with tempfile.TemporaryDirectory(dir=tmp) as folder:
+            path = self.write(folder, self.source(self.base))
+            code, out, err = law(["verify", path, source, "--json"], self.lex)
         if code not in (0, 2):
             raise Failure(err or out or "verification failed")
         try:
-            result = json.loads(out)
-            status = "counterexample" if code == 2 else "verified"
-            if (result["format"], result["status"], result["selection"]) != ("law.verify/1", status, "explicit"):
-                raise Failure("wrong verification result or selection")
-            entry, = result["contracts"]
-            inventory, = result["obligations"]
-            if entry["source"] != source or not entry["properties"]:
-                raise Failure("expected property checks for " + contract)
-            promised = sorted((p["name"], p["tuples"]) for p in inventory["properties"])
-            checked = sorted((p["name"], p["tuples"]) for p in entry["properties"])
-            if promised != checked:
-                raise Failure("verification omitted a property or changed its coverage")
-            failures = []
-            for prop in entry["properties"]:
-                counterexample = prop["failure"]
-                if not 0 < prop["checked"] <= prop["tuples"]:
-                    raise Failure("invalid verification counts")
-                if counterexample is None:
-                    if prop["checked"] != prop["tuples"]:
-                        raise Failure("property check stopped early")
-                else:
-                    target = counterexample["tuple"]
-                    if counterexample["replayed"] is not True or not target.startswith(prop["name"] + "("):
-                        raise Failure("expected a replayed failure of " + prop["name"])
-                    failures.append(target)
-            if bool(failures) != (code == 2):
-                raise Failure("verification status and failures disagree")
+            failures = verified_failures(json.loads(out), path, source, code)
             if sorted(failures) != sorted(expected):
                 raise Failure(f"expected failures {expected}, received {failures}")
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
@@ -542,12 +611,7 @@ class Scenario:
             m = re.match(r"\s*(\S+\(.*?\))\s*(.*)$", rest)
             if not m:
                 raise Failure("expected a result such as name(args)")
-            flags = m.group(2).split(" --")
-            flags = [f if f.startswith("--") else "--" + f for f in flags if f.strip()]
-            args = []
-            for f in flags:
-                key, _, value = f.partition(" ")
-                args += [key, value.strip()]
+            args = question_options(m.group(2))
             (self.ask if kind == "ask" else self.why)(tmp, m.group(1), args, want)
         elif kind == "plan":
             if not parts:

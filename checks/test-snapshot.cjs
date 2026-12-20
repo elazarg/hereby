@@ -3,11 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {binding,check} = require('./snapshot.cjs');
+const {readAnswer}=require('../views/answer.js');
 
 // Keep the producer out of compatibility tests. The reviewed alignment
 // belongs to these two historical revisions only.
 const fixture=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/v1',name+'.json'),'utf8'));
 check(fixture('why'));
+readAnswer(fixture('why').result);
 const historical=check(fixture('review'),fixture('alignment'));
 assert.deepEqual([historical.common,historical.lost,historical.changedAnswers,historical.changedGrounds],
                  [1,1,0,2]);
@@ -41,6 +43,7 @@ function read(status,...args) {
     return s.failure;
   }
   check(s,s.operation==='review'?binding(s):undefined);
+  if(s.operation==='ask'||s.operation==='why')readAnswer(s.result);
   return s;
 }
 const valid=(...args)=>read('ok',...args);
@@ -62,6 +65,9 @@ try {
   corrupt(split,s=>s.result.gainedWitness=null);
   corrupt(split,s=>s.result.domain=true);
   corrupt(split,s=>s.result.alignment.shared=[]);
+  corrupt(split,s=>s.result.alignment.shared[0].value=false);
+  corrupt(split,s=>s.result.lostWitness.settings[0].no=false);
+  corrupt(split,s=>s.result.coverage='admission');
   corrupt(split,s=>s.books[0].source=src);
   const renamed=compare(a,book(src.replace('Base','New')));
   assert.equal(renamed.result.results[0].witness,null);
@@ -108,6 +114,20 @@ try {
   const keyed=valid('ask',amount,'ok(1)');
   corrupt(keyed,s=>s.books[0].program.relations[0].roles=[]);
   const branch=valid('ask',a,'ok()');
+  // An annotation cannot turn a bare identity into a setting or a branch
+  // into another kind of parameter, even if the truth table is unchanged.
+  for(const edit of [
+    s=>s.result.parameters[0].value=true,
+    s=>s.result.condition.fixed='p()',
+    s=>s.result.failure={reason:'incomplete'}
+  ]) {
+    corrupt(branch,edit);
+    const altered=structuredClone(branch);
+    edit(altered);
+    assert.throws(()=>readAnswer(altered.result));
+  }
+  corrupt(branch,s=>s.failure={reason:'limit',stage:'replay',context:[]});
+  corrupt(branch,s=>s.diagnostic='no admissible world');
   corrupt(branch,s=>s.result.condition.no={finding:'x',no:false});
   corrupt(branch,s=>s.result.condition.no={finding:'x',no:false,yes:{finding:'other',no:false,yes:true}});
   const separate=compare(roster('a'),roster('b'));
@@ -127,6 +147,18 @@ try {
   corrupt(q,s=>s.result.condition=false);
   corrupt(q,s=>s.result.grounds[0].label='Another');
   corrupt(q,s=>s.result.parameters[0].provider.subject='review(Thu)');
+  corrupt(q,s=>s.result.parameters[0].provider.value=true);
+  const provider=valid('why','books/mandate.law','effective(Thu)').result;
+  const on=q=>q.parameters.map(p=>({...p,value:true}));
+  assert.deepEqual(readAnswer(provider).at(on(provider)),{kind:'yes',grounds:[]});
+  assert.throws(()=>readAnswer({...q.result,grounds:[]}).at(on(q.result)),/neither a ground nor a provider/);
+  // A provider for a premise cannot directly support the head, even if
+  // the same application was lost in both the program and the report.
+  corrupt(q,s=>{
+    const row=s.books[0].program.relations.find(r=>r.name==='review').rows[0];
+    row.grounds=[];
+    s.result.grounds=[];
+  });
   const routes=s=>s.books[0].program.relations.find(r=>r.name==='review').rows[0].grounds;
   corrupt(q,s=>routes(s)[0].witnesses=s.result.grounds[0].witnesses=[['x','A'],['x','B']]);
   corrupt(q,s=>{

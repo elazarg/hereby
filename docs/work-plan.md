@@ -115,7 +115,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W06
 
-The [answer reader](../views/README.md#reading-a-complete-answer) (`ba67f19`) checks typed settings for complete answers. [Chromium checks](../views/check-answer.cjs) compare 85 settings with the independently evaluated circuit. The [case runner](../cases/README.md) checks the projected domain of both `ask` and `why` against the case's own expectations, including two new explicit restrictions. Compact tree consumers remain supported.
+The [answer reader](../views/README.md#reading-a-complete-answer) (`ba67f19`) checks typed settings for complete answers. [Chromium checks](../views/check-answer.cjs) compare 87 settings with the independently evaluated circuit. The [case runner](../cases/README.md) checks the projected domain of both `ask` and `why` against the case's own expectations, including two new explicit restrictions. Compact tree consumers remain supported.
 
 **Give consumers a domain-preserving result.** Use the existing `Answer` and `--full-json` fields for target, free parameters, options, projected domain and condition. Keep direct applications selectable and identify their pre-projection setting. Carry W02's coverage and W03's failure distinctions into structured verification. Use [the existing formats](books.md#asking-questions) to describe migration before changing defaults.
 
@@ -160,7 +160,7 @@ In `c0fe31c` the [receipt log](../cases/il-contracts/REVIEW.md) admits four of e
 
 ### W11
 
-The [native entry point](../Tests.lean) now calls behavior modules under [Tests](../Tests). The first split retained all 35 calls in order and the same 34 output lines. The [command matrix](../checks/test-cli.py) grew from 39 to 83 invocations including malformed input, verification counterexamples and both output styles. [The entry point](../Main.lean) selects the protocol and backend. The [option parser](../LawCLI/Args.lean), [loader](../LawCLI/Load.lean), [commands](../LawCLI/Commands.lean), [focused queries](../LawCLI/Query.lean), [rendering](../LawCLI/Render.lean), [documents](../LawCLI/Documents.lean) and [snapshots](../LawCLI/Snapshot.lean) have separate responsibilities.
+The [native entry point](../Tests.lean) now calls behavior modules under [Tests](../Tests). The first split retained all 35 calls in order and the same 34 output lines. The [command matrix](../checks/test-cli.py) (`4dddd56`) grew from 39 to 83 invocations including malformed input, verification counterexamples and both output styles. [The entry point](../Main.lean) selects the protocol and backend. The [option parser](../LawCLI/Args.lean), [loader](../LawCLI/Load.lean), [commands](../LawCLI/Commands.lean), [focused queries](../LawCLI/Query.lean), [rendering](../LawCLI/Render.lean), [documents](../LawCLI/Documents.lean) and [snapshots](../LawCLI/Snapshot.lean) have separate responsibilities.
 
 **Make responsibilities easier to change.** Isolate argument parsing, assembly loading, command execution and presentation in [Main](../Main.lean). Group [tests](../Tests.lean) by the same public behaviors. Keep a single normal test entry point.
 

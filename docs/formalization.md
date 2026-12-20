@@ -21,6 +21,8 @@ Ask who received the item and whose presumed abandonment is supported before dec
 
 Try `law forget examples/parts/lost.parts finder.met title.person`. The reported pair agrees on which items have a title holder. It disagrees on whether the finder fulfilled the duty for the wallet. The answers about each finder and item are useful downstream once the [rules for deriving them](../cases/il-lost/parties.law) are explicit.
 
+Try the [wallet interview](https://elazarg.github.io/law/#lost?interview=challenge) before reading the candidate definitions. After a match, decide one more case. If no candidate fits, save the answers and describe the missing distinction in the note. If several candidates agree, change the case menu. In this example adding a third owner separates a faulty tally from a panel vote. In [the trustee experiment](../experiments/populations/README.md) adding one more person can even *hide* an existing difference.
+
 ### Whose conduct answers the question?
 
 If “the item was returned” is the only fact, a [return by a third party](../cases/il-lost/REVIEW.md#who-got-it-back-and-who-returned-it) looks just like a return by the finder. Keep `returned_to(sender,item,recipient)` visible. Bind the sender to the finder to test the finder's own conduct. Quantify over senders to test receipt. Whether a third party can discharge someone else's duty calls for its own legal rule. Hold the item and recipient fixed and change the sender. Receipt should stay constant while the answer about the finder’s act changes.

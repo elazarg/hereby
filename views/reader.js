@@ -154,7 +154,10 @@ function refreshSheet(){
   byId('nounOption').hidden=!panes.some(p=>p.querySelector('.substitution'));
   byId('nounOption').querySelector('span').textContent=ui.nouns;
   byId('showCode').textContent=ui.code;
-  for(const tab of byId('tabs').children)tab.textContent=ui[tab.dataset.tab];
+  for(const tab of byId('tabs').children){
+    tab.textContent=ui[tab.dataset.tab];
+    if(tab.dataset.tab==='interview')tab.hidden=!view.e.interviews;
+  }
 }
 function changeView(next){
   const anchor=Array.from(sheet.querySelectorAll('.passage,.pair')).find(el=>el.getBoundingClientRect().bottom>100);
@@ -206,11 +209,16 @@ for(const button of byId('tabs').children)button.onclick=()=>openDesk(button.dat
 
 function openDesk(tab){
   dismiss();preview(false);
+  if(tab==='interview'&&!view.e.interviews)tab='quick';
   if(tab==='lab'||tab==='quick')view.ensureExplorer();
   desk.dataset.tab=tab;
   byId('tabs').hidden=tab==='settings';
   for(const button of byId('tabs').children)button.setAttribute('aria-pressed',button.dataset.tab===tab);
-  for(const key of ['settings','quick','lab','case'])byId(key).hidden=key!==tab;
+  for(const key of ['settings','quick','lab','case','interview'])byId(key).hidden=key!==tab;
+  if(tab==='interview'){
+    view.interview??=makeInterview(byId('interview'),view);
+    view.interview.open();
+  }else if(routeParts().params.has('interview'))history.replaceState(null,'',view.base);
   byId('deskTitle').textContent=tab==='settings'?t('options'):byId('paperTitle').textContent;
   if(!desk.open)desk.showModal();
   desk.scrollTop=0;
@@ -222,7 +230,7 @@ desk.addEventListener('close',()=>{
   // The close event is queued. A new deep link can arrive before hashchange.
   if(!view||desk.open||location.hash!==view.deskHash)return;
   const {id,params}=routeParts();
-  if(id===view.book.id&&(params.has('explore')||params.has('case')||params.has('ask')))history.replaceState(null,'',view.base);
+  if(id===view.book.id&&(params.has('explore')||params.has('case')||params.has('ask')||params.has('interview')))history.replaceState(null,'',view.base);
 });
 document.addEventListener('keydown',evt=>{
   if(desk.open||!view||byId('reader').hidden||evt.defaultPrevented||evt.altKey||evt.metaKey||evt.ctrlKey||
@@ -232,7 +240,9 @@ document.addEventListener('keydown',evt=>{
 function startReader(book,e,which,params,slug,jump){
   const native=book.language;
   const base=linkTo(book,which);
-  view={book,e,which,native,lang:native,explain:false,showText:false,parallel:false,ref:null,peek:false,base};
+  view={book,e,which,native,lang:native,explain:false,showText:false,parallel:false,ref:null,peek:false,base,
+    interviewMode:params.get('interview')};
+  byId('interview').replaceChildren();
   byId('details').hidden=true;
   const language=byId('language');
   language.replaceChildren();
@@ -257,7 +267,8 @@ function startReader(book,e,which,params,slug,jump){
         }
       }});
   };
-  if(params.has('explore')||params.has('compare')||(slug&&!which&&e.start)||params.has('both'))openDesk('lab');
+  if(params.has('interview')&&e.interviews)openDesk('interview');
+  else if(params.has('explore')||params.has('compare')||(slug&&!which&&e.start)||params.has('both'))openDesk('lab');
   else if(params.has('case'))openDesk('case');
   else if(params.has('ask')){
     openDesk('quick');

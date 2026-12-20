@@ -1,0 +1,8 @@
+# The courier receives just two bits. On the original roster, silence
+# from North and East can only mean a call from West.
+define inferred_west()
+  under "Neither of the named depots" if not northern() and not eastern()
+
+# Does one of the three listed names cover every possible caller?
+define always_listed()
+  under "The published directory is complete" if across every record (northern() or eastern() or western())

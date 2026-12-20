@@ -1,0 +1,7 @@
+include ../../examples/decision/trustees.parts
+interpretation pooled.law
+use ../../library/decision/majority.lib as pool
+bind pool.Voter Trustee
+bind pool.Proposal Plan
+bind pool.eligible trustee
+bind pool.favours signs

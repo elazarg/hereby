@@ -1,0 +1,17 @@
+# A licence with two graded requirements. Both use the same ordered scale.
+type Criterion = route, equipment
+unit Rank = grade
+unit Threshold = grade
+input achieved(criterion:Criterion,grade:Rank) open
+input minimum(Threshold) closed
+assume every c:Criterion (count r:Rank (achieved(c,r)) = 1)
+assume count t:Threshold (minimum(t)) = 1
+
+define sufficient(c:Criterion,r:Rank)
+  under "At least the minimum" for t:Threshold if achieved(c,r) and minimum(t) and r >= t
+define qualifies()
+  under "Both requirements" if every c:Criterion (some r:Rank (sufficient(c,r)))
+
+# An alternative interpretation treats differences between marks as comparable.
+define by_average()
+  under "Mean reaches the minimum" for t:Threshold if minimum(t) and sum c:Criterion, r:Rank (achieved(c,r)) >= 2 * t

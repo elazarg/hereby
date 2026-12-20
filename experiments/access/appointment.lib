@@ -1,0 +1,4 @@
+concept trial.appointment@1
+sorts Slot Action
+rules appointment.law
+contract appointment.contract

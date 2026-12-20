@@ -1,0 +1,4 @@
+type Trustee = Eli
+yes on_panel(Eli,East)
+vary signs(Eli,East) = EliEast
+vary signs(Eli,West) = EliWest

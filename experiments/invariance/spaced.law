@@ -1,0 +1,4 @@
+# Declaration order is immaterial. Marks 10, 30 and 40 replace 1, 2 and 3.
+type Rank = 40, 10, 30
+type Threshold = 30
+yes minimum(30)

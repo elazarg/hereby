@@ -118,6 +118,24 @@ In the explorer choose **Check → Compare readings**. The comparison holds the 
 
 The [catalogue guide](../docs/readings.md) explains identity, attribution, compatibility and the CLI query. The ordinary generated prose describes the rules. The author-supplied quotation and reasons are separately identified commentary.
 
+### Test a reading
+
+Open **Ask → Test a reading** (בירור פרשנות) in the original lost-property or overtime edition. Choose the language in the reader. Each case is a separate hypothetical, independent of the edits in **Record & checks**.
+
+| Exercise | Candidates | Cases | Most yes or no answers needed to identify a listed candidate |
+| --- | ---: | ---: | ---: |
+| [Wallet with two owners](https://elazarg.github.io/law/#lost?interview=readings) | 4 readings | 12 | 2 |
+| [Wallet with two or three owners](https://elazarg.github.io/law/#lost?interview=challenge) | 7 alternatives | 24 | 3 |
+| [Maine overtime](https://elazarg.github.io/law/#overtime?interview=readings) | 2 readings | 3 | 1 |
+
+**Unsure** sets a case aside and keeps every remaining candidate. Skips can leave several indistinguishable options. After a match use **Test another case** to challenge a prediction. If nothing fits, the marked answers form one conflict that would disappear if any member of that set were removed. Other conflicts may remain in the full history. Withdraw any answer to reconsider it.
+
+**Save review** downloads a `law.interview/1` JSON file with the questions answered, model inputs, candidate identities, predictions, replies and any note. The link selects the exercise only. Replies and notes stay in memory in this page. Save before switching books or editions, reloading or resetting.
+
+The [builder](interviews.py) uses the [judgment experiment](../experiments/judgments/README.md) to evaluate hypotheses over jointly admitted cases. The descriptions and their translations are editorial. **Model inputs** gives the book, target and settings to audit them. The larger wallet exercise includes a per-owner rule, a deliberate counting error and a simulated panel. Python takes the majority of three named readings for the panel. The other predictions come directly from Law.
+
+The [browser](interview.js) chooses a question minimizing the worst remaining interview length over the available splits. The extra challenge favors an unused split. A match establishes agreement on the replies given. Unlisted readings could match them too. After building the collection, run `node views/check-interview.cjs` with Playwright and Chromium to exercise all 13 candidate paths and the review controls.
+
 ### A standalone copy without a dictionary
 
 ```sh

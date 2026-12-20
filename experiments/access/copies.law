@@ -1,0 +1,57 @@
+# Copies of a lease. One in-person application at one desk on one day.
+# Entitlement, procedure, expense and the office's response are distinct.
+type Person = Ana, Bo
+type File = lease
+type Desk = east, west
+type Day = 0, 1
+point Day = day
+type Money = 0, 1, 2
+unit Money = crown
+type Procedure = ordinary, cutoff, rota, reform
+
+input subject(Person,File) closed
+input held_east(File)
+input notice(Person,File,Day) closed
+input funds(Person,Money) closed
+input waiting(Person,Money) closed
+input fee(Money) closed
+input deadline(Procedure,Day) closed
+input open_desk(Procedure,Desk,Day) closed
+
+define entitled(p:Person,f:File)
+  under "A copy of one's own file" if subject(p,f)
+define holds(f:File,b:Desk)
+  under "East files" if b = @east and held_east(f)
+  under "West files" if b = @west and not held_east(f)
+
+# Reports are accurate and may be used after booking. The immediate
+# advice is available at either appointment, never before reservation.
+define informed(p:Person,f:File,m:Procedure,s:Day)
+  under "Notice by appointment" for d:Day if notice(p,f,d) and d <= s
+  under "Rota advice" if m = @rota and entitled(p,f)
+  under "Early advice" if m = @reform and entitled(p,f)
+define says_east(p:Person,f:File,m:Procedure,s:Day)
+  under "The notice says east" if informed(p,f,m,s) and holds(f,@east)
+
+define waived(m:Procedure)
+  under "Fee waiver" if m = @reform
+define charge(m:Procedure,v:Money)
+  under "Counter fee" if fee(v) and not waived(m)
+  under "Free service" if waived(m) and v = 0
+define affordable(p:Person,m:Procedure,s:Day)
+  under "Pay today" for v:Money,l:Money if s = 0 and charge(m,v) and funds(p,l) and v <= l
+  under "Pay after waiting" for v:Money,l:Money,w:Money if s = 1 and charge(m,v) and funds(p,l) and waiting(p,w) and v + w <= l
+define timely(m:Procedure,s:Day)
+  under "Deadline inclusive" for d:Day if deadline(m,d) and s <= d
+
+# Lawful presentation and what staff would actually do can come apart.
+define permitted(f:File,m:Procedure,b:Desk)
+  under "Permission at the holding desk" if holds(f,b)
+  under "Either desk allowed" if m = @reform
+define issues(p:Person,f:File,m:Procedure,s:Day,b:Desk)
+  under "Holding desk issues" if subject(p,f) and open_desk(m,b,s) and holds(f,b)
+  under "Staff forward" if subject(p,f) and open_desk(m,b,s) and m = @reform
+define successful(p:Person,f:File,m:Procedure,s:Day,b:Desk)
+  under "Timely affordable and lawful receipt" if entitled(p,f) and affordable(p,m,s) and timely(m,s) and permitted(f,m,b) and issues(p,f,m,s,b)
+define gap(p:Person,f:File,m:Procedure)
+  under "Entitled without a reliable procedure" if entitled(p,f) and not access.secure(p,f,m)

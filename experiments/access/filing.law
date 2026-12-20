@@ -1,0 +1,8 @@
+# The original book fixes one decision day and exactly one released
+# claim. An available reply with a negative Cy bit therefore means Di.
+define informed(s:Day)
+  under "The receipt has arrived" if decision(s) and some h:Holder (visible(h))
+define cy_released(s:Day)
+  under "Cy is on the receipt" if decision(s) and visible(@Cy)
+define successful(s:Day,a:Bundle)
+  under "Use the appointed day" if decision(s) and feasible(a)

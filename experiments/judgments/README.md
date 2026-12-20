@@ -6,6 +6,8 @@ In the [existing example](../../examples/parts/lost.parts) three readings say no
 
 Two experiments use the same book. One varies the questions on a single case. The other varies the cases for a single question. The [catalogues](../../docs/readings.md) give hypotheses for comparison. None of these experiments selects an authoritative reading of the statute.
 
+Try the [four readings](https://elazarg.github.io/law/#lost?interview=readings) or [seven alternatives](https://elazarg.github.io/law/#lost?interview=challenge) in the bilingual reader. The [review guide](../../views/README.md#test-a-reading) explains the case menu, challenges and saved answers.
+
 ## Can three individually consistent readers produce an impossible answer?
 
 Yes. Set `joint` to true in the original [wallet record](../../examples/parts/lost-record.law). Each reviewer accepts a different pair of interpretations. “One” and “all” describe how many owners must receive the item or qualify for the presumption.

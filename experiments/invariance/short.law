@@ -1,0 +1,3 @@
+type Rank = 1, 2, 3
+type Threshold = 2
+yes minimum(2)

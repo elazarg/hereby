@@ -1,0 +1,4 @@
+type Trustee = Dee
+yes on_panel(Dee,East)
+vary signs(Dee,East) = DeeEast
+vary signs(Dee,West) = DeeWest

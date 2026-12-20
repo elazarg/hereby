@@ -1,0 +1,10 @@
+# This compares the procedures for a fixed right. Booking across both
+# entitled and ineligible records would test a different guarantee.
+define settled(p:Person,f:File)
+  under "Entitlement fixed before booking" if across every record (entitled(p,f)) or across every record (not entitled(p,f))
+
+# Check the prices and dates supplied to this comparison.
+define terms(p:Person,m:Procedure)
+  under "One value per cost and cutoff" if count l:Money (funds(p,l)) = 1 and count w:Money (waiting(p,w)) = 1 and count v:Money (charge(m,v)) = 1 and count d:Day (deadline(m,d)) = 1
+define personal(p:Person,f:File,m:Procedure)
+  under "Access requires the right" if not access.secure(p,f,m) or entitled(p,f)

@@ -1,0 +1,23 @@
+# Reserve one slot before receiving any information. At that slot the
+# actor may use the availability and value of a single binary report.
+input ready(Slot)
+input positive(Slot)
+input succeeds(Slot,Action)
+
+# A bad provider can fail the reply contract. Never let a hidden value
+# split the unavailable cases, even in a query made before verification.
+define disclosed(s:Slot)
+  under "Only a delivered answer is visible" if ready(s) and positive(s)
+define safe(s:Slot,a:Action)
+  under "Same reply requires a common act" if across every record matching (ready(s),disclosed(s)) (succeeds(s,a))
+define usable(s:Slot)
+  under "All possible replies covered" if across every record (some a:Action (safe(s,a)))
+define secure()
+  under "Reserve before the report" if some s:Slot (usable(s))
+
+# The first diagnostic varies the slot by record but keeps the original
+# reply classes for each slot. The second also varies the act by record.
+define late_booking()
+  under "Choose a slot with hindsight" if across every record (some s:Slot (some a:Action (safe(s,a))))
+define pointwise()
+  under "An opportunity in each record" if across every record (some s:Slot (some a:Action (succeeds(s,a))))

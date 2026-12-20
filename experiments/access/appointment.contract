@@ -1,0 +1,7 @@
+define reply(s:Slot)
+  under "No positive bit hidden in a missing reply" if ready(s) or not positive(s)
+define implications()
+  under "Earlier decisions require at least as much" if (not secure() or late_booking()) and (not late_booking() or pointwise())
+define diagnosis()
+  under "A common slot with a response to every reply" if secure() and some s:Slot (across every record (some a:Action (across every record matching (ready(s),disclosed(s)) (succeeds(s,a)))))
+  under "Each slot has a reply blocking every act" if not secure() and every s:Slot (across some record (every a:Action (across some record matching (ready(s),disclosed(s)) (not succeeds(s,a)))))

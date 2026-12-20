@@ -1,7 +1,10 @@
 """Extend the interview with a named panel procedure and a larger roster."""
 from pathlib import Path
 
-from questions import experiments, show_design
+if __package__:
+    from .questions import experiments, show_design
+else:
+    from questions import experiments, show_design
 
 HERE = Path(__file__).resolve().parent
 QUESTION = "finder.unmet(לוי,ארנק)"

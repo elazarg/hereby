@@ -1,0 +1,5 @@
+type Trustee = Fay
+yes on_panel(Fay,East)
+yes on_panel(Fay,West)
+vary signs(Fay,East) = FayEast
+vary signs(Fay,West) = FayWest

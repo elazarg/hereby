@@ -56,10 +56,19 @@ These are design proposals. The examples link to places where we could test them
 | [Assurance cases](https://shemesh.larc.nasa.gov/arg/uac-all5.pdf) | Which claims survive if one piece of supporting evidence is withdrawn? | For a published answer, trace the source reading, evidence coverage, model construction, calculation and independent replay. A theorem about the circuit cannot fill a gap in a particular source attribution. |
 | [Statistical election auditing](https://www.stat.berkeley.edu/~stark/Preprints/gentle12.pdf) | What could checking a sample of physical records establish? | Keep uncertainty about the recorded ballots separate from proof that the [vote rule](../examples/decision/README.md) counts those ballots correctly. A statistical guarantee needs its own sampling design, assumptions and stopping rule. |
 
-## What I would build next
+## Four checks for a plausible answer
 
-1. **A review interview in the reader.** Generate only cases the book admits under every competing reading. Ask for the outcome and optionally the reason. Show the remaining readings, the first conflicting answer set if none survive, and an option to record a missing interpretation. Test a Hebrew and an English book with the same machinery. A refusal to decide must remain available.
-2. **A test of the case menu.** When two candidates agree throughout, say which dimensions were fixed. Try one extra party, event, unit conversion or source of evidence. Report the smallest change that exposes a difference. Keep agreed rosters explicit, since enlargement can change the law's domain.
-3. **A test of actual access.** Compare the same entitlement under two filing procedures. Keep permissions, delivery time, cost and what each participant can know distinct. Ask whether a remedy exists, whether the person can reliably obtain it and whether either procedure removes options.
+| What might we have missed? | Try it | Result |
+| --- | --- | --- |
+| Another reading fits the examples | [Ask a reviewer](../views/README.md#test-a-reading) about a case that separates the remaining interpretations. Then challenge the match. | In [overtime](https://elazarg.github.io/law/#overtime?interview=readings), answer yes for the driver and yes again for the worker who only packs for distribution. The first answer identifies a candidate. Together the two answers rule out both candidates. |
+| The roster hides a difference | [Add trustees](../experiments/populations/README.md) in every combination. Compare separate panels with a pooled electorate. | Two additions allow double approval in 3 of 243 settings. A third addition masks the difference in all 729 settings. Trying only the smallest and largest rosters misses it. |
+| The applicant needs information too early | [Book an appointment](../experiments/access/README.md) before seeing the notice. Check both entitlement and the ability to secure the copy. | On a rotating schedule Ana has a successful route in every record, yet cannot reliably book the right day. In the ordinary procedure Bo can secure a copy with earlier advice, a fee waiver, or both permission to use either desk and staff forwarding. |
+| A number encodes only order | [Change the grade codes](../experiments/invariance/README.md) from 1, 2, 3 to 10, 30, 40. Move the cutoff with them. | Requiring each grade to clear the cutoff gives the same nine answers. Taking the mean changes two. Exact conversions of a delivery clock, durations and prices preserve all tested charges. |
 
-Each can start with ordinary books and an external analysis. Consider adding a language construct only when changing the book or asking a new question repeatedly requires information that the book cannot retain.
+The common design decision is **what to keep fixed across a comparison**. The interview holds the facts fixed across readings. Roster changes can introduce newly admissible facts and can also change answers on old facts. In the appointment test the choice of day must stay fixed across records the applicant cannot yet distinguish. In the measurement test two different numbers can denote the same observation.
+
+These experiments run on ordinary books. Each one needs an explicit choice by the author about competing readings, possible participants, available information or permissible recodings. Agreement covers the declared comparison. It leaves open whether that choice was adequate.
+
+## What to try next
+
+Take a reviewer's account of a missing reading and encode it independently. Keep their original answers as regression cases. Can the system find a new case that distinguishes the revised reading from the old ones? If it cannot, report what the reviewer would have to vary beyond the original menu. The wallet experiment supplies one example of this step by hand. Testing it on a fresh book would tell us how much of the process can be reused.

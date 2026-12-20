@@ -198,6 +198,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 /*COLLECTION_CSS*/
 /*EXPLORE_CSS*/
 /*READER_CSS*/
+/*INTERVIEW_CSS*/
 /*TREE_CSS*/
 </style>
 <div id="treeShade" hidden></div>
@@ -232,7 +233,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <section id="collection" hidden>
 <div class="intro">
 <div><h1>Law library</h1>
-<p>Read the rules, compare a source or ask about a case.</p></div>
+<p>Read the rules, compare a source or ask about a case.<br><a href="https://elazarg.github.io/law/israel/">Israel Lawbook <bdi lang="he">· ספר החוקים הישראלי</bdi> ↗</a></p></div>
 <label class="searchBox">
 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input id="search" type="search" dir="auto" placeholder="Search either language or a rule…" aria-label="Search examples, questions, sources and rules" autocomplete="off"><kbd>/</kbd></label>
@@ -264,8 +265,9 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <details id="details" hidden><summary>Inspect the rules and evidence</summary><p id="path"></p><pre id="source"></pre></details>
 <dialog id="desk" aria-labelledby="deskTitle">
 <div class="deskHead"><strong id="deskTitle"></strong><button id="closeDesk">×</button></div>
-<nav id="tabs"><button data-tab="quick"></button><button data-tab="lab"></button><button data-tab="case"></button></nav>
+<nav id="tabs"><button data-tab="quick"></button><button data-tab="interview" hidden></button><button data-tab="lab"></button><button data-tab="case"></button></nav>
 <section id="quick"></section>
+<section id="interview" hidden></section>
 <div id="lab" lang="en" dir="ltr"><section id="explorer" aria-label="Explore the book"></section></div>
 <section id="case" lang="en" dir="ltr">
 <div class="contextLine"><a id="section"></a><span> / </span><span id="provenance"></span></div>
@@ -377,6 +379,7 @@ const add = (parent, tag, text, cls='') => {
 /*PHRASING*/
 /*REFERENCE*/
 /*QUERY*/
+/*INTERVIEW*/
 /*READER*/
 /*TREE*/
 function showAudit(audit) {

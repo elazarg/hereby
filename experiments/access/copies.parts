@@ -1,0 +1,9 @@
+book copies.law
+record counter.law
+use appointment.lib as access expect trial.appointment@1 within p:Person f:File m:Procedure
+bind access.Slot Day
+bind access.Action Desk
+bind access.ready informed
+bind access.positive says_east
+bind access.succeeds successful
+contract copies.contract

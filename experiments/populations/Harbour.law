@@ -1,0 +1,2 @@
+type Depot = Harbour
+vary called(Harbour) = harbour

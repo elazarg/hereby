@@ -1,0 +1,44 @@
+/* Interview is an optional part of the question desk. */
+#desk[data-tab=interview]{width:670px}
+#interview{padding-block-start:17px;text-align:start;line-height:1.5}
+#interview .ivHeading{display:flex;align-items:baseline;justify-content:space-between;gap:.6em;
+  margin:17px 0 7px;font:normal 25px/1.24 var(--serif);color:var(--ink);outline:none}
+#interview .ivCount{font:500 14px system-ui;color:var(--teal)}
+#interview .ivTools,#interview .ivButtons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#interview .ivTools{justify-content:space-between;color:var(--teal)}
+#interview .ivTools select{margin:0;padding:6px 9px}
+#interview .ivLink{background:none;border:none;color:var(--teal);font-size:14px;
+  padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+#interview .ivIntro,#interview .ivHint{font-size:14px;color:var(--muted);margin:7px 0 14px}
+#interview .ivCard{padding:16px 20px;background:#f6f7f3;border-inline-start:3px solid #76978a;
+  font:18px/1.45 var(--serif);margin:14px 0}
+#interview .ivCard p{color:inherit;margin:0 0 6px}
+#interview .ivCard strong{display:block;border-top:1px solid var(--line);padding-top:11px;margin-top:13px;color:#143e37}
+#interview .ivAnswer,#interview .ivSkip{min-width:76px;padding:8px 17px;min-height:42px}
+#interview .ivAnswer{border-color:var(--teal);color:var(--teal);font-weight:600}
+#interview .ivAnswer:where(:focus-visible,:hover){color:white;background:var(--teal)}
+#interview .ivButtons{margin:15px 0 19px}
+#interview .ivButtons .ivLink{margin-inline-start:auto}
+#interview .ivResult{margin-block:12px;padding:14px 18px;background:#edf5f1;color:var(--teal)}
+#interview .ivResult p,#interview .ivRow p{margin-bottom:3px;color:var(--ink)}
+#interview details{font-size:14px;margin:0;border-color:var(--line);padding:10px 0}
+#interview summary{color:var(--teal)}
+#interview code{display:block;padding:10px;margin:7px 0;font-size:13px;text-align:left}
+#interview .ivWarn{display:block;color:#8a431a;font-size:13px}
+#interview .ivRow{margin-block-start:12px;padding-inline-start:13px;border-inline-start:2px solid var(--line)}
+#interview .ivRow:has(.ivWarn){border-color:#ac6535}
+#interview .ivNotes textarea{box-sizing:border-box;padding:10px;font:inherit;width:100%;
+  border:1px solid #a5b7b3;min-height:72px;margin-top:8px;resize:vertical;border-radius:4px}
+#interview .ivNotes p{margin:0}
+#interview .ivSave{margin-top:11px;font-size:14px}
+#desk[lang=he] #interview{font:17px/1.5 Arial,sans-serif}
+#desk[lang=he] #interview :is(.ivHeading,.ivCard,.ivCount){font-family:Arial,sans-serif}
+#desk[lang=he] #interview :is(.ivLink,.ivIntro,.ivHint,details,.ivSave){font-size:15px}
+@media (max-width:520px){
+  #desk #tabs:has([data-tab=interview]:not([hidden])){gap:10px;justify-content:space-between;align-items:stretch}
+  #desk #tabs button{line-height:1.24}
+  #desk[data-tab=interview]{width:100%}
+  #interview .ivCard{padding:13px 14px;font-size:17px}
+  #interview .ivButtons{gap:7px}
+  #interview .ivAnswer,#interview .ivSkip{min-width:58px;padding-inline:12px}
+}

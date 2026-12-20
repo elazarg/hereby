@@ -619,6 +619,7 @@ def render_html(payload):
                         ("COLLECTION", "collection.js"), ("COLLECTION_CSS", "collection.css"),
                         ("READER", "reader.js"), ("READER_CSS", "reader.css"), ("QUERY", "query.js"),
                         ("TREE", "tree.js"), ("TREE_CSS", "tree.css"),
+                        ("INTERVIEW", "interview.js"), ("INTERVIEW_CSS", "interview.css"),
                         ("PHRASING", "phrasing.js"), ("REFERENCE", "reference.js"),
                         ("BINDINGS", "bindings.js"), ("RELATIONSHIPS", "relationships.js"), ("LOCALES", "locales.js"),
                         ("OUTCOMES", "outcomes.js"), ("CIRCUIT", "circuit.js"),
@@ -669,11 +670,13 @@ def link_readings(books):
 
 
 def collection():
+    import interviews
     run("lake", "build", "Law.Examples.Survivorship", "Law.Examples.Quorum")
     with tempfile.TemporaryDirectory() as tmp:
         data = [build(Path(tmp), *book) for book in BOOKS]
         data.extend(expanded(Path(tmp), *example) for example in DEFINITIONS)
     link_readings(data)
+    interviews.attach(data)
     # A shared identity on this page requires the same formal source everywhere.
     run(LAW, "concepts", *(e["path"] for b in data for e in b["editions"] if e.get("concepts")))
     return render_html(payload_of(catalogue(data)))

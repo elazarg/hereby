@@ -1,0 +1,8 @@
+book ../../books/filing.law
+book filing.law
+use appointment.lib as access expect trial.appointment@1
+bind access.Slot Day
+bind access.Action Bundle
+bind access.ready informed
+bind access.positive cy_released
+bind access.succeeds successful

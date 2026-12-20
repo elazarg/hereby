@@ -1,0 +1,25 @@
+# The same transaction as examples/typed/delivery.law in half-days and cents.
+# Tick 5 is the old day zero. Each tick costs 250 cents.
+type Person = Ada, Bo
+kind Person = Entity
+role Sender = Person
+role Recipient = Person
+type Parcel = Box
+kind Parcel = Entity
+type Date = 7, 11, 13
+point Date = tick
+type Days = 2, 4
+unit Days = tick
+type Rate = 250
+unit Rate = cent / tick
+type Amount = 500, 1000, 1500
+unit Amount = cent
+
+input delivered(sender:Sender, recipient:Recipient, parcel:Parcel, on:Date) closed
+category delivered = Event
+vary delivered(Ada,Bo,Box,11) = early
+vary delivered(Ada,Bo,Box,13) = not early
+
+define owes(s:Sender,r:Recipient,p:Parcel,a:Amount)
+  under "Late delivery" for t:Date if delivered(s,r,p,t) and t > 7:Date + 2:Days and a = 250:Rate * (t - 7:Date)
+category owes = Obligation

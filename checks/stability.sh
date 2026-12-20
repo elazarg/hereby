@@ -47,6 +47,7 @@ if "$reader"; then
   python3 -B views/audit.py
   node views/check-explore.cjs
   node views/check-reader.cjs
+  node views/check-interview.cjs
 fi
 if "$external"; then
   python3 -B examples/calendar/compare.py --check
@@ -54,6 +55,9 @@ fi
 if "$research"; then
   lake env lean -DautoImplicit=false -DwarningAsError=true experiments/judgments/Majority.lean
   python3 -B experiments/judgments/check.py
+  python3 -B experiments/populations/check.py
+  python3 -B experiments/access/check.py
+  python3 -B experiments/invariance/check.py
   bash experiments/bitsets/check.sh
   bash experiments/observations/run.sh --check
   bash experiments/scale/check.sh

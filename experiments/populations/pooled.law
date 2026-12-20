@@ -1,0 +1,5 @@
+# Alternative reading. A seat on either panel gives a vote on both plans.
+define trustee(person:Trustee,plan:Plan)
+  under "Member of the trust" if some p:Plan (on_panel(person,p))
+define pooled_double()
+  under "Both plans approved by the trust" if count p:Plan (pool.passed(p)) > 1

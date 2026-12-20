@@ -1,0 +1,36 @@
+# A fictional tribunal grants, dismisses or reserves a petition.
+# A reserved matter is granted at the next sitting. The applicant has
+# the same standing instruction throughout. Only a live file advances.
+type Position = hearing, reserved, granted, dismissed
+type Role = Panel, Applicant
+type Action = grant, dismiss, reserve, wait
+type Signal = ended, grantNotice
+type Result = grantIssued
+
+input current(Position) open
+input does(Role,Action) open
+
+define initial(p:Position)
+  under "First sitting" if p = @hearing
+
+define terminal()
+  under "Final order" if current(@granted) or current(@dismissed)
+
+define available(r:Role,a:Action)
+  under "Deliberate" if r = @Panel and current(@hearing) and not a = @wait
+  under "Stand by" if a = @wait and (r = @Applicant or not current(@hearing))
+
+define issues_grant()
+  under "Immediate or deferred grant" if does(@Panel,@grant) or current(@reserved)
+
+define successor(p:Position)
+  under "Grant" if p = @granted and issues_grant()
+  under "Dismiss" if p = @dismissed and does(@Panel,@dismiss)
+  under "Reserve" if p = @reserved and does(@Panel,@reserve)
+
+define sees(r:Role,s:Signal)
+  under "Closing notice" if r = @Applicant and s = @ended and not does(@Panel,@reserve)
+  under "Grant notice" if r = @Applicant and s = @grantNotice and issues_grant()
+
+define outcome(q:Result)
+  under "Grant already issued" if q = @grantIssued and current(@granted)

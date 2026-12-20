@@ -60,6 +60,7 @@ if "$research"; then
   python3 -B experiments/judgments/check.py
   python3 -B experiments/populations/check.py
   python3 -B experiments/access/check.py
+  bash experiments/interaction/check.sh
   python3 -B experiments/invariance/check.py
   bash experiments/bitsets/check.sh
   bash experiments/observations/run.sh --check

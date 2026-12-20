@@ -6,10 +6,16 @@ dir=experiments/interaction
 out=$(mktemp -d)
 trap 'rm -r "$out"' EXIT
 export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
-for name in Interaction Policy; do
-  lake env lean -R "$dir" -o "$out/$name.olean" "$dir/$name.lean"
+lean=(lake env lean -DautoImplicit=false -DwarningAsError=true -R "$dir" --load-dynlib="$lib")
+for name in Interaction Policy KnowMoves StateReport Protocol; do
+  "${lean[@]}" -o "$out/$name.olean" "$dir/$name.lean"
 done
-for name in Inquiry Registry; do
-  lake env lean --load-dynlib="$lib" --run "$dir/$name.lean"
+for name in Inquiry Registry Receipt Hearing; do
+  "${lean[@]}" --run "$dir/$name.lean"
 done
-lake env lean --load-dynlib="$lib" --run "$dir/Amendment.lean" "$@"
+"${lean[@]}" --run "$dir/Trace.lean" > "$out/trace.json"
+if [[ $# == 1 && $1 == --gdl ]]; then
+  python3 -B "$dir/gdl.py" "$out/trace.json"
+  shift
+fi
+"${lean[@]}" --run "$dir/Amendment.lean" "$@"

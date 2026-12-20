@@ -6,6 +6,8 @@ The starting point is an ordinary question about a tuple. The answer is a condit
 
 Law is a finite relational language and evaluator written in Lean. The author supplies a reading of a rule, the people and objects in scope, and the evidence policy. Law computes the consequences within that model. A missing entry can mean false, an open question or an error, depending on the declaration.
 
+Law shares a logic programming foundation with the [Game Description Language (GDL)](docs/gdl.md). An optional experiment uses GDL-II's model of simultaneous moves and private observations. It compares what participants learn in two procedures with an independent GDL-III engine. Ordinary books need no players, turns or payoffs.
+
 Try [four small challenges](examples/challenges/README.md). Which batch should be recalled if the display might be reversed? Can a signature be effective before a handover? Can two objections to a vote both succeed? Do two flood losses share a payout cap? Then combine the vote and the loss calculation to test who can release the payment.
 
 See [references to other law](examples/environment/README.md), [one dispute across several laws](examples/issues/README.md) and [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs.
@@ -116,7 +118,7 @@ define safe(d:District, a:Decision)
 
 The result is `(§Correction ∧ §Independent access)`. A second copy of a possibly mistaken entry adds no information.
 
-The [interaction experiment](experiments/interaction/README.md) derives what each participant knows from their own actions and observations. It checks the permit book against the resulting histories and asks when the effect of a filing becomes common knowledge.
+Can changing one line on a receipt change what a courier can guarantee? In the [interaction experiment](experiments/interaction/README.md), both editions allow the same filings and give each filing the same effect. Only one lets the courier reliably comply. The [GDL comparison](docs/gdl.md) explains why a participant's remembered observations and the reports an official may rely on can differ.
 
 ## Check what a rule can say
 
@@ -269,4 +271,4 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 
 The [book review](docs/book-review.md) gives counterexamples where fluent wording or missing evidence can conceal a modeling choice. [Inspect the record](docs/books.md#inspecting-the-record) with `audit`, reopen selected facts together with `reopen` or check a computed result against a finite type with `value ... --into`.
 
-Run `bash checks/stability.sh` for the Lean tests, the [22 source cases](cases/README.md), the runner checks and amendment replays. Add `--legacy` for the archived comparison, `--reader` for replay and browser checks, `--external` for the [SQLite pilot](examples/calendar/README.md#an-independent-calculation) or `--research` for the judgment, population, access, invariance, bitset, observation, solver, diagram and confidence experiments. Use `--all` to include those four groups. With a separate lawbook checkout, `--israel PATH` adds the pinned civil-law comparison. See the [prerequisites](docs/roadmap.md#0--reproduce-the-baseline).
+Run `bash checks/stability.sh` for the Lean tests, the [22 source cases](cases/README.md), the runner checks and amendment replays. Add `--legacy` for the archived comparison, `--reader` for replay and browser checks, `--external` for the [SQLite pilot](examples/calendar/README.md#an-independent-calculation) or `--research` for the judgment, population, access, interaction, invariance, bitset, observation, solver, diagram and confidence experiments. Use `--all` to include those four groups. With a separate lawbook checkout, `--israel PATH` adds the pinned civil-law comparison. See the [prerequisites](docs/roadmap.md#0--reproduce-the-baseline) and the [separate external GDL check](experiments/interaction/README.md#compare-with-an-independent-gdl-engine).

@@ -1,0 +1,51 @@
+# A fictional registry. The office assigns the desk as the courier decides
+# whether to request a receipt. The packet is then sealed. Either desk will
+# accept it, but using the other desk breaches the filing rule.
+type Position = opening, assignedEast, assignedWest, readyEast, readyWest, proper, diverted
+type Role = Office, Courier
+type Action = east, west, request, skip, wait
+type Signal = receipt, eastStamp, westStamp
+type Result = filed, compliant, breach
+
+input current(Position) open
+input does(Role,Action) open
+
+define initial(p:Position)
+  under "Open the registry" if p = @opening
+
+define terminal()
+  under "End on delivery" if current(@proper) or current(@diverted)
+
+define sealed()
+  under "Seal the packet" if current(@assignedEast) or current(@assignedWest)
+
+define ready()
+  under "Ready to deliver" if current(@readyEast) or current(@readyWest)
+
+define available(r:Role,a:Action)
+  under "Assign a desk" if current(@opening) and r = @Office and (a = @east or a = @west)
+  under "Request or skip the receipt" if current(@opening) and r = @Courier and (a = @request or a = @skip)
+  under "Wait during sealing" if sealed() and a = @wait
+  under "The office has finished" if ready() and r = @Office and a = @wait
+  under "Either desk accepts" if ready() and r = @Courier and (a = @east or a = @west)
+
+define correct_desk()
+  under "Deliver east" if current(@readyEast) and does(@Courier,@east)
+  under "Deliver west" if current(@readyWest) and does(@Courier,@west)
+
+define successor(p:Position)
+  under "Assign east" if current(@opening) and does(@Office,@east) and p = @assignedEast
+  under "Assign west" if current(@opening) and does(@Office,@west) and p = @assignedWest
+  under "Remember east" if current(@assignedEast) and p = @readyEast
+  under "Remember west" if current(@assignedWest) and p = @readyWest
+  under "Ordinary filing" if ready() and correct_desk() and p = @proper
+  under "Forward a misdirected filing" if ready() and not correct_desk() and p = @diverted
+
+define sees(r:Role,s:Signal)
+  under "Receipt" if r = @Courier and does(@Courier,@request) and s = @receipt
+  under "Name the desk" if r = @Courier and does(@Courier,@request) and ((s = @eastStamp and does(@Office,@east)) or (s = @westStamp and does(@Office,@west)))
+
+define outcome(q:Result)
+  under "Effective at either desk" if q = @filed and terminal()
+  under "Duty discharged" if q = @compliant and current(@proper)
+  under "Wrong desk" if q = @breach and current(@diverted)

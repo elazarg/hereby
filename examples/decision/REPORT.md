@@ -1,6 +1,8 @@
 # What changes when a tie can win?
 
-The council can pass a tied motion. The trust can authorize two competing plans for a register with one slot. The last three comparisons change the permitted records, the information given to the registrar and the powers of that office in turn.
+The council can pass a tied motion. The trust can authorize two competing plans for a register with one slot.
+
+One variation keeps the tie rule and excludes split votes. Two others require a strict majority for approval. The first broadens the notice to include ties. The second keeps that notice and allows the registrar to refer a case for review.
 
 ## Decisions and direct grounds
 
@@ -22,7 +24,7 @@ Each row counts settings of the findings used in that comparison. Both council r
 | `vote.passed(empty)` | No | No | — | — |
 | `vote.passed(bridge)` | Yes | Yes | `vote.Strict majority` | `vote.At least half` |
 
-All 9 attached library contracts pass. The [trust’s own safeguard](exclusive.contract) asks whether at most one plan is authorized. It fails in the example below.
+All 9 checks of attached library contracts pass across the 7 assemblies. The [trust’s own safeguard](exclusive.contract) asks whether at most one plan is authorized. It fails in the example below.
 
 ## One split vote, three treatments
 
@@ -48,7 +50,7 @@ A safe choice works for every record producing the same list. Recovering all opt
 | [Broader notice](notice.parts) | `notice.passed` | `disposition` | 27 | 4 | 0 | No | No |
 | [Referral allowed](referral.parts) | `notice.passed` | `response` | 27 | 4 | 0 | Yes | No |
 
-The following records have the same [notice](notice.parts). The registrar must make different entries. The [referral power](referral.law) adds a common response and makes no entry.
+The [broader notice](notice.parts) lists tied plans as well as approved ones. It changes no approvals or entries. The two records below give the same notice but require different entries. The [referral power](referral.law) adds a common response and makes no entry.
 
 | True signatures | Notice | Permitted entry | Permitted responses |
 | --- | --- | --- | --- |

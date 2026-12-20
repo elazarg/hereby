@@ -26,7 +26,7 @@ function render({results, profiles, aliases, books}) {
   assert.deepEqual(council.alignment, {shared: [], beforeOnly: [], afterOnly: [], findings: []});
   const ties = profiles.get('pair-half'), limited = profiles.get('no-split');
   const {lost, summary} = results.find(c => c.operation === 'domains');
-  const notice = profiles.get('notice'), referral = profiles.get('referral');
+  const strict = profiles.get('pair'), notice = profiles.get('notice'), referral = profiles.get('referral');
   // Fail closed if a new example would invalidate the captions or require a
   // different witness. A changed scenario needs its own reviewed narrative.
   assert(ties.witness && !ties.witness.actions.length && !limited.witness);
@@ -36,9 +36,13 @@ function render({results, profiles, aliases, books}) {
   const restriction = results.find(c => c.after === limited.id && c.operation === 'review');
   assert(!summary.gained && !restriction.summary.changedAnswers && !restriction.summary.changedGrounds);
   assert(notice.decision.core.length > 1 && referral.decision.canChoose && !referral.decision.recovers);
+  assert.deepEqual(new Set(strict.rows.keys()), new Set(notice.rows.keys()));
   assert.deepEqual(new Set(notice.rows.keys()), new Set(referral.rows.keys()));
   for (const [k, a] of notice.rows) {
     const b = referral.rows.get(k);
+    assert.deepEqual(a.approved, strict.rows.get(k).approved);
+    assert.deepEqual(a.entries, strict.rows.get(k).entries);
+    assert(a.approved.every(t => a.signal.includes(t.replace(strict.report, notice.report))));
     assert.deepEqual(a.signal, b.signal);
     assert.deepEqual(a.entries, b.entries);
     assert.deepEqual(a.approved, b.approved);
@@ -46,8 +50,8 @@ function render({results, profiles, aliases, books}) {
   }
 
   text('# What changes when a tie can win?',
-    'The council can pass a tied motion. The trust can authorize two competing plans for a register with one slot. ' +
-    'The last three comparisons change the permitted records, the information given to the registrar and the powers of that office in turn.');
+    'The council can pass a tied motion. The trust can authorize two competing plans for a register with one slot.',
+    'One variation keeps the tie rule and excludes split votes. Two others require a strict majority for approval. The first broadens the notice to include ties. The second keeps that notice and allows the registrar to refer a case for review.');
   text('## Decisions and direct grounds');
   table('Before', 'After', 'Question', 'Shared settings', 'Lost', 'Gained', 'Changed tuples', 'Changed grounds');
   for (const c of results.filter(c => c.operation === 'review')) {
@@ -64,7 +68,7 @@ function render({results, profiles, aliases, books}) {
   }
   const count = [...books.values()].reduce((n, b) => n + b.libraries.length, 0);
   lines.push('');
-  text(`All ${count} attached library contracts pass. The [trust’s own safeguard](exclusive.contract) asks whether at most one plan is authorized. It fails in the example below.`);
+  text(`All ${count} checks of attached library contracts pass across the ${books.size} assemblies. The [trust’s own safeguard](exclusive.contract) asks whether at most one plan is authorized. It fails in the example below.`);
   text('## One split vote, three treatments',
     facts(ties.witness) + '. In every example, unlisted signatures are false.');
   table('Arrangement', 'Admitted', 'Approved', 'Permitted entry', 'Safeguard on all admitted records');
@@ -82,7 +86,7 @@ function render({results, profiles, aliases, books}) {
       d.blocked.length, yes(d.canChoose), yes(d.recovers));
   }
   lines.push('');
-  text('The following records have the same [notice](notice.parts). The registrar must make different entries. The [referral power](referral.law) adds a common response and makes no entry.');
+  text('The [broader notice](notice.parts) lists tied plans as well as approved ones. It changes no approvals or entries. The two records below give the same notice but require different entries. The [referral power](referral.law) adds a common response and makes no entry.');
   table('True signatures', 'Notice', 'Permitted entry', 'Permitted responses');
   for (const r of notice.decision.core) {
     row(facts(r), list(r.signal), list(r.entries), list(referral.rows.get(key(r)).actions));

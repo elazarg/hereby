@@ -14,9 +14,9 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Active | Linking |
 | [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Waiting | Comparison |
 | [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Design | Query interface |
-| [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Measure first | Evaluation |
+| [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Active | Evaluation |
 | [W08](#w08) | Automate a reproducible baseline | — | Active | Integration |
-| [W09](#w09) | Validate the schedule consumed by the evaluator | — | Active | Proofs |
+| [W09](#w09) | Validate the schedule consumed by the evaluator | — | Review | Proofs |
 | [W10](#w10) | Test the consequences of omissions in the source books | — | Review | Source audit |
 | [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Capture behavior | Integration |
 
@@ -74,7 +74,7 @@ For integration run `bash checks/stability.sh`. Before closing a group of change
 
 ### W02
 
-The [verification report](types.md#keep-a-reviewed-list-of-obligations) checks one inventory across reference, diagram and SAT. The [dispatch example](types.md#can-the-trigger-occur) separates safety from reachability. An accepted inventory fixes selected requirements, rosters and typed property heads. It leaves the proof obligations' bodies and the evidence open for revision.
+The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504c`) checks one inventory across reference, diagram and SAT. The [dispatch example](types.md#can-the-trigger-occur) separates safety from reachability. An accepted inventory fixes selected requirements, rosters and typed property heads. It leaves the proof obligations' bodies and the evidence open for revision.
 
 **Make verification coverage observable.** Check for an obligation when loading each [contract](../Law/Contract.lean), including contracts inherited via [composition](../Law/Compose.lean). Use the same rule on the [backend paths](../LawSearch/CLI.lean). Count roster, unit, category and interface requirements as well as properties.
 
@@ -127,6 +127,8 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) checks o
 - Record tool versions and suite counts. Distinguish skipped optional work from a pass. Keep local work, unpublished client data and private machine paths out of artifacts. No publication step is needed.
 
 ### W09
+
+The [emitter and proofs](kernel.md#what-a-successful-schedule-certifies) cover ordinary component sequences. Private copies, admission and report matching have separate conditional lemmas. The full mixed-schedule proof remains open. The [negative tests](../Tests/Schedule.lean) include damaged dependencies and missing roots. The component and legacy comparisons passed.
 
 **Prove what the scheduler must supply.** Define a validator for the emitted component sequence relative to the required grounded rules and selected outputs. Start with ordinary components. Derive the inputs needed by [Stratum.checked_correct](kernel.md#what-lean-establishes) at each step and compose the results. State explicitly which checks still rely on the grounder.
 

@@ -15,6 +15,9 @@ name = "law"
 root = "Main"
 needs = ["grammar"]
 
+[[lean_lib]]
+name = "Tests"
+
 [[lean_exe]]
 name = "tests"
 root = "Tests"

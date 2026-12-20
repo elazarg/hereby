@@ -29,6 +29,18 @@ def denote : Program K → (K → Bool) → K → Bool
   | step :: rest, env => denote rest fun k =>
       if k = step.target then step.value.eval env else env k
 
+theorem denote_append (p q : Program K) (e : K → Bool) :
+    denote (p ++ q) e = denote q (denote p e) := by
+  induction p generalizing e <;> simp_all [denote]
+
+theorem untouched (p : Program K) (e : K → Bool) (k : K)
+    (h : k ∉ p.map Assignment.target) : denote p e k = e k := by
+  induction p generalizing e with
+  | nil => rfl
+  | cons s p ih =>
+    simp only [List.map_cons, List.mem_cons, not_or] at h
+    rw [denote, ih _ h.2, ite_eq_right h.1]
+
 variable [Hashable K]
 
 private def fill {V : Type} (interpret : (K → V) → Expr K → V) (base : K → V)

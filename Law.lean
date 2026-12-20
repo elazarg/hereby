@@ -1,6 +1,7 @@
 import Law.Text
 import Law.Choice
-import Law.Stratum
+import Law.Schedule
+import Law.Replay
 import Law.Prose
 import Law.Compose
 import Law.Interpretation

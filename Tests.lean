@@ -1,4 +1,5 @@
 import Law
+import Tests.Schedule
 import Law.Examples.Quorum
 import Law.Examples.Survivorship
 
@@ -2180,6 +2181,7 @@ private def emission : IO Unit := do
   bad (checkedStratum [{d with rules := [loop,loop]}] true) "repeated application"
 
 def main : IO Unit := do
+  Tests.Schedule.run
   emission
   readingCatalogues
   readingStyles

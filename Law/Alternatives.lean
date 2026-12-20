@@ -68,6 +68,12 @@ def read (scope : Nat) (hidden on : List Parameter) : Wire → Expr Wire
 def replay (scope : Nat) (hidden on : List Parameter) (steps : Circuit) : Circuit :=
   steps.map fun s => ⟨.copy scope on s.target, s.value.subst (read scope hidden on)⟩
 
+/-- Allocate one private replay of the same slice for each setting.
+    The accumulated prefix is kept intact for reports in the current world. -/
+def batch (scope : Nat) (hidden : List Parameter) (steps : Circuit)
+    (worlds : List (List Parameter)) (code : Array (Assignment Wire)) :=
+  worlds.foldl (fun out on => out ++ (replay scope hidden on steps).toArray) code
+
 def view (scope : Nat) (hidden on : List Parameter) (env : Wire → Bool) (k : Wire) :=
   (read scope hidden on k).eval env
 

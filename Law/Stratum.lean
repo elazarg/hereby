@@ -41,18 +41,6 @@ structure Valid (ds : List Definition) : Prop where
 
 variable {ds : List Definition} {e : Env}
 
-private theorem append (p q : Circuit) (e : Env) :
-    Program.denote (p ++ q) e = Program.denote q (Program.denote p e) := by
-  induction p generalizing e <;> simp_all [Program.denote]
-
-private theorem untouched (p : Circuit) (e : Env) (k : Wire)
-    (h : k ∉ p.map Assignment.target) : Program.denote p e k = e k := by
-  induction p generalizing e with
-  | nil => rfl
-  | cons s p ih =>
-    simp only [List.map_cons, List.mem_cons, not_or] at h
-    rw [Program.denote, ih _ h.2, ite_eq_right h.1]
-
 /-- At the instant of a write all wires outside the write set still
     carry their initial value. Distinct targets preserve the result. -/
 private theorem written (p : Circuit) (e : Env) (s : Assignment Wire)
@@ -66,7 +54,7 @@ private theorem written (p : Circuit) (e : Env) (s : Assignment Wire)
     rcases List.mem_cons.mp mem with eq | h
     · subst s
       refine ⟨e, fun _ _ => rfl, ?_⟩
-      rw [Program.denote, untouched _ _ _ unique.1, ite_eq_left rfl]
+      rw [Program.denote, Program.untouched _ _ _ unique.1, ite_eq_left rfl]
     · rw [Program.denote]
       obtain ⟨t,agree,val⟩ := ih _ unique.2 h
       refine ⟨t,?_,val⟩
@@ -85,12 +73,12 @@ private theorem not_app (ds : List Definition) (k : Wire)
 private theorem apps_cell (ds : List Definition) (e : Env) :
     cells (Program.denote (apps ds) e) = cells e := by
   funext a
-  apply untouched
+  apply Program.untouched
   exact not_app ds _ (by simp)
 
 private theorem apps_param (ds : List Definition) (e : Env) (p : Parameter) :
     Program.denote (apps ds) e (.param p) = e (.param p) := by
-  apply untouched
+  apply Program.untouched
   exact not_app ds _ (by simp)
 
 private def Agrees (ds : List Definition) (e t : Env) :=
@@ -133,14 +121,14 @@ private theorem advance_agrees {t : Env} (ht : Agrees ds e t) : Agrees ds e (adv
   constructor
   · intro a ha
     unfold advance cells
-    rw [untouched, show Program.denote (apps ds) t (.cell a) = cells t a from
+    rw [Program.untouched, show Program.denote (apps ds) t (.cell a) = cells t a from
       congrFun (apps_cell ds t) a, ht.1 a ha]
     rfl
     rw [post_targets]
     simpa using ha
   · intro p
     unfold advance
-    rw [untouched, apps_param, ht.2]
+    rw [Program.untouched, apps_param, ht.2]
     rw [post_targets]
     simp
 
@@ -184,8 +172,8 @@ private theorem unroll (ds : List Definition) (e : Env) (n : Nat) :
   induction n with
   | zero => simp [round]
   | succ n ih =>
-    rw [List.replicate_succ', List.flatten_append, ← List.append_assoc, append, ih]
-    simp [append, advance, round]
+    rw [List.replicate_succ', List.flatten_append, ← List.append_assoc, Program.denote_append, ih]
+    simp [Program.denote_append, advance, round]
 
 private theorem clear_targets (ds : List Definition) :
     (clear ds).map Assignment.target = (ds.map Definition.head).map Wire.cell := by
@@ -197,11 +185,11 @@ private theorem agrees (ds : List Definition) (e : Env) (n : Nat) :
   | zero =>
     constructor
     · intro a ha
-      apply untouched
+      apply Program.untouched
       rw [clear_targets]
       simpa using ha
     · intro p
-      apply untouched
+      apply Program.untouched
       rw [clear_targets]
       simp
   | succ n ih => exact advance_agrees ih
@@ -310,7 +298,7 @@ theorem stratum_correct (h : Valid ds) (pos : Positive ds e) :
     rw [Program.run_correct]
     change Program.denote
       ((clear ds ++ (List.replicate ds.length (apps ds ++ posts ds)).flatten) ++ apps ds) e k = _
-    rw [append, unroll]
+    rw [Program.denote_append, unroll]
   have eq : cells out = atRound ds e ds.length := by
     change cells out.read = _
     rw [eval, apps_cell]
@@ -411,7 +399,7 @@ theorem correct {recursive : Bool}
       funext k
       rw [Program.run_correct]
       change Program.denote (apps ds ++ posts ds) e k = _
-      rw [append]
+      rw [Program.denote_append]
       rfl
     simp only [eval]
     have start : Agrees ds e e := ⟨fun _ _ => rfl, fun _ => rfl⟩
@@ -428,7 +416,7 @@ theorem correct {recursive : Bool}
       · exact (sol.1 a mem).trans ((ext a mem).symm.trans ha)
     · intro d hd r hr
       unfold advance
-      rw [untouched, fires h start hd hr]
+      rw [Program.untouched, fires h start hd hr]
       · have eq : r.body.eval (cells e) = r.body.eval (cells (advance ds e)) := by
           apply Bool.eq_iff_iff.mpr
           exact ⟨body_mono stratified start.1 ext (by simp) hd hr,
@@ -437,7 +425,7 @@ theorem correct {recursive : Bool}
       · rw [post_targets]
         simp
 
-private theorem fresh_sound [BEq α] [Hashable α] [LawfulBEq α]
+theorem fresh_sound [BEq α] [Hashable α] [LawfulBEq α]
     (xs : List α) (seen : Std.HashSet α) (h : freshTargets xs seen = true) :
     xs.Nodup ∧ ∀ x ∈ xs, x ∉ seen := by
   induction xs generalizing seen with
@@ -451,22 +439,20 @@ private theorem fresh_sound [BEq α] [Hashable α] [LawfulBEq α]
     · exact Bool.noConfusion (h.1.symm.trans (Std.HashSet.contains_iff_mem.mpr hx'))
     · exact disjoint x mem (Std.HashSet.mem_insert.mpr (.inr hx'))
 
-/-- Every circuit accepted at the scheduler's emission point satisfies
-    the model and ground equations, for every initial environment. -/
-theorem checked_correct {recursive : Bool} {code : Circuit}
-    (ok : checkedStratum ds recursive = .ok code) (e : Env) :
-    let out := Program.run code e
-    Solution ds e (cells out) ∧
-    (∀ x, Solution ds e x → Below (cells out) x) ∧
-    ∀ d ∈ ds, ∀ r ∈ d.rules,
-      out (.ground r.origin) = true ↔ Fires e (cells out) d r := by
+/-- Structural information retained when a checked component is
+    composed with later stages. -/
+theorem checked_structure {recursive : Bool} {code : Circuit}
+    (ok : checkedStratum ds recursive = .ok code) :
+    code = stratum ds recursive ∧ (ds.map Definition.head).Nodup ∧
+    ((ds.flatMap Definition.applications).map Assignment.target).Nodup ∧
+    Stratified ds recursive := by
   dsimp only [checkedStratum] at ok
   split at ok <;> try contradiction
   split at ok <;> try contradiction
   split at ok <;> try contradiction
   rename_i heads apps edges
   cases ok
-  refine correct (recursive := recursive) (fresh_sound _ _ heads).1 ?_ ?_ e
+  refine ⟨rfl,(fresh_sound _ _ heads).1,?_,?_⟩
   · have unique : ((ds.flatMap fun d => d.rules.map Rule.origin).map Wire.ground).Nodup :=
       (fresh_sound _ _ apps).1.map Wire.ground (fun _ _ ne eq => ne (Wire.ground.inj eq))
     simp only [List.map_flatMap, Definition.applications, List.map_map] at unique ⊢
@@ -476,5 +462,17 @@ theorem checked_correct {recursive : Bool} {code : Circuit}
     have mem : (Std.HashSet.ofList (ds.map Definition.head)).contains r.cell = true := by
       simp [inside]
     simpa [mem] using edge
+
+/-- Every circuit accepted at the scheduler's emission point satisfies
+    the model and ground equations, for every initial environment. -/
+theorem checked_correct {recursive : Bool} {code : Circuit}
+    (ok : checkedStratum ds recursive = .ok code) (e : Env) :
+    let out := Program.run code e
+    Solution ds e (cells out) ∧
+    (∀ x, Solution ds e x → Below (cells out) x) ∧
+    ∀ d ∈ ds, ∀ r ∈ d.rules,
+      out (.ground r.origin) = true ↔ Fires e (cells out) d r := by
+  obtain ⟨rfl,heads,grounds,edges⟩ := checked_structure ok
+  exact correct heads grounds edges e
 
 end Law.Stratum

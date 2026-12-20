@@ -115,9 +115,7 @@ private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
   if hidden.isEmpty then return code.push direct
   if hidden.length > Decision.maxParameters then throw s!"across needs {hidden.length} parameters, enumeration limit is {Decision.maxParameters}"
   let scope := code.size
-  let mut out := code
-  for on in Decision.settings hidden do
-    out := out ++ (Alternatives.replay scope hidden on part.steps).toArray
+  let out := Alternatives.batch scope hidden part.steps (Decision.settings hidden) code
   let q := Alternatives.reduce scope g.all hidden allowed g.question g.reports
   return out.push ⟨.cell target,q⟩
 
@@ -144,18 +142,88 @@ def Schedule.expand (s : Schedule) : Except String Model := do
     | .scope a g => code ← g.emit a s.admissible code
   return ⟨code.toList,s.outputs,s.grounds,s.admissible,s.provisions⟩
 
+namespace Schedule
+
+/-- A graph algorithm proposes only keys and recursion bits. The emitter
+    recovers the actual rules from the settled tables at those keys. -/
+abbrev Plan := List (List Atom × Bool)
+
+def member (cells : Std.HashMap Atom Definition) (a : Atom) : Option Definition :=
+  cells[a]?.filter fun d => d.head == a && d.rules.all (fun r => r.origin.head == a)
+
+def gate (extra : Std.HashMap Atom Gate) : List Atom → Option (Atom × Gate)
+  | [a] => extra[a]?.map (a, ·)
+  | _ => none
+
+/-- Reports read both registers. A scope may read parameters and earlier
+    cells, including other questions, but never private replay registers. -/
+def permitted (available : Std.HashSet Atom) (target : Atom) : Wire → Bool
+  | .cell a => a != target && available.contains a
+  | .param _ => true
+  | _ => false
+
+def stage (cells : Std.HashMap Atom Definition) (extra : Std.HashMap Atom Gate)
+    (available : Std.HashSet Atom) (names : List Atom) (recursive : Bool) :
+    Except String Stage :=
+  match gate extra names with
+  | some (a,g) =>
+    let ports := g.question.vars ++ g.reports.flatMap fun (x,y) => [x,y]
+    if !recursive && !cells.contains a && ports.all (permitted available a) then .ok (.scope a g)
+    else .error "invalid scope dependency"
+  | none =>
+    match names.mapM (member cells) with
+    | none => .error "unknown or misplaced component member"
+    | some ds =>
+      if ds.all (fun d => !extra.contains d.head && d.deps.all fun r => available.contains r.cell) then
+        match checkedStratum ds recursive with
+        | .ok code => .ok (.writes code)
+        | .error msg => .error msg
+      else .error "missing or late component prerequisite"
+
+/-- Check each proposed component at emission. Every read must already
+    have a producer or pass the local recursion check. Inputs count as
+    producers and may themselves be request roots. -/
+def emit (cells : Std.HashMap Atom Definition) (extra : Std.HashMap Atom Gate)
+    (roots : List Atom) (seen : Std.HashSet Atom) (plan : Plan) (acc : List Stage) :
+    Except String (List Stage) :=
+  match plan with
+  | [] =>
+    if roots.all seen.contains then .ok acc.reverse
+    else .error "missing schedule root"
+  | (names,recursive) :: rest =>
+    if names.isEmpty || names.any seen.contains then .error "empty or repeated component"
+    else
+      let next := seen.insertMany names
+      match stage cells extra next names recursive with
+      | .error msg => .error msg
+      | .ok step => emit cells extra roots next rest (step :: acc)
+
+def inputs (facts : List (Atom × Expr Parameter)) : Circuit :=
+  facts.map fun (a,e) => Assignment.mk (Wire.cell a) (e.subst fun p => .var (.param p))
+
+def check (cells : Std.HashMap Atom Definition) (extra : Std.HashMap Atom Gate)
+    (facts : List (Atom × Expr Parameter)) (roots : List Atom) (plan : Plan) :
+    Except String (List Stage) :=
+  let names := facts.map Prod.fst
+  if freshTargets names ∅ && names.all (fun a => !cells.contains a && !extra.contains a) then
+    emit cells extra roots (.ofList names) plan [.writes (inputs facts)]
+  else .error "repeated input in schedule"
+
+end Schedule
+
 /-- Tarjan orders prerequisites first. Traverse that order backwards to
     propagate demand through whole components. Check every edge, even in
     components outside the request, before materializing any replays. -/
 private def schedule (ds : List Definition) (cells : Std.HashMap Atom Definition)
-    (gates : List (Atom × Gate)) (initial : Circuit)
+    (gates : List (Atom × Gate)) (facts : List (Atom × Expr Parameter))
     (targets : Option (Std.HashSet Atom)) : Except String (List Stage) := do
   let extra := Std.HashMap.ofList gates
   let nodes := (ds.map fun d => (d.head,d.deps)) ++ gates.map fun (a,g) => (a,g.deps)
   let graph := Std.HashMap.ofList (nodes.map fun (a,rs) =>
     (a, rs.filter fun r => cells.contains r.cell || extra.contains r.cell))
   let deps := fun a => graph.getD a []
-  let components := Lean.SCC.scc (nodes.map Prod.fst) (fun a => (deps a).map (·.cell))
+  let keys := nodes.map Prod.fst
+  let components := Lean.SCC.scc keys (fun a => (deps a).map (·.cell))
   let mut needed := targets.getD ∅
   let mut plan := []
   for component in components.reverse do
@@ -171,17 +239,8 @@ private def schedule (ds : List Definition) (cells : Std.HashMap Atom Definition
         else if keep && targets.isSome then
           needed := needed.insert r.cell
     if keep then plan := (component,recursive) :: plan
-  let mut stages := #[Stage.writes initial]
-  for (component,recursive) in plan do
-    if let [a] := component then
-      if let some g := extra[a]? then
-        stages := stages.push (.scope a g)
-        continue
-    let members ← component.mapM fun a => do
-      let some d := cells[a]? | throw s!"unknown component member {a}"
-      return d
-    stages := stages.push (.writes (← checkedStratum members recursive))
-  return stages.toList
+  let roots := targets.map Std.HashSet.toList |>.getD keys
+  Schedule.check cells extra facts roots plan
 
 private def Definition.specialize (known : Atom → Option Bool) (d : Definition) : Definition :=
   let guard := d.coverage.bind known
@@ -222,8 +281,6 @@ def scheduleTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
           unless available.contains a do throw s!"under {r.origin.label}, missing {a}"
   let grounds := ds.flatMap fun d => d.rules.map Rule.origin
   unless (Std.HashSet.ofList grounds).size == grounds.length do throw "duplicate ground application"
-  let initial := facts.map fun (a,e) =>
-    Assignment.mk (Wire.cell a) (e.subst fun p => .var (.param p))
   let fixed := Std.HashMap.ofList (facts.filterMap fun (a,e) => do
     let .lit b := e | none
     return (a,b))
@@ -242,7 +299,7 @@ def scheduleTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
   for a in targets.getD [] do
     unless cells.contains a do throw s!"unknown result {a}"
   let selected := targets.map Std.HashSet.ofList
-  let stages ← schedule settled cells gates initial selected
+  let stages ← schedule settled cells gates facts selected
   let outputs := ds.map Definition.head
   if let some keep := selected then
     return {

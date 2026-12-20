@@ -227,8 +227,8 @@ private def requestWith (checked : CheckedBook) (query : Grounding α)
   let (tables,questions) ← Evaluation.validate .grounding ((b.relations.mapM b.table).run #[])
   let domain ← (Evaluation.validate .admission (b.domainCondition inputs)).mapError (Failure.under "assumptions")
   let (result,questions) ← Evaluation.validate .grounding (query.run questions)
-  let finish := fun d => Evaluation.validate .linking
-    (scheduleTables inputs tables questions d (select tables) (dependencies result))
+  let finish := fun d =>
+    scheduleTablesChecked inputs tables questions d (select tables) (dependencies result)
   return (⟨domain,finish⟩,result)
 
 def buildChecked (b : Book) : Evaluation Model := do

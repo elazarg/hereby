@@ -83,7 +83,23 @@ Run `lake env lean --run experiments/scale/Estimate.lean` after `lake build law`
 
 [Inquiry](../Law/Choice.lean) charges one visit per search state, including unsuccessful branches, cache hits and earlier depth attempts. The default limit is 100,000 visits. The preliminary test of whether the entire menu suffices is separate. On [the office question](../books/inquiry.law) the district-first ordering costs 13 visits, the district-last ordering costs 20, and both yield a replayed tree of depth two. Omitting the western office makes the task infeasible before search. `Choice.Problem.inquireWith` lets a caller supply a smaller budget and inspect visits. Exhaustion is a search failure, distinct from infeasibility.
 
-The 12-signature book fits the current limit, yet the linker spends over 100,000 writes on a question with a one-bit answer. Raising the ceiling from 16 to 20 would multiply the maximum number of settings per scope by 16.
+The 12-signature book asks a question with a one-bit answer. One scope visits 4,096 settings and emits 102,400 private copies. The two nested scopes visit only 128 settings altogether but emit 104,064 copies because the outer replay includes the inner program. The experiment also checks 270,337 and 275,010 scope expression nodes against the actual circuit. Raising the ceiling from 16 to 20 would multiply the maximum number of settings per scope by 16.
+
+The [linker](../Law/Link.lean) first charges clause references during whole-book validation. For a selected recursive component it counts the initial empty heads, one simultaneous pass per head, and the final applications. It checks that work before expanding the component. A reference scope first pays for scanning the earlier writes. After slicing, it checks the product of the slice size and the number of settings before allocating private registers. Nested questions spend a common budget.
+
+| [Expansion limit](../Law/Expansion.lean) | Inclusive default |
+| --- | ---: |
+| Nodes in `applies` disjunctions | 2,097,152 |
+| Ordinary writes, including input rows | 262,144 |
+| Nodes in ordinary writes | 4,194,304 |
+| Earlier writes scanned by scopes | 16,777,216 |
+| Alternative settings across scopes | 131,072 |
+| Private replay copies | 524,288 |
+| Nodes in copies and question results | 4,194,304 |
+
+The [15-voter test](../checks/test-backends.py) needs 31 × 32,768 = 1,015,808 copies. Reference and SAT with expanded scopes report the copy limit. Diagram scopes avoid this expansion and verify the same claim. A small unrelated question remains available. The [diagram builder](../LawSearch/Diagram.lean) separately limits allocated nodes to 100,000 and cached operations to four times the node budget. No backend switches automatically.
+
+The [boundary tests](../Tests/Expansion.lean) use small `Expansion.Limits` values with `scheduleTablesChecked` for ordinary components and `Schedule.expandWith` for scoped replay. The latter returns the model together with cumulative replay counts. A supplied low-level schedule already contains its ordinary writes. To apply their construction limits, start at the linker.
 
 ## Cheap deductions before search
 

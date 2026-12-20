@@ -281,15 +281,15 @@ private theorem Chain.run (h : Chain source roots seen stages layers code) (e : 
     · exact tail block mem
 
 private theorem Chain.forIn_writes (h : Chain source roots seen stages layers code)
-    (f : Stage → Array (Assignment Wire) → Evaluation (ForInStep (Array (Assignment Wire))))
-    (writes : ∀ part acc, f (.writes part) acc = .ok (.yield (acc ++ part.toArray)))
-    (acc : Array (Assignment Wire)) : forIn stages acc f = .ok (acc ++ code.toArray) := by
+    (f : Stage → Expansion.Buffer → Evaluation (ForInStep Expansion.Buffer))
+    (writes : ∀ part acc, f (.writes part) acc = .ok (.yield (acc.1 ++ part.toArray,acc.2)))
+    (acc : Expansion.Buffer) : forIn stages acc f = .ok (acc.1 ++ code.toArray,acc.2) := by
   induction h generalizing acc with
   | done => simp; rfl
   | more _ _ _ _ _ ih =>
     rw [List.forIn_cons,writes]
     rw [← List.append_toArray,← Array.append_assoc]
-    exact ih _
+    exact ih (acc.1 ++ _,acc.2)
 
 variable {facts : List (Atom × Expr Parameter)}
 
@@ -383,7 +383,7 @@ theorem check_correct {plan : Plan} (ok : check source ∅ facts roots plan = .o
   simp only [Bool.and_eq_true] at valid
   obtain ⟨fresh,disjoint⟩ := valid
   refine ⟨tail,layers,code,rfl,h,?_,realizes h (fresh_sound _ _ fresh).1 ?_⟩
-  · simp only [expand,Evaluation.text,expandChecked,List.reverse_singleton,List.singleton_append,List.forIn_cons]
+  · simp only [expand,Evaluation.text,expandChecked,expandWith,List.reverse_singleton,List.singleton_append,List.forIn_cons]
     simp only [pure_bind]
     rw [h.forIn_writes _ (by intros; rfl)]
     simp [Bind.bind,Except.bind]

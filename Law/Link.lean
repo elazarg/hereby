@@ -1,4 +1,4 @@
-import Law.Alternatives
+import Law.Expansion
 import Lean.Util.SCC
 
 /-!
@@ -73,51 +73,71 @@ structure Gate where
 
 private def Question.resolve (facts : Std.HashMap Atom (Expr Parameter))
     (cells : Std.HashMap Atom Definition) (known : Atom → Option Bool)
-    (q : Question) : Except String Gate := do
+    (q : Question) (references : Nat) (limits : Expansion.Limits) : Evaluation (Gate × Nat) := do
   match q with
   | .across all sources body reports =>
     let hidden ← sources.mapM fun inputs => do
-      if inputs.isEmpty then throw "across needs at least one input"
+      if inputs.isEmpty then throw (.invalid .linking "across needs at least one input")
       let mut names := []
       for a in inputs do
-        if cells.contains a then throw s!"across expects an input, found {a}"
-        let some e := facts[a]? | throw s!"missing {a}"
+        if cells.contains a then throw (.invalid .linking s!"across expects an input, found {a}")
+        let some e := facts[a]? | throw (.invalid .linking s!"missing {a}")
         for p in e.vars do
           if p matches .fixed .. then continue
-          unless p.isFinding do throw s!"across expects a finding at {a}"
+          unless p.isFinding do throw (.invalid .linking s!"across expects a finding at {a}")
           unless names.contains p do names := p :: names
       return names
-    return ⟨(body.specialize known).subst (fun k => .var (.cell k)),hidden,all,reports.map (Prod.map Wire.cell Wire.cell)⟩
+    return (⟨(body.specialize known).subst (fun k => .var (.cell k)),hidden,all,
+      reports.map (Prod.map Wire.cell Wire.cell)⟩,references)
   | .applies label head =>
-    let some d := cells[head]? | throw s!"expected a defined relation for {head}"
+    let some d := cells[head]? | throw (.invalid .linking s!"expected a defined relation for {head}")
     let hits := d.rules.filter (·.origin.label == label)
-    if hits.isEmpty then throw s!"no clause {label} for {head}"
-    return {question := .any (hits.map fun r => (d.application r).value)}
+    if hits.isEmpty then throw (.invalid .linking s!"no clause {label} for {head}")
+    -- A single source address can stand for many witness applications.
+    -- Charge the whole disjunction before constructing it for this use.
+    let total := hits.foldl (fun n r => n + Expansion.applicationNodes d r) (references+1)
+    (Expansion.check .linking "clause reference nodes" total limits.references).mapError
+      (Failure.under s!"applies {label} to {head}")
+    return ({question := .any (hits.map fun r => (d.application r).value)},total)
 
 private def Gate.deps (g : Gate) : List Read :=
   (g.question.vars ++ g.reports.flatMap fun (a,b) => [a,b]).filterMap fun k => do
     let .cell a := k | none
     return ⟨a,true⟩
 
+abbrev Expansion.Buffer := Array (Assignment Wire) × Expansion.Replay
+
 private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
-    (code : Array (Assignment Wire)) : Evaluation (Array (Assignment Wire)) := do
-  let body := if g.reports.all (fun (a,b) => a == b) then g.question else
-    Alternatives.test g.all (Alternatives.agreement g.reports Expr.var) g.question
-  let direct : Assignment Wire := ⟨.cell target,body⟩
-  if g.hidden == some [] then return code.push direct
+    (limits : Expansion.Limits) (buffer : Expansion.Buffer) : Evaluation Expansion.Buffer := do
+  let (code,used) := buffer
+  let direct := fun cost => do
+    let body := if g.reports.all (fun (a,b) => a == b) then g.question else
+      Alternatives.test g.all (Alternatives.agreement g.reports Expr.var) g.question
+    let total ← Expansion.Replay.add cost 0 0 body.nodeCount limits
+    return (code.push ⟨.cell target,body⟩,total)
+  if g.hidden == some [] then return ← direct used
   -- A left-hand report is read here. Only the right-hand reports and
   -- the body must be replayed. The scheduler still checks both sides.
+  let used ← used.scan code.size limits
   let ports := g.question.vars ++ g.reports.map Prod.snd
   let part := Program.slice code.toList ports
   let hidden := match g.hidden with
     | some ps => ps
     | none => Alternatives.recordParameters part allowed
-  if hidden.isEmpty then return code.push direct
+  if hidden.isEmpty then return ← direct used
   Decision.checkSize hidden.length .scope
+  let count := 2^hidden.length
+  -- Substituting a wire by a wire or literal preserves tree size. Measure
+  -- the guard and test with a single alternative, including report equality.
+  let agreement := Alternatives.agreement g.reports Expr.var
+  let guard := Expr.all [allowed.subst (fun p => .var (.param p)),agreement]
+  let test := Alternatives.test g.all guard g.question
+  let nodes := count * (Circuit.nodes part.steps + test.nodeCount) + 1
+  let total ← used.add count (count * part.steps.length) nodes limits
   let scope := code.size
   let out := Alternatives.batch scope hidden part.steps (Decision.settings hidden) code
   let q := Alternatives.reduce scope g.all hidden allowed g.question g.reports
-  return out.push ⟨.cell target,q⟩
+  return (out.push ⟨.cell target,q⟩,total)
 
 /-- Keep a quantifier once, at its dependency boundary. A backend
     can interpret it without generating a circuit per alternative. -/
@@ -134,13 +154,16 @@ structure Schedule where
 
 /-- Reference interpretation. Replay only the prefix needed by a scope.
     The resulting program is also the portable, unquantified format. -/
-def Schedule.expandChecked (s : Schedule) : Evaluation Model := do
-  let mut code := #[]
+def Schedule.expandWith (s : Schedule) (limits : Expansion.Limits := {}) :
+    Evaluation (Model × Expansion.Replay) := do
+  let mut buffer : Expansion.Buffer := (#[],{})
   for stage in s.stages do
     match stage with
-    | .writes steps => code := code ++ steps.toArray
-    | .scope a g => code ← g.emit a s.admissible code
-  return ⟨code.toList,s.outputs,s.grounds,s.admissible,s.provisions⟩
+    | .writes steps => buffer := (buffer.1 ++ steps.toArray,buffer.2)
+    | .scope a g => buffer ← g.emit a s.admissible limits buffer
+  return (⟨buffer.1.toList,s.outputs,s.grounds,s.admissible,s.provisions⟩,buffer.2)
+
+def Schedule.expandChecked (s : Schedule) : Evaluation Model := s.expandWith.map Prod.fst
 
 def Schedule.expand (s : Schedule) := Evaluation.text s.expandChecked
 
@@ -218,7 +241,7 @@ end Schedule
     components outside the request, before materializing any replays. -/
 private def schedule (ds : List Definition) (cells : Std.HashMap Atom Definition)
     (gates : List (Atom × Gate)) (facts : List (Atom × Expr Parameter))
-    (targets : Option (Std.HashSet Atom)) : Except String (List Stage) := do
+    (targets : Option (Std.HashSet Atom)) (limits : Expansion.Limits) : Evaluation (List Stage) := do
   let extra := Std.HashMap.ofList gates
   let nodes := (ds.map fun d => (d.head,d.deps)) ++ gates.map fun (a,g) => (a,g.deps)
   let graph := Std.HashMap.ofList (nodes.map fun (a,rs) =>
@@ -236,13 +259,21 @@ private def schedule (ds : List Definition) (cells : Std.HashMap Atom Definition
       for r in deps a do
         if internal.contains r.cell then
           if r.strict then
-            throw s!"cycle through negation, coverage, aggregate or question from {a} to {r.cell}"
+            throw (.invalid .linking s!"cycle through negation, coverage, aggregate or question from {a} to {r.cell}")
           recursive := true
         else if keep && targets.isSome then
           needed := needed.insert r.cell
     if keep then plan := (component,recursive) :: plan
   let roots := targets.map Std.HashSet.toList |>.getD keys
-  Schedule.check cells extra facts roots plan
+  -- Charge only the ordinary strata actually emitted. The checked plan
+  -- still validates the order before producing the expanded instructions.
+  let mut work := Expansion.Ordinary.inputs facts
+  work.check limits
+  for (names,recursive) in plan do
+    if let some rows := names.mapM (Schedule.member cells) then
+      work := work.add rows recursive
+      (work.check limits).mapError (Failure.under (names.head?.map Atom.text |>.getD "component"))
+  Evaluation.validate .linking (Schedule.check cells extra facts roots plan)
 
 private def Definition.specialize (known : Atom → Option Bool) (d : Definition) : Definition :=
   let guard := d.coverage.bind known
@@ -250,13 +281,9 @@ private def Definition.specialize (known : Atom → Option Bool) (d : Definition
     {r with body := if guard == some false then .lit false else r.body.specialize known}
   {d with rules, coverage := if guard == some true then none else d.coverage}
 
-/-- Distinct input declarations and exhaustive output tables allow a check
-    of every reference before any scenario is chosen. A request narrows
-    the exported heads and applications only after validating the book. -/
-def scheduleTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
-    (questions : Array Question := #[]) (admissible : Expr Parameter := .lit true)
-    (targets : Option (List Atom) := none) (dependencies : List Atom := []) :
-    Except String Schedule := do
+private def validateTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
+    (questions : Array Question) (targets : Option (List Atom)) (dependencies : List Atom) :
+    Except String (List Definition × List Atom × List Ground) := do
   let ds := tables.flatMap Table.cells
   let mut available : Std.HashSet Atom := ∅
   let keys := (List.range questions.size).map Question.key
@@ -284,6 +311,24 @@ def scheduleTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
           unless available.contains a do throw s!"under {r.origin.label}, missing {a}"
   let grounds := ds.flatMap fun d => d.rules.map Rule.origin
   unless (Std.HashSet.ofList grounds).size == grounds.length do throw "duplicate ground application"
+  let heads := Std.HashSet.ofList (ds.map Definition.head)
+  for a in targets.getD [] do
+    unless heads.contains a do throw s!"unknown result {a}"
+  -- A quantity may read an input or private question directly. These
+  -- are demanded registers, never additional public definitions.
+  for a in dependencies do
+    unless available.contains a do throw s!"missing {a}"
+  return (ds,keys,grounds)
+
+/-- Distinct input declarations and exhaustive output tables allow a check
+    of every reference before any scenario is chosen. A request narrows
+    the exported heads and applications only after validating the book. -/
+def scheduleTablesChecked (facts : List (Atom × Expr Parameter)) (tables : List Table)
+    (questions : Array Question := #[]) (admissible : Expr Parameter := .lit true)
+    (targets : Option (List Atom) := none) (dependencies : List Atom := [])
+    (limits : Expansion.Limits := {}) : Evaluation Schedule := do
+  let (ds,keys,grounds) ← Evaluation.validate .linking
+    (validateTables facts tables questions targets dependencies)
   let fixed := Std.HashMap.ofList (facts.filterMap fun (a,e) => do
     let .lit b := e | none
     return (a,b))
@@ -296,18 +341,15 @@ def scheduleTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
   -- at every ground question. Provision switches survive replacement.
   let fixedRecord := fixed.size == facts.length && settled.all (·.coverage.isNone) &&
     admissible.vars.isEmpty
-  let gates ← (keys.zip questions.toList).mapM fun (a,q) => do
-    let g ← q.resolve inputs cells known
-    return (a,if fixedRecord then {g with hidden := some []} else g)
-  for a in targets.getD [] do
-    unless cells.contains a do throw s!"unknown result {a}"
-  -- A quantity may read an input or private question directly. These
-  -- are demanded registers, never additional public definitions.
-  for a in dependencies do
-    unless available.contains a do throw s!"missing {a}"
+  let mut references := 0
+  let mut gates := #[]
+  for a in keys, q in questions do
+    let (g,n) ← q.resolve inputs cells known references limits
+    references := n
+    gates := gates.push (a,if fixedRecord then {g with hidden := some []} else g)
   let selected := targets.map Std.HashSet.ofList
   let roots := selected.map fun keep => keep.insertMany dependencies
-  let stages ← schedule settled cells gates facts roots
+  let stages ← schedule settled cells gates.toList facts roots limits
   let outputs := ds.map Definition.head
   if let some keep := selected then
     return {
@@ -316,6 +358,11 @@ def scheduleTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
       grounds := grounds.filter (fun g => keep.contains g.head)
       provisions := (grounds.map Ground.label).eraseDups}
   return ⟨stages,outputs,grounds,admissible,[]⟩
+
+def scheduleTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
+    (questions : Array Question := #[]) (admissible : Expr Parameter := .lit true)
+    (targets : Option (List Atom) := none) (dependencies : List Atom := []) :=
+  Evaluation.text (scheduleTablesChecked facts tables questions admissible targets dependencies)
 
 def link (facts : List (Atom × Expr Parameter)) (tables : List Table)
     (questions : Array Question := #[]) (admissible : Expr Parameter := .lit true)

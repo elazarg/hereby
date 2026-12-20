@@ -262,7 +262,37 @@ def check_grounding(tmp, sat):
     assert saved["failure"]["context"] == ["ready()", "input cube"] and "result" not in saved
 
 
+def check_replay_budget(tmp, sat):
+    """Enumeration width alone does not bound copies of earlier writes."""
+    book, contract = tmp / "filing.law", tmp / "filing.contract"
+    book.write_text("""type Voter = a,b,c,d,e,f,g,h,i,j,k,l,m,n,o
+input signed(Voter) open
+define filed()
+  under Signed for v:Voter if signed(v)
+define possible()
+  under Possible if across some record (filed())
+define ready()
+  under Validate if 1 = 1
+""")
+    contract.write_text("define available()\n  under CanSign if possible()\n")
+    assert invoke("ask", book, "ready()").strip() == "always"
+    saved = json.loads(invoke("snapshot", "ask", book, "possible()", code=1))
+    expected = {"reason": "limit", "stage": "across", "resource": "replay copies",
+                "bound": 524288, "requested": 31 * 2**15}
+    assert saved["status"] == "limit" and saved["failure"] == dict(expected, context=["possible()"])
+    for backend in [["reference"], ["diagram"]] + ([["sat"], ["sat", "--scopes", "diagram"]] if sat else []):
+        expand = backend[-1] != "diagram"
+        out = invoke("--backend", *backend, "verify", book, contract, "--json", code=1 if expand else 0)
+        report = json.loads(out)
+        if expand:
+            assert report["status"] == "error" and "contracts" not in report
+            assert report["failure"] == dict(expected, context=[str(contract)])
+        else:
+            assert report["status"] == "verified" and report["contracts"][0]["properties"][0]["checked"] == 1
+
+
 def check(tmp, sat):
+    check_replay_budget(tmp, sat)
     check_grounding(tmp, sat)
     check_verification(tmp, sat)
     check_reports(tmp, sat)

@@ -1,5 +1,6 @@
 import Law
 import Tests.Estimate
+import Tests.Expansion
 import Tests.Inquiry
 import Tests.Failures
 import Tests.Schedule
@@ -16,6 +17,7 @@ open Tests
 
 def main : IO Unit := do
   Estimate.run
+  Expansion.run
   Inquiry.run
   Failures.run
   Quantity.check

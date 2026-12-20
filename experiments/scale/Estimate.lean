@@ -60,9 +60,10 @@ private def measure (name : String) (n : Nat) (b : Book) (expected : Option Nat 
   let estimate ← get (← get b.elaborate).preflight
   let request ← get (b.requestRelations (b.relations.map Relation.name))
   let s ← get request.reference
-  let m ← get s.expand
+  let (m,replay) ← get s.expandWith
   let .writes inputs :: _ := s.stages | throw (IO.userError "no input stage")
   let mut ordinary := 0
+  let mut ordinaryNodes := 0
   let mut scopes := 0
   let mut formulaNodes := 0
   let mut terms := 0
@@ -74,6 +75,7 @@ private def measure (name : String) (n : Nat) (b : Book) (expected : Option Nat 
       formulaNodes := formulaNodes + nodes g.question + (g.hidden.getD []).length
     | .writes writes =>
       ordinary := ordinary + writes.length
+      ordinaryNodes := ordinaryNodes + (writes.map fun step => nodes step.value).sum
       for step in writes do
         let .ground _ := step.target | continue
         let .group .all 2 q := step.value | throw (IO.userError "unexpected application wrapper")
@@ -101,8 +103,12 @@ private def measure (name : String) (n : Nat) (b : Book) (expected : Option Nat 
   let total := m.circuit.length
   unless ordinary + scopes + copies == total && expected.getD total == total do
     throw (IO.userError s!"{name}/{n} unexpected expanded size {total}")
+  let actualNodes := (m.circuit.map fun step => nodes step.value).sum
+  unless replay.settings == batches.size && replay.copies == copies &&
+      actualNodes == ordinaryNodes + replay.nodes do
+    throw (IO.userError s!"{name}/{n} charged {repr replay}, got {actualNodes-ordinaryNodes} nodes")
   let columns := [n,inputs.length,s.outputs.length,applications,witnesses,terms,pairs,formulaNodes,
-    s.stages.length,scopes,ordinary,batches.size,copies,total]
+    s.stages.length,scopes,ordinary,batches.size,copies,total,replay.scans,replay.nodes]
   IO.println (String.intercalate "\t" (name :: columns.map toString))
 
 private def measureInquiry (name : String) (p : Choice.Problem) (expected : Option Nat) :
@@ -139,7 +145,7 @@ private def inquiries : IO Unit := do
   for n in [4,6,8] do measureInquiry "parity" (parity n) (some n)
 
 def run : IO Unit := do
-  IO.println "case\tn\tinputs\theads\tapplications\twitnesses\tterms\tpairs\tnodes\tstages\tscopes\tordinary\tsettings\tcopies\twrites"
+  IO.println "case\tn\tinputs\theads\tapplications\twitnesses\tterms\tpairs\tnodes\tstages\tscopes\tordinary\tsettings\tcopies\twrites\tscanned\tscopeNodes"
   for n in [4,16,64] do measure "settled" n (settled n)
   for (n,base,one,two) in [(4,9,156,197),(8,17,4372,4661),(12,25,102428,104093)] do
     measure "filing" n (signers n 0) (some base)

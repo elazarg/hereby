@@ -122,7 +122,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W07
 
-The [structural estimator](scale.md#before-grounding) runs ahead of grounding. The [growth experiment](../experiments/scale/Estimate.lean) distinguishes rows, terms, replay copies and search visits. Additional limits at emission and export are being checked separately.
+The [structural estimator](scale.md#before-grounding) (`6f1c82c`) runs ahead of grounding. The [growth experiment](../experiments/scale/Estimate.lean) distinguishes rows, terms, replay copies and search visits. The [emission checks](scale.md#from-a-schedule-to-an-answer) count recursive passes and copied instructions before expansion. Export is checked separately.
 
 **Bound intermediate work.** Instrument the [costs by stage](scale.md#where-the-work-occurs). Estimate products of domains and witness lists before allocation. Track aggregate expansion, recursive writes, replay copies, search states, diagram nodes and serialized size separately. Start with measured growth for one scope and two.
 

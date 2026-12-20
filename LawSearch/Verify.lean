@@ -123,11 +123,14 @@ private def execute (engine : Option Engine) (load : String → IO Compose.Assem
   return ⟨r,obligations,results,skipped⟩
 
 def run (id : String) (engine : Option Engine) (load : String → IO Compose.Assembly)
-    (book : String) (args : List String) : IO UInt32 := do
+    (args : List String) : IO UInt32 := do
+  let book := args.head?.filter fun s => !s.isEmpty && !s.startsWith "--"
   let method := (engine.map Engine.name).getD "reference"
   let header := [("format",toJson "law.verify/1"),("book",toJson book),
     ("backend",toJson id),("method",toJson method)]
-  let result ← (execute engine load book args).toBaseIO
+  let result ← match book with
+    | none => pure (.error (Failure.invalid .arguments usage))
+    | some file => (execute engine load file (args.drop 1)).toBaseIO
   if args.contains "--json" then
     let response := result.map fun c =>
       let passed := c.results.all (·.2.passed)

@@ -168,21 +168,40 @@ def inputRows (b : Book) (i : Input) : Except String (List Atom) := do
   Evaluation.text (Estimate.checkInputs b [i])
   b.rows i
 
-private def complete (b : Book) : Except String (List (Atom × Expr Parameter)) := do
+private def evidenceIndex (b : Book) : Except String (Std.HashMap Atom (Expr Parameter)) := do
   let raw := Std.HashMap.ofList b.evidence
   unless raw.size == b.evidence.length do throw "duplicate evidence"
   for (a,_) in b.evidence do
     unless b.inputs.any (·.name == a.name) do throw s!"not an input {a.name}"
     discard <| b.instantiate [] ⟨a.name,a.args.map Term.value⟩
-  let mut inputs := b.evidence.toArray
   for i in b.inputs do
     i.checkRoles
+    for t in i.sorts do discard <| b.domain t
+  return raw
+
+private def omitted (i : Input) (a : Atom) : Option (Expr Parameter) :=
+  match i.mode with
+  | .required => none
+  | .closed => some (.lit false)
+  | .openRows => some (.var (.pending a))
+
+/-- A catalogue selects a few declared cells before any query is known.
+    Use the same evidence checks and omission policy as record completion,
+    without constructing unrelated products while loading an assembly. -/
+def inputLookup (b : Book) : Except String (Atom → Option (Expr Parameter)) := do
+  let raw ← b.evidenceIndex
+  return fun a => do
+    let i ← b.inputs.find? (·.name == a.name)
+    guard (b.instantiate [] ⟨a.name,a.args.map Term.value⟩).isOk
+    raw[a]? <|> omitted i a
+
+private def complete (b : Book) : Except String (List (Atom × Expr Parameter)) := do
+  let raw ← b.evidenceIndex
+  let mut inputs := b.evidence.toArray
+  for i in b.inputs do
     for a in ← b.rows i do
-      if raw.contains a then continue
-      match i.mode with
-      | .required => continue
-      | .closed => inputs := inputs.push (a,.lit false)
-      | .openRows => inputs := inputs.push (a,.var (.pending a))
+      unless raw.contains a do
+        if let some e := omitted i a then inputs := inputs.push (a,e)
   return inputs.toList
 
 /-- Projection and evaluation use the same completed record. -/

@@ -233,6 +233,49 @@ bind work.conforms served
                contains="skipped attached contract · reachable.contract")
 
 
+def check_catalogue(tmp, sat):
+    """Reading a selector during manifest loading must not expand the record."""
+    book = tmp / "badge.law"
+    manifest = tmp / "badge.parts"
+    contract = tmp / "badge.contract"
+    issue = tmp / "evenings.json"
+    contract.write_text("define escorted()\n")
+    issue.write_text(json.dumps({
+        "id": "evenings", "kind": "interpretation",
+        "passage": {"id": "p", "citation": "Rule 1", "jurisdiction": "Island",
+                    "source": "Notice", "excerpt": "Stay with staff at night."},
+        "question": "Is the desk open after dark?",
+        "choices": [{"id": key, "title": name, "byWhom": "Desk", "status": "proposed",
+                     "reason": "Evening rule", "reference": "p", "grounds": []}
+                    for key, name in [("yes", "Open"), ("no", "Closed")]]
+    }))
+    manifest.write_text("book badge.law\nreadings evenings.json by afterhours() yes no\n")
+    small = ("type Color = green, amber\ninput afterhours()\nvary afterhours() = night\n"
+             "define escorted()\n  under Rule if afterhours()\n")
+    methods = ["reference", "diagram"] + (["sat"] if sat else [])
+    book.write_text(small)
+    invoke("ask", manifest, "escorted()", contains="?night")
+    for method in methods:
+        backend = ["--backend", method, "verify"]
+        invoke(*backend, manifest, contract, contains="matched 1 signatures")
+        for args in [[], ["--expect", "inventory.json"], [""]]:
+            result = json.loads(invoke(*backend, *args, "--json", code=1))
+            assert result["status"] == "error" and result["book"] is None
+            assert result["failure"]["stage"] == "arguments" and "contracts" not in result
+    book.write_text(small + f'input stripe({", ".join(["Color"]*17)}) closed\n')
+    assert invoke("estimate", book, code=1) == invoke("estimate", manifest, code=1)
+    assert "131073 input tuples" in invoke("estimate", manifest, code=1)
+    for path in [book, manifest]:
+        saved = json.loads(invoke("snapshot", "ask", path, "escorted()", code=1))
+        assert saved["status"] == "limit" and "result" not in saved
+        assert saved["failure"]["stage"] == "grounding" and saved["failure"]["requested"] == 131073
+        for method in methods:
+            result = json.loads(invoke("--backend", method, "verify", path, contract, "--json", code=1))
+            why = result["failure"]
+            assert (why["reason"], why["stage"], why["requested"]) == ("limit", "grounding", 131073)
+            assert why["context"][-1] == "input stripe" and "contracts" not in result
+
+
 def check_grounding(tmp, sat):
     """Stop before materializing even an unreferenced, entirely settled input."""
     book, contract = tmp / "product.law", tmp / "product.contract"
@@ -306,6 +349,7 @@ def check_output_budget(tmp):
 
 
 def check(tmp, sat):
+    check_catalogue(tmp, sat)
     check_output_budget(tmp)
     check_replay_budget(tmp, sat)
     check_grounding(tmp, sat)

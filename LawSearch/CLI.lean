@@ -76,12 +76,12 @@ private def forget (engine : Engine) (b : Book) (result : String) (cols : List S
 def check (backend : Backend) (load : String → IO Compose.Assembly)
     (args : List String) : IO UInt32 := do
   match args with
-  | "verify" :: file :: names =>
+  | "verify" :: rest =>
     let id := match backend with
       | .reference => "reference"
       | .sat .. => "sat"
       | .diagram => "diagram"
-    Verify.run id backend.engine load file names
+    Verify.run id backend.engine load rest
   | "forget" :: file :: result :: columns =>
     let json := columns.getLast? == some "--json"
     let cols := if json then columns.dropLast else columns

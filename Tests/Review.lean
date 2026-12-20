@@ -208,6 +208,23 @@ def readingCatalogues : IO Unit := do
     "once each"
   bad (Readings.attach [topic] sentencing.book topic.issue bind) "duplicate issue"
   bad (Readings.attach [] sentencing.book topic.issue ["by","wrong()","completed","attempt"]) "missing reading input"
+  let lookups ← get (Text.read "type Name = Ada, Ben
+input missing(Name)
+input closedList(Name) closed
+input openList(Name) open
+yes closedList(Ada)
+vary openList(Ben) = not seen")
+  let lookup ← get lookups.inputLookup
+  let rows ← get lookups.record
+  let keys := (["missing","closedList","openList","unknown"]).flatMap fun name =>
+    (["Ada","Ben","outside"]).map fun x => Atom.mk name [x]
+  for k in keys ++ [⟨"closedList",[]⟩] do
+    let actual := lookup k
+    let expected := rows.lookup k
+    let observe := fun (e : Expr Parameter) => (e.vars,e.eval (fun _ => false),e.eval (fun _ => true))
+    expect (actual.map observe == expected.map observe) s!"catalogue lookup for {k}"
+  let duplicate := {lookups with evidence := lookups.evidence ++ lookups.evidence}
+  bad duplicate.inputLookup "duplicate evidence"
   let issue := topic.issue
   let stale := {issue with choices := issue.choices.map fun c => {c with grounds := ["Absent"]}}
   bad (Readings.attach [] sentencing.book stale bind) "unknown ground"

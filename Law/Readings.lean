@@ -70,8 +70,9 @@ private def validate (q : Issue) : Except String Unit := do
     unless v.grounds.Nodup do throw s!"duplicate ground for {q.id}/{v.id}"
 
 -- A finding used to select a reading must not also settle a fact.
-private def selector (b : Book) (a : Atom) : Except String (Expr Parameter) := do
-  let some e := (← b.record).lookup a | throw s!"missing reading input {a}"
+private def selector (b : Book) (lookup : Atom → Option (Expr Parameter)) (a : Atom) :
+    Except String (Expr Parameter) := do
+  let some e := lookup a | throw s!"missing reading input {a}"
   match e with
   | .lit _ => pure ()
   | .var (.finding n) | .neg (.var (.finding n)) =>
@@ -97,7 +98,7 @@ def singleChoice (b : Book) (i : Input) : Bool :=
 
 private def byCells (b : Book) (q : Issue) (cells : List Atom)
     (code : String → List Bool) : Except String Topic := do
-  let es ← cells.mapM (selector b)
+  let es ← cells.mapM (selector b (← b.inputLookup))
   let encoding := q.choices.map fun v => (v.id,code v.id)
   let variants := encoding.filterMap fun (id,values) => do
     let settings ← (es.zip values).mapM fun (e,v) => setting e v

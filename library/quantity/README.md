@@ -40,4 +40,4 @@ debt=cases/de-appropriation/split.parts
 "$law" verify "$debt" cases/de-appropriation/allocation.contract
 ```
 
-The [worked manifest](../../cases/de-appropriation/split.parts) supplies a payment and extends both numeric rosters. The [scenario template](../../cases/de-appropriation/allocation.parts) leaves that to each case. Flattening with `source` preserves the rules but drops attached library contracts. The [Lean tests](../../Tests.lean) also verify those contracts on the bound instances. They compare eight payments against integer division with a remainder and test an excessive payment, cyclic priority and incompatible units.
+The [worked manifest](../../cases/de-appropriation/split.parts) supplies a payment and extends both numeric rosters. The [scenario template](../../cases/de-appropriation/allocation.parts) leaves that to each case. Flattening with `source` preserves the rules but drops attached library contracts. The [Lean tests](../../Tests/Contracts.lean) also verify those contracts on the bound instances. They compare eight payments against integer division with a remainder and test an excessive payment, cyclic priority and incompatible units.

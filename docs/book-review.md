@@ -4,7 +4,7 @@
 
 Each entry in the [source inventory](../cases/README.md#what-each-source-is-here-for) now links to a review with its evidence boundary, tests and limitations. See [record changes](../cases/README.md#changes-to-records) before reusing older scenarios.
 
-The title example exposes a different boundary. File transfers from Ada to Bo and Cy at the same time. Both are effective under the modeled power, so both can own at noon. [The test](../Tests.lean) preserves that counterexample. A client requiring a single holder needs a priority, invalidation or dispute rule. Assuming away concurrent filings would conceal the question.
+The title example exposes a different boundary. File transfers from Ada to Bo and Cy at the same time. Both are effective under the modeled power, so both can own at noon. [The test](../Tests/Evaluation.lean) preserves that counterexample. A client requiring a single holder needs a priority, invalidation or dispute rule. Assuming away concurrent filings would conceal the question.
 
 The [formalization guide](formalization.md) turns this review into a procedure for authors. The checks concern the interpretations of the supplied excerpts. They do not establish that an encoding is the only plausible reading or certify the underlying law.
 
@@ -24,7 +24,7 @@ At the [implementation review](review.md), the 22 primary `rules.law` files decl
 | [Preemption](../cases/us-preemption/preemption.cases) | The open fact is the contents of the original label. A distinct agency decision would require another choice. The repeal experiment still removes the sole recognized route to compliance. |
 | [Land charges](../cases/uk-land-charges/rules.law) | “Money or money’s worth” stays one input judgment in both languages. The [registration example](../examples/parts/charges.parts) expands the order of events instead. Which consideration was given remains unanswerable. |
 
-The library extension is small. A client can give an imported definition a context using `within`. The book language already expresses the two conduct tests with ordinary `or`, `and` and binding. The kernel assigns no universal consequence to a category such as `Obligation`. The shared library can classify performance once the book has supplied applicability and conduct. It cannot identify the intended pair on its own. The deliberately wrong binding in [Tests.lean](../Tests.lean) makes this limit executable.
+The library extension is small. A client can give an imported definition a context using `within`. The book language already expresses the two conduct tests with ordinary `or`, `and` and binding. The kernel assigns no universal consequence to a category such as `Obligation`. The shared library can classify performance once the book has supplied applicability and conduct. It cannot identify the intended pair on its own. The deliberately wrong binding in [the tests](../Tests/Composition.lean) makes this limit executable.
 
 **Still open.** Roles such as fixed participants, event histories and omitted evidence require decisions about each book's scope. In particular, claiming a violation after the time for performance has expired requires an account of time and exceptions. Comparing histories requires a criterion for which past distinctions must survive. [Where to look next](definitions.md#where-to-look-next) lists a question for each source. The earlier findings below are preserved as a record of what motivated the changes.
 

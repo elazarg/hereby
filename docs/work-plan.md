@@ -18,7 +18,7 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W08](#w08) | Automate a reproducible baseline | — | Active | Integration |
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Review | Proofs |
 | [W10](#w10) | Test the consequences of omissions in the source books | — | Done | Source audit |
-| [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Capture behavior | Integration |
+| [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Active | Integration |
 
 The [first independent review](milestones.md#12--which-comparisons-and-obligations-ran) found a reader compatibility error and two undetected contract deletions. The corrected reader now replays 96 comparison commands and the source inventory has 814 checks. The remaining groups build on those controls.
 
@@ -149,6 +149,8 @@ In `c0fe31c` the [receipt log](../cases/il-contracts/REVIEW.md) admits four of e
 - Put each consequential pair in the case suite. Show a plausible wrong mapping that fails the client check. Retain a negative control where silence really is conclusive. Review both published languages before repeating across books.
 
 ### W11
+
+The [native entry point](../Tests.lean) now calls behavior modules under [Tests](../Tests). The first split retained all 35 calls in order and the same 34 output lines. The command comparison currently covers 39 invocations including malformed input, verification counterexamples and both output styles.
 
 **Make responsibilities easier to change.** Isolate argument parsing, assembly loading, command execution and presentation in [Main](../Main.lean). Group [tests](../Tests.lean) by the same public behaviors. Keep a single normal test entry point.
 

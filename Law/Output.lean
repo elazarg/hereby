@@ -123,6 +123,18 @@ def reviewJson (r : Review.Report) : Json :=
     ("removed",toJson (r.removed.map Atom.text)),("added",toJson (r.added.map Atom.text)),
     ("results",toJson rows)])
 
+private def admissionWitness (lost : Bool) : Option (List (Parameter × Bool)) → Json
+  | none => .null
+  | some ps => Json.mkObj [("settings",settings ps),("beforeAdmitted",toJson lost),
+      ("afterAdmitted",toJson (!lost))]
+
+def admissionJson (r : Review.DomainReport) : Json :=
+  Json.mkObj (domains r.domains ++ [alignment r.alignment,("relation",toJson r.relation),
+    ("coverage",toJson "admission"),("commonTuples",toJson (r.commonTuples.map Atom.text)),
+    ("removed",toJson (r.removed.map Atom.text)),("added",toJson (r.added.map Atom.text)),
+    ("lostWitness",admissionWitness true r.lostWitness),
+    ("gainedWitness",admissionWitness false r.gainedWitness)])
+
 private def settingText (xs : List (Parameter × Bool)) :=
   let bits := String.intercalate ", " (xs.map fun (p,b) => s!"{p}={b}")
   if bits.isEmpty then "" else "[" ++ bits ++ "]  "
@@ -130,21 +142,42 @@ private def settingText (xs : List (Parameter × Bool)) :=
 private def replayText (w : Review.Witness) :=
   s!"{settingText w.settings}{w.before} → {w.after}"
 
+private def domainText (name : String) (d : Review.Domains) := Id.run do
+  let same := d.lost == .result false && d.gained == .result false
+  let mut lines := #[name ++ if same then " · same admissible records" else " · record domain changed"]
+  if !same then lines := lines.push s!"  lost {d.lost.render} · gained {d.gained.render}"
+  return lines
+
+private def alignmentText (start : Array String) (binding : Review.Alignment)
+    (removed added : List Atom) := Id.run do
+  let mut lines := start
+  for (kind,ps) in [("shared",binding.shared), ("before only",binding.beforeOnly),
+      ("after only",binding.afterOnly)] do
+    if !ps.isEmpty then lines := lines.push s!"  {kind}  {String.intercalate ", " (ps.map toString)}"
+  for f in binding.findings do lines := lines.push ("  " ++ f.render)
+  for a in removed do lines := lines.push s!"  removed tuple {a}"
+  for a in added do lines := lines.push s!"  added tuple {a}"
+  return lines
+
+def admissionText (r : Review.DomainReport) : String := Id.run do
+  let mut lines := domainText r.relation r.domains
+  for (kind,example?) in [("lost",r.lostWitness),("gained",r.gainedWitness)] do
+    if let some ps := example? then
+      let whenAccepted := if kind == "lost" then "before only" else "after only"
+      lines := lines.push s!"  {kind} example  {settingText ps}admitted {whenAccepted}"
+  lines := alignmentText lines r.alignment r.removed r.added
+  lines := lines.push s!"Common tuples · {r.commonTuples.length}"
+  if r.domains.common == .result false then lines := lines.push "No common admissible record."
+  return String.intercalate "\n" (lines.push "Outcomes and grounds not requested.").toList
+
 def reviewText (r : Review.Report) : String := Id.run do
   let d := r.domains
-  let same := d.lost == .result false && d.gained == .result false
-  let mut lines := #[r.relation ++ if same then " · same admissible records" else " · record domain changed"]
-  if !same then lines := lines.push s!"  lost {d.lost.render} · gained {d.gained.render}"
+  let mut lines := domainText r.relation d
   for (kind,example?) in [("lost",r.lostWitness),("gained",r.gainedWitness)] do
     if let some w := example? then
       let answers := String.intercalate ", " (w.outcomes.map fun (a,b) => s!"{a}={b}")
       lines := lines.push s!"  {kind} example  {settingText w.settings}{answers} · excluded on the other side"
-  for (kind,ps) in [("shared",r.alignment.shared), ("before only",r.alignment.beforeOnly),
-      ("after only",r.alignment.afterOnly)] do
-    if !ps.isEmpty then lines := lines.push s!"  {kind}  {String.intercalate ", " (ps.map toString)}"
-  for f in r.alignment.findings do lines := lines.push ("  " ++ f.render)
-  for a in r.removed do lines := lines.push s!"  removed tuple {a}"
-  for a in r.added do lines := lines.push s!"  added tuple {a}"
+  lines := alignmentText lines r.alignment r.removed r.added
   if d.common == .result false then
     lines := lines.push "No common admissible record. No outcomes or grounds compared."
   else

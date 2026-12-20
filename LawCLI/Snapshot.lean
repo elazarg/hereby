@@ -32,11 +32,18 @@ private def checkReplay (m n : Model) (report : Review.Report) : Evaluation Unit
 private def saved (load : String → IO Compose.Assembly) (args : List String) :
     Execution (List Json × Json) := do
   match args with
-  | "review" :: file :: other :: name :: flags => do
+  | "review" :: file :: other :: name :: flags
+  | "domains" :: file :: other :: name :: flags => do
     let policy ← EIO.ofExcept (Evaluation.validate .arguments (comparisonOptions flags))
     let l ← Execution.load .load (load file)
     let r ← Execution.load .load (load other)
     EIO.ofExcept do
+      if args.head? == some "domains" then
+        let (pair,report) ← Review.admissionChecked l r name policy
+        let left ← Evaluation.validate .output (revision l pair.left (some (name,l.book)))
+        let right ← Evaluation.validate .output (revision r pair.right (some (name,pair.afterBook)))
+        return ([left.setObjVal! "roster" (toJson report.beforeRoster.columns),
+          right.setObjVal! "roster" (toJson report.afterRoster.columns)],Output.admissionJson report)
       let pair ← Review.prepareChecked l r name policy
       let report ← pair.reportChecked
       checkReplay pair.left pair.right report
@@ -59,7 +66,7 @@ private def saved (load : String → IO Compose.Assembly) (args : List String) :
   | _ => throw (Failure.invalid .arguments usage)
 
 def snapshot (load : String → IO Compose.Assembly) (args : List String) : IO UInt32 := do
-  let format := if args.head? == some "review" then "law.snapshot/2" else "law.snapshot/1"
+  let format := if ["review","domains"].contains (args.head?.getD "") then "law.snapshot/2" else "law.snapshot/1"
   let header := [("format",toJson format),("operation",toJson args.head?)]
   match ← (saved load args).toBaseIO with
   | .ok (books,result) =>

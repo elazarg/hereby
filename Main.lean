@@ -320,12 +320,15 @@ def main (args : List String) : IO UInt32 := do
       IO.print s
       return 0
     if let cmd :: file :: other :: q :: flags := args then
-      if cmd == "review" || cmd == "distinguish" then
+      if ["review","domains","distinguish"].contains cmd then
         let json := flags.getLast? == some "--json"
         let policy ← getResult (comparisonOptions (if json then flags.dropLast else flags))
         let l ← loadSource read file
         let r ← loadSource read other
-        if cmd == "review" then
+        if cmd == "domains" then
+          let (_,report) ← getResult (Evaluation.text (Review.admissionChecked l r q policy))
+          IO.println (if json then (Output.admissionJson report).compress else Output.admissionText report)
+        else if cmd == "review" then
           let report ← getResult (Review.ofBooks l r q policy)
           IO.println (if json then (Output.reviewJson report).compress else Output.reviewText report)
         else

@@ -59,14 +59,19 @@ structure ScopeWitness where
   settings : List (Parameter × Bool)
   outcomes : List (Atom × Bool)
 
-private def scopeWitness (admit reject : Model) (targets : List Atom) (ps : List Parameter)
-    (change : Tree) : Evaluation (Option ScopeWitness) := do
+private def recordDiff (admit reject : Model) (ps : List Parameter)
+    (change : Tree) : Evaluation (Option (List (Parameter × Bool))) := do
   let some path := change.witness | return none
   let w := fun p => (path.lookup p).getD (Options.base {} p)
   unless admit.admissible.eval w && !reject.admissible.eval w do
     throw (Failure.rejected .replay "domain comparison failed replay")
-  let answers := admit.run w
-  return some ⟨ps.map (fun p => (p,w p)), targets.map fun a => (a,answers (.cell a))⟩
+  return some (ps.map (fun p => (p,w p)))
+
+private def scopeWitness (admit reject : Model) (targets : List Atom) (ps : List Parameter)
+    (change : Tree) : Evaluation (Option ScopeWitness) := do
+  let some settings ← recordDiff admit reject ps change | return none
+  let answers := admit.run fun p => (settings.lookup p).getD (Options.base {} p)
+  return some ⟨settings, targets.map fun a => (a,answers (.cell a))⟩
 
 structure Report where
   relation : String
@@ -99,18 +104,21 @@ private def result (m n : Model) (common : Tree) (target : Atom) : Evaluation Re
     if c.disagreement != .result false then grounds := grounds.push (g,c)
   return ⟨outcome,target,grounds.toList⟩
 
+private def rosterDiff (left right : List Atom) :=
+  let old := Std.HashSet.ofList left
+  let new := Std.HashSet.ofList right
+  (left.filter (!new.contains ·),right.filter (!old.contains ·),left.filter new.contains)
+
 private def evaluate (m n : Model) (name : String) (binding : Alignment) : Evaluation Report := do
   let targets := fun (book : Model) => book.outputs.filter (·.name == name)
   let left := targets m
   let right := targets n
   if left.isEmpty || right.isEmpty then throw (Failure.invalid .comparison s!"expected {name} as an output of both books")
   let d ← domainsChecked m n
-  let old := Std.HashSet.ofList left
-  let new := Std.HashSet.ofList right
-  let shared := left.filter new.contains
+  let (removed,added,shared) := rosterDiff left right
   let rows ← shared.mapM fun a => (result m n d.common a).mapError (Failure.under a.text)
   let ps := binding.shared ++ binding.beforeOnly ++ binding.afterOnly
-  return ⟨name,d,binding,left.filter (!new.contains ·),right.filter (!old.contains ·),rows,
+  return ⟨name,d,binding,removed,added,rows,
     ← scopeWitness m n left ps d.lost, ← scopeWitness n m right ps d.gained⟩
 
 /-- A low-level comparison of models that already use the same coordinates.
@@ -133,19 +141,61 @@ def Pair.reportChecked (pair : Pair) : Evaluation Report :=
 
 def Pair.report (pair : Pair) := Evaluation.text pair.reportChecked
 
-def prepareChecked (a b : Compose.Assembly) (name : String) (policy : Policy := {})
-    (target : Option Atom := none) : Evaluation Pair := do
+private def prepareUsing (a b : Compose.Assembly) (name : String) (policy : Policy)
+    (load : Book → Evaluation Model) : Evaluation Pair := do
   Evaluation.validate .comparison (checkOutput a b name)
   let after ← Evaluation.validate .comparison (policy.apply a.book b.book)
-  let load := fun (book : Book) => do
-    if let some t := target then
-      unless t.name == name do throw (Failure.invalid .comparison s!"expected {name}, got {t}")
-      book.buildForChecked [t]
-    else book.buildRelationsChecked [name]
   let m ← (load a.book).mapError (Failure.under "before")
   let n ← (load after).mapError (Failure.under "after")
   let binding ← Evaluation.validate .comparison (checkEvidence a.book after m n name policy)
   return ⟨name,m,n,after,binding⟩
+
+def prepareChecked (a b : Compose.Assembly) (name : String) (policy : Policy := {})
+    (target : Option Atom := none) : Evaluation Pair :=
+  prepareUsing a b name policy fun book => do
+    if let some t := target then
+      unless t.name == name do throw (Failure.invalid .comparison s!"expected {name}, got {t}")
+      book.buildForChecked [t]
+    else book.buildRelationsChecked [name]
+
+/-- Ordered carriers of the output roles. The nullary product has one tuple. -/
+structure Roster where
+  columns : List (List String)
+
+private def roster (b : Book) (name : String) : Except String Roster := do
+  let some r := b.relations.find? (·.name == name) | throw s!"missing output {name}"
+  return ⟨← r.roles.mapM (fun (_,t) => b.domain t)⟩
+
+def Roster.tuples (r : Roster) (name : String) : List Atom :=
+  let rows := r.columns.foldr (fun col rest => col.flatMap fun v => rest.map (v :: ·)) [[]]
+  rows.map (Atom.mk name)
+
+/-- A distinct request. No field can be mistaken for outcome or support agreement. -/
+structure DomainReport where
+  relation : String
+  domains : Domains
+  alignment : Alignment
+  beforeRoster : Roster
+  afterRoster : Roster
+  removed : List Atom
+  added : List Atom
+  commonTuples : List Atom
+  lostWitness : Option (List (Parameter × Bool))
+  gainedWitness : Option (List (Parameter × Bool))
+
+/-- Validate both books, retaining only admission as a computation root.
+    Extract the roster from the declarations even when no output is linked. -/
+def admissionChecked (a b : Compose.Assembly) (name : String) (policy : Policy := {}) :
+    Evaluation (Pair × DomainReport) := do
+  let pair ← prepareUsing a b name policy (·.buildForChecked [])
+  let l ← Evaluation.validate .comparison (roster a.book name)
+  let r ← Evaluation.validate .comparison (roster pair.afterBook name)
+  let (removed,added,shared) := rosterDiff (l.tuples name) (r.tuples name)
+  let d ← domainsChecked pair.left pair.right
+  let binding := pair.binding
+  let ps := binding.shared ++ binding.beforeOnly ++ binding.afterOnly
+  return (pair,⟨name,d,binding,l,r,removed,added,shared,
+    ← recordDiff pair.left pair.right ps d.lost, ← recordDiff pair.right pair.left ps d.gained⟩)
 
 def prepare (a b : Compose.Assembly) (name : String) (policy : Policy := {})
     (target : Option Atom := none) :=

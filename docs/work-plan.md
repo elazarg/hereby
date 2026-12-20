@@ -12,7 +12,7 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W02](#w02) | Detect an empty contract and expose what ran | — | Done | Verification |
 | [W03](#w03) | Carry typed failures to the command boundary | — | Review | Query interface |
 | [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Review | Linking |
-| [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Active | Comparison |
+| [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Review | Comparison |
 | [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Active | Query interface |
 | [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Active | Evaluation |
 | [W08](#w08) | Automate a reproducible baseline | — | Review | Integration |
@@ -87,7 +87,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W03
 
-[Failure reports](amendments.md#failure-reports) now come from [typed reasons](../Law/Failure.lean). Checks include equal messages with distinct causes, invalid and misleading labels, file loading, contradictory assumptions, limits in four phases, timeouts and missing or rejected solver evidence. [Saved commands](../LawCLI/Snapshot.lean) and [verification](../LawSearch/Verify.lean) use the same fields.
+[Failure reports](amendments.md#failure-reports) now come from [typed reasons](../Law/Failure.lean) (`d21d5aa`). Checks include equal messages with distinct causes, invalid and misleading labels, file loading, contradictory assumptions, limits in four phases, timeouts and missing or rejected solver evidence. [Saved commands](../LawCLI/Snapshot.lean) and [verification](../LawSearch/Verify.lean) use the same fields.
 
 **Classify failures where they arise.** Replace the diagnostic matching in [Main.snapshotStatus](../Main.lean) with a typed reason carried through loading, building, querying and replay. Include the stage and relevant subject, requested size and bound where known. Render prose at the edge.
 
@@ -104,6 +104,8 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 - Compare attainable values and conditions against the full build on small books with counts, negative weights, restrictions, varied clauses and nested alternatives. Include an unrelated invalid declaration to catch accidental weakening of validation.
 
 ### W05
+
+[Domain comparisons](amendments.md#comparing-admission-alone) use the checked declarations and admission-only model. The [independent checker tests](../checks/test-domains.cjs) include the disjoint 17-input scoped verdict, opposing decisions on identical domains, changed carriers, typed findings, damaged reports and admission itself over budget.
 
 **Separate domain comparison from complete review.** Use [Review.domains](../Law/Review.lean) for a request that needs only admission, roster differences and records demonstrating the differences. Expose a separate domain request. Select admission dependencies before linking the result tables and obtain the roster from the checked interface. Document the choice in [the interchange guide](amendments.md) and implement it in [Output](../Law/Output.lean) and the [checker](../checks/snapshot.cjs) together.
 

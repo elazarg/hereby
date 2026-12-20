@@ -51,7 +51,7 @@ function groundPorts(row) {
 }
 // Reject a damaged program before reducing a single boolean. In JavaScript
 // a missing register can silently count as false, or disappear from an AND.
-function validateProgram(m) {
+function validateProgram(m,inputsOnly=false) {
   assert.equal(m.version,1,'unknown program version');
   const n=m.params.length;
   unique(m.params.map(p=>[key(param(p)),p]));
@@ -78,7 +78,8 @@ function validateProgram(m) {
     for(const child of x.slice(3))expr(child,end);
   }
   expr(m.allowed,n);
-  m.code.forEach((x,i)=>expr(x,n+i));
+  m.code.forEach((x,i)=>expr(x,inputsOnly?n:n+i));
+  if(inputsOnly)assert(m.params.every(p=>p.kind==='finding'||p.kind==='pending'),'expected input parameters');
   const port=x=>address(x,n+m.code.length,n);
   function bindings(pairs) {
     unique(pairs.map(pair=>{
@@ -90,6 +91,7 @@ function validateProgram(m) {
   for(const r of m.relations) {
     assert(typeof r.name==='string'&&r.name.length>0,'relation name');
     bindings(r.roles);
+    if(inputsOnly)assert.deepEqual(r.rows,[],'admission program includes output rows');
     for(const row of r.rows) {
       assert(row.args.length===r.roles.length&&row.args.every(x=>typeof x==='string'),'tuple arity');
       port(row.port);
@@ -137,22 +139,27 @@ function sameKeys(actual,expected) {
 }
 function binding(s) {
   assert(['law.snapshot/1','law.snapshot/2'].includes(s.format),'unknown format');
-  assert.equal(s.operation,'review');
+  const typed=s.format==='law.snapshot/2', domains=s.operation==='domains';
+  assert(s.operation==='review'||(typed&&domains),'unknown comparison operation');
   assert.equal(s.books.length,2);
-  const typed=s.format==='law.snapshot/2';
   for(const b of s.books) {
     assert.equal(Object.hasOwn(b,'declarations'),typed,'declaration version mismatch');
-    validateProgram(b.program);
+    assert.equal(Object.hasOwn(b,'roster'),domains,'roster operation mismatch');
+    validateProgram(b.program,domains);
   }
   const [l,r]=s.books.map(b=>keys(b.program));
   const result={relation:s.result.relation,
-    revisions:s.books.map(({source,interface:signature,libraries,declarations,program}) =>
-      createHash('sha256').update(JSON.stringify(typed?[source,signature,libraries,declarations,program]:
-        [source,signature,libraries])).digest('hex')),
+    revisions:s.books.map(({source,interface:signature,libraries,declarations,program,roster}) => {
+      const fields=[source,signature,libraries];
+      if(typed)fields.push(declarations,program);
+      if(domains)fields.push(roster);
+      return createHash('sha256').update(JSON.stringify(fields)).digest('hex');
+    }),
     shared:l.filter(k=>r.includes(k)).sort().map(k=>JSON.parse(k)),
     beforeOnly:l.filter(k=>!r.includes(k)).sort().map(k=>JSON.parse(k)),
     afterOnly:r.filter(k=>!l.includes(k)).sort().map(k=>JSON.parse(k))};
   if(typed)result.findings=correspondence(s,result);
+  if(domains)result.operation='domains';
   return result;
 }
 function question(op,r,m) {
@@ -195,6 +202,123 @@ function question(op,r,m) {
   assert(count>0,'empty answer domain');
   return {target:r.target,settings:count};
 }
+function replay(programs,ids,w,condition) {
+  const state=unique(w.settings.map(p=>[key(p),p.value]));
+  for(const [k,v] of state)assert(ids.includes(k)&&typeof v==='boolean','bad witness binding');
+  assert(tree(condition,state),'witness outside difference');
+  return programs.map(m=>run(m,state));
+}
+// Validation guarantees that allowed reads only parameters. Addresses
+// are the only numbers in an expression (weights are strings). Compact
+// them once so each setting costs only the size of the admission test.
+function admissionProgram(m) {
+  const used=new Map();
+  function compact(x) {
+    if(Array.isArray(x))return x.map(compact);
+    if(typeof x!=='number')return x;
+    if(!used.has(x))used.set(x,used.size);
+    return used.get(x);
+  }
+  const allowed=compact(m.allowed), params=[...used.keys()].map(i=>m.params[i]);
+  return {version:m.version,params,allowed,code:[]};
+}
+function compareAdmission(r,programs,ids,outputs) {
+  // Enumerate admission once. Its answer cannot depend on parameters
+  // read only by particular outcomes.
+  const [left,right]=programs.map(admissionProgram);
+  const domain={common:0,lost:0,gained:0};
+  const admission=[...new Set(programs.flatMap(m=>keys(m,{},[])))];
+  ids??=admission;
+  decisions(admission,[r.beforeDomain,r.afterDomain,r.domain,r.lost,r.gained]);
+  each(admission,state=>{
+    const l=run(left,state), h=run(right,state);
+    assert.equal(tree(r.beforeDomain,state),!!l);
+    assert.equal(tree(r.afterDomain,state),!!h);
+    assert.equal(tree(r.domain,state),!!l&&!!h);
+    assert.equal(tree(r.lost,state),!!l&&!h);
+    assert.equal(tree(r.gained,state),!!h&&!l);
+    if(l&&h)domain.common++; else if(l)domain.lost++; else if(h)domain.gained++;
+  });
+  // Only a full review counts the completions of outcome-only dimensions.
+  for(const field of Object.keys(domain)) {
+    const n=BigInt(domain[field]) << BigInt(ids.length-admission.length);
+    domain[field]=n<=Number.MAX_SAFE_INTEGER?Number(n):n.toString();
+  }
+  for(const k of ['lost','gained']) {
+    const w=r[k+'Witness'];
+    if(!domain[k]){assert.equal(w,null);continue}
+    sameKeys(w.settings.map(key),ids);
+    const [l,h]=replay(programs,ids,w,r[k]);
+    if(outputs) {
+      const outcomes=(bits,t)=>bits&&Object.fromEntries([...t].map(([k,a])=>[k,bits[a.port]]));
+      assert.deepEqual(w.before,outcomes(l,outputs[0]));
+      assert.deepEqual(w.after,outcomes(h,outputs[1]));
+    } else {
+      sameKeys(Object.keys(w),['settings','beforeAdmitted','afterAdmitted']);
+      for(const p of w.settings)assert.equal(Object.keys(p).length,2,'unexpected witness setting');
+      assert.equal(w.beforeAdmitted,!!l);
+      assert.equal(w.afterAdmitted,!!h);
+    }
+  }
+  return domain;
+}
+// A domains snapshot has no output rows. Derive the atoms from the
+// ordered carriers, including the single empty tuple at arity zero.
+function product(book,relation,reported) {
+  const {roster,program,declarations}=book;
+  const headers=new Map(program.relations.map(r=>[r.name,r.roles]));
+  const outputs=Object.entries(declarations.ports).filter(([,p])=>!p.input);
+  sameKeys(headers.keys(),outputs.map(([name])=>name));
+  for(const [name,p] of outputs)assert.deepEqual(headers.get(name),p.columns.roles,'output roles');
+  const roles=headers.get(relation);
+  assert(Array.isArray(roster)&&roster.length===roles.length,'roster arity');
+  // Bound both the number and total size of generated strings by data
+  // already present. A tiny forged roster can describe 2^n long tuples.
+  const length=xs=>xs.reduce((n,s)=>n+s.length,0);
+  let count=1;
+  const sorts=new Map();
+  for(const [i,axis] of roster.entries()) {
+    assert(Array.isArray(axis)&&axis.length&&axis.every(x=>
+      typeof x==='string'&&x.length&&!/[(),]/u.test(x)),'invalid carrier');
+    assert.equal(new Set(axis).size,axis.length,'duplicate carrier value');
+    const sort=roles[i][1];
+    if(sorts.has(sort))assert.deepEqual(axis,sorts.get(sort),'inconsistent carrier');
+    sorts.set(sort,axis);
+    count*=axis.length;
+    assert(count<=reported.length,'too many tuples for report');
+  }
+  assert.equal(count,reported.length,'tuple count');
+  const fixed=relation.length+2+2*Math.max(0,roster.length-1);
+  const size=roster.reduce((n,xs)=>n+length(xs)*(count/xs.length),count*fixed);
+  assert.equal(size,length(reported),'tuple text size');
+  const atoms=new Set(), args=[];
+  for(let i=0;i<count;i++) {
+    let n=i;
+    for(let j=roster.length-1;j>=0;j--) {
+      const xs=roster[j];
+      args[j]=xs[n%xs.length];
+      n=Math.floor(n/xs.length);
+    }
+    atoms.add(relation+'('+args.join(', ')+')');
+  }
+  return atoms;
+}
+function domains(r,books) {
+  sameKeys(Object.keys(r),['coverage','relation','alignment','beforeDomain','afterDomain','domain',
+    'lost','gained','removed','added','commonTuples','lostWitness','gainedWitness']);
+  assert.equal(r.coverage,'admission');
+  sameKeys(Object.keys(r.alignment),['shared','beforeOnly','afterOnly','findings']);
+  for(const xs of [r.commonTuples,r.removed,r.added])
+    assert(Array.isArray(xs)&&xs.every(x=>typeof x==='string'),'expected atom list');
+  const a=product(books[0],r.relation,r.commonTuples.concat(r.removed));
+  const b=product(books[1],r.relation,r.commonTuples.concat(r.added));
+  sameKeys(r.commonTuples,[...a].filter(k=>b.has(k)));
+  sameKeys(r.removed,[...a].filter(k=>!b.has(k)));
+  sameKeys(r.added,[...b].filter(k=>!a.has(k)));
+  const counts=compareAdmission(r,books.map(b=>b.program));
+  assert(counts.common||(counts.lost&&counts.gained),'empty admission domain');
+  return {...counts,coverage:r.coverage,commonTuples:r.commonTuples,removed:r.removed,added:r.added};
+}
 function review(r,programs) {
   const [left,right]=programs, [a,b]=programs.map(rows);
   const ids=[...new Set(programs.flatMap(m=>keys(m)))];
@@ -206,24 +330,7 @@ function review(r,programs) {
   sameKeys(r.removed,[...a.keys()].filter(k=>!b.has(k)));
   sameKeys(r.added,[...b.keys()].filter(k=>!a.has(k)));
   assert([...targets.keys(),...r.removed,...r.added].every(k=>k.startsWith(r.relation+'(')));
-  // Enumerate admission once. Its answer cannot depend on parameters
-  // read only by particular outcomes. Count those free completions exactly.
-  const domain={common:0,lost:0,gained:0}, changes=new Set();
-  const admission=[...new Set(programs.flatMap(m=>keys(m,{},[])))];
-  decisions(admission,[r.beforeDomain,r.afterDomain,r.domain,r.lost,r.gained]);
-  each(admission,state=>{
-    const l=run(left,state), h=run(right,state);
-    assert.equal(tree(r.beforeDomain,state),!!l);
-    assert.equal(tree(r.afterDomain,state),!!h);
-    assert.equal(tree(r.domain,state),!!l&&!!h);
-    assert.equal(tree(r.lost,state),!!l&&!h);
-    assert.equal(tree(r.gained,state),!!h&&!l);
-    if(l&&h)domain.common++; else if(l)domain.lost++; else if(h)domain.gained++;
-  });
-  for(const field of Object.keys(domain)) {
-    const n=BigInt(domain[field]) << BigInt(ids.length-admission.length);
-    domain[field]=n<=Number.MAX_SAFE_INTEGER?Number(n):n.toString();
-  }
+  const domain=compareAdmission(r,programs,ids,[a,b]), changes=new Set();
   // A tuple and its grounds need only the inputs reachable on either
   // side of that tuple, including the two admission tests. Equal supports
   // reuse one replay. Never infer the support from the report being checked.
@@ -258,51 +365,37 @@ function review(r,programs) {
       }
     });
   }
-  function replay(w,condition) {
-    const state=unique(w.settings.map(p=>[key(p),p.value]));
-    for(const [k,v] of state)assert(ids.includes(k)&&typeof v==='boolean','bad witness binding');
-    assert(tree(condition,state),'witness outside difference');
-    return programs.map(m=>run(m,state));
-  }
   for(const {tests} of groups.values())for(const [x,i,j] of tests)if(x) {
     if('label' in x)assert(changes.has(x),'spurious ground');
     if(!changes.has(x)){assert.equal(x.witness,null);continue}
     const required=new Set([...keys(left,{},[i]),...keys(right,{},[j])]);
     sameKeys(x.witness.settings.map(key),required);
-    const [l,h]=replay(x.witness,x.disagreement);
+    const [l,h]=replay(programs,ids,x.witness,x.disagreement);
     assert(l&&h);
     assert.equal(x.witness.before,read(l,i));
     assert.equal(x.witness.after,read(h,j));
     assert.notEqual(x.witness.before,x.witness.after);
-  }
-  for(const k of ['lost','gained']) {
-    const w=r[k+'Witness'];
-    if(!domain[k]){assert.equal(w,null);continue}
-    sameKeys(w.settings.map(key),ids);
-    const [l,h]=replay(w,r[k]);
-    const outcomes=(bits,t)=>bits&&Object.fromEntries([...t].map(([k,a])=>[k,bits[a.port]]));
-    assert.deepEqual(w.before,outcomes(l,a));
-    assert.deepEqual(w.after,outcomes(h,b));
   }
   return {...domain,comparison:!domain.common?'disjoint':!targets.size?'no common tuples':
     changes.size?'changed':'agree on overlap',changedAnswers:r.results.filter(x=>changes.has(x)).length,
     changedGrounds:r.results.flatMap(x=>x.grounds).length,added:r.added,removed:r.removed};
 }
 function check(s,alignment) {
-  assert(s.format==='law.snapshot/1'||(s.operation==='review'&&s.format==='law.snapshot/2'),'unknown format');
+  const comparison=s.operation==='review'||s.operation==='domains';
+  assert(s.format==='law.snapshot/1'||(comparison&&s.format==='law.snapshot/2'),'unknown format');
   assert.equal(s.status,'ok','no answer to check');
   for(const b of s.books) {
     for(const field of ['source','interface'])assert(typeof b[field]==='string' && b[field].trim(),field);
     assert(Array.isArray(b.libraries) && b.libraries.every(x=>typeof x==='string'),'libraries');
   }
   const programs=s.books.map(b=>b.program);
-  if(s.operation==='review') {
+  if(comparison) {
     assert.equal(programs.length,2);
     assert(alignment,'review the proposed alignment first');
     assert.deepEqual(binding(s),alignment,'alignment or revisions differ');
     for(const k of ['shared','beforeOnly','afterOnly'])
       sameKeys(s.result.alignment[k].map(key),alignment[k].map(v=>JSON.stringify(v)));
-    return review(s.result,programs);
+    return s.operation==='domains'?domains(s.result,s.books):review(s.result,programs);
   }
   assert(['ask','why'].includes(s.operation)&&programs.length===1);
   validateProgram(programs[0]);

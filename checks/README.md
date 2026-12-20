@@ -6,7 +6,7 @@ In **Actions → Stability → Run workflow**, select any combination below. Eac
 
 | Job | Local command | Additional checks |
 | --- | --- | --- |
-| `reader` | `bash checks/stability.sh --reader` | Components, [v1 and v2 replay](test-snapshot.cjs), [evidence checks](test-correspondence.cjs), editions, browser and interviews |
+| `reader` | `bash checks/stability.sh --reader` | Components, [v1 and v2 replay](test-snapshot.cjs), [admission](test-domains.cjs), [evidence checks](test-correspondence.cjs), editions, browser and interviews |
 | `legacy` | `bash checks/stability.sh --legacy` | Differential comparison with [the archived package](../archive/v1/README.md) |
 | `sqlite` | `bash checks/stability.sh --external` | Independent [SQLite calendar comparison](../examples/calendar/README.md#an-independent-calculation) |
 | `research` | `bash checks/stability.sh --research` | SAT and diagram comparisons and the [selected experiments](../docs/roadmap.md#0--reproduce-the-baseline) |

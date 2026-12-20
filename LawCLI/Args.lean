@@ -32,9 +32,10 @@ law plan BOOK actions [report ...]
 law reports BOOK actions [report ...] [--json]
 law inquire BOOK actions [report ...] [--json]
 law distinguish BOOK OTHER 'result(args)' [ALIGNMENT] [--json]
+law domains BOOK OTHER relation [ALIGNMENT] [--json]
 law review BOOK OTHER relation [ALIGNMENT] [--json]
 ALIGNMENT = [--share finding | --separate finding] ...
-law snapshot (ask BOOK 'result(args)' OPTIONS | why BOOK 'result(args)' OPTIONS | review BOOK OTHER relation [ALIGNMENT])"
+law snapshot (ask BOOK 'result(args)' OPTIONS | why BOOK 'result(args)' OPTIONS | (review | domains) BOOK OTHER relation [ALIGNMENT])"
 
 def options : List String → Except String Law.Options
   | [] => return {}

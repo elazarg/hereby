@@ -23,7 +23,7 @@ Use `distinguish` for one tuple. It checks the same output signature, evidence a
 
 **Inspect the evidence on both sides.** Run `law types BEFORE` and `law types AFTER`. Trace the target with `law trace BOOK RELATION` and inspect the assumptions. Check the roles, units, subjects, finding names and witness bindings that a comparison treats as shared. The checker now rejects the [days and euros example](review.md#shared-names-can-hide-incompatible-evidence), even for an output with no arguments. Two compatible fields may still describe different events. Qualify independent names or supply an explicit conversion before comparing.
 
-When the domains are disjoint, there are no outcomes to compare. `distinguish` reports that there is no common admissible world. A complete `review` also computes each side's own answers and can [exceed its limit](review.md#unrelated-work-can-exhaust-the-budget) even then. Inspect `possible` on each book to see the two restrictions separately.
+When the domains are disjoint, there are no outcomes to compare. `distinguish` reports that there is no common admissible world. A complete `review` also computes each side's own answers and can [exceed its limit](review.md#unrelated-work-can-exhaust-the-budget) even then. Use `domains` to compare admission alone, or inspect `possible` on each book separately.
 
 ### When a finding moves
 
@@ -66,6 +66,25 @@ BOOK
 
 The amendment loses exactly `¬?x`. On the remaining records both versions say yes. The new answer can be stored as `true` because the accompanying domain requires `?x`. Ignoring that domain would make the new version appear to accept a record it excludes.
 
+## Comparing admission alone
+
+Use `domains` when the question is which records the two books admit or which tuples each book can name. For the preceding example, run the following in the same shell.
+
+```sh
+"$law" domains "$work/full.law" "$work/limited.law" ok
+"$law" snapshot domains "$work/full.law" "$work/limited.law" ok > "$work/domain.json"
+node checks/snapshot.cjs "$work/domain.json" --propose > "$work/domain-alignment.json"
+cat "$work/domain-alignment.json"
+```
+
+Inspect the two revisions and the proposed correspondence. After accepting that mapping, run `node checks/snapshot.cjs "$work/domain.json" "$work/domain-alignment.json"`. It finds one shared record, one lost record and one shared tuple, `ok()`. The finding `x` appears only on the new side of this alignment because only the new assumption depends on it. A complete review uses `x` on both sides.
+
+Both books still pass whole-book validation, including missing references, units and illegal cycles. The engine links the admission test without any outcome roots. A clause about 17 uncertain observations can exceed the reference limit on `review` even when the domain difference depends on one bit. The [regression](../checks/test-domains.cjs) includes such a clause inside `across`. Admission itself still has a 16-parameter joint bound. A contradiction on either side is an error.
+
+`domains --json` carries `coverage: "admission"`, the relation, the two domains, their intersection and differences, `alignment` and three lists of tuples, `removed`, `added` and `commonTuples`. Each nonempty difference includes settings and both replayed admission decisions, `beforeAdmitted` and `afterAdmitted`. An empty difference has a null witness. There is no `results` field. Two books with opposite verdicts can have the same admission report. Use `review` for verdicts or grounds.
+
+A saved `domains` query also includes `roster` on each side, an ordered list of carriers, one per role. The nullary case has no roles and one tuple. The [checker](../checks/snapshot.cjs) reconstructs the product, verifies the lists and replays admission. It checks only the parameters read by the assumptions. A domain alignment cannot approve a complete review.
+
 ## Reading a review in another program
 
 | Field in `review --json` | Interpretation |
@@ -84,7 +103,7 @@ See [Review.lean](../Law/Review.lean) for the comparison, [Output.lean](../Law/O
 
 ## Saving and replaying a result
 
-Use `snapshot` to retain a complete query for another reader. It accepts `ask`, `why` and `review` with their usual query options. The example below uses the repository root and a temporary directory.
+Use `snapshot` to retain a complete query for another reader. It accepts `ask`, `why`, `domains` and `review` with their usual query options. The example below uses the repository root and a temporary directory.
 
 ```sh
 law=.lake/build/bin/law
@@ -102,19 +121,20 @@ Review the correspondence before accepting it. The proposal lists the relation, 
 node checks/snapshot.cjs "$work/report.json" "$work/alignment.json"
 ```
 
-This gives one changed answer and three changed direct applications. A verdict-only consumer misses two of those applications at the bridge. A proposed correspondence carries no authority of its own. Supplying it is an explicit acceptance of identity by name. Each revision is a SHA-256 digest of a JSON array serialized with JavaScript `JSON.stringify`. Both versions start with the canonical source, interface and ordered library descriptions. Version 2 appends the typed declarations and the program, in that order. It pins those inputs, without certifying the judgment that the mapping is appropriate.
+This gives one changed answer and three changed direct applications. A verdict-only consumer misses two of those applications at the bridge. A proposed correspondence carries no authority of its own. Supplying it is an explicit acceptance of identity by name. Each revision is a SHA-256 digest of a JSON array serialized with JavaScript `JSON.stringify`. Both versions start with the canonical source, interface and ordered library descriptions. Version 2 appends the typed declarations and the program, in that order. A `domains` request also appends the roster and marks the operation in the alignment. It pins those inputs, without certifying the judgment that the mapping is appropriate.
 
 ### Snapshot formats
 
-Questions retain `law.snapshot/1`. Reviews use `law.snapshot/2`. The [v1](../checks/fixtures/v1) and [v2](../checks/fixtures/v2) examples describe the same two revisions and yield the same answer and ground changes. Retain each with its own approved alignment. Rebuild a review from its assembly to obtain the stronger checks.
+Questions retain `law.snapshot/1`. Reviews and domain comparisons use `law.snapshot/2`. The [v1](../checks/fixtures/v1) and [v2](../checks/fixtures/v2) examples describe the same two revisions and yield the same answer and ground changes. Retain each with its own approved alignment. Rebuild a review from its assembly to obtain the stronger checks.
 
 A v2 comparison saves each side's port declarations, witness types and original finding names. The program uses the effective names while the source keeps the originals. The proposal records finding choices and binds the programs and declarations as well as the source, interface and library descriptions. The [independent identity check](../checks/correspondence.cjs) compares these declarations, including the signed uses in the program. It cannot reconstruct library implementations, prove that the supplied declarations follow from the files or decide that two observations refer to the same event. Historical v1 replay checks the earlier role and program guarantees only.
 
 The envelope carries `format`, `operation` and `status`. Success includes `books` in command order and `result`. Each book has the canonical assembled `source` including evidence and assumptions, its `interface` including inferred units, `libraries` with bound concept identities and a focused version 1 `program`. Keep the snapshot private when the record is private. Flattening preserves executable meaning. Retain the original files separately for editorial attribution, translations, contract review and version lineage.
 
 - An answer uses the [full question fields](books.md) including the projected domain, free parameters and options. A `why` also includes all direct applications before quantification.
-- A comparison uses the fields above. Each changed ground has its own `witness` with the truth of the application. This can change when the enclosing tuple has a null witness.
-- `lostWitness` and `gainedWitness` are null exactly when their difference is empty. Each example records the settings, an object mapping every tuple on the admitting side to its Boolean outcome and null on the excluded side. A false value and exclusion have different meanings. The same fields are available as additive changes in ordinary `review --json`.
+- A `domains` report uses the [admission fields](#comparing-admission-alone) above.
+- A complete `review` uses the fields above. Each changed ground has its own `witness` with the truth of the application. This can change when the enclosing tuple has a null witness.
+- In a complete review `lostWitness` and `gainedWitness` are null exactly when their difference is empty. Each example records the settings, an object mapping every tuple on the admitting side to its Boolean outcome and null on the excluded side. A false value and exclusion have different meanings. The same fields are available as additive changes in ordinary `review --json`.
 - A handled failure exits 1 and carries the reason in `status`, a structured `failure` and a human-readable `diagnostic`. No `result` is present. See [failure reports](#failure-reports). An open cell or uncovered subject can occur inside a successful result.
 
 The [independent checker](../checks/snapshot.cjs) uses the [reader interpreter](../views/circuit.js) without invoking Lean. It checks program versions, register references, operator arities, integer weights, tuple roles, ground identities, witness bindings, option lists and decision branches before replay. It enumerates at most 16 bits in total for one saved question, counting both free and quantified inputs. For a review it follows the program backwards to identify the inputs of the two admission tests, then the inputs of each common tuple and its grounds on both sides. Each such group must fit the 16-bit bound. A report cannot hide a dependency by leaving it out of a decision tree.

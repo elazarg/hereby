@@ -22,9 +22,10 @@ function port(book,name) {
 }
 
 // Atoms in the interchange have the canonical name(arg, ...) notation.
-// Token names in the compact language cannot contain spaces or parentheses.
+// Use the declared name verbatim. JavaScript's whitespace class also
+// includes characters that are valid inside a compact identifier.
 function cell(book,text,input) {
-  const match=/^([^()\s]+)\(([^()]*)\)$/u.exec(text);
+  const match=/^([^()]+)\(([^()]*)\)$/u.exec(text);
   assert(match,'invalid cell '+text);
   const name=match[1], p=port(book,name);
   if(input!==undefined)assert.equal(p.input,input,'wrong port kind');

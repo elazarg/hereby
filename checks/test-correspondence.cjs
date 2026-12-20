@@ -39,6 +39,9 @@ function corrupt(s,edit) {
 }
 try {
   const units=(u,statement,role='t')=>book('type T = 1\nunit T = '+u+'\ninput provided('+role+':T) open\n'+statement);
+  const name='signed\u00a0copy';
+  const unicode=book('input '+name+'() open\ndefine ok()\n  under Sign if '+name+'()');
+  assert.equal(compare(unicode,unicode).result.alignment.shared[0].pending,name+'()');
   const direct='define ok()\n  under Available if provided(@1)';
   const day=units('day',direct), money=units('EUR',direct);
   const different=/incompatible evidence.*provided.*day.*EUR/;

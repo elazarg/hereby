@@ -36,6 +36,7 @@ python3 -B examples/calendar/check.py
 python3 -B examples/environment/check.py
 python3 -B examples/issues/check.py "${israel[@]}"
 python3 -B examples/challenges/check.py
+if "$research"; then examples/relations/check.sh; else examples/relations/check.sh --reference; fi
 
 if "$legacy"; then
   bash checks/compare.sh

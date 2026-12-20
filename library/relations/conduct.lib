@@ -1,0 +1,4 @@
+concept conduct.directed@1
+sorts Subject Actor Recipient Time
+rules conduct.law
+contract conduct.contract

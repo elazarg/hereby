@@ -1,0 +1,14 @@
+define identified(r:Review)
+define entitledHolder(p:Holder,i:Item,t:Time)
+define custody(r:Review)
+define ownerCapacity(r:Review)
+
+define selection(r:Review)
+  under "Every coordinate has one value" if identified(r) and count p:Holder (holder(r,p)) = 1 and count i:Item (item(r,i)) = 1 and count t:Time (observed(r,t)) = 1
+  under "An incomplete or ambiguous key cannot support either finding" if not identified(r) and not custody(r) and not ownerCapacity(r) and (not (count p:Holder (holder(r,p)) = 1) or not (count i:Item (item(r,i)) = 1) or not (count t:Time (observed(r,t)) = 1))
+define concurrence()
+  under "Holding and entitlement coincide" if every p:Holder (every i:Item (every t:Time ((entitledHolder(p,i,t) and holds(p,i,t) and entitled(p,i,t)) or (not entitledHolder(p,i,t) and (not holds(p,i,t) or not entitled(p,i,t))))))
+define holding(r:Review)
+  under "Custody agrees with the selected observation" if not identified(r) or every p:Holder (every i:Item (every t:Time (not holder(r,p) or not item(r,i) or not observed(r,t) or (custody(r) and holds(p,i,t) and entitled(p,i,t)) or (not custody(r) and (not holds(p,i,t) or not entitled(p,i,t))))))
+define capacity(r:Review)
+  under "Owner capacity agrees with the same observation" if not identified(r) or every p:Holder (every i:Item (every t:Time (not holder(r,p) or not item(r,i) or not observed(r,t) or (ownerCapacity(r) and owns(p,i,t) and asOwner(p,i,t)) or (not ownerCapacity(r) and (not owns(p,i,t) or not asOwner(p,i,t))))))

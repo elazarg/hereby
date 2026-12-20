@@ -1,0 +1,4 @@
+concept possession.snapshot@1
+sorts Review Holder Item Time
+rules possession.law
+contract possession.contract

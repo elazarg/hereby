@@ -1,0 +1,8 @@
+define matched(s:Subject,t:Time)
+define by(s:Subject,u:Time)
+define direction(s:Subject,t:Time)
+  under "A single authorised pair witnesses a match" if matched(s,t) and some p:Actor (some q:Recipient (performed(p,s,q,t) and route(s,p,q)))
+  under "Every authorised pair lacks an act" if not matched(s,t) and every p:Actor (every q:Recipient (not route(s,p,q) or not performed(p,s,q,t)))
+define cutoff(s:Subject,u:Time)
+  under "Inclusive and persistent" if by(s,u) and count t:Time (matched(s,t) and t <= u) > 0
+  under "No act yet" if not by(s,u) and every t:Time (not matched(s,t) or t > u)

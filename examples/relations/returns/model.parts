@@ -1,0 +1,24 @@
+use ../../../library/time/neighbours.lib as sessions expect order.neighbours@1
+bind sessions.Point Day
+bind sessions.selected sitting
+
+use ../../../library/relations/conduct.lib as handover expect conduct.directed@1
+bind handover.Subject Loan
+bind handover.Actor Person
+bind handover.Recipient Person
+bind handover.Time Day
+bind handover.route permitted
+bind handover.performed returned
+
+use ../../../library/relations/possession.lib as inventory expect possession.snapshot@1
+bind inventory.Review Loan
+bind inventory.Holder Person
+bind inventory.Item Object
+bind inventory.Time Day
+bind inventory.holder borrower
+bind inventory.item equipment
+bind inventory.observed checked
+bind inventory.holds holding
+bind inventory.entitled allowed
+bind inventory.owns title
+bind inventory.asOwner claimsAsOwner

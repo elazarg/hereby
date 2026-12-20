@@ -1,0 +1,56 @@
+# A camera and a lens have independent loans. Day numbers are sparse.
+type Day = 12, 3, 8, 4
+point Day = day
+type Loan = camera, lens, missing, disputed
+type Object = body, glass
+type Person = Ana, Bo, Cy
+
+input sitting(Day) closed
+yes sitting(3)
+vary sitting(8) = extra
+yes sitting(12)
+input permitted(Loan,Person,Person) closed
+yes permitted(camera,Ana,Bo)
+yes permitted(camera,Bo,Cy)
+yes permitted(lens,Ana,Cy)
+input returned(Person,Loan,Person,Day) closed
+# Right actor and recipient separately, but the wrong pair.
+yes returned(Ana,camera,Cy,3)
+yes returned(Ana,lens,Cy,3)
+yes returned(Cy,camera,Bo,4)
+vary returned(Ana,camera,Bo,8) = receipt
+yes returned(Bo,camera,Cy,12)
+
+input borrower(Loan,Person) closed
+input equipment(Loan,Object) closed
+input checked(Loan,Day) closed
+yes borrower(camera,Ana)
+yes equipment(camera,body)
+yes checked(camera,4)
+yes borrower(lens,Bo)
+yes equipment(lens,glass)
+yes checked(lens,4)
+yes borrower(missing,Ana)
+yes equipment(missing,body)
+yes borrower(disputed,Ana)
+yes equipment(disputed,body)
+yes checked(disputed,4)
+yes checked(disputed,8)
+
+input holding(Person,Object,Day) closed
+input allowed(Person,Object,Day) closed
+input title(Person,Object,Day) closed
+input claimsAsOwner(Person,Object,Day) closed
+yes holding(Ana,body,4)
+yes allowed(Ana,body,4)
+yes title(Bo,body,4)
+yes claimsAsOwner(Ana,body,4)
+yes holding(Bo,glass,4)
+yes allowed(Bo,glass,8)
+vary allowed(Bo,glass,4) = extension
+yes title(Bo,glass,4)
+yes claimsAsOwner(Bo,glass,4)
+
+# A local rule sets the return deadline at the next sitting after day 4.
+define punctual(s:Loan)
+  under "Return by the next sitting" for d:Day if sessions.following(d,@4) and handover.by(s,d)

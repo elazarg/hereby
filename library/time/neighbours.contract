@@ -1,0 +1,16 @@
+define first(d:Point)
+define last(d:Point)
+define previous(d:Point,a:Point)
+define following(d:Point,a:Point)
+
+define extremes()
+  under "No endpoints for an empty selection" if not some t:Point (selected(t)) and not some d:Point (first(d) or last(d))
+  under "One endpoint at each end" if some t:Point (selected(t)) and count d:Point (first(d)) = 1 and count a:Point (last(a)) = 1
+define bounds(d:Point)
+  under "Endpoints bound every selected point" if (not first(d) or (selected(d) and every t:Point (not selected(t) or d <= t))) and (not last(d) or (selected(d) and every t:Point (not selected(t) or t <= d)))
+define predecessors(a:Point)
+  under "One predecessor exactly when something precedes" if (count d:Point (previous(d,a)) = 1 and some t:Point (selected(t) and t < a)) or (not some d:Point (previous(d,a)) and not some t:Point (selected(t) and t < a))
+define successors(a:Point)
+  under "One successor exactly when something follows" if (count d:Point (following(d,a)) = 1 and some t:Point (selected(t) and a < t)) or (not some d:Point (following(d,a)) and not some t:Point (selected(t) and a < t))
+define nearest(a:Point)
+  under "Selected on the specified side and closest to the anchor" if every d:Point ((not previous(d,a) or (selected(d) and d < a and every t:Point (not selected(t) or t >= a or t <= d))) and (not following(d,a) or (selected(d) and a < d and every t:Point (not selected(t) or t <= a or d <= t))))

@@ -16,15 +16,18 @@ A shared definition fixes a computation. The importing book specifies what its p
 | [law.counterpart@1](correspondence/README.md) | Whether a corresponding record in another book satisfies a question | Pair identities, tests, coverage of the roster and related answers about missing records |
 | [requirements.all@1](relations/requirements.lib) | All members of a nonempty required set acted on the same matter | The required roster and evidence for one mode of participation |
 | [delivery.directed@1](relations/delivery.lib) | Dispatch and receipt by the addressee of the same item in the same event | Event identities, parties, items and evidence of dispatch, direction and receipt |
+| [conduct.directed@1](relations/conduct.lib) | An act for the subject with a matching actor and recipient, exactly at or by a time | The permitted pairs for each subject, dated acts and the choice of cutoff |
+| [possession.snapshot@1](relations/possession.lib) | Holding with entitlement and holding as owner with title, at one identified observation | The holder, item and time for each review, and separate evidence of all four conditions |
 | [time.transition@1](time/transition.lib) | Before or on/after a unique cutoff, with a separate identification test | One observation and transition per subject on the same numeric scale |
 | [order.strict@1](order.lib) | Strict ascending order on a numeric scale | The scale, the timestamps and the choice of events |
+| [order.neighbours@1](time/neighbours.lib) | First, last, strictly preceding and strictly following selected points | A numeric roster and a selection predicate, including any calendar or qualifying-event rules |
 | [evidence.admitted@1](evidence.lib) | Support, opposition and disagreement among admitted sources | Sources, issues, admissibility and positions on each issue |
 | [example.unopposed@1](../examples/parts/unopposed.lib) | A finding requires unopposed support | The evidence for and against a claim |
 | [example.any-support@1](../examples/parts/any-support.lib) | Any support suffices for a finding | The same evidence interface |
 
 The last two are illustrative policies. The author of a book selects one. They share a [contract](../examples/parts/finding.contract) and have distinct identities because they decide contested cases differently.
 
-The [relation examples](../examples/relations/README.md) exercise participation, delivery and transition boundaries on open and closed records.
+The [relation examples](../examples/relations/README.md) exercise participation, delivery, possession and time on open and closed records. The [role key generator](authoring/README.md) helps draft explicit evidence joins and tests of shared identity. It runs before the book is checked. Its output uses ordinary Law declarations, assumptions and clauses.
 
 ## Inspect a use
 

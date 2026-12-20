@@ -13,6 +13,8 @@ In a lawbook, read the neighboring provisions too. Ask which ones can change the
 
 The [custody log](../examples/challenges/signatures.law) records two attempts by Bo to transfer a key. He may acquire it between the two attempts. The [checks](../examples/challenges/check.py) use `forget` to find separate counterexamples to dropping the parcel, signer or time from a signature. Changing the rule to check custody only at tick zero still gives each release a signature. It fails the [stronger property](../examples/challenges/dispatch.contract) that the signer had authority at the time of signing.
 
+For a draft with one row per case, the [role key generator](../library/authoring/README.md) can turn an explicit choice of roles into evidence tables and joins. Compare independent and shared keys, then move a positive observation to a different key. If the answer survives, check for another sufficient ground before deciding that the role was redundant. The [returns example](../examples/relations/README.md#returning-borrowed-equipment) retains the actor and recipient as a pair even when each can occur in several routes.
+
 ## Keep the relation until the rule says how to aggregate it
 
 A singular noun like “the owner” need not identify a unique person. In the [lost-property example](../cases/il-lost/REVIEW.md), keep the relation between items and people in both directions. Test two owners of one item and one person with rights in two items. Also try two grounds for the same person's rights. Counting grounds would overstate the number of owners.

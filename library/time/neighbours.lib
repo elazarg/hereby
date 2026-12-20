@@ -1,0 +1,4 @@
+concept order.neighbours@1
+sorts Point
+rules neighbours.law
+contract neighbours.contract

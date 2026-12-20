@@ -1,0 +1,8 @@
+# One permitted pairing for each route. Keep the parties together even
+# when several routes concern the same subject.
+input route(Subject,Actor,Recipient)
+input performed(Actor,Subject,Recipient,Time)
+define matched(s:Subject,t:Time)
+  under "Conduct by and toward the specified parties" for p:Actor,q:Recipient if route(s,p,q) and performed(p,s,q,t)
+define by(s:Subject,u:Time)
+  under "A matching act by the cutoff" for t:Time if matched(s,t) and t <= u

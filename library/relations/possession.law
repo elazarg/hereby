@@ -1,0 +1,18 @@
+# One holder, object and point in time per assessment. Ownership and
+# the capacity in which the person holds are separate observations.
+input holder(Review,Holder)
+input item(Review,Item)
+input observed(Review,Time)
+input holds(Holder,Item,Time)
+input entitled(Holder,Item,Time)
+input owns(Holder,Item,Time)
+input asOwner(Holder,Item,Time)
+
+define identified(r:Review)
+  under "One holder, item and time" if count p:Holder (holder(r,p)) = 1 and count i:Item (item(r,i)) = 1 and count t:Time (observed(r,t)) = 1
+define entitledHolder(p:Holder,i:Item,t:Time)
+  under "Holds and has the right to hold" if holds(p,i,t) and entitled(p,i,t)
+define custody(r:Review)
+  under "Entitled holding at review" for p:Holder,i:Item,t:Time if identified(r) and holder(r,p) and item(r,i) and observed(r,t) and entitledHolder(p,i,t)
+define ownerCapacity(r:Review)
+  under "Owns and holds as owner at review" for p:Holder,i:Item,t:Time if identified(r) and holder(r,p) and item(r,i) and observed(r,t) and owns(p,i,t) and asOwner(p,i,t)

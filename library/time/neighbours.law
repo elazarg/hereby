@@ -1,0 +1,11 @@
+# Numeric points on one ordered axis. The anchor need not be selected.
+input selected(Point)
+
+define first(d:Point)
+  under "First selected point" if selected(d) and not some t:Point (selected(t) and t < d)
+define last(d:Point)
+  under "Last selected point" if selected(d) and not some t:Point (selected(t) and d < t)
+define previous(d:Point,a:Point)
+  under "Last selection strictly before the anchor" if selected(d) and d < a and not some t:Point (selected(t) and d < t and t < a)
+define following(d:Point,a:Point)
+  under "First selection strictly after the anchor" if selected(d) and a < d and not some t:Point (selected(t) and a < t and t < d)

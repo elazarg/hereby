@@ -2,15 +2,15 @@
 # on someone else's premises and reported. Either recipient may demand it.
 yes took(שעון,לוי)
 yes found_on(שעון,ראובן)
-yes notified_police(שעון)
-vary police_request(שעון) = police
+yes reported(לוי,שעון,IsraelPolice)
+vary authority_request(IsraelPolice,שעון,לוי) = police
 vary delivery_request(ראובן,שעון,לוי) = occupier
 
 # The key is subject only to the police demand, the wallet only to the
 # occupier's. Demands about separate items must never combine.
 yes took(מפתח,ראובן)
-yes notified_police(מפתח)
-yes police_request(מפתח)
+yes reported(ראובן,מפתח,IsraelPolice)
+yes authority_request(IsraelPolice,מפתח,ראובן)
 yes took(ארנק,לוי)
 yes found_on(ארנק,ראובן)
 yes delivery_request(ראובן,ארנק,לוי)

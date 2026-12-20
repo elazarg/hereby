@@ -1,0 +1,6 @@
+# §6(b) alone. Whether §6(a) allows a sale is a separate question.
+# One contemplated sale per finding at this review point.
+input advance_sale_notice(sender:Person,item:Item,recipient:Institution) open
+category advance_sale_notice = Assessment
+define sale_notice_condition(finder:Person,i:Item)
+  under "6(b) Advance notice and no demand" if original_finder(i,finder) and advance_sale_notice(finder,i,@IsraelPolice) and not authority_request(@IsraelPolice,i,finder)

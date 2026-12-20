@@ -3,7 +3,7 @@
 Suppose the answer is **always**. What have we established?
 
 * In [companies](../cases/uk-subsidiary/rules.law), `permitted(m,h)` says that member *m* fits an exception in a test of whole ownership.
-* In [lost property](../cases/il-lost/rules.law), `may_hand_to_police(i)` gives the finder an express permission.
+* In [lost property](../cases/il-lost/rules.law), `may_hand_to_authority(f,i,IsraelPolice)` gives the finder an express permission.
 * In [filing](../examples/duties/filing.parts), `joint.compliant(b)` says that bundle *b* meets every applicable requirement submitted to the test.
 
 Only the second question asks for a grant of permission. Using any of these answers as authority to perform an act requires understanding the question first.
@@ -29,7 +29,7 @@ Read each row as one observation of the linked model. The links give the evidenc
 
 | Book and question | What a positive answer establishes | What else to check |
 | --- | --- | --- |
-| [Lost property](../cases/il-lost/REVIEW.md) · `finder_duty(i)` | The finder owes the return-or-report duty for this item. | `owner(i,p)` includes a right to possession. `finder.met(i)` depends on the selected readings of §2(a). An unmet duty alone supplies no sanction. |
+| [Lost property](../cases/il-lost/REVIEW.md) · `finder_duty(f,i)` | The finder owes the return-or-report duty for this item. | `owner(i,p)` includes a right to possession. `finder.met(f,i)` depends on the selected readings of §2(a). An unmet duty alone supplies no sanction. |
 | [Hearsay](../cases/us-hearsay/REVIEW.md) · `instruct(s)` | For this statement the court owes a response requiring two acts. | Admission, admissibility for each purpose and the court's actual response are distinct. |
 | [Collision rules](../cases/colregs/REVIEW.md) · `give_way(x,y)` | Vessel *x* owes a duty to *y* in this encounter. | Direction matters. The outcome of a maneuver would need observations of conduct. |
 | [Recusal](../cases/us-recusal/REVIEW.md) · `disqualified()` | A selected ground requires this judge to step aside. | Ownership, knowledge, cure and waiver have separate tests. The book leaves actual withdrawal open. |

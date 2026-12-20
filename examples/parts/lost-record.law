@@ -3,7 +3,7 @@
 vary one_return_suffices() = oneReturn
 vary one_presumption_suffices() = onePresumption
 
-vary police_request(שעון) = demanded
+vary authority_request(IsraelPolice,שעון,לוי) = demanded
 
 # Reuven found the key on Levi's premises. Shimon owns the key.
 # Vary the requester independently of who took possession.
@@ -25,12 +25,12 @@ no possession_right(שעון,לוי)
 no presumed_abandonment(שעון,ראובן)
 no presumed_abandonment(שעון,שמעון)
 no presumed_abandonment(שעון,לוי)
-no reported(שעון,ראובן)
-no reported(שעון,שמעון)
-yes reported(שעון,לוי)
-no timely_notice(שעון,ראובן)
-no timely_notice(שעון,שמעון)
-vary timely_notice(שעון,לוי) = timely
+no reported(ראובן,שעון,IsraelPolice)
+no reported(שמעון,שעון,IsraelPolice)
+vary reported(לוי,שעון,IsraelPolice) = toPolice
+no timely_notice(ראובן,שעון,IsraelPolice)
+no timely_notice(שמעון,שעון,IsraelPolice)
+vary timely_notice(לוי,שעון,IsraelPolice) = timely
 no handover(שעון,ראובן,ראובן)
 no handover(שעון,ראובן,שמעון)
 no handover(שעון,ראובן,לוי)
@@ -42,7 +42,7 @@ no handover(שעון,לוי,שמעון)
 no handover(שעון,לוי,לוי)
 
 # Key. Shimon got the key back, either from Reuven, its finder,
-# or from Levi acting independently. The record varies only the sender.
+# or from Levi acting independently. The recipient stays the same.
 no title(מפתח,ראובן)
 yes title(מפתח,שמעון)
 no title(מפתח,לוי)
@@ -52,12 +52,12 @@ no possession_right(מפתח,לוי)
 no presumed_abandonment(מפתח,ראובן)
 vary presumed_abandonment(מפתח,שמעון) = abandoned
 no presumed_abandonment(מפתח,לוי)
-no reported(מפתח,ראובן)
-no reported(מפתח,שמעון)
-no reported(מפתח,לוי)
-no timely_notice(מפתח,ראובן)
-no timely_notice(מפתח,שמעון)
-no timely_notice(מפתח,לוי)
+no reported(ראובן,מפתח,IsraelPolice)
+no reported(שמעון,מפתח,IsraelPolice)
+no reported(לוי,מפתח,IsraelPolice)
+no timely_notice(ראובן,מפתח,IsraelPolice)
+no timely_notice(שמעון,מפתח,IsraelPolice)
+no timely_notice(לוי,מפתח,IsraelPolice)
 no handover(מפתח,ראובן,ראובן)
 vary handover(מפתח,ראובן,שמעון) = returned
 no handover(מפתח,ראובן,לוי)
@@ -78,12 +78,12 @@ no possession_right(ארנק,לוי)
 no presumed_abandonment(ארנק,ראובן)
 yes presumed_abandonment(ארנק,שמעון)
 no presumed_abandonment(ארנק,לוי)
-no reported(ארנק,ראובן)
-no reported(ארנק,שמעון)
-no reported(ארנק,לוי)
-no timely_notice(ארנק,ראובן)
-no timely_notice(ארנק,שמעון)
-no timely_notice(ארנק,לוי)
+no reported(ראובן,ארנק,IsraelPolice)
+no reported(שמעון,ארנק,IsraelPolice)
+no reported(לוי,ארנק,IsraelPolice)
+no timely_notice(ראובן,ארנק,IsraelPolice)
+no timely_notice(שמעון,ארנק,IsraelPolice)
+no timely_notice(לוי,ארנק,IsraelPolice)
 no handover(ארנק,ראובן,ראובן)
 no handover(ארנק,ראובן,שמעון)
 no handover(ארנק,ראובן,לוי)
@@ -93,3 +93,42 @@ no handover(ארנק,שמעון,לוי)
 yes handover(ארנק,לוי,ראובן)
 no handover(ארנק,לוי,שמעון)
 no handover(ארנק,לוי,לוי)
+
+# The watch report goes to one institution. The independently recorded
+# timing assessments are held fixed when the destination changes.
+no reported(ראובן,שעון,Municipality)
+no timely_notice(ראובן,שעון,Municipality)
+no advance_sale_notice(ראובן,שעון,IsraelPolice)
+no advance_sale_notice(ראובן,שעון,Municipality)
+no reported(שמעון,שעון,Municipality)
+no timely_notice(שמעון,שעון,Municipality)
+no advance_sale_notice(שמעון,שעון,IsraelPolice)
+no advance_sale_notice(שמעון,שעון,Municipality)
+vary reported(לוי,שעון,Municipality) = not toPolice
+vary timely_notice(לוי,שעון,Municipality) = timely
+yes advance_sale_notice(לוי,שעון,IsraelPolice)
+no advance_sale_notice(לוי,שעון,Municipality)
+no reported(ראובן,מפתח,Municipality)
+no timely_notice(ראובן,מפתח,Municipality)
+no advance_sale_notice(ראובן,מפתח,IsraelPolice)
+no advance_sale_notice(ראובן,מפתח,Municipality)
+no reported(שמעון,מפתח,Municipality)
+no timely_notice(שמעון,מפתח,Municipality)
+no advance_sale_notice(שמעון,מפתח,IsraelPolice)
+no advance_sale_notice(שמעון,מפתח,Municipality)
+no reported(לוי,מפתח,Municipality)
+no timely_notice(לוי,מפתח,Municipality)
+no advance_sale_notice(לוי,מפתח,IsraelPolice)
+no advance_sale_notice(לוי,מפתח,Municipality)
+no reported(ראובן,ארנק,Municipality)
+no timely_notice(ראובן,ארנק,Municipality)
+no advance_sale_notice(ראובן,ארנק,IsraelPolice)
+no advance_sale_notice(ראובן,ארנק,Municipality)
+no reported(שמעון,ארנק,Municipality)
+no timely_notice(שמעון,ארנק,Municipality)
+no advance_sale_notice(שמעון,ארנק,IsraelPolice)
+no advance_sale_notice(שמעון,ארנק,Municipality)
+no reported(לוי,ארנק,Municipality)
+no timely_notice(לוי,ארנק,Municipality)
+no advance_sale_notice(לוי,ארנק,IsraelPolice)
+no advance_sale_notice(לוי,ארנק,Municipality)

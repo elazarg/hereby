@@ -274,7 +274,7 @@ function startReader(book,e,which,params,slug,jump){
       const selected=test&&words.find(({part:p,lang,origin})=>
         lang===native&&origin.startsWith(block.origin+'.')&&!p.mention&&
         (p.kind==='rule'?e.references[p.target]?.name===test:
-          p.kind==='input'&&p.target==='input.'+test));
+          p.kind==='value'?p.code===test:p.kind==='input'&&p.target==='input.'+test));
       if(selected){
         view.explain=true;
         refreshSheet();

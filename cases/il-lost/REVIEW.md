@@ -1,6 +1,6 @@
 # Whose lost property?
 
-Start with the [book with people](owners.parts). It composes the [§1 definition](owner.law), the [§§2–3 rules and premises tests](core.parts) and an [interpretation](parties.law) that connects them. The [reader example](../../examples/parts/lost.parts) adds a record and two independent questions about interpretation. The smaller [assessment](assessment.parts) also works on its own if another source already answers the four item-level questions and reports who received each item.
+Start with the [book with people](owners.parts). It composes the [§1 definition](owner.law), the [§§2–3 rules and premises tests](core.parts) and an [interpretation](parties.law) that connects them. The [reader example](../../examples/parts/lost.parts) adds [§6(b)](sale.law), a record and two independent questions about interpretation. The smaller [assessment](assessment.parts) also works on its own if another source already supplies the abandonment assessment, the return test per finder and the recipients of each item.
 
 ## Who counts?
 
@@ -12,7 +12,7 @@ In this example a person qualifies under [§1](SOURCE.md) by title or entitlemen
 | Title | Reuven | Shimon | Reuven, possibly also Shimon |
 | Separate evidence of entitlement to possession | Reuven and Shimon | None | None |
 | People qualifying under §1 | Reuven and Shimon | Shimon | Reuven, possibly also Shimon |
-| What the finder did | Reported it to police | Either returned it to Shimon or Levi did | Handed it only to Reuven |
+| What the finder did | Reported it to the police or the municipality | Either returned it to Shimon or Levi did | Handed it only to Reuven |
 
 The watch and key have a common owner for this purpose. With joint title to the wallet, the watch and wallet have exactly the same §1 owners even though they have different title holders. Two grounds for Reuven count once. Two empty sets are equal and have no common member.
 
@@ -26,11 +26,28 @@ Suppose Levi takes the key from Reuven without permission and returns it to Shim
 | `returned_to(לוי,מפתח,שמעון)` | No | Yes |
 | `owner_received(מפתח,שמעון)` | Yes | Yes |
 | `finder_returned_to(מפתח,שמעון)` | Yes | No |
-| `finder.met(מפתח)` under the personal conduct test | Yes | No |
+| `finder.met(ראובן,מפתח)` under the personal conduct test | Yes | No |
 
 `returned_to(sender,item,recipient)` requires a handover by that sender to someone who qualifies under §1 for that item. `owner_received` accepts any sender. `finder_returned_to` asks whether the sender was the finder. The one-owner and all-owner tests keep the same sender throughout. Two people who each return an item to a different owner cannot together establish that one person returned it to everyone.
 
 The example measures the original finder's own acts under [§2(a)](SOURCE.md). A prompt police report provides an independent route. The record represents who handed the key back. How Levi obtained it, whether he committed an offence, whether the finder is at fault and whether another person's act legally discharges the duty remain outside the book. A wider inquiry into discharge would need to consider the personal-performance exception in [Contracts Law §40](https://fs.knesset.gov.il/7/law/7_lsr_208381.pdf#page=4) and the conditions for application to non-contractual obligations in [§61](https://fs.knesset.gov.il/7/law/7_lsr_208381.pdf#page=7).
+
+## Which police notice?
+
+[Section 2](rules.law) and [§6(b)](sale.law) refer to the same member of [Institution](institutions.law), `@IsraelPolice`. The municipality is a second possible recipient in this example. The [notice record](notices.law) identifies the reporter, item and recipient. The timing assessment concerns the first report of finding for that exact triple. The duty assessment keeps the finder and item together even when the finder failed to act.
+
+Levi found the watch. Suppose he has already given the police reasonable advance notice of a proposed sale, has made no return and owes the duty under §2(a). Change who received his prompt report of finding the watch.
+
+| Report of finding | Police demand delivery from Levi | §2(a) performed | §2(b) permits delivery to police | §2(b) requires it | §6(b) conditions met |
+| --- | --- | --- | --- | --- | --- |
+| Police | No | Yes | Yes | No | Yes |
+| Police | Yes | Yes | Yes | Yes | No |
+| Municipality | No | No | No | No | Yes |
+| Municipality | Yes | No | No | No | No |
+
+Both provisions use `authority_request(IsraelPolice,שעון,לוי)`. Withdrawing one provision leaves the evidence available to the other. A report of finding and advance notice of a proposed sale have different content. Each needs its own evidence. A single communication might establish both.
+
+The [§6(b) checks](sale.cases) assume one contemplated sale, take adequate advance notice as an assessment and treat demands as directed to the finder at review. They leave the conditions and manner of sale under §6(a) open. This example does not identify local stations, officers or authority to act on behalf of the police.
 
 ## Who can demand delivery under §3?
 
@@ -65,14 +82,17 @@ b=examples/parts/lost.parts
 "$law" why "$b" 'owner(שעון,ראובן)'
 "$law" why "$b" 'common_owner(שעון,מפתח)'
 "$law" ask "$b" 'same_owners(שעון,ארנק)'
-"$law" readings "$b" --on 'finder.met(ארנק)' --issue return
-"$law" readings "$b" --on 'finder_duty(ארנק)' --issue presumption
+"$law" readings "$b" --on 'finder.met(לוי,ארנק)' --issue return
+"$law" readings "$b" --on 'finder_duty(לוי,ארנק)' --issue presumption
 "$law" forget "$b" finder.met title.person
 "$law" why "$b" 'owner_received(מפתח,שמעון)'
 "$law" forget "$b" owner_received handover.sender
 "$law" forget "$b" finder.met handover.sender
 "$law" why "$b" 'occupier_request(לוי,מפתח,ראובן)'
 "$law" forget "$b" must_hand_to_occupier delivery_request.requester
+"$law" why "$b" 'finder_reported(לוי,שעון,IsraelPolice)'
+"$law" forget "$b" must_hand_to_authority reported.recipient
+"$law" ask "$b" 'sale_notice_condition(לוי,שעון)'
 ```
 
 ## Scope and checks
@@ -81,4 +101,4 @@ The [rules](rules.law) fix the roster. The [sample](sample.law) fixes one origin
 
 A prompt first police report by the finder also fulfils an applicable duty. A late report can still trigger §2(b). The record of premises, demands and separately reported receipts is complete. An unassessed handover can still leave receipt pending. Section 3 records when the occupier is deemed finder. The example stops before following any later duties. It gives no account of ownership shares, joint representation, changes of rights over time or liability.
 
-The [person-level checks](owners.cases) vary the rights, participants, item and readings independently. The [item-level checks](lost.cases) test downstream consequences. The [Lean replay](../../Tests.lean) passes the four item-level answers and each person’s receipt back into the smaller book. It compares conclusions and grounds on all 512 settings of the example.
+The [person-level checks](owners.cases) vary the rights, participants, item and readings independently. The [duty checks](lost.cases) vary the reporter, recipient and person addressed by a demand. The [Lean replay](../../Tests.lean) passes the abandonment, return and receipt answers back into the smaller book with the same report and demand evidence. It compares the §§2–3 conclusions and grounds on all 1,024 settings of the example.

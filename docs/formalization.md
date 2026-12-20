@@ -19,7 +19,7 @@ A singular noun like “the owner” need not identify a unique person. In the [
 
 Ask who received the item and whose presumed abandonment is supported before deciding what either fact means for the whole item. Suppose one owner receives it and the other is presumed to have given it up. **Every owner satisfies one of the two tests** holds. **One test holds for every owner** fails. Name both questions and state what the book does with each. Specify what happens if the set is empty. With missing evidence, check which person and item the answer still depends on.
 
-Try `law forget examples/parts/lost.parts finder.met title.person`. The reported pair agrees on which items have a title holder. It disagrees on whether the finder fulfilled the duty for the wallet. The shorter item-level answers are useful downstream once the [rules for deriving them](../cases/il-lost/parties.law) are explicit.
+Try `law forget examples/parts/lost.parts finder.met title.person`. The reported pair agrees on which items have a title holder. It disagrees on whether the finder fulfilled the duty for the wallet. The answers about each finder and item are useful downstream once the [rules for deriving them](../cases/il-lost/parties.law) are explicit.
 
 ### Whose conduct answers the question?
 
@@ -39,6 +39,14 @@ undertaking(g) and disgraceful(g,m)
 
 Both branches refer to the same incident. Giving each test an independent witness would let one incident supply the conduct and another supply the target. The [tests](../cases/il-gift/gift.cases) separate those incidents and vary the two targets and the justification independently. The [expanded definitions](../examples/contexts/conduct.law) also make the affected person available to a question. Keep the connective in the rule wherever it changes what can be asked. Shorten the repeated description in the [projection](../views/README.md#reading-styles).
 
+## When an institution has only one name
+
+A fixed participant can be a named value. A participant chosen from the record can be a role of that same type. In the [lost-property example](../cases/il-lost/REVIEW.md#which-police-notice), the law names `@IsraelPolice`. The record can instead show that Levi notified the municipality. The difference would disappear if the recipient existed only in the name of a predicate.
+
+Declare [the roster](../cases/il-lost/institutions.law) once in the assembly. A separate provision can use the same typed value and call [the same relation](../cases/il-lost/notices.law) for a demand. See [sale.parts](../cases/il-lost/sale.parts). The identity is shared within that assembly. Matching names in independently built books do not establish an identity between them. If statutes refer to different bodies, branches or officials, distinguish them in the roster and model any power to act for another separately.
+
+Keep the subject of a notice distinct from its participants. Reporting a finding and giving advance notice of a proposed sale concern the same finder, item and institution. They can still differ. If repeated notices of one kind must be compared, include an event identifier or another sufficient key.
+
 ## Follow one notice
 
 In the [lost-property excerpt](../cases/il-lost/SOURCE.md), consider a finder who took a watch, did not return it and did notify the police. The exception does not apply. Change only the assessment of promptness.
@@ -54,27 +62,29 @@ These are expectations for the [selected reading](../cases/il-lost/rules.law). T
 
 The [assembly](../examples/parts/lost.parts) now asks three distinct questions.
 
-1. **Applicability.** `finder_duty(i)` tests the exception. A person can owe something they have yet to do.
-2. **Content.** `qualifying_act(i)` tests `returned_to_owner(i) or (notified_police(i) and prompt(i))`. The **same** notice triggers the delivery rules. A return needs no notice. A judgment of promptness cannot create a notice.
-3. **Performance.** The [shared definition](../library/performance.law) checks both applicability and conduct for the same subject. When the exception applies, even a voluntary return leaves both `finder.met(i)` and `finder.unmet(i)` false.
+1. **Applicability.** `finder_duty(f,i)` checks who found and took the item and tests the exception. A person can owe something they have yet to do.
+2. **Content.** `qualifying_act(f,i)` tests `returned_to_owner(f,i) or (finder_reported(f,i,@IsraelPolice) and timely_notice(f,i,@IsraelPolice))`. The **same** notice triggers the delivery rules. A return needs no notice. A judgment of promptness cannot create a notice.
+3. **Performance.** The [shared definition](../library/performance.law) checks both applicability and conduct for the same subject. When the exception applies, even a voluntary return leaves both `finder.met(f,i)` and `finder.unmet(f,i)` false.
 
-The watch record varies promptness and demand independently. For the key, vary who returned it and whether the exception applies. For the wallet, vary joint title and each reading separately. Try the [guided example](https://elazarg.github.io/law/#lost?case=1), or run these after `lake build law`.
+The watch record varies the report recipient, promptness and demand independently. For the key, vary who returned it and whether the exception applies. For the wallet, vary joint title and each reading separately. Try the [guided example](https://elazarg.github.io/law/#lost?case=1), or run these after `lake build law`.
 
 ```sh
 law=.lake/build/bin/law
 book=examples/parts/lost.parts
 "$law" trace "$book" finder.met
-"$law" ask "$book" 'finder.met(שעון)'             # ?timely
-"$law" ask "$book" 'must_hand_to_police(שעון)'    # ?demanded
+"$law" ask "$book" 'finder.met(לוי,שעון)'   # ?timely ∧ ?toPolice
+"$law" ask "$book" 'must_hand_to_authority(לוי,שעון,IsraelPolice)'  # ?demanded ∧ ?toPolice
 "$law" ask "$book" 'owner_received(מפתח,שמעון)'  # always
 "$law" ask "$book" 'returned_to(לוי,מפתח,שמעון)' # ¬?returned
-"$law" ask "$book" 'finder.met(מפתח)'             # ¬?abandoned ∧ ?returned
-"$law" ask "$book" 'finder.met(ארנק)'             # ¬?joint ∨ (¬?onePresumption ∧ ?oneReturn)
+"$law" ask "$book" 'finder.met(ראובן,מפתח)'             # ¬?abandoned ∧ ?returned
+"$law" ask "$book" 'finder.met(לוי,ארנק)'             # ¬?joint ∨ (¬?onePresumption ∧ ?oneReturn)
 "$law" verify "$book"
-"$law" verify cases/il-lost/assessment.parts cases/il-lost/finder.contract
+"$law" ask "$book" 'sale_notice_condition(לוי,שעון)'  # ¬?demanded
+"$law" forget "$book" must_hand_to_authority reported.recipient
+"$law" verify "$book" cases/il-lost/finder.contract
 ```
 
-**At review** is a deliberate limit. A negative performance answer says nothing by itself about expiry, excuse, violation, sanction or the discharge of another duty. Each taking has one original finder and can involve several owners. The assessment concerns the first police report. There is no invented number of hours. Sections 2(b) and 3 cover triggers and the effect of receipt. Following the duties through changes of finder would need parties and events over time.
+**At review** is a deliberate limit. A negative performance answer says nothing by itself about expiry, excuse, violation, sanction or the discharge of another duty. Each taking has one original finder and can involve several owners. The timing assessment concerns the first report to the selected institution by that person. There is no invented number of hours. Sections 2(b) and 3 cover triggers and the effect of receipt. Following the duties through changes of finder would need parties and events over time.
 
 **Before acting**, a different question is whether a single move can satisfy two demands. The [handover exercise](../examples/duties/README.md#one-watch-and-two-demands) states the extra timing and action assumptions explicitly. The [guide to the examples](semantics.md) lists what each book decides and which nearby questions still need further rules.
 
@@ -102,7 +112,7 @@ A phrase can stay atomic when the book receives a single judgment and every inte
 
 ## Try an incorrect binding
 
-The importer rejects a fact wired to a port that requires an obligation. Two different obligations about the same item can still have exactly the same type. [The tests](../Tests.lean) deliberately connect the duty to deliver on demand to the conduct for §2(a). The library contract still passes. The [client contract](../cases/il-lost/finder.contract) fails because the finder can return the item with no police demand. This test uses the original inputs and public outcomes independently of the intermediate definitions.
+The importer rejects a fact wired to a port that requires an obligation. Two different obligations about the same finder and item can still have exactly the same type once the destination is fixed. [The tests](../Tests.lean) deliberately connect the duty to deliver on demand to the conduct for §2(a). The library contract still passes. The [client contract](../cases/il-lost/finder.contract) fails because the finder can return the item with no police demand. This test uses the original inputs and public outcomes independently of the intermediate definitions.
 
 For a new book, keep the passage and the chosen interpretation together, add separating examples to the [case suite](../cases/README.md), and write a client property where several clauses must agree. State which changes should break the property. Verification ranges over the admitted records and finite rosters of this assembly. The choice of questions and fidelity to the source remain review work.
 

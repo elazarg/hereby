@@ -181,15 +181,30 @@ function clauseLayout(edition,blocks,lang,layout){
     lines[i]=(single&&alternativeLayout(block,lang,tree))||layout?.(block,lang,tree)||
       phrasesFor(block,lang,tree,functions);
     if(!single||tree.intro||lines[i]!==block)continue;
+    // A short conjunction can contain the same named identity that a
+    // longer list would render with a copula. Keep its occurrence ID.
+    const {body}=tree;
+    const copula=body.kind==='and'&&identityVerb(body.l,lang);
+    if(copula){
+      const expanded=block.parts.slice(1).map(p=>p.text).join('').trim();
+      lines[i]={...block,parts:block.parts.map(p=>p===body.l.p?
+        {...p,text:' '+copula+' ',expanded}:p)};
+      continue;
+    }
     // Keep the separate negation occurrence even for a direct negative.
     if(!locales[lang].unless)continue;
     const full=explicit.has(i)?styles.blocks[explicit.get(i)]:edition[lang][i];
-    const test=projectionTree(full,edition)?.body;
+    const root=projectionTree(full,edition)?.body;
+    const guarded=root?.kind==='and'&&root.l.kind==='call'&&!root.l.negative;
+    const test=guarded?root.r:root;
     if(test?.kind!=='neg'||test.l.kind!=='call'||test.l.negative||!test.p.node.endsWith('.not'))continue;
     const {parts}=full;
     const expanded=parts.slice(1).map(p=>p.text).join('').trim();
-    lines[i-1]={...head,unless:true};
-    lines[i]={...block,parts:[parts[0],parts[1],{...test.p,text:t('unless',lang)+' ',expanded},
+    // For A and not B, retain the positive prerequisite after "if".
+    // The comma carries the conjunction and "unless" carries negation.
+    const prefix=guarded?[...root.l.pieces,{...root.p,text:', ',expanded}]:[];
+    if(!guarded)lines[i-1]={...head,unless:true};
+    lines[i]={...block,parts:[parts[0],parts[1],...prefix,{...test.p,text:t('unless',lang)+' ',expanded},
       ...test.l.pieces,parts.at(-1)]};
   }
   return lines;

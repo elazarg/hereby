@@ -3,8 +3,6 @@ include assessment.parts
 interpretation parties.law
 supply abandoned_for_value
 supply returned_to_owner
-supply notified_police
-supply prompt
 supply received_by
 record sample.law
 terms ../../views/lost-parties

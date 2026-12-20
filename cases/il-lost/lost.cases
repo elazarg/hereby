@@ -1,28 +1,32 @@
 book assessment.parts
 
 == The alternative duty turns on presumed abandonment for the stated reason
+yes took(שעון,לוי)
+yes took(מפתח,ראובן)
 no abandoned_for_value(שעון)
-no notified_police(מפתח)
+no reported(ראובן,מפתח,IsraelPolice)
 vary abandoned_for_value(מפתח) = abandoned
-? ask finder_duty(מפתח) = not abandoned
-? ask finder_duty(שעון) = always
-? ask may_hand_to_police(מפתח) = never
-? ask must_hand_to_police(מפתח) = never
+? ask finder_duty(ראובן,מפתח) = not abandoned
+? ask finder_duty(לוי,שעון) = always
+? ask may_hand_to_authority(ראובן,מפתח,IsraelPolice) = never
+? ask must_hand_to_authority(ראובן,מפתח,IsraelPolice) = never
 
 == A report permits delivery and a demand then requires it
-yes notified_police(שעון)
-vary police_request(שעון) = demand
-? ask may_hand_to_police(שעון) = always
-? ask must_hand_to_police(שעון) = demand
-? ask must_hand_to_police(שעון) --without 2(b) Permission after notice = demand
+yes took(שעון,לוי)
+yes reported(לוי,שעון,IsraelPolice)
+vary authority_request(IsraelPolice,שעון,לוי) = demand
+? ask may_hand_to_authority(לוי,שעון,IsraelPolice) = always
+? ask must_hand_to_authority(לוי,שעון,IsraelPolice) = demand
+? ask must_hand_to_authority(לוי,שעון,IsraelPolice) --without 2(b) Permission after notice = demand
 
 == The premises rule has no low-value exception. Receipt and demand are distinct.
+yes took(מפתח,ראובן)
 yes took(ארנק,לוי)
 yes found_on(ארנק,ראובן)
 yes abandoned_for_value(ארנק)
 vary delivery_request(ראובן,ארנק,לוי) = requested
 vary received_by(ארנק,ראובן) = received
-? ask finder_duty(ארנק) = never
+? ask finder_duty(לוי,ארנק) = never
 ? ask must_notify_occupier(לוי,ארנק,ראובן) = always
 ? ask must_hand_to_occupier(לוי,ארנק,ראובן) = requested
 ? ask occupier_is_finder(ארנק,ראובן) = received
@@ -30,61 +34,113 @@ vary received_by(ארנק,ראובן) = received
 ? why must_notify_occupier(לוי,ארנק,ראובן) = 3 Notice to occupier!
 
 == One duty with two routes. Promptness alone cannot make a notice happen.
+yes took(שעון,לוי)
 no abandoned_for_value(שעון)
-vary returned_to_owner(שעון) = returned
-vary notified_police(שעון) = reported
-vary prompt(שעון) = timely
-yes police_request(שעון)
-? ask finder_duty(שעון) = always
-? ask qualifying_act(שעון) = returned or (reported and timely)
-? ask finder.met(שעון) = returned or (reported and timely)
-? ask finder.unmet(שעון) = not returned and not (reported and timely)
-? ask may_hand_to_police(שעון) = reported
-? ask must_hand_to_police(שעון) = reported
-? ask finder.met(שעון) --without 2(a) Return or report = never
-? ask finder.unmet(שעון) --without 2(a) Return or report = never
-? ask must_hand_to_police(שעון) --without 2(a) Return or report = reported
+vary returned_to_owner(לוי,שעון) = returned
+vary reported(לוי,שעון,IsraelPolice) = reported
+vary timely_notice(לוי,שעון,IsraelPolice) = timely
+yes authority_request(IsraelPolice,שעון,לוי)
+? ask finder_duty(לוי,שעון) = always
+? ask qualifying_act(לוי,שעון) = returned or (reported and timely)
+? ask finder.met(לוי,שעון) = returned or (reported and timely)
+? ask finder.unmet(לוי,שעון) = not returned and not (reported and timely)
+? ask may_hand_to_authority(לוי,שעון,IsraelPolice) = reported
+? ask must_hand_to_authority(לוי,שעון,IsraelPolice) = reported
+? ask finder.met(לוי,שעון) --without 2(a) Return or report = never
+? ask finder.unmet(לוי,שעון) --without 2(a) Return or report = never
+? ask must_hand_to_authority(לוי,שעון,IsraelPolice) --without 2(a) Return or report = reported
 
 == Conduct can qualify without discharging any duty
+yes took(מפתח,ראובן)
 yes abandoned_for_value(מפתח)
-yes returned_to_owner(מפתח)
-? ask qualifying_act(מפתח) = always
-? ask finder.met(מפתח) = never
-? ask finder.unmet(מפתח) = never
+yes returned_to_owner(ראובן,מפתח)
+? ask qualifying_act(ראובן,מפתח) = always
+? ask finder.met(ראובן,מפתח) = never
+? ask finder.unmet(ראובן,מפתח) = never
 
 == A missing assessment is not a finding that the notice came too late
-yes notified_police(שעון)
+yes took(שעון,לוי)
+yes took(מפתח,ראובן)
+yes reported(לוי,שעון,IsraelPolice)
 no abandoned_for_value(שעון)
 no abandoned_for_value(מפתח)
-no notified_police(מפתח)
-no returned_to_owner(שעון)
-? ask finder.met(שעון) = pending prompt(שעון)
-? ask finder.unmet(שעון) = not pending prompt(שעון)
-? ask may_hand_to_police(שעון) = always
-? ask finder.met(מפתח) = pending returned_to_owner(מפתח)
+no reported(ראובן,מפתח,IsraelPolice)
+no returned_to_owner(לוי,שעון)
+? ask finder.met(לוי,שעון) = pending timely_notice(לוי,שעון,IsraelPolice)
+? ask finder.unmet(לוי,שעון) = not pending timely_notice(לוי,שעון,IsraelPolice)
+? ask may_hand_to_authority(לוי,שעון,IsraelPolice) = always
+? ask finder.met(ראובן,מפתח) = pending returned_to_owner(ראובן,מפתח)
 
 == A prompt report suffices even with no evidence about return
-yes notified_police(שעון)
+yes took(שעון,לוי)
+yes reported(לוי,שעון,IsraelPolice)
 no abandoned_for_value(שעון)
-yes prompt(שעון)
-? ask finder.met(שעון) = always
-? ask finder.unmet(שעון) = never
+yes timely_notice(לוי,שעון,IsraelPolice)
+? ask finder.met(לוי,שעון) = always
+? ask finder.unmet(לוי,שעון) = never
 
 == Missing facts about section 2(a) stay open. Test the client bindings too.
-? ask may_hand_to_police(שעון) = pending notified_police(שעון)
-? ask finder_duty(שעון) = not pending abandoned_for_value(שעון)
+yes took(שעון,לוי)
+? ask may_hand_to_authority(לוי,שעון,IsraelPolice) = pending reported(לוי,שעון,IsraelPolice)
+? ask finder_duty(לוי,שעון) = not pending abandoned_for_value(שעון)
 ? verify finder.contract = ok
 
 == Returning the key and reporting it leave the watch duty outstanding
+yes took(שעון,לוי)
+yes took(מפתח,ראובן)
 no abandoned_for_value(שעון)
-no returned_to_owner(שעון)
-no notified_police(שעון)
+no returned_to_owner(לוי,שעון)
+no reported(לוי,שעון,IsraelPolice)
 no abandoned_for_value(מפתח)
-yes returned_to_owner(מפתח)
-yes notified_police(מפתח)
-yes prompt(מפתח)
-yes police_request(שעון)
-? ask finder.unmet(שעון) = always
-? ask finder.met(מפתח) = always
-? ask must_hand_to_police(שעון) = never
-? ask must_hand_to_police(מפתח) = never
+yes returned_to_owner(ראובן,מפתח)
+yes reported(ראובן,מפתח,IsraelPolice)
+yes timely_notice(ראובן,מפתח,IsraelPolice)
+yes authority_request(IsraelPolice,שעון,לוי)
+? ask finder.unmet(לוי,שעון) = always
+? ask finder.met(ראובן,מפתח) = always
+? ask must_hand_to_authority(לוי,שעון,IsraelPolice) = never
+? ask must_hand_to_authority(ראובן,מפתח,IsraelPolice) = never
+
+== A prompt report to the wrong institution cannot establish promptness for a police report
+yes took(שעון,לוי)
+no abandoned_for_value(שעון)
+no returned_to_owner(לוי,שעון)
+vary reported(לוי,שעון,IsraelPolice) = toPolice
+vary reported(לוי,שעון,Municipality) = not toPolice
+yes timely_notice(לוי,שעון,Municipality)
+no timely_notice(לוי,שעון,IsraelPolice)
+yes authority_request(IsraelPolice,שעון,לוי)
+yes authority_request(Municipality,שעון,לוי)
+? ask finder_reported(לוי,שעון,Municipality) = not toPolice
+? ask finder_reported(לוי,שעון,IsraelPolice) = toPolice
+? ask finder.met(לוי,שעון) = never
+? ask may_hand_to_authority(לוי,שעון,IsraelPolice) = toPolice
+? ask must_hand_to_authority(לוי,שעון,IsraelPolice) = toPolice
+? ask may_hand_to_authority(לוי,שעון,Municipality) = never
+? ask must_hand_to_authority(לוי,שעון,Municipality) = never
+
+== A demand to another person or from another authority cannot combine with this finder's report
+yes took(מפתח,ראובן)
+yes reported(ראובן,מפתח,IsraelPolice)
+yes reported(שמעון,מפתח,IsraelPolice)
+yes authority_request(IsraelPolice,מפתח,שמעון)
+yes authority_request(Municipality,מפתח,ראובן)
+yes authority_request(IsraelPolice,שעון,ראובן)
+? ask finder_reported(שמעון,מפתח,IsraelPolice) = never
+? ask finder_duty(שמעון,מפתח) = never
+? ask finder.unmet(שמעון,מפתח) = never
+? ask may_hand_to_authority(שמעון,מפתח,IsraelPolice) = never
+? ask may_hand_to_authority(ראובן,מפתח,IsraelPolice) = always
+? ask must_hand_to_authority(שמעון,מפתח,IsraelPolice) = never
+? ask must_hand_to_authority(ראובן,מפתח,IsraelPolice) = never
+
+== A report by another person with a promptness assessment cannot complete the finder's evidence
+yes took(ארנק,לוי)
+no abandoned_for_value(ארנק)
+no returned_to_owner(לוי,ארנק)
+yes reported(ראובן,ארנק,IsraelPolice)
+yes timely_notice(ראובן,ארנק,IsraelPolice)
+yes reported(לוי,ארנק,IsraelPolice)
+? ask finder.met(לוי,ארנק) = pending timely_notice(לוי,ארנק,IsraelPolice)
+? ask finder.met(ראובן,ארנק) = never
+? ask may_hand_to_authority(לוי,ארנק,IsraelPolice) = always

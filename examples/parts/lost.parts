@@ -1,4 +1,4 @@
-include ../../cases/il-lost/owners.parts
+include ../../cases/il-lost/sale.parts
 record lost-record.law
 readings lost-return.readings.json by one_return_suffices() one all
 readings lost-presumption.readings.json by one_presumption_suffices() one all

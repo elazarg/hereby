@@ -61,7 +61,7 @@ The [source model](../../cases/il-lost/REVIEW.md) identifies two delivery duties
 
 ```sh
 h="$d/handover.parts"
-"$law" ask "$h" 'may_hand_to_police(שעון)'
+"$law" ask "$h" 'may_hand_to_authority(לוי,שעון,IsraelPolice)'
 "$law" ask "$h" 'joint.compliant(שעון,give_to_police)'
 "$law" why "$h" 'joint.excluded(שעון,retain)'
 "$law" ask "$h" 'joint.compatible(שעון)'
@@ -69,7 +69,7 @@ h="$d/handover.parts"
 
 Levi found the watch on Reuven’s premises. The [premises tests](../../cases/il-lost/premises.law) check whether Reuven demanded that watch from Levi. The example has one possible occupier per item, so it can group the resulting duties by recipient type. A menu for two competing occupiers would need to distinguish the individual recipients.
 
-The watch was reported, so express permission holds throughout. Delivering it to the police passes both tests only when the occupier has made no demand. Retention fails on either demand. There is no common move exactly when both demand the watch. **This result depends on the assumed timing and menu.** It establishes no contradiction in the source text.
+Levi reported the watch to the police, so permission to deliver it to that institution holds throughout. Delivering it to the police passes both tests only when the occupier has made no demand. Retention fails on either demand. There is no common move exactly when both demand the watch. **This result depends on the assumed timing and menu.** It establishes no contradiction in the source text.
 
 The [manifest](handover.parts) uses `within item:Item varying required`. Each item has its own demands. All items share the table of which move would satisfy which demand. The [record](demands.law) also contains a police demand for the key and an occupier demand for the wallet. Both are satisfiable. Joining them without the item would create a false conflict. For planning, fix the item before passing a relation to `plan`. Otherwise the planner may choose the item too.
 

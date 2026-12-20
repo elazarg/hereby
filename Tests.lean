@@ -1540,7 +1540,7 @@ under All if x = x"
   bad (make (← get (Text.read (source ++ "\ninput all.extra()"))) [a]) "inside decision.majority"
   bad (make (← get (Text.read (source.replace "yesVote(Member,Motion)" "yesVote(Motion,Member)"))) [a])
     "signature mismatch"
-  -- The same concept can be used with and without an outer key. A
+  -- The same concept can be used under different outer keys. A
   -- contract using unredeclared ports must follow the client key too.
   let lost ← Compose.load "examples/parts/lost.parts"
   let hearing ← Compose.load "examples/contexts/hearings.parts"
@@ -1555,16 +1555,22 @@ under All if x = x"
   let ports := [("Subject","Item"),("required","finder_duty"),("conforms","qualifying_act")]
   bad (duty.useAs "q" ports [("subject","Item")]) "duplicate role"
   let localBook := (← Compose.load "cases/il-lost/core.parts").book
-  -- Feed the four item-level answers and each receipt back into §§2–3 and replay all original grounds.
-  expect ((← projection localBook lost.book "abandoned_for_value") == 512)
+  -- Replay §§2–3 with the same notice record and supplied answers about
+  -- abandonment, returns by each finder and receipt by each person.
+  expect ((← projection localBook lost.book "abandoned_for_value") == 1024)
     "changed number of ownership and conduct records"
   bad (make localBook [← get (duty.useAs "q" ports [("other","Item")])]) "signature mismatch"
   let swappedPorts := [("Subject","Item"),("required","qualifying_act"),("conforms","finder_duty")]
-  bad (make localBook [← get (duty.useAs "q" swappedPorts)]) "expected Obligation"
+  bad (make localBook [← get (duty.useAs "q" swappedPorts [("finder","Person")])]) "expected Obligation"
   -- Two obligations can have the same signature. Only a separate client
   -- property notices that we assessed return against a police demand.
   let wrong := ports.map fun (k,v) => (k,if k == "required" then "must_hand_to_police" else v)
-  let misbound ← get (make localBook [← get (duty.useAs "finder" wrong)])
+  let policeClient ← get (Text.read "yes took(שעון,לוי)
+define must_hand_to_police(finder:Person,i:Item)
+  under Projection if must_hand_to_authority(finder,i,@IsraelPolice)
+category must_hand_to_police = Obligation")
+  let instance' ← get (duty.useAs "finder" wrong [("finder","Person")])
+  let misbound ← get (Compose.withLibraries [⟨.book,"rules",localBook⟩,⟨.book,"client",policeClient⟩] [] [] [instance'])
   let spec ← get (Text.read (← IO.FS.readFile "cases/il-lost/finder.contract"))
   expect ((← get misbound.verify).all (·.2.passed)) "library has a defective partition"
   let verdict ← get ((← get misbound.book.elaborate).verify spec)
@@ -1707,7 +1713,7 @@ private def duties : IO Unit := do
   check handover "joint.compatible(שעון)" "(¬?occupier ∨ ¬?police)"
   for item in ["מפתח","ארנק"] do check handover s!"joint.compatible({item})" "always"
   check handover "joint.compatible(שעון)" "always" {repeal := ["2(b) Police demand"]}
-  check handover "may_hand_to_police(שעון)" "always"
+  check handover "may_hand_to_authority(לוי,שעון,IsraelPolice)" "always"
   check handover "joint.compliant(שעון,give_to_police)" "¬?occupier"
   check filing "joint.compatible()" "always"
   check filing "affordable(1)" "never"

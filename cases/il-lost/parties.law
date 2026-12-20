@@ -2,22 +2,9 @@
 # over the item or report it. Only the identified finder's acts count here.
 assume every i:Item (count f:Person (took(i,f)) = 1)
 input handover(item:Item,sender:Person,recipient:Person) open
-input reported(item:Item,reporter:Person) open
-input timely_notice(item:Item,reporter:Person) open
 input presumed_abandonment(item:Item,person:Person) open
 category handover = Event
-category reported = Event
-category timely_notice = Assessment
 category presumed_abandonment = Assessment
-
-define original_finder(i:Item,f:Person)
-  under "Finder at the taking" if took(i,f)
-define notified_police(i:Item)
-  under "Report by the finder" for f:Person if original_finder(i,f) and reported(i,f)
-category notified_police = Event
-define prompt(i:Item)
-  under "Prompt first notice by the finder" for f:Person if original_finder(i,f) and reported(i,f) and timely_notice(i,f)
-category prompt = Assessment
 
 # A return to a §1 owner can be made by someone other than the finder.
 # Only the conduct test below restricts the sender to the original finder.
@@ -46,9 +33,9 @@ define presumed_for_all(i:Item)
 # the same answer. Neither changes who qualifies under §1.
 input one_return_suffices() open
 input one_presumption_suffices() open
-define returned_to_owner(i:Item)
-  under "Return to one" for f:Person if one_return_suffices() and original_finder(i,f) and returned_to_any(f,i)
-  under "Return to all" for f:Person if not one_return_suffices() and original_finder(i,f) and returned_to_all(f,i)
+define returned_to_owner(finder:Person,i:Item)
+  under "Return to one" if one_return_suffices() and original_finder(i,finder) and returned_to_any(finder,i)
+  under "Return to all" if not one_return_suffices() and original_finder(i,finder) and returned_to_all(finder,i)
 category returned_to_owner = Event
 define abandoned_for_value(i:Item)
   under "Presumption for one" if one_presumption_suffices() and presumed_for_any(i)

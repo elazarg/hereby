@@ -1,0 +1,29 @@
+book sale.parts
+
+== One police demand matters under both provisions. Only the notice of finding activates section 2(b).
+vary reported(לוי,שעון,IsraelPolice) = found
+vary advance_sale_notice(לוי,שעון,IsraelPolice) = sale
+vary authority_request(IsraelPolice,שעון,לוי) = demand
+? ask may_hand_to_authority(לוי,שעון,IsraelPolice) = found
+? ask must_hand_to_authority(לוי,שעון,IsraelPolice) = found and demand
+? ask sale_notice_condition(לוי,שעון) = sale and not demand
+? ask sale_notice_condition(לוי,שעון) --without 2(b) Police demand = sale and not demand
+? ask must_hand_to_authority(לוי,שעון,IsraelPolice) --without 6(b) Advance notice and no demand = found and demand
+
+== A report of finding is not advance notice of sale. The wrong recipient and a different sender cannot fill the gap.
+yes reported(ראובן,מפתח,IsraelPolice)
+yes timely_notice(ראובן,מפתח,IsraelPolice)
+yes advance_sale_notice(ראובן,מפתח,Municipality)
+yes advance_sale_notice(לוי,מפתח,IsraelPolice)
+yes advance_sale_notice(ראובן,שעון,IsraelPolice)
+yes authority_request(Municipality,מפתח,ראובן)
+yes authority_request(IsraelPolice,מפתח,לוי)
+yes authority_request(IsraelPolice,שעון,ראובן)
+? ask sale_notice_condition(ראובן,מפתח) = pending advance_sale_notice(ראובן,מפתח,IsraelPolice)
+? ask sale_notice_condition(לוי,מפתח) = never
+? ask must_hand_to_authority(ראובן,מפתח,IsraelPolice) = never
+
+== Advance notice alone leaves the report of finding open
+yes advance_sale_notice(לוי,ארנק,IsraelPolice)
+? ask sale_notice_condition(לוי,ארנק) = always
+? ask may_hand_to_authority(לוי,ארנק,IsraelPolice) = pending reported(לוי,ארנק,IsraelPolice)

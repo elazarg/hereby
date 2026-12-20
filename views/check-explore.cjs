@@ -114,9 +114,9 @@ try{
   assert.deepEqual(checkReadings('survival',0,1,'survived',['wife','husband']),[['letter_admitted',true]]);
   assert.equal(checkReadings('survival',1,0,'actually_survived',['wife','husband']),undefined);
   // A second issue must stay fixed when comparing outcomes for the first.
-  assert.deepEqual(checkReadings('lost',0,0,'finder.met',['ארנק'],'return').sort(),
+  assert.deepEqual(checkReadings('lost',0,0,'finder.met',['לוי','ארנק'],'return').sort(),
     [['joint',true],['onePresumption',false]]);
-  assert.deepEqual(checkReadings('lost',0,0,'finder_duty',['ארנק'],'presumption'),[['joint',true]]);
+  assert.deepEqual(checkReadings('lost',0,0,'finder_duty',['לוי','ארנק'],'presumption'),[['joint',true]]);
   console.log('Reading comparisons · selectors, fixed editions, proof standards and replay');
   for(const b of data)b.editions.forEach((e,i)=>{
     assert.equal(e.explore.warning,null,b.id);

@@ -4,28 +4,22 @@ type Item = שעון, מפתח, ארנק
 type Person = ראובן, שמעון, לוי
 input abandoned_for_value(Item) open
 category abandoned_for_value = Assessment
-input returned_to_owner(Item) open
+input returned_to_owner(finder:Person,i:Item) open
 category returned_to_owner = Event
-input notified_police(Item) open
-category notified_police = Event
-input prompt(Item) open
-category prompt = Assessment
-input police_request(Item) closed
 input received_by(i:Item,recipient:Person) closed
 
-# The timing judgment concerns the first notice, only if notice occurred.
-define finder_duty(i:Item)
-  under "2(a) Return or report" if not abandoned_for_value(i)
+define finder_duty(finder:Person,i:Item)
+  under "2(a) Return or report" if original_finder(i,finder) and not abandoned_for_value(i)
 category finder_duty = Obligation
-define qualifying_act(i:Item)
-  under "2(a) Alternatives" if returned_to_owner(i) or (notified_police(i) and prompt(i))
+define qualifying_act(finder:Person,i:Item)
+  under "2(a) Alternatives" if returned_to_owner(finder,i) or (finder_reported(finder,i,@IsraelPolice) and timely_notice(finder,i,@IsraelPolice))
 category qualifying_act = Conduct
-define may_hand_to_police(i:Item)
-  under "2(b) Permission after notice" if notified_police(i)
-category may_hand_to_police = Permission
-define must_hand_to_police(i:Item)
-  under "2(b) Police demand" if notified_police(i) and police_request(i)
-category must_hand_to_police = Obligation
+define may_hand_to_authority(finder:Person,i:Item,authority:Institution)
+  under "2(b) Permission after notice" if authority = @IsraelPolice and finder_reported(finder,i,authority)
+category may_hand_to_authority = Permission
+define must_hand_to_authority(finder:Person,i:Item,authority:Institution)
+  under "2(b) Police demand" if authority = @IsraelPolice and finder_reported(finder,i,authority) and authority_request(authority,i,finder)
+category must_hand_to_authority = Obligation
 
 define must_notify_occupier(finder:Person,i:Item,occupier:Person)
   under "3 Notice to occupier" if found_on_others_premises(finder,i,occupier)

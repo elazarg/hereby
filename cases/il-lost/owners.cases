@@ -65,9 +65,9 @@ yes handover(שעון,לוי,ראובן)
 no handover(שעון,לוי,שמעון)
 yes presumed_abandonment(שעון,ראובן)
 no presumed_abandonment(שעון,שמעון)
-yes reported(שעון,ראובן)
-yes timely_notice(שעון,ראובן)
-no reported(שעון,לוי)
+yes reported(ראובן,שעון,IsraelPolice)
+yes timely_notice(ראובן,שעון,IsraelPolice)
+no reported(לוי,שעון,IsraelPolice)
 ? ask returned_to(לוי,ארנק,שמעון) = always
 ? ask returned_to(ראובן,שעון,שמעון) = always
 ? ask returned_to(לוי,שעון,שמעון) = never
@@ -77,9 +77,9 @@ no reported(שעון,לוי)
 ? ask returned_to_any(לוי,שעון) = never
 ? ask each_returned_or_presumed(שעון) = never
 ? ask presumed_for_any(שעון) = never
-? ask notified_police(שעון) = never
-? ask prompt(שעון) = never
-? ask finder.unmet(שעון) = always
+? ask finder_reported(לוי,שעון,IsraelPolice) = never
+? ask finder_reported(ראובן,שעון,IsraelPolice) = never
+? ask finder.unmet(לוי,שעון) = always
 
 == One handover and one low-value assessment concern different people. Compare both readings independently.
 yes title(ארנק,ראובן)
@@ -91,7 +91,7 @@ yes handover(ארנק,לוי,ראובן)
 no handover(ארנק,לוי,שמעון)
 no presumed_abandonment(ארנק,ראובן)
 yes presumed_abandonment(ארנק,שמעון)
-no reported(ארנק,לוי)
+no reported(לוי,ארנק,IsraelPolice)
 vary one_return_suffices() = one
 vary one_presumption_suffices() = single
 ? ask returned_to_any(לוי,ארנק) = always
@@ -99,11 +99,11 @@ vary one_presumption_suffices() = single
 ? ask presumed_for_any(ארנק) = joint
 ? ask presumed_for_all(ארנק) = never
 ? ask each_returned_or_presumed(ארנק) = always
-? ask returned_to_owner(ארנק) = not joint or one
+? ask returned_to_owner(לוי,ארנק) = not joint or one
 ? ask abandoned_for_value(ארנק) = joint and single
-? ask finder_duty(ארנק) = not (joint and single)
-? ask finder.met(ארנק) = not joint or (one and not single)
-? ask finder.unmet(ארנק) = joint and not one and not single
+? ask finder_duty(לוי,ארנק) = not (joint and single)
+? ask finder.met(לוי,ארנק) = not joint or (one and not single)
+? ask finder.unmet(לוי,ארנק) = joint and not one and not single
 
 == Both owners received the item. One has title and the other has a right to possession.
 no title(מפתח,ראובן)
@@ -116,9 +116,9 @@ yes handover(מפתח,ראובן,לוי)
 yes presumed_abandonment(מפתח,שמעון)
 yes presumed_abandonment(מפתח,לוי)
 ? ask returned_to_all(ראובן,מפתח) = always
-? ask returned_to_owner(מפתח) = always
+? ask returned_to_owner(ראובן,מפתח) = always
 ? ask presumed_for_all(מפתח) = always
-? ask finder_duty(מפתח) = never
+? ask finder_duty(ראובן,מפתח) = never
 
 == A complete empty set of owners establishes neither return nor presumed abandonment
 no title(ארנק,ראובן)
@@ -132,7 +132,7 @@ no possession_right(ארנק,לוי)
 ? ask returned_to_all(לוי,ארנק) = never
 ? ask presumed_for_all(ארנק) = never
 ? ask each_returned_or_presumed(ארנק) = never
-? ask finder_duty(ארנק) = always
+? ask finder_duty(לוי,ארנק) = always
 
 == The key reaches Shimon either way. Only Reuven is the finder. Levi acts independently.
 yes title(מפתח,שמעון)
@@ -150,17 +150,17 @@ no handover(מפתח,לוי,ראובן)
 no handover(מפתח,לוי,לוי)
 no handover(מפתח,שמעון,ראובן)
 no handover(מפתח,שמעון,לוי)
-vary reported(מפתח,ראובן) = notice
-yes timely_notice(מפתח,ראובן)
+vary reported(ראובן,מפתח,IsraelPolice) = notice
+yes timely_notice(ראובן,מפתח,IsraelPolice)
 ? ask returned_to(ראובן,מפתח,שמעון) = by_finder
 ? ask returned_to(לוי,מפתח,שמעון) = not by_finder
 ? ask owner_received(מפתח,שמעון) = always
 ? why owner_received(מפתח,שמעון) = Receipt from any sender [sender=ראובן]; Receipt from any sender [sender=לוי]
 ? ask finder_returned_to(מפתח,שמעון) = by_finder
-? ask returned_to_owner(מפתח) = by_finder
-? ask finder_duty(מפתח) = always
-? ask finder.met(מפתח) = by_finder or notice
-? ask finder.unmet(מפתח) = not by_finder and not notice
+? ask returned_to_owner(ראובן,מפתח) = by_finder
+? ask finder_duty(ראובן,מפתח) = always
+? ask finder.met(ראובן,מפתח) = by_finder or notice
+? ask finder.unmet(ראובן,מפתח) = not by_finder and not notice
 
 == Receipt is settled even while the finder's own handover is missing
 yes title(מפתח,שמעון)
@@ -184,7 +184,7 @@ no one_return_suffices()
 ? ask returned_to_all(לוי,ארנק) = never
 ? ask returned_to_all(ראובן,ארנק) = never
 ? ask returned_to_all(שמעון,ארנק) = never
-? ask returned_to_owner(ארנק) = never
+? ask returned_to_owner(לוי,ארנק) = never
 
 == Only the occupier's own demand to the finder for this item triggers delivery under §3
 yes found_on(מפתח,לוי)

@@ -5,7 +5,7 @@ const locales={
     originDetails:'Source and explanation',moreRoles:'More roles in linked definitions',rolePath:'Trace roles',inputUse:'Find input test',
     boundHere:'Bindings along this path',callPath:'One path through the rules',
     structural:'Each step opens the call in its own rule. Which grounds hold depends on the record.',
-    reads:'Tests directly',readBy:'Used by these rules',
+    fixedUses:'Rules naming this value',reads:'Tests directly',readBy:'Used by these rules',
     fullForm:'Full condition',definitions:'Definitions',index:'All definitions',implementation:'Interpretations',libraryGroup:'Shared definitions',
     options:'Reading options',language:'Language',original:'Source language',translation:'Translated rules',
     draft:'Unofficial translation',translated:'Translation',shortTranslation:'Text',parallel:'Rules side by side',label:'Selected text',fiction:'Illustrative rules',generated:'Generated from rules',
@@ -30,7 +30,7 @@ const locales={
     originDetails:'מקור והסבר',moreRoles:'תפקידים נוספים בהגדרות',rolePath:'מעקב אחר התפקידים',inputUse:'לבדיקת הנתון',
     boundHere:'מקור התפקידים במסלול זה',callPath:'מסלול אחד בין הכללים',
     structural:'כל שלב מוביל לביטוי בכלל שבו הוא מופיע. אילו חלופות מתקיימות תלוי בנתוני המקרה.',
-    reads:'תנאים שנבדקים ישירות',readBy:'כללים המשתמשים בביטוי',
+    fixedUses:'כללים המזכירים ערך זה',reads:'תנאים שנבדקים ישירות',readBy:'כללים המשתמשים בביטוי',
     fullForm:'התנאי המלא',definitions:'הגדרות',index:'כל ההגדרות',implementation:'פרשנויות',libraryGroup:'הגדרות משותפות',
     options:'אפשרויות קריאה',language:'שפה',original:'שפת המקור',translation:'תרגום הכללים',
     draft:'תרגום לא רשמי',translated:'תרגום',parallel:'כללים בשתי השפות',label:'קטעים נבחרים',fiction:'כללים לדוגמה',generated:'נוסח שנוצר מן הכללים',
@@ -40,6 +40,7 @@ const locales={
     explainText:'הקישורים מתחת לכל סעיף מובילים לכללים במודל. הקישור נעשה בעריכה ועשוי להתייחס רק לחלק מהסעיף.',
     explainModel:'בחרו ביטוי להסבר. לחיצה עם Ctrl או ⌘ מובילה להגדרה.',
     identity:new Map([['Noun phrase · masculine singular','הוא'],['Noun phrase · feminine singular','היא'],
+      ['Noun phrase · feminine singular definite','היא'],
       ['Noun phrase · masculine plural','הם'],['Noun phrase · feminine plural','הן']]),
     conditions:{and:'מתקיימים כל התנאים הבאים\u00a0—',or:'מתקיים לפחות אחד מאלה\u00a0—',join:' וכן '},
     letters:'אבגדהוזחטיכלמנסעפצקרשת',valueIntro:'ייקבע כך —',prefix:'אם',orIf:', או אם',unless:'זולת אם',one:'אם מתקיים לפחות אחד מאלה —',match:'יש בחירה של',same:'לאותה בחירה נדרש גם',
@@ -70,8 +71,8 @@ locales.he.joinRoles=parts=>{
   const joined=parts.slice();
   for(const [i,p] of parts.entries()){
     const prev=parts[i-1];
-    if(!['role','every'].includes(p.kind)||!prev||!/[בלכמ]־$/.test(prev.text)||
-       !['Noun phrase · definite','Noun phrase · construct'].includes(p.grammar))continue;
+    if(!['role','every','value'].includes(p.kind)||!prev||!/[בלכמ]־$/.test(prev.text)||
+       !['Noun phrase · definite','Noun phrase · feminine singular definite','Noun phrase · construct'].includes(p.grammar))continue;
     joined[i-1]={...prev,text:prev.text.slice(0,-1)};
     if(p.grammar.endsWith('definite')&&!prev.text.endsWith('מ־')){
       joined[i]={...p,text:p.text.replace(/^‹ה/,'‹')};
@@ -133,7 +134,6 @@ locales.en.anaphora={
   ]),
   introduces:new Map([
     ['$1 was found on $2’s premises',{slot:1,bare:true}],
-    ['the finder notified the police about $1',{slot:1}],
     ['$1 engaged in $2',{slot:2}],
     ['an admitted source supports $1',{slot:1}],
     ['$1 was cancelled',{slot:1}],
@@ -141,7 +141,6 @@ locales.en.anaphora={
   ]),
   resumes:new Map([
     ['$2 took possession of $1',{slot:1,bare:true}],
-    ['the police demanded delivery of $1',{slot:1}],
     ['$1 was directed toward $2',{slot:1}],
     ['an admitted source disputes $1',{slot:1}],
     ['no admitted source disputes $1',{slot:1}],
@@ -161,7 +160,6 @@ locales.he.anaphora={
   ]),
   introduces:new Map([
     ['$1 נמצאה ברשותו של $2',{slot:1,bare:true}],
-    ['המוצא הודיע למשטרה על $1',{slot:1}],
     ['$2 היא התנהגותו של $1',{slot:2}],
     ['יש ראיה שהתקבלה התומכת ב־$1',{slot:1}],
     ['$1 בוטלה',{slot:1}],
@@ -169,7 +167,6 @@ locales.he.anaphora={
   ]),
   resumes:new Map([
     ['$2 קיבל את $1 לידיו',{slot:1,bare:true,absorb:'את '}],
-    ['המשטרה דרשה את מסירת $1',{slot:1}],
     ['$1 כוונה כלפי $2',{slot:1}],
     ['יש ראיה שהתקבלה השוללת את $1',{slot:1}],
     ['אין ראיה שהתקבלה השוללת את $1',{slot:1}],

@@ -279,8 +279,30 @@ function showReferences(word){
   const box=byId('references'),{part:p,lang}=word;
   box.replaceChildren();
   box.hidden=true;
-  if(!['input','rule'].includes(p.kind)||p.mention)return;
+  if(p.mention)return;
   const graph=styledEdition.references;
+  if(p.kind==='value'){
+    // Follow the typed constant to its actual occurrences. Repeated uses
+    // in one definition share a link. Next use visits each occurrence.
+    const matches=new Map();
+    for(const ref of uses(word)){
+      const rule=graph[ref.origin.split('.')[0]+'.head'];
+      if(rule&&!matches.has(rule.name))matches.set(rule.name,ref);
+    }
+    if(!matches.size)return;
+    setLanguage(box,lang);
+    const group=add(box,'div','');
+    add(group,'small',t('fixedUses',lang));
+    for(const [name,ref] of matches){
+      const link=add(group,'button',name);
+      link.dir='ltr';
+      link.title=phrase(styledEdition,lang,name);
+      link.onclick=()=>navigate(word.el,ref,ref.part.node);
+    }
+    box.hidden=false;
+    return;
+  }
+  if(!['input','rule'].includes(p.kind))return;
   const current=graph[p.target];
   const users=Object.keys(graph).filter(id=>graph[id].reads.includes(p.target));
   function row(title,ids){
@@ -314,8 +336,9 @@ function describe(word){
   showReferences(word);
   showRelationships(word,parent?.part||p);
   const provenance=byId('provenanceDetails'),plain=byId('relationships').hidden;
-  provenance.classList.toggle('plain',plain);
-  provenance.open=plain;
+  const expanded=plain&&p.kind!=='value';
+  provenance.classList.toggle('plain',expanded);
+  provenance.open=expanded;
   const summary=provenance.querySelector('summary');
   summary.textContent=t('originDetails',lang);
   setLanguage(summary,lang);
@@ -362,8 +385,8 @@ function describe(word){
     add(evidence,'div',policy[table.policy]);
     if(table.omitted)add(evidence,'code','Example omission · '+table.examples[0]).dir='ltr';
   }
-  if(p.kind==='role'||p.kind==='type'){
-    const sort=p.kind==='role'?p.code.split(':').at(-1):p.code;
+  if(['role','type','value'].includes(p.kind)){
+    const sort=p.kind==='value'?p.target.slice(5):p.kind==='role'?p.code.split(':').at(-1):p.code;
     const roster=styledEdition.rosters[sort];
     if(roster){
       add(evidence,'small',roster.carrier+' · '+roster.values.length+' possible values');
@@ -390,6 +413,7 @@ function describe(word){
     title+=' · short wording';
     detail='The highlighted roles come from the heading. '+detail;
   }
+  if(p.kind==='value'&&p.target.startsWith('type.'))title+=' · '+p.target.slice(5);
   if(p.typing)title+=' · '+p.typing;
   if(p.grammar)detail=p.grammar+'. '+detail;
   byId('kind').textContent=title;

@@ -1,0 +1,14 @@
+# The first report of the finding for this sender, item and recipient.
+# Notice of an intended sale has separate content, even in the same message.
+input reported(reporter:Person,item:Item,recipient:Institution) open
+input timely_notice(reporter:Person,item:Item,recipient:Institution) open
+input authority_request(requester:Institution,item:Item,addressee:Person) closed
+category reported = Event
+category timely_notice = Assessment
+category authority_request = Event
+
+define original_finder(i:Item,finder:Person)
+  under "Finder at the taking" if took(i,finder)
+define finder_reported(finder:Person,i:Item,authority:Institution)
+  under "Report by the finder" if original_finder(i,finder) and reported(finder,i,authority)
+category finder_reported = Event

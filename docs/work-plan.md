@@ -10,10 +10,10 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | --- | --- | --- | --- | --- |
 | [W01](#w01) | Check shared evidence before comparison | — | Done | Comparison |
 | [W02](#w02) | Detect an empty contract and expose what ran | — | Done | Verification |
-| [W03](#w03) | Carry typed failures to the command boundary | — | Active | Query interface |
+| [W03](#w03) | Carry typed failures to the command boundary | — | Review | Query interface |
 | [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Review | Linking |
-| [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Waiting | Comparison |
-| [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Design | Query interface |
+| [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Active | Comparison |
+| [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Active | Query interface |
 | [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Active | Evaluation |
 | [W08](#w08) | Automate a reproducible baseline | — | Review | Integration |
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Review | Proofs |
@@ -87,6 +87,8 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W03
 
+[Failure reports](amendments.md#failure-reports) now come from [typed reasons](../Law/Failure.lean). Checks include equal messages with distinct causes, invalid and misleading labels, file loading, contradictory assumptions, limits in four phases, timeouts and missing or rejected solver evidence. [Saved commands](../LawCLI/Snapshot.lean) and [verification](../LawSearch/Verify.lean) use the same fields.
+
 **Classify failures where they arise.** Replace the diagnostic matching in [Main.snapshotStatus](../Main.lean) with a typed reason carried through loading, building, querying and replay. Include the stage and relevant subject, requested size and bound where known. Render prose at the edge.
 
 - Test malformed input, contradictory assumptions, query expansion, scoped replay and comparison limits. Change the diagnostic wording and use misleading text in a clause name. Existing snapshot statuses and documented exit codes must be stable.
@@ -125,7 +127,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W08
 
-The [stability jobs](../checks/README.md) use the local runner. In a fresh source export, removing the 11-check tie file made strict replay fail while every executed test remained green. The negative test was local. The external client stays separate.
+The [first hosted baseline](https://github.com/elazarg/law/actions/runs/50624119624) passed at `83c7971`. The [stability jobs](../checks/README.md) use the local runner. In a fresh source export, removing the 11-check tie file made strict replay fail while every executed test remained green. The negative test was local. The external client stays separate.
 
 **Automate regression checks.** Start a CI job with the pinned toolchain and `bash checks/stability.sh` on a fresh checkout. Separate browser, legacy, SQLite, research and optional external client runs so their requirements and results are visible. Use the [baseline matrix](roadmap.md#0--reproduce-the-baseline).
 

@@ -44,12 +44,12 @@ private def order (d : Result) (roots : List Nat) : Except String (List Nat × L
     ranks[i]! < ranks[j]! || (ranks[i]! == ranks[j]! && i ≤ j))
 
 private def mismatch (d : Result) (summary questions : List Nat) : Build (Nat × Array Parameter) := do
-  let (live,levels) ← ofExcept (order d (d.domain :: summary ++ questions))
+  let (live,levels) ← ofExcept (Evaluation.validate .diagram (order d (d.domain :: summary ++ questions)))
   let mut ps := #[]
   let mut rank : Std.HashMap Nat Nat := ∅
   for i in levels do
-    if i < d.offset then throw "unbound report"
-    let some p := d.levels[i-d.offset]? | throw "invalid diagram level"
+    if i < d.offset then throw (Failure.invalid .diagram "unbound report")
+    let some p := d.levels[i-d.offset]? | throw (Failure.invalid .diagram "invalid diagram level")
     rank := rank.insert i (2 * ps.size)
     ps := ps.push p
   -- Copy the uncomplemented node once, restoring the sign on each read.
@@ -64,7 +64,7 @@ private def mismatch (d : Result) (summary questions : List Nat) : Build (Nat ×
     let i := rank[n.level]!
     ids := ids.insert k (← branch i a c, ← branch (i+1) b e)
   let (a,b) := copy ids d.domain
-  if a == 0 then throw "no admissible world"
+  if a == 0 then throw Failure.inconsistent
   let reports := summary.map (copy ids)
   -- Start at the latest variables, so equality on a list of individual
   -- bits builds a chain of shared suffixes in linear space.

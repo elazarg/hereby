@@ -153,3 +153,9 @@ A free-input projection must eliminate the hidden inputs or preserve their binde
 | Portable answers | [Diagram export](../experiments/scale/Portable.lean) stores the domain, answer and grounds in a single DAG. A [Python reader](../experiments/scale/check-diagram.py) compares every retained setting in four cases. | The export carries conditions, not the original program. Keep [snapshot v1](../checks/snapshot.cjs) for independent replay. |
 
 Separate resource exhaustion by phase. A timeout, invalid certificate, unsupported operation or oversized representation must never become a legal answer, an awaiting input, or a successful verification. The reference limit remains 16 bits per enumeration.
+
+## Diagnostics at the search boundary
+
+[Failure reports](amendments.md#failure-reports) keep the phase in which work stopped, including admission, scope expansion, diagram construction, search and replay. The reference evaluator counts parameters per enumeration. A limit on admission can occur before any property is evaluated. The SAT adapter uses a ten-second allowance per solver call. It recognizes exit 124 from the timeout wrapper. A kill alone leaves the search incomplete. A purported solution with invalid evidence is rejected.
+
+Lean callers can use `Evaluation α` (pure) and `Execution α` (effectful) with the `*Checked` operations to retain [structured reasons](../Law/Failure.lean). Existing text-returning operations render at the boundary. An in-process solver now implements `proposeChecked`. A custom engine supplies `linkChecked` and `refuteChecked`. The external DIMACS and LRAT interfaces are unchanged.

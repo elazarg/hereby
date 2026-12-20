@@ -10,55 +10,76 @@ open Law
 
 abbrev Settings := List (Parameter × Bool)
 abbrev Refute := Atom → IO (Option Settings)
+abbrev RefuteChecked := Atom → Execution (Option Settings)
 
 /-- Separate admission and scope handling from the two searches. A method
     can share work across all the property tuples in a contract. -/
 structure Engine where
   name : String
-  link : Book.Request → IO Model
-  refute : Model → IO Refute
+  linkChecked : Book.Request → Execution Model
+  refuteChecked : Model → Execution RefuteChecked
   separate : Observations.Task → IO (Option Observations.Difference)
   refutation : Nat → String
 
+def Engine.link (e : Engine) (r : Book.Request) : IO Model :=
+  Execution.text (e.linkChecked r)
+
+def Engine.refute (e : Engine) (m : Model) : IO Refute := do
+  let seek ← Execution.text (e.refuteChecked m)
+  return fun a => Execution.text (seek a)
+
+def linkSATChecked (solver : Search.Solver) (compact : Bool) (r : Book.Request)
+    (o : Law.Options := {}) : Execution Model := do
+  let s ← Search.admitChecked solver r
+  ofExcept (if compact then Diagram.reduceChecked s o else s.expandChecked)
+
 def linkSAT (solver : Search.Solver) (compact : Bool) (r : Book.Request)
-    (o : Law.Options := {}) : IO Model := do
-  let s ← Search.admit solver r
-  IO.ofExcept (if compact then Diagram.reduce s o else s.expand)
+    (o : Law.Options := {}) : IO Model :=
+  Execution.text (linkSATChecked solver compact r o)
 
 def sat (solver : Search.Solver) (compact : Bool := false) : Engine where
   name := if compact then "SAT with diagram scopes" else "SAT"
-  link := fun r => linkSAT solver compact r
-  refute := fun m => pure fun a => Search.seek solver m (.cell a) false
+  linkChecked := fun r => linkSATChecked solver compact r
+  refuteChecked := fun m => pure fun a => Search.seekChecked solver m (.cell a) false
   separate := Search.separate solver
   refutation := fun n => if n == 1 then "1 refutation checked" else s!"{n} refutations checked"
 
-private def diagramTests (m : Model) : IO Refute := do
-  let d ← IO.ofExcept (Diagram.evaluate m (m.outputs.map Wire.cell))
+private def diagramTests (budget : Nat) (m : Model) : Execution RefuteChecked := do
+  let d ← ofExcept (Diagram.evaluateChecked m (m.outputs.map Wire.cell) budget)
   let roots := Std.HashMap.ofList (m.outputs.zip d.outputs)
-  return fun a => IO.ofExcept do
-    let some q := roots[a]? | throw s!"missing property {a}"
-    let (bad,store) ← (Diagram.ops.conj d.domain (Diagram.inv q)).run d.store
+  return fun a => do
+    let some q := roots[a]? | throw (Failure.incomplete .diagram s!"missing property {a}")
+    let (bad,store) ← ofExcept ((Diagram.ops.conj d.domain (Diagram.inv q)).runChecked d.store)
     if bad == 0 then return none
-    let on ← {d with store}.witness bad
+    let on ← ofExcept (({d with store}.witness bad).mapError (Failure.rejected .diagram))
     let ps := m.parameters [.cell a]
     return some (ps.map fun p => (p,on.contains p))
 
-def diagram : Engine where
+def diagramWithBudget (budget : Nat) : Engine where
   name := "diagram"
-  link := fun r => IO.ofExcept do Diagram.reduce (← Diagram.admit r)
-  refute := diagramTests
+  linkChecked := fun r => ofExcept do
+    Diagram.reduceChecked (← Diagram.admitChecked r budget) (budget := budget)
+  refuteChecked := diagramTests budget
   separate := fun t => IO.ofExcept do
-    let d ← Diagram.evaluate t.model (t.summary ++ t.questions)
+    let d ← Diagram.text (Diagram.evaluateChecked t.model (t.summary ++ t.questions) budget)
     let (summary,questions) := d.outputs.splitAt t.summary.length
     let some (x,y) ← d.separate summary questions | return none
     return some (← t.replay x y)
   refutation := fun n => if n == 1 then "1 empty counterexample diagram" else s!"{n} empty counterexample diagrams"
 
+def diagram : Engine := diagramWithBudget 100000
+
 /-- Search each tuple in the same order as the reference interpreter.
     The engine also checks the witness or the absence of a counterexample. -/
-def Engine.verify (e : Engine) (c : PreparedContract) : IO Verification := do
-  let m ← e.link (← IO.ofExcept c.request)
-  IO.ofExcept (← c.check m (← e.refute m))
+def Engine.verifyChecked (e : Engine) (c : PreparedContract) : Execution Verification := do
+  let m ← e.linkChecked (← ofExcept c.requestChecked)
+  let refute ← e.refuteChecked m
+  let result ← c.checkChecked m fun a => do
+    try refute a catch err => throw (err.under a.text)
+  ofExcept result
+
+def Engine.verify (e : Engine) (c : PreparedContract) : IO Verification :=
+  Execution.text (e.verifyChecked c)
 
 def Engine.counterexample (e : Engine) (book : CheckedBook) (contract : Book) :
     IO Verification := do

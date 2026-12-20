@@ -154,9 +154,9 @@ private def domainCondition (b : Book) (inputs : List (Atom × Expr Parameter)) 
     unless p.isFinding do throw "assumptions can depend only on findings"
   return allowed
 
-private def byEnumeration (allowed : Expr Parameter) : Except String (Expr Parameter) := do
-  let d ← decideOn allowed.vars.eraseDups {} (fun w => allowed.eval w)
-  if d == .result false then throw "no admissible world"
+private def byEnumeration (allowed : Expr Parameter) : Evaluation (Expr Parameter) := do
+  let d ← decideOnChecked allowed.vars.eraseDups {} (fun w => allowed.eval w) (stage := .admission)
+  if d == .result false then throw Failure.inconsistent
   return if d == .result true then .lit true else allowed
 
 /-- The declared product, before applying the omission policy. -/
@@ -188,31 +188,44 @@ def record (b : Book) : Except String (List (Atom × Expr Parameter)) := do
 structure Request where
   private mk ::
   domain : Expr Parameter
-  private finish : Expr Parameter → Except String Schedule
+  private finish : Expr Parameter → Evaluation Schedule
 
-def Request.admit (r : Request) (on : List Parameter) : Except String Schedule := do
-  unless on.Nodup && on.all r.domain.vars.contains do throw "assumptions — unexpected witness parameter"
-  unless r.domain.eval on.contains do throw "assumptions — invalid admission witness"
+def Request.admitChecked (r : Request) (on : List Parameter) : Evaluation Schedule := do
+  unless on.Nodup && on.all r.domain.vars.contains do
+    throw (Failure.rejected .admission "assumptions — unexpected witness parameter")
+  unless r.domain.eval on.contains do
+    throw (Failure.rejected .admission "assumptions — invalid admission witness")
   r.finish r.domain
 
-def Request.reference (r : Request) : Except String Schedule := do
-  let d ← (byEnumeration r.domain).mapError fun msg => s!"assumptions — {msg}"
+def Request.admit (r : Request) (on : List Parameter) :=
+  Evaluation.text (r.admitChecked on)
+
+def Request.referenceChecked (r : Request) : Evaluation Schedule := do
+  let d ← (byEnumeration r.domain).mapError (Failure.under "assumptions")
   r.finish d
+
+def Request.reference (r : Request) := Evaluation.text r.referenceChecked
+
+def Request.evaluate (r : Request) : Evaluation Model := do
+  (← r.referenceChecked).expandChecked
 
 private def requestWith (checked : CheckedBook) (query : Grounding α)
     (select : List Table → Option (List Atom)) (dependencies : α → List Atom := fun _ => []) :
-    Except String (Request × α) := do
+    Evaluation (Request × α) := do
   let b := checked.source
-  let inputs ← b.record
-  let (tables,questions) ← (b.relations.mapM b.table).run #[]
-  let domain ← (b.domainCondition inputs).mapError fun msg => s!"assumptions — {msg}"
-  let (result,questions) ← query.run questions
-  let finish := fun d => scheduleTables inputs tables questions d (select tables) (dependencies result)
+  let inputs ← Evaluation.validate .grounding b.record
+  let (tables,questions) ← Evaluation.validate .grounding ((b.relations.mapM b.table).run #[])
+  let domain ← (Evaluation.validate .admission (b.domainCondition inputs)).mapError (Failure.under "assumptions")
+  let (result,questions) ← Evaluation.validate .grounding (query.run questions)
+  let finish := fun d => Evaluation.validate .linking
+    (scheduleTables inputs tables questions d (select tables) (dependencies result))
   return (⟨domain,finish⟩,result)
 
-def build (b : Book) : Except String Model := do
-  let (r,_) ← requestWith (← b.elaborate) (pure ()) (fun _ => none)
-  (← r.reference).expand
+def buildChecked (b : Book) : Evaluation Model := do
+  let (r,_) ← requestWith (← Evaluation.validate .validation b.elaborate) (pure ()) (fun _ => none)
+  r.evaluate
+
+def build (b : Book) := Evaluation.text b.buildChecked
 
 /-- Keep settled facts adjustable without turning them into findings. Validate
     the source record first, then retain the full assumption test for edits. -/
@@ -220,7 +233,7 @@ def editableModel (b : Book) : Except String (Model × Option String) := do
   discard <| b.elaborate
   let record ← b.record
   let (tables,questions) ← (b.relations.mapM b.table).run #[]
-  let allowed ← (b.domainCondition record >>= byEnumeration).mapError fun msg => s!"assumptions — {msg}"
+  let allowed ← (b.domainCondition record >>= fun d => Evaluation.text (byEnumeration d)).mapError fun msg => s!"assumptions — {msg}"
   let original ← link record tables questions allowed
   let inputs := record.map fun (a,e) => match e with
     | .lit v => (a,Expr.var (.fixed a v))
@@ -229,50 +242,64 @@ def editableModel (b : Book) : Except String (Model × Option String) := do
   | .ok m => return (m,none)
   | .error reason => return (original,some reason)
 
-def requestFor (b : Book) (targets : List Atom) : Except String Request := do
-  return (← requestWith (← b.elaborate) (pure ()) (fun _ => some targets)).1
+def requestForChecked (b : Book) (targets : List Atom) : Evaluation Request := do
+  let checked ← Evaluation.validate .validation b.elaborate
+  return (← requestWith checked (pure ()) (fun _ => some targets)).1
+
+def requestFor (b : Book) (targets : List Atom) := Evaluation.text (b.requestForChecked targets)
 
 /-- Check the whole book and emit only the components required for these
     public tuples. The model exports their grounds and all supplied inputs.
     An empty request keeps the record and admissibility test alone. -/
-def buildFor (b : Book) (targets : List Atom) : Except String Model := do
-  (← (← b.requestFor targets).reference).expand
+def buildForChecked (b : Book) (targets : List Atom) : Evaluation Model := do
+  (← b.requestForChecked targets).evaluate
 
-def requestRelations (b : Book) (names : List String) : Except String Request := do
-  let checked ← b.elaborate
+def buildFor (b : Book) (targets : List Atom) := Evaluation.text (b.buildForChecked targets)
+
+def requestRelationsChecked (b : Book) (names : List String) : Evaluation Request := do
+  let checked ← Evaluation.validate .validation b.elaborate
   for name in names do
-    unless b.relations.any (·.name == name) do throw s!"unknown output relation {name}"
+    unless b.relations.any (·.name == name) do
+      throw (Failure.invalid .validation s!"unknown output relation {name}")
   let selected := Std.HashSet.ofList names
   let select := fun (tables : List Table) =>
     some <| (tables.filter (fun t => selected.contains t.name)).flatMap (·.cells.map Definition.head)
   return (← requestWith checked (pure ()) select).1
 
+def requestRelations (b : Book) (names : List String) :=
+  Evaluation.text (b.requestRelationsChecked names)
+
 /-- Request every tuple of the named outputs, including replies that are
     false throughout. Use this for consumers of complete relations. -/
-def buildRelations (b : Book) (names : List String) : Except String Model := do
-  (← (← b.requestRelations names).reference).expand
+def buildRelationsChecked (b : Book) (names : List String) : Evaluation Model := do
+  (← b.requestRelationsChecked names).evaluate
+
+def buildRelations (b : Book) (names : List String) := Evaluation.text (b.buildRelationsChecked names)
 
 /-- Calculate the range on admissible records. A result needs no domain of
     candidate numbers. Only the rows counted or summed need finite types. -/
-def value (b : Book) (q : Quantity) (o : Options := {}) :
-    Except String (List (Int × Decision Parameter)) := do
+def valueChecked (b : Book) (q : Quantity) (o : Options := {}) :
+    Evaluation (List (Int × Decision Parameter)) := do
   unless o.hide.isEmpty && o.someOf.isEmpty do
-    throw "value returns a condition per amount, use across inside the quantity"
-  let checked ← b.elaborate
-  discard <| checked.measure q
+    throw (Failure.invalid .query "value returns a condition per amount, use across inside the quantity")
+  let checked ← Evaluation.validate .validation b.elaborate
+  discard <| Evaluation.validate .validation (checked.measure q)
   let reads := fun (form : Form) => form.2.flatMap fun (_,p) => p.vars
   let (request,form) ← requestWith checked (b.expand [] 1 q) (fun _ => some []) reads
-  let m ← (← request.reference).expand
+  let m ← request.evaluate
   let cells := Std.HashSet.ofList (reads form)
   let (offset,terms) := form
   let project := fun (on : List Parameter) (state : State Wire Bool) =>
     let n := terms.foldl (fun total (k,p) =>
       if p.eval (fun a => state (.cell a)) then total + k else total) offset
     (on.contains,n)
-  let (ps,rows) ← m.enumerate (cells.toList.map Wire.cell) project o
+  let (ps,rows) ← m.enumerateChecked (cells.toList.map Wire.cell) project o
   let values := (Std.HashSet.ofList (rows.map Prod.snd)).toList.mergeSort
   return values.map fun n =>
     (n,Decision.fit ps (rows.map fun (w,v) => (w,v == n)))
+
+def value (b : Book) (q : Quantity) (o : Options := {}) :=
+  Evaluation.text (b.valueChecked q o)
 
 end Book
 end Law

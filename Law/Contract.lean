@@ -94,8 +94,10 @@ def CheckedBook.prepareContract (b : CheckedBook) (spec : Book) : Except String 
   let observed := observedInterface b spec (exports ++ tests.flatMap Relation.references)
   return ⟨combined,exports.length,← describe interface,← describe observed,properties⟩
 
-def PreparedContract.request (c : PreparedContract) :=
-  c.combined.requestRelations (c.properties.map Property.name)
+def PreparedContract.requestChecked (c : PreparedContract) :=
+  c.combined.requestRelationsChecked (c.properties.map Property.name)
+
+def PreparedContract.request (c : PreparedContract) := Evaluation.text c.requestChecked
 
 /-- A counterexample is data about a well-formed book. The settings
     are the free parameters of the failing tuple after focusing. -/
@@ -166,35 +168,43 @@ private def Property.checkTargets (p : Property) (b : Book) (targets : List Atom
 
 /-- Every backend tests the same tuples, stopping at the first failure
     of each property. A missing tuple is an evaluation error. -/
-def PreparedContract.check [Monad m] (c : PreparedContract) (model : Model)
-    (refute : Atom → m (Option (List (Parameter × Bool)))) : m (Except String Verification) := do
+def PreparedContract.checkChecked [Monad m] (c : PreparedContract) (model : Model)
+    (refute : Atom → m (Option (List (Parameter × Bool)))) : m (Evaluation Verification) := do
   let total := (c.properties.map Property.tuples).sum
   unless model.outputs.length == total do
-    return .error s!"expected {total} property tuples, got {model.outputs.length}"
+    return .error (Failure.rejected .contract s!"expected {total} property tuples, got {model.outputs.length}")
   let mut results := #[]
   for p in c.properties do
     let targets := model.outputs.filter (·.name == p.name)
-    if let .error e := p.checkTargets c.combined targets then return .error e
+    if let .error e := p.checkTargets c.combined targets then return .error (Failure.rejected .contract e)
     let mut failure := none
     let mut checked := 0
     for a in targets do
       checked := checked + 1
       if let some on ← refute a then
-        unless replay model a on do return .error s!"failed witness replay for {a}"
+        unless replay model a on do
+          return .error (Failure.under a.text (Failure.rejected .replay "failed witness replay"))
         failure := some (a,on)
         break
     results := results.push (PropertyCheck.mk p checked failure)
   return .ok ⟨c.signatures,c.declarations,results.toList⟩
 
-private def enumerateFailure (m : Model) (a : Atom) : Except String (Option (List (Parameter × Bool))) := do
+def PreparedContract.check [Monad m] (c : PreparedContract) (model : Model)
+    (refute : Atom → m (Option (List (Parameter × Bool)))) : m (Except String Verification) :=
+  Evaluation.text <$> c.checkChecked model refute
+
+private def enumerateFailure (m : Model) (a : Atom) : Evaluation (Option (List (Parameter × Bool))) := do
   let k := Wire.cell a
-  let (ps,rows) ← m.enumerate [k] fun on state => if state k then none else some on
+  let (ps,rows) ← (m.enumerateChecked [k] fun on state =>
+    if state k then none else some on).mapError (Failure.under a.text)
   let some on := rows.findSome? id | return none
   return some (ps.map fun p => (p,on.contains p))
 
-def PreparedContract.verify (c : PreparedContract) : Except String Verification := do
-  let m ← (← (← c.request).reference).expand
-  (← c.check m (enumerateFailure m))
+def PreparedContract.verifyChecked (c : PreparedContract) : Evaluation Verification := do
+  let m ← (← c.requestChecked).evaluate
+  (← c.checkChecked m (enumerateFailure m))
+
+def PreparedContract.verify (c : PreparedContract) := Evaluation.text c.verifyChecked
 
 def CheckedBook.verify (b : CheckedBook) (spec : Book) : Except String Verification := do
   (← b.prepareContract spec).verify

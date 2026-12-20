@@ -96,28 +96,44 @@ private def symbolicLines (engine : Engine) (v : Verification) : List String := 
     lines := lines ++ [s!"No counterexample in the encoding · {engine.refutation v.refutations}"]
   return lines
 
+private structure Completed where
+  request : Request
+  obligations : List Json
+  results : List (String × Verification)
+  skipped : List String
+
+private def execute (engine : Option Engine) (load : String → IO Compose.Assembly)
+    (book : String) (args : List String) : Execution Completed := do
+  let r ← EIO.ofExcept (Evaluation.validate .arguments (parse args))
+  let a ← Execution.load .load (load book)
+  let selected ← Execution.load .contract (prepare a r)
+  let obligations := selected.map fun (_,c) => inventory c
+  if let some path := r.expected then
+    let src ← Execution.load .contract (IO.FS.readFile path)
+    let check := (Json.parse src).bind (expect · obligations)
+    EIO.ofExcept ((Evaluation.validate .contract check).mapError (Failure.under path))
+  let results ← selected.mapM fun (source,c) => do
+    let report ← try
+      match engine with
+      | none => EIO.ofExcept c.verifyChecked
+      | some e => e.verifyChecked c
+    catch err => throw (err.under source)
+    return (source,report)
+  let skipped := if r.contract.isSome then a.contracts.map Prod.fst else []
+  return ⟨r,obligations,results,skipped⟩
+
 def run (id : String) (engine : Option Engine) (load : String → IO Compose.Assembly)
     (book : String) (args : List String) : IO UInt32 := do
   let method := (engine.map Engine.name).getD "reference"
   let header := [("format",toJson "law.verify/1"),("book",toJson book),
     ("backend",toJson id),("method",toJson method)]
-  try
-    let r ← IO.ofExcept (parse args)
-    let a ← load book
-    let selected ← prepare a r
-    let obligations := selected.map fun (_,c) => inventory c
-    if let some path := r.expected then
-      let check := (Json.parse (← IO.FS.readFile path)).bind (expect · obligations)
-      IO.ofExcept (check.mapError fun e => s!"{path} — {e}")
-    let results ← selected.mapM fun (source,c) => do
-      let report ← try
-        match engine with
-        | none => IO.ofExcept c.verify
-        | some e => e.verify c
-      catch err => throw (IO.userError s!"{source} — {err}")
-      return (source,report)
+  match ← (execute engine load book args).toBaseIO with
+  | .error e =>
+    unless args.contains "--json" do throw (IO.userError e.render)
+    IO.println (Json.mkObj (header ++ [("status",toJson "error")] ++ Output.failureFields e)).compress
+    return 1
+  | .ok ⟨r,obligations,results,skipped⟩ =>
     let passed := results.all (·.2.passed)
-    let skipped := if r.contract.isSome then a.contracts.map Prod.fst else []
     if r.json then
       let status := if passed then "verified" else "counterexample"
       let selection := if r.contract.isSome then "explicit" else "attached"
@@ -136,9 +152,5 @@ def run (id : String) (engine : Option Engine) (load : String → IO Compose.Ass
         for line in lines do IO.println (indent ++ line)
       for source in skipped do IO.println s!"skipped attached contract · {source}"
     return if passed then 0 else 2
-  catch err =>
-    unless args.contains "--json" do throw err
-    IO.println (Json.mkObj (header ++ [("status",toJson "error"),("diagnostic",toJson err.toString)])).compress
-    return 1
 
 end Law.Scale.Verify

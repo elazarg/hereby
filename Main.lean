@@ -1,55 +1,11 @@
 import Law
+import LawCLI.Snapshot
 import Law.Output
 import Law.Explore
 import LawSearch
 import LawSearch.CLI
 
-open Law
-
-private def usage := "law [--lexicon FILE | --prose LANGUAGE TERMS] COMMAND ...
-law publish BOOK LANGUAGE TERMS [--style STYLE]
-law inspect BOOK LANGUAGE TERMS [--style STYLE | --styles]
-STYLE = explicit, direct, compact or a comma-separated subset of negatives,headings,coordination
-law source BOOK
-law explore BOOK
-law readings BOOK [--json]
-law readings BOOK [BOOK ...] --on 'result(args)' [--issue ID ...] [--json]
-law trace BOOK RELATION
-law audit BOOK [RELATION] [--json]
-law reopen BOOK 'result(args)' 'input(args)' ... [--json]
-law [BACKEND] forget BOOK RESULT INPUT.ROLE ... [--json]
-law [BACKEND] preserve BOOK QUESTION ... --from REPORT ... [--grounds]
-law transcribe BOOK LEXICON
-law check BOOK
-law types BOOK ['quantity']
-law concepts BOOK [BOOK ...]
-law [BACKEND] verify BOOK [CONTRACT] [--expect FILE] [--json]
-BACKEND = --backend reference (default) | --backend diagram | --backend sat [--solver cadical|EXECUTABLE] [--scopes expand|diagram]
-Symbolic backends are experimental. Only reference counts records and summaries.
-law possible BOOK [--json]
-law run BOOK
-law ask BOOK 'result(args)' [--all finding | --some finding] [--vary label] [--without label] [--json | --full-json]
-law value BOOK 'quantity' [--vary label] [--without label] [--into TYPE]
-law why BOOK 'result(args)' [--vary label] [--without label] [--json]
-law plan BOOK actions [report ...]
-law reports BOOK actions [report ...] [--json]
-law inquire BOOK actions [report ...] [--json]
-law distinguish BOOK OTHER 'result(args)' [ALIGNMENT] [--json]
-law review BOOK OTHER relation [ALIGNMENT] [--json]
-ALIGNMENT = [--share finding | --separate finding] ...
-law snapshot (ask BOOK 'result(args)' OPTIONS | why BOOK 'result(args)' OPTIONS | review BOOK OTHER relation [ALIGNMENT])"
-
-private def options : List String → Except String Law.Options
-  | [] => return {}
-  | flag :: name :: rest => do
-    let o ← options rest
-    match flag with
-    | "--all" => return {o with hide := name :: o.hide}
-    | "--some" => return {o with someOf := name :: o.someOf}
-    | "--vary" => return {o with vary := name :: o.vary}
-    | "--without" => return {o with repeal := name :: o.repeal}
-    | _ => throw usage
-  | _ => throw usage
+open Law Law.CLI
 
 private def binding (xs : List (String × String)) :=
   String.intercalate ", " (xs.map fun (k,v) => k ++ "=" ++ v)
@@ -123,16 +79,6 @@ private def query (m : Model) (args : List String) : Except String (List String)
     return [if json then (Output.tree (fun k => ("report",Lean.toJson k)) d).compress else d.render]
   | _ => throw usage
 
-private def comparisonOptions : List String → Except String Review.Policy
-  | [] => return {}
-  | flag :: name :: rest => do
-    let p ← comparisonOptions rest
-    match flag with
-    | "--share" => return {p with share := name :: p.share}
-    | "--separate" => return {p with separate := name :: p.separate}
-    | _ => throw usage
-  | _ => throw usage
-
 private def compareBooks (pair : Review.Pair) (a : Atom) : Except String (List String) := do
   let (m,n) := (pair.left,pair.right)
   let d ← m.distinguish n a
@@ -195,89 +141,14 @@ private def requested (args : List String) (b : Book) : Except String Model := d
     b.buildRelations (if names.getLast? == some "--json" then names.dropLast else names)
   | _ => b.build
 
-private def reader (args : List String) : IO (Reader × List String) := do
+/-- Decide the output protocol before loading a lexicon or vocabulary.
+    A missing reader file belongs to the request's load stage. -/
+private def reader (args : List String) : IO Reader × List String :=
   match args with
   | "--lexicon" :: file :: rest =>
-    return (.notationBook (← vocabulary file),rest)
-  | "--prose" :: lang :: terms :: rest => return (.paragraphs (← language lang terms),rest)
-  | _ => return (.notationBook {},args)
-
-/-- A snapshot retains the executable revision, including the original
-    findings and assumptions. No file lookup is needed to read the record. -/
-private def revision (a : Compose.Assembly) (m : Model)
-    (comparison : Option (String × Book) := none) : Except String Lean.Json := do
-  let b ← a.book.elaborate
-  let extra := comparison.toList.map fun (name,_) => ("declarations",Output.declarations a.book name)
-  let program ← Explore.ofModel ((comparison.map Prod.snd).getD a.book) m
-  return Lean.Json.mkObj (extra ++ [("source", Lean.toJson (← Text.write a.book)),
-    ("program",program.setObjVal! "provisions" (Lean.toJson m.provisions)),
-    ("interface",Lean.toJson (← Text.write b.contract)),
-    ("libraries",Lean.toJson (a.instances.map Library.Instance.description))])
-
--- Only recognize the evaluator's own diagnostic shapes. Arbitrary clause
--- text or a path ending in these words is still an input error.
-private def snapshotStatus (message : String) : String := Id.run do
-  if message == "no admissible world" || message == "assumptions — no admissible world" then return "inconsistent"
-  let msg := match message.splitOn " — " with
-    | [context,detail] =>
-      if context == "assumptions" || (context.endsWith ")" && context.contains "(" &&
-          !context.startsWith "unknown ") then detail else message
-    | _ => message
-  let count := match msg.splitOn " " with
-    | ["query","needs",n,"Boolean","parameters,","enumeration","limit","is",limit]
-    | ["across","needs",n,"parameters,","enumeration","limit","is",limit]
-    | ["replay","needs",n,"parameters,","enumeration","limit","is",limit]
-    | ["comparison","needs",n,"parameters,","enumeration","limit","is",limit] =>
-      if limit == toString Decision.maxParameters then n.toNat? else none
-    | _ => none
-  return if count.any (· > Decision.maxParameters) then "limit" else "invalid"
-
-/-- Independent replay enumerates the joint inputs of each tuple and
-    all its applications, even if the reduced answers are identical. -/
-private def checkReplay (m n : Model) (report : Review.Report) : Except String Unit := do
-  let inputs := fun (book : Model) (a : Atom) =>
-    book.parameters (.cell a :: book.grounds.filterMap fun g =>
-      if g.head == a then some (.ground g) else none)
-  for r in report.results do
-    let count := (inputs m r.target ++ inputs n r.target).eraseDups.length
-    if count > Decision.maxParameters then
-      throw s!"{r.target} — replay needs {count} parameters, enumeration limit is {Decision.maxParameters}"
-
-private def snapshot (read : Reader) (args : List String) : IO UInt32 := do
-  let format := if args.head? == some "review" then "law.snapshot/2" else "law.snapshot/1"
-  let header := [("format",Lean.toJson format),("operation",Lean.toJson args.head?)]
-  try
-    let (books, result) ← match args with
-      | "review" :: file :: other :: name :: flags => do
-        let l ← loadSource read file
-        let r ← loadSource read other
-        let policy ← getResult (comparisonOptions flags)
-        let pair ← getResult (Review.prepare l r name policy)
-        let report ← getResult pair.report
-        getResult (checkReplay pair.left pair.right report)
-        let left ← getResult (revision l pair.left (some (name,l.book)))
-        let right ← getResult (revision r pair.right (some (name,pair.afterBook)))
-        pure ([left,right],Output.reviewJson report)
-      | op :: file :: q :: flags => do
-        unless op == "ask" || op == "why" do throw (IO.userError usage)
-        let a ← loadSource read file
-        let o ← getResult (options flags)
-        let target ← getResult (Text.atom q)
-        let m ← getResult (a.book.buildFor [target])
-        let answer ← getResult (m.answer target o)
-        if op == "why" && !(o.hide.isEmpty && o.someOf.isEmpty) then
-          throw (IO.userError "why shows the grounds before quantification")
-        let grounds ← if op == "why" then some <$> getResult (m.why target o) else pure none
-        pure ([← getResult (revision a m)],Output.answerJson answer grounds)
-      | _ => throw (IO.userError usage)
-    IO.println (Lean.Json.mkObj (header ++ [("status",Lean.toJson "ok"),
-      ("books",Lean.toJson books),("result",result)])).compress
-    return 0
-  catch e =>
-    let message := e.toString
-    IO.println (Lean.Json.mkObj (header ++ [("status",Lean.toJson (snapshotStatus message)),
-      ("diagnostic",Lean.toJson message)])).compress
-    return 1
+    ((Reader.notationBook <$> vocabulary file),rest)
+  | "--prose" :: lang :: terms :: rest => (Reader.paragraphs <$> language lang terms,rest)
+  | _ => (pure (.notationBook {}),args)
 
 private def readingQuery (read : Reader) (args : List String) : IO Unit := do
   let json := args.getLast? == some "--json"
@@ -320,15 +191,21 @@ private def readingQuery (read : Reader) (args : List String) : IO Unit := do
 def main (args : List String) : IO UInt32 := do
   try
     if args == ["--help"] then IO.println usage; return 0
-    let (read,args) ← reader args
+    let (input,args) := reader args
+    let parsed ← input.toBaseIO
+    let getReader : IO Reader := match parsed with
+      | .ok r => pure r
+      | .error e => throw e
+    let load := fun file => do loadSource (← getReader) file
     if args.head?.any (["--solver","--scopes"].contains ·) then
       throw (IO.userError "solver and scope options require --backend sat")
     if let "--backend" :: _ := args then
       let (backend,args) ← Scale.select args
-      return ← Scale.check backend (loadSource read) args
+      return ← Scale.check backend load args
     if args.head?.any (["verify","forget","preserve"].contains ·) then
-      return ← Scale.check .reference (loadSource read) args
-    if let "snapshot" :: rest := args then return ← snapshot read rest
+      return ← Scale.check .reference load args
+    if let "snapshot" :: rest := args then return ← snapshot load rest
+    let read ← getReader
     if let "readings" :: flags := args then
       readingQuery read flags
       return 0

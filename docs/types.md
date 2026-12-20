@@ -162,4 +162,4 @@ On every backend, `--json` emits a `law.verify/1` report. A completed report inc
 | --- | --- | --- |
 | `verified` | 0 | All selected declarations matched and every property tuple passed. |
 | `counterexample` | 2 | At least one property failed. Check each property's `failure`. |
-| `error` | 1 | The request or evaluation failed. See `diagnostic`. No completed verification is reported. |
+| `error` | 1 | See the top-level [failure report](amendments.md#failure-reports) and `diagnostic`. No completed verification is reported. |

@@ -100,7 +100,7 @@ private def Gate.deps (g : Gate) : List Read :=
     return ⟨a,true⟩
 
 private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
-    (code : Array (Assignment Wire)) : Except String (Array (Assignment Wire)) := do
+    (code : Array (Assignment Wire)) : Evaluation (Array (Assignment Wire)) := do
   let body := if g.reports.all (fun (a,b) => a == b) then g.question else
     Alternatives.test g.all (Alternatives.agreement g.reports Expr.var) g.question
   let direct : Assignment Wire := ⟨.cell target,body⟩
@@ -113,7 +113,7 @@ private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
     | some ps => ps
     | none => Alternatives.recordParameters part allowed
   if hidden.isEmpty then return code.push direct
-  if hidden.length > Decision.maxParameters then throw s!"across needs {hidden.length} parameters, enumeration limit is {Decision.maxParameters}"
+  Decision.checkSize hidden.length .scope
   let scope := code.size
   let out := Alternatives.batch scope hidden part.steps (Decision.settings hidden) code
   let q := Alternatives.reduce scope g.all hidden allowed g.question g.reports
@@ -134,13 +134,15 @@ structure Schedule where
 
 /-- Reference interpretation. Replay only the prefix needed by a scope.
     The resulting program is also the portable, unquantified format. -/
-def Schedule.expand (s : Schedule) : Except String Model := do
+def Schedule.expandChecked (s : Schedule) : Evaluation Model := do
   let mut code := #[]
   for stage in s.stages do
     match stage with
     | .writes steps => code := code ++ steps.toArray
     | .scope a g => code ← g.emit a s.admissible code
   return ⟨code.toList,s.outputs,s.grounds,s.admissible,s.provisions⟩
+
+def Schedule.expand (s : Schedule) := Evaluation.text s.expandChecked
 
 namespace Schedule
 

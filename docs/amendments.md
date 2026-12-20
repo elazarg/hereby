@@ -115,10 +115,33 @@ The envelope carries `format`, `operation` and `status`. Success includes `books
 - An answer uses the [full question fields](books.md) including the projected domain, free parameters and options. A `why` also includes all direct applications before quantification.
 - A comparison uses the fields above. Each changed ground has its own `witness` with the truth of the application. This can change when the enclosing tuple has a null witness.
 - `lostWitness` and `gainedWitness` are null exactly when their difference is empty. Each example records the settings, an object mapping every tuple on the admitting side to its Boolean outcome and null on the excluded side. A false value and exclusion have different meanings. The same fields are available as additive changes in ordinary `review --json`.
-- A handled query failure has a diagnostic, a nonzero exit and status `invalid`, `inconsistent` or `limit`. The latter two identify the current no-world and enumeration diagnostics. Process failure or unreadable output supplies no answer. An open cell or uncovered subject appears inside a successful result.
+- A handled failure exits 1 and carries the reason in `status`, a structured `failure` and a human-readable `diagnostic`. No `result` is present. See [failure reports](#failure-reports). An open cell or uncovered subject can occur inside a successful result.
 
 The [independent checker](../checks/snapshot.cjs) uses the [reader interpreter](../views/circuit.js) without invoking Lean. It checks program versions, register references, operator arities, integer weights, tuple roles, ground identities, witness bindings, option lists and decision branches before replay. It enumerates at most 16 bits in total for one saved question, counting both free and quantified inputs. For a review it follows the program backwards to identify the inputs of the two admission tests, then the inputs of each common tuple and its grounds on both sides. Each such group must fit the 16-bit bound. A report cannot hide a dependency by leaving it out of a decision tree.
 
 The checker counts completions on the full aligned input roster, including independent inputs on other tuples. It writes counts beyond the safe JavaScript integer range as decimal strings in its summary. These are assignment counts for checking agreement. They do not measure likelihood. It checks admissibility, projections, every outcome and ground difference, and replays each witness. Disjoint domains and disjoint rosters get separate reports. The checker assumes the saved program came from the given source. It checks the report against that program and cannot authenticate a jointly replaced program and result. Use trusted local files. Incompatible changes to these meanings require a new format version. [Tests](../checks/test-snapshot.cjs) exercise both correct and corrupted examples.
 
 The replay limit applies to the joint inputs of a tuple and its grounds in both editions. Two reduced answers can be identical while their applications read many distinct inputs. In that case ordinary review can succeed and snapshot export can report a limit. The [frozen v1 fixtures](../checks/fixtures/v1) preserve output from revision `75d2763` for a shared receipt finding, a changed clause name and a newly required receipt. Run `node checks/test-snapshot.cjs` to exercise both the historical files and live exports. Keep the historical files unchanged when updating the writer.
+
+### Failure reports
+
+`snapshot` and `verify --json` share a top-level `failure` object on exit 1. The snapshot also repeats the reason in `status`. Verification uses `status: "error"`. A property counterexample belongs to a completed verification, exits 2 and has its own per-property `failure`.
+
+`reason` and `stage` identify the failure. `context` lists subjects from the outside in, for example the revision and tuple. Some failures have no subject. Read these fields directly. Translations and changes to the diagnostic have no effect on them.
+
+| Reason | Meaning |
+| --- | --- |
+| `invalid` | Invalid arguments, unavailable input, malformed source, incompatible declarations or another validation failure |
+| `inconsistent` | No record satisfies the assumptions |
+| `limit` | `resource` exceeded its inclusive `bound`. `requested` gives the size that triggered the check |
+| `timeout` | The solver reported a timeout, with the configured allowance in `seconds` |
+| `incomplete` | The solver supplied no conclusive response or omitted required evidence |
+| `rejected` | A proposed witness, certificate or claimed coverage failed validation or replay |
+
+For a 17-parameter scoped calculation a reader can receive the following failure even when the outer answer would use fewer bits.
+
+```json
+{"stage":"across","reason":"limit","context":["ok()"],"resource":"parameters","requested":17,"bound":16}
+```
+
+Process failures, malformed global options before command selection and unreadable output can leave no report. Treat those as unfinished requests. The existence of an admitted record, the truth of a claim and the presence of missing evidence are separate questions.

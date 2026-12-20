@@ -10,6 +10,10 @@ name = "Law"
 name = "grammar"
 path = "views/grammar"
 
+[[lean_lib]]
+name = "LawCLI"
+globs = ["LawCLI.+"]
+
 [[lean_exe]]
 name = "law"
 root = "Main"

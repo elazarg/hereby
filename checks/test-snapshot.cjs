@@ -29,7 +29,17 @@ function read(status,...args) {
   const s=JSON.parse(r.stdout);
   assert.equal(s.status,status,s.diagnostic);
   total++;
-  if(status!=='ok'){assert(!s.result && s.diagnostic);return}
+  if(status!=='ok'){
+    assert(!s.result && s.diagnostic);
+    assert.equal(s.failure.reason,status);
+    assert(Array.isArray(s.failure.context));
+    if(status==='limit') {
+      assert.equal(s.failure.resource,'parameters');
+      assert(s.failure.requested>s.failure.bound);
+      assert.equal(s.failure.bound,16);
+    }
+    return s.failure;
+  }
   check(s,s.operation==='review'?binding(s):undefined);
   return s;
 }
@@ -135,7 +145,9 @@ try {
   const tautology=prefix=>book(many.slice(0,9).map(p=>'input '+p+'()\nvary '+p+'() = '+prefix+p).join('\n')+
     '\ndefine ok()\n  under Test if '+many.slice(0,9).map(p=>'('+p+'() or not '+p+'())').join(' and '));
   const l=tautology('a'),r=tautology('b');
-  read('limit','review',l,r,'ok');
+  const replayFailure=read('limit','review',l,r,'ok');
+  assert.deepEqual(replayFailure,{stage:'replay',reason:'limit',context:['ok()'],
+    resource:'parameters',requested:18,bound:16});
   assert.equal(spawnSync('.lake/build/bin/law',['review',l,r,'ok']).status,0);
   const scoped=(values,guard)=>book('type T = '+values.join(', ')+
     '\ninput f(T) open\ndefine ok(t:T)\nunder Present if f(t)\n'+guard);
@@ -150,6 +162,35 @@ try {
   const terms=many.slice(0,17);
   read('limit','ask',book(terms.map(t=>'input '+t+'() open').join('\n')+
     '\ndefine ok()\n  under Test if '+terms.map(t=>t+'()').join(' or ')),'ok()');
+  const wide='type P = '+terms.join(', ')+'\ninput member(P) open\n';
+  const rule='define ok()\nunder "no admissible world" if ';
+  const source=wide+rule+'some p:P (member(p))';
+  const cases=[
+    ['query',source],
+    ['admission',source+'\nassume some p:P (member(p))'],
+    ['across',wide+rule+'across some record (some p:P (member(p)))']
+  ];
+  for(const [stage,text] of cases){
+    const f=read('limit','ask',book(text),'ok()');
+    assert.equal(f.stage,stage);
+    assert.equal(f.requested,17);
+    assert(f.context.includes('ok()'));
+  }
+  const union=prefix=>book(terms.slice(0,9).map(p=>'input '+p+'()\nvary '+p+'() = '+prefix+p).join('\n')+
+    '\ndefine ok()\nunder Test if '+terms.slice(0,9).map(p=>p+'()').join(' or '));
+  assert.equal(read('limit','review',union('left'),union('right'),'ok').stage,'comparison');
+  assert.equal(read('inconsistent','ask',book(src+'assume p() and not p()'),'ok()').stage,'admission');
+  assert.equal(read('invalid','ask',book('not a book'),'ok()').stage,'load');
+  for(const args of [['snapshot','ask',a,'ok()'],['verify',a,'--json']]) {
+    const r=spawnSync('.lake/build/bin/law',['--lexicon',path.join(dir,'absent.lex'),...args],
+      {encoding:'utf8'});
+    assert.equal(r.status,1);
+    const data=JSON.parse(r.stdout);
+    assert(!data.result && !data.contracts);
+    assert.equal(data.failure.reason,'invalid');
+    assert.equal(data.failure.stage,'load');
+  }
+  assert.equal(read('invalid','ask',a,'ok()','--without','no admissible world').stage,'query');
   // A supplied question must have the same bound even when each half
   // of the quantifier partition would fit on its own.
   const oversized=structuredClone(branch);

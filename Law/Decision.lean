@@ -1,4 +1,5 @@
 import Law.Model
+import Law.Failure
 
 /-! Exact small-model queries. Reducing equal branches matters for evidence:
     a syntactic read can be irrelevant to the answer. -/
@@ -15,9 +16,8 @@ namespace Decision
 def maxParameters : Nat := 16
 def maxSettings : Nat := 2 ^ maxParameters
 
-private def checkSize (n : Nat) : Except String Unit := do
-  if n > maxParameters then
-    throw s!"query needs {n} Boolean parameters, enumeration limit is {maxParameters}"
+def checkSize (n : Nat) (stage : Phase := .query) : Evaluation Unit := do
+  if n > maxParameters then throw (Failure.limit stage "parameters" n maxParameters)
 
 variable {X : Type}
 
@@ -390,13 +390,13 @@ def Model.checkPorts (m : Model) (ports : List Wire) : Except String Unit := do
     the state at the requested ports. No mass or ordering of merit is
     attached to an assignment. Project before storing rows so that a large
     circuit's intermediate wires can be released after each evaluation. -/
-def Model.enumerate (m : Model) (ports : List Wire)
+def Model.enumerateChecked (m : Model) (ports : List Wire)
     (project : List Parameter → State Wire Bool → α) (o : Options := {}) :
-    Except String (List Parameter × List α) := do
+    Evaluation (List Parameter × List α) := do
   unless o.hide.isEmpty && o.someOf.isEmpty do
-    throw "enumeration needs unquantified records, use across in a rule"
-  m.checkOptions o
-  m.checkPorts ports
+    throw (Failure.invalid .query "enumeration needs unquantified records, use across in a rule")
+  Evaluation.validate .query (m.checkOptions o)
+  Evaluation.validate .query (m.checkPorts ports)
   let query := m.prepare ports o
   let ps := query.parameters
   Decision.checkSize ps.length
@@ -404,31 +404,42 @@ def Model.enumerate (m : Model) (ports : List Wire)
     let w := Decision.overlay ps on.contains o.base
     guard (m.admissible.eval w)
     return project on (query.run w)
-  if rows.isEmpty then throw "no admissible world"
+  if rows.isEmpty then throw Failure.inconsistent
   return (ps,rows)
+
+def Model.enumerate (m : Model) (ports : List Wire)
+    (project : List Parameter → State Wire Bool → α) (o : Options := {}) :=
+  Evaluation.text (m.enumerateChecked ports project o)
 
 def Options.partition (names : List String) (xs : List Parameter) :=
   xs.partition fun x => match x with | .finding n => names.contains n | _ => false
 
 /-- The evaluator reports a resource limit separately from a verdict. -/
-def decideOn (xs : List Parameter) (o : Options) (f : (Parameter → Bool) → Bool)
-    (allowed : Expr Parameter := .lit true) : Except String (Decision Parameter) := do
-  Decision.checkSize xs.length
+def decideOnChecked (xs : List Parameter) (o : Options) (f : (Parameter → Bool) → Bool)
+    (allowed : Expr Parameter := .lit true) (stage : Phase := .query) :
+    Evaluation (Decision Parameter) := do
+  Decision.checkSize xs.length stage
   let solve := fun (names : List String) (test : (Parameter → Bool) → Bool) => do
     let (hidden,kept) := Options.partition names xs
     if let .lit true := allowed then return Decision.residual test kept hidden o.base
     let some d := Decision.within (fun w => allowed.eval w) test kept hidden o.base
-      | throw "no admissible world"
+      | throw Failure.inconsistent
     return d
   if !o.hide.isEmpty && !o.someOf.isEmpty then
-    throw "use nested across in a rule to specify the order of every and some"
+    throw (Failure.invalid stage "use nested across in a rule to specify the order of every and some")
   if !o.someOf.isEmpty then
     return (← solve o.someOf (fun w => !f w)).complement
   solve o.hide f
 
+def decideOn (xs : List Parameter) (o : Options) (f : (Parameter → Bool) → Bool)
+    (allowed : Expr Parameter := .lit true) :=
+  Evaluation.text (decideOnChecked xs o f allowed)
+
 /-- The domain on which a conditional answer or ground is meaningful. -/
-def Model.possible (m : Model) : Except String (Decision Parameter) :=
-  decideOn (m.parameters []) {} (fun w => m.admissible.eval w)
+def Model.possibleChecked (m : Model) :=
+  decideOnChecked (m.parameters []) {} (fun w => m.admissible.eval w) (stage := .admission)
+
+def Model.possible (m : Model) := Evaluation.text m.possibleChecked
 
 /-- Apply the quantifier theorem to any ground result or application.
     The sets of free and hidden parameters are explicit in this statement. -/
@@ -443,15 +454,19 @@ def Model.checkTarget (m : Model) (a : Atom) : Except String Unit := do
   unless m.outputs.contains a do throw s!"unknown result {a}"
 
 private def Model.decidePort (m : Model) (port : Wire) (o : Options) :
-    Except String (List Parameter × Decision Parameter) := do
+    Evaluation (List Parameter × Decision Parameter) := do
   let q := m.prepare [port] o
-  let d ← decideOn q.parameters o (fun w => q.run w port) m.admissible
+  let d ← decideOnChecked q.parameters o (fun w => q.run w port) m.admissible
   return (q.parameters,d)
 
-def Model.ask (m : Model) (a : Atom) (o : Options := {}) : Except String (Decision Parameter) := do
-  m.checkTarget a
-  m.checkOptions o
+private def Model.question (m : Model) (a : Atom) (o : Options) : Evaluation Unit :=
+  Evaluation.validate .query do m.checkTarget a; m.checkOptions o
+
+def Model.askChecked (m : Model) (a : Atom) (o : Options := {}) : Evaluation (Decision Parameter) := do
+  m.question a o
   return (← m.decidePort (.cell a) o).2
+
+def Model.ask (m : Model) (a : Atom) (o : Options := {}) := Evaluation.text (m.askChecked a o)
 
 /-- A condition travels with its domain. The decision may have arbitrary
     values outside the projected domain. -/
@@ -462,9 +477,8 @@ structure Answer where
   domain : Decision Parameter
   condition : Decision Parameter
 
-def Model.answer (m : Model) (a : Atom) (o : Options := {}) : Except String Answer := do
-  m.checkTarget a
-  m.checkOptions o
+def Model.answerChecked (m : Model) (a : Atom) (o : Options := {}) : Evaluation Answer := do
+  m.question a o
   let (ps,condition) ← m.decidePort (.cell a) o
   let names := o.hide ++ o.someOf
   let free := (Options.partition names ps).2
@@ -473,10 +487,11 @@ def Model.answer (m : Model) (a : Atom) (o : Options := {}) : Except String Answ
   let domain := Decision.project (fun w => m.admissible.eval w) kept hidden o.base
   return ⟨a,free,o,domain,condition⟩
 
-def Model.why (m : Model) (a : Atom) (o : Options := {}) :
-    Except String (List (Ground × Decision Parameter)) := do
-  m.checkTarget a
-  m.checkOptions o
+def Model.answer (m : Model) (a : Atom) (o : Options := {}) := Evaluation.text (m.answerChecked a o)
+
+def Model.whyChecked (m : Model) (a : Atom) (o : Options := {}) :
+    Evaluation (List (Ground × Decision Parameter)) := do
+  m.question a o
   let gs := m.grounds.filter (·.head == a)
   -- On a settled record every witness can read the same final state.
   -- Otherwise keep each witness's own support, ordering and size bound.
@@ -487,6 +502,8 @@ def Model.why (m : Model) (a : Atom) (o : Options := {}) :
       return gs.map fun g => (g, .result (state (.ground g)))
   gs.mapM fun g => do
     return (g, (← m.decidePort (.ground g) o).2)
+
+def Model.why (m : Model) (a : Atom) (o : Options := {}) := Evaluation.text (m.whyChecked a o)
 
 /-- Compare two Boolean functions only on their common domain. Keeping the
     guard inside the tree ensures *every* completion of a witness is valid. -/
@@ -502,9 +519,11 @@ theorem Decision.separate_correct {X : Type} [DecidableEq X]
   simp [Decision.separate, Decision.tabulate_correct]
   rfl
 
-def Model.commonDomain (m n : Model) : Except String (Decision Parameter) :=
-  decideOn (m.domainParameters ++ n.domainParameters).eraseDups {}
-    (fun w => m.admissible.eval w && n.admissible.eval w)
+def Model.commonDomainChecked (m n : Model) :=
+  decideOnChecked (m.domainParameters ++ n.domainParameters).eraseDups {}
+    (fun w => m.admissible.eval w && n.admissible.eval w) (stage := .comparison)
+
+def Model.commonDomain (m n : Model) := Evaluation.text (m.commonDomainChecked n)
 
 /-- An absent clause application contributes false. Only use this on
     previously checked public tuples or on the union of their grounds. -/
@@ -512,7 +531,7 @@ def Model.separatePort (m n : Model) (q : Wire) : Except String (Decision Parame
   let left := m.focus [q]
   let right := n.focus [q]
   let ps := (left.parameters ++ right.parameters).eraseDups
-  Decision.checkSize ps.length
+  Evaluation.text (Decision.checkSize ps.length)
   return Decision.separate (fun w => m.admissible.eval w && n.admissible.eval w)
     (fun w => left.run w q) (fun w => right.run w q) ps (Options.base {})
 

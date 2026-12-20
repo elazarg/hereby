@@ -281,7 +281,7 @@ private theorem Chain.run (h : Chain source roots seen stages layers code) (e : 
     · exact tail block mem
 
 private theorem Chain.forIn_writes (h : Chain source roots seen stages layers code)
-    (f : Stage → Array (Assignment Wire) → Except String (ForInStep (Array (Assignment Wire))))
+    (f : Stage → Array (Assignment Wire) → Evaluation (ForInStep (Array (Assignment Wire))))
     (writes : ∀ part acc, f (.writes part) acc = .ok (.yield (acc ++ part.toArray)))
     (acc : Array (Assignment Wire)) : forIn stages acc f = .ok (acc ++ code.toArray) := by
   induction h generalizing acc with
@@ -383,7 +383,7 @@ theorem check_correct {plan : Plan} (ok : check source ∅ facts roots plan = .o
   simp only [Bool.and_eq_true] at valid
   obtain ⟨fresh,disjoint⟩ := valid
   refine ⟨tail,layers,code,rfl,h,?_,realizes h (fresh_sound _ _ fresh).1 ?_⟩
-  · simp only [expand,List.reverse_singleton,List.singleton_append,List.forIn_cons]
+  · simp only [expand,Evaluation.text,expandChecked,List.reverse_singleton,List.singleton_append,List.forIn_cons]
     simp only [pure_bind]
     rw [h.forIn_writes _ (by intros; rfl)]
     simp [Bind.bind,Except.bind]

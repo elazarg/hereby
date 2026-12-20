@@ -31,25 +31,29 @@ private def residual (d : Result) : Except String (Circuit × List (Expr Wire)) 
 /-- Evaluate through the final scope only. Replay of a search result runs
     the original ordinary writes plus these conditions. Use the same
     provision options for compilation and for every subsequent search. -/
-def reduce (s : Schedule) (o : Law.Options := {}) (budget : Nat := 100000) :
-    Except String Model := do
-  unless o.hide.isEmpty && o.someOf.isEmpty do throw "scope compilation needs unquantified ports"
+def reduceChecked (s : Schedule) (o : Law.Options := {}) (budget : Nat := 100000) :
+    Evaluation Model := do
+  unless o.hide.isEmpty && o.someOf.isEmpty do throw (Failure.invalid .scope "scope compilation needs unquantified ports")
   let scopes := s.stages.filterMap fun
     | .scope a _ => some (Wire.cell a)
     | _ => none
-  if scopes.isEmpty then return ← s.expand
+  if scopes.isEmpty then return ← s.expandChecked
   let tail := s.stages.reverse.dropWhile (· matches .writes ..)
-  let d ← interpret {s with stages := tail.reverse} scopes o budget
-  let (defs,answers) ← residual d
-  unless answers.length == scopes.length do throw "missing scope result"
+  let d ← interpretChecked {s with stages := tail.reverse} scopes o budget
+  let (defs,answers) ← (residual d).mapError (Failure.rejected .diagram)
+  unless answers.length == scopes.length do throw (Failure.incomplete .scope "missing scope result")
   let bound := Std.HashMap.ofList (scopes.zip answers)
   let mut code := defs.toArray
   for stage in s.stages do
     match stage with
     | .writes steps => code := code ++ steps.toArray
     | .scope a _ =>
-      let some e := bound[Wire.cell a]? | throw "missing scope result"
+      let some e := bound[Wire.cell a]? | throw (Failure.incomplete .scope "missing scope result")
       code := code.push ⟨.cell a,e⟩
   return ⟨code.toList,s.outputs,s.grounds,s.admissible,s.provisions⟩
+
+def reduce (s : Schedule) (o : Law.Options := {}) (budget : Nat := 100000) :
+    Except String Model :=
+  text (reduceChecked s o budget)
 
 end Law.Diagram

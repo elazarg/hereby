@@ -1,4 +1,5 @@
 import LawSearch.Gates
+import Law.Failure
 
 /-! Bounded reduced ordered decision diagrams for scoped questions. An
     edge is a node number and a complement bit. Edges 0 and 1 denote
@@ -18,7 +19,20 @@ structure Store where
   cache : Std.HashMap (Nat × Nat × Nat) Nat := ∅
   budget : Nat := 100000
 
-abbrev Build := StateT Store (Except String)
+abbrev Build := StateT Store Evaluation
+
+/-- Preserve the original budget diagnostics for clients of the older
+    diagram API. Typed callers retain the requested and permitted sizes. -/
+def text (x : Evaluation α) : Except String α :=
+  x.mapError fun e => match e.stage,e.reason with
+    | .diagram,.limit "nodes" .. => "diagram node budget exhausted"
+    | .diagram,.limit "operations" .. => "diagram operation budget exhausted"
+    | _,_ => e.render
+
+def Build.runChecked (x : Build α) (s : Store) : Evaluation (α × Store) := StateT.run x s
+
+def Build.run (x : Build α) (s : Store) : Except String (α × Store) := text (x.runChecked s)
+
 def inv (x : Nat) := x ^^^ 1
 
 def branch (level low high : Nat) : Build Nat := do
@@ -27,7 +41,8 @@ def branch (level low high : Nat) : Build Nat := do
   let n : Node := ⟨level,low ^^^ sign,high ^^^ sign⟩
   if let some k := (← get).unique[n]? then return k + sign
   let k := 2 * ((← get).nodes.size + 1)
-  if k / 2 > (← get).budget then throw "diagram node budget exhausted"
+  let bound := (← get).budget
+  if k / 2 > bound then throw (Failure.limit .diagram "nodes" (k / 2) bound)
   modify fun s => {s with nodes := s.nodes.push n, unique := s.unique.insert n k}
   return k + sign
 
@@ -54,7 +69,9 @@ partial def choose (test yes no : Nat) : Build Nat := do
   let (u,v) := part yes b
   let (p,q) := part no c
   let result ← branch i (← choose l u p) (← choose r v q)
-  if (← get).cache.size >= (← get).budget * 4 then throw "diagram operation budget exhausted"
+  let bound := (← get).budget * 4
+  let requested := (← get).cache.size + 1
+  if requested > bound then throw (Failure.limit .diagram "operations" requested bound)
   modify fun s => {s with cache := s.cache.insert key result}
   return result
 
@@ -135,11 +152,11 @@ private def inputs (s : Schedule) (direct : List Parameter) : Array Parameter :=
   return ps
 
 private def interpretWith (direct : List Parameter) (s : Schedule) (ports : List Wire) (o : Law.Options := {})
-    (budget : Nat := 100000) : Except String Result := do
+    (budget : Nat := 100000) : Evaluation Result := do
   for name in o.vary ++ o.repeal do
     unless s.provisions.contains name || s.grounds.any (·.label == name) do
-      throw s!"unknown clause {name}"
-    if o.vary.contains name && o.repeal.contains name then throw s!"both varied and disabled {name}"
+      throw (Failure.invalid .diagram s!"unknown clause {name}")
+    if o.vary.contains name && o.repeal.contains name then throw (Failure.invalid .diagram s!"both varied and disabled {name}")
   let roster := inputs s direct
   let ps := roster.filter (varying o)
   let offset := s.stages.foldl (fun n stage => match stage with
@@ -150,7 +167,7 @@ private def interpretWith (direct : List Parameter) (s : Schedule) (ports : List
     for (p,i) in ps.zipIdx do vars := vars.insert p (← branch (offset+i) 0 1)
     let input := fun p => vars.getD p (o.base p).toNat
     let allowed ← ops.lower input s.admissible
-    if allowed == 0 then throw "no admissible world"
+    if allowed == 0 then throw Failure.inconsistent
     let base := fun k => match k with
       | Wire.param p => input p
       | _ => 0
@@ -169,15 +186,15 @@ private def interpretWith (direct : List Parameter) (s : Schedule) (ports : List
         state := state.insert (.cell a) reply
     let output ← ports.mapM fun k => do
       if let .param p := k then
-        unless roster.contains p do throw s!"missing diagram parameter {p}"
+        unless roster.contains p do throw (Failure.incomplete .diagram s!"missing diagram parameter {p}")
         return input p
-      let some v := state[k]? | throw "missing diagram port"
+      let some v := state[k]? | throw (Failure.incomplete .diagram "missing diagram port")
       return v
-    unless o.hide.isEmpty || o.someOf.isEmpty do throw "cannot mix every and some"
+    unless o.hide.isEmpty || o.someOf.isEmpty do throw (Failure.invalid .diagram "cannot mix every and some")
     let names := o.hide ++ o.someOf
     if names.isEmpty then return (allowed,output)
     for name in names do
-      unless ps.contains (.finding name) do throw s!"unknown finding {name}"
+      unless ps.contains (.finding name) do throw (Failure.invalid .diagram s!"unknown finding {name}")
     let hide := fun i => match ps[i-offset]? with
       | some (.finding name) => names.contains name
       | _ => false
@@ -187,24 +204,31 @@ private def interpretWith (direct : List Parameter) (s : Schedule) (ports : List
       let y ← forget hide (← ops.conj allowed (if all then inv q else q))
       return if all then inv y else y
     return (domain,answers)
-  let ((domain,answers),store) ← work.run {budget}
+  let ((domain,answers),store) ← work.runChecked {budget}
   return ⟨store,ps,offset,domain,answers⟩
+
+def interpretChecked (s : Schedule) (ports : List Wire) (o : Law.Options := {})
+    (budget : Nat := 100000) : Evaluation Result :=
+  interpretWith [] s ports o budget
 
 def interpret (s : Schedule) (ports : List Wire) (o : Law.Options := {})
     (budget : Nat := 100000) : Except String Result :=
-  interpretWith [] s ports o budget
+  text (interpretChecked s ports o budget)
 
 /-- Evaluate only the instructions needed by the requested ports.
     The original model remains available for replay. -/
-def evaluate (m : Model) (ports : List Wire) : Except String Result := do
-  m.checkPorts ports
+def evaluateChecked (m : Model) (ports : List Wire) (budget : Nat := 100000) : Evaluation Result := do
+  Evaluation.validate .diagram (m.checkPorts ports)
   let q := m.focus ports
   -- A requested parameter may be read only in a write removed by focus.
   -- Keep it after validation, including a pinned provision's base value.
   let direct := ports.filterMap fun
     | .param p => some p
     | _ => none
-  interpretWith direct ⟨[.writes q.steps],m.outputs,m.grounds,m.admissible,m.provisions⟩ ports
+  interpretWith direct ⟨[.writes q.steps],m.outputs,m.grounds,m.admissible,m.provisions⟩ ports (budget := budget)
+
+def evaluate (m : Model) (ports : List Wire) : Except String Result :=
+  text (evaluateChecked m ports)
 
 def Result.eval (d : Result) (w : Parameter → Bool) (root : Nat) : Except String Bool := do
   let mut k := root
@@ -233,15 +257,19 @@ def Result.witness (d : Result) (root : Nat) : Except String (List Parameter) :=
   throw "unordered diagram"
 
 /-- The diagram backend can admit a book without calling an external solver. -/
-def admit (r : Book.Request) (budget : Nat := 100000) : Except String Schedule := do
-  let d ← interpret ⟨[],[],[],r.domain,[]⟩ [] (budget := budget)
-  r.admit (← d.witness d.domain)
+def admitChecked (r : Book.Request) (budget : Nat := 100000) : Evaluation Schedule := do
+  let d ← interpretChecked ⟨[],[],[],r.domain,[]⟩ [] (budget := budget)
+  let on ← (d.witness d.domain).mapError (Failure.rejected .diagram)
+  r.admitChecked on
+
+def admit (r : Book.Request) (budget : Nat := 100000) : Except String Schedule :=
+  text (admitChecked r budget)
 
 def Result.classify (d : Result) (root : Nat) : Except String String := do
   let outcome : Build String := do
     if (← ops.conj d.domain root) == 0 then return "never"
     if (← ops.conj d.domain (inv root)) == 0 then return "always"
     return "depends"
-  outcome.run' d.store
+  text (outcome.run' d.store)
 
 end Law.Diagram

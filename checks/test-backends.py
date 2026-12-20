@@ -157,6 +157,8 @@ bind work.conforms served
             assert data["status"] == {0: "verified", 1: "error", 2: "counterexample"}[code]
             if code == 1:
                 assert "contracts" not in data and data["diagnostic"]
+                assert data["failure"]["reason"] == "invalid", data
+                assert data["failure"]["stage"] in ("load", "contract", "validation", "arguments"), data
             return data
 
         for args, source in [((book, blank), blank), ((book, comment), comment),
@@ -279,6 +281,19 @@ def check(tmp, sat):
         failed = json.loads(invoke("--backend", "sat", "--solver", adapter, "verify", REGISTER,
                                    "--json", code=1, contains="missing LRAT"))
         assert failed["status"] == "error" and "contracts" not in failed
+        assert failed["failure"]["reason"] == "incomplete" and failed["failure"]["stage"] == "search"
+        for output, exit_code, reason in [("no admissible world", 124, "timeout"),
+                                          ("solver timed out", 137, "incomplete"),
+                                          ("v broken", 10, "rejected"),
+                                          ("query needs 20 Boolean parameters, enumeration limit is 16", 3, "incomplete")]:
+            adapter.write_text(f"#!/bin/sh\necho '{output}'\nexit {exit_code}\n")
+            failed = json.loads(invoke("--backend", "sat", "--solver", adapter, "verify", REGISTER,
+                                       "--json", code=1))
+            assert failed["status"] == "error" and "contracts" not in failed
+            why = failed["failure"]
+            assert (why["reason"], why["stage"]) == (reason, "search"), failed
+            if reason == "timeout":
+                assert why["seconds"] == 10
         no_contracts = tmp / "none.json"
         no_contracts.write_text("[]")
         invoke("--backend", "sat", "--solver", adapter, "verify", REGISTER,

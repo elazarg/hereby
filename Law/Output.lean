@@ -8,6 +8,18 @@ namespace Law.Output
 open Lean (Json toJson)
 abbrev Fields := List (String × Json)
 
+def failureJson (e : Failure) : Json :=
+  let detail := match e.reason with
+    | .limit resource requested bound =>
+      [("resource",toJson resource),("requested",toJson requested),("bound",toJson bound)]
+    | .timeout seconds => [("seconds",toJson seconds)]
+    | _ => []
+  Json.mkObj ([("reason",toJson e.reason.name),("stage",toJson e.stage.name),
+               ("context",toJson e.context)] ++ detail)
+
+def failureFields (e : Failure) : Fields :=
+  [("failure",failureJson e),("diagnostic",toJson e.render)]
+
 def parameter : Parameter → String × Json
   | .pending a => ("pending", toJson a.text)
   | .finding name => ("finding", toJson name)

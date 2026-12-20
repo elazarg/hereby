@@ -1,4 +1,5 @@
 import LawSearch.Gates
+import Law.Failure
 import LawSearch.Solver
 import LawSearch.Observations
 import Std.Sat.AIG
@@ -138,14 +139,17 @@ theorem checked (e : AIG.Entrypoint Bit) (proof : Array LRAT.IntAction)
     (h : LRAT.check proof (AIG.toCNF e)) : e.Unsat :=
   (AIG.toCNF_equisat e).mp (LRAT.check_sound _ _ h)
 
-def solve (solver : Solver) (e : AIG.Entrypoint Bit) : IO (Option (List Bit) × Nat) := do
+def solveChecked (solver : Solver) (e : AIG.Entrypoint Bit) : Execution (Option (List Bit) × Nat) := do
   let cnf := AIG.toCNF e
-  let some on ← solver.solve cnf | return (none,cnf.clauses.size)
+  let some on ← solver.solveChecked cnf | return (none,cnf.clauses.size)
   let mut ps := []
   for (decl,i) in e.aig.decls.zipIdx do
     if let .atom p := decl then
       if on.contains i then ps := p :: ps
   return (some ps,cnf.clauses.size)
+
+def solve (solver : Solver) (e : AIG.Entrypoint Bit) : IO (Option (List Bit) × Nat) :=
+  Execution.text (solveChecked solver e)
 
 def extract (side : Bool) (bits : List Bit) : List Parameter :=
   bits.filterMap fun (s,p) => if s == side then some p else none
@@ -155,13 +159,17 @@ def domainGoal (domain : Expr Parameter) : Build Edge := do
 
 /-- Preserve canonical domain simplification on reference-sized books.
     For a wider domain only the checked positive witness permits linking. -/
-def admit (solver : Solver) (r : Book.Request) : IO Schedule := do
+def admitChecked (solver : Solver) (r : Book.Request) : Execution Schedule := do
   let ps := r.domain.vars.eraseDups
-  if ps.length ≤ Decision.maxParameters then return ← IO.ofExcept r.reference
-  let graph ← IO.ofExcept <| build (domainGoal r.domain)
-  let (some bits,_) ← solve solver graph
-    | throw (IO.userError "assumptions — no admissible world in the SAT encoding")
-  IO.ofExcept (r.admit (extract false bits))
+  if ps.length ≤ Decision.maxParameters then return ← ofExcept r.referenceChecked
+  let graph ← ofExcept <| Evaluation.validate .search (build (domainGoal r.domain))
+  let result ← try solveChecked solver graph
+    catch e => throw (e.under "assumptions")
+  let (some bits,_) := result | throw (Failure.inconsistent.under "assumptions")
+  ofExcept (r.admitChecked (extract false bits))
+
+def admit (solver : Solver) (r : Book.Request) : IO Schedule :=
+  Execution.text (admitChecked solver r)
 
 /-- Align the entire signal. A discrepancy on a single promised tuple
     or ground suffices. No free input of one record constrains the other. -/
@@ -183,27 +191,32 @@ def separate (solver : Solver) (task : Observations.Task) :
 
 /-- Check an existential claim. Replay in the original, unsliced program
     with the same parameter identity, pins and admissibility test. -/
-def seek (solver : Solver) (m : Model) (target : Wire) (value : Bool)
+def seekChecked (solver : Solver) (m : Model) (target : Wire) (value : Bool)
     (o : Law.Options := {}) (verbose := false) :
-    IO (Option (List (Parameter × Bool))) := do
-  IO.ofExcept (m.checkOptions o)
-  IO.ofExcept (m.checkPorts [target])
+    Execution (Option (List (Parameter × Bool))) := do
+  ofExcept (Evaluation.validate .query (m.checkOptions o))
+  ofExcept (Evaluation.validate .query (m.checkPorts [target]))
   unless o.hide.isEmpty && o.someOf.isEmpty do
-    throw (IO.userError "this experiment only tests unquantified ports")
+    throw (Failure.invalid .query "this experiment only tests unquantified ports")
   let q := prepare m [target] o
   let truth := fun (on : List Parameter) =>
     let w := Decision.overlay q.parameters on.contains o.base
     m.admissible.eval w && (m.run w target == value)
-  let e ← IO.ofExcept (build (goal m q target value o))
-  let (bits,clauses) ← solve solver e
+  let e ← ofExcept (Evaluation.validate .search (build (goal m q target value o)))
+  let (bits,clauses) ← solveChecked solver e
   let found := bits.map (extract false)
   if let some on := found then
-    unless truth on do throw (IO.userError "failed witness replay")
+    unless truth on do throw (Failure.rejected .replay "failed witness replay")
   if verbose then
     let outcome := if found.isSome then "SAT replayed" else "UNSAT checked"
-    IO.println (s!"{value} · {q.parameters.length} parameters · {q.steps.length} steps · " ++
+    Execution.load .output <| IO.println (s!"{value} · {q.parameters.length} parameters · {q.steps.length} steps · " ++
       s!"{e.aig.decls.size} nodes · {clauses} clauses · {outcome}")
   return found.map fun on => q.parameters.map fun p => (p,on.contains p)
+
+def seek (solver : Solver) (m : Model) (target : Wire) (value : Bool)
+    (o : Law.Options := {}) (verbose := false) :
+    IO (Option (List (Parameter × Bool))) :=
+  Execution.text (seekChecked solver m target value o verbose)
 
 def search (solver : Solver) (m : Model) (target : Wire) (value : Bool)
     (o : Law.Options := {}) (showRecord := false) : IO Bool := do

@@ -1,0 +1,115 @@
+name: Stability
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      reader:
+        description: Check snapshots, the reader and interviews in Chromium
+        type: boolean
+        default: false
+      legacy:
+        description: Compare the archived evaluator with the current one
+        type: boolean
+        default: false
+      sqlite:
+        description: Compare the calendar with SQLite
+        type: boolean
+        default: false
+      research:
+        description: Run the solver and research checks
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  LEAN_NUM_THREADS: "2"
+
+jobs:
+  baseline:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &tools
+        name: Install Lean from lean-toolchain and report versions
+        run: |
+          (
+            cd "$RUNNER_TEMP"
+            curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+            echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum --check
+            tar -xzf elan.tar.gz elan-init
+            ./elan-init -y --default-toolchain none --no-modify-path
+          )
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$(cat lean-toolchain)"
+          elan --version
+          lean --version
+          lake --version
+          python3 --version
+          bash --version
+      - name: Reference and strict source checks
+        run: |
+          echo 'The external client is local only and skipped in CI.' >> "$GITHUB_STEP_SUMMARY"
+          bash checks/stability.sh
+          # The strict replay has now matched each file against the inventory.
+          awk -F'[/ ]' '{sources[$1]=1; total += $NF}
+            END {print total, "checks passed in", length(sources), "source cases."}' cases/baseline.txt >> "$GITHUB_STEP_SUMMARY"
+
+  reader:
+    if: inputs.reader
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *tools
+      - name: Install Playwright and check the runner's Chrome
+        run: |
+          node --version
+          npm --version
+          npm install --prefix "$RUNNER_TEMP/reader" --ignore-scripts --no-audit --no-fund playwright@1.66.1
+          echo "NODE_PATH=$RUNNER_TEMP/reader/node_modules" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/reader/node_modules/.bin/playwright" --version
+          google-chrome --version
+          echo "CHROMIUM=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - run: bash checks/stability.sh --reader
+
+  legacy:
+    if: inputs.legacy
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *tools
+      - run: bash checks/stability.sh --legacy
+
+  sqlite:
+    if: inputs.sqlite
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *tools
+      - run: python3 -c 'import sqlite3; print(sqlite3.sqlite_version)'
+      - run: bash checks/stability.sh --external
+
+  research:
+    if: inputs.research
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - *checkout
+      - *tools
+      - name: Report research tools
+        run: |
+          "$(lean --print-prefix)/bin/cadical" --version
+          timeout --version
+          flock --version
+      - run: bash checks/stability.sh --research

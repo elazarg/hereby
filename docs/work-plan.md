@@ -15,7 +15,7 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Waiting | Comparison |
 | [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Design | Query interface |
 | [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Active | Evaluation |
-| [W08](#w08) | Automate a reproducible baseline | — | Active | Integration |
+| [W08](#w08) | Automate a reproducible baseline | — | Review | Integration |
 | [W09](#w09) | Validate the schedule consumed by the evaluator | — | Review | Proofs |
 | [W10](#w10) | Test the consequences of omissions in the source books | — | Done | Source audit |
 | [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Active | Integration |
@@ -124,6 +124,8 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 - Refuse excessive work with stage and size information. Compare accepted small results to enumeration and replay witnesses on the original program. Keep the reference bound while evaluating symbolic alternatives.
 
 ### W08
+
+The [stability jobs](../checks/README.md) use the local runner. In a fresh source export, removing the 11-check tie file made strict replay fail while every executed test remained green. The negative test was local. The external client stays separate.
 
 **Automate regression checks.** Start a CI job with the pinned toolchain and `bash checks/stability.sh` on a fresh checkout. Separate browser, legacy, SQLite, research and optional external client runs so their requirements and results are visible. Use the [baseline matrix](roadmap.md#0--reproduce-the-baseline).
 

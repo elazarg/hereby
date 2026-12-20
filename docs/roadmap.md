@@ -23,7 +23,7 @@ Milestones 1 and 2 define the first stability target. The two shared calculation
 
 ## 0 · Reproduce the baseline
 
-Run from the repository root with Bash, the pinned Lean toolchain and Python 3. Start with the default. Select additional groups according to the change.
+The [CI guide](../checks/README.md) gives the corresponding jobs and tool versions. Run from the repository root with Bash, the pinned Lean toolchain and Python 3. Start with the default. Select additional groups according to the change.
 
 ```sh
 bash checks/stability.sh

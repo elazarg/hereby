@@ -1,0 +1,20 @@
+book example.law
+record facts.law
+use ../../library/relations/requirements.lib as review expect requirements.all@1
+bind review.Action Matter
+bind review.Participant Person
+bind review.needed required
+bind review.acted approved
+use ../../library/relations/delivery.lib as route expect delivery.directed@1
+bind route.Event Attempt
+bind route.Sender Person
+bind route.Recipient Person
+bind route.Item Matter
+bind route.dispatched sent
+bind route.addressed intended
+bind route.received receipt
+use ../../library/time/transition.lib as phase expect time.transition@1
+bind phase.Subject Matter
+bind phase.Time Tick
+bind phase.observed dated
+bind phase.changes cutoff

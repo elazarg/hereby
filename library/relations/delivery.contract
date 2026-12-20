@@ -1,0 +1,10 @@
+# Quantify the full route inside each property to avoid one solver call per tuple.
+define directed(e:Event,s:Sender,i:Item,r:Recipient)
+define completed(e:Event,s:Sender,i:Item,r:Recipient)
+define delivered(s:Sender,i:Item,r:Recipient)
+define witness()
+  under "Match every delivery and rule out spurious deliveries" if every s:Sender (every i:Item (every r:Recipient ((delivered(s,i,r) and some e:Event (dispatched(e,s,i) and addressed(e,r) and received(e,r,i))) or (not delivered(s,i,r) and every e:Event (not dispatched(e,s,i) or not addressed(e,r) or not received(e,r,i))))))
+define dispatch()
+  under "Both sending and addressing" if every e:Event (every s:Sender (every i:Item (every r:Recipient ((directed(e,s,i,r) and dispatched(e,s,i) and addressed(e,r)) or (not directed(e,s,i,r) and (not dispatched(e,s,i) or not addressed(e,r)))))))
+define completion()
+  under "Receipt for this exact direction" if every e:Event (every s:Sender (every i:Item (every r:Recipient ((completed(e,s,i,r) and directed(e,s,i,r) and received(e,r,i)) or (not completed(e,s,i,r) and (not directed(e,s,i,r) or not received(e,r,i)))))))

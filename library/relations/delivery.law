@@ -1,0 +1,10 @@
+# A distinct event per dispatch of a particular item. Parties may coincide.
+input dispatched(Event,Sender,Item)
+input addressed(Event,Recipient)
+input received(Event,Recipient,Item)
+define directed(e:Event,s:Sender,i:Item,r:Recipient)
+  under "Dispatch to the intended recipient" if dispatched(e,s,i) and addressed(e,r)
+define completed(e:Event,s:Sender,i:Item,r:Recipient)
+  under "The addressee received this item in this event" if directed(e,s,i,r) and received(e,r,i)
+define delivered(s:Sender,i:Item,r:Recipient)
+  under "One complete route" for e:Event if completed(e,s,i,r)

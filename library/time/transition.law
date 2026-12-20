@@ -1,0 +1,10 @@
+# One numeric axis. The client specifies which observation and which
+# transition control each subject. An absent or ambiguous clock has no side.
+input observed(Subject,Time)
+input changes(Subject,Time)
+define identified(s:Subject)
+  under "Unique observation and transition" if count t:Time (observed(s,t)) = 1 and count u:Time (changes(s,u)) = 1
+define earlier(s:Subject)
+  under "Before transition" for t:Time,u:Time if identified(s) and observed(s,t) and changes(s,u) and t < u
+define current(s:Subject)
+  under "On or after transition" for t:Time,u:Time if identified(s) and observed(s,t) and changes(s,u) and t >= u

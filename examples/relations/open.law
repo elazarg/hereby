@@ -1,0 +1,11 @@
+type Matter = first, second, empty, conflict
+type Person = Ada, Bo
+type Attempt = early, late
+type Tick = 1, 2, 3
+input required(Matter,Person) open
+input approved(Matter,Person) open
+input sent(Attempt,Person,Matter) open
+input intended(Attempt,Person) open
+input receipt(Attempt,Person,Matter) open
+input dated(Matter,Tick) open
+input cutoff(Matter,Tick) open

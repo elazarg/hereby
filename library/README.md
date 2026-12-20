@@ -14,12 +14,17 @@ A shared definition fixes a computation. The importing book specifies what its p
 | [calendar.window@1](time/window.lib) | Two [civil period](../examples/calendar/README.md) comparisons with an included or excluded endpoint | A start and observation roster, a cutoff roster on the same axis and a calendar mapping starts to endpoints |
 | [law.search@1](environment/README.md) | A qualifying version or a match beyond an incomplete register | The scope of each reference, its substantive test, coverage and external determinations |
 | [law.counterpart@1](correspondence/README.md) | Whether a corresponding record in another book satisfies a question | Pair identities, tests, coverage of the roster and related answers about missing records |
+| [requirements.all@1](relations/requirements.lib) | All members of a nonempty required set acted on the same matter | The required roster and evidence for one mode of participation |
+| [delivery.directed@1](relations/delivery.lib) | Dispatch and receipt by the addressee of the same item in the same event | Event identities, parties, items and evidence of dispatch, direction and receipt |
+| [time.transition@1](time/transition.lib) | Before or on/after a unique cutoff, with a separate identification test | One observation and transition per subject on the same numeric scale |
 | [order.strict@1](order.lib) | Strict ascending order on a numeric scale | The scale, the timestamps and the choice of events |
 | [evidence.admitted@1](evidence.lib) | Support, opposition and disagreement among admitted sources | Sources, issues, admissibility and positions on each issue |
 | [example.unopposed@1](../examples/parts/unopposed.lib) | A finding requires unopposed support | The evidence for and against a claim |
 | [example.any-support@1](../examples/parts/any-support.lib) | Any support suffices for a finding | The same evidence interface |
 
 The last two are illustrative policies. The author of a book selects one. They share a [contract](../examples/parts/finding.contract) and have distinct identities because they decide contested cases differently.
+
+The [relation examples](../examples/relations/README.md) exercise participation, delivery and transition boundaries on open and closed records.
 
 ## Inspect a use
 

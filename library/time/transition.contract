@@ -1,0 +1,13 @@
+define identified(s:Subject)
+define earlier(s:Subject)
+define current(s:Subject)
+define partition(s:Subject)
+  under "Exactly one side for identified subjects" if identified(s) and (earlier(s) or current(s)) and not (earlier(s) and current(s))
+  under "Neither side without identification" if not identified(s) and not earlier(s) and not current(s)
+define boundary(s:Subject)
+  under "The transition instant belongs to the new period" if every t:Time (not identified(s) or not observed(s,t) or not changes(s,t) or current(s))
+define clock(s:Subject)
+  under "Two unique instants" if identified(s) and count t:Time (observed(s,t)) = 1 and count u:Time (changes(s,u)) = 1
+  under "Missing or conflicting" if not identified(s) and (not (count t:Time (observed(s,t)) = 1) or not (count u:Time (changes(s,u)) = 1))
+define direction(s:Subject)
+  under "The selected instants determine the side" if every t:Time (every u:Time (not identified(s) or not observed(s,t) or not changes(s,u) or (earlier(s) and t < u) or (current(s) and t >= u)))

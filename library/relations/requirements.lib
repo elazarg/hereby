@@ -1,0 +1,4 @@
+concept requirements.all@1
+sorts Action Participant
+rules requirements.law
+contract requirements.contract

@@ -1,0 +1,4 @@
+concept time.transition@1
+sorts Subject Time
+rules transition.law
+contract transition.contract

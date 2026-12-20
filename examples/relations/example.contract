@@ -1,0 +1,6 @@
+define participation()
+  under "Approval on a different matter cannot be borrowed" if review.outstanding(@first,@Bo) and not review.satisfied(@first) and review.satisfied(@second) and not review.applicable(@empty) and not review.satisfied(@empty)
+define delivery()
+  under "A separate receipt cannot complete the first attempt" if route.directed(@early,@Ada,@first,@Bo) and not route.delivered(@Ada,@first,@Bo) and route.delivered(@Ada,@second,@Bo) and not route.delivered(@Bo,@second,@Ada)
+define dates()
+  under "Transition and incomplete clocks" if phase.earlier(@first) and phase.current(@second) and not phase.identified(@empty) and not phase.identified(@conflict)

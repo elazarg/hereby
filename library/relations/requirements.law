@@ -1,0 +1,10 @@
+# One mode per instance. A consultation cannot discharge an approval.
+input needed(Action,Participant)
+input acted(Action,Participant)
+
+define outstanding(a:Action,p:Participant)
+  under "Required participant has not acted on this action" if needed(a,p) and not acted(a,p)
+define applicable(a:Action)
+  under "At least one requirement" for p:Participant if needed(a,p)
+define satisfied(a:Action)
+  under "Every required participant acted on this action" if applicable(a) and not some p:Participant (outstanding(a,p))

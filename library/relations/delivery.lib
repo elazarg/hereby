@@ -1,0 +1,4 @@
+concept delivery.directed@1
+sorts Event Sender Item Recipient
+rules delivery.law
+contract delivery.contract

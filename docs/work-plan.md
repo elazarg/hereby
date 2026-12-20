@@ -105,7 +105,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W05
 
-[Domain comparisons](amendments.md#comparing-admission-alone) use the checked declarations and admission-only model. The [independent checker tests](../checks/test-domains.cjs) include the disjoint 17-input scoped verdict, opposing decisions on identical domains, changed carriers, typed findings, damaged reports and admission itself over budget.
+[Domain comparisons](amendments.md#comparing-admission-alone) use the checked declarations and admission-only model (`79abc9e`). The [independent checker tests](../checks/test-domains.cjs) include the disjoint 17-input scoped verdict, opposing decisions on identical domains, changed carriers, typed findings, damaged reports and admission itself over budget.
 
 **Separate domain comparison from complete review.** Use [Review.domains](../Law/Review.lean) for a request that needs only admission, roster differences and records demonstrating the differences. Expose a separate domain request. Select admission dependencies before linking the result tables and obtain the roster from the checked interface. Document the choice in [the interchange guide](amendments.md) and implement it in [Output](../Law/Output.lean) and the [checker](../checks/snapshot.cjs) together.
 
@@ -121,6 +121,8 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 - Make the complete result the default in any new client interface. Keep compact output available explicitly, test existing v1 readers against historical files and provide before/after fixtures for any new version. Test the same example in the browser.
 
 ### W07
+
+The [structural estimator](scale.md#before-grounding) runs ahead of grounding. The [growth experiment](../experiments/scale/Estimate.lean) distinguishes rows, terms, replay copies and search visits. Additional limits at emission and export are being checked separately.
 
 **Bound intermediate work.** Instrument the [costs by stage](scale.md#where-the-work-occurs). Estimate products of domains and witness lists before allocation. Track aggregate expansion, recursive writes, replay copies, search states, diagram nodes and serialized size separately. Start with measured growth for one scope and two.
 

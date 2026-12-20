@@ -233,7 +233,37 @@ bind work.conforms served
                contains="skipped attached contract · reachable.contract")
 
 
+def check_grounding(tmp, sat):
+    """Stop before materializing even an unreferenced, entirely settled input."""
+    book, contract = tmp / "product.law", tmp / "product.contract"
+    contract.write_text("define tests()\n  under Test if ready()\n")
+
+    def cube(arity):
+        positions = ", ".join(["Bit"] * arity)
+        book.write_text(f"type Bit = lo, hi\ninput cube({positions}) closed\n"
+                        "define ready()\n  under Always if 1 = 1\n")
+
+    cube(16)
+    invoke("estimate", book, contains="65536 input tuples")
+    invoke("estimate", "books/market.law", "count g:Ground (incurred(g))", contains="2 aggregate terms")
+    invoke("estimate", book, "count x:Missing (ready())", code=1, contains="unknown domain")
+    cube(17)
+    for cmd in ["estimate", "audit", "possible", "explore"]:
+        invoke(cmd, book, code=1, contains="131072 input tuples")
+    for method in ["reference", "diagram"] + (["sat"] if sat else []):
+        report = json.loads(invoke("--backend", method, "verify", book, contract, "--json", code=1))
+        why = report["failure"]
+        assert report["status"] == "error" and "contracts" not in report
+        assert (why["reason"], why["stage"], why["resource"]) == ("limit", "grounding", "input tuples")
+        assert why["context"][-1] == "input cube" and (why["requested"], why["bound"]) == (131072, 65536)
+    cube(70)
+    saved = json.loads(invoke("snapshot", "ask", book, "ready()", code=1))
+    assert saved["status"] == "limit" and saved["failure"]["requested"] == str(2**70)
+    assert saved["failure"]["context"] == ["ready()", "input cube"] and "result" not in saved
+
+
 def check(tmp, sat):
+    check_grounding(tmp, sat)
     check_verification(tmp, sat)
     check_reports(tmp, sat)
     dispatch = "examples/challenges/dispatch.parts"

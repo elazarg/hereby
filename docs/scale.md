@@ -31,7 +31,7 @@ In one pair the board selects water in year six. Water is published in one recor
 
 The [original evaluator](https://github.com/elazarg/law/blob/e626387/Law/Decision.lean) already had this guard. [Decision.maxParameters](../Law/Decision.lean) now gives it a name. Sixteen bounds one complete Boolean product at 65,536 settings. The next bit doubles it. The choice of 16 is an engineering budget. It says nothing about how many people, clauses or relations a book can describe.
 
-| Stage | What grows | What the current guard misses |
+| Stage | What grows | Why the parameter count alone is insufficient |
 | --- | --- | --- |
 | Grounding and scheduling | Products of typed roles and witnesses, recursive rounds | Even a fully settled book can be expensive. `buildFor` still grounds and validates the book. |
 | [Admission](../Law/Book.lean) | All distinct variables in the grounded assumptions, before selecting a question | Exactly one of 100 signatures allows 100 records, yet the input product has 2¹⁰⁰ settings. The builder also tests whether the constraint is always true. |
@@ -43,6 +43,34 @@ The [board fixture](../experiments/scale/board.law) isolates three failures in t
 
 Two [small counterexamples](review.md#unrelated-work-can-exhaust-the-budget) separate the cost of the question from the work currently requested. Before [W04](work-plan.md#w04), `value` could expand a scope unrelated to its expression. The query now selects dependencies from the grounded quantity. A full `review` can exceed the limit on individual answers even when the domains are already known to be disjoint. [Focusing a quantity](work-plan.md#w04) preserves its result. [`domains`](amendments.md#comparing-admission-alone) compares the same admission predicates and roster while omitting all outcomes and grounds.
 
+### Before grounding
+
+`law estimate BOOK` counts the work implied by the typed declarations before building any product of rows. Supply an extra quantity to include it. The command prints counts even for a book above the grounding budget and exits 1 in that case. A successful estimate says nothing about admissibility, dependencies or outcomes. Use `check` to build the book.
+
+```sh
+lake build law
+.lake/build/bin/law estimate books/market.law 'count g:Ground (incurred(g))'
+```
+
+The market has 17 input tuples, eight heads and 13 clause positions. Witness choices turn those positions into 30 applications with 38 witness bindings. The extra quantity contributes two aggregate terms. Even the cells of a closed or required input count, since the completion step visits them. A checked input with 70 binary roles would need 2⁷⁰ rows, which the estimator can count without constructing one row.
+
+[Grounding limits](../Law/Estimate.lean) apply cumulatively to a request. Products of sums contribute one term per pair in addition to the original operands. On a survey of the example books and source scenarios the largest counts observed were 1,520 inputs, 506 heads, 3,361 applications, 4,720 witness bindings, 54,374 quantified branches, 49,759 terms, 108 private questions and 204,494 expression nodes. The defaults allow room above those measurements. They are engineering choices. Each counter describes structural work and makes no promise about elapsed time or memory.
+
+| Counter | Inclusive default |
+| --- | ---: |
+| Potential input tuples | 65,536 |
+| Defined heads | 32,768 |
+| Clause applications | 65,536 |
+| Witness bindings | 131,072 |
+| Quantifier branches | 524,288 |
+| Aggregate terms | 524,288 |
+| Private questions | 4,096 |
+| Expression nodes | 2,097,152 |
+
+The [tests](../Tests/Estimate.lean) compare counts against grounded programs and exercise each boundary. `CheckedBook.estimate` gives counts. `CheckedBook.preflight` checks them with a configurable `Estimate.Budget`. Both accept an optional quantity after `CheckedBook.measure` checks it. A focused request still grounds the book. An evidence audit only needs the products of the selected input tables.
+
+### From a schedule to an answer
+
 The signature experiment measures **linked writes before any final query**. A filing exists if someone signed. The single scope asks whether any record contains a filing. The nested scopes ask whether, in every record, varying just the first half of the signatures can produce one.
 
 | Signatures | Filing alone | One scope | Two nested scopes |
@@ -50,6 +78,10 @@ The signature experiment measures **linked writes before any final query**. A fi
 | 4 | 9 | 156 | 197 |
 | 8 | 17 | 4,372 | 4,661 |
 | 12 | 25 | 102,428 | 104,093 |
+
+Run `lake env lean --run experiments/scale/Estimate.lean` after `lake build law` to reproduce the [measurements](../experiments/scale/Estimate.lean). They include a settled 64-person relation, a product of sums, the filing examples and the inquiry search.
+
+[Inquiry](../Law/Choice.lean) charges one visit per search state, including unsuccessful branches, cache hits and earlier depth attempts. The default limit is 100,000 visits. The preliminary test of whether the entire menu suffices is separate. On [the office question](../books/inquiry.law) the district-first ordering costs 13 visits, the district-last ordering costs 20, and both yield a replayed tree of depth two. Omitting the western office makes the task infeasible before search. `Choice.Problem.inquireWith` lets a caller supply a smaller budget and inspect visits. Exhaustion is a search failure, distinct from infeasibility.
 
 The 12-signature book fits the current limit, yet the linker spends over 100,000 writes on a question with a one-bit answer. Raising the ceiling from 16 to 20 would multiply the maximum number of settings per scope by 16.
 

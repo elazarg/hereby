@@ -18,6 +18,7 @@ law [BACKEND] forget BOOK RESULT INPUT.ROLE ... [--json]
 law [BACKEND] preserve BOOK QUESTION ... --from REPORT ... [--grounds]
 law transcribe BOOK LEXICON
 law check BOOK
+law estimate BOOK ['quantity']
 law types BOOK ['quantity']
 law concepts BOOK [BOOK ...]
 law [BACKEND] verify BOOK [CONTRACT] [--expect FILE] [--json]

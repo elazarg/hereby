@@ -1,4 +1,4 @@
-import Law.Types
+import Law.Estimate
 
 namespace Law
 namespace Book
@@ -160,12 +160,15 @@ private def byEnumeration (allowed : Expr Parameter) : Evaluation (Expr Paramete
   return if d == .result true then .lit true else allowed
 
 /-- The declared product, before applying the omission policy. -/
-def inputRows (b : Book) (i : Input) : Except String (List Atom) := do
+private def rows (b : Book) (i : Input) : Except String (List Atom) := do
   let roles := i.sorts.zipIdx.map fun (s,n) => (toString n,s)
   return (← b.assign [] roles).map fun env => Atom.mk i.name (env.reverse.map fun (_,_,v) => v)
 
-/-- Projection and evaluation use the same completed record. -/
-def record (b : Book) : Except String (List (Atom × Expr Parameter)) := do
+def inputRows (b : Book) (i : Input) : Except String (List Atom) := do
+  Evaluation.text (Estimate.checkInputs b [i])
+  b.rows i
+
+private def complete (b : Book) : Except String (List (Atom × Expr Parameter)) := do
   let raw := Std.HashMap.ofList b.evidence
   unless raw.size == b.evidence.length do throw "duplicate evidence"
   for (a,_) in b.evidence do
@@ -174,13 +177,18 @@ def record (b : Book) : Except String (List (Atom × Expr Parameter)) := do
   let mut inputs := b.evidence.toArray
   for i in b.inputs do
     i.checkRoles
-    for a in ← b.inputRows i do
+    for a in ← b.rows i do
       if raw.contains a then continue
       match i.mode with
       | .required => continue
       | .closed => inputs := inputs.push (a,.lit false)
       | .openRows => inputs := inputs.push (a,.var (.pending a))
   return inputs.toList
+
+/-- Projection and evaluation use the same completed record. -/
+def record (b : Book) : Except String (List (Atom × Expr Parameter)) := do
+  Evaluation.text (Estimate.checkInputs b b.inputs)
+  b.complete
 
 /-- Grounding is independent of the search for an admissible setting.
     The witness path checks the original assumptions here, in pure code.
@@ -210,10 +218,12 @@ def Request.evaluate (r : Request) : Evaluation Model := do
   (← r.referenceChecked).expandChecked
 
 private def requestWith (checked : CheckedBook) (query : Grounding α)
-    (select : List Table → Option (List Atom)) (dependencies : α → List Atom := fun _ => []) :
+    (select : List Table → Option (List Atom)) (dependencies : α → List Atom := fun _ => [])
+    (quantity : Option Quantity := none) :
     Evaluation (Request × α) := do
   let b := checked.source
-  let inputs ← Evaluation.validate .grounding b.record
+  discard <| checked.preflight quantity
+  let inputs ← Evaluation.validate .grounding b.complete
   let (tables,questions) ← Evaluation.validate .grounding ((b.relations.mapM b.table).run #[])
   let domain ← (Evaluation.validate .admission (b.domainCondition inputs)).mapError (Failure.under "assumptions")
   let (result,questions) ← Evaluation.validate .grounding (query.run questions)
@@ -230,8 +240,9 @@ def build (b : Book) := Evaluation.text b.buildChecked
 /-- Keep settled facts adjustable without turning them into findings. Validate
     the source record first, then retain the full assumption test for edits. -/
 def editableModel (b : Book) : Except String (Model × Option String) := do
-  discard <| b.elaborate
-  let record ← b.record
+  let checked ← b.elaborate
+  discard <| Evaluation.text checked.preflight
+  let record ← b.complete
   let (tables,questions) ← (b.relations.mapM b.table).run #[]
   let allowed ← (b.domainCondition record >>= fun d => Evaluation.text (byEnumeration d)).mapError fun msg => s!"assumptions — {msg}"
   let original ← link record tables questions allowed
@@ -285,7 +296,7 @@ def valueChecked (b : Book) (q : Quantity) (o : Options := {}) :
   let checked ← Evaluation.validate .validation b.elaborate
   discard <| Evaluation.validate .validation (checked.measure q)
   let reads := fun (form : Form) => form.2.flatMap fun (_,p) => p.vars
-  let (request,form) ← requestWith checked (b.expand [] 1 q) (fun _ => some []) reads
+  let (request,form) ← requestWith checked (b.expand [] 1 q) (fun _ => some []) reads (some q)
   let m ← request.evaluate
   let cells := Std.HashSet.ofList (reads form)
   let (offset,terms) := form

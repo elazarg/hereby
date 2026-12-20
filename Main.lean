@@ -243,6 +243,19 @@ def main (args : List String) : IO UInt32 := do
             ("concepts",Lean.toJson concepts),("references",Lean.toJson refs),
             ("signatures",Lean.toJson signatures),("source",Lean.toJson source),("origins",Lean.toJson assembly.origins)]).compress
         return 0
+    if let "estimate" :: file :: rest := args then
+      let b ← getResult (← loadSource read file).book.elaborate
+      let q ← match rest with
+        | [] => pure none
+        | [term] => do
+          let q ← getResult (Text.measure term)
+          discard <| getResult (b.measure q)
+          pure (some q)
+        | _ => throw (IO.userError usage)
+      let growth ← getResult (Evaluation.text (b.estimate q))
+      IO.println growth.render
+      discard <| getResult (Evaluation.text (b.preflight q))
+      return 0
     if let "types" :: file :: rest := args then
       let b ← getResult (← loadSource read file).book.elaborate
       match rest with

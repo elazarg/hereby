@@ -231,6 +231,7 @@ Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refe
 - `preserve BOOK QUESTION ... --from REPORT ... [--grounds]` tests whether the named output tables alone determine every tuple of the promised relations. Use `--from -` for no reports. Add `--grounds` to require that their direct grounds can also be recovered. See [what a library can forget](../experiments/observations/README.md).
 - [`readings BOOK`](readings.md) lists attributed interpretations. Add `--on 'result(args)'` to compare them at the same facts and `--issue ID` to select a question.
 - `trace BOOK RELATION` follows structural dependencies from a relation name, including all alternative clauses. In an assembly it also shows where each definition and its input rows come from.
+- `estimate BOOK ['quantity']` counts potential rows and expression sizes from the declarations. It can explain [grounding limits](scale.md#before-grounding) without allocating the rows.
 - `check` validates and builds the book. `run` lists conditions for all derived tuples.
 - `ask` gives `always`, `never`, or a condition. `?x` is an open finding. `§L` is the switch for clause L. A subject awaiting a coverage key names a provider dependency.
 - Provisions are enabled by default. `--without` disables a clause and `--vary` keeps its switch free. `--all` requires every admissible completion and `--some` requires at least one. Repeat either flag to choose several names together. For mixed quantifiers, write the nesting in a rule.

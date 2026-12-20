@@ -1,4 +1,5 @@
 import Law.Decision
+import Law.Failure
 
 /-! One decision, any number of permitted reports. An action succeeds
     under a signal only if it works in *all* cases with that signal. -/
@@ -171,17 +172,24 @@ def Problem.valid (p : Problem) (budget : Nat) (tree : Inquiry) : Bool :=
     | none => false
     | some actions => !actions.isEmpty && actions.all (fun a => p.menu.contains a && c.good.contains a)
 
-/-- A history matters only through the remaining cases and budget.
+/-- A history matters only through the remaining cases and report depth.
     Querying a report already answered can never split those cases. -/
-private abbrev Failed := Std.HashSet (Nat × List Case)
+private structure SearchState where
+  failed : Std.HashSet (Nat × List Case) := ∅
+  states : Nat := 0
 
-private def search (p : Problem) : Nat → StateM Failed (Option Inquiry)
-  | 0 => do
+private def search (p : Problem) (limit depth : Nat) :
+    StateT SearchState Evaluation (Option Inquiry) := do
+  let requested := (← get).states + 1
+  if requested > limit then throw (.limit .search "inquiry states" requested limit)
+  modify fun s => {s with states := requested}
+  match depth with
+  | 0 =>
     let actions := safe p.menu p.cases
     return if actions.isEmpty then none else some (.act actions)
-  | n+1 => do
+  | n+1 =>
     let key := (n,p.cases)
-    if (← get).contains key then return none
+    if (← get).failed.contains key then return none
     let actions := safe p.menu p.cases
     unless actions.isEmpty do return some (.act actions)
     for name in p.available do
@@ -189,24 +197,40 @@ private def search (p : Problem) : Nat → StateM Failed (Option Inquiry)
       if parts.size < 2 then continue
       let mut branches := #[]
       for (signal,cs) in parts do
-        let some branch ← search {p with cases := cs.reverse} n | break
+        let some branch ← search {p with cases := cs.reverse} limit n | break
         branches := branches.push (signal,branch)
       if branches.size == parts.size then
         let ordered := branches.toList.mergeSort fun a b => toString a.1 ≤ toString b.1
         return some (.ask name ordered)
-    modify (·.insert key)
+    modify fun s => {s with failed := s.failed.insert key}
     return none
+
+def defaultInquiryStates : Nat := 100_000
+
+structure InquiryResult where
+  answer : Option (Nat × Inquiry)
+  states : Nat
 
 /-- Minimize the worst-case number of reports, assuming unit cost and
     no change to the record when reading a report. Ties follow menu order.
-    A fixed plan with all reports gives an upper bound or proves failure. -/
-def Problem.inquire (p : Problem) : Except String (Option (Nat × Inquiry)) := do
+    The full-menu feasibility test can prove impossibility before search.
+    Charge every search visit, including leaves and cache hits, across
+    all depth attempts. Stop before processing the first excess visit. -/
+def Problem.inquireWith (p : Problem) (limit : Nat := defaultInquiryStates) :
+    Evaluation InquiryResult := do
   if (groups p p.available.contains).toList.any (fun (_,cs) => (safe p.menu cs).isEmpty) then
-    return none
+    return ⟨none,0⟩
+  let mut states := 0
   for depth in [:p.available.length + 1] do
-    if let some tree := (search p depth).run' ∅ then
-      unless p.valid depth tree do throw "inquiry failed replay"
-      return some (depth,tree)
-  throw "no inquiry found despite a feasible fixed plan"
+    let (answer,used) ← ((search p limit depth).run {states}).mapError
+      (Failure.under s!"inquiry depth {depth}")
+    states := used.states
+    if let some tree := answer then
+      unless p.valid depth tree do throw (.rejected .replay "inquiry failed replay")
+      return ⟨some (depth,tree),states⟩
+  throw (.incomplete .search "no inquiry found despite a feasible fixed plan")
+
+def Problem.inquire (p : Problem) : Except String (Option (Nat × Inquiry)) :=
+  Evaluation.text (p.inquireWith.map InquiryResult.answer)
 
 end Law.Choice

@@ -21,6 +21,8 @@ def run : IO Unit := do
   expect (Output.failureJson subject == Json.mkObj [
     ("stage",toJson "across"),("reason",toJson "limit"),("resource",toJson "parameters"),
     ("requested",toJson 17),("bound",toJson 16),("context",toJson ["before","vote()"])])
+  let huge := Output.failureJson (Failure.limit .grounding "input tuples" (2^70+1) 65536)
+  expect ((huge.getObjVal? "requested").toOption == some (toJson "1180591620717411303425"))
   for stage in [Phase.search, .replay] do
     let x := Failure.rejected stage "no admissible world"
     let y := Failure.rejected stage "changed explanation"

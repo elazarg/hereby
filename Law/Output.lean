@@ -9,9 +9,10 @@ open Lean (Json toJson)
 abbrev Fields := List (String × Json)
 
 def failureJson (e : Failure) : Json :=
+  let size := fun (n : Nat) => if n < 2^53 then toJson n else toJson (toString n)
   let detail := match e.reason with
     | .limit resource requested bound =>
-      [("resource",toJson resource),("requested",toJson requested),("bound",toJson bound)]
+      [("resource",toJson resource),("requested",size requested),("bound",size bound)]
     | .timeout seconds => [("seconds",toJson seconds)]
     | _ => []
   Json.mkObj ([("reason",toJson e.reason.name),("stage",toJson e.stage.name),

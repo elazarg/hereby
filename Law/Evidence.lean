@@ -110,7 +110,9 @@ def audit (b : Book) (root : Option String := none) : Except String Audit := do
   let names := b.inputs.map Input.name ++ b.relations.map Relation.name
   let used := closure graph ((root.map (fun n => [n])).getD names ++
     b.assumptions.flatMap Formula.references)
-  let tables ← (b.inputs.filter (used.contains ·.name)).mapM (table b facts)
+  let inputs := b.inputs.filter (used.contains ·.name)
+  Evaluation.text (Estimate.checkInputs b inputs)
+  let tables ← inputs.mapM (table b facts)
   let rs := b.relations.filter (used.contains ·.name)
   let mut notices := #[]
   for (p,i) in b.assumptions.zipIdx do

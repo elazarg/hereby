@@ -63,6 +63,7 @@ if "$research"; then
   python3 -B experiments/invariance/check.py
   bash experiments/bitsets/check.sh
   bash experiments/observations/run.sh --check
+  lake env lean --run experiments/scale/Estimate.lean
   bash experiments/scale/check.sh
   python3 -B experiments/scale/check-diagram.py
   bash experiments/confidence/check.sh

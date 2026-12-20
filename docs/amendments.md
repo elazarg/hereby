@@ -153,7 +153,7 @@ The replay limit applies to the joint inputs of a tuple and its grounds in both 
 | --- | --- |
 | `invalid` | Invalid arguments, unavailable input, malformed source, incompatible declarations or another validation failure |
 | `inconsistent` | No record satisfies the assumptions |
-| `limit` | `resource` exceeded its inclusive `bound`. `requested` gives the size that triggered the check |
+| `limit` | `resource` exceeded its inclusive `bound`. `requested` gives the size that triggered the check. Sizes at or above 2⁵³ use decimal strings for exact interchange |
 | `timeout` | The solver reported a timeout, with the configured allowance in `seconds` |
 | `incomplete` | The solver supplied no conclusive response or omitted required evidence |
 | `rejected` | A proposed witness, certificate or claimed coverage failed validation or replay |

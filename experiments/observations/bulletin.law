@@ -1,0 +1,15 @@
+# The recipient already has the selection table. Expose it as a named
+# report so preserve can use exactly the same observations as the decoder.
+define selection(t:Topic,y:Year)
+  under "Retained board entry" if selected(t,y)
+
+# The publisher has the full publication list, even if the recipient does not.
+define notices(t:Topic,y:Year)
+  under "Public entry" if published(t,y)
+
+# Can a sender compute this message from notices alone?
+define hit(y:Year)
+  under "A selected topic appeared" if some t:Topic (selected(t,y) and published(t,y))
+
+define decoded(t:Topic,y:Year)
+  under "Read the two reports" if selection(t,y) and hit(y)

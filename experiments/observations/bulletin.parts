@@ -1,0 +1,3 @@
+include ../scale/register.parts
+book bulletin.law
+contract bulletin.contract

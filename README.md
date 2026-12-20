@@ -139,6 +139,8 @@ book=experiments/scale/register.parts
 
 The [contract](experiments/scale/register.contract) holds across all six years. A list of years tells us when a bulletin appeared. It cannot tell us whether the board's selected topic appeared. Try the third command to see two records that agree on the selection and bulletin years but disagree about the duty. The fourth gives the reader only the bulletin table, so even the selections can differ.
 
+[Who can write the report?](experiments/observations/bulletin.md) A sender who sees both tables can restore every answer with six bits. A publisher who sees only the notices needs 42 bits in the worst case for a single fixed-length message. Try the two checks for what the reader can recover and what the publisher can compute.
+
 These [opt-in backends](experiments/scale/README.md) can check the 84 open cells without listing every record. The default enumerator still counts records and summaries within its 16-bit limit. SAT uses GNU `timeout` and the active Lean toolchain's CaDiCaL or a [chosen solver](experiments/scale/README.md#choosing-a-sat-solver). The diagram method runs in process.
 
 ## Share definitions across books
@@ -239,6 +241,7 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 - [Interaction](experiments/interaction/README.md) follows knowledge through private and public moves. Its assembly votes on a replacement for its own voting rule.
 - [Selectable backends](experiments/scale/README.md) search for counterexamples with checked SAT evidence or evaluate nested alternatives using decision diagrams. The [design notes](docs/scale.md) describe the remaining proof obligations.
 - [What can a library safely forget?](experiments/observations/README.md) tests whether a set of published tables determines the answers and grounds its clients need.
+- [Methods from programming languages, databases and constraint solving](docs/methods.md) surveys 45 techniques and proposes four experiments, from partial answers to cheaper evaluation.
 - [Comparing larger books](experiments/bitsets/README.md) searches batches of assignments for a single disagreement and replays the witness in both books.
 - [Metatheory](https://github.com/elazarg/normative-metatheory) is an independent research project on law, morality and conventions. The [realization proofs](experiments/realization/README.md) import both libraries. The executable still has no external library dependencies.
 - [Confidence](experiments/confidence/README.md) asks what stated judgments about shares of weighted records settle. The kernel lists the records and gives none of them a weight.

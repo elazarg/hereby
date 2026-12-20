@@ -1,0 +1,15 @@
+# With just selection and bulletin years, which answers remain known?
+define negative_sound(t:Topic,y:Year)
+  under "No selection or no bulletin rules out the duty" if (selected(t,y) and bulletin(y)) or not required(t,y)
+
+# Changing two notices in this year leaves the other years and every
+# selection fixed. Matching keeps this year's bulletin status fixed too.
+define both_possible(t:Topic,y:Year)
+  under "No selection" if not selected(t,y)
+  under "No bulletin" if not bulletin(y)
+  under "Two compatible publication lists" if some u:Topic (not t = u and across some (published(t,y), published(u,y)) matching (bulletin(y)) (required(t,y)) and across some (published(t,y), published(u,y)) matching (bulletin(y)) (not required(t,y)))
+
+# Adding one bit per year permits this particular decoder.
+define agrees(t:Topic,y:Year)
+  under "Both require" if decoded(t,y) and required(t,y)
+  under "Both negative" if not decoded(t,y) and not required(t,y)

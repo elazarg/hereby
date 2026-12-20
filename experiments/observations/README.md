@@ -12,6 +12,8 @@ run=experiments/observations/run.sh
 
 The [dispatch book](../../books/dispatch.law) admits exactly one caller. If neither North nor East calls, West must have called. Without that assumption the first promise fails. In the second test, every caller gives the same report and the checker shows two different destinations.
 
+The [bulletin example](bulletin.md) asks what survives an insufficient summary, verifies a decoder and then checks whether the publisher can produce its new report. It uses the standard CLI with 84 open cells.
+
 ## Which tables are visible?
 
 ```text

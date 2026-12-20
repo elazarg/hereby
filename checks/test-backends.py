@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 LAW = ROOT / ".lake/build/bin/law"
 REGISTER = "experiments/scale/register.parts"
+BULLETIN = "experiments/observations/bulletin.parts"
 BOARD = "experiments/scale/board.parts"
 
 
@@ -44,7 +45,36 @@ def bulletin(report):
     assert visible[0] == visible[1] and pair["first"]["holds"] != pair["second"]["holds"]
 
 
+def check_reports(tmp, sat):
+    """A partial answer, an exact decoder, and the assumption that makes it work."""
+    register = (ROOT / REGISTER).with_suffix(".law").read_text()
+    reports = (ROOT / BULLETIN).with_suffix(".law").read_text()
+    multiple = tmp / "multiple.law"
+    limit = "assume every y:Year (count t:Topic (selected(t,y)) <= 1)"
+    assert register.count(limit) == 1
+    multiple.write_text(register.replace(limit, "") + "\n" + reports)
+    contract = (ROOT / BULLETIN).with_suffix(".contract")
+    invoke("--backend", "diagram", "verify", multiple, contract,
+           code=2, contains="contract failed at agrees(")
+    for method in ["diagram"] + (["sat"] if sat else []):
+        backend = ["--backend", method]
+        result = invoke(*backend, "verify", BULLETIN)
+        for prop in ("negative_sound", "both_possible", "agrees"):
+            assert f"{prop} · 42 tuples" in result
+        invoke(*backend, "preserve", BULLETIN, "required", "--from", "selection", "bulletin",
+               code=2, contains="answers differ for required(")
+        invoke(*backend, "preserve", BULLETIN, "hit", "--from", "notices",
+               code=2, contains="answers differ for hit(")
+    if sat:
+        # Diagram construction for this two-record task can exceed its node budget.
+        invoke("--backend", "sat", "preserve", BULLETIN, "required", "--from", "selection", "hit",
+               contains="1 refutation checked")
+        invoke("--backend", "sat", "preserve", multiple, "required", "--from", "selection", "hit",
+               code=2, contains="answers differ for required(")
+
+
 def check(tmp, sat):
+    check_reports(tmp, sat)
     dispatch = "examples/challenges/dispatch.parts"
     ordinary = invoke("verify", dispatch)
     assert ordinary == invoke("--backend", "reference", "verify", dispatch)

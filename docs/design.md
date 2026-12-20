@@ -4,6 +4,8 @@ Law lets a reader ask **what follows from these provisions, under this reading, 
 
 The immediate goal is a dependable finite reference model. The [roadmap](roadmap.md) separates work on that model from proposals for broader use. [Writing a formalization](formalization.md) covers individual books. [Meaning and verification](kernel.md) gives the mathematics and the current proof boundary.
 
+The [methods survey](methods.md) compares ways to evaluate the model, discover what information a reader needs and synthesize rules over permitted reports. The [bulletin example](../experiments/observations/bulletin.md) tests the reader's and the publisher's requirements separately.
+
 ## Who needs which guarantee?
 
 | User | Question | Evidence of success | What can still go wrong |

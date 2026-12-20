@@ -253,7 +253,8 @@ private def Definition.specialize (known : Atom → Option Bool) (d : Definition
     the exported heads and applications only after validating the book. -/
 def scheduleTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
     (questions : Array Question := #[]) (admissible : Expr Parameter := .lit true)
-    (targets : Option (List Atom) := none) : Except String Schedule := do
+    (targets : Option (List Atom) := none) (dependencies : List Atom := []) :
+    Except String Schedule := do
   let ds := tables.flatMap Table.cells
   let mut available : Std.HashSet Atom := ∅
   let keys := (List.range questions.size).map Question.key
@@ -298,8 +299,13 @@ def scheduleTables (facts : List (Atom × Expr Parameter)) (tables : List Table)
     return (a,if fixedRecord then {g with hidden := some []} else g)
   for a in targets.getD [] do
     unless cells.contains a do throw s!"unknown result {a}"
+  -- A quantity may read an input or private question directly. These
+  -- are demanded registers, never additional public definitions.
+  for a in dependencies do
+    unless available.contains a do throw s!"missing {a}"
   let selected := targets.map Std.HashSet.ofList
-  let stages ← schedule settled cells gates facts selected
+  let roots := selected.map fun keep => keep.insertMany dependencies
+  let stages ← schedule settled cells gates facts roots
   let outputs := ds.map Definition.head
   if let some keep := selected then
     return {

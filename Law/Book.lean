@@ -200,22 +200,19 @@ def Request.reference (r : Request) : Except String Schedule := do
   r.finish d
 
 private def requestWith (checked : CheckedBook) (query : Grounding α)
-    (select : List Table → Option (List Atom)) : Except String (Request × α) := do
+    (select : List Table → Option (List Atom)) (dependencies : α → List Atom := fun _ => []) :
+    Except String (Request × α) := do
   let b := checked.source
   let inputs ← b.record
   let (tables,questions) ← (b.relations.mapM b.table).run #[]
   let domain ← (b.domainCondition inputs).mapError fun msg => s!"assumptions — {msg}"
   let (result,questions) ← query.run questions
-  let finish := fun d => scheduleTables inputs tables questions d (select tables)
+  let finish := fun d => scheduleTables inputs tables questions d (select tables) (dependencies result)
   return (⟨domain,finish⟩,result)
 
-private def buildWith (checked : CheckedBook) (query : Grounding α) :
-    Except String (Model × α) := do
-  let (r,result) ← requestWith checked query (fun _ => none)
-  return (← (← r.reference).expand,result)
-
 def build (b : Book) : Except String Model := do
-  return (← buildWith (← b.elaborate) (pure ())).1
+  let (r,_) ← requestWith (← b.elaborate) (pure ()) (fun _ => none)
+  (← r.reference).expand
 
 /-- Keep settled facts adjustable without turning them into findings. Validate
     the source record first, then retain the full assumption test for edits. -/
@@ -263,8 +260,11 @@ def value (b : Book) (q : Quantity) (o : Options := {}) :
     throw "value returns a condition per amount, use across inside the quantity"
   let checked ← b.elaborate
   discard <| checked.measure q
-  let (m,offset,terms) ← buildWith checked (b.expand [] 1 q)
-  let cells := Std.HashSet.ofList (terms.flatMap fun (_,p) => p.vars)
+  let reads := fun (form : Form) => form.2.flatMap fun (_,p) => p.vars
+  let (request,form) ← requestWith checked (b.expand [] 1 q) (fun _ => some []) reads
+  let m ← (← request.reference).expand
+  let cells := Std.HashSet.ofList (reads form)
+  let (offset,terms) := form
   let project := fun (on : List Parameter) (state : State Wire Bool) =>
     let n := terms.foldl (fun total (k,p) =>
       if p.eval (fun a => state (.cell a)) then total + k else total) offset

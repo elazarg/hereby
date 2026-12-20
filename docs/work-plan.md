@@ -11,7 +11,7 @@ The [implementation review](review.md) records the starting behavior and runnabl
 | [W01](#w01) | Check shared evidence before comparison | — | Review | Comparison |
 | [W02](#w02) | Detect an empty contract and expose what ran | — | Review | Verification |
 | [W03](#w03) | Carry typed failures to the command boundary | — | Active | Query interface |
-| [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Active | Linking |
+| [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Review | Linking |
 | [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Waiting | Comparison |
 | [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Design | Query interface |
 | [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Active | Evaluation |
@@ -92,6 +92,8 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W04
 
+[Quantity tests](../Tests/Quantity.lean) compare every attainable amount with equality checks in a full book. The same expressions work alongside a wide scope. Direct inputs and private registers are valid internal dependencies and remain unavailable as public results.
+
 **Focus quantity queries.** Find the cells and private scope keys needed by the typed expression in [Book.value](../Law/Book.lean) before [linking](../Law/Link.lean). Keep assumptions, switch handling, unit checks and whole-book validation, including illegal cycles.
 
 - In the [17-input book](review.md#unrelated-work-can-exhaust-the-budget), `value ... '1'` should return only 1. The small proposition should stay true and the genuinely wide scope should still report its limit.
@@ -128,7 +130,7 @@ The [verification report](types.md#keep-a-reviewed-list-of-obligations) (`e65504
 
 ### W09
 
-The [emitter and proofs](kernel.md#what-a-successful-schedule-certifies) cover ordinary component sequences. Private copies, admission and report matching have separate conditional lemmas. The full mixed-schedule proof remains open. The [negative tests](../Tests/Schedule.lean) include damaged dependencies and missing roots. The component and legacy comparisons passed.
+The [emitter and proofs](kernel.md#what-a-successful-schedule-certifies) (`bfba7e3`) cover ordinary component sequences. Private copies, admission and report matching have separate conditional lemmas. The full mixed-schedule proof remains open. The [negative tests](../Tests/Schedule.lean) include damaged dependencies and missing roots. The component and legacy comparisons passed.
 
 **Prove what the scheduler must supply.** Define a validator for the emitted component sequence relative to the required grounded rules and selected outputs. Start with ordinary components. Derive the inputs needed by [Stratum.checked_correct](kernel.md#what-lean-establishes) at each step and compose the results. State explicitly which checks still rely on the grounder.
 

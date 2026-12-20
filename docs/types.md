@@ -91,6 +91,8 @@ Double quotes protect unit names that could be read as numbers or quotients. In 
 
 Each definition with clauses in the contract is a fresh property. It must hold for every tuple of its head in every admissible record of this book. Properties can use ordinary quantifiers, counts, other properties and comparisons across records. The contract cannot add evidence or assumptions. All provisions are enabled. The book's roster, evidence and assumptions bound this guarantee. As for ordinary questions, enumeration can report a resource limit.
 
+**Check what ran.** An [empty contract](review.md#a-contract-can-succeed-with-no-obligations) currently exits successfully on every backend. Compare the selected files, declarations and reported properties with the client's intended checks. Signature count alone can mislead in both directions. An interface can require no properties, and a contract containing only properties can report `matched 0 signatures`. For example, reference verification of `examples/challenges/dispatch.parts` should check `unique_custody` on three tuples and `signed_release` on two.
+
 The [delivery contract](../examples/typed/delivery.contract) checks uniqueness and coverage separately. Delete 15 from the possible charges and the book is still well typed. The missing amount prevents the rule from deriving any charge in the later record. The verifier reports
 
 ```text

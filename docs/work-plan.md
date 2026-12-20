@@ -1,0 +1,160 @@
+# Work plan after the implementation review
+
+**First objective** — a reviewer can compare two books, tell which evidence was treated as shared, see which obligations actually ran and distinguish a negative answer from an excluded record or an unfinished computation.
+
+The [implementation review](review.md) records the starting behavior and runnable counterexamples. The [roadmap](roadmap.md) and [milestone log](milestones.md) retain the earlier decisions. Use this page for current work. The queue names the responsibility for each change. The handoffs below group changes by the question an independent reviewer must be able to answer.
+
+## Queue
+
+| ID | Deliverable | Needs | State | Owner |
+| --- | --- | --- | --- | --- |
+| [W01](#w01) | Check shared evidence before comparison | — | Active | Comparison |
+| [W02](#w02) | Detect an empty contract and expose what ran | — | Active | Verification |
+| [W03](#w03) | Carry typed failures to the command boundary | — | Ready | Query interface |
+| [W04](#w04) | Limit quantity evaluation to its dependencies | Root selection shared with W09 | Ready | Linking |
+| [W05](#w05) | Report domain differences without evaluating every outcome | W01, W03 | Waiting | Comparison |
+| [W06](#w06) | Preserve the domain in consumer interfaces | W02, W03, W05 for integration | Design | Query interface |
+| [W07](#w07) | Measure and bound work before large expansions | W03 for diagnostics | Measure first | Evaluation |
+| [W08](#w08) | Automate a reproducible baseline | — | Ready | Integration |
+| [W09](#w09) | Validate the schedule consumed by the evaluator | — | Active | Proofs |
+| [W10](#w10) | Test the consequences of omissions in the source books | — | Active | Source audit |
+| [W11](#w11) | Split the command and test modules along existing boundaries | W03, W06 for final split | Capture behavior | Integration |
+
+### Integration order
+
+1. **Can we trust a successful comparison or verification?** W01 and W02 can both prevent false assurance. Work independently on the comparison and contract layers. Share the contract inventory across every backend. Record the edited and inherited checks separately. W10 supplies source cases with known changes to the domain, verdict or support. Capture command behavior before moving entry points.
+2. **Did we evaluate the question requested?** Set the result contract now. Keep the existing `Law.Answer` and give a request for admission alone its own operation. Use W03 to preserve reasons for unsuccessful requests. Agree on public and internal roots for W04 and W09 before changing the linker. Measure W07 on the original examples before setting bounds. Run W08 on a clean source tree.
+3. **Can another reader check the result?** Integrate W05 and W06 with the independent checker and the browser. Recheck W07 at its boundaries. Finish the W11 split behind stable entry points. Retain historical snapshots and test both local and inherited contracts, including negative controls. State exactly which parts of W09 are proved.
+
+Each group ends with a fresh review and a small set of previously unused books. A reproduced wrong answer, false assurance or unsupported claim blocks that group's sign-off. Fix it and replay the original examples, controls and new case. Record a new question separately if it needs another model or a broader proof. The [pilots](#pilots) stay outside these groups.
+
+**Shared files.** Integrate one change at a time in `Main.lean`, `Tests.lean`, `Law/Link.lean` and `checks/test-snapshot.cjs`. Keep each implementation and its own tests together. Rerun the combined checks after integration, even when each change passed alone.
+
+## How to take a task
+
+1. Set the owner and state to **Active** in the queue. Link the change or design note. Use **Waiting** with a concrete dependency when blocked. Mark dependent tasks **Ready** when their prerequisites land.
+2. Capture the old behavior in a small fixture. State the intended result, a nearby case that must keep working and the observable behavior that may change. For a proof, name its input, conclusion and remaining hypotheses.
+3. Move to **Review** with the handoff below. Follow the [milestone practice](milestones.md) of an independent check, including a case outside the implementation examples. A changed count alone cannot demonstrate that the right cases changed.
+4. Mark **Done** with the revision and evidence. Update affected guides, record any unresolved limitation and give a new issue its own ID. Keep the dated review and historical fixtures intact.
+
+```text
+ID / change / reviewer
+Before and after, including one positive control
+Commands and outcomes, skipped checks and reason
+Compatibility, proof boundary and residual risk
+Decision and dependencies released
+```
+
+### Checks for a handoff
+
+After `lake build law`, run the relevant checks below from the root. They cover the existing behavior. Each task also needs its new regression or proof. Compare the meaning of results on admitted settings. Only compare exact witness choice or printed form where the interface promises it.
+
+| Change | Focused checks |
+| --- | --- |
+| Library semantics or proofs | `lake test` and the affected [theorem checks](review.md#evidence-from-the-review) |
+| Comparison, status or saved result | `node checks/test-snapshot.cjs` and `python3 -B examples/decision/check.py` |
+| Verification or search | `python3 -B checks/test-backends.py --sat` |
+| Linking or scheduling | `node checks/components.cjs` and `bash checks/compare.sh` |
+| Case or interpretation | `python3 -B cases/check.py --no-build --strict` and `bash checks/stability.sh --reader` for published wording |
+
+For integration run `bash checks/stability.sh`. Before closing a group of changes run the [combined baseline](roadmap.md#0--reproduce-the-baseline) with the relevant optional clients. Record any unavailable group explicitly.
+
+## Acceptance checks
+
+### W01
+
+**Check shared evidence.** Start with [days versus money](review.md#shared-names-can-hide-incompatible-evidence). In [Review](../Law/Review.lean), retain the typed declarations for the parameters that survive focusing, including inputs to assumptions and grounds. Check the ordered roles, sorts, carriers, units and categories of shared pending cells. Check the subject of a shared provider key and the sorts of shared witnesses. Make the assumption behind a repeated finding name visible even when types agree.
+
+- Reject the incompatible shared cell for `distinguish`, `review` and saved review before claiming agreement. Identify both declarations. Exercise the same test through manifests and include a conflict used only in admission.
+- Exchange the people behind `?report` while keeping the same type, answer formula and clause label. Expose the cells on each side and require a deliberate choice when their identity has changed. Include negative occurrences and aliases. Treat sharing a name and comparing two independent reports as different hypotheses.
+- Preserve compatible cells, deliberate aliases, additions to a roster, one-sided evidence and unrelated declarations. Keep the council and trust comparisons working.
+- Extend [snapshot tests](../checks/test-snapshot.cjs). Specify which checks can be repeated from a saved interface and which require the original assembly. Keep the [v1 fixtures](../checks/fixtures/v1) replayable. A reviewer still decides whether two compatible fields refer to the same event.
+
+### W02
+
+**Make verification coverage observable.** Check for an obligation when loading each [contract](../Law/Contract.lean), including contracts inherited via [composition](../Law/Compose.lean). Use the same rule on the [backend paths](../LawSearch/CLI.lean). Count roster, unit, category and interface requirements as well as properties.
+
+- A zero-byte file, the [comment-only file](review.md#a-contract-can-succeed-with-no-obligations) and an empty inherited file beside a valid one should give an input error with the source identified. Keep valid interface-only, unit-only and property-only checks.
+- Test `verify BOOK` and `verify BOOK FILE` separately. Report the obligations selected, property names and tuple coverage. Give a client a way to require an expected list so deleting one property from a nonempty contract is detectable.
+- Exercise the difference between truth and reachability. An implication can hold when its trigger is impossible. Require a separate `across some record` property when reachability matters, and show what happens when the trigger becomes possible. Keep the ordinary implication semantics.
+- Extend [backend tests](../checks/test-backends.py) across reference, diagram and SAT. Check exit 0 on success, 1 on invalid input and 2 on a counterexample. Include the dispatch manifest and a wrong binding that passes a library check and fails a client property.
+
+### W03
+
+**Classify failures where they arise.** Replace the diagnostic matching in [Main.snapshotStatus](../Main.lean) with a typed reason carried through loading, building, querying and replay. Include the stage and relevant subject, requested size and bound where known. Render prose at the edge.
+
+- Test malformed input, contradictory assumptions, query expansion, scoped replay and comparison limits. Change the diagnostic wording and use misleading text in a clause name. Existing snapshot statuses and documented exit codes must be stable.
+- Exercise a solver timeout, missing evidence of a result and rejected replay. No incomplete search may report verification success. Keep counterexamples distinct from process failures and pending evidence distinct from missing required input.
+
+### W04
+
+**Focus quantity queries.** Find the cells and private scope keys needed by the typed expression in [Book.value](../Law/Book.lean) before [linking](../Law/Link.lean). Keep assumptions, switch handling, unit checks and whole-book validation, including illegal cycles.
+
+- In the [17-input book](review.md#unrelated-work-can-exhaust-the-budget), `value ... '1'` should return only 1. The small proposition should stay true and the genuinely wide scope should still report its limit.
+- Compare attainable values and conditions against the full build on small books with counts, negative weights, restrictions, varied clauses and nested alternatives. Include an unrelated invalid declaration to catch accidental weakening of validation.
+
+### W05
+
+**Separate domain comparison from complete review.** Use [Review.domains](../Law/Review.lean) for a request that needs only admission, roster differences and records demonstrating the differences. Expose a separate domain request. Select admission dependencies before linking the result tables and obtain the roster from the checked interface. Document the choice in [the interchange guide](amendments.md) and implement it in [Output](../Law/Output.lean) and the [checker](../checks/snapshot.cjs) together.
+
+- For the [opposing assumptions](review.md#unrelated-work-can-exhaust-the-budget), report empty overlap and both differences without expanding the 17 unrelated inputs to the verdict. Replay each admission decision. Omitted outcomes must be distinguishable from false outcomes and exclusions.
+- Put the expensive calculation inside a scoped clause, where building the result can already fail. Use `possible` as a control on each side. Retain whole-book validation and test conflicting evidence in admission.
+- Test partial overlap, equal domains, no common tuple and an admission calculation that itself exceeds the limit. Keep the full v1 meaning, including each side's own conditions and the outcomes promised for scope witnesses.
+
+### W06
+
+**Give consumers a domain-preserving result.** Use the existing `Answer` and `--full-json` fields for target, free parameters, options, projected domain and condition. Keep direct applications selectable and identify their pre-projection setting. Carry W02's coverage and W03's failure distinctions into structured verification. Use [the existing formats](books.md#asking-questions) to describe migration before changing defaults.
+
+- Round-trip [Dispatch](review.md#a-compact-answer-can-lose-its-domain) and a quantified question with excluded settings. Check both the projected domain and answers within it. Verify that a hidden finding is never required to interpret a projected result.
+- Make the complete result the default in any new client interface. Keep compact output available explicitly, test existing v1 readers against historical files and provide before/after fixtures for any new version. Test the same example in the browser.
+
+### W07
+
+**Bound intermediate work.** Instrument the [costs by stage](scale.md#where-the-work-occurs). Estimate products of domains and witness lists before allocation. Track aggregate expansion, recursive writes, replay copies, search states, diagram nodes and serialized size separately. Start with measured growth for one scope and two.
+
+- Include a large settled book, a small focused query beside a wide one, nested alternatives and a branching inquiry. Record sizes and the first limit reached. Test just below and above each new bound with small configurable budgets.
+- Refuse excessive work with stage and size information. Compare accepted small results to enumeration and replay witnesses on the original program. Keep the reference bound while evaluating symbolic alternatives.
+
+### W08
+
+**Automate regression checks.** Start a CI job with the pinned toolchain and `bash checks/stability.sh` on a fresh checkout. Separate browser, legacy, SQLite, research and optional external client runs so their requirements and results are visible. Use the [baseline matrix](roadmap.md#0--reproduce-the-baseline).
+
+- Demonstrate a clean run and a failing run for a removed case or damaged snapshot. Show the exact job and fixture responsible. Preserve runner negative tests and published v1 fixtures.
+- Record tool versions and suite counts. Distinguish skipped optional work from a pass. Keep local work, unpublished client data and private machine paths out of artifacts. No publication step is needed.
+
+### W09
+
+**Prove what the scheduler must supply.** Define a validator for the emitted component sequence relative to the required grounded rules and selected outputs. Start with ordinary components. Derive the inputs needed by [Stratum.checked_correct](kernel.md#what-lean-establishes) at each step and compose the results. State explicitly which checks still rely on the grounder.
+
+- Verify coverage, uniqueness and dependency order. Reject a missing prerequisite, a duplicated producer, a strict edge inside a component and an invalid reordering. Allow independent components to commute. Exercise focused and editable builds with [component tests](../checks/components.cjs).
+- Add separate tests and proof obligations for private replay registers, scope isolation and admission. Inspect theorem assumptions. Track grounding, query selection, observation-task construction and concrete diagrams as separate remaining links.
+
+### W10
+
+**Audit completeness claims.** Start with [withdrawal notices](../cases/il-contracts/REVIEW.md) and the [House roll](../cases/us-contingent-election/REVIEW.md). Use the notice at the time of receipt in [the withdrawal cases](../cases/il-contracts/contracts.cases) and the deciding New York ballot in [the election cases](../cases/us-contingent-election/house.cases). Record the source, responsible party, key, period and reason omissions count as negative. Follow [the author procedure](formalization.md#challenge-a-completeness-claim).
+
+- Test an absent row, a positive row and a genuinely unknown row. Reopen interacting omissions together. Record changes to admission, conclusions, direct grounds and permitted actions where applicable.
+- Put each consequential pair in the case suite. Show a plausible wrong mapping that fails the client check. Retain a negative control where silence really is conclusive. Review both published languages before repeating across books.
+
+### W11
+
+**Make responsibilities easier to change.** Isolate argument parsing, assembly loading, command execution and presentation in [Main](../Main.lean). Group [tests](../Tests.lean) by the same public behaviors. Keep a single normal test entry point.
+
+- Capture the command and exit-code matrix before moving code. Compare ordinary output, structured output and snapshot replay after each move.
+- Keep the browser interpreter independent. Share fixtures and compare evaluated answers, grounds and edited records. Avoid making the new implementation its own only oracle.
+
+## Pilots
+
+A common question ties the next experiments together. Group admitted records by what a person can observe. A verdict is recoverable if it is constant in each group. A safe choice exists if the acceptable actions in each group have a common member. Three records can defeat that test even when every pair admits a common action. A follow-up question splits a group. A change of law can alter the groups, the answers or the available actions independently.
+
+| Direction | Start after | Smallest useful demonstration |
+| --- | --- | --- |
+| Amendment impact across clients | W01, W05 | Follow the [council edit](../examples/decision/README.md) through both clients. Replay a changed verdict, a changed ground, lost admission and loss of a permitted action as separate findings. Use a separate edit if needed for lost admission. |
+| Different descriptions of one case | W01 | Specify [a correspondence between records](design.md#the-same-case-under-a-second-description). Compare a supplied assessment with dates. Show both uncovered sides and one mismatched pair, then recover agreement on the stated overlap. |
+| Explanation and editing | W06, W10 | In the [reader](../views/README.md), link an application to the source and its bindings. Distinguish direct support, a sufficient set of premises and a change that reverses the answer. Include [recursive support](review.md#a-direct-ground-can-depend-on-the-answer) and an edited sentence in both languages. |
+| Larger queries | W07 | Keep shared decision diagrams for one wide condition. Reproduce all smaller answers and domains, compare [symbolic search](scale.md) with enumeration and check an exported witness separately. Measure memory and output size. |
+| Information and power | W06 | Use [observations](../experiments/observations/README.md), [preservation](../experiments/preservation/README.md) and [access](../experiments/access/README.md) to separate what a sender can publish, a recipient can infer and an actor can secure. Retain a pair for lost knowledge and a three-record obstruction for lost choice. |
+| Changes to the model | W10 | Use [population](../experiments/populations/README.md), [recoding](../experiments/invariance/README.md) and [judgment](../experiments/judgments/README.md) tests on one reviewed source. Show which inference survives a new participant, a changed scale or a different rule for combining judgments. |
+| Time, knowledge and uncertainty | Separate experiments | Let one report change a later choice in [interaction](../experiments/interaction/README.md). Separately test which answer survives every allowed weighting in [confidence](../experiments/confidence/README.md). State the added assumptions and compare each with the unweighted, single-record model. |
+
+Promote a pilot when an actual client needs the distinction and a small independent test can expose a wrong result. Keep the reference evaluator usable on its own. For a proposed correspondence with a wider theory, state the interpretation and its hypotheses as in [the realization work](realization.md).

@@ -8,7 +8,9 @@ The title example exposes a different boundary. File transfers from Ada to Bo an
 
 The [formalization guide](formalization.md) turns this review into a procedure for authors. The checks concern the interpretations of the supplied excerpts. They do not establish that an encoding is the only plausible reading or certify the underlying law.
 
-I surveyed the input boundaries of the 22 primary case files, reviewed the published English and Hebrew predicate phrases for hidden logical structure, and ran the scenarios and the reader checks. The closest comparisons with the excerpts concerned duties, notice, ratification, deadlines and voting. Across the primary rules files 151 inputs are closed, twelve open and one mandatory. An unlisted row in a closed table counts as false. Verify that the record justifies that convention, particularly for evidence about other people's actions.
+I surveyed the input boundaries of the 22 primary case files, reviewed the published English and Hebrew predicate phrases for hidden logical structure, and ran the scenarios and the reader checks. The closest comparisons with the excerpts concerned duties, notice, ratification, deadlines and voting.
+
+At the [implementation review](review.md), the 22 primary `rules.law` files declared **159 inputs**. Of these, 148 are closed, ten open and one required. This [count](#reproduce-the-input-inventory) covers declarations before assembly. An unlisted row in a closed table counts as false. [Challenge that choice](formalization.md#challenge-a-completeness-claim), particularly for evidence about other people's actions.
 
 | Test | Change and remaining boundary |
 | --- | --- |
@@ -25,6 +27,29 @@ I surveyed the input boundaries of the 22 primary case files, reviewed the publi
 The library extension is small. A client can give an imported definition a context using `within`. The book language already expresses the two conduct tests with ordinary `or`, `and` and binding. The kernel assigns no universal consequence to a category such as `Obligation`. The shared library can classify performance once the book has supplied applicability and conduct. It cannot identify the intended pair on its own. The deliberately wrong binding in [Tests.lean](../Tests.lean) makes this limit executable.
 
 **Still open.** Roles such as fixed participants, event histories and omitted evidence require decisions about each book's scope. In particular, claiming a violation after the time for performance has expired requires an account of time and exceptions. Comparing histories requires a criterion for which past distinctions must survive. [Where to look next](definitions.md#where-to-look-next) lists a question for each source. The earlier findings below are preserved as a record of what motivated the changes.
+
+### Reproduce the input inventory
+
+Run from the repository root. Use the book reader so the Hebrew declarations in the gift case count too. Each input table contributes once, regardless of its size or how many clients import it. Use [`audit`](books.md#inspecting-the-record) to inspect actual cells in an assembly.
+
+```sh
+lake build law
+work=$(mktemp -d)
+cat > "$work/Inventory.lean" <<'LEAN'
+import Law
+open Law
+def main (files : List String) : IO Unit := do
+  let he ← IO.ofExcept (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
+  let mut ins := []
+  for file in files do
+    let lex := if file == "cases/il-gift/rules.law" then he else {}
+    let b ← IO.ofExcept (Text.read (← IO.FS.readFile file) lex)
+    ins := b.inputs ++ ins
+  let count := fun (m : InputMode) => (ins.filter (·.mode == m)).length
+  IO.println s!"{files.length} files, {ins.length} input declarations, {count .closed} closed, {count .openRows} open, {count .required} required."
+LEAN
+lake env lean --run "$work/Inventory.lean" cases/*/rules.law
+```
 
 ## Earlier review at `ad84251`
 

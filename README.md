@@ -4,9 +4,13 @@ Write a finite set of rules. Ask what follows, which facts or provisions the ans
 
 The starting point is an ordinary question about a tuple. The answer is a condition. A clause application has its own condition, so the reason can change even when the answer stays the same.
 
+Law is a finite relational language and evaluator written in Lean. The author supplies a reading of a rule, the people and objects in scope, and the evidence policy. Law computes the consequences within that model. A missing entry can mean false, an open question or an error, depending on the declaration.
+
 Try [four small challenges](examples/challenges/README.md). Which batch should be recalled if the display might be reversed? Can a signature be effective before a handover? Can two objections to a vote both succeed? Do two flood losses share a payout cap? Then combine the vote and the loss calculation to test who can release the payment.
 
-For development, see [references to other law](examples/environment/README.md), [one dispute across several laws](examples/issues/README.md) and [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs. The [roadmap](docs/roadmap.md) describes the stability target and the tests for extending it.
+See [references to other law](examples/environment/README.md), [one dispute across several laws](examples/issues/README.md) and [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs.
+
+**For contributors** — the [implementation review](docs/review.md) traces a book through the engine, distinguishes proofs from tests and reproduces known limitations. Use the [work plan](docs/work-plan.md) to coordinate changes and the [roadmap](docs/roadmap.md#0--reproduce-the-baseline) to reproduce the baseline.
 
 ## Try it
 
@@ -123,7 +127,7 @@ The [interaction experiment](experiments/interaction/README.md) derives what eac
 
 The charge is measured in crowns. The checker rejects a reversal of the sender and recipient roles and a comparison of money with elapsed time. The contract checks a separate promise that each late delivery has exactly one charge. See [types, agreement and contracts](docs/types.md).
 
-A [manifest](docs/types.md#checks-inherited-through-composition) can attach its own checks with `contract FILE`. Run `"$law" verify examples/challenges/dispatch.parts` to check both custody and the signature required for each release. Giving a second file to `verify` tests just that contract.
+A [manifest](docs/types.md#checks-inherited-through-composition) can attach its own checks with `contract FILE`. Run `"$law" verify examples/challenges/dispatch.parts` to check both custody and the signature required for each release. Giving a second file to `verify` tests just that contract. Check the reported obligations against the ones you expect. An [empty contract](docs/review.md#a-contract-can-succeed-with-no-obligations) currently succeeds.
 
 ## Check a wide record
 
@@ -171,6 +175,8 @@ The [equipment desk](examples/relations/README.md) combines selection of the nex
 The school motion now passes. The bridge passes either way, on different grounds. At the trust, Ada signs East and Bo signs West. Both plans now pass. The register has one slot and must record every approval. Even knowing all the votes leaves the registrar with no permitted entry.
 
 [Review an amendment](docs/amendments.md) explains how to distinguish a changed answer, a changed reason and a changed set of admissible records. The [worked comparison](examples/decision/README.md) checks both clients and their separate safeguards.
+
+Before relying on agreement, inspect the [shared evidence](docs/amendments.md#what-is-being-compared). Matching output types alone cannot tell you whether two inputs named alike measure the same thing.
 
 ## Read and amend a rule
 
@@ -220,11 +226,14 @@ Sometimes the **question** changes while the underlying transaction stays the sa
 
 ```sh
 "$law" possible books/dispatch.law
+"$law" ask books/dispatch.law 'needed()' --full-json
 "$law" why books/dispatch.law 'needed()'
 "$law" reports books/dispatch.law deliver northern eastern western
 ```
 
 [Dispatch](books/dispatch.law) gives each depot its own finding. The assumption `count d:Depot (called(d)) = 1` leaves three possible records. A courier is always needed. Any two of the three reports tell the courier where to go.
+
+In `--full-json`, read `domain` first. The `condition` is meaningful only there. The [compact answer](docs/books.md#asking-questions) here is just `true` and omits the restriction to one depot.
 
 ## Audit in another vocabulary
 

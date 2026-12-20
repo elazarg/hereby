@@ -41,6 +41,8 @@ The [original evaluator](https://github.com/elazarg/law/blob/e626387/Law/Decisio
 
 The [board fixture](../experiments/scale/board.law) isolates three failures in the reference evaluator. Its five exclusions use ten variables. Restating them over all 15 voters brings ten additional support bits into the assumptions, even though their corresponding objections are fixed false. Admission fails. With the five exclusions alone, admission succeeds and the ordinary question reaches 20 bits. Put the question inside `across some record` and expansion fails first. The [combined test](../experiments/scale/board.parts) keeps the general assumption and both quantifiers. It runs via the diagram backend.
 
+Two [small counterexamples](review.md#unrelated-work-can-exhaust-the-budget) separate the cost of the question from the work currently requested. `value` can expand a scope unrelated to its expression. A full `review` can exceed the limit on individual answers even when the domains are already known to be disjoint. [Focusing a quantity](work-plan.md#w04) preserves its result. [Requesting only domain differences](work-plan.md#w05) changes what the client receives.
+
 The signature experiment measures **linked writes before any final query**. A filing exists if someone signed. The single scope asks whether any record contains a filing. The nested scopes ask whether, in every record, varying just the first half of the signatures can produce one.
 
 | Signatures | Filing alone | One scope | Two nested scopes |

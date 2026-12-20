@@ -1,5 +1,7 @@
 # Milestone reviews
 
+These entries record decisions at the time of each review. See the [implementation review](review.md) for the later cross-check and the [work plan](work-plan.md) for open items.
+
 Each [milestone](roadmap.md) gets a reviewer outside the implementation work and a small, separate set of laws. A reproducible wrong answer, false pass, or unsupported claim of coverage calls for a correction and a focused rerun. Record distinct questions for later work. Stop the iteration when the original counterexamples and controls pass. The final combined run checks interaction across stages.
 
 The independent corpus lives outside this checkout. Results below describe runs against the available scenarios, including any discrepancies in expectations. No held-out file was changed. The cases exercise interpretations of the supplied passages.

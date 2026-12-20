@@ -120,6 +120,16 @@ The importer rejects a fact wired to a port that requires an obligation. Two dif
 
 For a new book, keep the passage and the chosen interpretation together, add separating examples to the [case suite](../cases/README.md), and write a client property where several clauses must agree. State which changes should break the property. Verification ranges over the admitted records and finite rosters of this assembly. The choice of questions and fidelity to the source remain review work.
 
+### Challenge a completeness claim
+
+For each consequential closed table, record who keeps it, the people or events covered, the period, the key for a row and why an unlisted entry means false. A roll listing every ballot can justify that inference. A file containing only notices someone chose to submit may leave other notices unknown.
+
+1. Use [`audit`](books.md#inspecting-the-record) to locate unlisted rows that feed the conclusion or the assumptions.
+2. Compare absence, explicit confirmation and an open answer. Try `reopen` on related rows together. In the gift example, neither omission changes the answer alone. Together they allow a timely rejection.
+3. Record the changed domain, answer or ground and keep the distinguishing case. If the result stays fixed, state the question and the range tested. A different client might still need the lost distinction.
+
+See the [input inventory](book-review.md#current-review) for the size of this review and [W10](work-plan.md#w10) for the first pair of books to examine.
+
 ### Challenge a missing denominator
 
 For a field intended to be reported, try two admissible completions of the same partial record. If they yield opposite answers, check what remains when the field is omitted. Assert both the key that would settle the question and the result it supplies. Repeat for each interpretation that uses a different denominator. An omission in a table declared complete has a different meaning, so choose the fields to test from the evidence policy.

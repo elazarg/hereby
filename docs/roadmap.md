@@ -2,6 +2,8 @@
 
 **First make an existing book safe to question, change and compare.** The near-term deliverable is a finite reference implementation with inspectable assumptions and reproducible answers. The [design](design.md) sets out the domains and boundaries. This plan orders work by what can invalidate a result.
 
+**Next work.** The [implementation review](review.md) found that compatible outputs can hide incompatible evidence and an empty contract can pass. Start with those two cases. The [work plan](work-plan.md) tracks ownership, dependencies, acceptance checks and proposed extensions. The milestones below describe the scope of earlier work.
+
 | Milestone | Decision it enables | State |
 | --- | --- | --- |
 | 0. Reproduce the baseline | Can we tell whether a change broke a known example? | Checked and hardened |
@@ -21,16 +23,32 @@ Milestones 1 and 2 define the first stability target. The two shared calculation
 
 ## 0 · Reproduce the baseline
 
-Run from the repository root with the pinned Lean toolchain and Python 3.
+Run from the repository root with Bash, the pinned Lean toolchain and Python 3. Start with the default. Select additional groups according to the change.
 
 ```sh
 bash checks/stability.sh
 bash checks/stability.sh --all
 ```
 
-The default builds the executable, runs the Lean tests and tests the source-case runner. It replays all [source cases](../cases/README.md) in strict mode and checks the [decision examples](../examples/decision/README.md), [calendars](../examples/calendar/README.md), [small challenges](../examples/challenges/README.md) and [shared relations](../examples/relations/README.md). Strict mode fails on empty selections, unexecuted expectations and known gaps. Use the ordinary case runner while developing a new example.
+The [default](../checks/stability.sh) builds the executable, runs Lean, backend and case-runner tests and replays all [source cases](../cases/README.md) in strict mode. It checks [decisions](../examples/decision/README.md), [calendars](../examples/calendar/README.md), [external references](../examples/environment/README.md), [issues](../examples/issues/README.md), [challenges](../examples/challenges/README.md) and [shared relations](../examples/relations/README.md). Strict mode fails on empty selections, unexecuted expectations and known gaps. Use the ordinary case runner while developing a new example.
 
-Add `--legacy` for the [comparison with the archived engine](kernel.md#what-we-compare) and `--reader` to regenerate the local [reader](../views/README.md) and test it in Chromium. The reader checks need Node, the Playwright module and its Chromium browser or a compatible executable selected with `CHROMIUM`. The reader checks also exercise the independent snapshot verifier. Add `--external` for the SQLite comparison. It needs Python with SQLite date modifiers `floor` and `ceiling`. The reader gate also rebuilds the [attributed overtime example](../examples/edition/README.md) offline. Add `--research` for the bitset, observation, solver, diagram and confidence checks. SAT tests use GNU `timeout` and CaDiCaL from the pinned toolchain. The experimental shell runners use `flock` to serialize incremental builds. The option `--all` includes these four groups. It does not fetch the source websites or require a separate lawbook checkout. Use `--israel PATH` to add the [pinned civil-law client](../examples/issues/README.md) when that Git repository is available. None of these commands publishes a site.
+| Option | Adds | Requirements |
+| --- | --- | --- |
+| `--legacy` | [Relational comparison](kernel.md#what-we-compare) | The archived Lake project in this checkout |
+| `--reader` | Components, independent snapshot replay, [overtime edition](../examples/edition/README.md), local [reader](../views/README.md), exploration and interviews | Node, Playwright and Chromium. Use `CHROMIUM` to select a compatible executable. |
+| `--external` | Independent calendar comparison | Python with SQLite date modifiers `floor` and `ceiling` |
+| `--research` | SAT backend tests, judgments, populations, access, invariance, bitsets, observations, scale, diagrams and confidence | GNU `timeout`, CaDiCaL from the pinned toolchain and `flock` for incremental builds |
+| `--all` | All four groups above | Their combined requirements |
+| `--israel PATH` | [Pinned civil-law client](../examples/issues/README.md) | Separate local Git repository at `PATH`. Add explicitly even with `--all`. |
+
+These commands do not publish a site or fetch the source websites. The [implementation review](review.md#evidence-from-the-review) also covered four separate checks outside `--all`. The last uses a [separate Lake project](../experiments/realization/README.md) with additional dependencies including Mathlib.
+
+```sh
+bash experiments/preservation/run.sh --check
+bash experiments/interaction/check.sh
+python3 -B experiments/symmetry/check.py
+bash experiments/realization/check.sh
+```
 
 The first review increased coverage from 509 to 617 source expectations. The current suite has 779 expectations in 22 sources, five amendment reviews, the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
@@ -60,7 +78,7 @@ The original [amendment review](amendments.md) replayed only changed answers. Th
 3. Replay changed direct grounds even when the answer stays fixed. Keep clause label, target and witnesses distinct from the editorial identity of a provision across versions. Test a label rename, a changed witness and a changed premise behind an unchanged direct ground. Require explicit correspondence when names change meaning.
 4. Re-evaluate examples on the original models. Replacing a varying input with a constant can change what a rule over alternatives sees. Keep the fixed record and the chosen setting separate.
 
-**Exit.** A small independent reader can reconstruct each distinction from saved results. It rejects a corrupted example, an incompatible version and a comparison with unjustified alignment. A no-overlap result cannot be mistaken for universal agreement. The CLI and the reader agree on the same fixtures.
+**Exit.** A small independent reader can reconstruct each distinction from saved results. It rejects a corrupted example, an incompatible version and a comparison with a missing or mismatched alignment file. The reviewer judges whether the correspondence makes sense. [Checking shared types](work-plan.md#w01) would catch some mistakes before replay. A no-overlap result cannot be mistaken for universal agreement. The CLI and the reader agree on the same fixtures.
 
 Treat JSON outside the snapshot envelope as revision-specific. Document incompatible changes with a before/after fixture and migration instructions. Once versioned, keep fixtures for each supported version and announce changes of meaning with a new version. Wording, layout and internal circuit shape stay free to evolve.
 

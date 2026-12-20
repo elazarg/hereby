@@ -11,7 +11,7 @@ def vocabulary (file : String) : IO Text.Lexicon := do
   IO.ofExcept (Text.Lexicon.read (← IO.FS.readFile file))
 
 -- The grammar travels with the CLI. Book vocabularies remain client files.
-private def grammar : String := include_str "../views/grammar"
+private def grammar : String := include_str "../lexicons/grammar"
 
 private def language (lang terms : String) : IO Prose.Vocabulary := do
   if terms.startsWith "@" && terms.endsWith ".parts" then

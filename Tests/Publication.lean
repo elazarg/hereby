@@ -11,7 +11,7 @@ open Law
 open Tests.Support
 
 private def languages (terms : String) : IO (Prose.Vocabulary × Prose.Vocabulary) := do
-  let grammar ← IO.FS.readFile "views/grammar"
+  let grammar ← IO.FS.readFile "lexicons/grammar"
   let words ← IO.FS.readFile ("views/" ++ terms)
   return (← get (Prose.vocabulary "en" grammar words),← get (Prose.vocabulary "he" grammar words))
 
@@ -28,7 +28,7 @@ def agreement : IO Unit := do
     expect (pieces.any fun p => p.kind == "mul" && p.typing == "crown") "untyped multiplication"
     expect (pieces.any fun p => p.kind == "sub" && p.typing == "day") "untyped difference"
     expect (v.read (page.replace correct wrong)).toOption.isNone "accepted disagreement"
-  let grammar ← IO.FS.readFile "views/grammar"
+  let grammar ← IO.FS.readFile "lexicons/grammar"
   let table ← IO.FS.readFile "views/typed"
   let parseTerms := fun s => Prose.vocabulary "en" grammar s
   for marker in ["[verb owe 0]","[verb owe 5]","[adjective owe 1]","[verb owe 1","[verb 1]"] do
@@ -91,7 +91,7 @@ def inspection : IO Unit := do
   IO.println "inspector · paired predicates, argument permutations, lexical scope and quoted connectives"
 
 def inspectClaims : IO Unit := do
-  let grammar ← IO.FS.readFile "views/grammar"
+  let grammar ← IO.FS.readFile "lexicons/grammar"
   let terms ← IO.FS.readFile "views/survivorship"
   let short := Examples.Survivorship.disputed
   let expanded ← Compose.load "examples/parts/survival.parts"
@@ -132,7 +132,7 @@ def inspectClaims : IO Unit := do
   IO.println "claims · separate truth and finding, both languages, negation, slots and signatures"
 
 def readingStyles : IO Unit := do
-  let grammar ← IO.FS.readFile "views/grammar"
+  let grammar ← IO.FS.readFile "lexicons/grammar"
   let terms := "language | en | he
 role x Person | the sender | השולח
 role y Person | the recipient | המקבל
@@ -240,7 +240,7 @@ define district()
   let q ← get quotedBook.build
   expect (q.grounds.map Ground.label == ["5(1)(c) for # if \"paid\""]) "quoted label lost"
   reject (quoted ++ "\"\nunder \"unfinished if x()") "unterminated"
-  let grammar ← IO.FS.readFile "views/grammar"
+  let grammar ← IO.FS.readFile "lexicons/grammar"
   let terms := (← IO.FS.readFile "views/ledger") ++ "\nrole j Item | item J | פריט ב"
   let sums ← get (Text.read "type Item = rent, fuel
 type Amount = 2, 5

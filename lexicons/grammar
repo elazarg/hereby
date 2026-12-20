@@ -1,0 +1,34 @@
+# Common sentence forms. Each language occupies one column.
+language | en | he
+heading | In any of the following cases, $. | בכל אחד מהמקרים הבאים, $.
+scope | This determination is made only where $. | ההכרעה בעניין זה מוגבלת למקרים שבהם $.
+and | and | וכן
+or | or | או
+neg | it is not the case that | התנאי הבא אינו מתקיים
+some | for at least one | קיים
+every | for every | לכל
+holds | it holds that | מתקיים
+witness | For some | לגבי
+same | $1 is identical to $2 | $1 זהה ל־$2
+different | $1 is distinct from $2 | $1 שונה מ־$2
+none | there is no | לא קיים
+size | the total number of | מספר כל
+count | the number of choices for | מספר האפשרויות עבור
+sum | the sum of | סכום הערכים של
+where | such that | שעבורו מתקיים
+lt | is less than | קטן מ־
+le | is at most | הוא לכל היותר
+eq | equals | שווה ל־
+ge | is at least | הוא לפחות
+gt | exceeds | גדול מ־
+assume | Assume that $. | מניחים כי $.
+over | over | לפי
+allCases | for every admissible answer to | לכל תשובה אפשרית לפי ההנחות לשאלה
+someCases | for some admissible answer to | לתשובה אפשרית כלשהי לפי ההנחות לשאלה
+whether | whether | האם
+clause | clause | סעיף
+supports | supports | מבסס את הקביעה
+allRecords | for every admissible record | לכל תיעוד אפשרי לפי ההנחות
+someRecords | for some admissible record | לתיעוד אפשרי כלשהו לפי ההנחות
+matching | agreeing with this one on | התואם לתיעוד הנוכחי בשאלה
+counterpart | here compared with whether | כאן לעומת השאלה האם

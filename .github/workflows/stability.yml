@@ -55,6 +55,17 @@ jobs:
           lake --version
           python3 --version
           bash --version
+      - name: Build Hereby without the reader and round-trip a client vocabulary
+        run: |
+          tmp=$(mktemp -d)
+          cp views/typed "$tmp/terms"
+          mv views "$tmp/views"
+          trap 'mv "$tmp/views" views' EXIT
+          lake build law
+          for lang in en he; do
+            .lake/build/bin/law publish examples/typed/delivery.law "$lang" "$tmp/terms" > "$tmp/page"
+            .lake/build/bin/law --prose "$lang" "$tmp/terms" check "$tmp/page"
+          done
       - name: Reference and strict source checks
         run: |
           echo 'The external client is local only and skipped in CI.' >> "$GITHUB_STEP_SUMMARY"

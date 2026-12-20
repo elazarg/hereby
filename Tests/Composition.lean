@@ -293,7 +293,7 @@ under L if applies \"K\" known(x) and sum y:P, n:Coin (seen(y)) - 1:Coin >= 0:Co
   let flat ← get (Text.write detailed.book)
   expect (flat.contains "one.Tag" && flat.contains "1:Price" && flat.contains "matching (appears(x))")
     "renaming missed a nested reference"
-  let grammar ← IO.FS.readFile "views/grammar"
+  let grammar ← IO.FS.readFile "lexicons/grammar"
   for file in ["council","participants","trustees","panels"] do
     let assembly ← Compose.load ("examples/decision/" ++ file ++ ".parts")
     expect ((← get assembly.verify).all (·.2.passed)) "library contract failed"

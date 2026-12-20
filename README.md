@@ -1,12 +1,14 @@
-# Law
+# Hereby
 
 Write a finite set of rules. Ask what follows, which facts or provisions the answer turns on, and what someone can do with the information available to them.
 
 The starting point is an ordinary question about a tuple. The answer is a condition. A clause application has its own condition, so the reason can change even when the answer stays the same.
 
-Law is a finite relational language and evaluator written in Lean. The author supplies a reading of a rule, the people and objects in scope, and the evidence policy. Law computes the consequences within that model. A missing entry can mean false, an open question or an error, depending on the declaration.
+Hereby is a finite relational language and evaluator written in Lean. The author supplies a reading of a rule, the people and objects in scope, and the evidence policy. Hereby computes the consequences within that model. A missing entry can mean false, an open question or an error, depending on the declaration.
 
-Law shares a logic programming foundation with the [Game Description Language (GDL)](docs/gdl.md). An optional experiment uses GDL-II's model of simultaneous moves and private observations. It compares what participants learn in two procedures with an independent GDL-III engine. Ordinary books need no players, turns or payoffs.
+The command is `law`, the Lean namespace is `Law` and book files use `.law`. See the [proposed repository layout](docs/repositories.md) for how the language, reader and lawbooks fit together.
+
+Hereby shares a logic programming foundation with the [Game Description Language (GDL)](docs/gdl.md). An optional experiment uses GDL-II's model of simultaneous moves and private observations. It compares what participants learn in two procedures with an independent GDL-III engine. Ordinary books need no players, turns or payoffs.
 
 Try [four small challenges](examples/challenges/README.md). Which batch should be recalled if the display might be reversed? Can a signature be effective before a handover? Can two objections to a vote both succeed? Do two flood losses share a payout cap? Then combine the vote and the loss calculation to test who can release the payment.
 
@@ -189,7 +191,7 @@ Before relying on agreement, inspect the [shared evidence](docs/amendments.md#wh
 
 ## Read and amend a rule
 
-Try `node checks/edition.cjs` after building Law to reproduce the [overtime example](examples/edition/README.md). It connects a source passage, two readings, their English and Hebrew projections and the grounds for each result. Use `node checks/edition.cjs --replay .lake/overtime.edition.json` to check the saved calculations without invoking the compiler.
+Try `node checks/edition.cjs` after building Hereby to reproduce the [overtime example](examples/edition/README.md). It connects a source passage, two readings, their English and Hebrew projections and the grounds for each result. Use `node checks/edition.cjs --replay .lake/overtime.edition.json` to check the saved calculations without invoking the compiler.
 
 ```sh
 "$law" publish cases/survivorship/rules.law he views/survivorship > reading.he

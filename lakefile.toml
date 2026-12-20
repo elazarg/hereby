@@ -8,7 +8,7 @@ name = "Law"
 
 [[input_file]]
 name = "grammar"
-path = "views/grammar"
+path = "lexicons/grammar"
 
 [[lean_lib]]
 name = "LawCLI"

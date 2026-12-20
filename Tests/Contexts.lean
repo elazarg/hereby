@@ -86,7 +86,7 @@ def contexts : IO Unit := do
   let safe ← get (Projection.check hearing "hearsay" ["timely_request.1"])
   expect (safe.difference.isNone && safe.summaries == 4) "the request changed hearsay"
   expect (Projection.check hearing "outside" ["timely_request.typo"]).toOption.isNone "unknown role"
-  let grammar ← IO.FS.readFile "views/grammar"
+  let grammar ← IO.FS.readFile "lexicons/grammar"
   let terms ← ["parties","delivery","order","brief-gifts"].mapM fun f => IO.FS.readFile ("views/" ++ f : String)
   for lang in ["en","he"] do
     let v ← get (Prose.vocabularyFrom lang grammar terms)
@@ -234,7 +234,7 @@ def statutes : IO Unit := do
   expect (g.label == "first.1 commencement" && hit == .result true) "lost the first ground"
   let linked ← Compose.load "examples/statutes/linked.parts"
   for lang in ["en","he"] do
-    let v ← linked.vocabulary lang (← IO.FS.readFile "views/grammar")
+    let v ← linked.vocabulary lang (← IO.FS.readFile "lexicons/grammar")
     discard <| get (v.publish linked.book)
     discard <| get (v.publish independent.book)
   let n ← get linked.book.build

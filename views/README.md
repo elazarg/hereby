@@ -334,7 +334,7 @@ The two comparisons agree for all 32 records. Three times the attendance cannot 
 
 ## Vocabulary and trust
 
-[Grammar](grammar) provides common forms. Each remaining table supplies terms for a subject. A column selects a language. The reader can use a table with just the requested language. Add corresponding columns to the grammar and the terms for another language that fits these constructions.
+[Grammar](../lexicons/grammar) provides common forms. Each remaining table supplies terms for a subject. A column selects a language. The reader can use a table with just the requested language. Add corresponding columns to the grammar and the terms for another language that fits these constructions.
 
 | Entry | Interpretation |
 | --- | --- |

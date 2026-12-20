@@ -1,0 +1,3 @@
+# A negative control. The two seated trustees can no longer sign opposite plans.
+assume not (signs(@Ada,@East) and signs(@Bo,@West))
+assume not (signs(@Ada,@West) and signs(@Bo,@East))

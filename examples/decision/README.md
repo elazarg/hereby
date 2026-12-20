@@ -60,3 +60,27 @@ Now let Ada sign East and Bo sign West. Under strict majority neither plan passe
 The original [three-person panel](trustees.parts) and [separate panels](panels.parts) isolate a second cause of double authorization. A common strict majority must share a signer with any other majority on that panel. Separate panels can approve both plans even under strict majority. Try `"$law" ask "$d/panels.parts" 'double_authorization()'` to see exactly when.
 
 The replay covers both council records and all 27 admissible signature profiles in each respective book. These checks are relative to the supplied rosters, evidence and assumptions.
+
+## Can a contract pass because records disappeared?
+
+Keep the rule that accepts ties. In a [test copy](no-split.parts), add two [assumptions](no-split.law) that exclude opposite signatures by Ada and Bo. This deliberately removes the hard cases. It gives the registrar no new power.
+
+```sh
+law=.lake/build/bin/law
+d=examples/decision
+before="$d/pair-half.parts"
+after="$d/no-split.parts"
+inventory=.lake/exclusive.verify.json
+# Expect the first verification to find a counterexample and exit 2.
+"$law" verify "$before" "$d/exclusive.contract" --json > "$inventory" || test "$?" = 2
+"$law" verify "$after" "$d/exclusive.contract" --expect "$inventory"
+"$law" domains "$before" "$after" disposition
+"$law" review "$before" "$after" disposition
+for book in "$before" "$after"; do
+  "$law" plan "$book" disposition vote.passed
+done
+```
+
+The same obligation now passes and the list of approved plans suffices to choose an action. What changed? Each trustee can sign East, sign West or abstain. There are 27 records. The two ways to split Ada and Bo each combine with three choices by Cy. Those six records disappear. In each of them both plans passed and the registrar could neither file a single plan nor close the case. All decisions and direct grounds on the 21 remaining records agree.
+
+The [regression](../../checks/test-domains.cjs) checks the inventory, replays both snapshots and inspects a lost record. Use `--expect` to pin **which obligations were tested** and `domains` to compare **where they applied**.

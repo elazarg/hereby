@@ -194,6 +194,33 @@ try {
   assert.deepEqual(grid.result.alignment.shared,[{pending:'entered()'}]);
   assert.equal(check(grid,binding(grid)).common,1);
   corrupt(grid,s=>s.books[0].program.relations=s.books[0].program.relations.filter(r=>r.name!=='extra'));
+  // The trust can appear to satisfy the same contract by excluding
+  // every split panel. No decision was repaired on a retained record.
+  const trust='examples/decision/', before=trust+'pair-half.parts', after=trust+'no-split.parts';
+  const contract=trust+'exclusive.contract', lock=path.join(dir,'exclusive.json');
+  const old=command(2,'verify',before,contract,'--json');
+  assert.equal(old.contracts[0].properties[0].failure.tuple,'exclusive()');
+  fs.writeFileSync(lock,JSON.stringify(old));
+  const verified=command(0,'verify',after,contract,'--expect',lock,'--json');
+  assert.deepEqual(verified.obligations,old.obligations);
+  for(const op of ['domains','review']){
+    const record=command(0,'snapshot',op,before,after,'disposition');
+    const counts=check(record,binding(record));
+    // Two opposite signatures in two orders, with three possible choices by Cy.
+    assert.deepEqual([counts.common,counts.lost,counts.gained],[21,2*3,0]);
+    const lost=record.result.lostWitness;
+    const f=Object.fromEntries(lost.settings.map(p=>[p.finding,p.value]));
+    assert((f.adaEast&&f.boWest)||(f.boEast&&f.adaWest));
+    if(op==='review'){
+      assert.deepEqual([counts.changedAnswers,counts.changedGrounds],[0,0]);
+      assert.deepEqual(lost.before,{'disposition(close)':false,'disposition(fileEast)':false,
+        'disposition(fileWest)':false});
+      assert.equal(lost.after,null);
+    }
+  }
+  const reports=file=>command(0,'reports',file,'disposition','approval','vote.passed','--json');
+  assert.equal(reports(before),false);
+  assert.deepEqual(reports(after),{report:'vote.passed',no:false,yes:true});
   console.log('Checked admission and tuple rosters in '+runs+' commands and rejected '+mutations+' damaged reports.');
 } finally {
   fs.rmSync(dir,{recursive:true,force:true});

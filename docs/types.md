@@ -42,6 +42,11 @@ The underlying domain is the role's *carrier*. In the [symmetry experiment](../e
 
 `kind` makes a domain opaque to arithmetic, even if its identifiers happen to be digits. The names in `kind` and `category` are the author's vocabulary. Distinct domains of kind `Entity` keep distinct identities. Categories classify relations and default to `Proposition`. A consumer can require `Event` or `Obligation` in a contract or on an input replaced by `supply`. Each relation still answers a Boolean question in a given record. The book must define what an obligation entails and how it ends.
 
+A reader can inspect these annotations in the [structured fragment](../views/interface.md#read-a-fragment-without-a-case)
+without first providing all the people and parcels. Run
+`"$law" structure "$book"` to see the explicit roles and categories
+under `types`. Use `"$law" types "$book"` for a checked interface.
+
 ## Quantities
 
 ```text

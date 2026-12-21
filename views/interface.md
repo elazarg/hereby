@@ -83,11 +83,32 @@ The component exporter assembles explicitly named sections and modules. A host n
 .lake/build/bin/law structure books/watch.law
 ```
 
-The UTF-8 JSON object has format `hereby.structure/1`. It carries four fields.
+The UTF-8 JSON object has format `hereby.structure/1`.
 
 - `inputs` lists names, ordered role bindings and modes (`required`, `open`, `closed`). A binding is a pair of name and sort. An anonymous input column has an empty name.
 - `relations` lists names, bindings, optional coverage calls and ordered alternative clauses. Each clause has a distinct position, a label, witness bindings and a body. Preserve the entire label even when the reader shows only a citation.
 - `assumptions` contains formula trees. `declarations` holds the remaining canonical notation, including domains, categories, sort declarations and evidence.
+- `types` exposes the explicit domain, sort and category declarations as ordered data. Older documents can omit this field. Keep the original `declarations` string for canonical notation.
+
+The optional `types` object contains three arrays of pairs. Each entry of
+`domains` is a domain name and its ordered roster of value strings. An
+entry of `categories` is a relation name and the category given by the
+author. Each entry of `sorts` pairs a sort name with one of the following
+arrays.
+
+| Example declaration | Second element |
+| --- | --- |
+| `kind Person = Entity` | `["kind","Entity"]` |
+| `role Recipient = Person` | `["role","Person"]` |
+| `point Date = day` | `["point","day"]` |
+| `unit Rate = crown / day` | `["unit",["crown"],["day"]]` |
+| `unit Votes = 1` | `["unit",[],[]]` |
+
+These are declarations as parsed. A fragment can name an absent carrier
+or omit a domain entirely. No inferred unit, default category or fabricated
+empty roster is added. A shared carrier permits a question about identity
+in a valid book. It does not let a caller swap role types. Only a checked
+assembly establishes that the declarations and their uses are compatible.
 
 Every node is an array starting with a tag. For example, the body of the watch rule is
 

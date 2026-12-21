@@ -59,10 +59,24 @@ private def relation (r : Relation) : Json :=
   Json.mkObj [("name",toJson r.name), ("roles",toJson r.roles),
     ("coverage",toJson (r.coverage.map call)), ("clauses",toJson clauses)]
 
+-- These are the author's declarations. A fragment may mention a carrier
+-- or a relation supplied elsewhere. Keep order, do not infer defaults,
+-- and never need a checked model to explain a declared role.
+private def sortSpec : SortSpec → Json
+  | .kind k => node "kind" [toJson k]
+  | .role carrier => node "role" [toJson carrier]
+  | .point axis => node "point" [toJson axis]
+  | .unit u => node "unit" [toJson u.numerator, toJson u.denominator]
+
+private def types (b : Book) : Json := Json.mkObj [
+  ("domains",toJson b.domains),
+  ("sorts",toJson (b.sorts.map fun (name,spec) => (name,sortSpec spec))),
+  ("categories",toJson b.categories)]
+
 def document (b : Book) : Except String Json := do
   let declarations ← Text.write {b with relations := [], assumptions := [], inputs := []}
   return Json.mkObj [("format",toJson "hereby.structure/1"),
-    ("declarations",toJson declarations), ("inputs",toJson (b.inputs.map input)),
+    ("declarations",toJson declarations), ("types",types b), ("inputs",toJson (b.inputs.map input)),
     ("assumptions",toJson (b.assumptions.map formula)), ("relations",toJson (b.relations.map relation))]
 
 end Law.CLI.Structure

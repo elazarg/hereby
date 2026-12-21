@@ -134,6 +134,7 @@ define due(x:Person) when covered(x)
         data = json.loads(result.stdout)
         assert data["format"] == "hereby.structure/1" and not data["declarations"].strip()
         assert data["inputs"][0]["mode"] == "open"
+        assert data["types"] == {"domains": [], "sorts": [], "categories": []}
         relation, = data["relations"]
         assert relation["roles"] == [["x", "Person"]]
         assert relation["coverage"] == ["call", "covered", [["role", "x"]]]
@@ -141,6 +142,14 @@ define due(x:Person) when covered(x)
         assert clause["label"] == "A or B" and clause["witnesses"] == [["y", "Item"]]
         assert clause["body"] == ["and", ["not", ["call", "released", [["role", "x"], ["role", "y"]]]],
                                  ["call", "outside", [["value", "A"], ["role", "x"]]]]
+        # These declarations can be inspected even without their carrier or definition.
+        book.write_text("role Examiner = Person\ncategory visited = Event\nunit Ratio = 1\n")
+        result = read()
+        assert result.returncode == 0 and not result.stderr, result.stderr
+        assert json.loads(result.stdout)["types"] == {
+            "domains": [],
+            "sorts": [["Examiner", ["role", "Person"]], ["Ratio", ["unit", [], []]]],
+            "categories": [["visited", "Event"]]}
         book.write_text("define broken(\n")
         result = read()
         assert result.returncode and result.stderr and not result.stdout
@@ -148,6 +157,17 @@ define due(x:Person) when covered(x)
     assert watch["relations"][0]["clauses"][0]["body"] == [
         "compare", "=", ["count", "k", "Keeper", ["call", "assigned", [["role", "k"]]]], ["value", "1"]]
     assert "vary assigned(Bo) = not shift" in watch["declarations"]
+    delivery = json.loads(subprocess.check_output(
+        [law, "structure", "examples/typed/delivery.law"], cwd=ROOT))
+    types = delivery["types"]
+    assert types["domains"][0] == ["Person", ["Ada", "Bo"]]
+    assert types["categories"] == [["delivered", "Event"], ["owes", "Obligation"]]
+    assert types["sorts"] == [
+        ["Person", ["kind", "Entity"]], ["Sender", ["role", "Person"]],
+        ["Recipient", ["role", "Person"]], ["Parcel", ["kind", "Entity"]],
+        ["Date", ["point", "day"]], ["Days", ["unit", ["day"], []]],
+        ["Rate", ["unit", ["crown"], ["day"]]], ["Amount", ["unit", ["crown"], []]]]
+    assert delivery["inputs"][0]["roles"][:2] == [["sender", "Sender"], ["recipient", "Recipient"]]
 
 
 def main():

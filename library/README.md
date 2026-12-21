@@ -75,6 +75,8 @@ A formal sort is a parameter. A domain defined with `type` inside the library be
 
 A library can distinguish a `Member` from a `Candidate` and still ask whether they are the same person. In `nominates(member,candidate) and member = candidate`, the call checks the two formal positions and equality compares their identities in the client. This works whether both sorts bind to `Person` or each binds to its own role over `Person`. Reversing the call in either the rule or its contract fails even if the client uses `Person` twice. Two unrelated domains with matching lists of names do not supply a common identity.
 
+Arithmetic follows the same distinction. Two formal sorts can supply amounts to the same sum if their client units agree. Each call still requires the formal sort declared for that position.
+
 Each `input` is a predicate parameter. Anonymous fields require the ordered types to match. Named fields also require the declared role names. A category on a parameter requires the same category from its provider. The default input can bind to either an input or a definition. An explicit `closed` or `open` in the template requires that particular input policy. A contract may refer to these parameters directly. A signature declared separately in the contract requires an exact match.
 
 ## Bind it in a manifest
@@ -99,6 +101,19 @@ The alias belongs to the importing book. It qualifies local domains, outputs and
 The optional `expect` checks the declared identity when loading a file. Change the version when changing the formal definition or its promises. Within an assembly and across the books passed to `concepts`, the checker compares the formal parameters, parsed rules and contracts of identical IDs before substitution. It ignores paths, comments and wording. Even a renamed clause can change a repeal question, so it counts as a change here. This check is local to the compared files. There is no global registry, authenticity check or proof of equivalence of differently written rules. Keep the sources under version control.
 
 ### Match different field names and orders
+
+Use named fields whenever direction matters. For older libraries, `law concepts`
+points out any two anonymous fields that have the same type in the client.
+For example, `law concepts examples/relations/returns/desk.parts` shows
+
+```text
+check positions in performed → returned (Person) · 1 Actor → actor, 3 Recipient → recipient
+```
+
+These are positions in the actual provider, counting any leading context.
+If they read `1 Actor → recipient, 3 Recipient → actor`, the types would
+still match. The [desk contract](../examples/relations/returns/desk.contract)
+checks specific handovers against the local record.
 
 The [filing book](../examples/relations/attribution/filing.parts) lists
 the file first. The library lists the actor first. The local author can

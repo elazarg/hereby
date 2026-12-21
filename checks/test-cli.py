@@ -284,6 +284,42 @@ define --delivered()
             assert r.returncode == 1 and not r.stdout and r.stderr
 
 
+def check_positions(law):
+    def notices(book):
+        text = subprocess.check_output([law, "concepts", book], cwd=ROOT, text=True, timeout=10)
+        return [line.strip() for line in text.splitlines() if "check positions in " in line]
+
+    assert notices("examples/relations/returns/desk.parts") == [
+        "check positions in route → permitted (Person) · 2 Actor → actor, 3 Recipient → recipient",
+        "check positions in performed → returned (Person) · 1 Actor → actor, 3 Recipient → recipient",
+    ]
+    assert not notices("examples/relations/attribution/open.parts")  # named fields in provider order
+    with tempfile.TemporaryDirectory() as tmp:
+        # A template with two directional inputs. Only one gains a leading context.
+        p = Path(tmp)
+        (p / "direct.lib").write_text("concept direct@1\nsorts Actor Recipient\nrules direct.law\n")
+        (p / "direct.law").write_text("""input sent(Actor,Recipient)
+input permits(Actor,Recipient)
+define delivered(a:Actor,r:Recipient)
+  under Delivery if sent(a,r) and permits(a,r)
+""")
+        (p / "record.law").write_text("""type Person = A, B
+input observed(caller:Person,recipient:Person,actor:Person) closed
+input allowed(Person,Person) closed
+""")
+        (p / "client.parts").write_text("""book record.law
+use direct.lib as mail within caller:Person sharing permits
+bind mail.Actor Person
+bind mail.Recipient Person
+bind mail.sent observed
+bind mail.permits allowed
+""")
+        assert notices(p / "client.parts") == [
+            "check positions in sent → observed (Person) · 2 Actor → recipient, 3 Recipient → actor",
+            "check positions in permits → allowed (Person) · 1 Actor → (unnamed), 2 Recipient → (unnamed)",
+        ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--against", type=Path, help="compare both streams byte for byte with another law executable")
@@ -292,6 +328,7 @@ def main():
     law = ROOT / ".lake/build/bin/law"
     check_structure(law)
     check_contrast(law)
+    check_positions(law)
     lines = MATRIX.splitlines()
     comparisons = {}
     for line in lines:

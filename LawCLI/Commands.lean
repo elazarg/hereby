@@ -29,14 +29,36 @@ private def types (read : Reader) (file : String) (rest : List String) : IO Unit
     IO.println (← IO.ofExcept (b.measure q)).render
   | _ => throw (IO.userError usage)
 
+/-- Two anonymous columns of the same client sort can be exchanged
+    without a type error. Show the actual provider positions, even
+    when the client added a context in front of the formal columns. -/
+private def positional (providers : List Signature) (i : Library.Instance) : List String := Id.run do
+  let mut notes := #[]
+  for (formal,port) in i.template.rules.inputs.zip i.rules.inputs do
+    -- Only fully named inputs can have a field permutation.
+    if formal.roles.all (!·.1.isEmpty) then continue
+    let some actual := providers.find? (·.name == port.name) | continue
+    let offset := port.roles.length - formal.roles.length
+    let columns := (formal.roles.zip (actual.roles.drop offset)).zipIdx (offset + 1)
+    let anonymous := columns.filterMap fun (((field,source),(name,sort)),n) =>
+      if field.isEmpty then some (sort,s!"{n} {source} → {if name.isEmpty then "(unnamed)" else name}")
+      else none
+    for sort in (anonymous.map Prod.fst).eraseDups do
+      let fields := anonymous.filterMap fun (s,label) => if s == sort then some label else none
+      if fields.length < 2 then continue
+      notes := notes.push (s!"  check positions in {formal.name} → {port.name} ({sort}) · " ++
+        String.intercalate ", " fields)
+  return notes.toList
+
 private def concepts (read : Reader) (files : List String) : IO Unit := do
   let books ← files.mapM (loadSource read)
   IO.ofExcept (Library.checkIdentities (books.flatMap (·.instances)))
   for (file,a) in files.zip books do
     IO.println file
     if a.instances.isEmpty then IO.println "  no named concepts"
+    let providers := a.book.signatures
     for i in a.instances do
-      for line in i.describe do IO.println ("  " ++ line)
+      for line in i.describe ++ positional providers i do IO.println ("  " ++ line)
 
 private def value (read : Reader) (file term : String) (flags : List String) : IO UInt32 := do
   let b := (← loadSource read file).book

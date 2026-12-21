@@ -1,5 +1,4 @@
 import Law
-import Weights.Judgments
 import Weights.Merge
 
 /-! Events of a book, read together in every admissible record. The
@@ -187,11 +186,23 @@ private def describe : Wire → String
   | .ground g => s!"{g.label} for {g.head}"
   | .copy .. => "a private question"
 
+/-- Indices belong to one enumeration, even when another has the same
+    number of patterns. Arithmetic uses the underlying natural numbers. -/
+structure Index (t : Table) where
+  val : Nat
+  deriving DecidableEq, Repr
+
+abbrev Event (t : Table) := Index t → Bool
+
+def Table.indices (t : Table) : List (Index t) := (List.range t.n).map Index.mk
+
+def column {t : Table} (e : Event t) : Nat → Bool := fun r => e ⟨r⟩
+
 /-- The patterns in which a listed event holds. An event that was not
     read with the others has no answer in these records. -/
-def Table.event (t : Table) (w : Wire) : Except String Event := do
+def Table.event (t : Table) (w : Wire) : Except String (Event t) := do
   let some j := t.events.idxOf? w | throw s!"{describe w} was not read with the other events"
-  return fun r => (t.patterns.getD r []).getD j false
+  return fun r => (t.patterns.getD r.val []).getD j false
 
 /-- The weight for and against one finding of fact. -/
 structure Odds where
@@ -207,12 +218,17 @@ structure Separate where
   apart : String := ""
   deriving Repr, DecidableEq
 
+/-- Weights for this enumeration in its own pattern order. -/
+structure Mass (t : Table) where
+  values : List Nat
+  size : values.length = t.n
+
 /-- The weight of each pattern when every dimension of the table is a
     finding with stated odds and the findings are stated to be unrelated.
     Nothing is assumed. A dimension without a weight, a multiplication
     nobody vouched for, and assumptions that tie the findings together are
     each refused. -/
-def Table.weigh (t : Table) (s : Separate) : Except String (List Nat) := do
+def Table.weigh (t : Table) (s : Separate) : Except String (Mass t) := do
   for x in s.odds do
     if x.source.isEmpty then throw s!"{x.finding} — a weight needs a source"
     if x.yes + x.no == 0 then throw s!"{x.finding} — a weight needs a positive total"
@@ -236,7 +252,8 @@ def Table.weigh (t : Table) (s : Separate) : Except String (List Nat) := do
       | some x => total * (if on.contains p then x.yes else x.no)
       | none => 0
     | _ => 0) 1
-  return (List.range t.n).map fun i =>
+  let values := (List.range t.n).map fun i =>
     ((t.rows.filter fun r => t.patterns.idxOf r.2 == i).map fun r => mass r.1).sum
+  return ⟨values,by simp [values]⟩
 
 end Weights

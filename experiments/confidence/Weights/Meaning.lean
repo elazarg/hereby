@@ -25,16 +25,16 @@ theorem form_range (f : Nat → Int) (n r : Nat) (h : r < n) :
   simp [form,List.getD_eq_getElem?_getD,h]
 
 /-- The weight of the records in which an event holds. -/
-def weight (n : Nat) (w : Weighting) (e : Event) : Int :=
+def weight (n : Nat) (w : Weighting) (e : Nat → Bool) : Int :=
   dot (fun r => if e r then 1 else 0) w n
 
-theorem dot_mark (n : Nat) (e : Event) (w : Weighting) :
+theorem dot_mark (n : Nat) (e : Nat → Bool) (w : Weighting) :
     dot (form (mark n e)) w n = weight n w e :=
   dot_same _ _ w n fun r lt => form_range _ n r lt
 
 /-- The form of a share is `den` times the weight of the event inside the
     observation, less `num` times the weight of the observation. -/
-theorem dot_excess (n : Nat) (event within : Event) (num den : Nat) (w : Weighting) :
+theorem dot_excess (n : Nat) (event within : Nat → Bool) (num den : Nat) (w : Weighting) :
     dot (form (excess n event within num den)) w n =
       den * weight n w (fun r => within r && event r) - num * weight n w within := by
   unfold weight
@@ -46,37 +46,37 @@ theorem dot_excess (n : Nat) (event within : Event) (num den : Nat) (w : Weighti
 
 /-- “At least `num` in `den`” holds exactly when `den` times the weight
     with the event reaches `num` times the weight of the observation. -/
-theorem share_iff (n : Nat) (event within : Event) (num den : Nat) (w : Weighting) :
+theorem share_iff (n : Nat) (event within : Nat → Bool) (num den : Nat) (w : Weighting) :
     0 ≤ dot (form (excess n event within num den)) w n ↔
       num * weight n w within ≤ den * weight n w (fun r => within r && event r) := by
   rw [dot_excess]
   omega
 
 /-- Is the share of `event` within `within` at least 1, with no judgment? -/
-def certain (n : Nat) (event within : Event) : Question :=
+def certain (n : Nat) (event within : Nat → Bool) : Question :=
   ⟨n,[],form (mark n within),form (excess n event within 1 1),false⟩
 
 /-- Is it above 0? -/
-def possible (n : Nat) (event within : Event) : Question :=
+def possible (n : Nat) (event within : Nat → Bool) : Question :=
   ⟨n,[],form (mark n within),form (excess n event within 0 1),true⟩
 
-theorem certain_asked (n : Nat) (event within : Event) :
-    ∃ p, (Threshold.mk .ge 1 1).problem n [] event within = .ok p ∧
-      p.question = certain n event within := ⟨_,rfl,rfl⟩
+theorem certain_asked (t : Table) (event within : Event t) :
+    ∃ p, (Threshold.mk .ge 1 1).problem t [] event within = .ok p ∧
+      p.question = certain t.n (column event) (column within) := ⟨_,rfl,rfl⟩
 
-theorem possible_asked (n : Nat) (event within : Event) :
-    ∃ p, (Threshold.mk .gt 0 1).problem n [] event within = .ok p ∧
-      p.question = possible n event within := ⟨_,rfl,rfl⟩
+theorem possible_asked (t : Table) (event within : Event t) :
+    ∃ p, (Threshold.mk .gt 0 1).problem t [] event within = .ok p ∧
+      p.question = possible t.n (column event) (column within) := ⟨_,rfl,rfl⟩
 
 private def point (r : Nat) : Weighting := fun i => if r = i then 1 else 0
 
-private theorem point_mark (n r : Nat) (e : Event) (lt : r < n) :
+private theorem point_mark (n r : Nat) (e : Nat → Bool) (lt : r < n) :
     dot (form (mark n e)) (point r) n = if e r then 1 else 0 := by
   unfold point
   rw [dot_point _ r 1 n lt,mark,form_range _ n r lt]
   simp
 
-private theorem point_excess (n r : Nat) (event within : Event) (num den : Nat) (lt : r < n) :
+private theorem point_excess (n r : Nat) (event within : Nat → Bool) (num den : Nat) (lt : r < n) :
     dot (form (excess n event within num den)) (point r) n =
       if within r then (if event r then (den : Int) else 0) - num else 0 := by
   unfold point
@@ -86,7 +86,7 @@ private theorem point_excess (n r : Nat) (event within : Event) (num den : Nat) 
 /-- With no judgment, a share of 1 under every weighting says that the
     event holds in every record of the observation. This is the kernel's
     question across every matching record. -/
-theorem certain_iff (n : Nat) (event within : Event) :
+theorem certain_iff (n : Nat) (event within : Nat → Bool) :
     (∀ w, (certain n event within).admits w → (certain n event within).passes w) ↔
       ∀ r, r < n → within r = true → event r = true := by
   constructor
@@ -115,7 +115,7 @@ theorem certain_iff (n : Nat) (event within : Event) :
 
 /-- With no judgment, a share above 0 under some weighting says that the
     event holds in some record of the observation. -/
-theorem possible_iff (n : Nat) (event within : Event) :
+theorem possible_iff (n : Nat) (event within : Nat → Bool) :
     (∃ w, (possible n event within).admits w ∧ (possible n event within).passes w) ↔
       ∃ r, r < n ∧ within r = true ∧ event r = true := by
   constructor
@@ -169,7 +169,7 @@ theorem total_positive (f : Nat → Int) (k : Nat) (h : 0 < total f k) : ∃ i, 
 /-- Each record in the observation reaches one of `k` leaves, and `right i`
     marks the records in which the act chosen at leaf `i` is right. The
     form of the whole procedure is the sum of the forms at its leaves. -/
-theorem dot_leaves (n k : Nat) (within : Event) (leaf : Nat → Nat) (right : Nat → Event)
+theorem dot_leaves (n k : Nat) (within : Nat → Bool) (leaf : Nat → Nat) (right : Nat → Nat → Bool)
     (num den : Nat) (w : Weighting) (inside : ∀ r, r < n → within r = true → leaf r < k) :
     dot (form (excess n (fun r => right (leaf r) r) within num den)) w n =
       total (fun i =>
@@ -219,7 +219,7 @@ theorem dot_leaves (n k : Nat) (within : Event) (leaf : Nat → Nat) (right : Na
 /-- If the act at every leaf has at least `num` in `den` of the weight
     reaching that leaf, the procedure is right in at least `num` in `den`
     of the whole observation. The converse fails. -/
-theorem policy_total (n k : Nat) (within : Event) (leaf : Nat → Nat) (right : Nat → Event)
+theorem policy_total (n k : Nat) (within : Nat → Bool) (leaf : Nat → Nat) (right : Nat → Nat → Bool)
     (num den : Nat) (w : Weighting)
     (inside : ∀ r, r < n → within r = true → leaf r < k)
     (each : ∀ i, i < k →
@@ -231,7 +231,7 @@ theorem policy_total (n k : Nat) (within : Event) (leaf : Nat → Nat) (right : 
 /-- Under one weighting, a procedure that is right in more than `num` in
     `den` of the whole observation is so at one of its leaves. A set of
     weightings may put that leaf in a different place for each of them. -/
-theorem policy_some (n k : Nat) (within : Event) (leaf : Nat → Nat) (right : Nat → Event)
+theorem policy_some (n k : Nat) (within : Nat → Bool) (leaf : Nat → Nat) (right : Nat → Nat → Bool)
     (num den : Nat) (w : Weighting)
     (inside : ∀ r, r < n → within r = true → leaf r < k)
     (whole : 0 < dot (form (excess n (fun r => right (leaf r) r) within num den)) w n) :
@@ -254,15 +254,15 @@ theorem total_mono (f g : Nat → Int) (k : Nat) (h : ∀ i, i < k → f i ≤ g
     as often as an act fixed in advance, when it is at least as good after
     each reply. With right and wrong as the only stakes this is the old
     result that free evidence cannot hurt. -/
-theorem reply_helps (n k : Nat) (within : Event) (leaf : Nat → Nat) (right : Nat → Event)
-    (fixed : Event) (w : Weighting)
+theorem reply_helps (n k : Nat) (within : Nat → Bool) (leaf : Nat → Nat) (right : Nat → Nat → Bool)
+    (fixed : Nat → Bool) (w : Weighting)
     (inside : ∀ r, r < n → within r = true → leaf r < k)
     (each : ∀ i, i < k →
       weight n w (fun r => (within r && leaf r == i) && fixed r) ≤
         weight n w (fun r => (within r && leaf r == i) && right i r)) :
     weight n w (fun r => within r && fixed r) ≤
       weight n w (fun r => within r && right (leaf r) r) := by
-  have count : ∀ (e c : Event),
+  have count : ∀ (e c : Nat → Bool),
       dot (form (excess n e c 0 1)) w n = weight n w (fun r => c r && e r) := by
     intro e c
     rw [dot_excess]
@@ -285,22 +285,22 @@ theorem reply_helps (n k : Nat) (within : Event) (leaf : Nat → Nat) (right : N
   exact total_mono _ _ k each
 
 /-- The linear statements of a share judgment say what its words say. -/
-theorem Judgment.share_says (label source : String) (n : Nat) (event within : Event)
-    (op : Law.Comparison) (num den : Nat) (j : Judgment)
-    (made : Judgment.share label source n event within op num den = .ok j) (w : Weighting) :
-    (∀ f, f ∈ j.forms → 0 ≤ dot (form f) w n) ↔
+theorem Judgment.share_says (label source : String) (t : Table) (event within : Event t)
+    (op : Law.Comparison) (num den : Nat) (j : Judgment t)
+    (made : Judgment.share label source t event within op num den = .ok j) (w : Weighting) :
+    (∀ f, f ∈ j.forms → 0 ≤ dot (form f) w t.n) ↔
       match op with
-      | .ge => num * weight n w within ≤ den * weight n w (fun r => within r && event r)
-      | .le => den * weight n w (fun r => within r && event r) ≤ num * weight n w within
-      | _ => den * weight n w (fun r => within r && event r) = num * weight n w within := by
-  have low := dot_excess n event within num den w
-  have high : dot (form ((excess n event within num den).map (0 - ·))) w n =
-      - dot (form (excess n event within num den)) w n := by
+      | .ge => num * weight t.n w (column within) ≤ den * weight t.n w (fun r => column within r && column event r)
+      | .le => den * weight t.n w (fun r => column within r && column event r) ≤ num * weight t.n w (column within)
+      | _ => den * weight t.n w (fun r => column within r && column event r) = num * weight t.n w (column within) := by
+  have low := dot_excess t.n (column event) (column within) num den w
+  have high : dot (form ((excess t.n (column event) (column within) num den).map (0 - ·))) w t.n =
+      - dot (form (excess t.n (column event) (column within) num den)) w t.n := by
     rw [← dot_neg]
     apply dot_same
     intro r _
     simp [form,List.getD_eq_getElem?_getD]
-    cases (excess n event within num den)[r]? <;> simp
+    cases (excess t.n (column event) (column within) num den)[r]? <;> simp
   unfold Judgment.share at made
   simp only [bind,Except.bind,pure,Except.pure,throw,throwThe,MonadExceptOf.throw] at made
   split at made

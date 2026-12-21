@@ -140,14 +140,14 @@ def Problem.weighting (p : Problem) (side : Option Bool) : Option (List Nat) := 
 /-- Every branch returns only what the checker accepted. -/
 def Problem.decide (p : Problem) : Except String (Finding p.question) := do
   let q := p.question
-  if (p.weighting none).isNone then
+  let some witness := p.weighting none | do
     let some z := p.certificate (negate p.support) false | throw "no weighting and no certificate"
     let some f := q.incoherent? z | throw "an incoherence certificate failed its check"
     return f
   if let some z := p.certificate p.target p.strict then
-    if let some f := q.always? z then return f
+    if let some f := q.always? z witness then return f
   if let some z := p.certificate (negate p.target) (!p.strict) then
-    if let some f := q.never? z then return f
+    if let some f := q.never? z witness then return f
   let some yes := p.weighting (some true) | throw "no weighting on the passing side"
   let some no := p.weighting (some false) | throw "no weighting on the failing side"
   let some f := q.open? yes no | throw "the two weightings failed their check"

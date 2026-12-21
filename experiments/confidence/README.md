@@ -4,15 +4,26 @@ Run from the root with `bash experiments/confidence/check.sh`. The script builds
 
 A book says what could be the case. `Model.enumerate` lists the admissible records and answers chosen results in each of them. Here a person adds judgments from outside the book, each with a source. An answer states what holds under **every** weighting of the records that those judgments allow.
 
+**Which laws make Bayesian reasoning simpler?** The [mathematical results](mathematics.md) characterize when learning a fact can only help, when separate marginal rates suffice, and why a comparison with half can be determined even when the posterior is unknown. These proofs apply to predicates without requiring executable books.
+
+**Which question should come first?** The [research note](research.md) compares the cost of asking for different shares and shows why the order matters when one answer might leave a second question.
+
 ```lean
 let t ← Table.read m [finding "released", finding "knew", cell "liable"]
-let released ← t.event (finding "released")                           -- likewise knew and liable
-let everywhere : Event := fun _ => true
-let ledger ← Judgment.share "release three in five" "Ledger entry" t.n released everywhere .eq 3 5
-let clerk ← Judgment.share "knowledge three in five" "Clerk's assessment" t.n knew everywhere .eq 3 5
-range t.n [ledger, clerk] liable everywhere                           -- 1/5 and 3/5
-(Threshold.mk .gt 1 2).ask t.n [ledger, clerk] liable everywhere      -- open
+let released ← t.event (finding "released")
+let knew ← t.event (finding "knew")
+let liable ← t.event (cell "liable")
+let everywhere : Event t := fun _ => true
+let ledger ← Judgment.share "release three in five" "Ledger entry" t released everywhere .eq 3 5
+let clerk ← Judgment.share "knowledge three in five" "Clerk's assessment" t knew everywhere .eq 3 5
+let half : Threshold := ⟨.gt,1,2⟩
+let bounds ← range t [ledger, clerk] liable everywhere               -- 1/5 to 3/5
+let answer ← half.ask t [ledger, clerk] liable everywhere            -- open
+let next ← half.elicit t [ledger, clerk] liable everywhere knew released
+return (bounds, answer, next.map (·.cutoff))                         -- cutoff > 5/6
 ```
+
+Pass the table itself to the question. Its events, judgments, exact weights, actions and reports carry the table in their types. Adding a new event may change which records merge. Read the events together and rebuild the judgments on that table, even if the pattern count stayed the same.
 
 ## What a judge says, and what follows
 
@@ -35,21 +46,48 @@ define liable()
 | The claim is as likely as everything else together | at least 1/2 | Open, since a tie is allowed |
 | Release at most 3/5 and liability at least 7/10 | none | These two cannot both stand. A third judgment is not blamed. |
 
-**One further question decides the first row.** With 3/5 each, the claim passes exactly when knowledge among releases exceeds 5/6. The judge can be asked that in place of a table.
+**One further question decides the first row.** With 3/5 each, the claim passes exactly when knowledge among releases exceeds 5/6. The caller nominates a share, here knowledge among releases. [`Threshold.elicit`](Weights/Elicit.lean) finds the direction and cutoff. The returned proof checks both implications for every weighting allowed by the original question. At exactly 5/6 the claim fails. If the caller offers the overall knowledge assessment instead, `Threshold.counterexample` finds two weightings with the same answer and opposite decisions. A return of `none` from either search is inconclusive.
 
 Learning something can widen an answer. Release is exactly 3/5. Among the records where he knew it is 1/3 to 1. Where he did not it is 0 to 1.
+
+### Choosing among sources
+
+Give each source a question and a cost in common units. In the first row above the audit costs 3 and decides the case. The cheaper marginal cannot. With `import Weights.Menu` and the same bindings as above, try the following in place of the final `return`.
+
+```lean
+let offers : List (Offer t) := [
+  ⟨"overall knowledge", "Clerk", 1, knew, everywhere⟩,
+  ⟨"knowledge on release", "Audit", 3, knew, released⟩,
+  ⟨"ignorance on release", "Interviews", 5, (fun r => !knew r), released⟩]
+let result ← half.review t [ledger, clerk] liable everywhere offers
+let .surveyed _ survey := result | throw "already settled"
+let .cheapest s _ := survey.advice | throw "no certified minimum"
+return (s.offer.source, s.offer.cost, s.cut.cutoff)  -- Audit, 3, > 5/6
+```
+
+Each row in `survey.entries` keeps the offer together with its assessment. The [menu check](Weights/Menu.lean) excludes a repetition of the target or its complement, a share that can be undefined, or one with a checked counterexample. If a cheaper offer remains unresolved, `.incomplete (some s)` preserves the verified comparison without claiming the minimum. With no winner, `.impossible` rules out every listed offer and `.incomplete none` leaves the search open. Settled cases return `.settled` without asking. Clashing judgments and impossible observations are errors.
 
 ### A judgment about a case that cannot arise
 
 “Among releases he knew in at least 3/5” and “among releases he did not know in at least 1/2” contradict each other. A plain check accepts both by giving release no weight, and the claim then looks refuted. The layered check names the two judgments.
 
-A finding in the alternative is different. “There was no release. Had there been one, he knew in at least 9/10” is two layers. Asked about knowledge supposing a release, the answer is 9/10 to 1, and the first finding is reported as set aside.
+**Observing and supposing are different operations.** Take “There was no release. Had there been one, he knew in at least 9/10.” The two findings occupy different layers.
+
+| Call | What happens |
+| --- | --- |
+| `range t js knew released` or `half.ask t js knew released` | Error. No weighting gives the observation positive weight. |
+| `range t js knew released .suppose` | 9/10 to 1. The `aside` field names “no release”. |
+| `half.ask t js knew released .suppose` | Always, with the same disclosure. |
+
+By default the judgments stay fixed. If some weightings give the observation positive weight, only those count. If none do, an update is undefined. A supposition may set aside whole earlier layers until the condition can carry weight. Neither operation invents a record excluded by the book or excuses a clash. The clash report removes redundant judgments by label.
+
+For example, start with knowledge certain and ask whether knowledge given release exceeds half. It does. Add “he never knew on release”. Now release has zero weight. An ordinary observation is refused. A supposition gives the opposite answer and names the earlier finding it removed.
 
 ## Being unrelated needs a number and a source
 
 “Whether he knew makes no difference to the release” is no linear statement on its own. Once the share is stated it is one judgment for each answer about knowledge, and the claim is exactly 9/25.
 
-`Table.weigh` takes the same table as separate weights. The ledger gives release 3 to 2. The clerk gives knowledge 3 to 2. A third source says the two may be multiplied, here that the clerk never saw the ledger. The result is 9/25 again. It refuses the following.
+`Table.weigh` takes the same table as separate weights. The ledger gives release 3 to 2. The clerk gives knowledge 3 to 2. The example explicitly assumes that release and knowledge are independent. Separate sources alone would not establish this. The result is 9/25 again. It refuses the following.
 
 | Refused | Why |
 | --- | --- |
@@ -73,21 +111,39 @@ define says(s:Scout)
   under "False note" if not clear() and slipped(s)
 ```
 
-The tide table says the gate is clear one day in three. Each scout's record shows one wrong note in five. The convoy leaves when a clear gate has at least 3/4.
+The tide table says the gate is clear one day in three. The convoy leaves at a share of at least 3/4. What does “four notes in five are right” mean? The checks hold the gate prior fixed and vary what the scouts' records establish.
 
-| What is on file | Share for a clear gate | At least 3/4 |
-| --- | ---: | --- |
-| Nothing | 1/3 | No |
-| Ira says clear | 2/3 | No |
-| Ira and Mo say clear, each from their own watch | 8/9 | Yes |
-| Ira says clear and Mo copies Ira | 2/3 | No |
-| Ira says clear, Mo says blocked | 1/3 | No |
+| Assumptions | Ira says clear | Both say clear |
+| --- | ---: | ---: |
+| Each scout errs on 1/5 of days overall, dependence open | 5/8 to 1 | 0 to 1 |
+| Each errs on 1/5 of clear days and 1/5 of blocked days, dependence open | 2/3 | 3/5 to 1 |
+| Same rates, independent readings given the gate | 2/3 | 8/9 |
+| Same rates, Mo copies Ira | 2/3 | 2/3 |
 
-The fourth row changes one line of the book to `vary slipped(Mo) = slipIra`. One slip then stands behind both notes. **The dependence is written where the rules are.** A weight for `slipMo` is then refused, since no event depends on it. “Ira says clear and Mo says blocked” is no record at all.
+**Overall accuracy leaves even the first decision open.** With that accuracy, one positive note suffices exactly when Ira reports clear on at most **1/10 of blocked days**. The experiment discovers this cutoff from the conditional share proposed by the caller.
 
-The [mathematical account of two reports](https://github.com/elazarg/normative-metatheory/blob/main/research/belief.md#when-do-two-reports-count-twice) asks what happens if Mo sometimes copies Ira and otherwise takes an independent reading. Under those assumptions the convoy leaves exactly when the chance of copying is at most one half. The book here checks the two endpoints. The note also gives bounds when the dependence between the reports is unknown.
+```lean
+let overall ← Judgment.share "wrong one day in five" "Log" t slip everywhere .eq 1 5
+let blocked : Event t := fun r => !clear r
+let sail : Threshold := ⟨.ge,3,4⟩
+let result ← sail.elicit t [tide, overall] clear ira ira blocked
+return result.map (·.cutoff)  -- some ⟨.le,1,10⟩
+```
 
-Ira's record alone says nothing about the gate. With no prior the share after the note is 0 to 1. A prior of 1/5 to 1/2 gives 1/2 to 4/5. The note is enough exactly from a prior of 3/7.
+Here `ira` means “Ira says clear”. The first pair `clear ira` poses the decision. The second pair `ira blocked` names the candidate share. In the second row of the table, `Judgment.regardless` fixes the error rate separately in each state. With those rates and no prior the share after the note is 0 to 1. A prior of 1/5 to 1/2 gives 1/2 to 4/5. A positive note suffices from a prior of 3/7.
+
+For two notes with state-specific error rates and unknown dependence, the checker finds that both scouts can say clear on exactly 2/15 of blocked days and still give different decisions. The share for clear after both notes is 3/4 in one allowed weighting and 9/13 in the other. The [research note](research.md#when-even-an-exact-answer-fails) explains how the paired search works.
+
+**Start with the blocked days.** For an open issue from `.surveyed issue survey`, `issue.screen both blocked` finds two tests. If both scouts say clear on at most 1/10 of blocked days, leave. Above 2/15, stay. In between, ask whether the rate on clear days reaches six times the rate on blocked days. The [stopping rule](research.md#which-study-to-request-first) also covers strict ties and a study that reports only a range.
+
+With independent readings, opposite notes return the share to 1/3. For the copy case the check changes one line to `vary slipped(Mo) = slipIra`. One slip stands behind both notes. The table refuses a weight for `slipMo`, and opposed notes are impossible.
+
+[Partial copying](copying.law) makes the choice to copy independent of the gate and both private errors. The [derivation](https://github.com/elazarg/normative-metatheory/blob/main/research/belief.md#when-do-two-reports-count-twice) places the last permissible copying probability at 1/2. The check evaluates both endpoints, the tie and a point on each side.
+
+| Chance Mo copies | 0 | 1/4 | 1/2 | 3/4 | 1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clear given both positive | 8/9 | 17/21 | 3/4 | 19/27 | 2/3 |
+| Depart | Yes | Yes | Yes | No | No |
 
 ## A question of law takes no weight
 
@@ -140,10 +196,10 @@ The kernel's `plan` and `inquire` look for an act that is right in every record 
 In the permit book a clerk grants or refuses. The district, the Eastern extract and the Western extract can each be requested. Only the extract of the applicant's own district counts.
 
 ```lean
-let acts : List Act := [("grant", ← t.event grant), ("refuse", ← t.event refuse)]
-let menu : List Report := [("east", [← t.event (cell "east")]), ("west", [west]), ("district", [district])]
-let census ← Judgment.regardless "nine applicants in ten live in the East" "Census" t.n district [east, west] 9 10
-inquire ⟨.ge, 9, 10⟩ t.n census acts menu      -- one request, the Eastern extract
+let acts : List (Act t) := [("grant", ← t.event grant), ("refuse", ← t.event refuse)]
+let menu : List (Report t) := [("east", [← t.event (cell "east")]), ("west", [west]), ("district", [district])]
+let census ← Judgment.regardless "nine applicants in ten live in the East" "Census" t district [east, west] 9 10
+inquire ⟨.ge, 9, 10⟩ t census acts menu      -- one request, the Eastern extract
 ```
 
 | Standard | Judgments | Requests needed | The clerk starts with |
@@ -155,7 +211,7 @@ inquire ⟨.ge, 9, 10⟩ t.n census acts menu      -- one request, the Eastern e
 | More likely than not | Also, at least eight Eastern entries in ten are clear | 0 | A grant |
 | At least 9/10 | Both | 1 | The Eastern extract |
 
-With no judgment and a standard of 1 the plan and the shortest inquiry are the kernel's own. The check compares them on all eight sets of reports, 27 observations in all. Every tree is replayed on every record before it is accepted.
+With no judgment and a standard of 1 the plan and the shortest inquiry are the kernel's own. The check compares them on all eight sets of reports, 27 observations in all. The planner and replay checker reject duplicate report names and duplicate act names. Before returning a tree, `inquire` replays it on every pattern with positive weight under some allowed weighting. For example, if every resident lives in the East, the tree can omit the Western branch.
 
 **A share does not say who bears the errors.** The one-request rule reads the Eastern extract and never asks the address. It is right for 9/10 to 1 of applicants and for every Eastern resident. For Western residents the judgments allow anything from 0 to 1.
 
@@ -197,7 +253,7 @@ In [Crowd](crowd.law) ten scouts leave notes and the convoy asks what most of th
 | What is stated | Clear, given that most say so |
 | --- | ---: |
 | Clear one day in three. Most are right about a clear gate at least nine times in ten, and wrong about a blocked gate at most once in ten. | 9/11 to 1 |
-| Clear one day in three, each scout wrong one note in five, all from separate watches | 4722688/4784889, about 0.987 |
+| Clear one day in three, each scout wrong one note in five in each gate state, independent errors given the gate | 4722688/4784889, about 0.987 |
 
 A question that names many events still grows. Four elements of one claim give 16 patterns. Four elements at 4/5 each guarantee the claim only 1/5. Half is guaranteed from 3/4, 5/6 and 7/8 each for two, three and four elements.
 
@@ -205,8 +261,15 @@ A question that names many events still grows. Four elements of one claim give 1
 
 | Theorem | Statement in brief |
 | --- | --- |
-| `Certificate.sound`, `Question.always?`, `never?`, `incoherent?`, `open?` | An answer is returned only with a certificate or a pair of weightings that the checker accepted. The search that proposes them is not trusted. |
-| `Question.settled_stays`, `Question.refuted_stays` | A further judgment cannot reverse a settled answer. It can only make the list incoherent. |
+| `Updating.helpful_iff`, `apart_iff` | With unrestricted dependence, favorable evidence for every prior is equivalent to logical necessity or sufficiency. With the observed finding independent of its remaining context, the test is monotonicity. |
+| `Marginals.binary_iff`, `unconditional_iff`, `conditional_iff` | On the full Boolean cube the separate rates identify a nonconstant binary outcome only for a literal. For a contingent observation permitting both outcomes, the only universal interior threshold test compares two literals at half. See [assumptions and proofs](mathematics.md). |
+| `Certificate.sound`, `Question.always?`, `never?`, `incoherent?`, `open?` | Always and never each require a checked certificate and an admitted weighting. Open needs checked weightings on both sides. Incoherence needs a certificate that no weighting is admitted. |
+| `Question.settled_stays`, `Question.refuted_stays` | With a fixed observation, adding linear constraints preserves a settled implication. Feasibility may be lost. This theorem does not cover changing layers in `.suppose`. |
+| `Separator.correct` | The candidate question is defined for every weighting admitted by the original problem and gives the same decision there, including ties. |
+| `Counterexample.noRule` | The two weightings agree on the proposed numerator and positive denominator and disagree on the decision. No rule using only those counts can decide it in every admitted weighting. |
+| `Selection.usable`, `Survey.advice` | A selected offer works. A certified minimum costs no more than any eligible single offer in the supplied menu that works on every admitted weighting. |
+| `Screen.correct` | Both tests are defined. Passing the sufficient test implies the decision, and passing the decision implies the necessary test. |
+| `Scouts.rectangle`, `need_clear`, `need_blocked`, `clear_alone` | In the separate count model every feasible pair of joint counts is attainable. The need for a second answer is characterized for both strict and inclusive standards. |
 | `live_together`, `Question.settled_live`, `Question.refuted_live` | Conditions that can each carry weight can all carry it at once. Requiring that leaves a settled answer that allows equality unchanged. |
 | `enumerate_ok` | When `Model.enumerate` answers, its rows are the admitted settings of its parameters, in order. |
 | `Table.complete`, `Table.sound` | Every assignment the assumptions admit is a row, and every row is one. The events are answered as `Model.run` answers them there. |
@@ -218,7 +281,7 @@ A question that names many events still grows. Four elements of one claim give 1
 
 The proofs live in [Weights](Weights). They use `Model.focus_correct` and `Decision.filter_mem_settings` from the kernel and add nothing to it.
 
-Tested without proof are the search itself on 600 generated problems, the order of the layers, the arithmetic of `Table.weigh`, and the forms of a comparison and of “whatever the others say”. `Table.weigh` is compared with the judgment route on Release and with a direct count on Crowd.
+The replay compares 392 menus against direct overlap counts and checks all 28 possible pairs of joint counts in a 45-day scout log under both standards. These comparisons test the implementation and the connection between the book and the count model. Tested without proof are the search itself on 600 generated problems, the order of the layers, the arithmetic of `Table.weigh`, and the forms of a comparison and of “whatever the others say”. `Table.weigh` is compared with the judgment route on Release and with a direct count on Crowd.
 
 `plan` and `inquire` are tested against the kernel on the permit book, and each tree is replayed. That an inquiry is the shortest rests on trying every shorter one and is not proved.
 
@@ -237,6 +300,6 @@ The [archived experiment](../../archive/v1/experiments/confidence/README.md) kee
 
 Judgments are Lean values. The book language has no syntax for them, and a trial with readers should come before any. Nothing here shows that a judge would be helped.
 
-An act is right or wrong and a request costs one. Stakes, costs of reports and requests that change the record are left out.
+In the record planner an act is right or wrong and a request costs one. Stakes, costs of reports and requests that change the record are left out. The separate assessment menu uses author-supplied costs for asking about shares. Its guarantee covers a single assessment. A general planner for sequences of priced assessments remains open.
 
-The kernel lists at most 16 unknowns. One table is one enumeration, and judgments speak only of events read together in it. Events are yes or no. The search was measured in the first generation at about a minute for 256 unknowns.
+The kernel enumerates at most 16 Boolean unknowns. One table is one enumeration, and judgments speak only of events read together in it. Events are yes or no. The search was measured in the first generation at about a minute for 256 unknowns.

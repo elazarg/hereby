@@ -1,0 +1,17 @@
+# Mo can copy Ira or file an independent reading. The private reading
+# exists even when it is never filed. The weights specify how often Mo copies.
+type Scout = Ira, Mo
+input clear()
+input slipped(Scout)
+input copies()
+vary clear() = clear
+vary slipped(Ira) = slipIra
+vary slipped(Mo) = slipMo
+vary copies() = copy
+
+define positive(s:Scout)
+  under "Clear and correct" if clear() and not slipped(s)
+  under "Blocked and wrong" if not clear() and slipped(s)
+
+define agreeClear()
+  under "Both file clear" if positive(@Ira) and (copies() or positive(@Mo))

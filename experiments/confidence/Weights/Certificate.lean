@@ -138,16 +138,20 @@ theorem dot_neg (f : Form) (w : Weighting) (n : Nat) :
 def Question.opposite (q : Question) : Form := fun r => 0 - q.target r
 
 /-- An answer together with the reason it holds. `open` shows one allowed
-    weighting on each side. The others quantify over all weightings. -/
+    weighting on each side. A decisive answer needs an admitted weighting
+    as well as a universal proof, since both signs hold vacuously on an
+    empty feasible set. -/
 inductive Finding (q : Question) where
-  | always (z : Certificate) (proof : ∀ w, q.admits w → q.passes w)
-  | never (z : Certificate) (proof : ∀ w, q.admits w → ¬ q.passes w)
+  | always (z : Certificate) (witness : List Nat) (admitted : q.admits (weighting witness))
+      (proof : ∀ w, q.admits w → q.passes w)
+  | never (z : Certificate) (witness : List Nat) (admitted : q.admits (weighting witness))
+      (proof : ∀ w, q.admits w → ¬ q.passes w)
   | «open» (yes no : List Nat)
       (met : q.admits (weighting yes) ∧ q.passes (weighting yes))
       (missed : q.admits (weighting no) ∧ ¬ q.passes (weighting no))
   | incoherent (z : Certificate) (proof : ∀ w, ¬ q.admits w)
 
-/-- A further judgment can only remove weightings. -/
+/-- Adding forms to a fixed question can only remove weightings. -/
 def Question.adding (q : Question) (more : List Form) : Question :=
   { q with statements := q.statements ++ more }
 
@@ -155,8 +159,8 @@ theorem Question.admits_adding {q : Question} {more : List Form} {w : Weighting}
     (h : (q.adding more).admits w) : q.admits w :=
   ⟨fun c mem => h.1 c (List.mem_append_left more mem),h.2⟩
 
-/-- What is settled stays settled whatever is said next. A later judgment
-    can make the whole list incoherent. It cannot reverse an answer. -/
+/-- This holds with the same observation and all earlier forms retained.
+    Replacing a layer for a supposition is a different operation. -/
 theorem Question.settled_stays {q : Question} (more : List Form)
     (h : ∀ w, q.admits w → q.passes w) : ∀ w, (q.adding more).admits w → (q.adding more).passes w :=
   fun w ok => h w (admits_adding ok)
@@ -166,37 +170,39 @@ theorem Question.refuted_stays {q : Question} (more : List Form)
     ∀ w, (q.adding more).admits w → ¬ (q.adding more).passes w :=
   fun w ok => h w (admits_adding ok)
 
-def Question.always? (q : Question) (z : Certificate) : Option (Finding q) :=
+def Question.always? (q : Question) (z : Certificate) (witness : List Nat) : Option (Finding q) := do
   if h : z.valid q.n q.statements q.support q.target = true ∧ (q.strict = true → 1 ≤ z.margin) then
-    some (.always z fun w ok => by
-      have s := Certificate.sound h.1 w ok.1
-      have support := ok.2
-      have floor := Int.mul_nonneg (Int.natCast_nonneg z.margin) (show 0 ≤ dot q.support w q.n by omega)
-      unfold Question.passes
-      split
-      next strict =>
-        have one : (1 : Int) ≤ z.margin := by have := h.2 strict; omega
-        have := Int.mul_le_mul one support (by omega) (by omega)
-        exact pos_of_scale z.scale _ (by omega)
-      next => exact nonneg_of_scale z.scale _ s.1 (by omega))
-  else none
+    if hw : q.admits (weighting witness) then
+      return .always z witness hw fun w ok => by
+        have s := Certificate.sound h.1 w ok.1
+        have support := ok.2
+        have floor := Int.mul_nonneg (Int.natCast_nonneg z.margin) (show 0 ≤ dot q.support w q.n by omega)
+        unfold Question.passes
+        split
+        next strict =>
+          have one : (1 : Int) ≤ z.margin := by have := h.2 strict; omega
+          have := Int.mul_le_mul one support (by omega) (by omega)
+          exact pos_of_scale z.scale _ (by omega)
+        next => exact nonneg_of_scale z.scale _ s.1 (by omega)
+  none
 
-def Question.never? (q : Question) (z : Certificate) : Option (Finding q) :=
+def Question.never? (q : Question) (z : Certificate) (witness : List Nat) : Option (Finding q) := do
   if h : z.valid q.n q.statements q.support q.opposite = true ∧ (q.strict = false → 1 ≤ z.margin) then
-    some (.never z fun w ok => by
-      have s := Certificate.sound h.1 w ok.1
-      have support := ok.2
-      have flip : dot q.opposite w q.n = - dot q.target w q.n := dot_neg q.target w q.n
-      have floor := Int.mul_nonneg (Int.natCast_nonneg z.margin) (show 0 ≤ dot q.support w q.n by omega)
-      unfold Question.passes
-      cases strict : q.strict
-      · have one : (1 : Int) ≤ z.margin := by have := h.2 strict; omega
-        have := Int.mul_le_mul one support (by omega) (by omega)
-        have := pos_of_scale z.scale _ (show 1 ≤ (z.scale : Int) * dot q.opposite w q.n by omega)
-        simp; omega
-      · have := nonneg_of_scale z.scale _ s.1 (show 0 ≤ (z.scale : Int) * dot q.opposite w q.n by omega)
-        simp; omega)
-  else none
+    if hw : q.admits (weighting witness) then
+      return .never z witness hw fun w ok => by
+        have s := Certificate.sound h.1 w ok.1
+        have support := ok.2
+        have flip : dot q.opposite w q.n = - dot q.target w q.n := dot_neg q.target w q.n
+        have floor := Int.mul_nonneg (Int.natCast_nonneg z.margin) (show 0 ≤ dot q.support w q.n by omega)
+        unfold Question.passes
+        cases strict : q.strict
+        · have one : (1 : Int) ≤ z.margin := by have := h.2 strict; omega
+          have := Int.mul_le_mul one support (by omega) (by omega)
+          have := pos_of_scale z.scale _ (show 1 ≤ (z.scale : Int) * dot q.opposite w q.n by omega)
+          simp; omega
+        · have := nonneg_of_scale z.scale _ s.1 (show 0 ≤ (z.scale : Int) * dot q.opposite w q.n by omega)
+          simp; omega
+  none
 
 def Question.incoherent? (q : Question) (z : Certificate) : Option (Finding q) :=
   if h : z.valid q.n q.statements q.support (fun r => 0 - q.support r) = true then

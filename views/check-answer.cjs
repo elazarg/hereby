@@ -13,7 +13,7 @@ function compare({result,program}){
   const q=readAnswer(result);
   for(const k of ['target','parameters','all','some','vary','without'])
     if(JSON.stringify(q[k])!==JSON.stringify(result[k]))throw Error('Lost question metadata '+k);
-  const row=program.relations.flatMap(r=>r.rows.filter(a=>r.name+'('+a.args.join(', ')+')'===result.target))[0];
+  const row=program.relations.flatMap(r=>r.rows.filter(a=>atomText(r.name,a.args)===result.target))[0];
   const inputs=program.params.map(p=>result.parameters.findIndex(k=>p.kind==='provider'?
     k.provider?.key===p.key&&k.provider.subject===p.name:k[p.kind]===p.name));
   if(!q.parameters.every((_,i)=>inputs.includes(i)))throw Error('Unmatched free parameter');

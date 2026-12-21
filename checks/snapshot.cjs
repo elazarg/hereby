@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
 const {correspondence}=require('./correspondence.cjs');
-const {runCircuit} = require('../runtime/circuit.js');
+const {runCircuit,atomText,atomWord} = require('../runtime/circuit.js');
 
 // A parameter name, a decision and a witness binding are different wire
 // types. Reject a second interpretation even when it changes no truth value.
@@ -52,7 +52,7 @@ function tree(node, state) {
   return node;
 }
 function rows(m) {
-  return unique(m.relations.flatMap(r => r.rows.map(a => [r.name+'('+a.args.join(', ')+')',a])));
+  return unique(m.relations.flatMap(r => r.rows.map(a => [atomText(r.name,a.args),a])));
 }
 function groundPorts(row) {
   return unique(row.grounds.map(g=>[ground(g),g.port]));
@@ -330,8 +330,8 @@ function product(book,relation,reported) {
     assert(count<=reported.length,'too many tuples for report');
   }
   assert.equal(count,reported.length,'tuple count');
-  const fixed=relation.length+2+2*Math.max(0,roster.length-1);
-  const size=roster.reduce((n,xs)=>n+length(xs)*(count/xs.length),count*fixed);
+  const fixed=atomWord(relation).length+2+2*Math.max(0,roster.length-1);
+  const size=roster.reduce((n,xs)=>n+length(xs.map(atomWord))*(count/xs.length),count*fixed);
   assert.equal(size,length(reported),'tuple text size');
   const atoms=new Set(), args=[];
   for(let i=0;i<count;i++) {
@@ -341,7 +341,7 @@ function product(book,relation,reported) {
       args[j]=xs[n%xs.length];
       n=Math.floor(n/xs.length);
     }
-    atoms.add(relation+'('+args.join(', ')+')');
+    atoms.add(atomText(relation,args));
   }
   return atoms;
 }
@@ -371,7 +371,8 @@ function review(r,programs) {
   sameKeys(targets.keys(),[...a.keys()].filter(k=>b.has(k)));
   sameKeys(r.removed,[...a.keys()].filter(k=>!b.has(k)));
   sameKeys(r.added,[...b.keys()].filter(k=>!a.has(k)));
-  assert([...targets.keys(),...r.removed,...r.added].every(k=>k.startsWith(r.relation+'(')));
+  assert(programs.every(m=>m.relations.every(rel=>!rel.rows.length||rel.name===r.relation)),
+    'unexpected comparison output');
   const domain=compareAdmission(r,programs,ids,[a,b]), changes=new Set();
   // A tuple and its grounds need only the inputs reachable on either
   // side of that tuple, including the two admission tests. Equal supports

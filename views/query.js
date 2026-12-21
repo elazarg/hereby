@@ -1,9 +1,7 @@
 // Look up finite, declared output rows. A typo or a value outside the
 // domain is never interpreted as a negative answer.
-function questionText(r,values){
-  const word=s=>s.startsWith('\\')?'\\'+s:s;
-  return word(r.name)+'('+values.map(v=>v?word(v):'*').join(', ')+')';
-}
+const queryAtom=typeof module==='undefined'?atomText:require('./circuit.js').atomText;
+function questionText(r,values){return queryAtom(r.name,values.map(v=>v||'*'))}
 function trimQuestion(text){
   // Match Lean's Char.isWhitespace. A nonbreaking space can occur in a name.
   return text.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g,'');
@@ -39,7 +37,7 @@ function makeQuery(box,e,jump){
     return button;
   }
   function signature(r){
-    return r.name+'('+r.roles.map(([name])=>name).join(', ')+')';
+    return queryAtom(r.name,r.roles.map(([name])=>name));
   }
   const call=questionText;
   // Isolating a whole call is insufficient. Two RTL arguments separated

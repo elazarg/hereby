@@ -57,7 +57,7 @@ function readingControls(model,editions){
       return {...v,title:title(v.id),pins};
     });
     model.params.forEach((p,i)=>{
-      if(p.kind==='fixed'&&t.cells.includes(p.name+'('+p.args.join(', ')+')'))selectors.add(i);
+      if(readingSelector(t,p))selectors.add(i);
     });
     const pairs=[];
     for(const [j,a] of options.entries()){

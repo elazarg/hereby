@@ -22,9 +22,9 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
   let table=relation(params.get('explore'))||start;
   const watch=new Set(preset.watch||[]);
   const entries=inputs.map((p,i)=>({...p,i}));
-  const describe=p=>p.kind==='fixed'?p.name+'('+p.args.join(', ')+')':
+  const describe=p=>p.kind==='fixed'?atomText(p.name,p.args):
     p.kind==='finding'?'?'+p.name:p.kind==='provider'?p.name+' awaiting '+p.key:p.name;
-  const atom=(r,row)=>r.name+'('+row.args.join(', ')+')';
+  const atom=(r,row)=>atomText(r.name,row.args);
   const describeRole=([role,type])=>role+' · '+type;
   const values=j=>[...new Set(table.rows.map(r=>r.args[j]))];
   const caption={yes:'Yes',no:'No',depends:'Depends'};

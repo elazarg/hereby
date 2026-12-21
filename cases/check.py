@@ -128,10 +128,20 @@ def evaluate(tree, values, *, reports=False):
     return tree
 
 
+def atom_word(name):
+    """Spell a raw name as in Law.Atom.text."""
+    return "\\" + name if name.startswith("\\") else name
+
+
 def atom(text):
-    text = re.sub(r"\(\s+", "(", text)
-    text = re.sub(r"\s+\)", ")", text)
-    return re.sub(r"\s*,\s*", ", ", text)
+    # The question parser consumes one leading escape. A nonbreaking
+    # space belongs to the name, even next to a comma or parenthesis.
+    def word(token):
+        return atom_word(token.strip(" \t\r\n").removeprefix("\\"))
+    name, opening, rest = text.strip(" \t\r\n").partition("(")
+    if not opening or not rest.endswith(")"):
+        raise Failure("expected a question with arguments")
+    return word(name) + "(" + ", ".join(map(word, rest[:-1].split(","))) + ")"
 
 
 def replay(witness, names, disagreement, before, after):
@@ -166,7 +176,7 @@ def parse_check(line):
 
 
 def question_args(rest):
-    m = re.match(r"\s*(\S+\(.*?\))\s*(.*)$", rest)
+    m = re.match(r"[ \t]*([^ \t\r\n(]+\(.*?\))[ \t]*(.*)$", rest)
     if not m:
         raise Failure("expected a result such as name(args)")
     return m.group(1), question_options(m.group(2))
@@ -241,7 +251,7 @@ def verified_failures(result, book, source, code):
                 raise Failure("property check stopped early")
             continue
         target = counterexample["tuple"]
-        if counterexample["replayed"] is not True or not target.startswith(prop["name"] + "("):
+        if counterexample["replayed"] is not True or not target.startswith(atom_word(prop["name"]) + "("):
             raise Failure("expected a replayed failure of " + prop["name"])
         values = counterexample["settings"]
         if not isinstance(values, list):
@@ -526,7 +536,7 @@ class Scenario:
                   "disagreement", "witness"}
         if not isinstance(result, dict) or not fields.issubset(result):
             raise Failure("incomplete comparison: %s" % result)
-        if not isinstance(result["target"], str) or "".join(result["target"].split()) != "".join(query.split()):
+        if result["target"] != atom(query):
             raise Failure("wrong comparison target: %s" % result["target"])
         # Ask each book separately. Settling the facts in advance can change
         # an across question, and either book can restrict the shared records.
@@ -658,7 +668,11 @@ class Scenario:
         elif kind == "reports":
             self.reports(tmp, parts[0], parts[1:], want)
         elif kind == "distinguish":
-            self.distinguish(tmp, parts[0], " ".join(parts[1:]), want)
+            comparison = rest.split(maxsplit=1)
+            if len(comparison) != 2:
+                raise Failure("expected a second book and a question")
+            other, query = comparison
+            self.distinguish(tmp, other, query, want)
         elif kind == "roundtrip":
             self.roundtrip(tmp, want)
         elif kind == "check":

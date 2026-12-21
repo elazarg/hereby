@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync}=require('node:child_process');
-const {investigate,runCircuit,pairReadings,jointAnswers}=require('./circuit.js');
+const {investigate,runCircuit,pairReadings,jointAnswers,atomText,readingSelector}=require('./circuit.js');
 const {questionText,parseQuestion}=require('./query.js');
 require('./check-bounds.cjs');
 
@@ -83,7 +83,7 @@ function compare({name,model,pins},reference){
 // Compare the browser's paired executions with Lean under *each* assignment
 // of the shared inputs. Check both the existence and direction of a split.
 function checkReadings(book,first,second,name,args,issue){
-  const {editions,path}=data.find(b=>b.id===book);
+  const {editions,path}=typeof book==='string'?data.find(b=>b.id===book):book;
   const a=editions[first],b=editions[second];
   const left=a.explore,right=b.explore;
   const topic=left.readings.find(t=>!issue||t.issue.id===issue),x=topic.variants[0];
@@ -92,7 +92,7 @@ function checkReadings(book,first,second,name,args,issue){
     JSON.stringify(row.args)===JSON.stringify(args)).port;
   const paths=[...new Set([a.path||path,b.path||path])];
   const native=JSON.parse(execFileSync('.lake/build/bin/law',['readings',...paths,'--on',
-    name+'('+args.join(',')+')','--issue',topic.issue.id,'--json']));
+    atomText(name,args),'--issue',topic.issue.id,'--json']));
   const pins=left.params.map(p=>p.initial);
   const comparison=values=>pairReadings(left,values,topic,x,right,y);
   const witness=comparison(pins).difference(port(left),port(right));
@@ -143,6 +143,29 @@ try{
     });
     const result=jointAnswers(investigate(model,model.params.map(p=>p.initial)),ports);
     assert.deepEqual(result.map(r=>r.answers),report.examples.map(r=>r.answers));
+  }
+  // Settled selectors differ between editions. In both cases the name in
+  // the catalogue is escaped, but the program has raw name and arguments.
+  const issue={id:'mode',kind:'interpretation',question:'Which mode governs?',
+    passage:{id:'switch',jurisdiction:'Example',citation:'Rule 1',excerpt:'Use this mode.',source:'mode'},
+    choices:['first','second'].map(id=>({id,title:id,byWhom:'Tester',reason:id,
+      status:'Hypothesis',reference:'Rule 1',grounds:['R']}))};
+  fs.writeFileSync(path.join(work,'issue.json'),JSON.stringify(issue));
+  for(const [declaration,cell,condition] of [
+    ['input \\\\mode() closed','\\\\mode()','\\\\mode()'],
+    ['type T = x, \\\\x\ninput mode(T) closed','mode(\\\\x)','mode(@\\x)']
+  ]){
+    const editions=['yes','no'].map(choice=>{
+      fs.writeFileSync(path.join(work,choice+'.law'),[declaration,choice+' '+cell,
+        'define result()','  under R if '+condition].join('\n'));
+      const file=path.join(work,choice+'.parts');
+      fs.writeFileSync(file,'book '+choice+'.law\nreadings issue.json by '+cell+' first second\n');
+      const explore=cli('explore',file);
+      const fixed=explore.params.filter(p=>readingSelector(explore.readings[0],p));
+      assert.deepEqual(fixed.map(p=>p.initial),[choice==='yes']);
+      return {path:file,explore};
+    });
+    assert.deepEqual(checkReadings({editions},0,1,'result',[]),[]);
   }
   // A separate client can build an explorer from its own directory.
   // Replay the exported source independently, as for the catalogue.

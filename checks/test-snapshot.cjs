@@ -53,6 +53,17 @@ function corrupt(s,edit) {
   assert.throws(()=>check(bad,s.operation==='review'?binding(s):undefined));
 }
 try {
+  // The program keeps raw names, while a printed atom must survive
+  // another question. The two members are distinct even after replay.
+  const escaped=book('type T = x, \\\\x\ninput p(T) closed\nyes p(\\\\x)\n'+
+    'define \\\\ok(t:T)\n  under R if p(t)');
+  const yes=valid('why',escaped,'\\\\ok(\\\\x)');
+  assert.equal(yes.result.condition,true);
+  assert.equal(valid('ask',escaped,'\\\\ok(x)').result.condition,false);
+  const same=valid('review',escaped,escaped,'\\ok');
+  assert.deepEqual(same.result.results.map(r=>r.target),['\\\\ok(x)','\\\\ok(\\\\x)']);
+  corrupt(yes,s=>s.result.target='\\\\ok(x)');
+
   const p='input p()\nvary p() = x\n', src=p+'define ok()\n  under Base if p()\n';
   const a=book(src), b=book(src+'assume p()'), c=book(src+'assume not p()');
   const compare=(x,y)=>valid('review',x,y,'ok');

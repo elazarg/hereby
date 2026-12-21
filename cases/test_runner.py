@@ -180,6 +180,14 @@ define accepted()
         (self.folder / "promise.contract.json").write_text(json.dumps(json.loads(out)["obligations"]))
         return source
 
+    def test_atom_spelling_in_questions_and_counterexamples(self):
+        self.promise("define \\\\missed()\nunder R if 0 = 1\n")
+        self.scenario.run(self.folder, r"verify promise.contract = fails \\missed()")
+        self.scenario.run(self.folder, r"distinguish after.law \accepted() = filing")
+        self.assertEqual(check.atom("a( x, \u00a0y)"), "a(x, \u00a0y)")
+        self.assertEqual(check.question_args("a\u00a0b() --all f"), ("a\u00a0b()", ["--all", "f"]))
+        self.assertNotEqual(check.atom(r"r(\x)"), check.atom(r"r(\\x)"))
+
     def test_failure_needs_a_counterexample_for_the_requested_property(self):
         self.promise("define conserved()\nunder Check if 0 = 1\n")
         line = "verify promise.contract = fails conserved()"

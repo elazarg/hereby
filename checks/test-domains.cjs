@@ -38,6 +38,11 @@ function corrupt(s,edit,why) {
   mutations++;
 }
 try {
+  const escaped=book('type T = x, \\\\x\ndefine ok(t:T)\n  under R if t = t');
+  const members=compare(escaped,escaped);
+  assert.deepEqual(members.result.commonTuples,['ok(x)','ok(\\\\x)']);
+  corrupt(members,s=>s.result.commonTuples[1]='ok(\\x)',/tuple text size/);
+
   const always='define ok()\n  under Base if 1 = 1';
   const a=book(always), b=book(always.replace('1 = 1','1 = 0'));
   // Outcome changes have no bearing on this report.

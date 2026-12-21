@@ -57,7 +57,7 @@ async function run(browser){
           if(!phrase(e,lang,r.name))issues.push(r.name);
         }
         for(const row of r.rows){
-          const call=r.name+'('+row.args.join(', ')+')';
+          const call=atomText(r.name,row.args);
           const parsed=parseQuestion(e.explore.relations,call);
           if(!parsed||parsed.table!==r||String(parsed.args)!==String(row.args))issues.push(call);
         }

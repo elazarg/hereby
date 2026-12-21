@@ -161,18 +161,25 @@ function searchCircuit(run,pins,size,limit){
     return answer;
   };
 }
+// Programs store raw identifiers. Reports and selector catalogues store
+// Law.Atom.text, where an initial backslash has to survive one unescape.
+function atomWord(s){return s.startsWith('\\')?'\\'+s:s}
+function atomText(name,args){return atomWord(name)+'('+args.map(atomWord).join(', ')+')'}
+function readingSelector(topic,p){
+  return p.kind==='fixed'&&topic.cells.includes(atomText(p.name,p.args));
+}
+
 // Two executions share the *same* open parameter indices. A split on
 // a fact therefore chooses it once, even across distinct implementations.
 // Cross-edition comparisons are offered only for pairs checked by Lean.
 function pairReadings(left,pins,topic,a,right,b){
   const key=p=>JSON.stringify([p.kind,p.name,p.key,p.args]);
   const ids=new Map(left.params.map((p,i)=>[key(p),i]));
-  const fixed=p=>p.kind==='fixed'&&topic.cells.includes(p.name+'('+p.args.join(', ')+')');
   const project=(model,variant)=>{
     const settings=new Map(variant.settings);
     return model.params.map(p=>{
       if(p.kind==='finding'&&settings.has(p.name))return settings.get(p.name);
-      if(fixed(p))return p.initial;
+      if(readingSelector(topic,p))return p.initial;
       const i=ids.get(key(p));
       if(i!==undefined)return values=>values[i]??i;
       if(p.kind==='provision')return p.initial;
@@ -205,4 +212,6 @@ function pairReadings(left,pins,topic,a,right,b){
   };
 }
 
-if(typeof module!=='undefined')module.exports={investigate,runCircuit,pairReadings,jointAnswers};
+if(typeof module!=='undefined')module.exports={
+  investigate,runCircuit,pairReadings,jointAnswers,atomWord,atomText,readingSelector
+};

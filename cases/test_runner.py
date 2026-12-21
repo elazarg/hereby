@@ -181,12 +181,19 @@ define accepted()
         return source
 
     def test_atom_spelling_in_questions_and_counterexamples(self):
-        self.promise("define \\\\missed()\nunder R if 0 = 1\n")
-        self.scenario.run(self.folder, r"verify promise.contract = fails \\missed()")
+        self.promise("define \\\\missed()\nunder R if 0 = 1\ndefine \u00a0m()\nunder S if 0 = 1\n")
+        self.scenario.run(self.folder, "verify promise.contract = fails \\\\missed(); \u00a0m()")
         self.scenario.run(self.folder, r"distinguish after.law \accepted() = filing")
         self.assertEqual(check.atom("a( x, \u00a0y)"), "a(x, \u00a0y)")
         self.assertEqual(check.question_args("a\u00a0b() --all f"), ("a\u00a0b()", ["--all", "f"]))
         self.assertNotEqual(check.atom(r"r(\x)"), check.atom(r"r(\\x)"))
+
+    def test_nonbreaking_space_at_start_of_name_survives_comparison(self):
+        for file, answer in [("before.law", "0"), ("after.law", "1")]:
+            (self.folder / file).write_text("define b()\nunder One if 1 = 1\n"
+                                           f"define \u00a0b()\nunder Two if 1 = {answer}\n")
+        self.scenario.run(self.folder, "distinguish after.law \u00a0b() = differ")
+        self.scenario.run(self.folder, "distinguish after.law b() = agree")
 
     def test_failure_needs_a_counterexample_for_the_requested_property(self):
         self.promise("define conserved()\nunder Check if 0 = 1\n")

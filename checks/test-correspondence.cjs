@@ -42,6 +42,20 @@ try {
   const name='signed\u00a0copy';
   const unicode=book('input '+name+'() open\ndefine ok()\n  under Sign if '+name+'()');
   assert.equal(compare(unicode,unicode).result.alignment.shared[0].pending,name+'()');
+  // A second port's raw name equals the first port's printed name.
+  // A replay which skips the unescape would check the wrong declaration.
+  const first='\\p', printed='\\'+first, second='\\'+printed;
+  for(const evidence of ['', 'vary '+printed+'() = x\n']){
+    const file=book('input '+printed+'() open\ninput '+second+'() open\n'+evidence+
+      'define ok()\n  under Sign if '+printed+'()');
+    const s=compare(file,file);
+    assert(Object.hasOwn(s.books[0].declarations.ports,printed));
+    corrupt(s,d=>d.books[1].declarations.ports[first].category='Other');
+  }
+  const providerNames=book('input '+printed+'() closed\ndefine '+second+'() when '+printed+
+    '()\n  under Covered if 1 = 1\ndefine ok()\n  under Sign if '+second+'()');
+  const outside=compare(providerNames,providerNames);
+  for(const key of [first,printed])corrupt(outside,d=>d.books[1].declarations.ports[key].category='Other');
   const direct='define ok()\n  under Available if provided(@1)';
   const day=units('day',direct), money=units('EUR',direct);
   const different=/incompatible evidence.*provided.*day.*EUR/;

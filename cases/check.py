@@ -169,10 +169,10 @@ def replay(witness, names, disagreement, before, after):
 def parse_check(line):
     split = line.rpartition if line.startswith("value ") else line.partition
     command, separator, want = split(" = ")
-    if not separator or not command.strip() or not want.strip():
+    if not separator or not command.strip(" \t") or not want.strip(" \t"):
         raise Failure("missing expectation in: " + line)
-    kind, _, rest = command.strip().partition(" ")
-    return kind, rest, want.strip()
+    kind, _, rest = command.strip(" \t").partition(" ")
+    return kind, rest, want.strip(" \t")
 
 
 def question_args(rest):
@@ -609,7 +609,7 @@ class Scenario:
             raise Failure("rejected for another reason: %s" % (err or out))
 
     def verify(self, tmp, request, want):
-        expected = [] if want == "ok" else [x.strip() for x in want.removeprefix("fails ").split(";")]
+        expected = [] if want == "ok" else [x.strip(" \t") for x in want.removeprefix("fails ").split(";")]
         if expected and (not want.startswith("fails ") or not all(expected)):
             raise Failure("expected ok or fails followed by tuples")
         source, inventory = verification_paths(self.case, request)
@@ -668,7 +668,7 @@ class Scenario:
         elif kind == "reports":
             self.reports(tmp, parts[0], parts[1:], want)
         elif kind == "distinguish":
-            comparison = rest.split(maxsplit=1)
+            comparison = re.split(r"[ \t]+", rest.strip(" \t"), maxsplit=1)
             if len(comparison) != 2:
                 raise Failure("expected a second book and a question")
             other, query = comparison

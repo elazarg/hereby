@@ -1,6 +1,7 @@
 // Check the declared identities of the dimensions reached by the saved
 // programs. Source-to-program correspondence remains a separate review.
 const assert = require('node:assert/strict');
+const {atomText}=require('../runtime/circuit.js');
 
 function declaration(obj, name) {
   assert(Object.hasOwn(obj,name),'missing declaration for '+name);
@@ -21,15 +22,18 @@ function port(book,name) {
   return p;
 }
 
-// Atoms in the interchange have the canonical name(arg, ...) notation.
-// Use the declared name verbatim. JavaScript's whitespace class also
-// includes characters that are valid inside a compact identifier.
+// Cells are printed atoms. Declarations use raw names. Consume one
+// escape, then check canonical spelling before looking up a declaration.
+// Nonbreaking space is a legitimate part of an identifier.
 function cell(book,text,input) {
-  const match=/^([^()]+)\(([^()]*)\)$/u.exec(text);
+  const match=/^([^(), \t\r\n]+)\(([^()]*)\)$/u.exec(text);
   assert(match,'invalid cell '+text);
-  const name=match[1], p=port(book,name);
+  const raw=s=>s.replace(/^\\/u,'');
+  const name=raw(match[1]),args=match[2]?match[2].split(', ').map(raw):[];
+  assert(args.every(v=>v&&!/[ \t\r\n,]/u.test(v))&&atomText(name,args)===text,'invalid cell '+text);
+  const p=port(book,name);
   if(input!==undefined)assert.equal(p.input,input,'wrong port kind');
-  assert.equal(match[2]?match[2].split(', ').length:0,p.columns.roles.length,'evidence arity');
+  assert.equal(args.length,p.columns.roles.length,'evidence arity');
   return name;
 }
 

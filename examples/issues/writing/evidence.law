@@ -1,0 +1,49 @@
+type עסקה = first, second, transfer
+type אדם = Ari, Noa, Bo
+type Item = flat, piano
+type Expression = terms, message, reply, memo, description
+type Record = packet, annex, voucher
+
+yes parties(first,Ari,Noa,flat)
+yes parties(second,Ari,Noa,flat)
+yes parties(transfer,Ari,Noa,piano)
+
+yes future_gift(first)
+yes future_gift(second)
+yes land_dealing(first)
+yes land_dealing(second)
+
+# A written promise and a message from Ari. Vary both the message's
+# mode and whether the file contains it.
+yes document(packet)
+yes contains(packet,terms)
+vary contains(packet,message) = not separate
+yes written(terms)
+yes states(terms,first)
+vary land_terms(terms,first) = land_content
+yes purports_to_waive(message,Ari,first)
+vary written(message) = by_text
+
+# A written waiver by someone else does not do the donor's work.
+yes written(reply)
+yes contains(packet,reply)
+yes purports_to_waive(reply,Bo,first)
+
+# The separate annex meets the land test for the first transaction.
+# Whether the packet also meets it remains disputed.
+yes document(annex)
+yes contains(annex,description)
+yes written(description)
+yes land_terms(description,first)
+
+# A written expression of the second promise with no qualifying
+# carrier established. The written terms above concern the first.
+yes written(memo)
+yes states(memo,second)
+yes land_terms(memo,second)
+
+# One record was delivered. Only the voucher entitles Noa to the piano.
+yes document(voucher)
+yes entitles(voucher,Noa,piano)
+vary handed(transfer,Ari,Noa,voucher) = right_record
+vary handed(transfer,Ari,Noa,packet) = not right_record

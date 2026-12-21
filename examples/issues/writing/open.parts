@@ -1,0 +1,10 @@
+book open.law
+use ../../../library/legal/writing.lib as test expect form.writing@1
+bind test.Matter Case
+bind test.Expression Passage
+bind test.Record File
+bind test.required needs
+bind test.expresses states
+bind test.written in_writing
+bind test.contains contains
+bind test.document accepted

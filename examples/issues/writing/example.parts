@@ -1,0 +1,12 @@
+book provisions.law
+record evidence.law
+use ../../../library/legal/writing.lib as form expect form.writing@1 within basis:Basis sharing written contains document
+bind form.Matter עסקה
+bind form.Expression Expression
+bind form.Record Record
+bind form.required requires
+bind form.expresses expresses
+bind form.written written
+bind form.contains contains
+bind form.document document
+terms wording.terms

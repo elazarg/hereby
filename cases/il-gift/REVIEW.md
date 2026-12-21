@@ -20,6 +20,8 @@ An undertaking ID belongs to one donor–recipient pair. Reuse it for several it
 
 One letter can record several promises. It can also contain a waiver of the donor's right to withdraw from just one of them. The book uses `כולל_ויתור` for the waiver and allows the same or another writing to carry it. Delivering an instrument entitling a recipient to an item under §6 supplies neither content finding.
 
+For a file containing statements in different media, use the [linked writing example](../../examples/issues/writing/README.md). It represents the required form as a value, tests the mode of each statement, compares §5(a) with Land Law §8 and follows the particular instrument delivered under §6. This smaller book takes that last result as an input.
+
 ## Evidence
 
 The author supplies complete lists of proposals, deliveries, possession, notices, promises, writings and reliance. Rejection means notice to the donor within a reasonable time after learning of the gift. For §5(c) the author assesses the conduct of the recipient and separately whether that incident justifies withdrawing this promise. Either target suffices, and both may be present. The separate financial ground still combines deterioration and its justification in one assessment. Omitted entries count as false. Without an affirmative finding that no special law governs, transfer awaits an outside answer.

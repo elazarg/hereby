@@ -1,0 +1,17 @@
+# The library has no fixed rosters, legal presumptions or input policy.
+type Case = a, b
+type Passage = first, last
+type File = letter, annex
+input needs(matter:Case,form:test.Form) open
+category needs = FormRequirement
+input states(expression:Passage,matter:Case) open
+input in_writing(expression:Passage) open
+input contains(record:File,expression:Passage) open
+input accepted(record:File) open
+
+# A reviewer marks a document as written if anything in it is written.
+# The passage stating the relevant terms could be a different one.
+define by_file(d:File,m:Case)
+  under "Separate witnesses for writing and content" if accepted(d) and some e:Passage (contains(d,e) and in_writing(e)) and some p:Passage (contains(d,p) and states(p,m))
+define mixed(d:File)
+  under "Written and unwritten passages together" if some e:Passage (contains(d,e) and in_writing(e)) and some p:Passage (contains(d,p) and not in_writing(p))

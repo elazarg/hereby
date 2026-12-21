@@ -10,6 +10,7 @@ This is a catalogue of versioned definitions in the [standard library](../README
 | [conduct.attribution@1](../relations/attribution.lib) | A party gets credit only through an actual act with the same actor, matter and detail. The performer remains available. | What makes conduct count for someone and whether to use that credit for any particular duty |
 | [duty.compatibility@1](../compatibility.lib) | One candidate act satisfies all applicable duties | Which acts are available and whether several steps count as one act |
 | [evidence.admitted@1](../evidence.lib) | An admitted source supports or opposes a proposition, possibly both across sources | Admission, evidentiary weight and the inference from testimony to fact |
+| [form.writing@1](writing.lib) | The relevant expression is in writing. A written document must also contain that same expression. | Which form is required, the content and attribution of an expression, and what qualifies as writing or a document |
 | [possession.snapshot@1](../relations/possession.lib) | Separate tests for entitled holding and ownership with holding as owner | What establishes possession, entitlement or ownership |
 | [law.search@1](../environment/search.lib) | Search versions within a specified legal environment | Which sources count, coverage, interpretation and the effect of a match |
 
@@ -17,6 +18,8 @@ The [filing and return examples](../../examples/relations/README.md#who-acted-an
 use both attribution and performance. Only the filing book uses the
 attributed act to assess the duty. The return example asks about an
 appointment separately and preserves the existing test of personal return.
+
+The [writing example](../../examples/issues/writing/README.md) applies one definition to a gift, a waiver and a land transaction. A record can contain both a written promise and an oral waiver. A separate rule tests delivery of an instrument conferring an entitlement.
 
 ## A Hebrew import
 

@@ -273,6 +273,20 @@ Dropping the document field merges the last two. Both changes lose
 the answer even to the item-level question. That is a reason to keep
 both fields in the book, even where the reader can say “that undertaking”.
 
+### Does a written file make every statement in it written?
+
+The example above treats each record as a unit with one mode of expression.
+For a file containing a written promise and a voice message, keep a separate
+identity for each expression. Attach form and content to the same expression.
+Attach delivery to the document. Ask which *kind* of form a provision
+requires independently of the existence of any particular document.
+
+The [writing example](../examples/issues/writing/README.md) tests this
+distinction against a waiver. The [file contract](../examples/issues/writing/file.contract)
+checks when it is safe to keep just the two file-level answers. A second
+question asks whether a single document meets two statutes' requirements.
+A pair of yes answers to the separate questions loses that information.
+
 ## Expand the words shared by alternatives
 
 In [Gift Law §5(c)](../cases/il-gift/SOURCE.md), “כלפי הנותן או כלפי בן־משפחתו” shares a description of the conduct. Read the phrase twice, once with each target.

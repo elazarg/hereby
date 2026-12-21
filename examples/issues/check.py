@@ -1,4 +1,4 @@
-"""Check the focused case and, optionally, the five pinned lawbook clients."""
+"""Check the focused cases and, optionally, the pinned Israeli statutes."""
 from argparse import ArgumentParser
 from functools import cache
 from itertools import product
@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 LAW = Path(os.environ.get("LAW", ROOT / ".lake/build/bin/law")).resolve()
-REVISION = "17aca77cc3f4b4844adfc89b67694a56cebddd2a"
+REVISION = "a2d6973da15815d0463f90da77a3e706636e7131"
 
 
 def call(command, book, *args, status=0):
@@ -148,16 +148,87 @@ def focused(folder):
     print("Legal questions · 2,048 profiles, both languages, evidence gaps and identity", flush=True)
 
 
-def pinned(folder, repo):
-    # Read only the five cited Git blobs. Neither a new checkout nor local
+def writing(folder):
+    book = HERE / "writing/example.parts"
+    probe = book.with_name("open.parts")
+    call("concepts", book, probe)
+    for path in (book, probe):
+        call("verify", path)
+    call("verify", probe, probe.with_name("file.contract"))
+    # Even a warning that this file is mixed cannot recover which
+    # statement supplied the content. Uniform files are checked above.
+    diff = call("preserve", probe, "test.records", "--from", "by_file", "mixed", status=2)
+    if "answers differ for test.records(" not in diff or "mixed(" not in diff:
+        raise AssertionError(diff)
+    for language in ("en", "he"):
+        call("inspect", book, language, "@", "--styles")
+    for question, answer in {
+        "requires(gift,second,written_document)": "always",
+        "requires(waiver,first,written_document)": "never",
+        "form.present(gift,second,writing)": "always",
+        "form.met(gift,second,writing)": "never",
+        "form.met(gift,second,written_document)": "never",
+        "form.met(gift,first,written_document)": "always",
+        "form.met(land,first,written_document)": "always",
+        "common_record(first)": "?land_content",
+        "form.met(waiver,first,writing)": "?by_text",
+        "form.met(waiver,second,writing)": "never",
+        "instrument(transfer)": "?right_record",
+        "instrument(first)": "never",
+    }.items():
+        expect(book, question, answer)
+    # The same part must carry both the content and the writing. A
+    # free-standing message can be in writing without being in the packet.
+    questions = {
+        "form.present(gift,first,written_document)": [["record", "packet"]],
+        "form.records(gift,packet,first)": [["expression", "terms"]],
+        "form.present(waiver,first,writing)": [["expression", "message"]],
+        "form.records(waiver,packet,first)": [["expression", "message"]],
+    }
+    evidence = [report(book, q)["grounds"] for q in questions]
+    for by_text, separate in product([False, True], repeat=2):
+        facts = dict(by_text=by_text, separate=separate)
+        for rows, witness, active in zip(evidence, questions.values(),
+                                         [True, True, by_text, by_text and not separate], strict=True):
+            hits = [row["witnesses"] for row in rows if truth(row["condition"], facts)]
+            if hits != ([witness] if active else []):
+                raise AssertionError((facts, witness, hits))
+
+    summary = book.with_name("summary.parts")
+    diff = call("preserve", summary, "form.met", "--from", "requires", "covers",
+                "has_writing", "instrument", status=2)
+    if "form.met(waiver, first, writing)" not in diff or "written(message)" not in diff:
+        raise AssertionError(diff)
+    diff = call("preserve", book, "common_record", "--from", "form.met", status=2)
+    if "common_record(first)" not in diff or "land_terms(terms, first)" not in diff:
+        raise AssertionError(diff)
+    call("preserve", book, "common_record", "--from", "requires", "form.records")
+    missing = json.loads(call("forget", book, "instrument", "handed.record", "--json"))["difference"]
+    if not missing or missing["question"] != "instrument(transfer)":
+        raise AssertionError(missing)
+    # Unsettled membership, an unrelated record and another recipient.
+    reopened = call("reopen", book, "form.met(gift,second,written_document)", "contains(packet,memo)")
+    if "never → awaiting contains(packet, memo)" not in reopened:
+        raise AssertionError(reopened)
+    for wrong in ("entitles(voucher, Bo, piano)", "entitles(voucher, Noa, flat)"):
+        expect(change(folder, book, ("yes entitles(voucher, Noa, piano)", "yes " + wrong)),
+               "instrument(transfer)", "never")
+    not_a_document = change(folder, book, ("yes document(packet)", ""))
+    expect(not_a_document, "form.met(gift,first,written_document)", "never")
+    expect(not_a_document, "form.met(waiver,first,writing)", "?by_text")
+    print("Writing · two forms, separate contents and delivery of the right instrument", flush=True)
+
+
+def pinned(folder, repo, manifest):
+    # Read only the cited Git blobs. Neither a new checkout nor local
     # changes to the legislative history affect this comparison.
     local = folder / "law"
     local.mkdir()
     for name in ["library", "lexicons"]:
         (local / name).symlink_to(ROOT / name, target_is_directory=True)
     papers = copytree(HERE, local / "examples/issues")
-    book = papers / "israel/civil.parts"
-    tree = folder / "lawbook/lawbook-israel"
+    book = papers / "israel" / manifest
+    tree = folder / "lawbook-israel"
     for line in book.read_text().splitlines():
         if line.startswith("book "):
             dest = (book.parent / line.split()[1]).resolve()
@@ -190,8 +261,26 @@ def boundaries(book):
         expect(path, f"שכירות.תיקון_דיני_מקרקעין({purpose},חנות)", "?land")
 
 
+def gift(folder, repo):
+    book = pinned(folder, repo, "gift.parts")
+    call("verify", book)
+    expect(book, "התחייבות(first)", "always")
+    expect(book, "התחייבות(second)", "never")
+    expect(book, "רשאי_לחזור(first)", "¬?by_text")
+    expect(book, "רשאי_לחזור(second)", "never")
+    expect(book, "נגמרה_המתנה(transfer)", "?right_record")
+    relied = change(folder, book, ("yes future_gift(first)",
+                    "yes future_gift(first)\nyes שינה_מצבו_בהסתמך_על_ההתחייבות(first)"))
+    expect(relied, "רשאי_לחזור(first)", "never")
+    outside = change(folder, book, ("yes אין_הוראות_מיוחדות_בדין_אחר(transfer)",
+                                  "no אין_הוראות_מיוחדות_בדין_אחר(transfer)"))
+    expect(outside, "instrument(transfer)", "?right_record")
+    expect(outside, "העברת_בעלות(transfer)", "העברת_בעלות(transfer) awaiting חלות_דרכי_ההקניה(transfer)")
+    print(f"Gift Law · linked at {REVISION[:7]}, withdrawal, reliance, delivery and scope", flush=True)
+
+
 def civil(folder, repo):
-    book = pinned(folder, repo)
+    book = pinned(folder, repo, "civil.parts")
     boundaries(book)
     call("verify", book)
     call("verify", book, HERE / "israel/civil.contract")
@@ -253,5 +342,9 @@ if __name__ == "__main__":
     options = parser.parse_args()
     with TemporaryDirectory() as tmp:
         focused(Path(tmp))
-        if options.israel:
+        writing(Path(tmp))
+    if options.israel:
+        with TemporaryDirectory() as tmp:
+            gift(Path(tmp), options.israel)
+        with TemporaryDirectory() as tmp:
             civil(Path(tmp), options.israel)

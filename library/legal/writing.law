@@ -1,0 +1,20 @@
+# One expression is the smallest unit for which both form and content
+# can be assessed together. A record can contain several such units.
+type Form = writing, written_document
+
+input required(matter:Matter,form:Form)
+category required = FormRequirement
+input expresses(expression:Expression,matter:Matter)
+input written(expression:Expression)
+input contains(record:Record,expression:Expression)
+input document(record:Record)
+
+define text(expression:Expression,matter:Matter)
+  under "The relevant expression is written" if expresses(expression,matter) and written(expression)
+define records(record:Record,matter:Matter)
+  under "The document contains that text" for expression:Expression if document(record) and contains(record,expression) and text(expression,matter)
+define present(matter:Matter,form:Form)
+  under "In writing" for expression:Expression if form = @writing and text(expression,matter)
+  under "In a written document" for record:Record if form = @written_document and records(record,matter)
+define met(matter:Matter,form:Form)
+  under "The applicable form is present" if required(matter,form) and present(matter,form)

@@ -1,0 +1,4 @@
+concept form.writing@1
+sorts Matter Expression Record
+rules writing.law
+contract writing.contract

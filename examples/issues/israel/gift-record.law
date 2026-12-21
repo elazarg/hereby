@@ -1,0 +1,14 @@
+type תאריך = 20260101, 20260102
+type חיוב = duty
+type אירוע = incident
+yes נעשתה_ביום(first,20260101)
+yes נעשתה_ביום(second,20260102)
+yes נעשתה_ביום(transfer,20260102)
+
+# The flat's mode of transfer is outside this example.
+no אין_הוראות_מיוחדות_בדין_אחר(first)
+no אין_הוראות_מיוחדות_בדין_אחר(second)
+yes אין_הוראות_מיוחדות_בדין_אחר(transfer)
+yes מטלטלין(transfer)
+yes הנותן_נתן_כמתנה(transfer)
+yes שלא_בתמורה(transfer)

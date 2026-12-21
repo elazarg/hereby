@@ -1,0 +1,12 @@
+# Supply findings only. The statute controls commencement, the form test,
+# reliance, the alternative grounds and the exception for other laws.
+define הובטחה_מתנה_בעתיד(t:עסקה)
+  under "Future gift" if future_gift(t)
+define נותן(t:עסקה,d:אדם)
+  under "Donor of this transaction" for r:אדם,i:Item if parties(t,d,r,i)
+define מסמך_בכתב(t:עסקה)
+  under "Document recording this promise in writing" if form.present(@gift,t,@written_document)
+define ויתר_בכתב_על_רשות_החזרה(t:עסקה)
+  under "This donor's written waiver" if form.present(@waiver,t,@writing)
+define נמסר_למקבל_מסמך_המזכה_לקבלו(t:עסקה)
+  under "Delivery of the instrument of entitlement" if instrument(t)

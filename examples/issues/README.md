@@ -34,15 +34,21 @@ The [search](../../library/environment/README.md) asks which provision excludes 
 
 The [checks](check.py) compare four conclusions across 2,048 combinations of the correspondence, both parties' knowledge, supplied interpretations, assessments and register coverage. They also remove individual answers and check which missing inputs appear, including when the two books name the same thing differently. English and Hebrew projections of the focused case round-trip.
 
-## Replay the five books
+## Which document meets the requirement?
 
-The comparison reads the five `rules.law` blobs at [lawbook-israel 17aca77](https://github.com/elazarg/lawbook-israel/tree/17aca77cc3f4b4844adfc89b67694a56cebddd2a) from a local Git repository. The path is arbitrary. The command below uses the development workspace layout. It does not check out, edit or fetch any legislative file.
+The [writing example](writing/README.md) asks three form questions and follows the particular instrument delivered. Run `python3 -B examples/issues/check.py` to check that example, the open writing client and the loan example above.
+
+## Replay the linked statutes
+
+The comparison reads six `rules.law` blobs at [lawbook-israel a2d6973](https://github.com/elazarg/lawbook-israel/tree/a2d6973da15815d0463f90da77a3e706636e7131) from a local Git repository. The path is arbitrary. It does not check out, edit or fetch any legislative file.
 
 ```sh
-python3 -B examples/issues/check.py --israel ../lawbook/lawbook-israel
+python3 -B examples/issues/check.py --israel ../lawbook-israel
 ```
 
-For interactive queries, [civil.parts](israel/civil.parts) reads the current files in that adjacent checkout. A later edition can give different answers. The [cases](israel/cases.law) adapt the linked civil example and add a benefit, a pair of debts and a negotiation. The [register](israel/register.law) stipulates the answers about two hypothetical outside texts. The distinction between a statute and an order below is a choice for this test.
+For interactive queries, [gift.parts](israel/gift.parts) reads the current Gift Law in a sibling `lawbook-israel` checkout. Its [adapter](israel/gift-links.law) supplies findings about the donor, undertaking, writing, waiver and delivery. On the [given facts](israel/gift-record.law), ordinary withdrawal from the first promise depends on the mode of the donor's message. Completing the piano gift depends on delivery of the voucher.
+
+The five-book [civil.parts](israel/civil.parts) reads from the same sibling checkout. A later edition can give different answers. The [cases](israel/cases.law) adapt the linked civil example and add a benefit, a pair of debts and a negotiation. The [register](israel/register.law) stipulates the answers about two hypothetical outside texts. The distinction between a statute and an order below is a choice for this test.
 
 | Residual clause | Question under test | What must stay separate |
 | --- | --- | --- |

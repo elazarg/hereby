@@ -1,0 +1,38 @@
+# Each transaction has its own identity even if all three roles coincide.
+type Basis = gift, waiver, land
+input parties(matter:עסקה,donor:אדם,recipient:אדם,item:Item) closed
+assume every m:עסקה (count d:אדם (some r:אדם (some i:Item (parties(m,d,r,i)))) = 1)
+assume every m:עסקה (count r:אדם (some d:אדם (some i:Item (parties(m,d,r,i)))) = 1)
+assume every m:עסקה (count i:Item (some d:אדם (some r:אדם (parties(m,d,r,i)))) = 1)
+input future_gift(matter:עסקה) closed
+input land_dealing(matter:עסקה) closed
+
+# One reading of the writing and document tests for these provisions.
+input written(expression:Expression) closed
+input contains(record:Record,expression:Expression) closed
+input document(record:Record) closed
+input states(expression:Expression,matter:עסקה) closed
+input purports_to_waive(expression:Expression,actor:אדם,matter:עסקה) closed
+input land_terms(expression:Expression,matter:עסקה) closed
+
+define requires(basis:Basis,matter:עסקה,form:form.Form)
+  under "Gift 5(a)" if basis = @gift and future_gift(matter) and form = @written_document
+  under "Gift 5(b) if withdrawal is waived" if basis = @waiver and future_gift(matter) and form = @writing
+  under "Land 8" if basis = @land and land_dealing(matter) and form = @written_document
+category requires = FormRequirement
+
+define expresses(basis:Basis,expression:Expression,matter:עסקה)
+  under "Terms of this undertaking" if basis = @gift and states(expression,matter)
+  under "This donor waives withdrawal from this undertaking" for donor:אדם,recipient:אדם,item:Item if basis = @waiver and parties(matter,donor,recipient,item) and purports_to_waive(expression,donor,matter)
+  under "Terms of the land transaction" if basis = @land and land_terms(expression,matter)
+
+# Section 6. The handover is credited to this donor. Its carrier has
+# to confer the entitlement on this recipient for precisely this item.
+input handed(matter:עסקה,donor:אדם,recipient:אדם,record:Record) closed
+input entitles(record:Record,recipient:אדם,item:Item) closed
+define instrument(matter:עסקה)
+  under "Gift 6 delivery of a document" for donor:אדם,recipient:אדם,item:Item,record:Record if parties(matter,donor,recipient,item) and document(record) and handed(matter,donor,recipient,record) and entitles(record,recipient,item)
+
+# A separate question. Neither test in this model depends on its answer.
+define common_record(matter:עסקה)
+  under "One document for both tests" for record:Record if requires(@gift,matter,@written_document) and requires(@land,matter,@written_document) and form.records(@gift,record,matter) and form.records(@land,record,matter)

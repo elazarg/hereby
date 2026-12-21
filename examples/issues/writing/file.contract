@@ -1,0 +1,5 @@
+# Test the shortcut without excluding mixed records from the model.
+define no_misses(d:File,m:Case)
+  under "A common witness supplies both answers" if not test.records(d,m) or by_file(d,m)
+define no_false_positives_on_uniform_files(d:File,m:Case)
+  under "Any false positive needs a mixed file" if not by_file(d,m) or test.records(d,m) or mixed(d)

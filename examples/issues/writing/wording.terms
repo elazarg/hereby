@@ -1,0 +1,48 @@
+language | en | he
+role basis Basis | the provision | הסעיף
+role matter עסקה | the transaction | העסקה
+role form form.Form | the form | אופן התיעוד
+role expression Expression | the statement | האמירה
+role record Record | the record | הרשומה
+role donor אדם | the donor | הנותן
+role recipient אדם | the recipient | המקבל
+role item Item | the item | הנכס
+role m עסקה | a transaction | עסקה
+role d אדם | a donor | נותן
+role r אדם | a recipient | מקבל
+role i Item | an item | נכס
+noun role basis | singular definite | masculine singular definite
+noun role matter | singular definite | feminine singular definite
+noun role form | singular definite | masculine singular definite
+noun role expression | singular definite | feminine singular definite
+noun role record | singular definite | feminine singular definite
+noun role donor | singular definite | masculine singular definite
+noun role recipient | singular definite | masculine singular definite
+noun role item | singular definite | masculine singular definite
+value gift | section 5(a) of the Gift Law | סעיף 5(א) לחוק המתנה
+value waiver | section 5(b) of the Gift Law concerning waiver | סעיף 5(ב) לחוק המתנה לעניין הוויתור על הרשות לחזור מההתחייבות
+value land | section 8 of the Land Law | סעיף 8 לחוק המקרקעין
+value writing | a written statement | אמירה בכתב
+value written_document | a written document | מסמך בכתב
+
+parties(matter:עסקה, donor:אדם, recipient:אדם, item:Item) | $(matter) concerns a gift of $(item) by $(donor) to $(recipient) | $(matter) עניינה מתן $(item) מאת $(donor) ל־$(recipient)
+future_gift(matter:עסקה) | $(matter) is an undertaking to make a gift in the future | $(matter) היא התחייבות לתת מתנה בעתיד
+land_dealing(matter:עסקה) | $(matter) is an undertaking to enter into a land transaction | $(matter) היא התחייבות לעשות עסקה במקרקעין
+written(expression:Expression) | $(expression) is in writing | $(expression) הובעה בכתב
+contains(record:Record, expression:Expression) | $(record) contains $(expression) | $(record) כוללת את $(expression)
+document(record:Record) | $(record) qualifies as a document | $(record) נחשבת למסמך
+states(expression:Expression, matter:עסקה) | $(expression) sets out the gift undertaking in $(matter) | $(expression) מפרטת את ההתחייבות לתת מתנה ב־$(matter)
+purports_to_waive(expression:Expression, actor:אדם, matter:עסקה) | in $(expression) $(actor) declares a waiver of the right to withdraw from $(matter) | ב־$(expression) הודיע $(actor) על ויתור על רשותו לחזור בו מ־$(matter)
+land_terms(expression:Expression, matter:עסקה) | $(expression) sets out the terms of $(matter) as a land transaction | $(expression) מפרטת את תנאי $(matter) לעניין דיני המקרקעין
+handed(matter:עסקה, donor:אדם, recipient:אדם, record:Record) | delivery of $(record) to $(recipient) in $(matter) is attributed to $(donor) | מסירת $(record) ל־$(recipient) ב־$(matter) מיוחסת ל־$(donor)
+entitles(record:Record, recipient:אדם, item:Item) | $(record) entitles $(recipient) to receive $(item) | $(record) מזכה את $(recipient) בקבלת $(item)
+
+requires(basis:Basis, matter:עסקה, form:form.Form) | the form required under $(basis) for $(matter) is $(form) | אופן התיעוד הנדרש לפי $(basis) לעניין $(matter) הוא $(form)
+expresses(basis:Basis, expression:Expression, matter:עסקה) | $(expression) conveys the content required for $(matter) under $(basis) | $(expression) מבטאת את התוכן הנדרש לעניין $(matter) לפי $(basis)
+instrument(matter:עסקה) | an instrument of entitlement was delivered in $(matter) | ב־$(matter) נמסר מסמך המזכה בקבלת הנכס
+common_record(matter:עסקה) | one document meets both writing requirements for $(matter) | מסמך אחד מקיים את שתי דרישות הכתב לעניין $(matter)
+
+form.text(basis:Basis, expression:Expression, matter:עסקה) | $(expression) states in writing what $(basis) requires of $(matter) | $(expression) מבטאת בכתב את הנדרש לגבי $(matter) לפי $(basis)
+form.records(basis:Basis, record:Record, matter:עסקה) | $(record) documents $(matter) in accordance with $(basis) | $(record) מתעדת בכתב את $(matter) לפי $(basis)
+form.present(basis:Basis, matter:עסקה, form:form.Form) | the evidence for $(matter) under $(basis) takes $(form) | בעניין $(matter) קיים תיעוד התואם את $(form) לפי $(basis)
+form.met(basis:Basis, matter:עסקה, form:form.Form) | $(matter) meets the requirement of $(form) under $(basis) | בעניין $(matter) התקיימה דרישת $(basis) בדבר $(form)

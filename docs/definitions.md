@@ -28,7 +28,7 @@ Separate the **occurrence** from the **question about it**. Two remedy claims ca
 * Where the statute has one applicability input, give it a context when two applications can differ. In the [civil assembly](../examples/issues/israel/civil.parts) the same lease supports a classification and a repair question. The lease facts are shared. The [special-rule test](../examples/issues/israel/defaults.law) can vary by purpose. Export the classification from its intended context even when another rule needs it to decide repair.
 * When a second book has its own names, explain how the two rosters correspond. Use a common key for a mandatory join. An [open correspondence](../library/correspondence/README.md) preserves uncertainty about a pair and shares that uncertainty across questions. An exhaustive list of legal sources alone cannot establish which agreement is the subject of a claim.
 
-Test a change to one ground while observing an independent ground on the **same** facts. Then omit the link and inspect the dependencies. The [five-book replay](../examples/issues/README.md#replay-the-five-books) also checks a change of classification that should propagate through two statutes.
+Test a change to one ground while observing an independent ground on the **same** facts. Then omit the link and inspect the dependencies. The [five-book replay](../examples/issues/README.md#replay-the-linked-statutes) also checks a change of classification that should propagate through two statutes.
 
 ## What can stay implicit?
 

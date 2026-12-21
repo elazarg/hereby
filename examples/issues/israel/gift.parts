@@ -1,0 +1,10 @@
+# The full Gift Law book supplies the legal consequences.
+book ../../../../lawbook-israel/חוק-המתנה/rules.law lexicon ../../../lexicons/he.txt
+include ../writing/example.parts
+interpretation gift-links.law
+record gift-record.law
+supply הובטחה_מתנה_בעתיד
+supply נותן
+supply מסמך_בכתב
+supply ויתר_בכתב_על_רשות_החזרה
+supply נמסר_למקבל_מסמך_המזכה_לקבלו

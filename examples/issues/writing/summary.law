@@ -1,0 +1,6 @@
+# What if the reviewer gets a list of records with writing and a
+# separate list of what each record says? Both lists keep record IDs.
+define has_writing(record:Record)
+  under "At least one written passage" for e:Expression if contains(record,e) and written(e)
+define covers(basis:Basis,record:Record,matter:עסקה)
+  under "At least one relevant passage" for e:Expression if contains(record,e) and expresses(basis,e,matter)

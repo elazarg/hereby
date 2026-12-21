@@ -1,11 +1,11 @@
 # The five books are unmodified files from lawbook-israel.
 # Keep one transaction and one set of contractual stipulations. Only
 # the answer about a competing legal provision varies by question.
-book ../../../../lawbook/lawbook-israel/חוק-השומרים/rules.law as שמירה lexicon ../../../lexicons/he.txt
-book ../../../../lawbook/lawbook-israel/חוק-המכר/rules.law as מכר lexicon ../../../lexicons/he.txt
-book ../../../../lawbook/lawbook-israel/חוק-השכירות-והשאילה/rules.law as שכירות lexicon ../../../lexicons/he.txt within purpose:LeasePoint varying הוראות_מיוחדות
-book ../../../../lawbook/lawbook-israel/חוק-החוזים-תרופות-בשל-הפרת-חוזה/rules.law as תרופות lexicon ../../../lexicons/he.txt
-book ../../../../lawbook/lawbook-israel/חוק-החוזים-חלק-כללי/rules.law as כללי lexicon ../../../lexicons/he.txt within point:Point varying חוק_מיוחד
+book ../../../../lawbook-israel/חוק-השומרים/rules.law as שמירה lexicon ../../../lexicons/he.txt
+book ../../../../lawbook-israel/חוק-המכר/rules.law as מכר lexicon ../../../lexicons/he.txt
+book ../../../../lawbook-israel/חוק-השכירות-והשאילה/rules.law as שכירות lexicon ../../../lexicons/he.txt within purpose:LeasePoint varying הוראות_מיוחדות
+book ../../../../lawbook-israel/חוק-החוזים-תרופות-בשל-הפרת-חוזה/rules.law as תרופות lexicon ../../../lexicons/he.txt
+book ../../../../lawbook-israel/חוק-החוזים-חלק-כללי/rules.law as כללי lexicon ../../../lexicons/he.txt within point:Point varying חוק_מיוחד
 
 # These are the conclusions used by the other parts, with the question
 # each one answers. Internal dependencies follow that question throughout.

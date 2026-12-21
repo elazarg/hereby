@@ -47,3 +47,30 @@ The publisher checks [references and wording](inspection.py) against the model. 
 After `lake build law`, run `python3 -B checks/reader.py`. The test exports from an isolated publisher directory, builds the renderer archive and exercises it with an empty command search path. It also reads a saved v1 publication and tries damaged and incompatible inputs.
 
 `python3 -B checks/reader.py --collection` builds the full collection through the portable renderer. The [reader suite](../checks/stability.sh) then checks that resulting page against Hereby and in Chromium. Keep old fixtures when a producer changes. A release that claims to support a version should read earlier publications of that version.
+
+## Embed a projection in another site
+
+A lawbook with its own catalogue can keep its routes, dates, citations and source links. The [shared component](embedded.js) handles the projected rules, definitions, language controls, explanations, navigation and layout.
+
+```sh
+python3 -B hereby-reader.pyz --components --out projection.json
+```
+
+The output format is `hereby.projection/1`. This file contains **executable assets**. Obtain it from a trusted renderer. A site builder checks the format, includes `css` in its stylesheet, inserts `html` once in the document, then loads `script` as a classic script after the markup. Include `circuit` separately if the site runs compiled queries. The embedded surface shares the document's IDs and styles. It supports one reader instance per document.
+
+```js
+const reader = createHerebyProjection();
+const edition = book.editions[0];
+reader.mount(document.getElementById("modelHost"), book, edition);
+// Before navigating away
+reader.unmount();
+```
+
+Mounting replaces the target element. Supply a new target for the next mount. The [host test](check-host.cjs) demonstrates the complete sequence with native-only Hebrew, translated and native-only English editions.
+
+- `book.language` selects the original. Supply a projection for each available language in `edition.styles` and the matching block list at `edition[language]`. The current locale tables support Hebrew and English. A monolingual book needs only its own blocks. A host may request another available language with the `language` mount option.
+- A publisher can build the shared part of the edition with [add_language](inspection.py). Start with compact `source`, audit `tables` keyed by name and an empty `styles` object. Add each checked inspection result, then supply the roster, primary rule IDs, component origins and local vocabulary as in the collection. The publisher remains responsible for reading the generated page back and checking its formal source.
+- The optional `toggle` is a host button for inspection. `decorate(group, index)` can attach source links to each rendered rule. `notice(element)` can supply an editorial warning. `onLayout` at creation lets the host adjust its surrounding navigation. The optional `decode(version)` helper reads an edition stored in `version.model` as base64 of gzip-compressed JSON.
+- A language can supply a layout adapter under `layouts[language]` at creation. Its `blocks` method receives the checked blocks, edition and naming helpers. Its optional `annotate` method receives a block, a rendered cell and the standard annotation callback. Preserve block order, origins and kinds. Check referents and recoverability separately. Preserving paragraph identity alone cannot establish that a rewritten sentence is faithful.
+
+The component exporter assembles explicitly named sections and modules. A host never needs to search the collection template for a CSS selector or copy part of a JavaScript function. Run `python3 -B checks/reader.py --collection --browser` with Playwright and Chromium installed to exercise the packaged interface.

@@ -1,3 +1,4 @@
+/*share:sheet*/
 const sheet=byId('sheet'),desk=byId('desk');
 let view,scale=100;
 const headingPart=block=>block.parts.find(p=>p.kind==='rule'&&p.node===p.target);
@@ -9,6 +10,7 @@ function phrase(e,lang,name){
   const parts=locales[lang].joinRoles?.(block.parts)||block.parts;
   return parts.filter(p=>p.kind!=='heading').map(p=>p.text).join('').replace(/[‹›]/g,'').trim();
 }
+/*/share:sheet*/
 function renderPassages(doc){
   const body=byId('passages');
   body.replaceChildren();
@@ -31,6 +33,7 @@ function renderPassages(doc){
   }
 }
 
+/*share:layout*/
 function annotateLayout(block,cell,lang,count){
   const spans=Array.from(cell.querySelectorAll('.word'));
   const mark=(el,caption,cls)=>{
@@ -63,6 +66,7 @@ function annotateLayout(block,cell,lang,count){
     const split=document.createElement('br');split.className='reflow';end.after(split);
   }
 }
+/*/share:layout*/
 function refreshSheet(){
   const {book:b,lang,parallel,showText,explain,which}=view;
   const doc=b.document,ui=locales[lang];
@@ -159,6 +163,7 @@ function refreshSheet(){
     if(tab.dataset.tab==='interview')tab.hidden=!view.e.interviews;
   }
 }
+/*share:navigation*/
 function changeView(next){
   const anchor=Array.from(sheet.querySelectorAll('.passage,.pair')).find(el=>el.getBoundingClientRect().bottom>100);
   const y=anchor?.getBoundingClientRect().top;
@@ -174,6 +179,7 @@ function changeView(next){
   }
   else window.scrollTo(0,0);
 }
+/*/share:navigation*/
 byId('readSource').onclick=()=>changeView({showText:true,ref:null,parallel:false,
   lang:view.book.document.translations[view.lang]?view.lang:view.native});
 byId('readModel').onclick=()=>changeView({showText:false});

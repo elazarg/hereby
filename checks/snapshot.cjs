@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
 const {correspondence}=require('./correspondence.cjs');
-const {runCircuit} = require('../views/circuit.js');
+const {runCircuit} = require('../runtime/circuit.js');
 
 // A parameter name, a decision and a witness binding are different wire
 // types. Reject a second interpretation even when it changes no truth value.

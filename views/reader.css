@@ -65,6 +65,7 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 .explaining .passage:has(button) h2{color:var(--teal)}
 .passageLinks button,.textAction{background:none;border:none;border-radius:0;color:var(--teal);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9dbab5;padding:2px 0;text-align:start}
 .passageLinks button:hover,.textAction:hover{box-shadow:none;text-decoration-color:currentColor}
+/*share:paragraphs*/
 :is(#text,#supplement) .pair{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;font:inherit;border:0;padding:0;position:relative;margin:.5em 0;padding-inline-start:2.3em}
 :is(#text,#supplement).parallel .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 :is(#text,#supplement) .pair>[lang=en]{font:calc(19px * var(--zoom))/1.55 var(--serif)}
@@ -91,6 +92,7 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 #reader:not(.inspecting) .word.edited{background:none;box-shadow:none}
 
 
+/*/share:paragraphs*/
 #details{background:white;padding:20px}
 #desk{max-height:calc(100dvh - 80px);max-width:calc(100vw - 36px);width:620px;overscroll-behavior:contain;border:1px solid #d4dad8;border-radius:13px;background:white;color:var(--ink);padding:0 25px 24px;box-shadow:0 14px 60px #21383230;font:15px/1.5 system-ui,sans-serif;text-align:start}
 #desk::backdrop{background:#182b2952}
@@ -138,6 +140,7 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 .qReasons{display:grid;justify-items:start;gap:7px;margin:0 0 14px;padding:12px 16px;background:#f2f6f4;border-radius:5px}
 .qReasons .textAction{font-size:.94em}
 .qHelp{font-size:14px;margin-top:15px}
+/*share:inspector*/
 #popup{z-index:6}
 #passages[lang]{font:inherit}
 #reader:not(.inspecting) :is(#text,#supplement) .word{cursor:text;user-select:text}
@@ -151,12 +154,14 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 :is(#text,#supplement).typeset .pair.only::before{display:none}
 :is(#text,#supplement).typeset .pair[data-kind=heading]:has(+.only){margin-bottom:.15em}
 .bookTitle strong[dir=rtl]{text-align:left}
+/*/share:inspector*/
 /* A single unscoped ground reads as one sentence in a single language. */
 #text.typeset:not(.parallel) .ruleGroup:has(>.only):not(:has(.bind,.binding,[data-kind=scope])){
   position:relative;margin-block-start:1.5em;padding-inline-start:2.3em;break-inside:avoid;
   &>.pair,&>.pair>[lang]:not([hidden]){display:inline;padding:0;position:static;margin:0}
   &::first-letter{text-transform:uppercase}
 }
+/*share:controls*/
 #popup .tools{margin:4px 0 12px}
 #popup #gloss{color:var(--ink);font-size:16px}
 #popup #kind{padding-right:26px}
@@ -193,6 +198,7 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 #provenanceDetails.plain{display:contents}
 #provenanceDetails.plain summary{display:none}
 
+/*/share:controls*/
 .groundSwitch:has(input:not(:checked)){text-decoration:line-through}
 .scenarioHint,.qUses{font-size:13px;color:var(--muted)}
 .scenarioHint{margin-bottom:8px}
@@ -268,6 +274,7 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 /* The paper never grows new lines when the inspection key is held. */
 #guidance{position:fixed;inset:auto 0 0;z-index:3;text-align:center;background:#e1ece8;color:#244c47;padding:6px 12px}
 body:has(#reader.inspecting) #back{bottom:50px}
+/*share:grounds*/
 #groundName{font-size:13px;color:var(--teal);margin-bottom:3px}
 .pair.jump{outline:2px solid var(--teal);outline-offset:4px}
 #bookNav #definitions[aria-expanded=true]{background:#d9ebe6}
@@ -285,6 +292,7 @@ body:has(#reader.inspecting) #back{bottom:50px}
 #supplement .pair[data-kind=clause]::before{inset-inline-start:0}
 #supplement .pair[data-kind=heading]{margin-top:1em}
 #supplement .pair[data-kind=assume]{padding:1em 0;border-bottom:1px solid var(--line)}
+/*/share:grounds*/
 @media(min-width:1040px){
   #reader:has(#reference[dir=ltr]:not([hidden])){padding-right:365px}
   #reader:has(#reference[dir=rtl]:not([hidden])){padding-left:365px}

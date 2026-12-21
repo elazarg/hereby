@@ -44,8 +44,8 @@ function compare({result,program}){
 }
 
 async function check(page,dir){
-  await page.addScriptTag({path:'views/circuit.js'});
-  await page.addScriptTag({path:'views/answer.js'});
+  await page.addScriptTag({path:'runtime/circuit.js'});
+  await page.addScriptTag({path:'runtime/answer.js'});
   // If neither North nor East called, either hidden depot could have.
   // The clause switch "west" and the finding "west" are different inputs.
   const four=path.join(dir,'four.law');

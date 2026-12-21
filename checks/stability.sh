@@ -46,7 +46,7 @@ if "$reader"; then
   node checks/components.cjs
   bash checks/interchange.sh
   python3 -B cases/replay.py
-  python3 -B checks/reader.py --collection
+  python3 -B checks/reader.py --collection --browser
   node views/check-explore.cjs
   node views/check-answer.cjs
   node views/check-reader.cjs

@@ -1,5 +1,6 @@
 """Exercise the publisher and renderer in separate directories, without Lake on PATH."""
 import argparse
+from copy import deepcopy
 import json
 import os
 from pathlib import Path
@@ -7,10 +8,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from unittest import TestCase
 
 ROOT = Path(__file__).resolve().parents[1]
 VIEWS = ROOT / "views"
 sys.path.insert(0, str(VIEWS))
+from inspection import add_language
 from reader_data import digest, payload_of
 from render import TEMPLATES
 from pack_reader import pack
@@ -33,7 +36,29 @@ def package(directory, names):
         shutil.copyfile(VIEWS / name, directory / name)
 
 
-def check(directory, collection):
+def check_projection():
+    """An aligned translation must preserve the role signatures and paragraphs."""
+    def run(command, *args):
+        return subprocess.check_output([ROOT / ".lake/build/bin/law", command,
+                                        "library/legal/notice.parts", *args], cwd=ROOT, text=True)
+
+    report = json.loads(run("audit", "--json"))
+    edition = dict(source=run("source"), tables={t["name"]: t for t in report["tables"]}, styles={})
+    add_language(edition, "he", json.loads(run("inspect", "he", "@", "--styles")))
+    translation = json.loads(run("inspect", "en", "@", "--styles"))
+    bad_roles = deepcopy(translation)
+    bad_roles["signatures"].pop()
+    bad_order = deepcopy(translation)
+    bad_order["blocks"].reverse()
+    case = TestCase()
+    with case.assertRaisesRegex(ValueError, "signatures"):
+        add_language(edition, "en", bad_roles)
+    with case.assertRaisesRegex(ValueError, "paragraph alignment"):
+        add_language(edition, "en", bad_order)
+    add_language(edition, "en", translation)
+
+
+def check(directory, collection, browser):
     publisher, reader = directory / "publisher", directory / "reader"
     publication = directory / "edition.json"
     if collection:
@@ -42,6 +67,7 @@ def check(directory, collection):
                        cwd=ROOT, check=True, stdout=subprocess.PIPE)
         kind = "collection"
     else:
+        check_projection()
         package(publisher, ["publish_book.py", "reader_data.py"])
         isolated(publisher / "publish_book.py", ROOT / "library/legal/notice.parts",
                  "--law", ROOT / ".lake/build/bin/law", "--out", publication)
@@ -50,6 +76,12 @@ def check(directory, collection):
     reader.mkdir()
     app = reader / "hereby-reader.pyz"
     pack(app)
+    component_file = directory / "components.json"
+    isolated(app, "--components", "--out", component_file)
+    assets = json.loads(component_file.read_text())
+    assert assets["format"] == "hereby.projection/1"
+    assert assets["circuit"] == (ROOT / "runtime/circuit.js").read_text()
+    assert all(assets[key] for key in ("html", "css", "script"))
     output = directory / "index.html"
     args = (app, publication, "--out", output)
     isolated(*args)
@@ -67,6 +99,10 @@ def check(directory, collection):
     content = data["content"]
     if collection:
         assert {b["language"] for b in content} == {"en", "he"}
+        if browser:
+            sample = next(b for b in content if b["id"] == "responses")
+            subprocess.run(["node", VIEWS / "check-host.cjs"], check=True, text=True,
+                           input=payload_of(dict(assets=assets, book=sample)))
         # Do not let a malformed patch silently select the last paragraph.
         edition = content[0]["editions"][0]
         edition["styles"]["he"]["versions"][""].append([-1, 0])
@@ -94,5 +130,7 @@ def check(directory, collection):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--collection", action="store_true")
+    parser.add_argument("--browser", action="store_true", help="Also test a custom projection host in Chromium")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        check(Path(tmp).resolve(), parser.parse_args().collection)
+        check(Path(tmp).resolve(), args.collection or args.browser, args.browser)

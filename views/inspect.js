@@ -164,18 +164,26 @@ function showBook(book,edition) {
   function layout(blocks,e){
     for(const [lang,list] of Object.entries(blocks)){
       const heads=new Map(list.filter(b=>b.kind==='heading').map(b=>[b.origin+'.head',b]));
-      blocks[lang]=clauseLayout(e,list,lang,(block,lang,tree)=>{
+      const adapter=view?.layouts?.[lang];
+      const standardLayout=(block,lang,tree)=>{
         const form=shortReference(block,tree,heads.get(tree.heading),locales[lang].anaphora);
         if(form&&e===edition)shortRoleLanguages.add(lang);
         return (shorten?.checked&&form)||conditionLayout(block,lang,tree);
-      });
+      };
+      const basic=clauseLayout(e,list,lang,adapter?undefined:standardLayout);
+      blocks[lang]=adapter && byId('typeset').checked ?
+        adapter.blocks(basic,e,{roleNames,nameBindings,compact:activeRules(lang).includes('headings')}) : basic;
+      if(blocks[lang].length!==list.length||blocks[lang].some((b,i)=>
+        b.origin!==list[i].origin||b.kind!==list[i].kind))
+        throw Error('Layout changed paragraph identities in '+lang);
     }
   }
   layout(shown,edition);
   if(other)layout(other,alternative);
   let number=0,clause=0,count=0;
   const groups=new Map();
-  for(const [i,block] of edition.en.entries()){
+  const structure=edition[book.language]??edition[Object.keys(shown)[0]];
+  for(const [i,block] of structure.entries()){
     const id=referenceKey(block);
     const main=edition.primary.includes(id);
     if(!groups.has(id)){
@@ -191,13 +199,16 @@ function showBook(book,edition) {
       clause=0;
     }
     if(block.kind==='clause')pair.dataset.index=++clause;
-    if(block.kind==='heading')count=edition.en.filter(b=>b.origin.startsWith(block.origin+'.c')).length;
+    if(block.kind==='heading')count=structure.filter(b=>b.origin.startsWith(block.origin+'.c')).length;
     if(block.kind==='clause'&&count===1)pair.classList.add('only');
     for(const lang of Object.keys(shown)){
       const line=shown[lang][i];
       paragraph(pair,line,lang,other?.[lang][i]?.parts);
       const cell=pair.lastElementChild;
-      annotateLayout(line,cell,lang,count);
+      const annotate=view?.layouts?.[lang]?.annotate;
+      const standard=()=>annotateLayout(line,cell,lang,count);
+      if(annotate)annotate(line,cell,standard);
+      else standard();
       const compact=nameBindings(line,names.get(lang),locales[lang]);
       if(compact){
         const full=add(cell,'div','','binding');
@@ -212,6 +223,7 @@ function showBook(book,edition) {
       }
     }
   }
+  if(view?.decorate)Array.from(reading.children).forEach(view.decorate);
   byId('claimKey').hidden=byId('claimGuide').hidden=!words.some(w=>w.part.mention);
   edition.source.split('\n').slice(0,-1).forEach((text,i)=>{
     const line=add(source,'span',text,'src-line');

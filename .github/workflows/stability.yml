@@ -62,6 +62,7 @@ jobs:
           mv views "$tmp/views"
           trap 'mv "$tmp/views" views' EXIT
           lake build law
+          node checks/test-snapshot.cjs
           for lang in en he; do
             .lake/build/bin/law publish examples/typed/delivery.law "$lang" "$tmp/terms" > "$tmp/page"
             .lake/build/bin/law --prose "$lang" "$tmp/terms" check "$tmp/page"

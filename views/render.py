@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
+from components import components, extract
 from reader_data import payload_of, unpack
 
 ROOT = Path(__file__).resolve().parent
@@ -29,6 +30,7 @@ def render(data, assets_root=ROOT):
         if template.count(marker) != 1:
             raise ValueError(f"expected one {marker} in {filename}")
         template = template.replace(marker, (assets_root / asset).read_text(encoding="utf-8"))
+    template = extract(template, None)
     if template.count(slot) != 1:
         raise ValueError(f"expected one data slot in {filename}")
     return template.replace(slot, payload_of(content))
@@ -36,15 +38,20 @@ def render(data, assets_root=ROOT):
 
 def main(assets_root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("publication", type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("publication", type=Path, nargs="?")
+    source.add_argument("--components", action="store_true", help="Export trusted projection assets for a custom host")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     try:
-        if args.publication.resolve() == args.out.resolve():
+        if args.publication and args.publication.resolve() == args.out.resolve():
             parser.error("choose an output distinct from the publication")
-        html = render(json.loads(args.publication.read_text(encoding="utf-8")), assets_root)
+        if args.components:
+            output = payload_of(components(assets_root)) + "\n"
+        else:
+            output = render(json.loads(args.publication.read_text(encoding="utf-8")), assets_root)
         args.out.parent.mkdir(exist_ok=True, parents=True)
-        args.out.write_text(html, encoding="utf-8")
+        args.out.write_text(output, encoding="utf-8")
     except (ValueError, OSError) as error:
         parser.error(str(error))
 

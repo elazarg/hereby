@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {binding,check} = require('./snapshot.cjs');
-const {readAnswer}=require('../views/answer.js');
+const {readAnswer}=require('../runtime/answer.js');
 
 // Keep the producer out of compatibility tests. The reviewed alignment
 // belongs to these two historical revisions only.

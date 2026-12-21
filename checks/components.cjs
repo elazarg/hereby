@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {runCircuit}=require('../views/circuit.js');
+const {runCircuit}=require('../runtime/circuit.js');
 
 const nodes=['A','B','C'];
 const findings=['first','second','third'];

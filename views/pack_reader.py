@@ -15,7 +15,7 @@ with zipfile.ZipFile(sys.argv[0]) as archive:
 
 
 def pack(destination):
-    names = {"render.py", "reader_data.py"}
+    names = {"embedded.html", "embedded.js", "components.py", "render.py", "reader_data.py"}
     for template, _, assets in TEMPLATES.values():
         names.update([template, *assets])
     destination.parent.mkdir(exist_ok=True, parents=True)

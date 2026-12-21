@@ -11,12 +11,13 @@ A separate repository earns its maintenance cost when someone can use, release o
 | Write a rule, run a query or improve the language | `hereby` | Lean semantics, CLI, solvers, standard library, checked projection, examples and conformance tests |
 | Build a reading or editing interface | `reader` | Browser components, accessibility, layouts, interactive queries and rendering tests. Extract after the interface tests below pass. |
 | Study the mathematics | `normative-metatheory` | Existing independent Lean project and research notes. The [realization proofs](../experiments/realization/README.md) stay with Hereby as a client of both. |
+| Build a lawbook for a new jurisdiction | `lawbook-tools` | [Publication checks and section comparisons](../lawbooks/README.md), with shared import, replay and release tools as they mature |
 | Inspect Israeli statutes at a particular publication | `lawbook-israel` | Existing legislative Git history, one published change per commit |
-| Check, reproduce or improve that reading | `israel-tools` | Event inputs, replay, reviewed inventories, local libraries, assemblies, evidence, tests, Hebrew terminology and publication adapters |
+| Check, reproduce or improve that reading | `israel` | Companion data, reviewed event inputs, local concepts, assemblies, evidence, tests and source adapters |
 | Study the US Constitution | `lawbook-us` | Transcription, provision index, formalized questions, checks and tailored presentation. It has no legislative replay invariant today. |
 | Browse publications or reproduce a site release | `formal-law.github.io` | Landing page, routes, release manifest, assembly and deployment checks |
 
-Start with the three existing repositories, then the Israeli companion and site. The US work is a separate local project pending publication review. Extract the reader last. Repository names describe the target layout, not live links.
+Start with the three existing repositories, then the shared tooling, Israeli companion and site. The US work is a separate local project pending publication review. Extract the reader last. Repository names describe the target layout, not live links.
 
 ## What stays together
 
@@ -26,13 +27,24 @@ Start with the three existing repositories, then the Israeli companion and site.
 
 **Wording.** The author must be able to generate, inspect and read back a law without a browser. Keep [the grammar](../lexicons/grammar), agreement, binding, checked wording alternatives and occurrence identities in Hereby. The [CLI](../LawCLI/Load.lean) embeds the grammar at build time. The old `views/grammar` link keeps existing exporters and the [locked edition](../examples/edition/README.md) usable. Book-specific names, translations and citations travel with the book. A Hebrew adapter can serve many jurisdictions. A Hebrew term denoting a particular statutory office still belongs to its book.
 
-**Reader.** The [publication interface](../views/interface.md) now separates production from rendering. A client can publish a single explorer using the installed executable and two Python files. The same portable renderer handles the example collection offline. The [compatibility test](../checks/reader.py) separates the two directories, reads an earlier publication and checks rejection of incompatible data. The shared [inspection checks](../views/inspection.py) are independent of the example catalogue.
+**Portable evaluation.** The [JavaScript runtime](../runtime/README.md) belongs with Hereby. Both report replay and the reader consume it. A reader release carries its own pinned copy. CI builds the CLI and checks saved reports with the entire reader directory absent.
 
-Before moving the reader to a separate repository, address the remaining dependencies.
+**Reader.** The [publication interface](../views/interface.md) serves single books, the example collection and [embedded projections](../views/interface.md#embed-a-projection-in-another-site). The renderer runs offline from a Python archive. The Israeli client now uses the embedded component for layout, language selection, inspection and definition jumps. Its own adapter supplies Hebrew transformations, editorial notices and links to legislation. The US guided cases still call the compatibility functions in `audit.py`. Before the repository move, switch those calls to the portable publisher and keep sample vocabularies with the examples that import them.
 
-1. The Israeli publisher takes fragments of HTML, CSS and JavaScript from the collection to embed in its own site. Give embedded projections a supported interface and check an Israeli chapter against its current wording and source jumps. The US guided cases still import the compatibility functions from `audit.py`. Switch them to saved explorer data and test their links.
-2. Some `.parts` files import sample vocabulary tables under `views/`. Keep these with the examples. [Snapshot replay](../checks/snapshot.cjs) still imports the browser's circuit evaluator. Assign ownership of that evaluator and test both clients against the same saved fixtures before separating them.
-3. Keep the custom collection's navigation and interviews with its publisher as the generic reading components become reusable. Test keyboard navigation, RTL, source jumps, answers and grounds with a separately released renderer. A browser shortening must preserve the mapping to the full expression. No separate naturalization repository yet.
+## What a new country should supply
+
+Keep language, jurisdiction and publication channel independent. Two authorities can publish in Hebrew. One authority can issue several equally authoritative texts. A translation, a second official text and a rival interpretation need separate provenance.
+
+| Common operation | Supplied by the book or source adapter |
+| --- | --- |
+| Read a register, cache inputs and match releases | Source endpoint, publication identifiers, file formats and evidence of authenticity |
+| Match a publication journal to Git | Journal order, commit message and source files. The journal convention is optional. |
+| Compare successive sections | Stable provision IDs, local numbering rules and explicit links across renumbering |
+| Verify a reading and display alternatives | Rules, jurisdictions, authority, commencement, local evidence policy and competing readings |
+| Render and navigate checked projections | Language resources, names, source anchors and local notes |
+| Publish a collection | Selection, edition pins, citations, review status and routes |
+
+The [history checker](../lawbooks/publication_history.py), [inspection checks](../views/inspection.py), portable runtime and reader are shared today. Register ingestion, staging, review queues and release orchestration still contain local assumptions. Move a reusable operation once its inputs and independent tests are clear. Keep special corrections to a named publication in data with precise applicability and provenance. Avoid copying a country's build scripts to start a second lawbook.
 
 ## Preserve Israeli history
 

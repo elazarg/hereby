@@ -2,7 +2,7 @@
 // the direct CLI answer. The expected verdict and grounds come from registers.
 const assert = require('node:assert/strict');
 const {check} = require('./snapshot.cjs');
-const {readAnswer} = require('../views/answer.js');
+const {readAnswer} = require('../runtime/answer.js');
 
 const counts = {ask:0, why:0, errors:0, yes:0, no:0, excluded:0};
 const input = require('node:readline').createInterface({input:process.stdin, crlfDelay:Infinity});

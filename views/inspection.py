@@ -87,3 +87,35 @@ def references(doc):
             raise ValueError(f"unpaired references in {name}: {calls[key]} versus {targets}")
         graph[key] = dict(name=name, reads=targets)
     return graph
+
+
+def add_language(edition, language, doc):
+    """Attach one checked 'inspect --styles' result to a shared source and audit."""
+    if language in edition or language in edition["styles"]:
+        raise ValueError(f"duplicate or reserved language key {language}")
+    origins, lines = zip(*doc["source"])
+    if "\n".join(lines) + "\n" != edition["source"]:
+        raise ValueError(f"source locations disagree with the source printer in {language}")
+    for block in doc["blocks"]:
+        for p in block["parts"]:
+            if p["kind"] == "input" and not p["mention"]:
+                table = edition["tables"].get(p["target"].removeprefix("input."))
+                if not table or table["policy"] not in ("closed", "open", "required"):
+                    raise ValueError(f"no evidence policy for {p['target']} in {language}")
+    shared = dict(references=references(doc), origins=origins, signatures=dict(doc["signatures"]))
+    for key, value in shared.items():
+        if key in edition and edition[key] != value:
+            raise ValueError(f"{key} changed in {language}")
+    first = next(iter(edition["styles"]), None)
+    if first:
+        def paragraphs(blocks):
+            return [(b["origin"], b["kind"]) for b in blocks]
+
+        if paragraphs(edition[first]) != paragraphs(doc["blocks"]):
+            raise ValueError(f"paragraph alignment changed between {first} and {language}")
+        if occurrences(edition[first], origins) != occurrences(doc["blocks"], origins):
+            raise ValueError(f"unpaired occurrence between {first} and {language}")
+    styles = variants(doc, origins, language)
+    edition.update(shared)
+    edition[language] = doc["blocks"]
+    edition["styles"][language] = styles

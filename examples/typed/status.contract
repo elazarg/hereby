@@ -1,0 +1,12 @@
+define involuntary_loss(i:Item)
+define in_scope(i:Item)
+category in_scope = Applicability
+define lost_property(i:Item)
+category lost_property = Classification
+
+define confined(i:Item)
+  under "No statutory status outside scope" if not lost_property(i) or in_scope(i)
+define requires_loss(i:Item)
+  under "Status requires factual loss" if not lost_property(i) or involuntary_loss(i)
+define sufficient(i:Item)
+  under "A loss in scope suffices" if not in_scope(i) or not involuntary_loss(i) or lost_property(i)

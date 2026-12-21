@@ -1,0 +1,20 @@
+# Fictional rule for a depot. One relevant custodian per item.
+type Item = Ring
+kind Item = Entity
+input out_of_control(item:Item) open
+input given_up(item:Item) open
+input special_regime(item:Item) open
+vary out_of_control(Ring) = missing
+vary given_up(Ring) = voluntary
+vary special_regime(Ring) = exception
+
+define involuntary_loss(i:Item)
+  under "Involuntary loss" if out_of_control(i) and not given_up(i)
+
+define in_scope(i:Item)
+  under "Scope" if not special_regime(i)
+category in_scope = Applicability
+
+define lost_property(i:Item)
+  under "Statutory definition" if in_scope(i) and involuntary_loss(i)
+category lost_property = Classification

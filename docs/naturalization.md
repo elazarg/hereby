@@ -105,15 +105,13 @@ a sense and maps the relevant fields once. It carries no clause ordering,
 scope, deadlines, exceptions or missing facts. A word such as “must” needs
 a corresponding normative meaning in the model.
 
-For example, `lost_property(item)` and `applies(item)` can have the same
-signature and different definitions. An item can meet the definition of
-lost property while a special law excludes it from this statute. The
-signature tells the checker which arguments are valid. The definitions
-determine the two answers. A noun entry can license “the item is lost
-property”. The second claim can read “the statute applies to the item”
-or “the item is subject to the statute”. Choosing between those sentences
-changes neither answer. A publisher can leave an unfamiliar name quoted
-until a reviewer supplies a reading.
+For example, the [depot](types.md#same-arguments-different-questions)
+rules can apply to an item that was never lost. `in_scope(i)` and
+`lost_property(i)` take the same argument and have different definitions.
+A noun entry can license “the item is lost property”. The scope claim can
+read “the rules apply to the item” or “the item is subject to the rules”.
+Choosing between those sentences changes neither answer. A publisher
+can leave an unfamiliar name quoted until a reviewer supplies a reading.
 
 ## What works today
 

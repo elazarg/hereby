@@ -47,6 +47,51 @@ without first providing all the people and parcels. Run
 `"$law" structure "$book"` to see the explicit roles and categories
 under `types`. Use `"$law" types "$book"` for a checked interface.
 
+### Same arguments, different questions
+
+In this [fictional depot](../examples/typed/status.law), the custodian can
+lose a ring even if a special regime puts it outside the depot rules.
+Compare three questions about that ring.
+
+| Question | Meaning in this book | Category requested by the client |
+| --- | --- | --- |
+| `involuntary_loss(i)` | The custodian no longer controls the item and did not give it up | None requested |
+| `in_scope(i)` | No special regime governs the item | `Applicability` |
+| `lost_property(i)` | The item counts as lost property under the depot rules | `Classification` |
+
+All three take an `Item`. Each is a conclusion in its own definition.
+The first two also serve as premises in the third. Their role in a
+particular clause changes while the questions keep their meanings.
+The [client](../examples/typed/status.contract) requires categories on
+two of the three questions. It checks the implications between the
+answers separately.
+
+```sh
+law=.lake/build/bin/law
+depot=examples/typed/status.law
+"$law" verify "$depot" examples/typed/status.contract
+"$law" preserve "$depot" lost_property --from involuntary_loss in_scope
+"$law" preserve "$depot" involuntary_loss --from in_scope lost_property
+```
+
+The final command exits 2. Two records agree on both legal answers and
+disagree on the loss. Outside scope, the legal classification is false
+in both. The loss still matters if the exception is repealed.
+This is a finite instance of the [observation test](https://github.com/elazarg/normative-metatheory/blob/57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5/Normative/Observation.lean#L16-L30).
+
+Try removing `in_scope(i) and` from the definition. The interface still
+matches. The property `confined` now fails for a lost ring under a special
+regime. Moving the test to [`when`](books.md#coverage) is a different
+change. Outside scope the provider can answer either way. That fails
+`confined` too. The [regression](../checks/test-backends.py) checks the
+counterexamples on each backend.
+
+Use a category when another component needs to check the kind of
+answer supplied. A book can use one claim both to classify a transaction
+and to select the transactions governed by a later provision. That use
+alone calls for no new category. A category also leaves open the choice
+between “the rules apply to the item” and “the item is subject to the rules”.
+
 ## Quantities
 
 ```text

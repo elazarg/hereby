@@ -21,6 +21,22 @@ The [type checker](types.md) can require an `Obligation` where a library expects
 
 For a fixed book, switches and question, the answer is the set of admissible records in which the question holds. A record can describe a whole history. A rule can itself compare alternative records. `never` means the set is empty. It can mean a failed condition, a missing positive entry in a closed register, or that none of the encoded grounds applies. An omitted open input and an answer outside a provider's coverage can remain unsettled. A missing mandatory input prevents evaluation.
 
+### What does a decision settle?
+
+A court can find that a duty exists. It can also create a duty. Both are
+facts a later rule might need. In the metatheory's
+[hearing model](https://github.com/elazarg/normative-metatheory/blob/57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5/Normative/Hearing.lean#L65-L78),
+two systems record the same recognized verdict. One leaves the duties
+in place. The other replaces them with the awards. Their resulting
+dockets agree exactly when the awards match the previous duties.
+
+In a book, give the issued finding and the live duty separate names if
+an appeal, release or other question needs to tell them apart. Spell
+out the effect of the decision. A predicate can be the conclusion of one
+rule and a premise of the next without changing its meaning. See the
+[depot example](types.md#same-arguments-different-questions) for how to
+check what one answer tells us about another.
+
 ## What each example establishes
 
 Read each row as one observation of the linked model. The links give the evidence assumptions, the source excerpts and the limits of the reading. Some relations take no arguments because the record fixes the proceeding, transaction or decision.

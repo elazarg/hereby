@@ -74,6 +74,41 @@ def check_reports(tmp, sat):
                code=2, contains="answers differ for required(")
 
 
+def check_status(tmp, sat):
+    """A shared signature, a category contract and a property have different jobs."""
+    book = ROOT / "examples/typed/status.law"
+    spec = book.with_suffix(".contract")
+    source = book.read_text()
+    changed = tmp / "relabelled.law"
+    changed.write_text(source.replace("= Classification", "= Applicability"))
+    invoke("check", changed)
+    invoke("verify", changed, spec, code=1, contains="expected Classification for lost_property")
+
+    unguarded = tmp / "unguarded.law"
+    unguarded.write_text(source.replace("in_scope(i) and involuntary_loss(i)", "involuntary_loss(i)"))
+    partial = tmp / "partial.law"
+    partial.write_text(unguarded.read_text().replace("define lost_property(i:Item)",
+                                                    "define lost_property(i:Item) when in_scope(i)"))
+    for method in ["reference", "diagram"] + (["sat"] if sat else []):
+        backend = ["--backend", method]
+        invoke(*backend, "verify", book, spec)
+        invoke(*backend, "preserve", book, "lost_property", "--from", "in_scope", "involuntary_loss")
+        invoke(*backend, "preserve", book, "involuntary_loss", "--from", "in_scope", "lost_property",
+               code=2, contains="same summary []")
+        for variant in [unguarded, partial]:
+            report = json.loads(invoke(*backend, "verify", variant, spec, "--json", code=2))
+            failure = report["contracts"][0]["properties"][0]["failure"]
+            assert failure["replayed"] and failure["tuple"] == "confined(Ring)"
+            settings = failure["settings"]
+            assert {"finding": "exception", "value": True} in settings
+            if variant == partial:
+                provider = {"key": "in_scope(Ring)", "subject": "lost_property(Ring)"}
+                assert {"provider": provider, "value": True} in settings
+            else:
+                assert {"finding": "missing", "value": True} in settings
+                assert {"finding": "voluntary", "value": False} in settings
+
+
 def check_verification(tmp, sat):
     """Portable inventories, valid declaration-only contracts and non-vacuity."""
     def write(name, text):
@@ -403,6 +438,7 @@ def check(tmp, sat):
     check_grounding(tmp, sat)
     check_witness_products(tmp)
     check_verification(tmp, sat)
+    check_status(tmp, sat)
     check_reports(tmp, sat)
     dispatch = "examples/challenges/dispatch.parts"
     ordinary = invoke("verify", dispatch)

@@ -78,6 +78,7 @@ Use one agreed calculation with a finite input range. Map records in both direct
 
 ## Parallel research
 
+- **Reading and drafting.** The [five stages for readable law](naturalization.md#the-next-stages) remain the plan for all books. The [drafting experiment](../experiments/drafting/README.md) asks whether authors should also write in the shared structure. If it stops, resume with the event, finding and count comparison in stage 1. It does not gate the other work above.
 - **Assurance.** Target the gap between the generated schedule and the hypotheses of the [stratum theorem](kernel.md#what-lean-establishes). Track parsing, grounding, alignment and rendering separately. Keep [metatheory correspondences](realization.md) conditional on their interpretations.
 - **Scale.** The [design and search experiment](scale.md) separate admission, scoped execution and portable conditions. Measure grounding, nested alternatives and enumeration separately on fixed questions. Compare any [faster search](../experiments/bitsets/README.md) with enumeration on overlapping sizes and replay its examples. Preserve domain and grounds wherever claimed. The reference limit remains 16 reachable Boolean parameters per enumeration.
 - **Other questions.** Keep weights, interaction, symmetry and preservation in [experiments](../experiments). Promote a result when a real book needs it, the required assumptions can be stated at the boundary and a small independent check can catch an incorrect answer.

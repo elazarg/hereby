@@ -173,6 +173,12 @@ It leaves the format of a reusable construction open.
 
 ## The next stages
 
+These stages apply to existing Hereby books regardless of how future
+books are written. The [drafting experiment](../experiments/drafting/README.md)
+tests whether an author can choose constructions directly. Its decision
+criteria and reasons for rejecting mandatory parts of speech are recorded
+there. The experiment can end without changing this plan.
+
 ### 1. Agree on what each sentence has to preserve
 
 Start with an event, a finding about a claim and a counted condition.

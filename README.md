@@ -211,6 +211,8 @@ Choose **Explore all results** to change facts, disable clauses or find a counte
 
 Choose a [reading style](views/README.md#reading-styles) independently for each language. In **Land charges**, compare Compact English with Explicit Hebrew. Click the change count to see the full phrase, the vocabulary entry responsible and where a missing subject came from. Every style must read back as the same book.
 
+[From rules to readable law](docs/naturalization.md) explains which words an author needs to supply, how to [name the participants](views/README.md#name-the-participants) in a bilingual vocabulary and how to test whether a reader understood the rule.
+
 ## Open up a definition
 
 ```sh

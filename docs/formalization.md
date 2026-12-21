@@ -32,6 +32,12 @@ adding a name to a published interface. The [input review](../lawbooks/README.md
 finds repeated sorts with missing field names and lists the corresponding
 calls without inferring a sender from a verb.
 
+When publishing, [tie the wording to that signature](../views/README.md#name-the-participants).
+The wording for a field called `actor` can then follow the actor into a
+different position in a later edition, once the new signature is reviewed.
+Keep a case where the recipient acted instead. A grammatical sentence can
+still report the wrong action.
+
 ## Keep the relation until the rule says how to aggregate it
 
 Before drafting the sentence, write down the questions a later clause or

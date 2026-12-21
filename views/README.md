@@ -344,10 +344,45 @@ The two comparisons agree for all 32 records. Three times the attendance cannot 
 | `value wife` | A named constant. |
 | `type Seat` | The type named by a size expression. |
 | `elder` | A phrase with one slot for each argument. The numbers in `$2` and `$1` specify positions in the relation. |
+| `before(u:Time, v:Time)` | A phrase tied to an ordered declaration. Use `$(u)` and `$(v)` to refer to its fields. |
 | `!established` | An optional negative phrase for the same predicate. |
 | `claim actually_survived Person Person` | The wording and argument types of a claim when another expression mentions it. |
 
-For example, three rows from [survivorship](survivorship) distinguish an assertion from a mention.
+### Name the participants
+
+Prefer a checked signature when two fields could be exchanged. The
+[request](../cases/il-lost/premises.law) has two people. Copy its signature
+once into the first column of the [vocabulary](lost).
+
+```text
+language | en | he
+delivery_request(requester:Person, item:Item, addressee:Person) | $(requester) requested delivery of $(item) from $(addressee) | $(requester) דרש מאת $(addressee) את מסירת $(item)
+```
+
+At the call `delivery_request(occupier,i,finder)`, the requester is the
+occupier. The addressee is the finder in both languages. Other calls can
+supply different people. Each full phrase uses every field once. A verb
+can also refer to a field for agreement, as in
+`$(sender) [verb deliver $(sender)]` in [typed](typed). That reference
+causes no extra mention of the sender.
+
+The key uses the same names, order and sorts as the input or definition.
+Publication and reading a controlled page both check this against the book.
+If an edition reorders the fields, review the new signature and update the
+key. Named slots then follow their fields. Positional slots such as `$2`
+always follow the new order, so check them by hand. A direct negative
+can use the same signature with a leading `!`. Library bindings qualify
+the predicate and substitute local sorts, preserving the original row for
+inspection. See [order.terms](../library/order.terms).
+
+A bare key continues to use positional slots. A phrase can still describe
+the wrong event or assign the wrong word to a correctly named participant.
+See the [plan for readable law](../docs/naturalization.md) for how to test
+those choices.
+
+### Mention a claim
+
+Three rows from [survivorship](survivorship) distinguish an assertion from a mention.
 
 ```text
 actually_survived | $1 died after $2 | $1 מת אחרי $2

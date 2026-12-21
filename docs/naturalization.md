@@ -1,0 +1,277 @@
+# From rules to readable law
+
+A reader should be able to read an ordinary provision, point at “the finder”
+and find out exactly which person is meant. They should also be able to ask
+whether someone else could do the same thing with the same effect. The
+printed sentence and the answer must come from the same formalization.
+
+The target is **automatic composition with a reviewed vocabulary**. The
+lawyer supplies the distinctions that matter. A translator supplies words
+and their uses. The system builds the provisions, including new combinations
+neither person wrote. Open in the book's own language. Offer translations,
+a more explicit reading and the cited source separately.
+
+Keep language-specific choices in a vocabulary that travels with the book.
+The same rules should run if we remove every translation, including the
+one in the book's original language.
+
+## A target for a whole provision
+
+Take a fictional book small enough to try in the CLI.
+
+```text
+type Person = Ari, Bo
+type Vehicle = Bus
+input owns(owner:Person, vehicle:Vehicle) open
+input registered(vehicle:Vehicle) open
+input exempt(vehicle:Vehicle) open
+
+define may_drive(p:Person, v:Vehicle)
+  under "Use" if owns(p,v) and (registered(v) or exempt(v))
+category may_drive = Permission
+```
+
+With vocabulary for driving, ownership and registration, the goal is to
+generate these readings automatically.
+
+> A person may drive a vehicle they own if it is registered or exempt
+> from registration.
+
+> אדם רשאי לנהוג ברכב שבבעלותו אם הרכב רשום או פטור מרישום.
+
+These are design targets. The controlled printer can already state the
+permission in a heading and the condition in a separate paragraph. Here
+the planner has more to do. “They own” attaches the ownership test to the
+vehicle. “It” picks up the same vehicle in English. Repeating הרכב in
+Hebrew keeps the two alternatives clear. Ownership is required in both.
+
+Someone has to tell the vocabulary that `exempt` means exempt **from
+registration**. Its type only tells us it applies to a vehicle. If the
+book has to distinguish exemptions from different requirements, add the
+requirement to the model and test it in the rule.
+
+Save the example as `drive.law`. In a copy called `wider.law` remove just
+the grouping parentheses around the disjunction. Run
+
+```sh
+.lake/build/bin/law distinguish drive.law wider.law 'may_drive(Ari,Bus)'
+```
+
+The answers disagree exactly when the bus is exempt and Ari does not own
+it. Give that case to someone reading the sentence. A wrong answer can
+expose a misleading attachment even when the software accounts for every
+word. This is also a way to design reading tests while building the grammar.
+
+## What to annotate
+
+Consider this occurrence from the [lost property example](../cases/il-lost/premises.law).
+
+```text
+input delivery_request(requester:Person,item:Item,addressee:Person) closed
+…
+delivery_request(occupier,i,finder)
+```
+
+One possible reading is “The occupier requested that the finder hand over
+the lost item.” In Hebrew, “בעל הרשות דרש מן המוצא למסור את האבידה.”
+Both bind the requester to the occupier and the addressee to the finder.
+Whether the finder complied is a separate question.
+
+| Decision | Where it belongs |
+| --- | --- |
+| Which person asked which other person, about which item | Named fields in the law and actual arguments at this occurrence |
+| Whether the requester must control the premises | The rule joining this occurrence to other conditions |
+| Whether another law uses the same definition of a request | An explicit library binding or a comparison with stated assumptions |
+| Which sense of “request” this relation expresses | An optional vocabulary entry attached to the declaration in this edition |
+| Whether to use “requested that …” or “דרש מן … למסור …” | A construction in the chosen language with places for the three fields |
+| When to say “the finder”, repeat a name or use a pronoun | The sentence planner, given the bindings already introduced and the language |
+| How to show the link back to the request | The reader, using the occurrence and field identities |
+
+**Name the participants in the rule.** If the
+input were just `request(case)`, adding “the occupier” to the wording
+would give the reader an individual the model cannot vary. Try the
+[two-record test](formalization.md#choose-the-roles-before-choosing-the-wording)
+before improving the sentence. Equally, a word like “or” in the name of
+one assessment gives the model one answer. Two independently testable
+alternatives need two expressions in the rule.
+
+**Give the vocabulary only the choices the rule leaves open.** Types alone
+cannot tell us whether `Person × Person` means kinship, representation
+or a debt. Even a known event can be told in the active or passive voice.
+The grammatical subject can differ from the actor. A good entry identifies
+a sense and maps the relevant fields once. It carries no clause ordering,
+scope, deadlines, exceptions or missing facts. A word such as “must” needs
+a corresponding normative meaning in the model.
+
+## What works today
+
+- [Controlled publication](../views/README.md#name-the-participants) uses a
+  shared grammar and language columns. An optional signature on a vocabulary
+  row checks field names, order and sorts. `$(sender)` can supply a phrase
+  and control [agreement](../views/typed). A [library](../library/order.terms)
+  can bring its own row through a local renaming. Existing positional
+  vocabulary still works. Evaluating a law needs none of these files.
+- [Publication and recovery](../Law/Prose.lean) read the printed controlled
+  page, including its declarations, and compare it with the book. This
+  catches a lost condition. A printer and its inverse can also share a
+  mistake. In the [kinship test](../Tests/Publication.lean), interchanging
+  two `Person` fields and updating every call preserves the answers. The
+  old positional vocabulary reverses parent and child and still reads back.
+  A checked key catches the stale declaration. A reviewer must still check
+  that the words assign parenthood to the intended field.
+- The [example reader](../views/README.md#what-the-reader-can-shorten)
+  can lay out a checked page as a provision, shorten some references and
+  express some counts as majorities. These display changes keep links to
+  the page. The recovery check covers the controlled text underneath.
+- [Open fragments](../views/interface.md#read-a-fragment-without-a-case)
+  can be read before there is a complete assembly or a roster of facts.
+  The separate register reader under development constructs sentences
+  from these trees. Its Hebrew adapter already tries relative clauses,
+  lists, tables and inflected verbs. It expands the proposed layout back
+  into a logical structure and checks it before displaying it. The check
+  covers the layout. Parsing free Hebrew and checking types across missing
+  parts of the book remain outside its scope.
+
+## Where the effort pays off
+
+One rehearsal used the latest included edition of each of 1,088 books in
+the Israeli register. For each successfully planned definition, count each
+call in its coverage and grounds once, excluding headings and assumptions.
+Of 328,467 calls, 319,924 used identifier wording. For **301,976** of these
+the predicate name and ordered sort names occurred in just one book, even
+searching all declarations. Of the 229,174 local declarations reached by
+identifier calls, 186,608 were called just once in these projections.
+In 18,126 identifier calls the input had at least one unnamed position
+whose type occurred more than once. These are candidates for
+[participant review](../lawbooks/README.md#can-a-reader-tell-the-participants-apart).
+
+These numbers measure opportunities for exact reuse by spelling. An
+identifier can already be readable. Two differently named events might
+use the same verb. Even a perfect spelling match can hide incompatible
+definitions. The useful investment is a small collection of constructions
+that accept new vocabulary, plus explicit links to shared concepts. Review
+ambiguous roles before spending time on rare word forms.
+
+### A trial with one construction
+
+We tried one construction in two languages, as in “The sender handed the
+item to the recipient” and “המוסר מסר את החפץ לידי המקבל”. We supplied
+the two mappings by hand and generated ordinary checked vocabulary rows.
+
+| Declaration | Actor | Object | Recipient |
+| --- | --- | --- | --- |
+| [`delivered(sender, receiver, item)`](../examples/parts/responses.law) | sender | item | receiver |
+| [`handover(item, sender, recipient)`](../cases/il-lost/parties.law) | sender | item | recipient |
+
+Both books kept the same occurrences and links in both languages across
+all eight styles. Trying the second vocabulary row on the
+[custody example](../examples/challenges/keys.law) failed. Its `handover`
+has a time instead of an item. More subtly, the same three fields could
+describe a **proposed** handover. The author must still choose which
+event is meant. The trial establishes a use for explicit field mappings.
+It leaves the format of a reusable construction open.
+
+## The next stages
+
+### 1. Agree on what each sentence has to preserve
+
+Start with an event, a finding about a claim and a counted condition.
+Run the same examples through controlled publication and the fragment
+reader in Hebrew and English. Use the existing rule tree and occurrence
+paths. Resolve each argument to a binder or typed value. Carry the
+conclusion, category, coverage, alternative grounds, citations and source
+of each declaration. Record which references still lack a definition.
+
+Give both readers the same description of a provision before choosing
+words or laying out a page. A printed word may span several
+nodes, as in “majority”. A role may have no words of its own in a shortened
+sentence. Store the links in both directions. Keep the assembly's library
+identity and source positions alongside the rule when available.
+
+For example, [`matching (district())`](../books/inquiry.law) asks the
+same question in the current and alternative records. The controlled
+page names the report once. Its [reader](../Law/Prose.lean) restores a
+pair. The register reader can name both sides. Give each side an identity
+even when a single phrase covers both. In the [grants example](../examples/properties/charter.law)
+the two questions are `passed(p)` and `passed(q)`. Collapsing these would
+lose the distinction between two applicants.
+
+The two readers should agree on those identities for every common example,
+including after renaming a library, permuting two fields and reusing a
+variable name in disjoint scopes. Keep the check level visible. A parsed
+fragment can support inspection while a checked assembly can support an
+answer.
+
+### 2. Share constructions and give books a small vocabulary
+
+Try three reusable forms first. A classification puts an individual in
+a class. A relation connects two participants. An event supplies an actor,
+an object and complements. In a language adapter, the event can specify
+a verb, a subject field and prepositions for the other fields. The adapter
+can use the same entry for a main clause, a negative and a relative clause.
+Keep an explicit phrase for an idiom the grammar cannot yet build.
+
+A book should be able to select an existing sense, supply a local term or
+override an inherited reading for a particular edition. Record the choice
+and its origin. A [versioned legal concept](../library/legal) can carry
+defaults. Using the same word in two jurisdictions makes no claim of legal
+equivalence. A new language supplies its own constructions directly from
+the same roles. It need never translate through English.
+
+An authoring tool could prefill the declaration and suggest a sense from
+names and nearby uses. Show the proposal in several real calls and in a
+case with two participants exchanged. Accepting it should save the small
+reusable choice, leaving sentence composition automatic.
+
+Test on a new book by adding only lexical data. Count the entries, special
+cases and minutes needed. Keep a proposed annotation only when it prevents
+a documented mistake or saves repeated work on unseen material.
+
+### 3. Compose the whole provision
+
+Plan the conclusion and the conditions together. A definition, a duty,
+a permission and a finding about another claim need different openings.
+Keep the scope of “unless”, “only if”, negation, alternatives, counts and
+dates explicit. Use numbered lists for alternatives with separate grounds
+and tables for repeated tests with different amounts.
+
+A binder can introduce a participant in a relative clause. Moving an
+ordinary conjunct into the position of an antecedent can change the law.
+Require a structural expansion for each permitted rewrite. A statement
+that evidence establishes a claim must preserve the distinction between
+[mentioning and testing it](../views/README.md#mention-a-claim).
+
+### 4. Shorten only where a reader can follow
+
+Track the live referents in each branch. An earlier mention can license
+“it” when only one plausible antecedent remains. If two items compete,
+repeat the distinguishing noun phrase. A single variable in a clause
+does not imply a unique owner in the world. Introducing “the owner” from
+a relation may require existence and uniqueness for this item and time.
+
+Inflect after choosing the construction and the referring expressions.
+Use the grammatical features of the noun actually printed. Morphological
+tools can suggest forms for review. They cannot choose a legal sense,
+tense or actor. Keep a complete path back from an omitted argument to its
+antecedent and the unshortened text.
+
+### 5. Test what people understand
+
+Keep the editable controlled version on its existing recovery check.
+Check a richer layout before printing and keep its annotations beside the
+text. Require exact links for every stated or inherited role and logical
+operator. An unavailable construction should leave an explicit reading.
+A stale vocabulary contract should stop a controlled publication with a
+diagnostic.
+
+Then give independent readers unseen provisions without highlighting.
+Ask them to decide paired cases that differ in one feature. Exchange
+the requester and addressee, change one of two witnesses, move a date
+onto the boundary, or keep the finding while changing the fact. Check
+the expected distinction against the formal book. Compare the explicit
+and natural versions for wrong answers, uncertainty and ease of reading.
+Repeat with a third language before fixing a permanent interchange format.
+
+A fluent sentence that regularly produces the wrong answer blocks that
+construction. A correct sentence that still sounds like code needs more
+linguistic work. Both outcomes teach more than a count of replaced names.

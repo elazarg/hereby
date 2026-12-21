@@ -83,6 +83,23 @@ selects word forms after that comparison. The normal checks for visible
 origins still run. Use `node checks/test-provisions.mjs` to try the
 constructions on two independent vocabularies.
 
+For a witness or a local `some`, the [subject planner](subjects.mjs)
+can introduce the subject directly. In [the inspection vocabulary](inspection)
+`subject visited` designates field 2, whereas `subject signed` designates
+field 1. `inspect --structure` exports the enabled `subjects` in each
+language. Store them as a name-to-slot map alongside that language's
+dictionary. A dictionary line can exist even when its column says `-`.
+Missing slot information leaves the wording explicit.
+
+Supply a noun's `introduce` and optionally its `relative` as in the
+[examiner forms](inspection.forms.json). The latter licenses a positive
+description of one participant who must also satisfy the next condition.
+Two independent scopes introduce the noun twice. Competing referents
+inside the description, a reflexive, and identical introductions for
+different sorts all prevent this shortening. Use
+`node checks/test-subjects.mjs --show` to see the two languages before
+the typographic joining of Hebrew prepositions.
+
 Another construction needs only the existing named vocabulary.
 [A fixed participant](identity.mjs) can be named in the heading and
 every call when a single unscoped ground starts by equating a role with

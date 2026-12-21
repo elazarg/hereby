@@ -10,6 +10,7 @@ owner | $2 is an owner of $1 for purposes of this law | $2 נחשב לבעל $1 
 !owner | $2 is not an owner of $1 for purposes of this law | $2 אינו נחשב לבעל $1 לעניין חוק זה
 handover(item:Item, sender:Person, recipient:Person) | $(sender) handed $(item) to $(recipient) | $(sender) מסר את $(item) לידי $(recipient)
 presumed_abandonment | the circumstances justify presuming that $2 gave up $1 because of its low value | בנסיבות העניין יש להניח כי $2 התייאש מן $1 מחמת מיעוט שוויה
+subject returned_to | 1 | 1
 returned_to(sender:Person, i:Item, recipient:Person) | $(sender) returned $(i) to $(recipient), one of its owners | $(sender) השיב את $(i) לידי $(recipient), אחד מבעליה
 owner_received | $2 received $1 back as an owner | $2 קיבל את $1 בחזרה בתור אחד מבעליה
 finder_returned_to | the finder returned $1 to $2, one of its owners | המוצא השיב את $1 לידי $2, אחד מבעליה

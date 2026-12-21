@@ -13,6 +13,9 @@ from reader_data import bundle, payload_of
 ASSETS = Path(__file__).resolve().parent
 LAW = ASSETS.parent / ".lake/build/bin/law"
 BOOKS = [
+    ("inspection", "Inspection payments", "examples/reading/inspection.law",
+     "Ada visits the port and Bo signs its report. No one else visits or signs. "
+     "Which payments are due? What changes if Ada signs as well?"),
     ("drive", "Permission to drive", "examples/reading/drive.law",
      "Try an exempt bus that Bo owns and Ari does not. Can Ari drive it? "
      "Switch editions. Only the parentheses in the rule have changed."),
@@ -57,6 +60,10 @@ def write(folder, name, text):
 
 def edition(folder, name, path, *flags, terms=None, forms=None):
     terms = terms or "views/" + name
+    if forms is None:
+        candidate = Path("views", name + ".forms.json")
+        if candidate.is_file():
+            forms = candidate
     source = run(LAW, *flags, "source", path)
     audit = json.loads(run(LAW, *flags, "audit", path, "--json"))
     result = {"source": source, "styles": {}, "explore": json.loads(run(LAW, *flags, "explore", path)),
@@ -129,7 +136,7 @@ def build(folder, name, title, path, note):
     if name == "drive":
         editions = []
         for book in (path, "examples/reading/wider.law"):
-            item = edition(folder, name, book, forms="views/drive.forms.json")
+            item = edition(folder, name, book)
             answers(item, book, [("Ari may drive the bus", "may_drive(Ari,Bus)"),
                                  ("Bo may drive the bus", "may_drive(Bo,Bus)")],
                     findings=[("ari_owns_bus", "Ari owns the bus"), ("bo_owns_bus", "Bo owns the bus"),
@@ -153,6 +160,12 @@ def build(folder, name, title, path, note):
         path = "Law/Examples/" + name.title() + ".lean"
     else:
         item = edition(folder, name, path, terms="@" if name in {"sentencing", "charges"} else None)
+        if name == "inspection":
+            answers(item, path, [
+                ("A grant is due for the port", "grant(port)"),
+                ("A rebate is due for the port", "rebate(port)")],
+                findings=[("visit_Ada", "Ada visited the port"), ("visit_Bo", "Bo visited the port"),
+                          ("sign_Ada", "Ada signed the report"), ("sign_Bo", "Bo signed the report")])
         if name == "sentencing":
             item["start"] = dict(relation="available", watch=["floor_reversal", "ceiling_reversal", "comparable"],
                 initialReading="completed")

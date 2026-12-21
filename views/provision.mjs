@@ -37,11 +37,11 @@ export function expandsTo(plan,rule) {
   return JSON.stringify(body)===JSON.stringify(clause.body.node);
 }
 
-function lexicalEntry(lexicon,key) {
+export function lexicalEntry(lexicon,key) {
   return lexicon && Object.hasOwn(lexicon,key) ? lexicon[key] : undefined;
 }
 
-function lexicalForm(word) {
+export function lexicalForm(word) {
   return typeof word==='string' && word.trim() && !/[‹›\r\n]/.test(word);
 }
 

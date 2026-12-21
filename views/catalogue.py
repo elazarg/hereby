@@ -50,6 +50,7 @@ TOPICS = {
         ("preemption", "חובות סותרות", "Can a manufacturer comply with two duties whatever another party does?", "preemption"),
     ]),
     "evidence": ("Evidence and proof", [
+        ("inspection", "תשלומים בעד ביקורת", "Must the examiner who visited the site also sign the report?", None),
         ("survivorship", "חזקת הישרדות", "Who is deemed to have survived when the order of deaths is unknown?", "survival"),
         ("survival", "הוכחת סדר הפטירות", "Does a disputed letter change what the evidence establishes?", "survival"),
         ("hearsay", "עדות שמיעה", "Can one statement be admitted for one purpose and barred for another?", "hearsay"),

@@ -2,7 +2,7 @@
 
 The publication target is a [`Law.Book`](../Law/Syntax.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare 25 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script builds the guided examples and embeds a compiled program for each edition. The explorer runs those programs locally, including when the browser is offline.
+To compare 26 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script builds the guided examples and embeds a compiled program for each edition. The explorer runs those programs locally, including when the browser is offline.
 
 To publish a book for another machine, see [Publish once, read offline](interface.md). It covers the versioned JSON format and the portable Python renderer.
 
@@ -11,6 +11,13 @@ To publish a book for another machine, see [Publish once, read offline](interfac
 A plain book link opens the automatic projection of the rules in the book's own language. The fifteen examples with cited passages offer **Source** for comparison. The running title identifies the layer. Print uses the paper alone. The menu **…** includes size, the book list, definition lookup, checks on wording and the formal record.
 
 **Definitions** opens a side panel or a drawer on a small screen. The builder uses each rule's component of origin to separate the main book from shared definitions, interpretations and record assumptions. When an example consists of an imported rule and an implementation, the main document shows the results that other rules do not call. In **#council**, this keeps the voting rule on the page. Follow “the electorate” to see who counts.
+
+In **#inspection**, read the two payment rules. Could a visit by Ada
+and a signature by Bo suffice? Use **Explain** on “signed” in each
+sentence and follow the examiner back to its introduction. Then open
+**#inspection?ask=grant(port)&ask=rebate(port)** and select the row
+where the payments differ. The example comes from the rule model.
+Both predicates talk about an examiner, in different argument positions.
 
 The menu button opens a browsing tree. Expand a region, then a book, to reach its numbered rules. The active edition supplies the rule links. Move the panel to the other side with its header button or **…** → **Browsing panel**. The side is a browser preference shared across books and languages. On a wide screen the tree can stay open as you read. On a phone it closes after navigation.
 

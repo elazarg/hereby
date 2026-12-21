@@ -165,6 +165,7 @@ function conditionGroup(t,accept){
 // of a top-level conjunction. The leading positive calls must introduce
 // all the witnesses. Never split a nested test or a shared subject.
 function bindingBoundary(block){
+  if(block.introduced)return;
   const {parts,origin}=block;
   const ids=parts.filter(p=>p.kind==='role'&&p.node.startsWith(origin+'.w.')).map(p=>p.node);
   if(!ids.length)return;

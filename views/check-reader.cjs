@@ -107,6 +107,26 @@ async function run(browser){
   await page.selectOption('#language','he');
   assert.match(await wording(),/אם הרכב בבעלות האדם וכן הרכב רשום, או אם הרכב פטור/);
   await page.selectOption('#language','en');
+  await go('inspection');
+  assert.match(await wording(),/if an examiner who visited the site signed the report/);
+  assert.match(await wording(),/if an examiner visited the site and an examiner signed/);
+  await page.selectOption('#language','he');
+  assert.match(await wording(),/אם בוחן שביקר באתר חתם על הדוח הנוגע לאתר/);
+  assert.match(await wording(),/אם בוחן ביקר באתר ובוחן חתם/);
+  await click('#insight');
+  await click('#text [lang=he] [data-node="r0.c0.body.r"]');
+  assert.equal(await page.innerText('#code'),'signed(p, x)');
+  assert.match(await page.innerText('#wording'),/אותו משתתף/);
+  await click('#slots .inherited button');
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.node),'r0.c0.w.0');
+  await page.keyboard.press('Escape');
+  await click('#text [lang=he] [data-node="r1.c0.body.r.r"]');
+  assert.match(await page.innerText('#wording'),/במשתתפים שונים/);
+  assert.match(await page.innerText('#wording'),/subject signed/);
+  await click('#slots .inherited button');
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.node),'r1.c0.body.r.l');
+  await page.keyboard.press('Escape');
+  await page.selectOption('#language','en');
   // Check the reachable signatures independently, including repeated calls,
   // recursion, constants and roles inherited from other phrases.
   const linksChecked=await page.evaluate(()=>{
@@ -333,6 +353,9 @@ async function run(browser){
   await page.waitForSelector('#relationships code');
   assert.equal(await page.innerText('#relationships code'),'returned_to(sender, i, recipient)');
   assert.equal(await page.innerText('#code'),'returned_to_owner(finder, i)');
+  await go('lost?rule=finder_returned_to');
+  await page.waitForSelector('#supplement [lang=he] [data-node="r15.c0.body.r"]');
+  assert.match(await page.innerText('#supplement'),/אדם שמצא ונטל את האבידה השיב את האבידה לידי המקבל/);
   await go('lost');
   await page.waitForSelector('#popup',{state:'hidden'});
   assert.match(await page.innerText('#text'),/האבידה, זולת אם/);

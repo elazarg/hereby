@@ -1,0 +1,10 @@
+{
+  "en": {"nouns": {
+    "the sender": {"introduce": "a person"},
+    "the person who took the item": {"introduce": "a person", "relative": "who"}
+  }},
+  "he": {"nouns": {
+    "המוסר": {"introduce": "אדם"},
+    "נוטל האבידה": {"introduce": "אדם", "relative": "ש"}
+  }}
+}

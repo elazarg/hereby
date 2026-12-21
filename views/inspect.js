@@ -582,6 +582,7 @@ function describe(word){
     const panel=byId('wording');
     panel.hidden=false;
     if(p.restriction)add(panel,'div',t('restriction',lang));
+    if(p.binding)setLanguage(add(panel,'div',t(p.binding,lang)),lang);
     add(panel,'small',t('fullForm',lang));
     setLanguage(add(panel,'div',p.expanded),lang);
     if(p.formSource)add(panel,'div',p.formSource,'entry').dir='ltr';

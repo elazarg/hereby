@@ -22,6 +22,10 @@ const path=join(dir,'scope.law');
 const run=(op,...args)=>JSON.parse(execFileSync('.lake/build/bin/law',[op,path,...args],{encoding:'utf8'}));
 const answer=name=>run('ask',name+'(port)','--full-json');
 const fields=['va','vb','sa','sb'];
+// The reading example declares the signer first, the visitor last.
+// Its independent binders intentionally share even their spelling.
+const projected=['grant','rebate'].map(name=>JSON.parse(execFileSync('.lake/build/bin/law',
+  ['ask','examples/reading/inspection.law',name+'(port)','--full-json'],{encoding:'utf8'})));
 function evaluate(tree,w){
   if(typeof tree==='boolean')return tree;
   assert(Object.hasOwn(w,tree.finding));
@@ -57,6 +61,8 @@ try{
       const one=evaluate(joint.condition,record),two=evaluate(separate.condition,record);
       assert.equal(one,evaluate(inlineJoint.condition,record));
       for(const r of [inlinePair,mixed])assert.equal(two,evaluate(r.condition,record));
+      const renamed={visit_Ada:record.va,visit_Bo:record.vb,sign_Ada:record.sa,sign_Bo:record.sb};
+      assert.deepEqual(projected.map(r=>evaluate(r.condition,renamed)),[one,two]);
       if(one!==two)different++;
     }
     assert.equal(admitted,size);

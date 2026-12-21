@@ -122,6 +122,7 @@ def add_language(edition, language, doc):
     styles = variants(doc, origins, language)
     if "structure" in doc:
         styles["mentions"] = doc["mentions"]
+        styles["subjects"] = dict(doc.get("subjects", []))
     edition.update(shared)
     edition[language] = doc["blocks"]
     edition["styles"][language] = styles

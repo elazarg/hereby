@@ -3,7 +3,8 @@ import re
 
 FORMAT = "hereby.projection/1"
 MARKER = re.compile(r"(?:<!--|/\*)(/?)share:([a-z]+)(?:-->|\*/)\n?")
-READING = ("scope.mjs", "reading.mjs", "identity.mjs", "wording.mjs", "provision.mjs", "realization.mjs")
+READING = ("scope.mjs", "reading.mjs", "identity.mjs", "wording.mjs", "provision.mjs",
+           "declarations.mjs", "subjects.mjs", "realization.mjs")
 
 
 def reading_script(root):

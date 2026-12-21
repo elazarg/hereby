@@ -1,0 +1,10 @@
+language | en | he
+role x Site | the site | האתר
+role p Examiner | the examiner | הבוחן
+noun role x | singular | definite
+subject visited | 2 | 2
+subject signed | 1 | 1
+visited(site:Site, examiner:Examiner) | $(examiner) visited $(site) | $(examiner) ביקר ב־$(site)
+signed(examiner:Examiner, site:Site) | $(examiner) signed the report for $(site) | $(examiner) חתם על הדוח הנוגע ל־$(site)
+grant(x:Site) | a grant shall be paid for $(x) | ישולם מענק בעד $(x)
+rebate(x:Site) | a rebate shall be paid for $(x) | ישולם החזר בעד $(x)

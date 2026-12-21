@@ -1,0 +1,14 @@
+# Two schemes for the same site. Each site has one report.
+type Site = port
+type Examiner = Ada, Bo
+input visited(site:Site, examiner:Examiner) open
+input signed(examiner:Examiner, site:Site) open
+vary visited(port,Ada) = visit_Ada
+vary visited(port,Bo) = visit_Bo
+vary signed(Ada,port) = sign_Ada
+vary signed(Bo,port) = sign_Bo
+
+define grant(x:Site)
+  under "Joint inspection" for p:Examiner if visited(x,p) and signed(p,x)
+define rebate(x:Site)
+  under "Independent checks" if some p:Examiner (visited(x,p)) and some p:Examiner (signed(p,x))

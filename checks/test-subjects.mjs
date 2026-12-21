@@ -1,0 +1,137 @@
+// Use the same sentence planner for a leading witness, a local
+// quantifier, and two unrelated quantifiers that shadow the same name.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {readingIndex} from '../views/reading.mjs';
+import {checkedLayout,linkProjection} from '../views/wording.mjs';
+import {distinctIntroductions,subjectsMatch,subjectPlan} from '../views/subjects.mjs';
+import {composeProvisions} from '../views/realization.mjs';
+
+const a=['x','Agent'], v=['role','x'], o=['role','item'];
+const left=['call','receive',[o,v]],right=['call','sign',[v,o]];
+const some=expr=>['some',...a,expr];
+const both=['and',left,right], separate=['and',some(left),some(right)];
+const make=(body=both,witnesses=[a])=>({label:'One',witnesses,body});
+const frame=([,name])=>({
+  position:name==='receive'?1:0,
+  roles:name==='receive'?[['thing','Object'],['to','Agent']]:[['by','Agent'],['thing','Object']]
+});
+for (const clause of [make(),make(some(both),[]),make(separate,[]),make(left),make(some(right),[])]) {
+  const plan=subjectPlan(clause,frame);
+  assert(subjectsMatch(plan,clause));
+  assert(!subjectsMatch(plan,{...clause,label:'Another'}));
+  assert(!subjectsMatch(plan,make(['or',left,right])));
+  for (const edit of [
+    g=>g.path+='x',g=>g.main.path+='.r',g=>g.main.name='revoke',
+    g=>g.main.position=1-g.main.position,g=>g.main.frame.roles[g.main.position][1]='Unknown',
+    g=>g.field[0]='y',g=>g.main.args[0]=['value','item']
+  ]) {
+    const changed=structuredClone(plan);
+    edit(changed.groups[0]);
+    assert(!subjectsMatch(changed,clause));
+  }
+}
+const pair=subjectPlan(make(separate,[]),frame);
+assert(distinctIntroductions(pair.groups,['a judge','a judge']));
+const benches=['District','Appeal'].map(sort=>({field:['j',sort]}));
+assert(!distinctIntroductions(benches,['a judge',' A  Judge ']));
+assert(!distinctIntroductions(benches,['שופט','שופט']));
+assert(distinctIntroductions(benches,['a district judge','an appellate judge']));
+assert(!subjectsMatch(pair,make(some(both),[])));
+assert(!subjectsMatch(pair,make()));
+assert(!subjectsMatch({...pair,groups:pair.groups.slice().reverse()},make(separate,[])));
+for (const clause of [make(['or',left,right]),make(['not',left]),make(['every',...a,both],[]),
+  make(['and',some(left),right],[]),make(['and',left,['not',right]]),
+  make(['and',left,['call','sign',[['role','y'],o]]]),make(['call','sign',[v,v]]),
+  make(both,[a,['y','Agent']]),make(both,[])]) assert.equal(subjectPlan(clause,frame),undefined);
+assert.equal(subjectPlan(make(),()=>null),undefined);
+assert.equal(subjectPlan(make(),node=>({...frame(node),position:0})),undefined);
+assert.equal(subjectPlan(make(),frame,()=>true),undefined);
+
+function exercise(path,terms,formsFile,expected) {
+  const forms=JSON.parse(readFileSync(formsFile));
+  for (const lang of ['en','he']) {
+    const doc=JSON.parse(execFileSync('.lake/build/bin/law',
+      ['inspect',path,lang,terms,'--styles','--structure'],{maxBuffer:4e6}));
+    const index=readingIndex(doc.structure),dictionary=Object.fromEntries(doc.dictionary);
+    const style={dictionary,subjects:Object.fromEntries(doc.subjects),versions:{'':[]}};
+    const edition={[lang]:doc.blocks,structure:doc.structure,forms,styles:{[lang]:style}};
+    for (const [keys,patches] of doc.variants) {
+      const blocks=doc.blocks.slice();
+      for (const [i,b] of patches) blocks[i]=b;
+      const projection=linkProjection(index,blocks,doc.mentions);
+      const render=(ed=edition,shorten=true)=>composeProvisions(projection,blocks,ed,lang,{shorten});
+      assert(!render(edition,false).some(b=>b.introduced));
+      assert(!render({...edition,forms:null}).some(b=>b.introduced));
+      const result=checkedLayout(projection,render());
+      assert.equal(result.restored.size,0);
+      const sentences=result.blocks.filter(b=>b.introduced);
+      const text=sentences.map(b=>b.parts.slice(1).map(p=>p.text).join('').replace(/[‹›]/g,'').trim());
+      assert.deepEqual(text,expected[lang],keys.join(', '));
+      if (process.argv.includes('--show') && keys.length===3) console.log(text.join('\n'));
+      for (const block of sentences) {
+        const clause=index.byId.get(block.origin);
+        for (const p of block.parts) {
+          if (p.kind!=='implicit') continue;
+          const arg=index.byId.get(p.node);
+          assert.equal(arg.target,p.antecedent);
+          assert(result.words(arg.id).some(w=>w.text.trim() && result.meaning(w).includes(arg)));
+          assert(block.parts.some(w=>w.node===arg.target&&w.kind==='role'));
+        }
+        for (const arg of clause.witnesses) assert(result.words(arg.id).some(w=>w.text.trim()));
+        assert(!result.silent.has(block));
+      }
+      // Authorities are separate. Positional wording or a missing
+      // subject entry cannot justify lifting that slot out of a call.
+      if (terms==='views/inspection') {
+        for (const key of ['subject signed','visited']) {
+          const copy=structuredClone(edition);
+          copy.styles[lang].dictionary[key]={key:'visited'};
+          if(key.startsWith('subject'))delete copy.styles[lang].dictionary[key];
+          assert(!render(copy).some(b=>b.introduced));
+        }
+        const copy=structuredClone(edition);
+        copy.styles[lang].subjects.signed=2;
+        assert(!render(copy).some(b=>b.introduced));
+        copy.styles[lang].subjects=style.subjects;
+        copy.structure.types={sorts:[['Examiner',['role','Person']],['Site',['role','Person']]]};
+        assert.deepEqual(render(copy).filter(b=>b.introduced).map(b=>b.origin),['r1.c0']);
+        copy.structure=doc.structure;
+        for (const noun of Object.values(copy.forms[lang].nouns)) delete noun.relative;
+        assert.deepEqual(render(copy).filter(b=>b.introduced).map(b=>b.origin),['r1.c0']);
+        const other=structuredClone(render());
+        const term=other[3].parts.find(p=>p.kind==='implicit');
+        term.antecedent='r1.c0.body.r.l';
+        assert.throws(()=>checkedLayout(projection,other),/antecedent/);
+      }
+    }
+  }
+}
+const payments={
+  en:['an examiner who visited the site signed the report for the site.',
+      'an examiner visited the site and an examiner signed the report for the site.'],
+  he:['בוחן שביקר ב־האתר חתם על הדוח הנוגע ל־האתר.',
+      'בוחן ביקר ב־האתר ובוחן חתם על הדוח הנוגע ל־האתר.']
+};
+exercise('examples/reading/inspection.law','views/inspection','views/inspection.forms.json',payments);
+// A dictionary location is not a license. Here both languages have
+// exactly the same source rows but only one declares a subject.
+const tmp=mkdtempSync(join(tmpdir(),'hereby-words-'));
+try {
+  const file=join(tmp,'terms');
+  writeFileSync(file,readFileSync('views/inspection','utf8')
+    .replace(/^(subject [^|]+\| \d+ \| )\d+$/gm,'$1-'));
+  exercise('examples/reading/inspection.law',file,'views/inspection.forms.json',{...payments,he:[]});
+} finally {
+  rmSync(tmp,{recursive:true,force:true});
+}
+exercise('examples/parts/lost.parts','@','views/lost.forms.json',{
+  en:['a person returned the lost item to the recipient, one of its owners.',
+      'a person who took possession of the lost item on finding it returned the lost item to the recipient, one of its owners.'],
+  he:['אדם השיב את האבידה לידי המקבל, אחד מבעליה.',
+      'אדם שמצא ונטל את האבידה השיב את האבידה לידי המקבל, אחד מבעליה.']
+});
+console.log('Subject gaps restored at the same fields and binders across inspection and return.');

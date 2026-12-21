@@ -108,13 +108,15 @@ byId('hideTerms').onchange=evt=>{
 function traceWording(p,lang) {
   const panel=byId('wording');
   panel.replaceChildren();
-  panel.hidden=!p.change;
-  if(!p.change)return;
-  add(panel,'small',p.change.rules.map(k=>wordingRules[k]).join(' · '));
-  const phrase=add(panel,'div',p.change.expanded);
-  setLanguage(phrase,lang);
+  panel.hidden=!p.change&&!p.lexicalKeys;
+  if(panel.hidden)return;
+  if(p.change){
+    add(panel,'small',p.change.rules.map(k=>wordingRules[k]).join(' · '));
+    const phrase=add(panel,'div',p.change.expanded);
+    setLanguage(phrase,lang);
+  }
   const entries=styledEdition.styles[lang].dictionary;
-  for(const key of p.change.keys){
+  for(const key of new Set([...(p.change?.keys??[]),...(p.lexicalKeys??[])])){
     const row=entries[key];
     const line=add(panel,'div',row.file+' · line '+row.line+' · '+row.key,'entry');
     line.dir='ltr';

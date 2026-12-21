@@ -303,6 +303,33 @@ Require a structural expansion for each permitted rewrite. A statement
 that evidence establishes a claim must preserve the distinction between
 [mentioning and testing it](../views/README.md#mention-a-claim).
 
+**One examiner or two.** The [inspection book](../examples/reading/inspection.law)
+generates two conditions over the same four findings.
+
+> An examiner who visited the site signed the report for the site.
+>
+> An examiner visited the site and an examiner signed the report for the site.
+
+The first requires a common participant. In the second, the same person
+may do both things, but a visit by Ada and a signature by Bo suffice.
+Both local variables are spelled `p`. The [planner](../views/subjects.mjs)
+restores the subject to each predicate's declared field and the binder to
+its own scope. It accepts a leading witness or one or two local existential
+conditions. A change of scope or a competing subject leaves the explicit
+wording available. This also distinguishes a return by the finder from
+receipt by an owner in the [lost property example](../cases/il-lost/parties.law).
+
+```sh
+law contrast examples/reading/inspection.law 'grant(port)' 'rebate(port)'
+```
+
+Three answer pairs occur. Only the rebate can be due on its own. The
+[independent encoding](../examples/challenges/scope.law) names the
+intermediate steps and puts the signer in a different field. The
+[replay](../checks/test-witness-scope.mjs) checks every setting against
+that encoding. Whether readers infer the intended dependency remains a
+separate test.
+
 ### 4. Shorten only where a reader can follow
 
 **First use.** Selecting a role can take the reader to a phrase carrying

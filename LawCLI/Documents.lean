@@ -69,7 +69,10 @@ def project (read : Reader) (file lang terms : String) (flags : List String) (in
     -- choice alongside the tree, never among the book's actual calls.
     let mentions := v.mentions.map fun (key,m) =>
       (key,Json.mkObj [("name",toJson m.name),("sorts",toJson m.sorts),("slots",toJson m.slots)])
-    pure [("structure",← IO.ofExcept (Structure.document book)),("mentions",toJson mentions)]
+    -- The dictionary locates rows even when this language opts out.
+    -- Only a checked subject slot licenses a grammatical omission.
+    pure [("structure",← IO.ofExcept (Structure.document book)),("mentions",toJson mentions),
+      ("subjects",toJson v.subjects)]
     else pure []
   let variants ← if flags == ["--styles"] then IO.ofExcept (v.variants book blocks) else pure []
   Serialization.write (Json.mkObj ([("page",toJson page),("blocks",toJson blocks),

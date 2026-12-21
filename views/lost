@@ -15,7 +15,8 @@ timely_notice(reporter:Person, item:Item, recipient:Institution) | the first rep
 authority_request(requester:Institution, item:Item, addressee:Person) | $(requester) demanded delivery of $(item) from $(addressee) | $(requester) דרשה מ־$(addressee) למסור לה את $(item)
 !authority_request(requester:Institution, item:Item, addressee:Person) | $(requester) has not demanded delivery of $(item) from $(addressee) | $(requester) לא דרשה מ־$(addressee) למסור לה את $(item)
 finder_reported(finder:Person, i:Item, authority:Institution) | $(finder) notified $(authority) about $(i) | $(finder) הודיע ל־$(authority) על $(i)
-original_finder | $2 took possession of $1 on finding it | $2 מצא ונטל את $1
+subject original_finder | 2 | 2
+original_finder(i:Item, finder:Person) | $(finder) took possession of $(i) on finding it | $(finder) מצא ונטל את $(i)
 took | the record shows that $2 took $1 upon finding it | לפי הרישום $2 מצא ונטל את $1
 found_on | the record places the finding of $1 on the premises of $2 | לפי הרישום $1 נמצאה ברשותו של $2
 delivery_request(requester:Person, item:Item, addressee:Person) | $(requester) requested delivery of $(item) from $(addressee) | $(requester) דרש מאת $(addressee) את מסירת $(item)

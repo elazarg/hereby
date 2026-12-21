@@ -403,6 +403,14 @@ the wrong event or assign the wrong word to a correctly named participant.
 See the [plan for readable law](../docs/naturalization.md) for how to test
 those choices.
 
+The [collection test](../checks/test-reading.mjs) checks for a signature
+on each full positive and negative predicate row with two fields of the
+same sort. This includes rows that acquire two people through a context
+such as [donor and recipient](../examples/contexts/gifts.parts). The
+publisher checks the field order against the assembled declaration.
+Positional phrases remain available to other books. A signature cannot
+disambiguate two legal interpretations of the same relationship.
+
 ### Mention a claim
 
 Three rows from [survivorship](survivorship) distinguish an assertion from a mention.

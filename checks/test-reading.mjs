@@ -12,6 +12,23 @@ const law=(...args)=>execFileSync('.lake/build/bin/law',args,{encoding:'utf8',ma
 const tree=path=>JSON.parse(law('structure',path,'--origins'));
 const stats={editions:0,calls:0,pages:0};
 
+// A convention for the published examples. Both the bare and signed
+// forms remain valid for other books. A signed row is independently
+// checked against the declaration by the controlled publisher.
+function checkRepeatedRoles(index,dictionary,seen=new Set()) {
+  for (const {name,roles} of [...index.inputs,...index.rules]) {
+    if (new Set(roles.map(([,sort])=>sort)).size===roles.length) continue;
+    for (const key of [name,'!'+name]) {
+      if (!Object.hasOwn(dictionary,key)) continue;
+      const source=dictionary[key],where=source.file+':'+source.line;
+      assert(roles.every(([field])=>field) && source.key.includes('('),
+        where+' · name the fields of '+key+' because two arguments share a type');
+      seen.add(where);
+    }
+  }
+  return seen;
+}
+
 function checkSource(index) {
   ++stats.editions;
   stats.calls+=index.calls.length;
@@ -88,6 +105,10 @@ function test() {
   assert.equal(law('ask',base+'.law','split(Ada,Ring)').trim(),'always');
   assert.equal(law('ask',base+'.law','matched(Ada,Ring)').trim(),'never');
   const [hand,tell]=idx.calls.filter(c=>c.source.origin==='r0.c0');
+  for (const key of ['handed','!handed']) {
+    const source={key,file:base+'.terms',line:6};
+    assert.throws(()=>checkRepeatedRoles(idx,{[key]:source}),/roles.terms:6.*share a type/);
+  }
   assert.deepEqual([hand.args[2].field,tell.args[1].field],['recipient','recipient']);
   assert.equal(hand.args[2].name,tell.args[1].name);
   assert.notEqual(hand.args[2].target,tell.args[1].target);
@@ -179,13 +200,17 @@ function test() {
 }
 
 function collection(file) {
+  const signed=new Set();
   for (const book of JSON.parse(readFileSync(file)).content) for (const ed of book.editions) {
     const idx=readingIndex(ed.structure);
     checkSource(idx);
-    for (const [lang,style] of Object.entries(ed.styles))
+    for (const [lang,style] of Object.entries(ed.styles)) {
+      checkRepeatedRoles(idx,style.dictionary,signed);
       for (const edits of Object.values(style.versions))
         page(idx,ed[lang],edits.map(([i,j])=>[i,style.blocks[j]]),style.mentions);
+    }
   }
+  console.log(signed.size+' vocabulary rows with repeated types checked against field names.');
 }
 if (process.argv.length>2) collection(process.argv[2]);
 else test();

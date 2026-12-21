@@ -1,5 +1,5 @@
 language | en | he
 role survivor Person | the first person | האדם הראשון
 role other Person | the second person | האדם השני
-order_claim | $1 states that {actually_survived $2 $3} | לפי $1, {actually_survived $2 $3}
+order_claim(issue:Issue, survivor:Person, other:Person) | $(issue) states that {actually_survived $(survivor) $(other)} | לפי $(issue), {actually_survived $(survivor) $(other)}
 died | $1 died at $2 | $1 מת בזמן $2

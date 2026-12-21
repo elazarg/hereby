@@ -7,10 +7,10 @@ passed | $1 passed the examination | $1 עבר את הבחינה
 resident | $1 lives in the district | $1 מתגורר במחוז
 proposed | the proposal awards a grant to $1 | ההצעה מזכה את $1 במענק
 !proposed | the proposal denies a grant to $1 | ההצעה שוללת מענק מ־$1
-unequal | the proposal favors $1 here over $2 in an alternative record with the same exam result | ההצעה מעדיפה את $1 כאן על פני $2 בתיעוד חלופי עם תוצאה זהה בבחינה
+unequal(p:Person, q:Person) | the proposal favors $(p) here over $(q) in an alternative record with the same exam result | ההצעה מעדיפה את $(p) כאן על פני $(q) בתיעוד חלופי עם תוצאה זהה בבחינה
 breach | the proposal violates the charter | ההצעה מפרה את החוקה
 suspended | the proposal is suspended | תחולת ההצעה מושהית
 !suspended | the proposal remains in force | ההצעה בתוקף
 payable | the grant is payable to $1 | יש לשלם את המענק לידי $1
-different | the proposal favors $1 over $2 despite matching on both facts | ההצעה מעדיפה את $1 על פני $2 למרות התאמה בשתי העובדות
+different(p:Person, q:Person) | the proposal favors $(p) over $(q) despite matching on both facts | ההצעה מעדיפה את $(p) על פני $(q) למרות התאמה בשתי העובדות
 personal | the two recorded facts cannot fully explain who receives a grant | שתי העובדות המתועדות אינן מסבירות במלואן מי זכאי למענק

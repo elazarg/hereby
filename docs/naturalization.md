@@ -105,6 +105,16 @@ a sense and maps the relevant fields once. It carries no clause ordering,
 scope, deadlines, exceptions or missing facts. A word such as “must” needs
 a corresponding normative meaning in the model.
 
+For example, `lost_property(item)` and `applies(item)` can have the same
+signature and different definitions. An item can meet the definition of
+lost property while a special law excludes it from this statute. The
+signature tells the checker which arguments are valid. The definitions
+determine the two answers. A noun entry can license “the item is lost
+property”. The second claim can read “the statute applies to the item”
+or “the item is subject to the statute”. Choosing between those sentences
+changes neither answer. A publisher can leave an unfamiliar name quoted
+until a reviewer supplies a reading.
+
 ## What works today
 
 - [Controlled publication](../views/README.md#name-the-participants) uses a
@@ -120,7 +130,9 @@ a corresponding normative meaning in the model.
   two `Person` fields and updating every call preserves the answers. The
   old positional vocabulary reverses parent and child and still reads back.
   A checked key catches the stale declaration. A reviewer must still check
-  that the words assign parenthood to the intended field.
+  that the words assign parenthood to the intended field. The example
+  collection now checks for this protection on every full predicate
+  row that has repeated types, including direct negatives.
 - The [example reader](../views/README.md#what-the-reader-can-shorten)
   can lay out a checked page as a provision, shorten some references and
   express some counts as majorities. These display changes keep links to

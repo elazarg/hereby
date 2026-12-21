@@ -1,12 +1,12 @@
 language | en | he
 role x Person | person A | אדם א
 role y Person | person B | אדם ב
-actually_survived | $1 died after $2 | $1 מת אחרי $2
+actually_survived(x:Person, y:Person) | $(x) died after $(y) | $(x) מת אחרי $(y)
 claim actually_survived Person Person | $1 survived $2 | $1 נותר בחיים אחרי $2
-survived | the law deems that {actually_survived $1 $2} | רואים כאילו {actually_survived $1 $2}
-established | the evidence establishes that {actually_survived $1 $2} | הוכח כי {actually_survived $1 $2}
-!established | the evidence does not establish that {actually_survived $1 $2} | לא הוכח כי {actually_survived $1 $2}
-elder | $1 is older than $2 | $2 צעיר יותר מ־$1
+survived(x:Person, y:Person) | the law deems that {actually_survived $(x) $(y)} | רואים כאילו {actually_survived $(x) $(y)}
+established(survivor:Person, other:Person) | the evidence establishes that {actually_survived $(survivor) $(other)} | הוכח כי {actually_survived $(survivor) $(other)}
+!established(survivor:Person, other:Person) | the evidence does not establish that {actually_survived $(survivor) $(other)} | לא הוכח כי {actually_survived $(survivor) $(other)}
+elder(older:Person, younger:Person) | $(older) is older than $(younger) | $(younger) צעיר יותר מ־$(older)
 value wife | the wife | האישה
 value husband | the husband | הבעל
 predeceased | $1 is deemed to have died before $2 | רואים את $1 כמי שמת לפני $2

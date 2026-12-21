@@ -12,11 +12,11 @@ faithful | $1 follows the original determination | $1 תואמת את ההכרע
 executes | $1 gives effect to the entry | $1 מבצעת את הרשום
 !executes | $1 departs from the entry | $1 חורגת מן הרשום
 authorized | the office may issue $1 | הלשכה רשאית לתת את $1
-original_available | $2 may consult the original held by $1 | $2 רשאי לעיין במקור שבידי $1
-original_report | $2 learns from the original held by $1 that payment was awarded | $2 למד מן המקור שבידי $1 שנפסק תשלום
+original_available(w:Officer, r:Officer) | $(r) may consult the original held by $(w) | $(r) רשאי לעיין במקור שבידי $(w)
+original_report(w:Officer, r:Officer) | $(r) learns from the original held by $(w) that payment was awarded | $(r) למד מן המקור שבידי $(w) שנפסק תשלום
 duplicate | a second copy of the entry awards payment | בעותק נוסף של הרישום מופיעה זכאות לתשלום
-safe | $2 can justify $3 on review of the work of $1 | $2 יכול להצדיק את $3 בבדיקת עבודתו של $1
-reliable | $2 can always issue the right order when reviewing $1 | $2 יכול תמיד לתת את ההוראה הנכונה בבדיקת עבודתו של $1
+safe(w:Officer, r:Officer, o:Order) | $(r) can justify $(o) on review of the work of $(w) | $(r) יכול להצדיק את $(o) בבדיקת עבודתו של $(w)
+reliable(w:Officer, r:Officer) | $(r) can always issue the right order when reviewing $(w) | $(r) יכול תמיד לתת את ההוראה הנכונה בבדיקת עבודתו של $(w)
 independent | independent review can always produce the right order | בדיקה עצמאית יכולה תמיד להביא להוראה הנכונה
 from_copy | two copies of the entry justify $1 | שני עותקים של הרישום מצדיקים את $1
 implements | the entry alone suffices to execute it by issuing $1 | די ברישום לבדו כדי לבצעו באמצעות $1

@@ -19,9 +19,9 @@ original_finder | $2 took possession of $1 on finding it | $2 מצא ונטל א
 took | the record shows that $2 took $1 upon finding it | לפי הרישום $2 מצא ונטל את $1
 found_on | the record places the finding of $1 on the premises of $2 | לפי הרישום $1 נמצאה ברשותו של $2
 delivery_request(requester:Person, item:Item, addressee:Person) | $(requester) requested delivery of $(item) from $(addressee) | $(requester) דרש מאת $(addressee) את מסירת $(item)
-found_on_others_premises | $1 found $2 on the premises of another person ($3) | $1 מצא את $2 ברשותו של אדם אחר ($3)
+found_on_others_premises(finder:Person, i:Item, occupier:Person) | $(finder) found $(i) on the premises of another person ($(occupier)) | $(finder) מצא את $(i) ברשותו של אדם אחר ($(occupier))
 on_premises | $1 was found on $2’s premises | $1 נמצאה ברשותו של $2
-occupier_request | $1 called on $3 to deliver $2 | $1 דרש מ־$3 למסור לידיו את $2
+occupier_request(occupier:Person, i:Item, finder:Person) | $(occupier) called on $(finder) to deliver $(i) | $(occupier) דרש מ־$(finder) למסור לידיו את $(i)
 received_by | $2 took possession of $1 | $2 קיבל את $1 לידיו
 returned_to_owner | $1 personally returned $2 as required | $1 השיב את $2 לבעליה
 finder_duty | $1 owes the duty under section 2(a) for $2 | על $1 חלה החובה שבסעיף 2(א) בעניין $2
@@ -30,8 +30,8 @@ finder.met | $1 fulfilled the duty under section 2(a) for $2 | $1 קיים את 
 finder.unmet | $1 has yet to fulfil the applicable duty under section 2(a) for $2 | $1 טרם קיים את חובתו לפי סעיף 2(א) בעניין $2
 may_hand_to_authority(finder:Person, i:Item, authority:Institution) | $(finder) may deliver $(i) to $(authority) | $(finder) רשאי למסור את $(i) ל־$(authority)
 must_hand_to_authority(finder:Person, i:Item, authority:Institution) | $(finder) must hand $(i) over to $(authority) | $(finder) חייב למסור ל־$(authority) את $(i)
-must_notify_occupier | $1 must notify $3 about $2 | $1 חייב להודיע ל־$3 על $2
-must_hand_to_occupier | $1 must deliver $2 to $3 | $1 חייב למסור את $2 ל־$3
+must_notify_occupier(finder:Person, i:Item, occupier:Person) | $(finder) must notify $(occupier) about $(i) | $(finder) חייב להודיע ל־$(occupier) על $(i)
+must_hand_to_occupier(finder:Person, i:Item, occupier:Person) | $(finder) must deliver $(i) to $(occupier) | $(finder) חייב למסור את $(i) ל־$(occupier)
 occupier_is_finder | $2 is deemed to be the finder of $1 | רואים את $2 כמי שמצא את $1
 noun role finder | singular | definite
 noun role occupier | singular | construct

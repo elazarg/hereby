@@ -188,8 +188,9 @@ def inspectClaims : IO Unit := do
   let wrong := terms.replace "claim actually_survived Person Person" "claim actually_survived Person Time"
   let v ← get (Prose.vocabulary "en" grammar wrong)
   expect (v.inspect short).toOption.isNone "claim accepted the wrong argument type"
-  for bad in ["unknown $1 $2","actually_survived $1","actually_survived $1 $1"] do
-    let changed := terms.replace "{actually_survived $1 $2}" ("{" ++ bad ++ "}")
+  for bad in ["unknown $(x) $(y)","actually_survived $(x)","actually_survived $(x) $(x)"] do
+    let changed := terms.replace "{actually_survived $(x) $(y)}" ("{" ++ bad ++ "}")
+    expect (changed != terms) "malformed claim test did not change a row"
     expect (Prose.vocabulary "en" grammar changed).toOption.isNone "malformed claim"
   IO.println "claims · separate truth and finding, both languages, negation, slots and signatures"
 

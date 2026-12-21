@@ -6,9 +6,9 @@ value accept | acceptance | קבלה
 value reject | rejection | דחייה
 recipient | $2 is the intended recipient of $1 | $2 הוא המקבל המיועד של $1
 donor | $2 is the donor of $1 | $2 הוא הנותן של $1
-response | $1 told $2 of $4 of $3 at $5 | $1 מסר ל־$2 הודעת $4 של $3 בזמן $5
+response(sender:Person, receiver:Person, item:דבר, reply:Reply, at:Time) | $(sender) told $(receiver) of $(reply) of $(item) at $(at) | $(sender) מסר ל־$(receiver) הודעת $(reply) של $(item) בזמן $(at)
 learned | $1 learned of $2 at $3 | ל־$1 נודע על $2 בזמן $3
-reasonable | the interval from $2 to $3 is judged reasonable for $1 | פרק הזמן בין $2 ל־$3 הוערך כסביר לגבי $1
+reasonable(item:דבר, start:Time, reply:Time) | the interval from $(start) to $(reply) is judged reasonable for $(item) | פרק הזמן בין $(start) ל־$(reply) הוערך כסביר לגבי $(item)
 communicated | the recipient notified the donor of $2 of $1 at $3 | המקבל מסר לנותן הודעת $2 של $1 בזמן $3
 expressed | $1 expressly accepted $2 | $1 הביע הסכמה לקבל את $2
 presumed | $1 is presumed to have accepted $2 | חזקה על $1 שהסכים לקבל את $2

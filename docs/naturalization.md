@@ -348,7 +348,7 @@ inside a positive event as “at some time”. It requires a time point, a
 single occurrence and a trailing time phrase in the chosen language.
 Its field can come first in the predicate. Changing the event to an
 assessment or using the time again disables that contraction. Inspect
-[the ratification example](https://elazarg.github.io/law/#agency?rule=ratified)
+[the ratification example](https://elazarg.github.io/hereby/#agency?rule=ratified)
 to see the time and the clause that binds it.
 
 ### 4. Shorten only where a reader can follow

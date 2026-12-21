@@ -113,7 +113,7 @@ def catalogue(books):
                 if not path.startswith("https://"):
                     if not (Path("cases") / path).is_file():
                         raise ValueError(f"missing excerpt {path}")
-                    path = "https://github.com/elazarg/law/blob/main/cases/" + path
+                    path = "https://github.com/elazarg/hereby/blob/main/cases/" + path
                 book.update(cite=cite, url=path)
             book["language"] = book.get("document", {}).get("lang", "en")
             for edition in book["editions"]:

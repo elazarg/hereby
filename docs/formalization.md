@@ -185,7 +185,7 @@ Ask who received the item and whose presumed abandonment is supported before dec
 
 Try `law forget examples/parts/lost.parts finder.met title.person`. The reported pair agrees on which items have a title holder. It disagrees on whether the finder fulfilled the duty for the wallet. The answers about each finder and item are useful downstream once the [rules for deriving them](../cases/il-lost/parties.law) are explicit.
 
-Try the [wallet interview](https://elazarg.github.io/law/#lost?interview=challenge) before reading the candidate definitions. After a match, decide one more case. If no candidate fits, save the answers and describe the missing distinction in the note. If several candidates agree, change the case menu. In this example adding a third owner separates a faulty tally from a panel vote. In [the trustee experiment](../experiments/populations/README.md) adding one more person can even *hide* an existing difference.
+Try the [wallet interview](https://elazarg.github.io/hereby/#lost?interview=challenge) before reading the candidate definitions. After a match, decide one more case. If no candidate fits, save the answers and describe the missing distinction in the note. If several candidates agree, change the case menu. In this example adding a third owner separates a faulty tally from a panel vote. In [the trustee experiment](../experiments/populations/README.md) adding one more person can even *hide* an existing difference.
 
 ### Whose conduct answers the question?
 
@@ -232,7 +232,7 @@ The [assembly](../examples/parts/lost.parts) now asks three distinct questions.
 2. **Content.** `qualifying_act(f,i)` tests `returned_to_owner(f,i) or (finder_reported(f,i,@IsraelPolice) and timely_notice(f,i,@IsraelPolice))`. The **same** notice triggers the delivery rules. A return needs no notice. A judgment of promptness cannot create a notice.
 3. **Performance.** The [shared definition](../library/performance.law) checks both applicability and conduct for the same subject. When the exception applies, even a voluntary return leaves both `finder.met(f,i)` and `finder.unmet(f,i)` false.
 
-The watch record varies the report recipient, promptness and demand independently. For the key, vary who returned it and whether the exception applies. For the wallet, vary joint title and each reading separately. Try the [guided example](https://elazarg.github.io/law/#lost?case=1), or run these after `lake build law`.
+The watch record varies the report recipient, promptness and demand independently. For the key, vary who returned it and whether the exception applies. For the wallet, vary joint title and each reading separately. Try the [guided example](https://elazarg.github.io/hereby/#lost?case=1), or run these after `lake build law`.
 
 ```sh
 law=.lake/build/bin/law

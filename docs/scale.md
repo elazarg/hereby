@@ -29,7 +29,7 @@ In one pair the board selects water in year six. Water is published in one recor
 
 ## Where the work occurs
 
-The [original evaluator](https://github.com/elazarg/law/blob/e626387/Law/Decision.lean) already had this guard. [Decision.maxParameters](../Law/Decision.lean) now gives it a name. Sixteen bounds one complete Boolean product at 65,536 settings. The next bit doubles it. The choice of 16 is an engineering budget. It says nothing about how many people, clauses or relations a book can describe.
+The [original evaluator](https://github.com/elazarg/hereby/blob/e626387/Law/Decision.lean) already had this guard. [Decision.maxParameters](../Law/Decision.lean) now gives it a name. Sixteen bounds one complete Boolean product at 65,536 settings. The next bit doubles it. The choice of 16 is an engineering budget. It says nothing about how many people, clauses or relations a book can describe.
 
 | Stage | What grows | Why the parameter count alone is insufficient |
 | --- | --- | --- |

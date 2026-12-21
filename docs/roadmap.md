@@ -35,7 +35,7 @@ The suite includes 816 expectations in 22 sources, seven [amendment reviews](../
 ### A complete example to try
 
 Start with [filing for someone else](../examples/relations/README.md#who-acted-and-whose-duty-was-met).
-The [reader](https://elazarg.github.io/law/#filing?ask=credit.personal(Ada,licence)&ask=duty.met(Ada,licence)&ask=duty.met(Bo,licence))
+The [reader](https://elazarg.github.io/hereby/#filing?ask=credit.personal(Ada,licence)&ask=duty.met(Ada,licence)&ask=duty.met(Bo,licence))
 can take you from an ordinary sentence through its actors to the cases
 that distinguish three answers. These are the checks to repeat when
 extending the system.

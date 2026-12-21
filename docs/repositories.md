@@ -1,6 +1,8 @@
 # Hereby and the formal-law repositories
 
-Proposed layout for [formal-law](https://github.com/formal-law). Hereby is the name of the language. The package and executable remain `law`, the Lean namespace remains `Law`, and the file extension remains `.law`. Existing book imports, wire formats and scripts keep their names.
+The [Hereby repository](https://github.com/elazarg/hereby) publishes the [example reader](https://elazarg.github.io/hereby/). The package and executable remain `law`, the Lean namespace remains `Law`, and the file extension remains `.law`. Existing book imports, wire formats and scripts keep their names.
+
+The following layout is proposed for [formal-law](https://github.com/formal-law). Renaming the repository leaves ownership and the proposed split unchanged.
 
 A separate repository earns its maintenance cost when someone can use, release or review it independently. The strongest boundary here is what a commit means. A release of the evaluator, a revised interpretation of a statute and a publication in the official gazette are three different events.
 

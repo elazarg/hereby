@@ -19,6 +19,10 @@ sentence and follow the examiner back to its introduction. Then open
 where the payments differ. The example comes from the rule model.
 Both predicates talk about an examiner, in different argument positions.
 
+The [reading exercises](../examples/reading/README.md) take sentences
+directly from these pages. A reader can try applying the rules without
+seeing the formalization, highlights or answers.
+
 The menu button opens a browsing tree. Expand a region, then a book, to reach its numbered rules. The active edition supplies the rule links. Move the panel to the other side with its header button or **…** → **Browsing panel**. The side is a browser preference shared across books and languages. On a wide screen the tree can stay open as you read. On a phone it closes after navigation.
 
 To see how a short phrase can stand for more than one operation, turn on
@@ -354,7 +358,7 @@ law=.lake/build/bin/law
 d=$(mktemp -d)
 lake env lean --run views/Example.lean survivorship > "$d/start.law"
 "$law" publish "$d/start.law" he views/survivorship > "$d/before"
-sed 's/‹אדם א› צעיר יותר מ־‹אדם ב›/‹אדם ב› צעיר יותר מ־‹אדם א›/' "$d/before" > "$d/after"
+sed 's/‹אדם א׳› צעיר יותר מ־‹אדם ב׳›/‹אדם ב׳› צעיר יותר מ־‹אדם א׳›/' "$d/before" > "$d/after"
 "$law" --prose he views/survivorship publish "$d/after" en views/survivorship
 "$law" --prose he views/survivorship distinguish "$d/before" "$d/after" 'survived(wife,husband)'
 ```

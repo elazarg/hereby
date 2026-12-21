@@ -216,11 +216,11 @@ function showBook(book,edition) {
       const basic=clauseLayout(e,list,lang,adapter?undefined:standardLayout);
       const links=e===edition?aligned[lang]:otherLinks[lang];
       const typeset=byId('typeset').checked;
-      const compose=typeset && activeRules(lang).includes('coordination');
+      const coordinate=activeRules(lang).includes('coordination');
       blocks[lang]=adapter && typeset ?
         adapter.blocks(basic,e,{roleNames,nameBindings,compact:activeRules(lang).includes('headings'),
-          links}) : compose ? ruleWords.composeProvisions(links,basic,e,lang,{
-            shorten:shorten?.checked??true,prefix:t('prefix',lang),
+          links}) : typeset ? ruleWords.composeProvisions(links,basic,e,lang,{
+            coordinate,shorten:shorten?.checked??true,prefix:t('prefix',lang),
             available:()=>{if(e===edition)shortRoleLanguages.add(lang)}
           }) : basic;
       if(blocks[lang].length!==list.length||blocks[lang].some((b,i)=>

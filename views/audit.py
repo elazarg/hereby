@@ -96,7 +96,7 @@ def edition(folder, name, path, *flags, terms=None, forms=None):
 def compare(folder, name, original):
     if name == "survivorship":
         lang, target = "he", "survived(wife, husband)"
-        before, after = "‹אדם א› צעיר יותר מ־‹אדם ב›", "‹אדם ב› צעיר יותר מ־‹אדם א›"
+        before, after = "‹אדם א׳› צעיר יותר מ־‹אדם ב׳›", "‹אדם ב׳› צעיר יותר מ־‹אדם א׳›"
         cases = [("Neither order established", False, False),
                  ("Wife’s survival established", True, False),
                  ("Husband’s survival established", False, True)]

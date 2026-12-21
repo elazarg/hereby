@@ -109,10 +109,10 @@ async function run(browser){
   await page.selectOption('#language','en');
   await go('inspection');
   assert.match(await wording(),/if an examiner who visited the site signed the report/);
-  assert.match(await wording(),/if an examiner visited the site and an examiner signed/);
+  assert.match(await wording(),/if all of the following hold — an examiner visited the site\. an examiner signed/);
   await page.selectOption('#language','he');
   assert.match(await wording(),/אם בוחן שביקר באתר חתם על הדוח הנוגע לאתר/);
-  assert.match(await wording(),/אם בוחן ביקר באתר ובוחן חתם/);
+  assert.match(await wording(),/אם מתקיימים כל התנאים הבאים — בוחן ביקר באתר\. בוחן חתם/);
   await click('#insight');
   await click('#text [lang=he] [data-node="r0.c0.body.r"]');
   assert.equal(await page.innerText('#code'),'signed(p, x)');
@@ -188,8 +188,8 @@ async function run(browser){
         for(const [i,j] of patches)blocks[i]=style.blocks[j];
         const links=alignRules(e,{[lang]:blocks})[lang];
         let layout=clauseLayout(e,valueClauses(blocks,lang,e),lang,conditionLayout);
-        if(styleKey.split(',').includes('coordination'))
-          layout=ruleWords.composeProvisions(links,layout,e,lang,{shorten:true,prefix:t('prefix',lang)});
+        layout=ruleWords.composeProvisions(links,layout,e,lang,{
+          coordinate:styleKey.split(',').includes('coordination'),shorten:true,prefix:t('prefix',lang)});
         const result=ruleWords.checkedLayout(links,layout);
         if(result.restored.size)throw Error('Lost a visible origin in '+b.id+' '+lang);
         for(const items of result.silent.values())for(const x of items)
@@ -197,8 +197,8 @@ async function run(browser){
             throw Error('Silent operator in '+b.id+' '+lang+' '+x.id);
         for(const block of blocks){
           if(!['clause','assume'].includes(block.kind))continue;
-          const tree=projectionTree(block,e),{parts,origin}=block;
-          const skip=parts.some(p=>p.mention||p.antecedent||['allRecords','someRecords','allCases','someCases','clause'].includes(p.kind));
+          const tree=projectionTree(block,e,{opaqueClaims:true}),{parts,origin}=block;
+          const skip=parts.some(p=>p.antecedent||['allRecords','someRecords','allCases','someCases','clause'].includes(p.kind));
           if(!!tree===skip)throw Error([b.id,lang,origin,'unexpected tree coverage']);
           if(!tree){skipped++;continue}
           read++;

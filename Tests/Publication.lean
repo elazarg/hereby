@@ -353,7 +353,7 @@ define accounted()
   expect (he.read (page ++ "define hidden()")).toOption.isNone "concealed rule"
   expect (he.read (page ++ "assume elder(@wife,@husband)")).toOption.isNone "concealed constraint"
   expect (en.publish Examples.Quorum.book).toOption.isNone "missing vocabulary"
-  let changed := page.replace "‹אדם א› צעיר יותר מ־‹אדם ב›" "‹אדם ב› צעיר יותר מ־‹אדם א›"
+  let changed := page.replace "‹אדם א׳› צעיר יותר מ־‹אדם ב׳›" "‹אדם ב׳› צעיר יותר מ־‹אדם א׳›"
   let edited ← get (he.read changed)
   expect (Text.checkRecovery b edited).toOption.isNone "reversed arguments escaped detection"
   let english ← get (en.publish edited)

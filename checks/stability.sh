@@ -50,6 +50,7 @@ if "$reader"; then
   node views/check-explore.cjs
   node views/check-answer.cjs
   node views/check-reader.cjs
+  node examples/reading/trial.cjs
   node views/check-interview.cjs
 fi
 if "$external"; then

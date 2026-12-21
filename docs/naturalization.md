@@ -308,7 +308,10 @@ generates two conditions over the same four findings.
 
 > An examiner who visited the site signed the report for the site.
 >
-> An examiner visited the site and an examiner signed the report for the site.
+> All of the following hold —
+>
+> * An examiner visited the site.
+> * An examiner signed the report for the site.
 
 The first requires a common participant. In the second, the same person
 may do both things, but a visit by Ada and a signature by Bo suffice.
@@ -380,6 +383,15 @@ adapter is a reading test. It provides neither a German interface nor
 general morphology.
 
 ### 5. Test what people understand
+
+The [reading sheets](../examples/reading/README.md) are ready for this
+step in English and Hebrew. Each combines an identity question, an
+exception and a presumption. The example selector looks for pairs where
+one change matters. This catches weak tests such as a question about
+signatures where every case already has a signature. Both the longer
+and shorter readings keep the position of each list relative to the
+binder. Mentions inside a claim about evidence stay together when a
+long conjunction becomes a list.
 
 Keep the editable controlled version on its existing recovery check.
 Check a richer layout before printing and keep its annotations beside the

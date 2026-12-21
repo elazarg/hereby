@@ -2,7 +2,7 @@
 // Bind by occurrence, read arguments in signature order, keep pieces in
 // display order. A failed match leaves the entire printed block available.
 // This file has no DOM or locale dependencies.
-function projectionTree(block,edition){
+function projectionTree(block,edition,{opaqueClaims=false}={}){
   const {origin,parts,kind}=block;
   if(kind!=='clause'&&kind!=='assume')return;
   const start=parts[0],end=parts.at(-1);
@@ -12,7 +12,7 @@ function projectionTree(block,edition){
   const pending=new Map(),position=new Map();
   for(let i=1;i<parts.length-1;i++){
     const p=parts[i];
-    if(p.mention||p.antecedent||p.layout||p.expanded)return;
+    if(p.mention&&(!opaqueClaims||p.kind!=='claim')||p.antecedent||p.layout||p.expanded)return;
     if(!p.node){
       if(/[^ (),\n]/.test(p.text))return;
       continue;
@@ -63,7 +63,11 @@ function projectionTree(block,edition){
     require(fields);
     const args=fields.map(([,sort],i)=>term(id+'.'+(i+1),i+1,sort));
     // A predicate can surround its arguments, or put the last one first.
-    const pieces=list.concat(args.map(a=>a.p)).sort((a,b)=>position.get(a)-position.get(b));
+    // The proposition mentioned inside a test is part of its wording,
+    // never an extra condition. A list can carry the entire test intact.
+    const claim=opaqueClaims&&pending.has(id+'.claim')?take(id+'.claim'):[];
+    require(claim.every(p=>p.kind==='claim'&&p.mention&&!test));
+    const pieces=list.concat(claim,args.map(a=>a.p)).sort((a,b)=>position.get(a)-position.get(b));
     const start=position.get(pieces[0]);
     require(pieces.every((q,i)=>position.get(q)===start+i));
     if(test)return {kind:p.kind,p,args,pieces};

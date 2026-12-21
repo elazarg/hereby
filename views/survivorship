@@ -1,6 +1,6 @@
 language | en | he
-role x Person | person A | אדם א
-role y Person | person B | אדם ב
+role x Person | person A | אדם א׳
+role y Person | person B | אדם ב׳
 actually_survived(x:Person, y:Person) | $(x) died after $(y) | $(x) מת אחרי $(y)
 claim actually_survived Person Person | $1 survived $2 | $1 נותר בחיים אחרי $2
 survived(x:Person, y:Person) | the law deems that {actually_survived $(x) $(y)} | רואים כאילו {actually_survived $(x) $(y)}

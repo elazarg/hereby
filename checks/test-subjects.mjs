@@ -69,7 +69,11 @@ function exercise(path,terms,formsFile,expected) {
       const result=checkedLayout(projection,render());
       assert.equal(result.restored.size,0);
       const sentences=result.blocks.filter(b=>b.introduced);
-      const text=sentences.map(b=>b.parts.slice(1).map(p=>p.text).join('').replace(/[‹›]/g,'').trim());
+      function printable(row){
+        const text=row.parts.filter(p=>p.kind!=='label').map(p=>p.text).join('').replace(/[‹›]/g,'').trim();
+        return [text,...(row.items??[]).map(printable)].join('\n• ');
+      }
+      const text=sentences.map(b=>printable(b.rows??b));
       assert.deepEqual(text,expected[lang],keys.join(', '));
       if (process.argv.includes('--show') && keys.length===3) console.log(text.join('\n'));
       for (const block of sentences) {
@@ -87,6 +91,16 @@ function exercise(path,terms,formsFile,expected) {
       // Authorities are separate. Positional wording or a missing
       // subject entry cannot justify lifting that slot out of a call.
       if (terms==='views/inspection') {
+        const [joint,separate]=sentences;
+        assert(!joint.rows);
+        assert.deepEqual(separate.rows.items.map(row=>row.parts[0].target),['r1.c0.body.l.l','r1.c0.body.r.l']);
+        if (!keys.includes('coordination')) {
+          const long=checkedLayout(projection,composeProvisions(projection,blocks,edition,lang,{coordinate:false}));
+          assert.equal(long.restored.size,0);
+          assert(!long.blocks.some(b=>b.parts.some(p=>p.kind==='implicit')));
+          assert(long.blocks[1].rows.parts.some(p=>p.node==='r0.c0.w.0'));
+          assert.deepEqual(long.blocks[3].rows.items.map(row=>row.parts[0].kind),['some','some']);
+        }
         for (const key of ['subject signed','visited']) {
           const copy=structuredClone(edition);
           copy.styles[lang].dictionary[key]={key:'visited'};
@@ -112,9 +126,9 @@ function exercise(path,terms,formsFile,expected) {
 }
 const payments={
   en:['an examiner who visited the site signed the report for the site.',
-      'an examiner visited the site and an examiner signed the report for the site.'],
+      'all of the following hold —\n• an examiner visited the site.\n• an examiner signed the report for the site.'],
   he:['בוחן שביקר ב־האתר חתם על הדוח הנוגע ל־האתר.',
-      'בוחן ביקר ב־האתר ובוחן חתם על הדוח הנוגע ל־האתר.']
+      'מתקיימים כל התנאים הבאים —\n• בוחן ביקר ב־האתר.\n• בוחן חתם על הדוח הנוגע ל־האתר.']
 };
 exercise('examples/reading/inspection.law','views/inspection','views/inspection.forms.json',payments);
 // A dictionary location is not a license. Here both languages have

@@ -178,6 +178,11 @@ function clauseLayout(edition,blocks,lang,layout){
   const lines=blocks.slice();
   for(const [i,block] of blocks.entries()){
     if(block.kind!=='clause')continue;
+    if(block.parts.some(p=>p.mention)){
+      const tree=projectionTree(block,edition,{opaqueClaims:true});
+      if(tree&&layout)lines[i]=conditionLayout(block,lang,tree)||block;
+      continue;
+    }
     const tree=projectionTree(block,edition);
     if(!tree)continue;
     const head=blocks[i-1];

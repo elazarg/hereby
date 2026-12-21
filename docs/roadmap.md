@@ -103,3 +103,25 @@ Use one agreed calculation with a finite input range. Map records in both direct
 - **Assurance.** Target the gap between the generated schedule and the hypotheses of the [stratum theorem](kernel.md#what-lean-establishes). Track parsing, grounding, alignment and rendering separately. Keep [metatheory correspondences](realization.md) conditional on their interpretations.
 - **Scale.** The [design and search experiment](scale.md) separate admission, scoped execution and portable conditions. Measure grounding, nested alternatives and enumeration separately on fixed questions. Compare any [faster search](../experiments/bitsets/README.md) with enumeration on overlapping sizes and replay its examples. Preserve domain and grounds wherever claimed. The reference limit remains 16 reachable Boolean parameters per enumeration.
 - **Other questions.** Keep weights, interaction, symmetry and preservation in [experiments](../experiments). Promote a result when a real book needs it, the required assumptions can be stated at the boundary and a small independent check can catch an incorrect answer.
+
+### Could Hereby specify parts of its own tooling?
+
+This is an open research question with no implementation scheduled. A finite
+rule tree, its bindings and the words a reader displays can be represented
+as relations. Could an ordinary Hereby book independently specify which
+transformations are admissible? Similar questions arise for name resolution,
+library imports and the evidence required to publish a verification result.
+
+Consider [shortening a reference](naturalization.md#4-shorten-only-where-a-reader-can-follow).
+Suppose two nouns have different subject pronouns but the same pronoun in
+the case required by a verb. A policy that compares subject forms might
+allow a shortening that a policy comparing the actual forms would reject.
+Can Hereby find a separating example and replay it against the reader?
+Which facts about scope and grammar does the distinction require?
+
+The challenge is independence. If the reader supplies an “unambiguous”
+flag, the specification inherits the very judgment it should check. A useful
+trial would start from bindings, mention order and vocabulary entries, then
+see whether the specification catches a deliberately mistaken reference.
+Agreement would cover the declared examples and grammatical assumptions.
+Whether people understand the sentence still needs a reading test.

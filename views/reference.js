@@ -31,7 +31,8 @@ function referenceMenu(){
     const sections=new Map();
     for(const group of supplement.children){
       const id=group.dataset.key;
-      const label=id==='assume'?'assumptions':owner(id).startsWith('library ·')?'libraryGroup':'implementation';
+      const label=id==='assume'?'assumptions':owner(id).startsWith('library ·')?'libraryGroup':
+        owner(id).startsWith('book ·')?'supporting':'implementation';
       if(!sections.has(label)){
         const box=add(list,'section','');
         add(box,'h3',t(label));

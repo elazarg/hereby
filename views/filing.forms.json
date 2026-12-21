@@ -1,0 +1,10 @@
+{
+  "en": {"nouns": {
+    "the person": {"introduce": "a person", "relative": "who"},
+    "the filing attempt": {"introduce": "a filing attempt"}
+  }},
+  "he": {"nouns": {
+    "האדם": {"introduce": "אדם", "relative": "ש"},
+    "הניסיון": {"introduce": "ניסיון הגשה"}
+  }}
+}

@@ -166,9 +166,20 @@ lines have an empty key. A clause inherits its rule's part. Positions in
 this text belong to the normalized book. The original files can have
 different line numbers. Check file names before publishing.
 
+An instance with [adapted input fields](../library/README.md#match-different-field-names-and-orders)
+also carries `fields`. Each entry is a pair of the formal input name and
+a list of `[formal, local]` field pairs in local declaration order,
+excluding context keys. Look up the local predicate in the instance's
+`inputs`. Multiple input names can point to that predicate. The tree
+already has its arguments in local order. Applying the permutation
+again would change the rule.
+
 For controlled prose, `law inspect BOOK LANGUAGE TERMS --styles --structure`
 includes the same tree under `structure`, computed from the same assembly
 as the page. The three origin fields already travel with the page.
+`subjects` lists the vocabulary's positive predicates with a checked
+leading subject slot (one-based). A missing entry cannot license an
+omitted subject in this language.
 `mentions` pairs a vocabulary key with the name, sorts and one-based
 slots of a quoted claim. For example, a phrase can refer to a claim
 about the second and third participants in a report. Only the report is

@@ -130,6 +130,59 @@ const payments={
   he:['בוחן שביקר ב־האתר חתם על הדוח הנוגע ל־האתר.',
       'מתקיימים כל התנאים הבאים —\n• בוחן ביקר ב־האתר.\n• בוחן חתם על הדוח הנוגע ל־האתר.']
 };
+// A date or recipient need not be a grammatical subject. The introduction
+// changes, but every term and operator in the body retains its exact text,
+// order, and binder. Two explicit witnesses may denote the same value.
+for(const lang of ['en','he']){
+  for(const [name,book,terms] of [
+    ['agency','examples/parts/agency.parts','@'],
+    ['contracts','examples/parts/contracts.parts','@'],
+    ['filing','examples/relations/attribution/filing.parts','views/filing']
+  ]){
+    const doc=JSON.parse(execFileSync('.lake/build/bin/law',
+      ['inspect',book,lang,terms,'--structure'],{maxBuffer:4e6}));
+    const index=readingIndex(doc.structure);
+    const projection=linkProjection(index,doc.blocks,doc.mentions);
+    const style={dictionary:Object.fromEntries(doc.dictionary),subjects:Object.fromEntries(doc.subjects),versions:{'':[]}};
+    const forms=JSON.parse(readFileSync('views/'+name+'.forms.json'));
+    const edition={[lang]:doc.blocks,structure:doc.structure,forms,styles:{[lang]:style}};
+    const render=()=>checkedLayout(projection,composeProvisions(projection,doc.blocks,edition,lang,{shorten:true}));
+    const layout=render();
+    assert.equal(layout.restored.size,0);
+    const bound=layout.blocks.filter(b=>b.witnessScope);
+    assert.equal(bound.length,2,name+' '+lang);
+    for(const block of bound){
+      const original=doc.blocks.find(b=>b.origin===block.origin);
+      const body=b=>b.parts.filter(p=>p.node.startsWith(b.origin+'.body'));
+      assert.deepEqual(body(block),body(original));
+      const binders=index.byId.get(block.origin).witnesses;
+      for(const {id} of binders){
+        const words=layout.words(id).filter(p=>p.node===id);
+        assert.equal(words.length,1);
+        const [p]=words;
+        assert(p.expanded.includes(lang==='en'?'For some':'לגבי'));
+      }
+    }
+    if(name==='contracts'){
+      const clause=bound[0].origin;
+      const mutate=predicate=>doc.blocks.map(b=>b.origin!==clause?b:
+        {...b,parts:b.parts.map(p=>predicate(p)?{...p,layout:true}:p)});
+      const merged=parts=>composeProvisions(projection,parts,edition,lang,{shorten:true})
+        .find(b=>b.origin===clause);
+      // Another layout may edit the body but must leave the prefix whole.
+      const body=mutate(p=>p.kind==='and');
+      const composed=merged(body);
+      assert(composed.witnessScope);
+      assert.equal(composed.parts.find(p=>p.kind==='and'),body.find(b=>b.origin===clause).parts.find(p=>p.kind==='and'));
+      assert(!merged(mutate(p=>p.kind==='witness')).witnessScope);
+      const fields=Object.values(forms[lang].nouns);
+      fields[1].introduce=' '+fields[0].introduce+' ';
+      assert(!render().blocks.some(b=>b.witnessScope));
+    }
+    forms[lang].nouns={};
+    assert(!render().blocks.some(b=>b.witnessScope));
+  }
+}
 exercise('examples/reading/inspection.law','views/inspection','views/inspection.forms.json',payments);
 // A dictionary location is not a license. Here both languages have
 // exactly the same source rows but only one declares a subject.

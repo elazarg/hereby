@@ -13,6 +13,14 @@ REGIONS = {
     "examples": ("Illustrative books", {None}),
 }
 
+# The editor can put an imported rule on the page or put a local
+# calculation in Definitions. Both stay inspectable and queryable.
+# The word choices and every condition still come from the projection.
+PLACEMENT = {
+    "filing": {"duty.met": "main", "duty.unmet": "main"},
+    "agency": {"ratified": "definition"},
+}
+
 SOURCES = {
     "lost": ("Israel · Lost Property Law §§1–3, 6(b)", "il-lost/SOURCE.md"),
     "agency": ("Israel · Agency Law §§2–3, 5–6, 14–15", "il-agency/SOURCE.md"),
@@ -65,6 +73,7 @@ TOPICS = {
         ("registration", "מועד הרישום", "Does registration at the moment of completion count as early enough?", "charges"),
     ]),
     "voting": ("Voting and authority", [
+        ("filing", "הגשה בשם אדם אחר", "Can Ada submit a document and still owe a filing while Bo owes nothing more?", None),
         ("knesset", "הרוב הדרוש בכנסת", "Can 60 votes in favour and 58 against suffice for one decision but not another?", "knesset"),
         ("agency", "היקף השליחות ואישור בדיעבד", "Can a third party still withdraw after the principal ratifies the act?", "agency"),
         ("quorum", "מניין חוקי", "Can changing “at least” to “more than” leave every vote unchanged?", None),
@@ -117,6 +126,16 @@ def catalogue(books):
                     calls = {p["target"] for b in edition["en"] for p in b["parts"]
                              if p["kind"] == "rule" and p["node"] != p["target"]}
                     main = [key for key in heads if key + ".head" not in calls] or heads
+                if name in PLACEMENT:
+                    by_name = {edition["references"][key + ".head"]["name"]: key for key in heads}
+                    chosen = set(main)
+                    for relation, where in PLACEMENT[name].items():
+                        if where not in ("main", "definition") or relation not in by_name:
+                            raise ValueError(f"invalid placement for {name} / {relation}")
+                        (chosen.add if where == "main" else chosen.discard)(by_name[relation])
+                    main = [key for key in heads if key in chosen]
+                    if not main:
+                        raise ValueError(f"no main text for {name}")
                 edition["primary"] = main
                 if book["language"] not in edition["styles"]:
                     raise ValueError(f"no original-language model for {name}")

@@ -72,6 +72,11 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 #references{border-block-start:1px solid var(--line);margin-top:8px;padding-top:5px}
 #references div{display:flex;align-items:baseline;gap:4px 6px;flex-wrap:wrap;margin:5px 0}
 #references button{font:13px/1.45 ui-monospace,monospace;color:var(--teal);padding:3px 7px;overflow-wrap:anywhere;max-width:100%}
+#references .fieldMap{margin-block:6px;font-size:13px;overflow-wrap:anywhere}
+#references .fieldMap summary{cursor:pointer;color:var(--teal)}
+#references .fieldMap bdi{font-family:ui-monospace,monospace}
+#references .fieldMap div{display:grid;grid-template-columns:1fr auto 1fr;margin:2px 0}
+#references .fieldMap div bdi:first-child{text-align:right}
 #popup.preview #references,#popup.preview .tools,#popup.preview #close{display:none}
 #slots{display:grid;gap:3px;margin:8px 0}
 #slots div{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:10px;padding:2px 6px;font-size:13px;background:#f5f6f2}

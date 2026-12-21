@@ -1,0 +1,10 @@
+{
+  "en": {"nouns": {
+    "the withdrawal time": {"introduce": "a withdrawal time"},
+    "the relevant time": {"introduce": "a time of comparison"}
+  }},
+  "he": {"nouns": {
+    "מועד החזרה": {"introduce": "מועד חזרה"},
+    "המועד הקובע": {"introduce": "מועד קובע"}
+  }}
+}

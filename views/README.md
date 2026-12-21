@@ -2,11 +2,25 @@
 
 The publication target is a [`Law.Book`](../Law/Syntax.lean). It retains the roles, conditions and clause identities that a reader needs to inspect. Lean can compute constants, generate this object and prove facts about it. An arbitrary Lean function that answers questions supplies no such description.
 
-To compare 26 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script builds the guided examples and embeds a compiled program for each edition. The explorer runs those programs locally, including when the browser is offline.
+To compare 28 examples in English and Hebrew, run `python3 -B views/audit.py` from the repository root. Open the resulting `.lake/audit/index.html` in a browser. The copy is self-contained. The script builds the guided examples and embeds a compiled program for each edition. The explorer runs those programs locally, including when the browser is offline.
 
 To publish a book for another machine, see [Publish once, read offline](interface.md). It covers the versioned JSON format and the portable Python renderer.
 
 ## Read a document
+
+The [catalogue](catalogue.py) can place a named definition on the page or
+in **Definitions**. For instance, `#agency?rule=ratified` opens the helper
+that forgets the time of a ratification. Its uses in the main text still
+lead there. In `#filing`, the imported rules for meeting a duty and
+leaving it outstanding appear alongside the local rule for giving credit.
+In both places the generated text and its inspection links come from the
+same rule tree. A missing name in the placement table fails publication.
+
+Open `#filing?rule=credit.via&inspect=represents` and expand **Library and
+local fields**. The local applicant supplies the library's party slot.
+The filer supplies the actor slot. Every mapping declared for that
+provider is listed, including multiple uses of one table. The numbered
+slots above it show the actual call in the selected clause.
 
 A plain book link opens the automatic projection of the rules in the book's own language. The fifteen examples with cited passages offer **Source** for comparison. The running title identifies the layer. Print uses the paper alone. The menu **…** includes size, the book list, definition lookup, checks on wording and the formal record.
 

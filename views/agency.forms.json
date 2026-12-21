@@ -1,0 +1,10 @@
+{
+  "en": {"nouns": {
+    "the time of acquisition": {"introduce": "a time of acquisition"},
+    "the time of ratification": {"introduce": "a time of ratification"}
+  }},
+  "he": {"nouns": {
+    "מועד הרכישה": {"introduce": "מועד רכישה"},
+    "מועד האישור": {"introduce": "מועד אישור"}
+  }}
+}

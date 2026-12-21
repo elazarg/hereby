@@ -472,6 +472,30 @@ function showReferences(word){
   setLanguage(box,lang);
   row('reads',current?.reads||[]);
   row('readBy',users);
+  // These are declared bindings, not inferred correspondences between
+  // names. A single provider can fill several ports in opposite orders.
+  const name=current?.name??p.target.slice('input.'.length);
+  const library=displayed[lang]?.index.byId.get(p.target)?.library;
+  for(const concept of styledEdition.concepts??[]){
+    if(!concept.fields?.length)continue;
+    const inputs=new Map(concept.inputs);
+    for(const [port,fields] of concept.fields){
+      const provider=inputs.get(port);
+      const directlyRead=library===concept&&current?.reads.some(id=>
+        (graph[id]?.name??id.slice('input.'.length))===provider);
+      if(!provider||provider!==name&&!directlyRead)continue;
+      const group=add(box,'details','','fieldMap');
+      const summary=add(group,'summary',t('fieldMap',lang)+' ');
+      add(summary,'bdi',concept.name+'.'+port+' → '+provider).dir='ltr';
+      for(const [formal,local] of fields){
+        const pair=add(group,'div','');
+        pair.dir='ltr';
+        add(pair,'bdi',formal);
+        add(pair,'span','→');
+        add(pair,'bdi',local);
+      }
+    }
+  }
   box.hidden=!box.childElementCount;
 }
 function describe(word){
@@ -657,7 +681,7 @@ function describe(word){
     view.query.choose(name);
   };
   const jump=byId('jump');
-  jump.hidden=!p.target || target===word || p.node===p.target;
+  jump.hidden=!p.target || target===word || p.node===p.target || p.covers?.includes(p.target)===true;
   jump.textContent=p.mention?'Go to fact definition':target?(p.kind==='role'?'Go to binding':'Go to rule'):(p.kind==='input'?'Go to input':'Go to type');
   byId('hint').textContent=jump.hidden?'Click to pin and inspect the source':'Click to pin · Ctrl / ⌘ + click or F12 to follow';
   byId('line').textContent='Source · '+sourceFor(origin).dataset.line;
@@ -751,7 +775,7 @@ function follow(word,mode){
   }else if(mode!=='source' && p.target!==p.node){
     dest=findWord(p.target,lang);
   }
-  const key=mode==='source'||!p.target||p.target===p.node?origin:p.target;
+  const key=mode==='source'||!p.target||p.target===p.node||p.covers?.includes(p.target)?origin:p.target;
   navigate(word.el,dest,key);
 }
 function navigate(from,dest,key){

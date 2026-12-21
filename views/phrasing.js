@@ -58,12 +58,18 @@ function valueClauses(blocks,lang,edition){
 }
 
 // The printer has already chosen the subject and its grammatical features.
-// Use the short copula only for the ordinary role = named value order.
+// For two descriptions, "the applicant is the filer" asserts identity
+// only when both are definite. Keep equality explicit for bare variables.
 function identityVerb(t,lang){
   if(t.kind!=='same')return;
   const [a,b]=t.args;
-  if(a.kind==='role'&&b.kind==='value'&&t.pieces.length===3&&t.pieces[0]===a.p&&t.pieces[2]===b.p)
-    return locales[lang].identity?.get(a.p.grammar);
+  if(a.kind!=='role'||t.pieces.length!==3||t.pieces[0]!==a.p||t.pieces[2]!==b.p)return;
+  if(b.kind==='role'){
+    const carrier=arg=>arg.p.typing?.match(/^role \S+ = (\S+)$/)?.[1];
+    if(a.p.target===b.p.target||!carrier(a)||carrier(a)!==carrier(b)||
+       ![a,b].every(arg=>arg.p.grammar?.endsWith(' singular definite')))return;
+  }else if(b.kind!=='value')return;
+  return locales[lang].identity?.get(a.p.grammar);
 }
 
 // The explicit negative includes the printer's grouping punctuation.
@@ -239,19 +245,40 @@ function phrasesFor(block,lang,tree,functions=new Map()){
     const fill=text=>text?.replace(/\$(\d+)/g,(_,slot)=>clean(args[Number(slot)-1]));
     return {p:t.p,args,form,fill};
   }
+  // "Last" is the printed position. A language can place the time
+  // last even when it is the first column of the event.
+  function trailing(t,suffix,binding){
+    if(!suffix||!call(t))return;
+    const terms=t.pieces.slice();
+    const last=terms.pop(),connector=terms.pop();
+    if(!sameRole(t.args.find(a=>a.p===last),binding)||
+      connector?.node!==t.p.node||!connector.text.endsWith(suffix)||
+      terms.some(p=>p.target===binding.p.node))return;
+    return {terms,last,connector,text:connector.text.slice(0,-suffix.length)};
+  }
   // Remove a trailing preposition and its argument as a unit. Retain
   // every other slot, including its original navigation target.
   function withoutLast(t,suffix,binding){
-    const pred=call(t);
-    if(!pred||!sameRole(t.args.at(-1),binding))return;
-    const terms=t.pieces.slice();
-    const last=terms.pop(),connector=terms.pop();
-    if(last!==pred.args.at(-1)||connector?.node!==t.p.node||!connector.text.endsWith(suffix)||
-      terms.some(p=>p.target===binding.p.node))return;
-    const text=connector.text.slice(0,-suffix.length);
+    const end=trailing(t,suffix,binding);
+    if(!end)return;
+    const {terms,last,connector,text}=end;
     if(text)terms.push(emit(connector,text));
     if(terms.some(p=>p.node===t.p.node))
       return terms.map(p=>p.node===t.p.node?covering(p,binding.p,last):p);
+  }
+  // A single event with one time supplied only by this witness.
+  // Keep its slot visible. The phrase also carries the declaration and
+  // quantifier, so inspection can show exactly what "some time" means.
+  function datedEvent(){
+    if(!grammar.someTime||witnesses.length!==1||body.kind!=='call'||body.p.typing!=='Event')return;
+    const [x]=witnesses;
+    if(!/^point \S+ = (tick|day)$/.test(x.p.typing))return;
+    const end=trailing(body,grammar.timeSuffix,x);
+    if(!end)return;
+    const {terms,last,connector,text}=end;
+    const [at,time]=grammar.someTime;
+    return [...terms,emit(connector,text+at),
+      {...emit(last,'‹'+time+'›',[tree.intro,x.p]),grammar:'',binding:'witnessScope'}];
   }
   // ∃t,u. A(t) ∧ B(u) ∧ t < u [∧ C]. Both events still have to
   // occur. Neither variable can escape into another test or argument.
@@ -398,7 +425,7 @@ function phrasesFor(block,lang,tree,functions=new Map()){
   const tail=body.kind==='and'&&comparison(body.r);
   const ratio=root?fraction(root):tail&&fraction(tail,body.l);
   const limit=tail&&bound(tail);
-  const wording=events()||totals(root)||universal();
+  const wording=datedEvent()||events()||totals(root)||universal();
   let result=parts;
   function visit(t){
     if(!t)return;

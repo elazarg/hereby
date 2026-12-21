@@ -13,6 +13,10 @@ from reader_data import bundle, payload_of
 ASSETS = Path(__file__).resolve().parent
 LAW = ASSETS.parent / ".lake/build/bin/law"
 BOOKS = [
+    ("filing", "Filing on behalf of another", "examples/relations/attribution/filing.parts",
+     "Ada filed a licence application in Bo’s name. Each owes a filing. "
+     "Vary whether Bo authorised Ada to submit this application and whether she filed again in her own name. "
+     "The appeal is a separate matter."),
     ("inspection", "Inspection payments", "examples/reading/inspection.law",
      "Ada visits the port and Bo signs its report. No one else visits or signs. "
      "Which payments are due? What changes if Ada signs as well?"),
@@ -160,6 +164,15 @@ def build(folder, name, title, path, note):
         path = "Law/Examples/" + name.title() + ".lean"
     else:
         item = edition(folder, name, path, terms="@" if name in {"sentencing", "charges"} else None)
+        if name == "filing":
+            answers(item, path, [
+                ("Ada submitted the licence application", "credit.personal(Ada,licence)"),
+                ("Ada met her filing duty", "duty.met(Ada,licence)"),
+                ("Bo met his filing duty", "duty.met(Bo,licence)"),
+                ("The appeal counts for Bo", "credit.attributed(Bo,appeal)"),
+                ("Bo has an outstanding duty to file the appeal", "duty.unmet(Bo,appeal)")],
+                findings=[("mandate", "Bo authorised Ada to file the licence application"),
+                          ("resubmitted", "Ada filed again in her own name")])
         if name == "inspection":
             answers(item, path, [
                 ("A grant is due for the port", "grant(port)"),

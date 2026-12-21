@@ -333,6 +333,24 @@ intermediate steps and puts the signer in a different field. The
 that encoding. Whether readers infer the intended dependency remains a
 separate test.
 
+**Other witnesses.** The actor who files a document can be the subject
+of a sentence. An attempt, a recipient or a deadline need not be. For
+one or two clause witnesses the [renderer](../views/realization.mjs)
+can introduce each by its indefinite noun and leave all later references
+in place. The [filing vocabulary](../views/filing.forms.json) supplies
+“a filing attempt” and “ניסיון הגשה”. A single choice has to satisfy
+both the event and the credit policy. When a noun is unavailable or two
+introductions coincide, the reader can still state the quantifier using
+the original role labels. Sharing a sort never requires different values.
+
+The [date construction](../views/phrasing.js) can put a single existential
+inside a positive event as “at some time”. It requires a time point, a
+single occurrence and a trailing time phrase in the chosen language.
+Its field can come first in the predicate. Changing the event to an
+assessment or using the time again disables that contraction. Inspect
+[the ratification example](https://elazarg.github.io/law/#agency?rule=ratified)
+to see the time and the clause that binds it.
+
 ### 4. Shorten only where a reader can follow
 
 **First use.** Selecting a role can take the reader to a phrase carrying

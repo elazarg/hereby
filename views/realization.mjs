@@ -8,6 +8,7 @@ import {nameParticipant} from './identity.mjs';
 
 const englishProvision={
   joinSubjects:' and ', relativeSubject:word=>' '+word+' ',
+  witnesses:n=>n===1?'there is ':'there are ',
   exists:'there is ', such:' such that ', all:'all of the following hold —',
   opening:text=>text,
   relative:({actor,verb})=>({subject:actor.subject,verb}),
@@ -22,6 +23,7 @@ const englishProvision={
 };
 const hebrewProvision={
   joinSubjects:' ו', relativeSubject:word=>' '+word,
+  witnesses:()=> 'יש ',
   exists:'יש ', such:' כך ש', all:'מתקיימים כל התנאים הבאים —',
   // The object in the controlled wording is definite. An indefinite
   // direct object does not take את. With a prefix, join the new noun.
@@ -194,6 +196,40 @@ function realizeSubjects(projection,clause,block,explicit,style,forms,grammar,fo
   return {...block,parts,introduced:true};
 }
 
+// A witness may be a date, amount, recipient or other non-subject. The
+// quantifier still scopes over the whole clause. Introduce the binder
+// once, leaving every subsequent occurrence and every operator in place.
+function introduceWitnesses(clause,block,original,explicit,forms,grammar,formSource) {
+  const {witnesses,id}=clause;
+  if (!forms?.nouns || !grammar.witnesses || !witnesses.length ||
+      witnesses.length>2 || block.rows || block.introduced) return;
+  const {parts}=block;
+  const marker=parts.find(p=>p.kind==='witness'&&p.node===id+'.w');
+  if (!marker || parts[0]?.kind!=='label') return;
+  const labels=witnesses.map(w=>parts.find(p=>p.node===w.id&&p.kind==='role'));
+  if (labels.some(p=>!p)) return;
+  const names=labels.map(p=>lexicalEntry(forms.nouns,p.text.replace(/^‹|›$/g,''))?.introduce);
+  // Two roles can range over the same domain. They still need different
+  // expressions here, even when the eventual values happen to coincide.
+  if (!names.every(lexicalForm) ||
+      new Set(names.map(s=>s.normalize('NFC').toLowerCase().trim().replace(/\s+/gu,' '))).size!==names.length) return;
+  const from=parts.indexOf(labels.at(-1))+1;
+  // Layout may already have shortened an equality in the body. Compose
+  // with that work only when the entire introduction is still intact.
+  const prefix=parts.slice(0,from+2);
+  if (prefix.some((p,i)=>p!==original.parts[i]) || parts[from]?.text!==',' ||
+      parts[from+1]?.text!==' ' || labels.some(p=>!parts.slice(from).some(q=>q.target===p.node))) return;
+  const expanded=explicit.parts.slice(1).map(p=>p.text).join('').trim();
+  const word=(p,text)=>({...p,text,expanded,layout:true,formSource,binding:'witnessScope'});
+  const intro=[parts[0],parts[1],word(marker,grammar.witnesses(labels.length))];
+  for (const [i,p] of labels.entries()) {
+    if (i) intro.push(word(marker,grammar.joinSubjects));
+    intro.push(word(p,'‹'+names[i]+'›'));
+  }
+  intro.push(word(marker,grammar.such));
+  return {...block,parts:[...intro,...parts.slice(from+2)],witnessScope:true};
+}
+
 // Compose before the final checkedLayout pass. Unsupported books keep
 // their existing layout. The explicit text is still the recovery target.
 export function composeProvisions(projection,blocks,edition,lang,options) {
@@ -214,6 +250,9 @@ export function composeProvisions(projection,blocks,edition,lang,options) {
         if (!full) options.available?.();
         if (full || options.shorten) result[i]=sentence;
       }
+      if (!sentence)
+        result[i]=introduceWitnesses(paragraph,result[i],projection.blocks[i],explicit(i),
+          forms,grammar,edition.formsSource)??result[i];
       return;
     }
     if (!head || full) return;

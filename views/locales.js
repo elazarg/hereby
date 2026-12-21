@@ -10,6 +10,10 @@ const locales={
     commonSubject:'The same participant must satisfy the description and the following condition.',
     independentSubjects:'Each condition needs a participant. The two roles may be filled by the same participant or by different ones.',
     implicitRoles:'Roles carried by a phrase',fromSubject:'From subject',fromHeading:'From heading',
+    fieldMap:'Library and local fields',
+    supporting:'Supporting definitions',
+    witnessScope:'One choice of these values must satisfy the whole clause. Each matching choice can support it.',
+    someValues:'for at least one choice of',
     fixedByRule:'This rule fixes the participant by name.',conditionSource:'Show the condition ↗',
     currentRecord:'Current record',otherRecord:'Alternative record',
     countOnce:'Each count includes a matching value only once.',
@@ -25,7 +29,8 @@ const locales={
     code:'View formal rules and record',typeset:'Use natural phrasing for conditions and quantities',example:'Example',
     explainText:'Follow a link under a section to see how it was modelled. Links are editorial and may cover only part of the text.',
     explainModel:'Select a phrase for its meaning. Ctrl or ⌘ + click follows a definition.',
-    identity:new Map([['Noun phrase · singular','is'],['Noun phrase · plural','are']]),
+    identity:new Map([['Noun phrase · singular','is'],['Noun phrase · singular definite','is'],
+      ['Noun phrase · plural','are']]),
     conditions:{and:'all of the following hold\u00a0—',or:'at least one of the following holds\u00a0—',join:' and '},
     valueIntro:'is as follows —',prefix:'if',orIf:', or if',unless:'unless',one:'if any of the following holds —',match:'There must be a choice of',same:'For that same choice, also require',
     nouns:'Use names for uniquely determined roles',unique:'Unique by assumption',
@@ -52,6 +57,10 @@ const locales={
     commonSubject:'אותו משתתף נדרש לקיים גם את התיאור וגם את התנאי שאחריו.',
     independentSubjects:'לכל תנאי נדרש משתתף. אפשר שיתקיימו שניהם באותו משתתף ואפשר שיתקיימו במשתתפים שונים.',
     implicitRoles:'תפקידים הכלולים בביטוי',fromSubject:'מהנושא המשותף',fromHeading:'מהמסקנה',
+    fieldMap:'שדות הספרייה ושדות הספר',
+    supporting:'הגדרות עזר',
+    witnessScope:'די בבחירה אחת של ערכים שמקיימים יחד את התנאי כולו. כל בחירה מתאימה יכולה לשמש נימוק נפרד.',
+    someValues:'עבור בחירה אחת לפחות של',
     fixedByRule:'הכלל קובע במפורש במי מדובר.',conditionSource:'לתנאי המלא ↗',
     currentRecord:'בתיעוד הנוכחי',otherRecord:'בתיעוד החלופי',
     countOnce:'בכל ספירה, כל ערך המקיים את התנאי נספר פעם אחת בלבד.',
@@ -68,7 +77,7 @@ const locales={
     explainText:'הקישורים מתחת לכל סעיף מובילים לכללים במודל. הקישור נעשה בעריכה ועשוי להתייחס רק לחלק מהסעיף.',
     explainModel:'בחרו ביטוי להסבר. לחיצה עם Ctrl או ⌘ מובילה להגדרה.',
     identity:new Map([['Noun phrase · masculine singular','הוא'],['Noun phrase · feminine singular','היא'],
-      ['Noun phrase · feminine singular definite','היא'],
+      ['Noun phrase · feminine singular definite','היא'],['Noun phrase · masculine singular definite','הוא'],
       ['Noun phrase · masculine plural','הם'],['Noun phrase · feminine plural','הן']]),
     conditions:{and:'מתקיימים כל התנאים הבאים\u00a0—',or:'מתקיים לפחות אחד מאלה\u00a0—',join:' וכן '},
     letters:'אבגדהוזחטיכלמנסעפצקרשת',valueIntro:'ייקבע כך —',prefix:'אם',orIf:', או אם',unless:'זולת אם',one:'אם מתקיים לפחות אחד מאלה —',match:'יש בחירה של',same:'לאותה בחירה נדרש גם',
@@ -106,7 +115,7 @@ locales.he.joinRoles=parts=>{
   for(const [i,p] of parts.entries()){
     const prev=parts[i-1];
     if(!['role','every','value'].includes(p.kind)||!prev||!/[בלכמ]־$/.test(prev.text)||
-       !['Noun phrase · definite','Noun phrase · feminine singular definite','Noun phrase · construct'].includes(p.grammar))continue;
+       !/^Noun phrase · (?:(?:masculine|feminine) (?:singular|plural) )?(?:definite|construct)$/.test(p.grammar))continue;
     joined[i-1]={...prev,text:prev.text.slice(0,-1)};
     if(p.grammar.endsWith('definite')&&!prev.text.endsWith('מ־')){
       joined[i]={...p,text:p.text.replace(/^‹ה/,'‹')};
@@ -214,7 +223,7 @@ locales.he.anaphora={
 // No provision text, relation names, or outcomes enter this table.
 locales.en.quantity={
   copula:' is ',
-  timeSuffix:' at ',timeOrder:{lt:' before ',le:' no later than when '},
+  timeSuffix:' at ',someTime:[' at ','some time'],timeOrder:{lt:' before ',le:' no later than when '},
   larger:' exceeds ',each:new Map([['this reading','each reading']]),
   frames:new Map([
     ['the member for $1 is present',{before:'members are present for',count:'the number of seats whose members are present'}],
@@ -242,7 +251,7 @@ locales.en.quantity={
 };
 locales.he.quantity={
   copula:' הוא ',
-  timeSuffix:' בזמן ',timeOrder:{lt:' לפני ש',le:' לא יאוחר מהמועד שבו '},
+  timeSuffix:' בזמן ',someTime:[' ב','מועד כלשהו'],timeOrder:{lt:' לפני ש',le:' לא יאוחר מהמועד שבו '},
   larger:' עולה על ',each:new Map([['קריאה זו','כל קריאה']]),
   frames:new Map([
     ['נציג $1 נוכח',{before:'נוכחים נציגיהם של',count:'מספר המושבים שנציגיהם נוכחים'}],

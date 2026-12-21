@@ -320,6 +320,62 @@ async function run(browser){
   await page.waitForFunction(()=>location.hash==='#knesset');
   await go('agency');
   assert.match(await page.innerText('#text'),/לפני שהשולח אישר/);
+  assert(!await visible('#text [data-node="r0.head"]'));
+  await go('agency?rule=ratified');
+  await page.waitForSelector('#supplement [data-node="r0.head"]:visible');
+  assert.match(await page.innerText('#supplement'),/השולח אישר את הפעולה במועד כלשהו/);
+  await page.selectOption('#language','en');
+  assert.match(await page.innerText('#supplement'),/at some time/);
+  assert(await page.evaluate(()=>{
+    const e=view.e,b=e.en.find(x=>x.origin==='r0.c0');
+    const render=b=>phrasesFor(b,'en',projectionTree(b,e));
+    const time=render(b).parts.find(p=>p.node===b.origin+'.body.2');
+    if(time?.target!==b.origin+'.w.0'||!time.covers.includes(time.target)||
+       !time.covers.includes(b.origin+'.w')||!time.expanded.includes('For some'))return false;
+    // Change the formal field order while leaving the printed order alone.
+    const flip=structuredClone(b),fields=structuredClone(e.signatures);
+    const call=b.origin+'.body';
+    for(const p of flip.parts){
+      if(p.node===call){
+        p.code='ratified_at(r, a)';
+        p.pattern=p.pattern.replace(/\$([12])/g,(_,slot)=>'$'+(3-slot));
+      }else if(p.node.startsWith(call+'.')){
+        p.slot=3-p.slot;
+        p.node=call+'.'+p.slot;
+      }
+    }
+    fields['input.ratified_at'].reverse();
+    const tree=projectionTree(flip,{...e,signatures:fields});
+    if(!tree||phrasesFor(flip,'en',tree).parts.find(p=>p.node===call+'.1')?.text!==time.text)return false;
+    for(const kind of ['input','role']){
+      const copy=structuredClone(b);
+      for(const p of copy.parts)if(p.kind===kind)p.typing=kind==='input'?'Assessment':'unit Time = tick';
+      if(render(copy)!==copy)return false;
+    }
+    return true;
+  }));
+  await go('filing?rule=credit.via&inspect=represents');
+  await page.waitForSelector('#references .fieldMap');
+  await click('#references .fieldMap summary');
+  assert.deepEqual(await page.locator('#references .fieldMap div').evaluateAll(rows=>
+    rows.map(r=>r.textContent)),['party→applicant','matter→file','actor→filer','detail→attempt']);
+  assert.match(await page.innerText('#supplement'),/there is a filing attempt such that/);
+  assert.match(await page.innerText('#text'),/the applicant is the filer/);
+  assert(await page.evaluate(()=>{
+    const e=view.e,b=e.en.find(x=>x.origin==='r0.c0');
+    const tree=projectionTree(b,e),eq=tree.body.r;
+    if(identityVerb(eq,'en')!=='is')return false;
+    const indefinite=structuredClone(eq);
+    indefinite.args[0].p.grammar='Noun phrase · singular';
+    const other=structuredClone(eq);
+    other.args[1].p.typing='role Filer = Company';
+    return !identityVerb(indefinite,'en')&&!identityVerb(other,'en');
+  }));
+  await page.keyboard.press('Escape');
+  await page.selectOption('#language','he');
+  assert.match(await page.innerText('#text'),/בניסיון ההגשה/);
+  assert.match(await page.innerText('#text'),/המבקש הוא המגיש/);
+  assert.doesNotMatch(await page.innerText('#text'),/[בלכמ]־/);
   const beforeRequest=page.viewportSize();
   await page.setViewportSize({width:390,height:844});
   await go('lost?rule=must_hand_to_occupier&inspect=occupier_request');

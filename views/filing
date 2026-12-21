@@ -1,0 +1,34 @@
+language | en | he
+role applicant Applicant | the applicant | המבקש
+role filer Filer | the filer | המגיש
+role file File | the document | המסמך
+role attempt Attempt | the attempt | ניסיון ההגשה
+role actor Filer | the person | האדם
+role party Applicant | the party | הצד
+role matter File | the document in question | המסמך הנדון
+role detail Attempt | the filing attempt | הניסיון
+role subject File | the specified document | המסמך האמור
+noun role file | singular | masculine singular definite
+noun role filer | singular definite | masculine singular definite
+noun role actor | singular | masculine singular definite
+noun role applicant | singular definite | masculine singular definite
+noun role party | singular | masculine singular definite
+noun role subject | singular | masculine singular definite
+noun role matter | singular | masculine singular definite
+noun role attempt | singular | masculine singular construct
+noun role detail | singular | masculine singular definite
+subject filed | 2 | 2
+subject credit.personal | 1 | 1
+subject credit.via | 3 | 3
+filed(file:File, filer:Filer, attempt:Attempt) | $(filer) submitted $(file) on $(attempt) | $(filer) הגיש את $(file) ב־$(attempt)
+instructions(filer:Filer, file:File, attempt:Attempt, applicant:Applicant) | the instructions for $(attempt) direct $(filer) to submit $(file) on behalf of $(applicant) | לפי ההוראות ל־$(attempt) על $(filer) להגיש את $(file) בשם $(applicant)
+authorised(applicant:Applicant, file:File, filer:Filer) | $(applicant) authorised $(filer) to submit $(file) | $(applicant) הסמיך את $(filer) להגיש את $(file)
+required(party:Applicant, file:File) | $(party) must submit $(file) | $(party) חייב להגיש את $(file)
+represents(applicant:Applicant, file:File, filer:Filer, attempt:Attempt) | a submission of $(file) by $(filer) on $(attempt) would count for $(applicant) | הגשת $(file) בידי $(filer) ב־$(attempt) תיזקף לזכות $(applicant)
+credit.personal(actor:Filer, matter:File) | $(actor) personally submitted $(matter) | $(actor) הגיש בעצמו את $(matter)
+credit.occurred(matter:File) | $(matter) was submitted | $(matter) הוגש
+credit.via(party:Applicant, matter:File, actor:Filer) | $(actor) made a submission of $(matter) that counts for $(party) | $(actor) ביצע הגשה של $(matter) שנזקפת לזכות $(party)
+credit.attributed(party:Applicant, matter:File) | the submission of $(matter) counts for $(party) | הגשת $(matter) נזקפת לזכות $(party)
+!credit.attributed(party:Applicant, matter:File) | no submission of $(matter) counts for $(party) | שום הגשה של $(matter) אינה נזקפת לזכות $(party)
+duty.met(party:Applicant, subject:File) | $(party) has met the duty to submit $(subject) | $(party) מילא את חובתו להגיש את $(subject)
+duty.unmet(party:Applicant, subject:File) | $(party) has yet to meet the duty to submit $(subject) | $(party) טרם מילא את חובתו להגיש את $(subject)

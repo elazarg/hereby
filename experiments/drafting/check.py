@@ -28,7 +28,8 @@ def run(*args, text=None):
 def check_draft(name, restore=None):
     path = HERE / name
     source, book, grounds, native = read(path, restore)
-    for language in ("en", "he"):
+    languages = ("en", "he", "de") if path.parent.name == "handover" else ("en", "he")
+    for language in languages:
         lex = Lexicon(path.parent, book, language)
         for explicit in (False, True):
             printed = render(grounds, lex, explicit)
@@ -38,7 +39,7 @@ def check_draft(name, restore=None):
         # For lost property this book existed before the experiment.
         names = HEADS if restore else book.missing
         assert project(restore or native, path.parent, language, names) == render(grounds, lex)
-        if not restore:
+        if not restore and language in ("en", "he"):
             # Use the same checked predicate vocabulary with the existing
             # publisher. It has its own syntax and independent inverse.
             words = path.with_name("words.terms")
@@ -287,6 +288,63 @@ def visible_people():
     print("One witness and a count of at least one agree on answers but expose different people.")
 
 
+def sequences():
+    """Cross language and scope boundaries, independently of which evidence is true."""
+    folder = HERE / "handover"
+    book = Interface(folder / "book.law")
+    en, he, de = (Lexicon(folder, book, lang) for lang in ("en", "he", "de"))
+    start = (folder / "same.en").read_text(encoding="utf-8").split("if ")[0]
+    phrases = ["an owner", "that owner", "another owner", "every owner",
+               "at least one owner", "at least 2 owners"]
+    accepted = rejected = 0
+    for length in range(1, 5):
+        for path in product(phrases, repeat=length):
+            lines, live, valid = [], 0, True
+            for i, phrase in enumerate(path):
+                if phrase in ("that owner", "another owner") and live != 1:
+                    valid = False
+                live += int(phrase in ("an owner", "another owner"))
+                noun = phrase if phrase == "that owner" else phrase + " of the item"
+                prefix = "and" if i else "if the finder"
+                lines.append(prefix + (f" notified {noun} about the item" if i % 2
+                                       else f" handed the item to {noun}"))
+            source = start + "\n".join(lines) + ".\n"
+            if valid:
+                grounds = parse(source, en)
+                assert render(grounds, en) == source
+                render(grounds, he)
+                render(grounds, de)
+                accepted += 1
+            else:
+                try:
+                    parse(source, en)
+                except ValueError as e:
+                    assert "ambiguous" in str(e) or "no well-scoped" in str(e)
+                    rejected += 1
+                else:
+                    raise AssertionError(source)
+    print(f"Up to four steps. {accepted} sequences recovered in three languages, {rejected} refused.")
+
+
+def inflection(native):
+    reverse = check_draft("handover/reversed.de")
+    assert distinguish(native, reverse, "met(Ada,Ring)")["disagreement"] is False
+    folder = HERE / "handover"
+    source, book, grounds, _ = read(folder / "reversed.de")
+    de = Lexicon(folder, book, "de")
+    assert "einem Eigentümer der Fundsache" in project(native, folder, "de", ["met"])
+    assert "diesen Eigentümer" in project(native, folder, "de", ["met"])
+    assert "diesem Eigentümer" in render(grounds, de)
+    with refuses("no well-scoped"):
+        parse(source.replace("diesem Eigentümer", "diesen Eigentümer"), de)
+    with TemporaryDirectory() as tmp:
+        for name in ("words.terms", "nouns.terms"):
+            (Path(tmp) / name).write_bytes((folder / name).read_bytes())
+        with refuses("missing form"):
+            render(grounds, Lexicon(Path(tmp), book, "de"))
+    print("Case follows the receiving field when the two events exchange places.")
+
+
 def vocabulary_checks():
     folder = HERE / "handover"
     source, book, grounds, native = read(folder / "same.en")
@@ -318,9 +376,9 @@ def vocabulary_checks():
         with refuses("ambiguous"):
             render(grounds, Lexicon(work, book, "he"))
         # An article is not a test on the first letter of a name.
-        using(words + "value Ada | Helen | הלן\n")
+        using(words + "value Ada | Helen | הלן | Helen\n")
         hebrew = Lexicon(work, book, "he")
-        assert hebrew.realize("ל$(x)", [("x", "Person")], {"x": "@Ada"}) == "להלן"
+        assert hebrew.realize("ל$(recipient)", "notified", {"recipient": "@Ada"}) == "להלן"
         # Word order can change freely if the slots keep their meanings.
         exact = "$(sender) notified $(recipient) about $(item)"
         for order in permutations(("$(sender)", "$(recipient)", "$(item)")):
@@ -360,6 +418,8 @@ def main():
     scope_checks()
     visible_people()
     vocabulary_checks()
+    inflection(drafts["same"])
+    sequences()
     print(f"{len(REFUSALS)} expected refusals checked.")
     inventory()
 

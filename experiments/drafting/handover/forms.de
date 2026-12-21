@@ -1,0 +1,20 @@
+language | de
+# Field requests live in nouns.terms. Supply the forms separately.
+genitive role i | der Fundsache
+dative role finder | dem Finder
+accusative role finder | den Finder
+
+dative owner.person new | einem $(singular)
+dative owner.person same | diesem $(name)
+dative owner.person other | einem anderen $(singular)
+dative owner.person each | jedem $(singular)
+dative owner.person minimum | mindestens $(n) $(plural)
+dative owner.person minimum 1 | mindestens einem $(singular)
+dative owner.person plural | Eigentümern $(item)
+
+accusative owner.person new | einen $(singular)
+accusative owner.person same | diesen $(name)
+accusative owner.person other | einen anderen $(singular)
+accusative owner.person each | jeden $(singular)
+accusative owner.person minimum | mindestens $(n) $(plural)
+accusative owner.person minimum 1 | mindestens einen $(singular)

@@ -1,13 +1,13 @@
-language | en | he
-role finder Person | the finder | המוצא
-role i Item | the item | האבדה
-role w1 Person | person A | אדם א
-role w2 Person | person B | אדם ב
-noun role finder | singular | definite
-owner(item:Item, person:Person) | $(person) owns $(item) | $(item) בבעלות $(person)
-handover(item:Item, sender:Person, recipient:Person) | $(sender) handed $(item) to $(recipient) | $(sender) מסר את $(item) ל$(recipient)
-notified(sender:Person, item:Item, recipient:Person) | $(sender) notified $(recipient) about $(item) | $(sender) הודיע על $(item) ל$(recipient)
-!notified(sender:Person, item:Item, recipient:Person) | $(sender) did not notify $(recipient) about $(item) | $(sender) לא הודיע על $(item) ל$(recipient)
-met(finder:Person, i:Item) | $(finder) met the requirement for $(i) | $(finder) יצא ידי חובתו לגבי $(i)
-subject handover | 2 | 2
-subject notified | 1 | 1
+language | en | he | de
+role finder Person | the finder | המוצא | der Finder
+role i Item | the item | האבדה | die Fundsache
+role w1 Person | person A | אדם א | Person A
+role w2 Person | person B | אדם ב | Person B
+noun role finder | singular | definite | singular
+owner(item:Item, person:Person) | $(person) owns $(item) | $(item) בבעלות $(person) | $(person) Eigentümer $(item) ist
+handover(item:Item, sender:Person, recipient:Person) | $(sender) handed $(item) to $(recipient) | $(sender) מסר את $(item) ל$(recipient) | $(sender) $(recipient) $(item) ausgehändigt hat
+notified(sender:Person, item:Item, recipient:Person) | $(sender) notified $(recipient) about $(item) | $(sender) הודיע על $(item) ל$(recipient) | $(sender) $(recipient) über $(item) informiert hat
+!notified(sender:Person, item:Item, recipient:Person) | $(sender) did not notify $(recipient) about $(item) | $(sender) לא הודיע על $(item) ל$(recipient) | $(sender) $(recipient) nicht über $(item) informiert hat
+met(finder:Person, i:Item) | $(finder) met the requirement for $(i) | $(finder) יצא ידי חובתו לגבי $(i) | $(finder) hat seine Pflicht in Bezug auf $(i) erfüllt,
+subject handover | 2 | 2 | 2
+subject notified | 1 | 1 | 1

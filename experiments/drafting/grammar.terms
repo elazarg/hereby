@@ -1,10 +1,10 @@
-language | en | he
-if | if | אם
-and | and | וכן
-new | $(one) | $(one)
-same | that $(name) | אותו $(name)
-other | another $(singular) | $(name) אחר מבין $(plural)
-each | every $(singular) | כל $(plural)
-minimum | at least $(n) $(plural) | לפחות $(n) מבין $(plural)
-minimum 1 | at least one $(singular) | לפחות אחד מבין $(plural)
-join definite | - | ב+ה=ב ל+ה=ל כ+ה=כ
+language | en | he | de
+if | if | אם | wenn
+and | and | וכן | und
+new | $(one) | $(one) | $(one)
+same | that $(name) | אותו $(name) | dieser $(name)
+other | another $(singular) | $(name) אחר מבין $(plural) | ein anderer $(singular)
+each | every $(singular) | כל $(plural) | jeder $(singular)
+minimum | at least $(n) $(plural) | לפחות $(n) מבין $(plural) | mindestens $(n) $(plural)
+minimum 1 | at least one $(singular) | לפחות אחד מבין $(plural) | mindestens ein $(singular)
+join definite | - | ב+ה=ב ל+ה=ל כ+ה=כ | -

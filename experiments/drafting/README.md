@@ -103,7 +103,7 @@ imports, comments, the catalogue of readings and source locations.
 | [Draft](handover/another.he) | A stable label, heading and one condition per line. Blank lines separate alternative grounds. | Introduce or reuse witnesses, insert restrictions, express difference, universals, counts and atomic negatives. |
 | [Shared grammar](grammar.terms) | Each language's connectives, determiners and word joins. | Generate a complete provision, try omitting repeated subjects and require the result to parse back to the same structure. |
 
-A vocabulary row is bilingual. Excluding headers, the handover takes
+A vocabulary row has a column per language. Excluding headers, the handover takes
 12 ordinary vocabulary rows, the board 10 and lost property 34. Each
 uses four additional noun rows. Some rows name witnesses for the
 existing controlled publisher. The board required no new grammar rule.
@@ -112,6 +112,36 @@ definite noun can absorb its article after a preposition, as in
 `ב` + `האבדה` becoming `באבדה`. A personal name beginning with
 `ה` keeps the letter. The feature belongs to the wording of this name
 in this language.
+
+### The same person in a different case
+
+The handover also has a small German vocabulary. Compare
+
+```sh
+python3 -B draft.py handover/same.en --to de
+python3 -B draft.py handover/reversed.de --to en
+python3 -B draft.py handover/reversed.de --compare handover/same.en 'met(Ada,Ring)'
+```
+
+| The second act | What the text needs | Argument |
+| --- | --- | --- |
+| Inform that owner | **diesen Eigentümer** über die Fundsache informiert | `notified.recipient` takes the accusative |
+| Hand the item to that owner | **diesem Eigentümer** die Fundsache ausgehändigt | `handover.recipient` takes the dative |
+
+Both refer to the same witness in their respective clauses. Reversing
+the order of the **mentions** changes the case of the reference. It
+leaves the answer unchanged. This book contains no times for the two
+acts. Even the most natural reading cannot impose a deadline here.
+
+In the first trial a single fixed form survived recovery despite being
+wrong for one verb. In the [revised vocabulary](handover/nouns.terms),
+three fields request a grammatical case. The two above select the
+recipient's form. `owner.item` requests the genitive, giving *Eigentümer
+der Fundsache*. A separate [table](handover/forms.de) supplies 16
+forms by hand. The interpreter checks their slots and uses them in
+both directions. The data still needs linguistic review. This tests
+one example with German case marking. It adds no German support to the
+standard publisher.
 
 ## What the checks establish
 
@@ -135,10 +165,14 @@ in this language.
   this grammar's recovery check and Hereby's controlled publication check.
   A separating case exposes the error. A translator still needs to check
   who did what to whom.
-- There are 25 deliberate refusals, including two possible antecedents,
+- There are 27 deliberate refusals, including two possible antecedents,
   a reference escaping a count, an ambiguous translation and a stale
   signature. The parser never breaks ties by the order of the roster
   or by which facts happen to hold today.
+- A separate test combines six owner phrases in one to four alternating
+  handover and notice conditions. Of the 1,554 English sequences, 526
+  have valid references and read back in all three languages. The other
+  1,028 fail in English for a missing or ambiguous antecedent.
 
 ### Limits
 

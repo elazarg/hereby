@@ -270,6 +270,12 @@ tools can suggest forms for review. They cannot choose a legal sense,
 tense or actor. Keep a complete path back from an omitted argument to its
 antecedent and the unshortened text.
 
+The [German handover trial](../experiments/drafting/README.md#the-same-person-in-a-different-case)
+also needs a request from the field where the phrase occurs. A reference
+to the same owner can be *diesem Eigentümer* after one choice of verb
+and *diesen Eigentümer* after another. Try sharing these requests between
+verbs and measuring how many forms a new book has to supply.
+
 ### 5. Test what people understand
 
 Keep the editable controlled version on its existing recovery check.

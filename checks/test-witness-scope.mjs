@@ -9,6 +9,14 @@ import {reviewJoins} from '../lawbooks/keys.mjs';
 
 const dir=mkdtempSync(join(tmpdir(),'hereby-scope-'));
 const source=readFileSync('examples/challenges/scope.law','utf8');
+const inline=`
+define both_at_once(x:Site)
+  under Joint if some p:Examiner (visited(x,p) and signed(x,p))
+define separate_steps(x:Site)
+  under Separate if some p:Examiner (visited(x,p)) and some p:Examiner (signed(x,p))
+define final_check(x:Site)
+  under Mixed if inspected(x) and some q:Examiner (signed(x,q))
+`;
 const path=join(dir,'scope.law');
 const run=(op,...args)=>JSON.parse(execFileSync('.lake/build/bin/law',[op,path,...args],{encoding:'utf8'}));
 const answer=name=>run('ask',name+'(port)','--full-json');
@@ -25,27 +33,55 @@ try{
     [atMost('visited(x,p)')+atMost('signed(x,p)'),false,9,2],
     [atMost('visited(x,p) or signed(x,p)'),true,7,0]
   ]){
-    writeFileSync(path,source+'\n'+assumptions);
+    writeFileSync(path,source+inline+assumptions);
     const joins=reviewJoins(run('structure'));
-    assert.equal(joins.length,1);
-    assert.equal(joins[0].relation,'team_eligible');
-    assert.equal(!!joins[0].common,common);
+    assert.deepEqual(joins.map(j=>j.relation).sort(),['final_check','separate_steps','team_eligible']);
+    for(const j of joins)assert.equal(!!j.common,common);
     const joint=answer('eligible'),separate=answer('team_eligible');
+    const inlineJoint=answer('both_at_once'),inlinePair=answer('separate_steps'),mixed=answer('final_check');
     let admitted=0,different=0;
     for(let i=0;i<16;i++){
       const record=Object.fromEntries(fields.map((x,j)=>[x,!!(i&(1<<j))]));
       const accepted=evaluate(joint.domain,record);
-      assert.equal(accepted,evaluate(separate.domain,record));
+      for(const r of [separate,inlineJoint,inlinePair,mixed])assert.equal(accepted,evaluate(r.domain,record));
       if(!accepted)continue;
       admitted++;
-      if(evaluate(joint.condition,record)!==evaluate(separate.condition,record))different++;
+      const one=evaluate(joint.condition,record),two=evaluate(separate.condition,record);
+      assert.equal(one,evaluate(inlineJoint.condition,record));
+      for(const r of [inlinePair,mixed])assert.equal(two,evaluate(r.condition,record));
+      if(one!==two)different++;
     }
     assert.equal(admitted,size);
     assert.equal(different,differences);
   }
-}finally{rmSync(dir,{recursive:true})}
-console.log('Independent uniqueness still permits two split records. A joint bound removes both.');
 
+  // Separate witnesses can also be forced apart. In that case a joint
+  // key makes this conjunction unsatisfiable, while other records remain.
+  const stages=`
+type Site = port
+type Day = 1, 2
+input inspection(Site,Day) open
+vary inspection(port,1) = va
+vary inspection(port,2) = vb
+define phases(x:Site)
+  under Stages if some d:Day (inspection(x,d) and d < 2) and some d:Day (inspection(x,d) and 2 <= d)
+`;
+  for(const common of [false,true]){
+    writeFileSync(path,stages+(common?'assume every x:Site (count d:Day (inspection(x,d)) <= 1)\n':''));
+    const [pair]=reviewJoins(run('structure'));
+    assert(pair.disjoint);
+    assert.equal(!!pair.common,common);
+    const r=answer('phases');
+    for(const va of [false,true])for(const vb of [false,true]){
+      const record={va,vb};
+      const admitted=evaluate(r.domain,record);
+      assert.equal(admitted,!(common&&va&&vb));
+      if(admitted)assert.equal(evaluate(r.condition,record),va&&vb);
+    }
+  }
+}finally{rmSync(dir,{recursive:true})}
+console.log('Named and inline choices agree. Two split records survive independent bounds.');
+console.log('Two days pass independently. A common bound excludes their conjunction.');
 
 // Field names are observable on an assembled book. Check that both people
 // matter and that the example pairs agree after projecting the named role.

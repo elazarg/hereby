@@ -171,3 +171,32 @@ are possible. It also skips many policies, including negative tests,
 alternative definitions and changes of the calling tuple.
 
 Run `node check-keys.mjs` here to exercise the structural checks.
+
+The review also compares inline `some` conditions and calls to helpers,
+including inside a surrounding quantifier. Each inline choice is treated
+as a helper whose parameters are its free variables in enclosing
+declaration order. The arm's `inline` field identifies that binder in
+the syntax tree. Renaming a bound variable does not make it a parameter.
+The review skips unused variables, does not descend through negation or
+record comparisons, and never combines two alternatives.
+
+A pair can have two kinds of evidence, conditional on **both** arms
+succeeding in an admitted record.
+
+* `common` identifies the assumption and key establishing a shared value.
+* `disjoint` records two necessary comparisons that no single integer can
+  satisfy together. Only direct conjuncts comparing the local variable
+  with an integer literal supply bounds. The tests preserve exact
+  integers and strict inequalities. Overlapping intervals do not show
+  that a suitable value occurs in the roster.
+
+When both kinds are present the two arms cannot succeed together. This
+says nothing about other alternatives or about whether the book admits
+records. When neither is present, ask whether the same value is required
+and test the consequences in a concrete book.
+
+`scope.mjs` also exports `walkExpression(root, visitor)` and
+`capturedFields(expr, enclosingFields)`. The visitor receives each node,
+its path and the fields bound inside the expression. Return false to
+skip its children. The field lookup returns null if a free name has no
+unique declaration in the supplied environment.

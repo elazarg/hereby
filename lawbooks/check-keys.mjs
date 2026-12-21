@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {capturedFields,walkExpression} from './scope.mjs';
 import {cardinality, reviewJoins, witnessBounds} from './keys.mjs';
 
 const role = x=>['role',x];
@@ -72,3 +73,69 @@ const pair={...bind('pair',key,second),clauses:[clause(['and',call('visit','x','
 assert.equal(reviewJoins({...book,relations:[a,b,pair]})[0].common,undefined);
 assert.throws(()=>cardinality({...book,inputs:[...book.inputs,book.inputs[0]]}),/Duplicate/);
 console.log('Keys, unions, missing values, separate witnesses, provider scope and reversed arguments passed.');
+
+// Inline and named projections have the same obligations. The field
+// passed to each local question is determined by lexical scope.
+const any = (p,body) => ['some',p,'Person',body];
+const left = any('p',seen), right = any('p',signed);
+const review = (body, assumptions=book.assumptions, roles=[key]) => {
+  const check = {...bind('result',...roles),clauses:[clause(body)]};
+  return reviewJoins({...book,relations:[report,visit,check],assumptions});
+};
+for (const [x,y] of [[left,right],[left,call('report','x')],[call('visit','x'),right]]) {
+  const both = ['and',x,y];
+  const [pair] = review(both);
+  assert.equal(pair.common.assumption,0);
+  assert.equal(pair.left.inline??pair.left.call,x);
+  assert.equal(pair.right.inline??pair.right.call,y);
+  assert.equal(review(both,[check(seen),check(signed)])[0].common,undefined);
+  assert.equal(review(every(...key,both),book.assumptions,[])[0].common.assumption,0);
+  assert.equal(review(['some',...key,both],book.assumptions,[])[0].common.assumption,0);
+  assert.deepEqual(review(['or',x,y]),[]);
+  assert.deepEqual(review(['not',both]),[]);
+  assert.deepEqual(review(['across',true,null,both,[]]),[]);
+}
+const distinct = ['and',left,any('q',call('signature','q','x'))];
+assert.equal(review(distinct)[0].common.assumption,0);
+assert.deepEqual(review(['and',left,any('q',call('signature','q','y'))],[],[key,second]),[]);
+assert.deepEqual(review(any('p',['and',seen,signed])),[]);
+assert.deepEqual(review(['and',left,left]),[]);
+assert.deepEqual(review(['and',left,any('q',signed)]),[]);
+assert.equal(review(['and',left,['and',call('inScope','x'),right]]).length,1);
+console.log('Separate inline choices, surrounding fields and mixed named definitions passed.');
+
+const num = (test,n,reverse=false) => ['compare',test,...(reverse?[val(n),role('d')]:[role('d'),val(n)])];
+const date = condition => ['some','d','Day',['and',call('date','x','d'),condition]];
+const days = (p,q) => review(['and',date(p),date(q)],[])[0];
+const early = num('<','9007199254740994');
+const late = num('≤','9007199254740994',true);
+assert.deepEqual(days(early,late).disjoint,{left:early,right:late});
+assert.deepEqual(days(late,early).disjoint,{left:late,right:early});
+assert(days(num('>','20'),num('<','21')).disjoint);
+assert(days(num('=','2'),num('=','1')).disjoint);
+assert(!days(num('≥','20'),num('≤','20')).disjoint);
+assert(!days(['or',early,late],late).disjoint);
+assert(!days(['not',late],late).disjoint);
+assert(!days(['compare','=',role('x'),val('1')],num('=','2')).disjoint);
+console.log('Disjoint integer restrictions retain both comparisons. Overlap remains open.');
+
+// The order of first mention need not be the order of the enclosing
+// parameters. An aggregate binds its indices and its amount together.
+const amount = ['v','Amount'];
+const question = ['compare','≥',
+  ['sum',[who],amount,call('amount','x','p','v')],
+  ['count','z','Job',['and',call('visited','z','p'),call('signature','p','y')]]];
+const surrounding = [second,amount,who,key];
+assert.deepEqual(capturedFields(question,surrounding),[second,who,key]);
+assert.equal(capturedFields(question,[second,who]),null);
+assert.equal(capturedFields(question,[second,who,key,key]),null);
+const trace=[];
+walkExpression(question,([op,name],path,bound)=>{
+  if(op==='call')trace.push([name,path,bound]);
+});
+assert.deepEqual(trace,[
+  ['amount',[['compare',0],['sum','body']],[who,amount]],
+  ['visited',[['compare',1],['count','body'],['and',0]],[['z','Job']]],
+  ['signature',[['compare',1],['count','body'],['and',1]],[['z','Job']]]
+]);
+console.log('Captured fields under aggregate indices, amounts and sibling scopes passed.');

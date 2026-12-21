@@ -1,3 +1,5 @@
+import {capturedFields,walkExpression} from './scope.mjs';
+
 // Structural facts about a parsed book, conditional on the book being valid
 // and the record satisfying its assumptions. This is deliberately incomplete.
 // Positions and assumption indices are zero-based. A bound identifies ONE
@@ -132,13 +134,41 @@ export function cardinality(doc) {
   return {constraints, forRelation};
 }
 
+// Necessary bounds from literal comparisons in a conjunction. Preserve
+// the original tests as evidence. These are exact integers, not dates or
+// an assumption that every integer in an interval occurs in the roster.
+function restrictions(terms,variable) {
+  const lower=[],upper=[];
+  for (const node of terms) {
+    const [op,test,a,b] = node;
+    if (op !== 'compare') continue;
+    const reverse = a[0] === 'value';
+    const [role,value] = reverse ? [b,a] : [a,b];
+    if (role[0] !== 'role' || role[1] !== variable ||
+        value[0] !== 'value' || !/^[0-9]+$/.test(value[1])) continue;
+    const cmp = reverse ? {'<':'>','≤':'≥','=':'=','≥':'≤','>':'<'}[test] : test;
+    const n = BigInt(value[1]);
+    if (['>','≥','='].includes(cmp)) lower.push({node,limit:String(cmp==='>'?n+1n:n)});
+    if (['<','≤','='].includes(cmp)) upper.push({node,limit:String(cmp==='<'?n-1n:n)});
+  }
+  return {lower,upper};
+}
+
+function separated(left,right) {
+  for (const a of left.upper) for (const b of right.lower)
+    if (BigInt(a.limit) < BigInt(b.limit)) return {left:a.node,right:b.node};
+  for (const a of left.lower) for (const b of right.upper)
+    if (BigInt(a.limit) > BigInt(b.limit)) return {left:a.node,right:b.node};
+}
+
 // A witness can serve as the value of a keyed call only if the key is
 // fixed outside that witness's clause. Incidental co-occurrence, negative
 // tests and alternatives are not evidence. Keep the actual arguments so
 // that callers can compare keys after substituting the heading.
 export function witnessBounds(rule, clause, cardinalities) {
   const head = new Map(rule.roles);
-  const positive = split(clause.body, 'and').filter(x=>x[0] === 'call');
+  const terms = split(clause.body, 'and');
+  const positive = terms.filter(x=>x[0] === 'call');
   return clause.witnesses.map(([variable,sort])=>{
     const facts = [];
     for (const [,name,args] of positive) {
@@ -150,7 +180,7 @@ export function witnessBounds(rule, clause, cardinalities) {
             (kind === 'role' && head.get(x) === fact.bound.keys[i]))) facts.push({name, key, fact});
       }
     }
-    return {variable,sort,facts};
+    return {variable,sort,facts,limits:restrictions(terms,variable)};
   });
 }
 
@@ -160,6 +190,14 @@ export function witnessBounds(rule, clause, cardinalities) {
 export function reviewJoins(doc, cardinalities=cardinality(doc)) {
   const rules = new Map(doc.relations.map(r=>[r.name,r]));
   const result = [];
+  function witnesses(rule, clause, entry, substitute) {
+    return witnessBounds(rule,clause,cardinalities).map(w=>({
+      ...entry, variable:w.variable, sort:w.sort, limits:w.limits,
+      guards:w.facts.map(({fact,key})=>({
+        population:fact.bound.id, assumption:fact.bound.assumption, key:key.map(substitute)
+      }))
+    }));
+  }
   function project(call) {
     const [,name,args] = call;
     const seen = new Set();
@@ -171,12 +209,7 @@ export function reviewJoins(doc, cardinalities=cardinality(doc)) {
       const values = new Map(r.roles.map(([x],i)=>[x,actual[i]]));
       const substitute = term => term[0] === 'role' ? values.get(term[1]) : term;
       if (c.witnesses.length) {
-        return witnessBounds(r,c,cardinalities).map(w=>({
-          call, relation:r.name, label:c.label, variable:w.variable, sort:w.sort,
-          guards:w.facts.map(({fact,key})=>({
-            population:fact.bound.id, assumption:fact.bound.assumption, key:key.map(substitute)
-          }))
-        }));
+        return witnesses(r,c,{call,relation:r.name,label:c.label},substitute);
       }
       if (c.body[0] !== 'call') break;
       actual = c.body[2].map(substitute);
@@ -184,33 +217,53 @@ export function reviewJoins(doc, cardinalities=cardinality(doc)) {
     }
     return [];
   }
-  function visit(node, location) {
-    if (node[0] === 'or') {
-      visit(node[1], location);
-      visit(node[2], location);
-    }
-    if (node[0] !== 'and') return;
+  function conjunction(node, context, location) {
     const groups = new Map();
     for (const part of split(node,'and')) {
-      if (part[0] !== 'call') { visit(part,location); continue; }
-      const rule = rules.get(part[1]);
-      if (!rule) continue;
-      const signature = rule.roles.map(([,s])=>s);
-      for (const arm of project(part)) {
-        const key = JSON.stringify([signature,part[2],arm.sort]);
+      let roles,args,arms;
+      if (part[0] === 'some') {
+        // Lift this occurrence only. The surrounding fields it actually
+        // uses become the parameters of an implicit helper definition.
+        const [,variable,sort,body] = part;
+        const local = [variable,sort];
+        const fields = capturedFields(body,[...context,local]);
+        if (fields?.at(-1) !== local) continue;
+        roles = fields.slice(0,-1);
+        args = roles.map(([name])=>['role',name]);
+        arms = witnesses({roles},{body,witnesses:[local]},
+          {inline:part,relation:location.relation,label:location.label}, x=>x);
+      } else if (part[0] === 'call') {
+        roles = rules.get(part[1])?.roles;
+        if (!roles) continue;
+        args = part[2];
+        arms = project(part);
+      } else continue;
+      const signature = roles.map(([,s])=>s);
+      for (const arm of arms) {
+        const key = JSON.stringify([signature,args,arm.sort]);
         const previous = groups.get(key) || [];
         for (const other of previous) {
-          if (other.call === part || other.call[1] === part[1]) continue;
+          if (other.call && arm.call && other.call[1] === arm.call[1]) continue;
+          if (other.inline && arm.inline && JSON.stringify(other.inline) === JSON.stringify(arm.inline)) continue;
           const common = arm.guards.find(a=>other.guards.some(b=>
             a.population === b.population && JSON.stringify(a.key) === JSON.stringify(b.key)));
-          result.push({...location, left:other, right:arm, common});
+          const disjoint = separated(other.limits,arm.limits);
+          result.push({...location, left:other, right:arm, common, disjoint});
         }
         previous.push(arm);
         groups.set(key,previous);
       }
     }
   }
-  for (const r of doc.relations) r.clauses.forEach((c,clause)=>
-    visit(c.body,{relation:r.name,clause,label:c.label}));
+  for (const r of doc.relations) r.clauses.forEach((c,clause)=>{
+    const context = r.roles.concat(c.witnesses);
+    const location = {relation:r.name,clause,label:c.label};
+    walkExpression(c.body,(node,path,bound)=>{
+      const op = node[0];
+      if (op === 'and' && path.at(-1)?.[0] !== 'and')
+        conjunction(node,context.concat(bound),location);
+      return op === 'and' || op === 'or' || op === 'some' || op === 'every';
+    });
+  });
   return result;
 }

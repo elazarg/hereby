@@ -20,7 +20,7 @@ The [default](../checks/stability.sh) builds the executable, runs Lean, [command
 | `--external` | Independent calendar comparison | Python with SQLite date modifiers `floor` and `ceiling` |
 | `--research` | SAT backend tests, bilingual drafting, judgments, populations, access, interaction, invariance, bitsets, observations, scale, diagrams and confidence | Python 3.10 or newer, GNU `timeout`, CaDiCaL from the pinned toolchain and `flock` for incremental builds |
 | `--all` | All four groups above | Their combined requirements |
-| `--israel PATH` | [Pinned civil-law client](../examples/issues/README.md) | Separate local Git repository at `PATH`. Add explicitly even with `--all`. |
+| `--israel PATH` | [Pinned civil and gift law clients](../examples/issues/README.md) | Separate local Git repository at `PATH`. Add explicitly even with `--all`. |
 
 These commands do not publish a site or fetch the source websites. The interaction tests run inside `--research`. The optional [GDL-III comparison](../experiments/interaction/README.md#compare-with-an-independent-gdl-engine) needs a separate interpreter. Three further checks remain outside `--all`. The last uses a [separate Lake project](../experiments/realization/README.md) with additional dependencies including Mathlib.
 
@@ -30,7 +30,7 @@ python3 -B experiments/symmetry/check.py
 bash experiments/realization/check.sh
 ```
 
-The suite includes 839 expectations in 22 sources, seven [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 41 reader editions across 28 examples. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The suite includes 839 expectations in 22 sources, seven [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 42 reader editions across 29 examples. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
 ### A complete example to try
 

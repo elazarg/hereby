@@ -6,7 +6,8 @@ function covering(p,...absorbed){
 }
 
 // H(x, v) <- G(x) and F(x, v) can be printed as "H of x ... if G, F of x".
-// Only a bare value carried unchanged through *every* clause qualifies.
+// A constant can supply the value too. Require mutually exclusive cases
+// before printing one result per case, and check the entire definition.
 function valueClauses(blocks,lang,edition){
   const grammar=locales[lang].quantity;
   if(!grammar||!byId('typeset').checked)return blocks;
@@ -23,13 +24,32 @@ function valueClauses(blocks,lang,edition){
     if(terms.some(p=>p.node===id))return terms.map(p=>p.node===id?covering(p,last):p);
   }
   const plain=text=>({node:'',kind:'',text});
-  function clause(block,role,single){
+  function assignment(test){
+    if(test.kind!=='same'||test.pieces.length!==3)return;
+    const [x,v]=test.args;
+    if(x.kind==='role'&&x.p.kind==='role'&&v.kind==='value'&&x.sort===v.sort&&
+       test.pieces[0]===x.p&&test.pieces[2]===v.p)return {x:x.p,v:v.p};
+  }
+  function clause(block,role,single,cases){
     const {parts}=block;
     const tree=projectionTree(block,edition);
     if(tree?.body.kind!=='and'||tree.intro||parts.filter(p=>p.target===role).length!==1)return;
     const {l,r,p}=tree.body;
-    if(r.kind!=='call')return;
-    const guard=conditionAtom(l,lang),value=nominal(r.pieces,r.p.node,role);
+    let guard,value;
+    if(r.kind==='call'){
+      guard=conditionAtom(l,lang);
+      value=nominal(r.pieces,r.p.node,role);
+    }else{
+      // H(k, x, v) <- k = K and P(x) and v = V. The output role
+      // cannot also select a branch or occur in its prerequisite.
+      const out=assignment(r);
+      if(out?.x.target!==role||l.kind!=='and'||l.r.kind!=='call'||l.r.negative)return;
+      const key=assignment(l.l);
+      if(!key||key.x.target===role||!identityVerb(l.l,lang))return;
+      cases.push(key);
+      guard=[...conditionAtom(l.l,lang),plain(' '),l.p,plain(' '),...l.r.pieces];
+      value=[covering(out.v,r.p,out.x)];
+    }
     if(!guard||!value)return;
     const intro={...p,text:t('prefix',lang)+' '};
     const body=single?[...value,plain(', '),intro,...guard]:[intro,...guard,plain(' — '),...value];
@@ -40,13 +60,16 @@ function valueClauses(blocks,lang,edition){
     const role=head.parts.at(-2).node;
     const noun=nominal(head.parts.slice(1,-1),head.origin+'.head',role);
     if(!noun)continue;
-    const forms=[[head.parts[0],...noun,head.parts.at(-1)]];
+    const forms=[[head.parts[0],...noun,head.parts.at(-1)]],cases=[];
     const belongs=b=>b?.origin.startsWith(head.origin+'.');
     const single=!belongs(blocks[i+2]);
     for(let j=i+1;belongs(blocks[j]);j++){
-      forms.push(blocks[j].kind==='clause'&&clause(blocks[j],role,single));
+      forms.push(blocks[j].kind==='clause'&&clause(blocks[j],role,single,cases));
     }
     if(forms.length<2||forms.some(p=>!p))continue;
+    if(cases.length&&(cases.length!==forms.length-1||
+       cases.some(k=>k.x.target!==cases[0].x.target)||
+       new Set(cases.map(k=>k.v.code)).size!==cases.length))continue;
     forms.forEach((parts,j)=>{
       const block=blocks[i+j];
       const expanded=block.parts.slice(j?1:0).map(p=>p.text).join('').trim();

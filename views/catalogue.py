@@ -6,7 +6,7 @@ from documents import document
 # comparison the reader can make. A missing source denotes a fictional book.
 # Region is independent of both the language and the source citation.
 REGIONS = {
-    "il": ("Israel · ישראל", {"gift", "penal", "lost", "agency", "contracts", "knesset"}),
+    "il": ("Israel · ישראל", {"gift", "writing", "penal", "lost", "agency", "contracts", "knesset"}),
     "us": ("United States", {"overtime", "preemption", "hearsay"}),
     "ew": ("England and Wales", {"charges", "survival"}),
     "eu": ("European Union", {"flight"}),
@@ -21,6 +21,7 @@ GIFT_DEFINITIONS = {name: "definition" for name in
 PLACEMENT = {
     "gift": GIFT_DEFINITIONS,
     "responses": GIFT_DEFINITIONS,
+    "writing": {"expresses": "definition", "common_record": "definition"},
     "filing": {"duty.met": "main", "duty.unmet": "main"},
     "agency": {"ratified": "definition"},
 }
@@ -34,6 +35,7 @@ SOURCES = {
     "overtime": ("Maine · O’Connor v. Oakhurst Dairy", "me-overtime/SOURCE.md"),
     "preemption": ("United States · Wyeth and PLIVA", "us-preemption/SOURCE.md"),
     "gift": ("Israel · Gift Law §§2–3, 5–6", "il-gift/SOURCE.md"),
+    "writing": ("Israel · Gift Law §§5–6 and Land Law §8", "il-gift/SOURCE-land.md"),
     "charges": ("England and Wales · Land Charges Act §4", "uk-land-charges/SOURCE.md"),
     "survival": ("England and Wales · Law of Property Act §184", "survivorship/SOURCE-lpa.md"),
     "hearsay": ("United States · Evidence Rules 105, 801–802", "us-hearsay/SOURCE.md"),
@@ -72,6 +74,7 @@ TOPICS = {
         ("contracts", "חזרה מן ההצעה ומן הקיבול", "What if a withdrawal arrives at exactly the same time as the other notice?", "contracts"),
         ("lost", "השבת אבידה", "Whose return counts, who received notice and who can demand delivery?", "lost"),
         ("gift", "מתנות", "Can we leave out the recipient and still tell whether a gift took effect?", "gift"),
+        ("writing", "דרישת הכתב במתנה ובמקרקעין", "Both writing requirements are met. Does one document meet both?", "writing"),
         ("responses", "הסכמה וזמן סביר", "When does a rejection reach the donor in time?", "gift"),
         ("charges", "שעבודי מקרקעין", "Can a charge be void against one purchaser and survive a challenge by another?", "charges"),
         ("registration", "מועד הרישום", "Does registration at the moment of completion count as early enough?", "charges"),

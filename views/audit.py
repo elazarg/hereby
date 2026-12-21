@@ -34,6 +34,10 @@ BOOKS = [
      "The bank buys a legal estate for money. The tenant pays for an equitable interest. "
      "Change when the option was registered. The mortgage stays unregistered."),
     ("gift", "Gifts", None, None),
+    ("writing", "Written gifts and land transactions", "examples/issues/writing/example.parts",
+     "Ari makes two promises of the same flat to Noa. A file records the first. A separate annex "
+     "meets the land test. Change what the file says, how Ari waives withdrawal and which record "
+     "Noa receives for a separate gift of a piano."),
     ("preemption", "Conflicting duties", None, None),
     ("overtime", "Overtime", None, None),
     ("council", "Council majority", None, None),
@@ -164,7 +168,22 @@ def build(folder, name, title, path, note):
         result = compare(folder, name, original)
         path = "Law/Examples/" + name.title() + ".lean"
     else:
-        item = edition(folder, name, path, terms="@" if name in {"sentencing", "charges"} else None)
+        item = edition(folder, name, path, terms="@" if name in {"sentencing", "charges", "writing"} else None)
+        if name == "writing":
+            answers(item, path, [
+                ("The first promise meets the gift test", "form.met(gift,first,written_document)"),
+                ("It also meets the land test", "form.met(land,first,written_document)"),
+                ("One document meets both tests", "common_record(first)"),
+                ("The second promise requires a written document", "requires(gift,second,written_document)"),
+                ("The second promise is expressed in writing", "form.present(gift,second,writing)"),
+                ("A document meets the requirement for the second promise", "form.met(gift,second,written_document)"),
+                ("Ari waived withdrawal in writing", "form.met(waiver,first,writing)"),
+                ("The file contains Ari’s written waiver", "form.records(waiver,packet,first)"),
+                ("Noa received the instrument entitling her to the piano", "instrument(transfer)")],
+                findings=[("land_content", "The file itself states the requisite land terms"),
+                          ("by_text", "Ari’s waiver was written"),
+                          ("separate", "Ari’s message is separate from the file"),
+                          ("right_record", "Noa received the voucher for the piano instead of the file")])
         if name == "filing":
             answers(item, path, [
                 ("Ada submitted the licence application", "credit.personal(Ada,licence)"),

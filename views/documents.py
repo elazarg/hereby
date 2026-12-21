@@ -11,6 +11,7 @@ import hashlib
 
 # Each entry gives source language, running title, document title, and sections.
 # A section has a heading prefix, printed number, caption and related definitions.
+# An optional last field selects another source in a comparison of enactments.
 DOCUMENTS = {
     "lost": ("he", "מדינת ישראל", "חוק השבת אבידה, תשל״ג–1973", [
         ("1. ", "1", None, "owner"),
@@ -64,6 +65,11 @@ DOCUMENTS = {
         ("Regulation (EC) No 261/2004, Article 7", "7", "", "bracket compensation may_reduce"),
         ("Joined Cases", "", "Sturgeon and Others · Operative part", "entitled"),
     ]),
+    "writing": ("he", "מדינת ישראל", "חוק המתנה וחוק המקרקעין", [
+        ("5. ", "5", "חוק המתנה · התחייבות לתת מתנה", "requires expresses form.present form.met common_record", "il-gift/SOURCE.md"),
+        ("6. ", "6", "חוק המתנה · דרכי ההקניה", "instrument", "il-gift/SOURCE.md"),
+        ("8. ", "8", None, "requires expresses form.records common_record"),
+    ]),
     "overtime": ("en", "Maine · First Circuit", "O’Connor v. Oakhurst Dairy", [
         ("Exemption F,", "I", "Exemption F", "exempt overtime"),
         ("The two competing", "II", "The two competing readings", "exempt"),
@@ -96,8 +102,12 @@ def document(key, path, book):
         intro, *blocks = md.split("\n## ")
         credit = re.search(r"^- Reuse: (.*)", intro, re.M)[1] if key in {"charges", "survival", "flight"} else ""
         sections = []
-        for prefix, number, caption, links in selection:
-            [block] = [b for b in blocks if b.startswith(prefix)]
+        for prefix, number, caption, links, *other in selection:
+            excerpts = blocks
+            if other:
+                [extra] = other
+                excerpts = (Path("cases") / extra).read_text(encoding="utf-8").split("\n## ")[1:]
+            [block] = [b for b in excerpts if b.startswith(prefix)]
             heading, body = block.split("\n", 1)
             if caption is None:
                 caption = heading[len(prefix):]

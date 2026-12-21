@@ -32,7 +32,8 @@ async function run(browser){
     return names.map(name=>headOf({references,en},'en',name)?.origin);
   });
   assert.deepEqual(destinations,['r0','r1','r2']);
-  for(const [id,expected] of [['il',['agency','contracts','gift','knesset','lost','responses','sentencing']],['us',['hearsay','overtime','preemption']]]){
+  const israel=['agency','contracts','gift','knesset','lost','responses','sentencing','writing'];
+  for(const [id,expected] of [['il',israel],['us',['hearsay','overtime','preemption']]]){
     await page.goto(url+'#library?region='+id);
     await page.waitForFunction(id=>region===id,id);
     assert.deepEqual(await page.evaluate(()=>matches.map(b=>b.id).sort()),expected);
@@ -310,7 +311,7 @@ async function run(browser){
   }));
   await click('#browse');
   assert(await visible('#libraryTree'));
-  assert.equal(await page.locator('#branches details.current .treeBook').count(),7);
+  assert.equal(await page.locator('#branches details.current .treeBook').count(),israel.length);
   await click('#moveTree');
   assert.equal(await page.inputValue('#treeSide'),'right');
   await page.selectOption('#language','en');
@@ -999,6 +1000,50 @@ async function run(browser){
   await page.waitForSelector('.qJoint tbody button');
   assert.deepEqual(await answersTogether(),['כןכןלא+']);
   await page.keyboard.press('Escape');
+  await go('writing');
+  const forms=await page.innerText('#text');
+  assert.match(forms,/ייקבע כך —/);
+  assert.match(forms,/סעיף 5\(א\).* — מסמך בכתב/);
+  assert.match(forms,/סעיף 5\(ב\).* — אמירה בכתב/);
+  assert.match(forms,/סעיף 8 לחוק המקרקעין.* — מסמך בכתב/);
+  assert.deepEqual(await page.evaluate(()=>view.book.document.sections.map(s=>s.number)),['5','6','8']);
+  await page.selectOption('#language','en');
+  assert.match(await page.innerText('#text'),/section 5\(b\).* — a written statement/);
+  assert(await page.evaluate(()=>{
+    const e=view.e,id=headOf(e,'en','requires').origin;
+    const projected=blocks=>valueClauses(blocks,'en',e).filter(b=>b.origin===id||b.origin.startsWith(id+'.'));
+    const [heading,,waiver]=projected(e.en);
+    const right=waiver.origin+'.body.r';
+    if(!heading.valueHead||!waiver.parts.at(-2).covers?.includes(right)||
+      !waiver.parts.at(-2).covers.includes(right+'.1'))return false;
+    // The named result must be assigned, have the right sort and be
+    // unambiguous. Fall back on the whole definition if one case fails.
+    for(const [suffix,patch] of [['l.l.2',{code:'@gift'}],['r',{kind:'different'}],
+                               ['r.2',{target:'type.Basis'}],['r.1',{target:id+'.head.1'}]]){
+      const blocks=structuredClone(e.en);
+      const parts=blocks.find(b=>b.origin===waiver.origin).parts;
+      Object.assign(parts.find(p=>p.node===waiver.origin+'.body.'+suffix),patch);
+      if(projected(blocks).some(b=>b.valueHead||b.parts.some(p=>p.expanded)))return false;
+    }
+    return true;
+  }));
+  await page.selectOption('#language','he');
+  await go('writing?rule=form.records');
+  await page.waitForFunction(()=>view.ref===headOf(view.e,'he','form.records').origin);
+  assert.match(await page.innerText('#supplement'),/הרשומה כוללת את האמירה וכן האמירה מבטאת בכתב/);
+  await page.keyboard.press('Escape');
+  await go('writing?ask=form.met(gift,first,written_document)&ask=form.met(land,first,written_document)&ask=common_record(first)');
+  await page.waitForSelector('.qJoint tbody button');
+  assert.deepEqual(await answersTogether(),['כןכןלא+','כןכןכן+']);
+  await page.keyboard.press('Escape');
+  await go('writing?ask=requires(gift,second,written_document)&ask=form.present(gift,second,writing)&ask=form.met(gift,second,written_document)');
+  await page.waitForSelector('.qJoint tbody button');
+  assert.deepEqual(await answersTogether(),['כןכןלא+']);
+  await page.keyboard.press('Escape');
+  await go('writing?ask=form.met(waiver,first,writing)&ask=form.records(waiver,packet,first)');
+  await page.waitForSelector('.qJoint tbody button');
+  assert.deepEqual(await answersTogether(),['לאלא+','כןלא+','כןכן+']);
+  await page.keyboard.press('Escape');
   await go('gift');
   await click('#definitions');
   await page.emulateMedia({media:'print'});
@@ -1008,7 +1053,7 @@ async function run(browser){
   await page.emulateMedia({media:'screen'});
   for(const width of [320,390,661,720,885,1040,1150]){
     await page.setViewportSize({width,height:744});
-    for(const book of ['charges','gift','sentencing','review']){
+    for(const book of ['charges','gift','writing','sentencing','review']){
       await go(book);
       const overflow=await page.evaluate(()=>{
         const result=[];

@@ -3,6 +3,7 @@
 // only free settings. Neither side uses a saved snapshot or the other's tree.
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
+const {pathToFileURL}=require('node:url');
 const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
 const {chromium}=require('playwright');
 
@@ -41,6 +42,27 @@ function compare({result,program}){
     records.push({expected,actual:q.at(settings.reverse())});
   }
   return records;
+}
+
+// The single-book page jumps into the canonical source printer's output.
+// A raw name can look exactly like the printed name of a different rule.
+async function ruleLinks(page,dir){
+  const file=path.join(dir,'names.law'),html=path.join(dir,'names.html');
+  const names=['a','\\a','\\\\a','count'];
+  const rules=names.map((name,i)=>{
+    const line='define '+(name.startsWith('\\')?'\\':'')+name+'()';
+    return [line,'  under "A""'+i+'" if 1 = 1'];
+  });
+  fs.writeFileSync(file,rules.flat().join('\n'));
+  execFileSync('python3',['-B','views/audit.py',file,'--out',html]);
+  await page.goto(pathToFileURL(html).href);
+  for(const [i,name] of names.entries()){
+    await page.selectOption('.exp-query select[aria-label="Result"]',name);
+    await page.locator('.exp-query').getByText('Read rule ↗').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),rules[i][0]);
+    await page.locator('.exp-results .exp-ground').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),rules[i][1]);
+  }
 }
 
 async function check(page,dir){
@@ -145,6 +167,7 @@ define order()
     assert.notDeepEqual(pairs.map(p=>p.actual),pairs.map(p=>p.expected));
   }
   console.log(questions+' full answers · '+records+' free settings, projected domains and direct grounds');
+  await ruleLinks(page,dir);
 }
 
 (async()=>{

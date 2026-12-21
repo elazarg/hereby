@@ -673,7 +673,7 @@ function describe(word){
   const target=findWord(p.target,lang);
   const explore=byId('exploreRule');
   const head=target?.part;
-  const name=head?.kind==='rule'&&head.node===head.target?head.code.split('(')[0]:null;
+  const name=head?.kind==='rule'&&head.node===head.target?styledEdition.references[head.node]?.name:null;
   explore.hidden=!name;
   explore.onclick=()=>{
     dismiss();

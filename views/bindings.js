@@ -74,7 +74,9 @@ function projectionTree(block,edition,{opaqueClaims=false}={}){
     const name=p.kind==='rule'?edition.references?.[p.target]?.name:p.target.slice(6);
     require(name&&(p.kind==='rule'||p.target==='input.'+name));
     const negative=p.code.startsWith('not ');
-    require(p.code.startsWith((negative?'not ':'')+name+'('));
+    // Text.callText escapes reserved words and literal leading slashes.
+    const call=(negative?p.code.slice(4):p.code).replace(/^\\/u,'');
+    require(call.startsWith(name+'('));
     return {kind:'call',p,name,negative,args,pieces};
   }
   function domain(id){

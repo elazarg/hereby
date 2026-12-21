@@ -504,7 +504,7 @@ function showConcepts(book,e) {
     const refs=add(item,'p','Defines ');
     for(const name of c.exports){
       const link=add(refs,'button',name);
-      link.onclick=()=>navigate(link,words.find(({part:p,lang})=>lang==='en' && p.kind==='rule' && p.target===p.node && p.code.startsWith(name+'(')));
+      link.onclick=()=>navigate(link,findWord(headingPart(headOf(e,'en',name)).node,'en'));
       refs.append(' ');
     }
     add(item,'p',[...c.sorts,...c.inputs].map(([k,v])=>k+' → '+v).join('  ·  '));
@@ -672,7 +672,7 @@ function render(b,which) {
   showInquiry(e.plan);
   const parts=e.en.flatMap(block=>block.parts);
   const jump=(button,kind,name)=>{
-    const p=parts.find(p=>p.kind===kind&&(kind==='label'?p.code===name:p.target===p.node&&p.code.startsWith(name+'(')));
+    const p=kind==='label'?parts.find(p=>p.kind==='label'&&p.code===name):headingPart(headOf(e,'en',name));
     if(p)navigate(button,findWord(p.node,'en'));
   };
   showReadings(byId('readings'),e.explore,jump);

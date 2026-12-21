@@ -403,6 +403,11 @@ def role_audit(path, questions, omissions):
     return dict(questions=questions, omissions=omissions, reports=reports)
 
 
+def question_name(target):
+    """Match a question to the raw name in the reference graph."""
+    return target.partition("(")[0].strip(" \t\r\n").removeprefix("\\")
+
+
 def answers(item, path, questions, switches=(), findings=()):
     item["answers"] = []
     item["switches"] = switches
@@ -434,9 +439,8 @@ def answers(item, path, questions, switches=(), findings=()):
                     grounds.append(dict(node=labels[g["label"]], **g))
         else:
             answer = run(LAW, "ask", path, target).strip()
-        relation = target.split("(")[0] + "("
-        heads = {p["node"] for block in item["en"] for p in block["parts"]
-                 if p["kind"] == "rule" and p["node"] == p["target"] and p["code"].startswith(relation)}
+        relation = question_name(target)
+        heads = {node for node, ref in item["references"].items() if ref["name"] == relation}
         if len(heads) != 1:
             raise ValueError(f"expected one definition for {target}")
         item["answers"].append([question, target, answer, heads.pop()])
@@ -465,7 +469,7 @@ def amendment(original, proposed, questions):
     # record. The summary covers all admissible settings of those controls.
     targets = {target for _, target in questions}
     rows = {}
-    for relation in sorted({t.split("(")[0] for t in targets}):
+    for relation in sorted({question_name(t) for t in targets}):
         review = json.loads(run(LAW, "review", original["path"], proposed["path"], relation, "--json"))
         if review["gained"] or review["lost"] or review["added"] or review["removed"]:
             raise ValueError("paired controls require identical record and tuple domains")

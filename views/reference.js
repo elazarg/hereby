@@ -39,7 +39,7 @@ function referenceMenu(){
         sections.set(label,box);
       }
       const block=e[lang].find(b=>b.origin===id);
-      const name=block?headingPart(block).code.split('(')[0]:null;
+      const name=block?headingName(e,block):null;
       const link=add(sections.get(label),'button',name?phrase(e,lang,name):t('assumptions'));
       link.dataset.key=id;
       link.onclick=()=>{

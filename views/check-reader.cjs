@@ -20,6 +20,18 @@ async function run(browser){
   }))));
   assert.equal(await page.locator('#results h2').count(),5);
   assert.equal(await page.title(),'Law library · Hereby');
+  // The explorer supplies raw names. A controlled heading can contain
+  // both an escaped keyword and a distinct name starting with a slash.
+  const destinations=await page.evaluate(()=>{
+    const names=['count','\\count','\\\\count'];
+    const references={},en=names.map((name,i)=>{
+      const node='r'+i+'.head';
+      references[node]={name,reads:[]};
+      return {kind:'heading',origin:'r'+i,parts:[{kind:'rule',node,target:node,code:'\\'+name+'()'}]};
+    });
+    return names.map(name=>headOf({references,en},'en',name)?.origin);
+  });
+  assert.deepEqual(destinations,['r0','r1','r2']);
   for(const [id,expected] of [['il',['agency','contracts','gift','knesset','lost','responses','sentencing']],['us',['hearsay','overtime','preemption']]]){
     await page.goto(url+'#library?region='+id);
     await page.waitForFunction(id=>region===id,id);

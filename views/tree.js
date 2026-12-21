@@ -114,7 +114,7 @@ const browseTree=(()=>{
     setLanguage(item.links,lang);
     for(const [i,id] of e.primary.entries()){
       const head=e[lang].find(b=>b.origin===id);
-      const name=headingPart(head).code.split('(')[0];
+      const name=headingName(e,head);
       const link=add(item.links,'a','');
       link.href=linkTo(book,edition)+'?rule='+encodeURIComponent(name);
       link.dataset.rule=name;

@@ -2,8 +2,11 @@
 const sheet=byId('sheet'),desk=byId('desk');
 let view,scale=100;
 const headingPart=block=>block.parts.find(p=>p.kind==='rule'&&p.node===p.target);
+// A printed call can escape its name. Follow the compiled reference
+// instead of trying to recover a relation from the display code.
+const headingName=(e,block)=>e.references[headingPart(block)?.target]?.name;
 function headOf(e,lang,name){
-  return e[lang].find(block=>block.kind==='heading'&&headingPart(block)?.code.split('(')[0]===name);
+  return e[lang].find(block=>block.kind==='heading'&&headingName(e,block)===name);
 }
 function phrase(e,lang,name){
   const block=headOf(e,lang,name);

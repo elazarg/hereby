@@ -30,7 +30,7 @@ const add=(parent,tag,text,cls='')=>{
 const source=document.querySelector('pre');
 const lines=book.source.split('\n').map(text=>add(source,'span',text));
 function jump(button,kind,name){
-  const needle=kind==='rule'?'define '+name+'(':'under "'+name+'"';
+  const needle=kind==='rule'?'define '+atomWord(name)+'(':'under "'+name.replaceAll('"','""')+'" ';
   const dest=lines.find(el=>el.textContent.trimStart().startsWith(needle))||source;
   dest.tabIndex=-1;dest.focus();dest.scrollIntoView({block:'center'});
 }

@@ -138,10 +138,57 @@ def Book.qualify (b : Book) (scope : String) (decls : Book.Declarations) : Book 
 
 namespace Library
 
+/-- Pairs are formal field → local field, in the provider's declared
+    order. They apply to one formal input before predicate renaming.
+    Two inputs may use the same provider in different directions. -/
+abbrev FieldMaps := List (String × Binding)
+
+private structure Alignment where
+  formal : List String
+  fields : Binding
+
+private def alignments (inputs : List Input) (maps : FieldMaps) :
+    Except String (List (String × Alignment)) := do
+  unless (maps.map Prod.fst).Nodup do throw "repeated field map"
+  maps.mapM fun (name,fields) => do
+    let some input := inputs.find? (·.name == name)
+      | throw s!"fields require a formal input, got {name}"
+    let formal := input.roles.map Prod.fst
+    if formal.isEmpty || formal.contains "" then
+      throw s!"fields require a fully named input, got {name}"
+    unless (fields.map Prod.fst).mergeSort == formal.mergeSort do
+      throw s!"map each field of {name} exactly once, expected {String.intercalate ", " formal}"
+    let actual := fields.map Prod.snd
+    unless actual.Nodup && !actual.contains "" do
+      throw s!"expected distinct provider fields for {name}"
+    return (name,⟨formal,fields⟩)
+
+private def Alignment.arrange (p : Alignment) (name : String) (xs : List α) :
+    Except String (List α) := do
+  unless xs.length == p.formal.length do throw s!"wrong number of arguments for {name}"
+  let byField := p.formal.zip xs
+  p.fields.mapM fun (field,_) => do
+    let some x := byField.lookup field | throw s!"unknown field {name}.{field}"
+    return x
+
+private def align (plans : List (String × Alignment)) (b : Book) : Except String Book := do
+  if plans.isEmpty then return b
+  let inputs ← b.inputs.mapM fun i => do
+    let some p := plans.lookup i.name | return i
+    unless i.roles.map Prod.fst == p.formal do
+      throw s!"contract fields disagree with input {i.name}"
+    let sorts ← p.arrange i.name i.sorts
+    return {i with roles := (p.fields.map Prod.snd).zip sorts}
+  let visit : Call → Except String Call := fun a => do
+    let some p := plans.lookup a.name | return a
+    return {a with args := ← p.arrange a.name a.args}
+  Names.book {visit} {b with inputs}
+
 structure Mapping where
   aliasName : String
   sorts : Binding
   inputs : Binding
+  fields : FieldMaps := []
 
 def Mapping.predicate (m : Mapping) (name : String) : String :=
   (m.inputs.lookup name).getD (m.aliasName ++ "." ++ name)
@@ -151,13 +198,16 @@ def Mapping.sort (m : Mapping) (name : String) : String :=
 
 def Mapping.label (m : Mapping) (name : String) : String := m.aliasName ++ "." ++ name
 
-/-- The caller validates bindings and wires the transformed input
-    signatures to their providers. Local roles and literal values stay put. -/
-def Mapping.instantiate (m : Mapping) (b : Book) : Except String Book := do
+/-- A contract can call a port without redeclaring its signature. In that
+    case use the rule template's declarations to arrange those arguments.
+    Local variables, literal values and the output order stay put. -/
+def Mapping.instantiate (m : Mapping) (b : Book) (declarations : List Input := b.inputs) :
+    Except String Book := do
   unless b.evidence.isEmpty && b.assumptions.isEmpty do
     throw "a library cannot supply facts or restrict the record"
   let rename : Names Id := {sort := m.sort, predicate := m.predicate, label := fun _ => m.label}
-  return Id.run (rename.book b)
+  let aligned ← align (← alignments declarations m.fields) b
+  return Id.run (rename.book aligned)
 
 end Library
 end Law

@@ -67,15 +67,23 @@ private def Template.validate (t : Template) : Except String Unit := do
     for r in rs do
       for ref in r.references do
         unless available.contains ref do throw s!"{r.name} needs an explicit input for {ref}"
+  -- A client can identify two formal sorts. Compare the ordered sorts
+  -- here, before a reversed signature can become indistinguishable.
+  -- A contract may still name a port's otherwise anonymous fields.
   for i in spec.inputs do
-    unless ins.contains i.name do throw s!"unknown contract input {i.name}"
+    let some port := b.inputs.find? (·.name == i.name)
+      | throw s!"unknown contract input {i.name}"
+    unless i.sorts == port.sorts do throw s!"signature mismatch for contract input {i.name}"
   for r in spec.relations do
-    if r.clauses.isEmpty && !b.relations.any (·.name == r.name) then
-      throw s!"unknown contract output {r.name}"
+    if !r.clauses.isEmpty then continue
+    let some port := b.relations.find? (·.name == r.name)
+      | throw s!"unknown contract output {r.name}"
+    unless r.roles.map Prod.snd == port.roles.map Prod.snd do
+      throw s!"signature mismatch for contract output {r.name}"
 
 /-- A name cannot pick up a declaration in a surrounding client by accident. -/
 def Template.useAs (t : Template) (aliasName : String) (bindings : Binding)
-    (context : Binding := []) (policy : ContextInputs := .sharing []) :
+    (context : Binding := []) (policy : ContextInputs := .sharing []) (fields : FieldMaps := []) :
     Except String Instance := do
   t.validate
   unless validAlias aliasName do throw s!"invalid instance name {aliasName}"
@@ -88,7 +96,7 @@ def Template.useAs (t : Template) (aliasName : String) (bindings : Binding)
   for name in names do
     if (bindings.lookup name).isNone then throw s!"missing binding for {aliasName}.{name}"
   let (sorts,inputs) := bindings.partition fun (k,_) => t.sorts.contains k
-  let m : Mapping := ⟨aliasName,sorts,inputs⟩
+  let m : Mapping := {aliasName,sorts,inputs,fields}
   -- Sharing is specified on formal ports, even when two ports have
   -- the same provider. Only keyed ports gain arguments in properties.
   let common ← policy.shared t.rules.inputs
@@ -99,7 +107,7 @@ def Template.useAs (t : Template) (aliasName : String) (bindings : Binding)
   let rules ← (← m.instantiate t.rules).inContext context shared
   let ports := (rules.inputs.map Input.name).filter (!shared.contains ·) ++ rules.relations.map Relation.name
   let contract ← t.contract.mapM fun spec => do
-    let spec ← m.instantiate spec
+    let spec ← m.instantiate spec t.rules.inputs
     -- Two distinct formal ports can become exactly one client
     -- signature. Keep conflicting declarations for the usual check.
     let spec := {spec with inputs := spec.inputs.eraseDups, categories := spec.categories.eraseDups}
@@ -150,7 +158,8 @@ def Instance.check (i : Instance) (b : Book) : Except String Unit := do
     unless port.sorts == actual.roles.map Prod.snd do
       throw s!"signature mismatch for {formal.name} bound to {name}, expected {Text.rolesText port.roles}"
     for ((field,_),(role,_)) in port.roles.zip actual.roles do
-      unless field.isEmpty || field == role do throw s!"role mismatch for {name}, expected {field}"
+      unless field.isEmpty || field == role do
+        throw s!"role mismatch for {name}, expected {field}, got {if role.isEmpty then "(unnamed)" else role}"
     if let some kind := i.template.rules.categories.lookup formal.name then
       unless actual.category == kind do throw s!"expected {kind} for {name}, got {actual.category}"
     unless port.mode == .required || actual.mode == some port.mode do
@@ -180,7 +189,11 @@ def Instance.describe (i : Instance) : List String :=
   let exports := i.rules.relations.map fun r => "  defines " ++ r.name ++ "(" ++ Text.rolesText r.roles ++ ")"
   let checks := (i.contract.getD {}).relations.filterMap fun r =>
     if r.clauses.isEmpty then none else some ("  checks " ++ r.name)
-  [i.description] ++ bindings.map (fun (k,v) => s!"  {k} → {v}") ++ exports ++ checks
+  let describe := fun (k,v) => s!"  {k} → {v}" ++
+    match i.mapping.fields.lookup k with
+    | some fields => " fields " ++ String.intercalate " " (fields.map fun (x,y) => x ++ ":" ++ y)
+    | none => ""
+  [i.description] ++ bindings.map describe ++ exports ++ checks
 
 def words (raw : String) : List String :=
   ((raw.takeWhile (· != '#')).toString.split Char.isWhitespace).toList.map (·.toString) |>.filter (!·.isEmpty)

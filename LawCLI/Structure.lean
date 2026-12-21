@@ -79,11 +79,12 @@ def origins (assembly : Compose.Assembly) : Except String (List (String × Json)
   let source ← Text.sourceLines assembly.book
   let concepts := assembly.instances.map fun i =>
     let tests := (i.contract.getD {}).relations.filter (!·.clauses.isEmpty)
-    Json.mkObj [("identity",toJson i.template.identity),
+    Json.mkObj <| [("identity",toJson i.template.identity),
       ("name",toJson i.mapping.aliasName),("sorts",toJson i.mapping.sorts),
       ("inputs",toJson i.mapping.inputs),("context",toJson i.context),
       ("exports",toJson (i.rules.relations.map Relation.name)),
-      ("properties",toJson (tests.map Relation.name))]
+      ("properties",toJson (tests.map Relation.name))] ++
+      if i.mapping.fields.isEmpty then [] else [("fields", toJson i.mapping.fields)]
   return [("concepts",toJson concepts),("source",toJson source),("origins",toJson assembly.origins)]
 
 def document (b : Book) (extra : List (String × Json) := []) : Except String Json := do

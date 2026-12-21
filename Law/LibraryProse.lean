@@ -37,10 +37,11 @@ def Compose.Assembly.vocabulary (a : Assembly) (lang grammar : String) : IO Pros
   let read := fun rename (path : System.FilePath) => do
     IO.ofExcept ((Prose.locatedColumn lang path.toString (← IO.FS.readFile path) rename).mapError fun e => s!"{path} — {e}")
   let mut entries := (← a.terms.mapM (read id)).flatten
-  -- Wording for extra roles belongs to the client. A template's original
-  -- argument slots would refer to different roles after adding a context.
+  -- Wording for adapted signatures belongs to the client. A template's
+  -- argument slots can refer to different roles after adding context or
+  -- mapping fields, including inside a nested phrase or an abbreviation.
   for i in a.instances do
-    unless i.context.isEmpty do continue
+    unless i.context.isEmpty && i.mapping.fields.isEmpty do continue
     entries := entries ++ (← i.template.terms.mapM (read i.mapping.wording)).flatten
   IO.ofExcept (Prose.fromColumns lang grammar entries)
 

@@ -337,6 +337,7 @@ def load (path : System.FilePath) : IO Assembly := do
   let mut files : Array Fragment := #[]
   let mut requests : Array Request := #[]
   let mut bindings : Array (String × String × String) := #[]
+  let mut fieldMaps : Array (String × String × Binding) := #[]
   let mut terms := #[]
   let mut contracts := #[]
   let mut catalogues := #[]
@@ -352,10 +353,20 @@ def load (path : System.FilePath) : IO Assembly := do
         | _ => (none,tail)
       let (context,policy) ← checked loc (contextOptions rest)
       requests := requests.push ⟨d.relative file,name,expected,context,policy,loc⟩
-    | ["bind",key,target] =>
+    | "bind" :: key :: target :: tail =>
       let owner :: param := key.splitOn "." | throw (IO.userError s!"{loc} — expected instance.parameter")
       if owner.isEmpty || param.isEmpty then throw (IO.userError s!"{loc} — expected instance.parameter")
-      bindings := bindings.push (owner,String.intercalate "." param,target)
+      let name := String.intercalate "." param
+      bindings := bindings.push (owner,name,target)
+      if !tail.isEmpty then
+        let "fields" :: first :: rest := tail
+          | throw (IO.userError s!"{loc} — expected fields FORMAL:LOCAL ... in provider order")
+        let fields ← (first :: rest).mapM fun word => do
+          let [formal,actual] := word.splitOn ":" | throw (IO.userError s!"{loc} — expected FORMAL:LOCAL, got {word}")
+          if formal.isEmpty || actual.isEmpty then
+            throw (IO.userError s!"{loc} — expected FORMAL:LOCAL, got {word}")
+          return (formal,actual)
+        fieldMaps := fieldMaps.push (owner,name,fields)
     | "readings" :: file :: args =>
       let data ← checked loc (Lean.Json.parse (← IO.FS.readFile (dir / d.relative file)))
       let issue ← checked loc (Lean.fromJson? data : Except String Readings.Issue)
@@ -394,7 +405,8 @@ def load (path : System.FilePath) : IO Assembly := do
     if let some expected := r.expected then
       unless t.identity == expected do throw (IO.userError s!"{r.location} — expected {expected}, got {t.identity}")
     let args := bindings.toList.filterMap fun (name,pair) => if name == r.aliasName then some pair else none
-    checked r.location (t.useAs r.aliasName args r.context r.policy)
+    let fields := fieldMaps.toList.filterMap fun (name,pair) => if name == r.aliasName then some pair else none
+    checked r.location (t.useAs r.aliasName args r.context r.policy fields)
   let parts ← files.toList.mapM (Fragment.resolve (declarations files.toList))
   let a ← checked path.toString (withLibraries parts supply.toList extend.toList instances contracts.toList)
   if !exposures.isEmpty then

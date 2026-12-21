@@ -171,7 +171,66 @@ vary submitted(XXI,19171218) = not timely")
   expect (uk == 16 && checks == 48) s!"changed number of period projections to {checks}"
   IO.println s!"periods · {checks} settings, including incomplete dates, leave and repeal"
 
+/-- Two directed questions about the same table. All endpoints have the
+    same type, so positional type checking alone cannot detect reversal. -/
+private def fieldMaps : IO Unit := do
+  let rules ← get (Text.read "input outgoing(sender:P,recipient:P) closed
+input incoming(receiver:P,source:P) closed
+define follows(x:P,y:P)
+  under Direct if outgoing(x,y) and incoming(y,x)
+define known(x:P,y:P) when incoming(y,x)
+  under Viewed if across every (incoming(y,x)) matching (incoming(y,x) with outgoing(x,y)) (incoming(y,x))")
+  let spec ← get (Text.readContract "input incoming(receiver:P,source:P) closed
+define agrees(p:P,q:P)
+  under Agreement if (follows(p,q) and incoming(q,p)) or (not follows(p,q) and not incoming(q,p))")
+  let t : Library.Template := {identity := "test.directed@1", sorts := ["P"],rules,contract := some spec}
+  let args := [("P","Person"),("outgoing","sent"),("incoming","sent")]
+  let direct := [("sender","from"),("recipient","to")]
+  let inverse := [("source","from"),("receiver","to")]
+  let use := fun p => t.useAs "mail" args [("day","Day")] (fields := [("outgoing",direct),("incoming",p)])
+  let client := "type Day = first, second
+type Person = Ada, Bo
+input sent(day:Day,from:Person,to:Person) closed
+yes sent(first,Ada,Bo)"
+  let make := fun src i => Text.read src >>= fun b =>
+    Compose.withLibraries [⟨.book,"client",b⟩] [] [] [i]
+  let instance' ← get (use inverse)
+  let assembled ← get (make client instance')
+  let model ← get assembled.book.build
+  check model "mail.follows(first,Ada,Bo)" "always"
+  check model "mail.follows(first,Bo,Ada)" "never"
+  check model "mail.follows(second,Ada,Bo)" "never"
+  check model "mail.known(first,Ada,Bo)" "always"
+  let [(_,report)] ← get assembled.verify | throw (IO.userError "missing field contract")
+  expect report.passed "field order lost in a contract"
+  let flat ← get (Text.write assembled.book)
+  expect (flat.contains "when sent(day, x, y)" && flat.contains "matching (sent(day, x, y))")
+    "field order lost inside coverage or report"
+  bad (make client (← get (t.useAs "mail" args [("day","Day")]))) "role mismatch"
+  bad (make client (← get (use inverse.reverse))) "role mismatch"
+  bad (make (client.replace " closed" " open") instance') "input mode mismatch"
+  bad (use inverse.tail) "exactly once"
+  bad (use [("source","from"),("source","to")]) "exactly once"
+  bad (use [("source","from"),("receiver","from")]) "distinct provider fields"
+  bad (t.useAs "mail" args (fields := [("P",direct)])) "formal input"
+  bad (t.useAs "mail" args (fields := [("outgoing",direct),("outgoing",direct)])) "repeated field map"
+  let changed ← get (Text.readContract "input incoming(source:P,receiver:P) closed")
+  bad ({t with contract := some changed}.useAs "mail" args (fields := [("incoming",inverse)]))
+    "contract fields disagree"
+  let separate ← get (Text.read "input nominates(x:Member,y:Candidate)
+define eligible(x:Member,y:Candidate)
+  under Standing if nominates(x,y)")
+  let collapsed := fun spec =>
+    Library.Template.useAs
+      {identity := "elect@1", sorts := ["Member","Candidate"], rules := separate, contract := some spec} "vote"
+      [("Member","Person"),("Candidate","Person"),("nominates","proposes")]
+  bad (collapsed (← get (Text.readContract "input nominates(x:Candidate,y:Member)")))
+    "signature mismatch for contract input nominates"
+  bad (collapsed (← get (Text.readContract "define eligible(x:Candidate,y:Member)")))
+    "signature mismatch for contract output eligible"
+
 def libraries : IO Unit := do
+  fieldMaps
   let t ← Library.load "library/decision/majority.lib"
   let args := [("Voter","Member"),("Proposal","Motion"),("eligible","roll"),("favours","yesVote")]
   let a ← get (t.useAs "all" args)

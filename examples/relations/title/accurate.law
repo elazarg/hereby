@@ -1,0 +1,16 @@
+type Person = Ada, Bo
+type Parcel = north, south
+input registered(person:Person,parcel:Parcel) closed
+input owns(person:Person,parcel:Parcel) closed
+vary registered(Ada,north) = entry
+yes registered(Bo,south)
+yes owns(Bo,south)
+vary owns(Ada,north) = title
+assume every p:Person (every x:Parcel ((registered(p,x) and owns(p,x)) or (not registered(p,x) and not owns(p,x))))
+
+define listed(person:Person,parcel:Parcel)
+  under Listing if registered(person,parcel)
+define entitled(person:Person,parcel:Parcel)
+  under Entitlement if owns(person,parcel)
+define robust(person:Person,parcel:Parcel)
+  under Alternatives if across every (registered(person,parcel)) (owns(person,parcel))

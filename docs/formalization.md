@@ -76,7 +76,8 @@ what the institution does with it.
 `contrast BOOK QUESTION QUESTION ... [--vary LABEL] [--without LABEL] [--json]`
 enumerates the distinct vectors of answers achievable on **one** admissible
 record. Each column is a concrete output tuple, in argument order. A
-missing combination is impossible under this assembly and its evidence.
+missing combination is impossible under this assembly, its evidence and
+the selected provision settings.
 For a raw input, define a result that simply tests it, as `recorded`
 does for `signed` in the register. Two interpretations can be separate
 columns of one model. For a comparison across books use the
@@ -100,6 +101,34 @@ their columns on the linked model and include every attainable vector
 with the other parameters fixed. This guarantee begins after linking.
 The [command tests](../checks/test-cli.py) check the printed examples and
 the full set of vectors against separate conditional answers on small books.
+
+### When agreement leaves a question open
+
+Consider a fictional register. Is Ada listed for the north parcel? Does
+she own it? The answers always agree in each of the three books below.
+Now ask whether she owns it in **every admissible alternative obtained
+by varying just the finding behind that entry**. Keep every other finding
+fixed. This question does not simulate a correction to the register.
+
+| How the book explains agreement | When Ada is listed, does title hold across those alternatives? | Why? |
+| --- | --- | --- |
+| [One finding](../examples/relations/title/alias.law) supplies both cells | No | Changing the finding also changes ownership. |
+| [An accurate register](../examples/relations/title/accurate.law) must agree with a separate finding of title | Yes | With title fixed, a contradictory entry is inadmissible. |
+| [An operative rule](../examples/relations/title/constitutive.law) gives the entry legal effect | No | Removing the entry removes the rule's premise. Withdrawing the rule can also separate listing from title. |
+
+```sh
+law=.lake/build/bin/law
+d=examples/relations/title
+for book in alias accurate constitutive; do
+  "$law" contrast "$d/$book.law" 'listed(Ada,north)' 'entitled(Ada,north)' 'robust(Ada,north)'
+done
+"$law" contrast "$d/constitutive.law" 'listed(Ada,north)' 'entitled(Ada,north)' --without 'Entry is title'
+```
+
+The first two columns alone cannot choose a formalization. Ask which
+observation could be mistaken, which findings can vary separately and
+which consequence could disappear if a provision were withdrawn. In a
+game the same distinction arises between the score and its display.
 
 ## Choose the roles before choosing the wording
 

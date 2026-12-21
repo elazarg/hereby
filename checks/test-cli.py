@@ -252,6 +252,17 @@ def check_contrast(law):
     outside = check("books/mandate.law", ["effective(Thu)", "inactive(Thu)"], "00 01 10 11")
     assert all("provider" in p for p in outside["parameters"])
     check(depot, [claims[0], claims[0]], "00 11")
+    # Agreement in every record does not settle what may vary together.
+    title = Path("examples/relations/title")
+    pair = ["listed(Ada,north)", "entitled(Ada,north)"]
+    triple = [*pair, "robust(Ada,north)"]
+    for name in ["alias", "accurate", "constitutive"]:
+        book = title / (name + ".law")
+        check(book, pair, "00 11")
+        check(book, triple, "000 111" if name == "accurate" else "000 110")
+        check(book, ["robust(Bo,south)", "robust(Ada,south)"], "10")
+    check(title / "constitutive.law", triple, "000 100", "--without", "Entry is title")
+    check(title / "constitutive.law", triple, "000 100 110", "--vary", "Entry is title")
     with tempfile.TemporaryDirectory() as tmp:
         book = Path(tmp) / "constraint.law"
         book.write_text("""input sent() open

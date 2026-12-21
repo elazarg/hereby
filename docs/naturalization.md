@@ -246,6 +246,26 @@ variable name in disjoint scopes. Keep the check level visible. A parsed
 fragment can support inspection while a checked assembly can support an
 answer.
 
+#### Disambiguating every word
+
+The long-term goal is to let a reader point to **any word in context**
+and tell which meaning the formalization uses. Today's links can identify
+the test behind a phrase while leaving several of its words unexplained.
+
+One candidate is a reference to a particular sense in a versioned
+dictionary. A lemma alone would leave “charge” ambiguous between a fee
+and an accusation. A multiword expression may share a sense, and a
+single written word may combine a preposition, article and noun. For a
+connective, show its scope. For “that conduct”, show which event it picks
+up. Keep the link to the original wording where an alignment is known.
+
+A definition in the law has its own scope and edition. It remains open
+whether that definition is sufficient on its own or whether the reader
+should also be able to see the ordinary sense it adopts or displaces.
+Test both approaches on an ordinary word given a special meaning in just
+one section. Keep unresolved senses visible. Choosing a dictionary entry
+does not settle a disputed legal interpretation.
+
 ### 2. Share constructions and give books a small vocabulary
 
 **First use.** The driving example adds two noun entries and one relative

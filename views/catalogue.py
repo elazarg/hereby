@@ -44,6 +44,7 @@ NOUNS = {
 
 TOPICS = {
     "interpretation": ("Interpretation", [
+        ("drive", "רשות לנהוג ברכב", "Does an exemption from registration also remove the ownership condition?", None),
         ("sentencing", "סיוע לניסיון", "Can the helper face a higher minimum sentence than the person who tried to commit the offence?", "penal"),
         ("overtime", "שעות נוספות", "Does “distribution” name an activity or a reason for packing?", "overtime"),
         ("preemption", "חובות סותרות", "Can a manufacturer comply with two duties whatever another party does?", "preemption"),

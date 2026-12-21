@@ -243,8 +243,7 @@ open and is the test for changing how authors work.
 ## If we stop here
 
 The [reading plan](../../docs/naturalization.md#the-next-stages) remains
-the main route. Resume at **agreement between the two readers** on an
-event, a finding about a claim and a count. Preserve the two sides of a
-matched report even where a language states it once. The checked vocabulary
-and the existing rule tree already suffice to start. Neither another source
-language nor this experiment is a dependency.
+the main route. Both readers now have shared occurrence identities, including
+the two sides of a matching report. Continue testing whole provisions from
+existing Hereby books. Keep explicit wording and the identity of each
+field available for a future editor. This experiment can stay independent.

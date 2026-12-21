@@ -42,6 +42,36 @@ A collection contains the book IDs and edition routes, default language, checked
 
 The publisher checks [references and wording](inspection.py) against the model. The renderer checks the envelope, digest, model version and selected structural invariants such as edition routes and wording patch indices. It inserts JSON after assembling the templates and escapes literal less-than signs. Use trusted publications. The digest detects accidental changes. It cannot authenticate the publisher, prove the interpretation or validate arbitrary programs. A site release should separately record the producer, source and renderer revisions.
 
+### Optional forms for whole sentences
+
+An edition may carry a `forms` object keyed by language and a
+`formsSource` path relative to the publication project. See the
+[two language entries](drive.forms.json). These supplement ordinary
+[named phrases](drive). Each noun uses its exact controlled wording as
+key. `introduce` is its indefinite form. `subject` identifies the form
+that controls a relative, such as “they” or “הוא”. In English it can also
+license “it” for a unique inanimate participant. In Hebrew a relative
+can already contain the controller as a suffix.
+
+In `relatives`, use the words between the two arguments. Set `controller`
+to `first` or `last` **in the printed phrase**, then give `forms` for the
+subject forms this relative can take. The other argument has to be the
+noun being described. English `adjectives` licenses sharing “is” across
+predicates that already share their subject in the controlled wording.
+Omitting this list retains each copula.
+
+The [planner](provision.mjs) consumes the checked roles and the actual
+arguments at this occurrence. It handles one unscoped ground of a
+two-participant duty or permission. The object can carry a positive
+restriction. Remaining tests must be positive unary predicates with a
+common subject, optionally joined by one connective throughout. It
+compares the expansion with the source, preserving the order of every
+argument and branch. Unsupported shapes keep the ordinary reading.
+With the default compact options, [the language adapter](realization.mjs)
+selects word forms after that comparison. The normal checks for visible
+origins still run. Use `node checks/test-provisions.mjs` to try the
+constructions on two independent vocabularies.
+
 ## Compatibility checks
 
 After `lake build law`, run `python3 -B checks/reader.py`. The test exports from an isolated publisher directory, builds the renderer archive and exercises it with an empty command search path. It also reads a saved v1 publication and tries damaged and incompatible inputs.

@@ -77,6 +77,36 @@ async function run(browser){
     assert.deepEqual(problems,[],path);
   }
   console.log('Checked reading and questions in '+books.length+' editions.');
+  await go('drive');
+  const wording=async()=>(await page.innerText('#text')).replace(/\s+/g,' ').trim();
+  assert.equal(await wording(),'A person may drive a vehicle they own if it is registered or exempt from registration.');
+  await click('#insight');
+  await click('#text [lang=en] [data-node="r0.c0.body.r.l.1"]');
+  assert.match(await page.innerText('#wording'),/Refers back to ‹a vehicle›/);
+  await click('#wording button');
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.node),'r0.head.2');
+  await click('#back');
+  await page.selectOption('#language','he');
+  assert.equal(await wording(),'אדם רשאי לנהוג ברכב שבבעלותו אם הרכב רשום או פטור מרישום.');
+  await click('#text [lang=he] [data-node="r0.head.1"]');
+  assert.match(await page.innerText('#references'),/owner · owns\(p, v\)/);
+  await click('#references button');
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.node),'r0.c0.body.l');
+  await click('#text [lang=he] [data-node="r0.c0.body.l"]');
+  assert.equal(await page.innerText('#code'),'owns(p, v)');
+  assert.equal(await page.locator('#slots .inherited').count(),2);
+  assert.match(await page.innerText('#slots'),/owner[\s\S]+אדם[\s\S]+vehicle[\s\S]+רכב/);
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>byId('shortRoles').click());
+  assert.match(await wording(),/הרכב בבעלות האדם/);
+  await page.evaluate(()=>byId('shortRoles').click());
+  assert.match(await wording(),/שבבעלותו/);
+  await go('drive/wider');
+  await page.waitForFunction(()=>view.which===1);
+  assert.match(await wording(),/if the person owns the vehicle and the vehicle is registered, or if the vehicle is exempt/);
+  await page.selectOption('#language','he');
+  assert.match(await wording(),/אם הרכב בבעלות האדם וכן הרכב רשום, או אם הרכב פטור/);
+  await page.selectOption('#language','en');
   // Check the reachable signatures independently, including repeated calls,
   // recursion, constants and roles inherited from other phrases.
   const linksChecked=await page.evaluate(()=>{
@@ -133,11 +163,13 @@ async function run(browser){
     }
     let read=0,skipped=0,groups=0;
     for(const b of data)for(const e of b.editions)for(const [lang,style] of Object.entries(e.styles)){
-      for(const patches of Object.values(style.versions)){
+      for(const [styleKey,patches] of Object.entries(style.versions)){
         const blocks=e[lang].slice();
         for(const [i,j] of patches)blocks[i]=style.blocks[j];
         const links=alignRules(e,{[lang]:blocks})[lang];
-        const layout=clauseLayout(e,valueClauses(blocks,lang,e),lang,conditionLayout);
+        let layout=clauseLayout(e,valueClauses(blocks,lang,e),lang,conditionLayout);
+        if(styleKey.split(',').includes('coordination'))
+          layout=ruleWords.composeProvisions(links,layout,e,lang,{shorten:true,prefix:t('prefix',lang)});
         const result=ruleWords.checkedLayout(links,layout);
         if(result.restored.size)throw Error('Lost a visible origin in '+b.id+' '+lang);
         for(const items of result.silent.values())for(const x of items)
@@ -733,7 +765,7 @@ async function run(browser){
   await click('#text [lang=he] [data-node="'+id+'.r"]');
   assert.equal(await page.innerText('#code'),'כלפי_בן_משפחה(donor, donee, מ)');
   assert.equal(await page.locator('#slots .inherited').count(),3);
-  assert.match(await page.innerText('#slots'),/From subject/);
+  assert.match(await page.innerText('#slots'),/מהנושא המשותף/);
   await click('#jump');
   assert.match(await page.innerText('#supplement'),/בן משפחתו/);
   await page.keyboard.press('Escape');

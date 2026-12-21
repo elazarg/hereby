@@ -34,6 +34,14 @@ The [passage catalogue](documents.py) selects existing excerpts and checks that 
 
 ### What the reader can shorten
 
+Open **#drive** and switch languages. Compare “a vehicle they own” with
+“רכב שבבעלותו”. Select the relative clause to see which two fields it uses.
+Select the person in the heading to find their implicit appearances.
+In **#drive/wider**, the exemption is a separate alternative. Try an
+exempt bus that only Bo owns and ask `may_drive(Ari,Bus)` in each edition.
+The [worked example](../docs/naturalization.md#a-target-for-a-whole-provision)
+explains what the grammar adds to an ordinary vocabulary.
+
 There are two distinct operations. The Lean printer supplies the [checked wording styles](#reading-styles). The reader can then typeset the same occurrences as a conclusion followed by its conditions. When a leading sequence of positive calls binds witnesses, the remaining tests are for that same choice. There must be a match. Turning this conjunction into an implication inside the existential would admit a nonmatch.
 
 The [reader](phrasing.js) recognizes patterns in the printer's expression tree and uses [language-specific forms](locales.js) for the participating predicates. For example, twice the count of voters who belong to an electorate and vote in favour exceeding the count of that same electorate becomes “more than half of the electorate”. The two populations must agree on the relation, type and arguments. **#council/ties** also requires a nonempty electorate. **#quorum** and **#quorum/amendment** distinguish an inclusive two-thirds threshold from a strict one.

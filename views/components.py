@@ -3,7 +3,7 @@ import re
 
 FORMAT = "hereby.projection/1"
 MARKER = re.compile(r"(?:<!--|/\*)(/?)share:([a-z]+)(?:-->|\*/)\n?")
-READING = ("scope.mjs", "reading.mjs", "wording.mjs")
+READING = ("scope.mjs", "reading.mjs", "wording.mjs", "provision.mjs", "realization.mjs")
 
 
 def reading_script(root):
@@ -21,7 +21,7 @@ def reading_script(root):
                 raise ValueError(f"unsupported offline dependency in {file}")
             lines.append(line)
         seen.add(file)
-    return "\n".join([*lines, "return {readingIndex,linkProjection,checkedLayout};})();"])
+    return "\n".join([*lines, "return {readingIndex,linkProjection,checkedLayout,composeProvisions};})();"])
 
 
 def extract(text, parts):

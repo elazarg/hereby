@@ -1,0 +1,21 @@
+{
+  "en": {
+    "adjectives": ["lost", "damaged"],
+    "nouns": {
+      "the student": {"introduce": "a student", "subject": "they"},
+      "the book": {"introduce": "a book", "subject": "it"}
+    },
+    "relatives": {
+      "borrowed": {"controller": "first", "forms": {"they": "borrowed"}}
+    }
+  },
+  "he": {
+    "nouns": {
+      "התלמיד": {"introduce": "תלמיד", "subject": "הוא"},
+      "הספר": {"introduce": "ספר"}
+    },
+    "relatives": {
+      "שאל את": {"controller": "first", "forms": {"הוא": "ששאל"}}
+    }
+  }
+}

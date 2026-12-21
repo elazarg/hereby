@@ -1,0 +1,10 @@
+language | en | he
+role p Person | the person | האדם
+role v Vehicle | the vehicle | הרכב
+noun role v | singular | definite
+subject registered | 1 | 1
+subject exempt | 1 | 1
+may_drive(p:Person, v:Vehicle) | $(p) may drive $(v) | $(p) רשאי לנהוג ב־$(v)
+owns(owner:Person, vehicle:Vehicle) | $(owner) owns $(vehicle) | $(vehicle) בבעלות $(owner)
+registered(vehicle:Vehicle) | $(vehicle) is registered | $(vehicle) רשום
+exempt(vehicle:Vehicle) | $(vehicle) is exempt from registration | $(vehicle) פטור מרישום

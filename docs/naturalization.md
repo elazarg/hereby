@@ -17,7 +17,8 @@ one in the book's original language.
 
 ## A target for a whole provision
 
-Take a fictional book small enough to try in the CLI.
+Take the [fictional driving rule](../examples/reading/drive.law). Here is the
+part that matters for reading, omitting the example record.
 
 ```text
 type Person = Ari, Bo
@@ -31,30 +32,31 @@ define may_drive(p:Person, v:Vehicle)
 category may_drive = Permission
 ```
 
-With vocabulary for driving, ownership and registration, the goal is to
-generate these readings automatically.
+Open **#drive** with compact wording. The reader generates these sentences
+from the same rule, [checked phrases](../views/drive) and
+[word forms](../views/drive.forms.json).
 
 > A person may drive a vehicle they own if it is registered or exempt
 > from registration.
 
 > אדם רשאי לנהוג ברכב שבבעלותו אם הרכב רשום או פטור מרישום.
 
-These are design targets. The controlled printer can already state the
-permission in a heading and the condition in a separate paragraph. Here
-the planner has more to do. “They own” attaches the ownership test to the
+“They own” attaches the ownership test to the
 vehicle. “It” picks up the same vehicle in English. Repeating הרכב in
 Hebrew keeps the two alternatives clear. Ownership is required in both.
+Use **Explain** on “שבבעלותו” to see both roles, or on “אדם” to follow the
+person into the phrase. Disable shortening to see the separate tests.
 
 Someone has to tell the vocabulary that `exempt` means exempt **from
 registration**. Its type only tells us it applies to a vehicle. If the
 book has to distinguish exemptions from different requirements, add the
 requirement to the model and test it in the rule.
 
-Save the example as `drive.law`. In a copy called `wider.law` remove just
-the grouping parentheses around the disjunction. Run
+Compare **#drive/wider**. The [other edition](../examples/reading/wider.law)
+removes just the grouping parentheses around the disjunction. Run
 
 ```sh
-.lake/build/bin/law distinguish drive.law wider.law 'may_drive(Ari,Bus)'
+.lake/build/bin/law distinguish examples/reading/drive.law examples/reading/wider.law 'may_drive(Ari,Bus)'
 ```
 
 The answers disagree exactly when the bus is exempt and Ari does not own
@@ -211,6 +213,14 @@ even when a single phrase covers both. In the [grants example](../examples/prope
 the two questions are `passed(p)` and `passed(q)`. Collapsing these would
 lose the distinction between two applicants.
 
+**Implemented.** The [occurrence index](../lawbooks/reading.mjs) supplies
+these identities to both readers. The [projection check](../views/wording.mjs)
+matches the controlled annotation of each argument with its binding. After
+layout it restores a definition if a required occurrence disappears.
+[Comparison tests](../checks/test-reading.mjs) include a claim, an event,
+counts and the paired reports above. This checks the structural links.
+It cannot tell whether a translator used the right word.
+
 The two readers should agree on those identities for every common example,
 including after renaming a library, permuting two fields and reusing a
 variable name in disjoint scopes. Keep the check level visible. A parsed
@@ -218,6 +228,14 @@ fragment can support inspection while a checked assembly can support an
 answer.
 
 ### 2. Share constructions and give books a small vocabulary
+
+**First use.** The driving example adds two noun entries and one relative
+form in each language. English licenses two adjectives under a shared
+“is”. The subject in “they own” is the first argument of English “owns”
+and the last argument of Hebrew “בבעלות”. The binder comes from the rule.
+The [borrowing test](../checks/fixtures/reading) supplies a different
+vocabulary for an event and an obligation with both field orders reversed.
+It uses the same constructions. Neither book supplies a complete sentence.
 
 Try three reusable forms first. A classification puts an individual in
 a class. A relation connects two participants. An event supplies an actor,
@@ -244,6 +262,16 @@ a documented mistake or saves repeated work on unseen material.
 
 ### 3. Compose the whole provision
 
+**First use.** A [sentence plan](../views/provision.mjs) puts a restriction
+on the object of a two-participant permission or duty. The remaining tests
+share a subject. Reconstruct both gaps of the relative and the subject of
+each test, then compare the result with the original ground. Only then
+choose the [forms for the language](../views/realization.mjs). A disjunction
+outside the ownership condition fails this test. The two alternatives stay
+separate. The [tests](../checks/test-provisions.mjs) also try changing
+the controller, category, subject, connective and label. This is a check
+on the construction. The displayed sentence is not parsed back.
+
 Plan the conclusion and the conditions together. A definition, a duty,
 a permission and a finding about another claim need different openings.
 Keep the scope of “unless”, “only if”, negation, alternatives, counts and
@@ -257,6 +285,11 @@ that evidence establishes a claim must preserve the distinction between
 [mentioning and testing it](../views/README.md#mention-a-claim).
 
 ### 4. Shorten only where a reader can follow
+
+**First use.** Selecting a role can take the reader to a phrase carrying
+its implicit occurrence. In the driving example, English can resume the
+vehicle with “it”, while Hebrew repeats the noun. Other word orders, new
+competitors and morphological agreement still need individual review.
 
 Track the live referents in each branch. An earlier mention can license
 “it” when only one plausible antecedent remains. If two items compete,

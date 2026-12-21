@@ -1,0 +1,21 @@
+{
+  "en": {
+    "adjectives": ["registered", "exempt from registration"],
+    "nouns": {
+      "the person": {"introduce": "a person", "subject": "they"},
+      "the vehicle": {"introduce": "a vehicle", "subject": "it"}
+    },
+    "relatives": {
+      "owns": {"controller": "first", "forms": {"they": "own"}}
+    }
+  },
+  "he": {
+    "nouns": {
+      "האדם": {"introduce": "אדם", "subject": "הוא"},
+      "הרכב": {"introduce": "רכב"}
+    },
+    "relatives": {
+      "בבעלות": {"controller": "last", "forms": {"הוא": "שבבעלותו"}}
+    }
+  }
+}

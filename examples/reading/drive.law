@@ -1,0 +1,16 @@
+type Person = Ari, Bo
+type Vehicle = Bus
+kind Person = Entity
+kind Vehicle = Entity
+input owns(owner:Person, vehicle:Vehicle) open
+input registered(vehicle:Vehicle) open
+input exempt(vehicle:Vehicle) open
+
+vary owns(Ari,Bus) = ari_owns_bus
+vary owns(Bo,Bus) = bo_owns_bus
+vary registered(Bus) = registered_bus
+vary exempt(Bus) = exempt_bus
+
+define may_drive(p:Person, v:Vehicle)
+  under "Use" if owns(p,v) and (registered(v) or exempt(v))
+category may_drive = Permission

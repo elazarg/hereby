@@ -1,0 +1,9 @@
+language | en | he
+role s Student | the student | התלמיד
+role b Book | the book | הספר
+subject damaged | 1 | 1
+subject lost | 1 | 1
+must_replace(b:Book,s:Student) | $(s) must replace $(b) | $(s) חייב להחליף את $(b)
+borrowed(book:Book, student:Student) | $(student) borrowed $(book) | $(student) שאל את $(book)
+lost(book:Book) | $(book) is lost | $(book) אבד
+damaged(book:Book) | $(book) is damaged | $(book) ניזוק

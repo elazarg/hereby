@@ -13,6 +13,9 @@ from reader_data import bundle, payload_of
 ASSETS = Path(__file__).resolve().parent
 LAW = ASSETS.parent / ".lake/build/bin/law"
 BOOKS = [
+    ("drive", "Permission to drive", "examples/reading/drive.law",
+     "Try an exempt bus that Bo owns and Ari does not. Can Ari drive it? "
+     "Switch editions. Only the parentheses in the rule have changed."),
     ("sentencing", "Aiding an attempt", "examples/properties/sentencing.parts",
      "In this hypothetical example the attempt loses the statutory minimum under §27. "
      "Which minimum, if any, should §32(3) halve for the person who helped? Try a six-year minimum, then compare both readings."),
@@ -52,13 +55,16 @@ def write(folder, name, text):
     return path
 
 
-def edition(folder, name, path, *flags, terms=None):
+def edition(folder, name, path, *flags, terms=None, forms=None):
     terms = terms or "views/" + name
     source = run(LAW, *flags, "source", path)
     audit = json.loads(run(LAW, *flags, "audit", path, "--json"))
     result = {"source": source, "styles": {}, "explore": json.loads(run(LAW, *flags, "explore", path)),
               "tables": {t["name"]: t for t in audit["tables"]},
               "rosters": {s["name"]: s for s in audit["rosters"]}}
+    if forms:
+        result["forms"] = json.loads(Path(forms).read_text(encoding="utf-8"))
+        result["formsSource"] = str(Path(forms).resolve().relative_to(Path.cwd()))
     for lang in ("en", "he"):
         doc = json.loads(run(LAW, *flags, "inspect", path, lang, terms, "--styles", "--structure"))
         add_language(result, lang, doc)
@@ -120,6 +126,18 @@ def compare(folder, name, original):
 
 
 def build(folder, name, title, path, note):
+    if name == "drive":
+        editions = []
+        for book in (path, "examples/reading/wider.law"):
+            item = edition(folder, name, book, forms="views/drive.forms.json")
+            answers(item, book, [("Ari may drive the bus", "may_drive(Ari,Bus)"),
+                                 ("Bo may drive the bus", "may_drive(Bo,Bus)")],
+                    findings=[("ari_owns_bus", "Ari owns the bus"), ("bo_owns_bus", "Bo owns the bus"),
+                              ("registered_bus", "The bus is registered"),
+                              ("exempt_bus", "The bus is exempt from registration")])
+            editions.append(item)
+        return dict(id=name, title=title, path=path, note=note, editions=editions,
+                    labels=["Ownership required", "Separate exemption"], slugs=["", "wider"])
     if name in {"council", "trustees", "registry"}:
         return decision(folder, name, title)
     if name in ALTERNATIVES:

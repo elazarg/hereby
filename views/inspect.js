@@ -66,6 +66,25 @@ const parentOf = id => id.slice(0,id.lastIndexOf('.'));
 const category = k => ['input','rule','role','value','label','claim'].includes(k)? k : k==='type'?'value':'logic';
 const findWord = (id,lang) => words.find(w=>w.part.node===id && w.lang===lang);
 const sourceFor = key => lines.find(line=>line.dataset.origin===key);
+// A pronoun or suffix can carry several bound arguments. Keep the
+// reverse path from a participant even if it has no span in that call.
+function implicitUses(part,lang){
+  const hidden=new Map();
+  if(part?.kind!=='role')return hidden;
+  const layout=displayed[lang];
+  if(!layout)return hidden;
+  for(const term of layout.index.uses(part.target)){
+    if(term.op!=='role'||!term.slot)continue;
+    const call=layout.index.byId.get(term.parent);
+    if(call?.op!=='call')continue;
+    for(const piece of layout.projection.words(term.id)){
+      if(!inherited(piece.node,lang))continue;
+      const dest=findWord(parentOf(piece.node),lang);
+      if(dest)hidden.set(term.id,{term,dest});
+    }
+  }
+  return hidden;
+}
 const uses = word => {
   const seen=new Set();
   const {part:p,lang}=word;
@@ -170,6 +189,7 @@ function showBook(book,edition) {
   const alternative=edition.amendment?.sameSource ? book.editions[0] :
     book.diff && book.editions.find(e=>e!==edition);
   const other=alternative&&displayBlocks(alternative);
+  const otherLinks=other&&alignRules(alternative,other);
   if(other)for(const lang of Object.keys(other))other[lang]=valueClauses(other[lang],lang,alternative);
   const names=new Map(Object.keys(shown).map(l=>[l,roleNames(edition,book.nouns,l)]));
   const shorten=byId('shortRoles');
@@ -184,9 +204,15 @@ function showBook(book,edition) {
         return (shorten?.checked&&form)||conditionLayout(block,lang,tree);
       };
       const basic=clauseLayout(e,list,lang,adapter?undefined:standardLayout);
-      blocks[lang]=adapter && byId('typeset').checked ?
+      const links=e===edition?aligned[lang]:otherLinks[lang];
+      const typeset=byId('typeset').checked;
+      const compose=typeset && activeRules(lang).includes('coordination');
+      blocks[lang]=adapter && typeset ?
         adapter.blocks(basic,e,{roleNames,nameBindings,compact:activeRules(lang).includes('headings'),
-          links:e===edition?aligned[lang]:undefined}) : basic;
+          links}) : compose ? ruleWords.composeProvisions(links,basic,e,lang,{
+            shorten:shorten?.checked??true,prefix:t('prefix',lang),
+            available:()=>{if(e===edition)shortRoleLanguages.add(lang)}
+          }) : basic;
       if(blocks[lang].length!==list.length||blocks[lang].some((b,i)=>
         b.origin!==list[i].origin||b.kind!==list[i].kind))
         throw Error('Layout changed paragraph identities in '+lang);
@@ -263,14 +289,15 @@ function highlight(word){
   const direct=part=>part?.change?.rules.includes('negatives');
   const args=p?.mention?.slots.map(i=>parentOf(p.node)+'.'+i);
   const selected=new Set(word?.items);
+  const carried=new Set(Array.from(implicitUses(p,word?.lang).values(),x=>x.dest.part.node));
   const bindings=new Set();
   if(p)for(const item of implicit.values())if(parentOf(item.node)===p.node)bindings.add(item.target);
   for(const {el,part:q,items} of words){
     const covered=(p?.covers||q.covers)&&!p?.mention&&!q.mention&&items?.some(x=>selected.has(x));
     const hot=p && (p.node===q.node || covered || (split && direct(q) && scope===q.node) ||
       (direct(p) && q.node===scope+'.not'));
-    const related=p?.target && p.target===q.target && !!p.mention===!!q.mention &&
-      (p.kind!=='value'||q.code===p.code);
+    const related=carried.has(q.node)||(p?.target && p.target===q.target && !!p.mention===!!q.mention &&
+      (p.kind!=='value'||q.code===p.code));
     const operand=args?args.includes(q.node):p && p.kind!=='heading' &&
       (q.node.startsWith(scope+'.') || (split && q.node===scope));
     el.classList.toggle('hot',!!hot);
@@ -359,6 +386,20 @@ function showReferences(word){
   box.hidden=true;
   if(p.mention)return;
   const graph=styledEdition.references;
+  if(p.kind==='role'){
+    const matches=implicitUses(p,lang);
+    if(!matches.size)return;
+    setLanguage(box,lang);
+    const group=add(box,'div','');
+    add(group,'small',t('implicitRoles',lang));
+    for(const {term,dest} of matches.values()){
+      const link=add(group,'button',(term.field||'$'+term.slot)+' · '+dest.part.code);
+      link.dir='ltr';
+      link.onclick=()=>navigate(word.el,dest);
+    }
+    box.hidden=false;
+    return;
+  }
   if(p.kind==='value'){
     // Follow the typed constant to its actual occurrences. Repeated uses
     // in one definition share a link. Next use visits each occurrence.
@@ -513,8 +554,10 @@ function describe(word){
   if(p.expanded){
     const panel=byId('wording');
     panel.hidden=false;
+    if(p.restriction)add(panel,'div',t('restriction',lang));
     add(panel,'small',t('fullForm',lang));
     setLanguage(add(panel,'div',p.expanded),lang);
+    if(p.formSource)add(panel,'div',p.formSource,'entry').dir='ltr';
     if(p.kind==='role'&&p.antecedent){
       const earlier=findWord(p.antecedent,lang);
       const link=add(panel,'button',locales[lang].anaphora.link+' '+earlier.part.text+' ↗','textAction');
@@ -569,7 +612,7 @@ function describe(word){
       add(row,'bdi',(full||arg).part.text);
       if(hidden){
         row.classList.add('inherited');
-        const button=add(row,'button',hidden.antecedent?'From subject ↗':'From heading ↗');
+        const button=add(row,'button',t(hidden.antecedent?'fromSubject':'fromHeading',lang)+' ↗');
         button.onclick=()=>navigate(word.el,arg);
       }else add(row,'bdi',arg.part.code).dir='ltr';
     }

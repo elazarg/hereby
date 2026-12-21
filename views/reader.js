@@ -47,7 +47,7 @@ function annotateLayout(block,cell,lang,count){
     const lead=spans.filter(el=>el.word.part.kind==='heading');
     mark(lead[0],null,'intro');
     const ending=block.valueHead||t(count>1?'one':'prefix',lang);
-    mark(lead.at(-1),block.unless?null:' '+ending+' ','if');
+    mark(lead.at(-1),block.unless||block.attached?null:' '+ending+' ','if');
     if(lang==='en')cell.classList.add('sentence');
   }
   if(block.kind!=='clause')return;

@@ -1,0 +1,14 @@
+type Student = Ari, Bo
+type Book = Algebra, Logic
+kind Student = Entity
+kind Book = Entity
+input borrowed(book:Book, student:Student) closed
+category borrowed = Event
+input lost(book:Book) closed
+input damaged(book:Book) closed
+yes borrowed(Algebra,Bo)
+yes borrowed(Logic,Ari)
+yes damaged(Algebra)
+define must_replace(b:Book,s:Student)
+  under "Replacement" if borrowed(b,s) and (lost(b) or damaged(b))
+category must_replace = Obligation

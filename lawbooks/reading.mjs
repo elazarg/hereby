@@ -13,10 +13,12 @@ function childKey([op,key]) {
   return key === 0 ? 'l' : 'r';
 }
 
-function locations({source=[],origins=[],concepts=[]}) {
+function locations({source,origins=[],concepts=[]}) {
   const lines=new Map(), parts=new Map(), libraries=new Map();
-  source.forEach(([id,text],i)=>{
-    if (id) lines.set(id,{line:i+1,text});
+  // A host can keep the verbatim statute as a string next to the tree.
+  // Only the keyed pairs describe positions in the canonical notation.
+  if (Array.isArray(source)) source.forEach(([id,text],i)=>{
+    if (id) lines.set(id,lines.has(id)?null:{line:i+1,text});
   });
   for (const [id,value] of origins) {
     if (!parts.has(id)) parts.set(id,[]);
@@ -36,7 +38,13 @@ function locations({source=[],origins=[],concepts=[]}) {
 export function readingIndex(doc, provenance=doc) {
   if (doc.format !== 'hereby.structure/1') throw Error('Expected hereby.structure/1');
   const byId=new Map(), byNode=new WeakMap(), targets=new Map(), symbols=new Map();
-  const categories=new Map(doc.types?.categories);
+  const categories=new Map(),inputNames=new Set(),duplicates=new Set();
+  for (const [name,category] of doc.types?.categories??[])
+    categories.set(name,categories.has(name)?null:category);
+  for (const {name} of doc.inputs) {
+    if (inputNames.has(name)) duplicates.add(name);
+    inputNames.add(name);
+  }
   const {place,library}=locations(provenance);
   const paragraphs=[], unresolved=[], calls=[];
   function add(id,op,source,fields={}) {
@@ -58,10 +66,13 @@ export function readingIndex(doc, provenance=doc) {
     const {name,roles}=row;
     const entry=add(id,op,place(origin),{name,roles,category:categories.get(name),
       library:library(name),node:row});
+    if (entry.category===null) missing(entry,'category',name);
+    if (symbols.has(name)) missing(entry,'declaration',name);
     symbols.set(name,symbols.has(name)?null:entry);
     return entry;
   }
-  const inputs=doc.inputs.map(row=>declare(row,'input.'+row.name,'input','input.'+row.name));
+  const inputs=doc.inputs.map((row,i)=>declare(row,duplicates.has(row.name)?'i'+i:'input.'+row.name,
+    'input','input.'+row.name));
   const rules=doc.relations.map((row,i)=>declare(row,'r'+i+'.head','head','r'+i));
 
   function bind(id,scope,[name,sort],source) {

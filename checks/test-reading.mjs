@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {readingIndex,wordLinks} from '../lawbooks/reading.mjs';
 import {bindingIndex} from '../lawbooks/scope.mjs';
-import {linkProjection} from '../views/wording.mjs';
+import {checkedLayout,linkProjection} from '../views/wording.mjs';
 
 const law=(...args)=>execFileSync('.lake/build/bin/law',args,{encoding:'utf8',maxBuffer:8<<20});
 const tree=path=>JSON.parse(law('structure',path,'--origins'));
@@ -103,6 +103,15 @@ function test() {
     const clause=blocks.find(b=>b.origin==='r1.c1');
     clause.parts=clause.parts.filter(p=>p.node!=='r1.c1.body.2');
   });
+  const draftLayout=structuredClone(roles.he.blocks);
+  const damaged=draftLayout.find(b=>b.origin==='r1.c0');
+  damaged.parts=damaged.parts.filter(p=>p.kind!=='and');
+  const safe=checkedLayout(roles.he.links,draftLayout);
+  assert.deepEqual([...safe.restored],['r1']);
+  safe.blocks.forEach((b,i)=>assert.equal(b,b.origin.startsWith('r1')?
+    roles.he.blocks[i]:draftLayout[i]));
+  damaged.parts[0].covers=['r2.c0.body'];
+  assert.throws(()=>checkedLayout(roles.he.links,draftLayout),/outside paragraph/);
   const event=edition('examples/typed/delivery.law','views/typed');
   const [delivery]=event.index.calls;
   assert.equal(event.index.declaration(delivery.name).category,'Event');
@@ -138,12 +147,22 @@ function test() {
   assert(library.source.line>0 && library.source.parts.length);
   assert.deepEqual(library.clauses[0].body.source.parts,library.source.parts);
   const draft=tree('books/inquiry.law');
+  assert.equal(readingIndex({...draft,source:'original'}).rules[0].source.line,undefined);
   const pair=draft.relations.find(r=>r.name==='safe').clauses[0].body[4][0];
   pair[1]=pair[0];
   const reused=readingIndex(draft);
   assert.equal(reused.at(pair[0]),null);
   assert.equal(reused.occurrences(pair[0]).length,2);
   assert.throws(()=>wordLinks(reused).attach({},now),/Foreign/);
+  const dupe=tree('books/watch.law');
+  dupe.inputs.push(structuredClone(dupe.inputs[0]));
+  dupe.types.categories=[['assigned','Event'],['assigned','Obligation']];
+  const incomplete=readingIndex(dupe);
+  assert.equal(incomplete.declaration('assigned'),null);
+  assert.equal(incomplete.inputs[0].category,null);
+  assert.equal(incomplete.calls[0].target,undefined);
+  assert(incomplete.calls[0].args[0].target);
+  assert(incomplete.unresolved.some(x=>x.kind==='predicate'));
 }
 
 function collection(file) {

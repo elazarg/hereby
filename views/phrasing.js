@@ -1,6 +1,10 @@
 // A presentation pass over occurrence IDs from the checked printer. Each
 // emitted phrase keeps the operator or predicate it came from. Decline an
 // idiom unless the structure matches and the locale has the required forms.
+function covering(p,...absorbed){
+  return absorbed.length?{...p,covers:[...p.covers??[],...absorbed.map(q=>q.node)]}:p;
+}
+
 // H(x, v) <- G(x) and F(x, v) can be printed as "H of x ... if G, F of x".
 // Only a bare value carried unchanged through *every* clause qualifies.
 function valueClauses(blocks,lang,edition){
@@ -16,7 +20,7 @@ function valueClauses(blocks,lang,edition){
     const text=verb.text.slice(0,-grammar.copula.length);
     const terms=parts.slice(0,-2);
     if(text)terms.push({...verb,text});
-    if(terms.some(p=>p.node===id))return terms;
+    if(terms.some(p=>p.node===id))return terms.map(p=>p.node===id?covering(p,last):p);
   }
   const plain=text=>({node:'',kind:'',text});
   function clause(block,role,single){
@@ -112,7 +116,7 @@ function conditionLayout(block,lang,tree,accept=()=>true){
       const choices=row(tests[1]);
       return {...choices,parts:[...conditionAtom(tests[0].leaf,lang,emit),emit(p,captions.join),...choices.parts]};
     }
-    return {kind,parts:[emit(p,captions[kind])],items:tests.map(row)};
+    return {kind,parts:[{...emit(p,captions[kind]),covers:joins.map(q=>q.node)}],items:tests.map(row)};
   }
   const rows=row(root);
   if(!rows.items)return;
@@ -204,7 +208,7 @@ function clauseLayout(edition,blocks,lang,layout){
     // The comma carries the conjunction and "unless" carries negation.
     const prefix=guarded?[...root.l.pieces,{...root.p,text:', ',expanded}]:[];
     if(!guarded)lines[i-1]={...head,unless:true};
-    lines[i]={...block,parts:[parts[0],parts[1],...prefix,{...test.p,text:t('unless',lang)+' ',expanded},
+    lines[i]={...block,wording:full,parts:[parts[0],parts[1],...prefix,{...test.p,text:t('unless',lang)+' ',expanded},
       ...test.l.pieces,parts.at(-1)]};
   }
   return lines;
@@ -216,12 +220,13 @@ function phrasesFor(block,lang,tree,functions=new Map()){
   if(!tree||!grammar)return block;
   const {body,witnesses,heading}=tree;
   const clean=p=>p.text.replace(/[‹›]/g,'').trim();
-  const emit=(p,text)=>({...p,text,layout:true});
+  const emit=(p,text,also=[])=>covering({...p,text,layout:true},...also);
   const comparison=t=>t&&['gt','ge','lt','le','eq'].includes(t.kind)?t:undefined;
   const constant=t=>t.kind==='number'?t.p.code:null;
   function times(t){
     return t.kind==='mul'?{factor:constant(t.l),term:t.r}:{factor:'1',term:t};
   }
+  const coefficient=t=>t.kind==='mul'?[t.p,t.l.p]:[];
   function call(t,allowNegative=false){
     if(t.kind!=='call'||(!allowNegative&&t.negative)||t.args.some(a=>a.p.kind==='implicit'))return;
     const args=t.args.map(a=>a.p);
@@ -240,7 +245,8 @@ function phrasesFor(block,lang,tree,functions=new Map()){
       terms.some(p=>p.target===binding.p.node))return;
     const text=connector.text.slice(0,-suffix.length);
     if(text)terms.push(emit(connector,text));
-    if(terms.some(p=>p.node===t.p.node))return terms;
+    if(terms.some(p=>p.node===t.p.node))
+      return terms.map(p=>p.node===t.p.node?covering(p,binding.p,last):p);
   }
   // ∃t,u. A(t) ∧ B(u) ∧ t < u [∧ C]. Both events still have to
   // occur. Neither variable can escape into another test or argument.
@@ -259,7 +265,8 @@ function phrasesFor(block,lang,tree,functions=new Map()){
     const tail=segment===body?[]:parts.slice(parts.indexOf(body.p),-1);
     if(tail.some(p=>p.kind==='implicit'))return;
     if(tail.length)tail[0]=emit(tail[0],' '+tail[0].text.trim()+' ');
-    return [...first,emit(op.p,grammar.timeOrder[op.kind]),...second,...tail];
+    const order=emit(op.p,grammar.timeOrder[op.kind],[segment.l.p,segment.p,op.l.p,op.r.p]);
+    return [...first,order,...second,...tail];
   }
   // A sum of one amount is that amount. This relies on an exact-one
   // assumption for every key, never on a sample containing a single row.
@@ -269,7 +276,8 @@ function phrasesFor(block,lang,tree,functions=new Map()){
     if(!test||!functions.has(test.p.target)||test.args.length!==2||
       !test.args[0].target.startsWith(heading+'.'))return;
     const words=withoutLast(t.body,grammar.copula,t.amount);
-    if(words)return words.map(p=>({...p,assumption:functions.get(test.p.target)}));
+    if(words)return words.map(p=>({...(p.node===test.p.node?covering(p,t.p):p),
+      assumption:functions.get(test.p.target)}));
   }
   function totals(op){
     if(op?.kind!=='gt'||witnesses.length)return;
@@ -277,13 +285,14 @@ function phrasesFor(block,lang,tree,functions=new Map()){
     if(!first)return;
     if(left.factor==='1'){
       const second=amountName(op.r);
-      if(second)return [...first,emit(op.p,grammar.larger),...second];
+      if(second)return [...first,emit(op.p,grammar.larger,coefficient(op.l)),...second];
       return;
     }
     const limit=constant(op.r);
     if(!limit||!/^0*[1-9]\d*$/.test(left.factor)||BigInt(limit)%BigInt(left.factor)!==0n)return;
     // The derived bound belongs to the comparison, not the literal.
-    return [...first,emit(op.p,grammar.larger+BigInt(limit)/BigInt(left.factor))];
+    return [...first,emit(op.p,grammar.larger+BigInt(limit)/BigInt(left.factor),
+      [...coefficient(op.l),op.r.p])];
   }
   function universal(){
     if(body.kind!=='every'||witnesses.length)return;
@@ -291,7 +300,7 @@ function phrasesFor(block,lang,tree,functions=new Map()){
     if(test?.args.length!==1||!sameRole(body.body.args[0],body.x))return;
     const term=grammar.each?.get(clean(body.x.p));
     if(term)return body.body.pieces.map(p=>p===test.args[0]?
-      {...emit(body.p,term),grammar:p.grammar}:p);
+      {...emit(body.p,term,[body.x.p,p]),grammar:p.grammar}:p);
   }
   // Equal targets and arguments modulo renaming the count variable.
   function group(t,binder,allowNegative=false){
@@ -305,12 +314,16 @@ function phrasesFor(block,lang,tree,functions=new Map()){
     const left=times(op.l),right=times(op.r);
     const scale=grammar.fractions[left.factor+'/'+right.factor]?.[op.kind];
     if(!scale||left.term.kind!=='count')return;
+    // The fraction expresses the comparison and both scaled operands.
+    const threshold=emit(op.p,scale,
+      [...coefficient(op.l),left.term.p,...coefficient(op.r),right.term.p]);
     const {x,body:test}=left.term;
     if(right.term.kind==='size'&&!guard){
       const domain=right.term.l.p;
       const effect=group(test,x);
       if(x.sort!==domain.code||!effect?.form?.before)return;
-      return [emit(effect.p,effect.form.before),emit(op.p,scale),emit(domain,grammar.domain(clean(domain)))];
+      return [emit(effect.p,effect.form.before,effect.args),threshold,
+        emit(domain,grammar.domain(clean(domain)),[x.p])];
     }
     if(right.term.kind!=='count'||test.kind!=='and')return;
     const population=group(right.term.body,right.term.x);
@@ -318,15 +331,17 @@ function phrasesFor(block,lang,tree,functions=new Map()){
     if(!population?.form?.group||population.key!==restriction?.key||!effect?.form?.plural)return;
     const shared=population.args.length===2&&effect.args.length===2&&
       population.args[1].target===effect.args[1].target&&population.args[1].code===effect.args[1].code;
-    const phrase=[emit(op.p,scale),emit(population.p,population.fill(population.form.group)),
-      emit(effect.p,shared&&effect.form.shared||effect.fill(effect.form.plural))];
+    const phrase=[threshold,emit(population.p,population.fill(population.form.group),
+      [right.term.x.p,...population.args,x.p,test.p,restriction.p,...restriction.args]),
+      emit(effect.p,shared&&effect.form.shared||effect.fill(effect.form.plural),effect.args)];
     // A weak threshold can pass for zero voters. Retain the existential
     // guard and never infer that guard from the comparison.
     if(guard){
       if(guard.kind!=='some')return;
       const witness=group(guard.body,guard.x);
       if(witness?.key!==population.key||!witness.form?.exists)return;
-      phrase.unshift(emit(witness.p,witness.fill(witness.form.exists)),emit(body.p,grammar.and));
+      phrase.unshift(emit(witness.p,witness.fill(witness.form.exists),
+        [guard.p,guard.x.p,...witness.args]),emit(body.p,grammar.and));
     }else if(op.kind!=='gt')return;
     return phrase;
   }
@@ -335,7 +350,7 @@ function phrasesFor(block,lang,tree,functions=new Map()){
     const {x,body:test}=op.l,pred=group(test,x);
     const noun=grammar.unit.get(x.sort)?.[op.kind];
     if(!noun||!pred?.p.pattern.startsWith('$1 '))return;
-    return [emit(op.p,noun),emit(pred.p,pred.fill(pred.p.pattern.slice(3)))];
+    return [emit(op.p,noun,[op.l.p,x.p,op.r.p]),emit(pred.p,pred.fill(pred.p.pattern.slice(3)),pred.args)];
   }
   // One selected value must exist. Never turn "there is a bound and
   // this term satisfies it" into a vacuously true conditional.
@@ -352,15 +367,16 @@ function phrasesFor(block,lang,tree,functions=new Map()){
     const comparison=grammar.bound[factor]?.[op.kind];
     if(!comparison||term.kind!=='role'||sameRole(term,witness)||term.sort!==witness.sort)return;
     return [subject.p,emit(test.p,verb),object.p,
-      emit(body.l.p,grammar.and),emit(value.p,value.fill(value.form.exists)),emit(body.p,grammar.and),
-      term.p,emit(op.p,comparison)];
+      emit(body.l.p,grammar.and),emit(value.p,value.fill(value.form.exists),[witness.p,...value.args]),
+      emit(body.p,grammar.and),term.p,emit(op.p,comparison,[...coefficient(op.l),op.r.p])];
   }
   function comparisonWords(op){
     const cardinality=cardinal(op);
     if(cardinality)return cardinality;
     const {factor,term:x}=times(op.l),y=op.r;
     const half=grammar.half[op.kind];
-    if(factor==='2'&&half&&x.kind==='role'&&y.kind==='role'&&x.sort===y.sort)return [x.p,emit(op.p,half),y.p];
+    if(factor==='2'&&half&&x.kind==='role'&&y.kind==='role'&&x.sort===y.sort)
+      return [x.p,emit(op.p,half,coefficient(op.l)),y.p];
     // A sum of counts is not necessarily a count of a union.
     if(op.l.kind!=='add'||op.kind!=='eq'||op.r.kind!=='size')return;
     const totals=[];
@@ -368,9 +384,9 @@ function phrasesFor(block,lang,tree,functions=new Map()){
       if(t.kind!=='count')return;
       const pred=group(t.body,t.x,true);
       if(!pred?.form?.count)return;
-      totals.push(emit(pred.p,pred.fill(pred.form.count)));
+      totals.push(emit(pred.p,pred.fill(pred.form.count),[t.p,t.x.p,...pred.args]));
     }
-    return [totals[0],emit(op.l.p,grammar.plus),totals[1],emit(op.p,grammar.equalTotal),op.r.l.p];
+    return [totals[0],emit(op.l.p,grammar.plus),totals[1],emit(op.p,grammar.equalTotal,[op.r.p]),op.r.l.p];
   }
   const sequence=tokens=>tokens.flatMap((p,i)=>i?[{node:'',kind:'',text:' '},p]:[p]);
   const root=comparison(body);

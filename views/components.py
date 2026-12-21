@@ -3,6 +3,25 @@ import re
 
 FORMAT = "hereby.projection/1"
 MARKER = re.compile(r"(?:<!--|/\*)(/?)share:([a-z]+)(?:-->|\*/)\n?")
+READING = ("scope.mjs", "reading.mjs", "wording.mjs")
+
+
+def reading_script(root):
+    """Inline the named functions in dependency order for offline classic scripts."""
+    lines = ["const ruleWords=(()=>{"]
+    seen = set()
+    for file in READING:
+        for line in (root / file).read_text(encoding="utf-8").splitlines():
+            use = re.fullmatch(r"import \{[\w, ]+\} from '\./(\w+\.mjs)';", line)
+            if use and use[1] in seen:
+                continue
+            if line.startswith("export function "):
+                line = line.removeprefix("export ")
+            if line.startswith(("import ", "export ")):
+                raise ValueError(f"unsupported offline dependency in {file}")
+            lines.append(line)
+        seen.add(file)
+    return "\n".join([*lines, "return {readingIndex,linkProjection,checkedLayout};})();"])
 
 
 def extract(text, parts):
@@ -43,7 +62,7 @@ def components(root):
         markup = markup.replace(marker, parts[name].rstrip())
     css = ("legend", "options", "paragraphs", "inspector", "controls", "grounds")
     modules = ("locales", "relationships", "inspect", "styles", "bindings", "phrasing", "reference")
-    scripts = [parts["elements"], *(read(name + ".js") for name in modules),
+    scripts = [parts["elements"], reading_script(root), *(read(name + ".js") for name in modules),
                parts["sheet"], parts["layout"], parts["navigation"]]
     template = read("embedded.js")
     if template.count("/*PROJECTION*/") != 1:

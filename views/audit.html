@@ -357,6 +357,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <code id="code" dir="ltr"></code>
 <div class="tools"><button id="jump">Definition</button><button id="otherPhrase" hidden></button><button id="exploreRule" hidden>Explore results</button><button id="line"></button><button id="next">Next use</button></div>
 <section id="relationships" hidden></section>
+<section id="scopeView" hidden></section>
 <div id="patterns"></div><div id="slots"></div>
 <div id="references" hidden></div>
 <details id="provenanceDetails"><summary></summary>
@@ -379,6 +380,7 @@ const add = (parent, tag, text, cls='') => {
   const e=document.createElement(tag); e.className=cls; e.textContent=text; parent.append(e); return e;
 };
 /*/share:elements*/
+/*RULEWORDS*/
 /*LOCALES*/
 /*RELATIONSHIPS*/
 /*INSPECTOR*/

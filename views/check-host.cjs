@@ -20,6 +20,11 @@ async function check({assets, book}) {
     for(const [native,language] of [['he','he'],['he','en'],['en','en']]){
       const original = native===language;
       const model = structuredClone(edition);
+      // Older collections have only printer annotations.
+      if(native==='en'){
+        delete model.structure;
+        for(const style of Object.values(model.styles))delete style.mentions;
+      }
       if(original){
         const other=native==='he'?'en':'he';
         delete model[other];

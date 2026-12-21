@@ -49,6 +49,9 @@ async function run(browser){
     const problems=await page.evaluate(()=>{
       const issues=[];
       const e=styledEdition;
+      for(const linked of Object.values(displayed)){
+        if(linked.restored.size)issues.push('a layout lost an occurrence');
+      }
       for(const r of e.explore.relations){
         for(const lang of Object.keys(e.styles)){
           if(!phrase(e,lang,r.name))issues.push(r.name);
@@ -133,6 +136,13 @@ async function run(browser){
       for(const patches of Object.values(style.versions)){
         const blocks=e[lang].slice();
         for(const [i,j] of patches)blocks[i]=style.blocks[j];
+        const links=alignRules(e,{[lang]:blocks})[lang];
+        const layout=clauseLayout(e,valueClauses(blocks,lang,e),lang,conditionLayout);
+        const result=ruleWords.checkedLayout(links,layout);
+        if(result.restored.size)throw Error('Lost a visible origin in '+b.id+' '+lang);
+        for(const items of result.silent.values())for(const x of items)
+          if(!result.projection.words(x.id).every(p=>p.kind==='implicit'))
+            throw Error('Silent operator in '+b.id+' '+lang+' '+x.id);
         for(const block of blocks){
           if(!['clause','assume'].includes(block.kind))continue;
           const tree=projectionTree(block,e),{parts,origin}=block;
@@ -569,8 +579,33 @@ async function run(browser){
   await click('#options');
   await click('#typeset');
   await page.keyboard.press('Escape');
+  for(const [hash,questions] of [['grants',['passed(p)','passed(q)']],
+                                 ['inquiry',['district()','district()','extract(d)','extract(d)']]]){
+    await go(hash);
+    for(const lang of ['en','he']){
+      await page.selectOption('#language',lang);
+      const traced=await page.evaluate(()=>{
+        const marker=words.find(w=>w.lang===view.lang&&w.part.kind==='matching'&&w.el.offsetHeight);
+        inspect(marker,true);
+        return [...byId('scopeView').querySelectorAll('dd')].map(el=>[el.textContent,el.dataset.occurrence]);
+      });
+      assert.deepEqual(traced.map(x=>x[0]),questions);
+      assert.equal(new Set(traced.map(x=>x[1])).size,questions.length);
+      assert.equal(await page.getAttribute('#scopeView','lang'),lang);
+      await page.keyboard.press('Escape');
+    }
+  }
   await go('council');
   assert.match(await page.innerText('#text'),/passes if more than half of the electorate for proposal P voted for it/);
+  assert.deepEqual(await page.evaluate(()=>{
+    const threshold=words.find(w=>w.lang==='en'&&w.part.text==='more than half of');
+    inspect(threshold,true);
+    const ids=Array.from(byId('scopeView').querySelectorAll('dd'),el=>el.dataset.occurrence);
+    const mapped=threshold.items.filter(x=>x.op==='count');
+    return [ids.length,new Set(ids).size,mapped.length,mapped.every(x=>
+      ids.includes(x.id)&&displayed.en.words(x.id).includes(threshold.part))];
+  }),[2,2,2,true]);
+  await page.keyboard.press('Escape');
   assert(await page.evaluate(()=>{
     const raw=view.e.en.at(-1);
     const accepts=block=>phrasesFor(block,'en',projectionTree(block,view.e))!==block;

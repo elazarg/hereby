@@ -52,6 +52,7 @@ const reference=byId('reference'),supplement=byId('supplement');
 const panes=[reading,supplement];
 const mobile=matchMedia('(max-width:740px)');
 let words=[], lines=[], active=null, pinned=false;
+let aligned={}, displayed={};
 const trail=[];
 let origins = {}, signatures = {};
 const implicit=new Map();
@@ -107,7 +108,7 @@ function paragraph(pair,block,lang,other) {
         add(el,'span','›','delimiter');
       }
       if(p.change||p.antecedent)el.classList.add('rephrased');
-      const word={el,part:p,lang,origin:block.origin};
+      const word={el,part:p,lang,origin:block.origin,items:displayed[lang]?.meaning(p)??[]};
       if(p.kind==='label')el.dir='auto';
       el.word=word; words.push(word);
       el.dataset.node=p.node;el.dataset.kind=p.kind;
@@ -141,9 +142,21 @@ function setInspection(enabled){
     }
   }
 }
+// Link the language-independent rules to the selected controlled words
+// before applying layout. Earlier publications only supply printer IDs.
+function alignRules(edition,shown) {
+  if(!edition.structure)return {};
+  const lines=edition.source.split('\n');
+  const source=edition.origins.map((id,i)=>[id,lines[i]]);
+  const index=ruleWords.readingIndex(edition.structure,
+    {source,origins:Object.entries(edition.parts??{}),concepts:edition.concepts});
+  return Object.fromEntries(Object.entries(shown).map(([lang,blocks])=>
+    [lang,ruleWords.linkProjection(index,blocks,edition.styles[lang].mentions)]));
+}
 function showBook(book,edition) {
   styledBook=book;styledEdition=edition;
   const shown=displayBlocks(edition);
+  aligned=alignRules(edition,shown);
   styleSummary(edition,shown);
   for(const lang of Object.keys(shown))shown[lang]=valueClauses(shown[lang],lang,edition);
   byId('compactGuide').hidden=!book.audit||!Object.keys(shown).some(l=>activeRules(l).includes('headings'));
@@ -172,7 +185,8 @@ function showBook(book,edition) {
       };
       const basic=clauseLayout(e,list,lang,adapter?undefined:standardLayout);
       blocks[lang]=adapter && byId('typeset').checked ?
-        adapter.blocks(basic,e,{roleNames,nameBindings,compact:activeRules(lang).includes('headings')}) : basic;
+        adapter.blocks(basic,e,{roleNames,nameBindings,compact:activeRules(lang).includes('headings'),
+          links:e===edition?aligned[lang]:undefined}) : basic;
       if(blocks[lang].length!==list.length||blocks[lang].some((b,i)=>
         b.origin!==list[i].origin||b.kind!==list[i].kind))
         throw Error('Layout changed paragraph identities in '+lang);
@@ -180,6 +194,11 @@ function showBook(book,edition) {
   }
   layout(shown,edition);
   if(other)layout(other,alternative);
+  displayed={};
+  for(const [lang,links] of Object.entries(aligned)){
+    displayed[lang]=ruleWords.checkedLayout(links,shown[lang]);
+    shown[lang]=displayed[lang].blocks;
+  }
   let number=0,clause=0,count=0;
   const groups=new Map();
   const structure=edition[book.language]??edition[Object.keys(shown)[0]];
@@ -243,10 +262,12 @@ function highlight(word){
   const scope=split?parentOf(p.node):p?.node;
   const direct=part=>part?.change?.rules.includes('negatives');
   const args=p?.mention?.slots.map(i=>parentOf(p.node)+'.'+i);
+  const selected=new Set(word?.items);
   const bindings=new Set();
   if(p)for(const item of implicit.values())if(parentOf(item.node)===p.node)bindings.add(item.target);
-  for(const {el,part:q} of words){
-    const hot=p && (p.node===q.node || (split && direct(q) && scope===q.node) ||
+  for(const {el,part:q,items} of words){
+    const covered=(p?.covers||q.covers)&&!p?.mention&&!q.mention&&items?.some(x=>selected.has(x));
+    const hot=p && (p.node===q.node || covered || (split && direct(q) && scope===q.node) ||
       (direct(p) && q.node===scope+'.not'));
     const related=p?.target && p.target===q.target && !!p.mention===!!q.mention &&
       (p.kind!=='value'||q.code===p.code);
@@ -268,22 +289,67 @@ function showClaim(word){
   if(!claim)return;
   const outer=findWord(parentOf(claim.part.node),lang);
   const partner=p.mention?outer:claim;
-  add(panel,'small',p.mention?'Meaning of the claim':'Claim in this phrase');
+  setLanguage(panel,lang);
+  add(panel,'small',t(p.mention?'claimMeaning':'mentioned',lang));
   if(!p.mention && claim.part.target)add(panel,'code',claim.part.code).dir='ltr';
   for(const language of view.parallel?Object.keys(styledEdition.styles):[lang]){
     const row=add(panel,'div',findWord(claim.part.node,language).part.mention.meaning);
     setLanguage(row,language);
   }
   if(p.mention){
-    add(panel,'small',outer.part.node===outer.part.target?'Conclusion':'Surrounding expression');
+    add(panel,'small',t(outer.part.node===outer.part.target?'conclusion':'tested',lang));
     add(panel,'code',outer.part.code).dir='ltr';
   }
-  other.textContent=p.mention?'Inspect outer phrase':'Inspect claim';
+  other.textContent=t(p.mention?'openOuter':'openClaim',lang);
   other.onclick=()=>{
     inspect(partner,true);
     focusOn(other);
   };
   return outer;
+}
+// Explain the two evaluations even when there is just one printed test.
+// A shared phrase carries both occurrence IDs. Different subjects keep
+// separate slots. A shortened threshold can likewise cover two counts.
+function showScope({part,lang,items}) {
+  const box=byId('scopeView'), links=displayed[lang];
+  box.replaceChildren();
+  box.hidden=true;
+  if(!links||!items?.length||part.mention)return;
+  const {index,projection}=links;
+  const pairs=new Set(),counts=new Set();
+  function pair(call){
+    if(call?.peer)pairs.add(call.purpose==='current'?call:index.byId.get(call.peer));
+  }
+  for(const item of items){
+    if(item.op==='count')counts.add(item);
+    if(item.op==='across'&&part.kind==='matching'){
+      for(const call of index.calls)if(call.parent===item.id)pair(call);
+    }else pair(item.op==='call'?item:index.byId.get(item.parent));
+  }
+  if(!pairs.size&&!counts.size)return;
+  setLanguage(box,lang);
+  box.hidden=false;
+  if(pairs.size)add(box,'small',t('matchAnswers',lang));
+  for(const here of pairs){
+    const list=add(box,'dl','');
+    for(const test of [here,index.byId.get(here.peer)]){
+      const piece=projection.words(test.id).find(p=>['rule','input'].includes(p.kind));
+      add(list,'dt',t(test===here?'currentRecord':'otherRecord',lang));
+      const row=add(list,'dd',piece.code,'term');
+      row.dir='ltr';
+      row.dataset.occurrence=test.id;
+    }
+  }
+  if(counts.size)add(box,'small',t('countOnce',lang));
+  for(const count of counts){
+    const list=add(box,'dl','');
+    const name=projection.words(count.binders[0].id).find(p=>p.kind==='role');
+    const condition=projection.words(count.id+'.r')[0];
+    add(list,'dt',name.text.replace(/[‹›]/g,''));
+    const row=add(list,'dd',condition.code,'term');
+    row.dir='ltr';
+    row.dataset.occurrence=count.id;
+  }
 }
 // Structural references are independent of the displayed language and
 // of which grounds happen to be live in the example record.
@@ -345,6 +411,7 @@ function describe(word){
   let [title,detail]=glossary[p.kind];
   const parent=p.slot && findWord(parentOf(p.node),lang);
   const outer=showClaim(word);
+  showScope(word);
   showReferences(word);
   showRelationships(word,parent?.part||p);
   const provenance=byId('provenanceDetails'),plain=byId('relationships').hidden;
@@ -408,7 +475,8 @@ function describe(word){
   evidence.hidden=!evidence.childElementCount;
   if(p.kind==='role' && p.target===p.node)
     detail='This introduces the role. Its type lists the possible values. Highlighted uses share this binding.';
-  const location=p.mention && !p.target?'':owner(p.target||origin);
+  const library=displayed[lang]?.index.byId.get(p.target)?.library;
+  const location=p.mention && !p.target?'':[library?.identity,owner(p.target||origin)].filter(Boolean).join(' · ');
   if(p.kind==='rule'){
     const requested=owner('supply.'+p.target.split('.')[0]);
     if(requested)detail+=' This definition supplies an input declared in '+requested+'.';

@@ -14,6 +14,14 @@ A plain book link opens the automatic projection of the rules in the book's own 
 
 The menu button opens a browsing tree. Expand a region, then a book, to reach its numbered rules. The active edition supplies the rule links. Move the panel to the other side with its header button or **…** → **Browsing panel**. The side is a browser preference shared across books and languages. On a wide screen the tree can stay open as you read. On a phone it closes after navigation.
 
+To see how a short phrase can stand for more than one operation, turn on
+**Explain** and select “more than half of” in **#council**. The two counts
+identify eligible voters and the eligible voters who voted in favour.
+In **#grants** select “agreeing with this one on” to compare the questions
+about applicants A and B. In **#inquiry** the same phrase compares one
+question in two records. Both evaluations are present even when the
+question is printed only once.
+
 Try **#responses**.
 
 1. Hold Ctrl or ⌘ to highlight the model temporarily, or turn on **הסברים** to inspect it by touch or keyboard. Select a phrase to see its role, origin and clause label. Ctrl-click or ⌘-click follows the definition. Escape dismisses an explanation, then retraces a jump.

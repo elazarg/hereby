@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from components import components, extract
+from components import components, extract, reading_script
 from reader_data import payload_of, unpack
 
 ROOT = Path(__file__).resolve().parent
@@ -24,6 +24,8 @@ def render(data, assets_root=ROOT):
     kind, content = unpack(data)
     filename, slot, assets = TEMPLATES[kind]
     template = (assets_root / filename).read_text(encoding="utf-8")
+    if kind == "collection":
+        template = template.replace("/*RULEWORDS*/", reading_script(assets_root))
     for asset in assets:
         key = "INSPECTOR" if asset == "inspect.js" else asset.removesuffix(".js").replace(".", "_").upper()
         marker = f"/*{key}*/"

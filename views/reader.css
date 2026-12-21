@@ -167,6 +167,12 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 #popup #kind{padding-right:26px}
 #popup .tools button{min-height:32px}
 #popup.preview #owner{display:none}
+#scopeView{padding:9px 12px;background:#f2f6f4;border-inline-start:3px solid var(--teal);margin:6px 0 10px}
+#scopeView small{display:block;font-size:13px;letter-spacing:normal;text-transform:none;color:var(--teal)}
+#scopeView dl{margin:6px 0 0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:3px 10px;align-items:baseline;font-size:14px}
+#scopeView dl+dl{padding-top:6px;border-top:1px solid var(--line)}
+#scopeView dd{margin:0;overflow-wrap:anywhere}
+#scopeView .term{font:13px/1.5 ui-monospace,monospace}
 #relationships{background:#f4f8f5;border:1px solid #d4e4dd;border-radius:6px;padding:9px 11px;margin:7px 0 12px}
 #relationships .relTitle,#relationships .relTools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 #relationships .relTitle{justify-content:space-between}

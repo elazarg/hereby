@@ -129,6 +129,19 @@ checks the annotations against the rule tree before layout. It assumes
 the words themselves came from the checked printer. Later changes to
 the wording need separate checks.
 
+For editions with a rule tree, a layout adapter also receives `links`
+with the selected language's controlled projection. Retain the printer
+node on each piece. A word that absorbs other pieces can give their
+printer addresses in `covers` within the same paragraph. For example,
+“more than half of” expresses a comparison, a multiplier and two counts.
+`checkedLayout(links, blocks)` returns the laid out blocks, the links
+in both directions and a map of silent occurrences. The reader restores
+the controlled wording of a definition if any of its occurrences would
+lose their last visible link without an explicit omission. The
+`restored` set records which definitions needed that fallback. Even a
+complete set of links cannot establish that a phrase expresses the
+right sense or that a pronoun is unambiguous to a reader.
+
 The optional `types` object contains three arrays of pairs. Each entry of
 `domains` is a domain name and its ordered roster of value strings. An
 entry of `categories` is a relation name and the category given by the

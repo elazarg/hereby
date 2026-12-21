@@ -178,6 +178,51 @@ export function linkProjection(index,blocks,mentions=[]) {
     require(!pending.size,pending.keys().next().value,'unexpected annotation');
   }
   index.paragraphs.forEach((part,i)=>paragraph(part,blocks[i]));
-  return {index,meaning:links.meaning,words:links.words,
+  return {index,blocks,mentions,meaning:links.meaning,words:links.words,
     at:path=>[...positions.get(path)??[]]};
+}
+
+// A layout can combine several controlled tokens into one word. Keep
+// silent contributions separate from visible phrases so an inspector
+// can always return to the full wording without guessing a location.
+export function linkLayout(projection,blocks) {
+  const links=wordLinks(projection.index), silent=new Map();
+  if (blocks.length!==projection.blocks.length) throw Error('Layout changed paragraph count');
+  // "Unless" can use the explicit negative even with compact wording
+  // selected. Link its actual input instead of inferring missing nodes.
+  const bases=blocks.map((b,i)=>b.wording??projection.blocks[i]);
+  if (bases.some((b,i)=>b!==projection.blocks[i]))
+    projection=linkProjection(projection.index,bases,projection.mentions);
+  blocks.forEach((block,i)=>{
+    const original=projection.blocks[i];
+    if (block.origin!==original.origin || block.kind!==original.kind)
+      throw Error('Layout changed paragraph at '+original.origin);
+    const local=new Map(original.parts.filter(p=>p.node).map(p=>[p.node,projection.at(p.node)]));
+    const missing=new Set([...local.values()].flat());
+    for (const p of block.parts) {
+      if (!p.node || !p.text.trim()) continue;
+      for (const path of [p.node,...p.covers??[]]) {
+        if (!local.has(path)) throw Error('Layout refers outside paragraph at '+path);
+        const items=local.get(path);
+        links.attach(p,...items);
+        for (const item of items) missing.delete(item);
+      }
+    }
+    if (missing.size) silent.set(block,[...missing]);
+  });
+  return {index:projection.index,projection,words:links.words,meaning:links.meaning,silent};
+}
+
+// Fall back by whole definition. A heading and its grounds can share
+// one sentence, so restoring just a single paragraph could change it.
+export function checkedLayout(projection,blocks) {
+  const layout=linkLayout(projection,blocks);
+  const group=b=>b.origin.split('.')[0], restored=new Set();
+  for (const [block,items] of layout.silent) {
+    if (items.some(x=>layout.projection.words(x.id).some(p=>p.kind!=='implicit')))
+      restored.add(group(block));
+  }
+  if (!restored.size) return {...layout,blocks,restored};
+  const safe=blocks.map((b,i)=>restored.has(group(b))?projection.blocks[i]:b);
+  return {...linkLayout(projection,safe),blocks:safe,restored};
 }

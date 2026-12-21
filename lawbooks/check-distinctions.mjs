@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {valueUses} from './scope.mjs';
 import {compoundInputs, unnamedPositions, reviewInputs} from './distinctions.mjs';
 
 const input = name => ({name, roles:[['', 'Item']], mode:'open'});
@@ -51,3 +52,29 @@ assert.deepEqual(rows.uses[2].path,[['and',1],['not',0]]);
 assert.equal(rows.uses[3].clause,1);
 assert.equal(reviewInputs({...doc,inputs:[delivered]}).positions.get(delivered.name).uses.length,0);
 console.log('Partly named slots, permutations, constants and separate occurrence numbering passed.');
+
+// The name of one object can be shared by unrelated sorts.
+const fixed=['value','Bank'];
+const fixedCall=['call',delivered.name,[fixed,fixed,['role','who']]];
+const fixedDoc={
+  format:'hereby.structure/1',
+  inputs:[delivered],
+  assumptions:[['every','p','Person',['equal',fixed,['role','p']]]],
+  relations:[{name:'test',roles:[['who','Person']],coverage:fixedCall,clauses:[
+    {label:'Identity',witnesses:[['x','Item']],body:['equal',['role','x'],fixed]},
+    {label:'Count',witnesses:[],body:['compare','=',
+      ['count','s','Site',['equal',['role','s'],fixed]],['value','1']]},
+    {label:'No declaration',witnesses:[],body:['call','external',[fixed]]},
+    {label:'Name only',witnesses:[],body:['equal',fixed,fixed]}
+  ]}]
+};
+const constants=valueUses(fixedDoc);
+assert.deepEqual(constants.map(row=>[row.sort,row.value,row.position]),[
+  ['Person','Bank',0],['Person','Bank',0],['Item','Bank',1],['Item','Bank',1],['Site','Bank',1]
+]);
+assert.equal(constants[0].assumption,0);
+assert(constants[1].coverage);
+assert.equal(constants[1].node,constants[2].node);
+assert.equal(constants[4].clause,1);
+assert.deepEqual(constants[4].path,[['compare',0],['count','body']]);
+console.log('Constant uses carry the declared or locally bound sort, including in coverage and counts.');

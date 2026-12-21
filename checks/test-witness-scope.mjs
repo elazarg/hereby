@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {reviewInputs} from '../lawbooks/distinctions.mjs';
+import {valueUses} from '../lawbooks/scope.mjs';
 import {reviewJoins} from '../lawbooks/keys.mjs';
 
 const dir=mkdtempSync(join(tmpdir(),'hereby-scope-'));
@@ -107,3 +108,19 @@ for(const [name,index] of [['actor',0],['recipient',2]]){
   }
 }
 console.log('Two named participants, two independently replayed projections of a return.');
+
+// One institution is a participant in distinct actions. Identity tests
+// use the sort of their local variable. Callers supply it in several slots.
+const lost=law('structure','examples/parts/lost.parts');
+const police=valueUses(lost).filter(u=>u.sort==='Institution'&&u.value==='IsraelPolice');
+const offices=lost.types.domains.find(([name])=>name==='Institution')[1];
+assert(offices.includes('IsraelPolice'));
+assert.deepEqual(police.map(u=>[u.relation,u.node[0]==='call'?u.node[1]:'equal',u.position]),[
+  ['qualifying_act','finder_reported',2],
+  ['qualifying_act','timely_notice',2],
+  ['may_hand_to_authority','equal',1],
+  ['must_hand_to_authority','equal',1],
+  ['sale_notice_condition','advance_sale_notice',2],
+  ['sale_notice_condition','authority_request',0]
+]);
+console.log('An institution is named in four calls and two identity tests in the assembled book.');

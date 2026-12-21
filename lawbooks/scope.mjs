@@ -44,3 +44,44 @@ export function capturedFields(expr, fields) {
   if (new Set(used.map(([name])=>name)).size !== names.size || used.length !== names.size) return null;
   return used;
 }
+
+// Locate typed constants in calls and identity tests. A name embedded in
+// a label or a bare number in an arithmetic comparison is not a reference
+// to a particular member of a roster. No matching by display text.
+export function valueUses(doc) {
+  if (doc.format !== 'hereby.structure/1') throw Error('Expected hereby.structure/1');
+  const uses = [];
+  const symbols = new Map();
+  for (const r of [...doc.inputs,...doc.relations])
+    symbols.set(r.name,symbols.has(r.name)?null:r);
+  function visit(root,fields,location) {
+    walkExpression(root,(node,path,locals)=>{
+      const [op,a,b] = node;
+      function record(term,position,sort) {
+        if (term[0] === 'value' && sort)
+          uses.push({...location,node,path,position,sort,value:term[1]});
+      }
+      if (op === 'call') {
+        const roles = symbols.get(a)?.roles;
+        if (roles?.length === b.length)
+          b.forEach((term,i)=>record(term,i,roles[i][1]));
+        return false;
+      }
+      if (op === 'equal') {
+        for (const [value,other,i] of [[a,b,0],[b,a,1]]) {
+          if (value[0] !== 'value' || other[0] !== 'role') continue;
+          const matches = fields.concat(locals).filter(([name])=>name===other[1]);
+          if (matches.length===1) record(value,i,matches[0][1]);
+        }
+        return false;
+      }
+    });
+  }
+  doc.assumptions.forEach((node,assumption)=>visit(node,[],{assumption}));
+  for (const r of doc.relations) {
+    if (r.coverage) visit(r.coverage,r.roles,{relation:r.name,coverage:true});
+    r.clauses.forEach((c,clause)=>visit(c.body,r.roles.concat(c.witnesses),
+      {relation:r.name,clause,label:c.label}));
+  }
+  return uses;
+}

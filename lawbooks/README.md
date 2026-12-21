@@ -200,3 +200,18 @@ and test the consequences in a concrete book.
 its path and the fields bound inside the expression. Return false to
 skip its children. The field lookup returns null if a free name has no
 unique declaration in the supplied environment.
+
+## Where is a particular value named?
+
+`valueUses(doc)` in `scope.mjs` returns occurrences of fixed values in
+calls and identity tests, including assumptions and coverage. Each entry
+retains the syntax node, the zero-based position, the sort, the value
+and the enclosing clause or assumption. Call positions come from the
+named predicate's declaration. An equality such as `x = @Court` uses
+the declared type of x in its scope. Arithmetic literals, words in
+predicate names and arguments of unresolved calls are outside this index.
+
+A matching spelling across two sorts need not identify the same object.
+Use an explicit shared carrier when comparing roles of one domain. These
+occurrences record the references made by the rules. They establish
+neither membership in the final roster nor truth in a given case.

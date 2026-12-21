@@ -30,7 +30,28 @@ python3 -B experiments/symmetry/check.py
 bash experiments/realization/check.sh
 ```
 
-The suite includes 816 expectations in 22 sources, seven [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 39 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The suite includes 816 expectations in 22 sources, seven [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 41 reader editions across 28 examples. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+
+### A complete example to try
+
+Start with [filing for someone else](../examples/relations/README.md#who-acted-and-whose-duty-was-met).
+The [reader](https://elazarg.github.io/law/#filing?ask=credit.personal(Ada,licence)&ask=duty.met(Ada,licence)&ask=duty.met(Bo,licence))
+can take you from an ordinary sentence through its actors to the cases
+that distinguish three answers. These are the checks to repeat when
+extending the system.
+
+| Question | Working evidence | What to test next |
+| --- | --- | --- |
+| Which distinctions matter? | [Joint answers](formalization.md#which-answers-can-hold-together) show one admissible record per possible answer vector. | Find cases where the result agrees but the ground, responsible party or evidence needed changes. |
+| Who fills each role in the text? | [Subject bindings](naturalization.md#3-compose-the-whole-provision) recover a shared examiner and two independently chosen examiners. | Exercise new combinations of negation, relatives and competing participants on unseen rules. |
+| Can readers apply the rule? | The [reading sheets](../examples/reading/README.md) compare explicit and shorter wording. Each answer is checked against the book. | Run the blind comparison with independent human readers and record which words led to wrong or uncertain answers. |
+| Can another book reuse the computation? | The [attribution library](../library/relations/attribution.law) works with different policies, field names and orders. A local contract catches an intentional reversal. | Try a second review time or a chain of representatives. Keep the scope and source of authority explicit. |
+| What is assured at scale? | [Grounding](scale.md#which-bodies-can-be-skipped) skips bodies ruled out by mandatory equalities while retaining each ground. [Joint replay and completeness](../Law/Contrast.lean) cover successful enumeration. | Address products with few relevant rows but no constant guards. Keep original keys, diagnostics and grounds in the comparison. |
+
+Keep the reader, library, grounding and proof work separable. A fluent
+sentence can convey the wrong reading. A fully verified library can be
+connected to the wrong local roles. Each milestone needs a small unseen
+book and an independent review that could reveal such a mistake.
 
 ## 1 · Review the books before expanding them
 

@@ -2,6 +2,13 @@
 
 Give someone **one** sheet in their preferred language. Each rule on the sheet is complete for this exercise. Each row describes a separate case. Ask which result follows and where the wording left room for doubt. Keep the other sheets, the code and the answer key out of sight until the reader finishes.
 
+| Form | English | Hebrew |
+| --- | --- | --- |
+| A | [Open](https://elazarg.github.io/law/reading/A-en.html) | [פתיחה](https://elazarg.github.io/law/reading/A-he.html) |
+| B | [Open](https://elazarg.github.io/law/reading/B-en.html) | [פתיחה](https://elazarg.github.io/law/reading/B-he.html) |
+| C | [Open](https://elazarg.github.io/law/reading/C-en.html) | [פתיחה](https://elazarg.github.io/law/reading/C-he.html) |
+| D | [Open](https://elazarg.github.io/law/reading/D-en.html) | [פתיחה](https://elazarg.github.io/law/reading/D-he.html) |
+
 ## Generate the material
 
 Use the [reader test environment](../../checks/README.md) with Playwright and Chromium. From the repository root run

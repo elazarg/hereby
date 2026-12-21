@@ -52,6 +52,12 @@ combination. See [which claims can come apart](docs/formalization.md#which-answe
 "$law" contrast examples/parts/lost.parts 'owner_received(מפתח,שמעון)' 'finder_returned_to(מפתח,שמעון)' 'finder.met(ראובן,מפתח)'
 ```
 
+Ada filed a licence application in Bo's name. [Whose filing duty did she meet?](https://elazarg.github.io/law/#filing?ask=credit.personal(Ada,licence)&ask=duty.met(Ada,licence)&ask=duty.met(Bo,licence))
+Select a row to see one record that gives those answers. Then [inspect
+the filing rule](https://elazarg.github.io/law/#filing?rule=credit.via&inspect=represents)
+to see how the local applicant and filer correspond to the party and
+actor in the [shared definition](examples/relations/README.md#who-acted-and-whose-duty-was-met).
+
 In [Lost property](https://elazarg.github.io/law/#lost?case=1), make the police notice late. The finder has yet to perform the duty for the watch. Permission to deliver to the police remains. Now switch the recipient to the municipality. The permission disappears. Select [the police](https://elazarg.github.io/law/#lost?rule=qualifying_act&inspect=@IsraelPolice) to see which rules name that institution. The [formalization guide](docs/formalization.md) shows how to test the connection and how a well-typed book could get it wrong.
 
 ## When the law asks about alternatives

@@ -44,6 +44,14 @@ Use [a snapshot](docs/amendments.md#saving-and-replaying-a-result) to save a que
 
 ## Does the book mean what its words suggest?
 
+The owner got the key back. Did the finder return it? The same example
+can answer several questions together and show a record for each possible
+combination. See [which claims can come apart](docs/formalization.md#which-answers-can-hold-together).
+
+```sh
+"$law" contrast examples/parts/lost.parts 'owner_received(מפתח,שמעון)' 'finder_returned_to(מפתח,שמעון)' 'finder.met(ראובן,מפתח)'
+```
+
 In [Lost property](https://elazarg.github.io/law/#lost?case=1), make the police notice late. The finder has yet to perform the duty for the watch. Permission to deliver to the police remains. Now switch the recipient to the municipality. The permission disappears. Select [the police](https://elazarg.github.io/law/#lost?rule=qualifying_act&inspect=@IsraelPolice) to see which rules name that institution. The [formalization guide](docs/formalization.md) shows how to test the connection and how a well-typed book could get it wrong.
 
 ## When the law asks about alternatives

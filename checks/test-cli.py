@@ -1,5 +1,6 @@
 """Check exit status and output channels, optionally against a previous build."""
 import argparse
+import itertools
 import json
 import shlex
 import subprocess
@@ -187,6 +188,86 @@ define due(x:Person) when covered(x)
     assert inspected == load("inspect", book, "he", "@", "--styles")
 
 
+def check_contrast(law):
+    # Cross-check the joint table against independently queried conditions.
+    # Replacing a setting with a new fact would change a rule over alternatives.
+    def key(p):
+        return json.dumps({k: v for k, v in p.items() if k not in ("yes", "no")}, sort_keys=True)
+
+    def evaluate(tree, world):
+        while isinstance(tree, dict):
+            tree = tree["yes" if world[key(tree)] else "no"]
+        assert type(tree) is bool
+        return tree
+
+    def check(book, questions, expected, *flags):
+        def read(*args):
+            return json.loads(subprocess.check_output([law, *args], cwd=ROOT, timeout=20))
+        data = read("contrast", book, *questions, *flags, "--json")
+        columns = [read("ask", book, q, *flags, "--full-json") for q in questions]
+        assert data["questions"] == [col["target"] for col in columns]
+        for option in ("vary", "without"):
+            assert all(col[option] == data[option] for col in columns)
+        keys = list(map(key, data["parameters"]))
+        assert len(keys) == len(set(keys))
+
+        def observed(values):
+            world = dict(zip(keys, values, strict=True))
+            admitted = [evaluate(col["domain"], world) for col in columns]
+            assert len(set(admitted)) == 1
+            if admitted[0]:
+                return "".join("1" if evaluate(col["condition"], world) else "0" for col in columns)
+
+        possible = {observed(v) for v in itertools.product((False, True), repeat=len(keys))}
+        possible.discard(None)
+        assert possible == set(expected.split()), (book, possible)
+        seen = set()
+        for row in data["examples"]:
+            assert all(type(v) is bool for v in row["answers"] + row["values"])
+            answers = "".join("1" if v else "0" for v in row["answers"])
+            assert observed(row["values"]) == answers and answers not in seen
+            seen.add(answers)
+        assert seen == possible
+        return data
+
+    depot = "examples/typed/status.law"
+    claims = ["involuntary_loss(Ring)", "in_scope(Ring)", "lost_property(Ring)"]
+    check(depot, claims, "000 010 100 111")
+    check(depot, claims, "000 010 100 110", "--without", "Statutory definition")
+    check(depot, claims, "000 010 100 110 111", "--vary", "Statutory definition")
+    check("examples/parts/lost.parts", ["owner_received(מפתח,שמעון)", "finder_returned_to(מפתח,שמעון)",
+          "finder_duty(ראובן,מפתח)", "finder.met(ראובן,מפתח)"], "1010 1111 1000 1100")
+    pending = check("cases/il-lost/owners.parts",
+                    ["owner_received(מפתח,שמעון)", "finder_returned_to(מפתח,שמעון)"], "00 10 11")
+    assert all("pending" in p for p in pending["parameters"])
+    check("books/registry.law", ["recorded(Ada,rent,first)", "violation(Ada,rent,first)",
+          "release(rent,first)", "live(rent,second)"], "1101 1110")
+    check("examples/parts/generic.parts", ["conflict()", "preempted()"], "01 11")
+    check("books/mandate.law", ["effective(Wed)", "inactive(Wed)"], "01 10")
+    outside = check("books/mandate.law", ["effective(Thu)", "inactive(Thu)"], "00 01 10 11")
+    assert all("provider" in p for p in outside["parameters"])
+    check(depot, [claims[0], claims[0]], "00 11")
+    with tempfile.TemporaryDirectory() as tmp:
+        book = Path(tmp) / "constraint.law"
+        book.write_text("""input sent() open
+input received() open
+assume not received() or sent()
+define dispatch()
+  under Sent if sent()
+define receipt()
+  under Received if received()
+define --delivered()
+  under "--json" if received()
+""")
+        check(book, ["dispatch()", "receipt()"], "00 10 11")
+        check(book, ["--delivered()", "receipt()"], "00 01 11", "--vary", "--json")
+        book.write_text(book.read_text() + "assume received() and not sent()\n")
+        for args in [(book, "dispatch()", "receipt()"), (depot, claims[0]),
+                     (depot, claims[0], "unknown(Ring)"), (depot, *claims, "--some", "missing")]:
+            r = subprocess.run([law, "contrast", *args], capture_output=True, cwd=ROOT, timeout=10)
+            assert r.returncode == 1 and not r.stdout and r.stderr
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--against", type=Path, help="compare both streams byte for byte with another law executable")
@@ -194,6 +275,7 @@ def main():
     against = args.against.resolve() if args.against else None
     law = ROOT / ".lake/build/bin/law"
     check_structure(law)
+    check_contrast(law)
     lines = MATRIX.splitlines()
     comparisons = {}
     for line in lines:

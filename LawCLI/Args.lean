@@ -28,6 +28,7 @@ Symbolic backends are experimental. Only reference counts records and summaries.
 law possible BOOK [--json]
 law run BOOK
 law ask BOOK 'result(args)' [--all finding | --some finding] [--vary label] [--without label] [--json | --full-json]
+law contrast BOOK 'result(args)' 'other(args)' ... [--vary label] [--without label] [--json]
 law value BOOK 'quantity' [--vary label] [--without label] [--into TYPE]
 law why BOOK 'result(args)' [--vary label] [--without label] [--json]
 law plan BOOK actions [report ...]
@@ -92,6 +93,7 @@ inductive ModelQuery where
   | run
   | possible (json : Bool)
   | ask (a : Atom) (flags : List String) (format : AnswerFormat)
+  | contrast (questions : List Atom) (flags : List String) (json : Bool)
   | why (a : Atom) (flags : List String) (json : Bool)
   | plan (action : String) (names : List String)
   | reports (action : String) (names : List String) (json : Bool)
@@ -108,6 +110,12 @@ def ModelQuery.parse (file : String) : List String → Except String ModelQuery
   | "ask" :: q :: flags => do
     let (args,format) := answerFormat flags
     return .ask (← inBook file (Text.atom q)) args format
+  | "contrast" :: rest => do
+    -- A predicate's name can itself start with two dashes.
+    let (atoms,tail) := rest.span fun x => !["--vary","--without","--all","--some","--json"].contains x
+    if atoms.length < 2 then throw "contrast needs at least two questions"
+    let (flags,json) := pairedJson tail
+    return .contrast (← inBook file (atoms.mapM Text.atom)) flags json
   | "why" :: q :: flags => do
     let (args,json) := pairedJson flags
     return .why (← inBook file (Text.atom q)) args json

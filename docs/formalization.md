@@ -2,6 +2,100 @@
 
 Start with **two records the reader expects to distinguish**, and one change that should leave the answer alone. Write the question, the expected result and the relevant passage before writing the rules. Run the examples against the assembled book. A name can suggest a connection between facts that no rule actually makes.
 
+## Which answers can hold together?
+
+When the owner gets the key back, did the finder return it? Was there a
+duty? Did the finder meet it? Ask the [same book](../examples/parts/lost.parts)
+all four questions together.
+
+```sh
+law=.lake/build/bin/law
+"$law" contrast examples/parts/lost.parts \
+  'owner_received(מפתח,שמעון)' 'finder_returned_to(מפתח,שמעון)' \
+  'finder_duty(ראובן,מפתח)' 'finder.met(ראובן,מפתח)'
+```
+
+| Owner received | Finder returned | Duty applied | Finder met duty | One example |
+| --- | --- | --- | --- | --- |
+| Yes | No | Yes | No | Levi returned it. The low-value exception failed. |
+| Yes | Yes | Yes | Yes | Reuven returned it. The exception failed. |
+| Yes | No | No | No | Levi returned it. The exception held. |
+| Yes | Yes | No | No | Reuven returned it. The exception held. |
+
+This [reading](../cases/il-lost/REVIEW.md#who-got-it-back-and-who-returned-it)
+tests the finder's own performance. The record fixes the finder and owner
+and provides no police report about this key. Whether a third party can
+discharge someone else's duty is a further question. The last two rows
+would disappear if the example assumed the duty applied. The library also
+answers **no** to `finder.unmet` in both rows.
+
+Try three more comparisons.
+
+```sh
+"$law" contrast examples/typed/status.law 'involuntary_loss(Ring)' 'in_scope(Ring)' 'lost_property(Ring)'
+"$law" contrast books/registry.law 'recorded(Ada,rent,first)' 'violation(Ada,rent,first)' 'release(rent,first)' 'live(rent,second)'
+"$law" contrast books/mandate.law 'effective(Thu)' 'inactive(Thu)'
+```
+
+* The depot can lose control of an item outside its rules. A classification
+  needs both the factual loss and applicability. Try removing the scope
+  premise, then moving it into a coverage guard. Compare the rows in each
+  version before deciding which question the client needs.
+* The register can record a prohibited filing that takes effect. Removing
+  the prohibition should change the answer about violation. Use
+  `--without "Filing rule"` to check what happens to the release.
+* The provider certifies neither Thursday answer. All four pairs are
+  possible. On Wednesday one finding settles both questions and only the
+  opposite pairs occur. Two independent `ask` results of “depends” would
+  conceal that difference.
+
+### Where to record a distinction
+
+| What has to change? | Where it belongs |
+| --- | --- |
+| A caller can ask about a different person, date or occasion | An argument or an explicit key, shared across the relevant tests |
+| Two answers can differ or come from different authorities | Separate questions and definitions. Include cases that separate them. |
+| A client must reject the wrong kind of supplied answer | An interface requirement such as [a category](types.md#same-arguments-different-questions) |
+| A conclusion must follow from another one | An independently checked contract over admitted records |
+| Several books agree on the computation and its prerequisites | A [versioned concept](../library/legal/README.md) with local bindings |
+| Only the sentence changes, such as using a noun instead of a verb | [Vocabulary and grammar](naturalization.md#what-to-annotate) in that language |
+
+Agreement on this record alone cannot establish identity of meaning.
+Try changing a default, reopening evidence or varying a provision.
+A role in the institution can be created by a rule and used as a premise
+later. Neither its position in the clause nor its part of speech specifies
+what the institution does with it.
+
+### Reading a contrast
+
+`contrast BOOK QUESTION QUESTION ... [--vary LABEL] [--without LABEL] [--json]`
+enumerates the distinct vectors of answers achievable on **one** admissible
+record. Each column is a concrete output tuple, in argument order. A
+missing combination is impossible under this assembly and its evidence.
+For a raw input, define a result that simply tests it, as `recorded`
+does for `signed` in the register. Two interpretations can be separate
+columns of one model. For a comparison across books use the
+[reading catalogue](readings.md) or [amendment review](amendments.md).
+The example for each vector is one complete choice of the relevant free
+parameters. Other choices can give the same answers. For a repeated column
+both entries must agree. An unconditional row can have an empty example.
+
+The JSON arrays `questions` and `parameters` name the columns of
+`examples[].answers` and `examples[].values`, respectively. Preserve each
+parameter's kind, including unresolved inputs and provider answers, and
+the `vary` and `without` options. Replay by evaluating the original book
+at those settings. Replacing a varying finding with a fact can change the
+meaning of a rule over alternatives. Use `across` inside the book for
+such questions. The combined support, including assumptions, must fit the
+[reference enumeration limit](scale.md).
+
+[Contrast.replay and Contrast.complete](../Law/Contrast.lean) establish
+that after successful joint enumeration the selected examples reproduce
+their columns on the linked model and include every attainable vector
+with the other parameters fixed. This guarantee begins after linking.
+The [command tests](../checks/test-cli.py) check the printed examples and
+the full set of vectors against separate conditional answers on small books.
+
 ## Choose the roles before choosing the wording
 
 In a lawbook, read the neighboring provisions too. Ask which ones can change the authority of an actor, refer back to the same object or identify a different occurrence. A developer case with one example of each can hide every one of those dependencies.

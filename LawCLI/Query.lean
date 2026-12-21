@@ -11,6 +11,7 @@ private def ModelQuery.build (q : ModelQuery) (b : Book) : Except String Model :
   | .check | .run => b.build
   | .possible _ => b.buildFor []
   | .ask a .. | .why a .. => b.buildFor [a]
+  | .contrast questions .. => b.buildFor questions
   | .plan action names | .inquire action names _ | .reports action names _ =>
     b.buildRelations (action :: names)
 
@@ -29,6 +30,9 @@ private def ModelQuery.execute (q : ModelQuery) (m : Model) : Except String (Lis
     | .full => return [← Serialization.text (Output.answerJson (← m.answer a o))]
     | .compact => decision (← m.ask a o) true
     | .text => decision (← m.ask a o) false
+  | .contrast questions flags json =>
+    let report ← Evaluation.text (Contrast.run m questions (← options flags))
+    Render.contrast report json
   | .why a flags json =>
     let o ← options flags
     requireGroundOptions o

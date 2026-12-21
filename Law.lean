@@ -1,5 +1,6 @@
 import Law.Text
 import Law.Choice
+import Law.Contrast
 import Law.Schedule
 import Law.Replay
 import Law.Prose

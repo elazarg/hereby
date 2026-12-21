@@ -1,4 +1,5 @@
 import Law.Choice
+import Law.Contrast
 import Law.Output
 
 /-! Human-readable reports and the corresponding JSON encodings. -/
@@ -28,6 +29,23 @@ def grounds (answer : Answer) (hits : List (Ground × Decision Parameter)) (json
       let extra := if g.witnesses.isEmpty then "" else " [" ++ binding g.witnesses ++ "]"
       some s!"  {g.label}{extra}  {d.render}"
   return s!"{answer.target}  {answer.condition.render}" :: rows
+
+def contrast (r : Contrast.Report) (json : Bool) : Except String (List String) := do
+  let values := fun (row : Contrast.Row) => r.parameters.map row.on.contains
+  if json then
+    let rows := r.examples.map fun row => Lean.Json.mkObj
+      [("answers",Lean.toJson row.answers),("values",Lean.toJson (values row))]
+    return [← Serialization.text (Lean.Json.mkObj [
+      ("questions",Lean.toJson (r.questions.map Atom.text)),
+      ("parameters",Lean.toJson (r.parameters.map fun p => Lean.Json.mkObj [Output.parameter p])),
+      ("vary",Lean.toJson r.options.vary),("without",Lean.toJson r.options.repeal),
+      ("examples",Lean.toJson rows)])]
+  let columns := String.intercalate " · " (r.questions.map Atom.text)
+  let rows := r.examples.map fun row =>
+    let answers := String.intercalate " · " (row.answers.map fun b => if b then "yes" else "no")
+    let settings := binding ((r.parameters.zip (values row)).map fun (k,v) => (toString k,toString v))
+    if settings.isEmpty then answers else answers ++ "  e.g. [" ++ settings ++ "]"
+  return ("Possible together · " ++ columns) :: rows
 
 def plan (p : Choice.Problem) (reports : List String) : List String := Id.run do
   let rows := p.plan

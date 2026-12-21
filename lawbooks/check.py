@@ -6,10 +6,40 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from publication_history import changes, replay, verified_history
+from register_coverage import reconcile
 
 
 def stamp(info):
     return "Example Register", "register@example.invalid", info["time"]
+
+
+def check_register():
+    # Two authorities can use the same number. One act can affect both titles.
+    act, order, later = ("act", 7), ("order", 7), ("act", 8)
+    index = {"port": [act, order], "city": [act, later], "new": []}
+    journal = [("A", {"port": [act], "city": [act]}), ("B", {"port": [order]})]
+    reviews = {"port": "B", "city": "A"}
+    before = reconcile(index, journal, reviews)
+    assert before["port"].complete and before["port"].review == "current"
+    assert not before["city"].complete and before["city"].review == "current"
+    assert before["city"].missing == (later,)
+    assert not before["new"].complete and before["new"].review == "absent"
+
+    # Unindexed correction. Only the port review expires.
+    after = reconcile(index, [*journal, ("C", {"port": []})], reviews)
+    assert after["port"].complete and after["port"].review == "stale"
+    assert after["city"] == before["city"]
+    assert reconcile(index, [("D", {"port": [act, order]})])["port"].complete
+    case = TestCase()
+    for bad in [("D", {"port": [act]}), ("D", {"city": [order]}),
+                ("B", {"city": [later]}), ("D", {"unknown": []}), ("D", {})]:
+        with case.assertRaises(ValueError):
+            reconcile(index, [*journal, bad])
+    with case.assertRaises(ValueError):
+        reconcile({"port": [act, act]}, [])
+    with case.assertRaises(ValueError):
+        reconcile(index, journal, {"unknown": "A"})
+    print("Register coverage · joint acts, corrections, missing links and stale reviews.")
 
 
 def check(base):
@@ -97,5 +127,6 @@ def check(base):
 
 
 if __name__ == "__main__":
+    check_register()
     with TemporaryDirectory() as temp:
         check(Path(temp))

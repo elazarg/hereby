@@ -42,6 +42,41 @@ Use a fresh destination outside your working books. Replay creates an independen
 
 Reconstruction has no authority to publish. The custodian still decides which release to trust, whether earlier publications may be corrected and who may update the official register. A book with signed commits or separate author and committer details can use the read-only checker independently.
 
+## Finding gaps and reviews due
+
+[reconcile](register_coverage.py) compares the links in a dated register with
+a journal in publication order. A link identifies one source document for
+one title. Keep its source namespace when two series reuse numbers. A joint
+act can satisfy a link on each of several titles. An unindexed correction
+can advance an edition without satisfying any link.
+
+```python
+from register_coverage import reconcile
+
+act = ("act", 7)
+order = ("order", 7)
+register = {"port": [act], "city": [act, order]}
+journal = [("A", {"port": [act], "city": [act]}),
+           ("B", {"port": []})]
+status = reconcile(register, journal, {"port": "A", "city": "A"})
+assert status["port"].complete and status["port"].review == "stale"
+assert status["city"].missing == (order,) and status["city"].review == "current"
+```
+
+A title is complete relative to this register when it has a recorded edition
+and no missing links. Review status compares the supplied review ID with
+the latest edition touching that title. A missing review is `absent`. A
+historical review can reference an older release outside this journal.
+Keep both dimensions in the work queue. A current review of the recorded
+text can coexist with missing amendments.
+
+The adapter supplies hashable IDs, resolves source matches and checks review
+evidence. Use verified release IDs when available. Preserve the register date
+and journal tip alongside the report. Unknown titles, duplicate links within
+a title, reuse of an edition ID and claims against unlisted links fail.
+The result makes no claim about the register's exhaustiveness, the law in
+force or the quality of an interpretation.
+
 ## Comparing sections
 
 `changes(old, new)` accepts two lists of sections with an `id`, a `title` and a `body` of paragraph strings. IDs must be unique within each edition. The output lists changed sections in new order, followed by removals. Concatenating spans marked `=` and `-` recovers the old text. Using `=` and `+` recovers the new text. Paragraphs are joined with two newlines.

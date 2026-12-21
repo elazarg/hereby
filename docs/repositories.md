@@ -39,12 +39,13 @@ Keep language, jurisdiction and publication channel independent. Two authorities
 | --- | --- |
 | Read a register, cache inputs and match releases | Source endpoint, publication identifiers, file formats and evidence of authenticity |
 | Match or reconstruct a Git publication journal | Journal order, commit message, source files, recording identity and timestamp. The journal convention is optional. |
+| Track missing amendments and reviews due | Dated title and document IDs, journal matches, corrections and review evidence |
 | Compare successive sections | Stable provision IDs, local numbering rules and explicit links across renumbering |
 | Verify a reading and display alternatives | Rules, jurisdictions, authority, commencement, local evidence policy and competing readings |
 | Render and navigate checked projections | Language resources, names, source anchors and local notes |
 | Publish a collection | Selection, edition pins, citations, review status and routes |
 
-The [history checker and replay tool](../lawbooks/README.md), [inspection checks](../views/inspection.py), portable runtime and reader are shared today. Register ingestion, review queues and release orchestration still contain local assumptions. Move a reusable operation once its inputs and independent tests are clear. Keep special corrections to a named publication in data with precise applicability and provenance. Avoid copying a country's build scripts to start a second lawbook.
+The [history checker and replay tool](../lawbooks/README.md), [inspection checks](../views/inspection.py), portable runtime and reader are shared today. The [coverage checker](../lawbooks/register_coverage.py) tracks missing links and review freshness across registers. Source ingestion, review priorities and release orchestration still contain local assumptions. Move a reusable operation once its inputs and independent tests are clear. Keep special corrections to a named publication in data with precise applicability and provenance. Avoid copying a country's build scripts to start a second lawbook.
 
 The Israeli preview compares two constructions of the same frozen events. Its existing importer builds the candidate. The shared replay tool builds a separate reference checkout with the recording details supplied by the companion. The companion also checks earlier texts and any approved corrections. A different book can use the same replay tool with its own journal and review policy. Set `LAWBOOK_TOOLS` to the directory containing `publication_history.py` to test a standalone tools checkout.
 

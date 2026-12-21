@@ -25,6 +25,26 @@ Choose a new directory for each run. Open one of the eight files under `sheets/`
 
 For a comparison, assign one of A through D before the reader sees any rule. Use different readers for the alternatives. Compare A with C and B with D **within the same language and rule**. Where both settings give identical wording the key marks the pair as shared. Treat it as a control. Record wrong answers, uncertainty and the phrases readers identify separately. Use new material to test a revision after seeing the answers. These small exercises can expose a defect. They cannot establish comprehension across people, languages or legal systems.
 
+## Which cases reveal a different reading?
+
+Score the rows marked `different` in the key's `other-rule` column separately.
+For the same visible facts the competing rule gives the opposite answer.
+Rows marked `same` check other aspects of comprehension. The survival task
+has one formal rule, so those rows are `unpaired`. The `style` column concerns
+wording and is independent of this distinction.
+
+In the current sample just **one of seven** inspection cases distinguishes
+one examiner doing both things from two independent requirements. Only
+**one of five** driving cases separates the two scopes of the exception.
+Applying the competing rule throughout would score 6/7 and 4/5. Record
+how many readers were correct, wrong, unsure or silent on each separating
+case before interpreting aggregate accuracy. One response per reader
+cannot establish that they applied the intended rule consistently.
+
+Both wordings go through the reader. These exercises leave other questions
+open, including whether a later noun picks up the right person and how
+readers understand the order of repeated events.
+
 ## What comes from the book
 
 | Topic | What changes between cases | What an incorrect reading can miss |

@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {pathToFileURL}=require('node:url');
 const {execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');
-const {runCircuit}=require('../../runtime/circuit.js');
+const {runCircuit,atomText}=require('../../runtime/circuit.js');
 const {probes}=require('./probes.cjs');
 const reader=pathToFileURL(path.resolve('.lake/audit/index.html')).href;
 const both=(en,he)=>({en,he});
@@ -81,7 +81,7 @@ function answers(topic,edition,target,work){
   }
   const tests=subjects.map(question=>{
     const formal=JSON.parse(execFileSync('.lake/build/bin/law',['ask',file,question,'--full-json']));
-    const cells=model.relations.flatMap(r=>r.rows.filter(row=>r.name+'('+row.args.join(',')+')'===question));
+    const cells=model.relations.flatMap(r=>r.rows.filter(row=>atomText(r.name,row.args)===formal.target));
     assert.equal(cells.length,1);
     return {question,formal,port:cells[0].port};
   });
@@ -168,6 +168,7 @@ async function build(browser,work,dest){
   const issues=[];
   page.on('pageerror',e=>issues.push(e.message));
   const cards=[inspection,drive,proof],key=[],tested=new Map(),texts=new Map(),samples=[];
+  const paired=cards.map(t=>t.routes[0]!==t.routes[1]||t.questions[0]!==t.questions[1]);
   for(const [j,topic] of cards.entries()){
     for(const variant of [0,1]){
       const {decisions}=await capture(page,topic,variant,'compact','en',work);
@@ -178,7 +179,9 @@ async function build(browser,work,dest){
     const table=a.map(({shown,yes},k)=>({shown,features:topic.features?.(shown)??[...shown],answers:[yes,b[k].yes]}));
     const sample=probes(table);
     assert.deepEqual(new Set(sample.map(r=>r.answers.join())),new Set(table.map(r=>r.answers.join())));
-    samples.push(sample.map(row=>row.shown));
+    const separates=sample.filter(r=>r.answers[0]!==r.answers[1]).length;
+    assert.equal(separates>0,paired[j],'paired rules need a case with different answers');
+    samples.push(sample);
     for(let k=0;k<table[0].features.length;k++){
       for(const variant of [0,1])assert(sample.some(r=>sample.some(s=>
         r.answers[variant]!==s.answers[variant]&&r.features.every((v,l)=>l===k||s.features[l]===v))),
@@ -195,13 +198,16 @@ async function build(browser,work,dest){
       const {wording,decisions}=await capture(page,topic,variant,style,lang,work);
       const id=j+'-'+variant;
       assert.deepEqual(decisions,tested.get(id));
-      const records=samples[j];
+      const records=samples[j].map(row=>row.shown);
       texts.set([lang,id,style].join('/'),wording);
       content+=exercise(topic,variant,wording,records,lang,j+1);
       for(const [n,bits] of records.entries()){
         const r=decisions.find(row=>row.shown===bits);
         const mode=topic===drive&&variant===1?'shared':style;
-        key.push([tag,j+1,n+1,mode,topic.routes[variant],r.question,bits,r.yes?'Y':'N'].join('\t'));
+        const answers=samples[j][n].answers;
+        assert.equal(answers[variant],r.yes);
+        const contrast=!paired[j]?'unpaired':answers[0]===answers[1]?'same':'different';
+        key.push([tag,j+1,n+1,mode,topic.routes[variant],r.question,bits,r.yes?'Y':'N',contrast].join('\t'));
       }
     }
     const out=path.join(dest,tag+'.html');
@@ -217,7 +223,6 @@ async function build(browser,work,dest){
     assert.match(await page.innerText('output'),/^.+ Y/);
     await page.setViewportSize({width:1100,height:900});
   }
-  for(const i of [0,1])assert.notDeepEqual(tested.get(i+'-0').map(r=>r.yes),tested.get(i+'-1').map(r=>r.yes));
   for(const lang of ['en','he'])for(const id of tested.keys()){
     const spoken=mode=>texts.get([lang,id,mode].join('/'));
     const compact=spoken('compact'),explicit=spoken('explicit');
@@ -227,7 +232,7 @@ async function build(browser,work,dest){
   }
   assert.deepEqual(issues,[]);
   fs.writeFileSync(path.join(path.dirname(dest),'answers.tsv'),
-    'form\trule\tcase\tstyle\tbook\tquestion\tvisible-facts\tanswer\n'+key.join('\n')+'\n');
+    'form\trule\tcase\tstyle\tbook\tquestion\tvisible-facts\tanswer\tother-rule\n'+key.join('\n')+'\n');
   console.log('Cases per rule',samples.map(s=>s.length));
 }
 

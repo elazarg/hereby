@@ -79,7 +79,7 @@ function refreshSheet(){
   const literal=!byId('typeset').checked;
   const name=b.titles[lang];
   const title=showText?passage.title:name;
-  document.title=title+' · Law';
+  setPageTitle(title);
   setLanguage(sheet,lang);
   setLanguage(byId('bookNav'),lang);
   setLanguage(desk,lang);

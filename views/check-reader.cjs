@@ -19,6 +19,7 @@ async function run(browser){
     path:linkTo(b,i).slice(1),i,source:!!b.document,lang:b.language
   }))));
   assert.equal(await page.locator('#results h2').count(),5);
+  assert.equal(await page.title(),'Law library · Hereby');
   for(const [id,expected] of [['il',['agency','contracts','gift','knesset','lost','responses','sentencing']],['us',['hearsay','overtime','preemption']]]){
     await page.goto(url+'#library?region='+id);
     await page.waitForFunction(id=>region===id,id);
@@ -38,6 +39,7 @@ async function run(browser){
     await go(path);
     await page.waitForFunction(i=>view.which===i,i);
     assert.equal(await page.getAttribute('#sheet','lang'),lang,path);
+    assert.equal(await page.title(),await page.evaluate(()=>view.book.titles[view.lang]+' · Hereby'),path);
     assert.equal(await visible('#readSource'),source,path);
     assert(!await visible('#passages'),path);
     assert(await visible('#text .pair[data-kind=heading]'),path);

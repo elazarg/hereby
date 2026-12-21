@@ -125,7 +125,7 @@ function openCollection(params){
   search.value=params.get('q')||'';
   sourced.checked=params.get('texts')==='1';
   byId('homeLabel').textContent='Library';
-  document.title='Law · Library';
+  setPageTitle('Law library');
   filterBooks(false);
   if(focusSearch){search.select();focusSearch=false}
 }

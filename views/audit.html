@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Law · Parallel readings</title>
+<title>Law library · Hereby</title>
 <style>
 :root{--ink:#142f33;--teal:#096859;--line:#d7dfd7;--paper:#fbfaf6;--muted:#506369}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
@@ -380,6 +380,7 @@ input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal);width:15px;hei
 <script>
 const data = /*BOOKS*/[];
 const byId = id => document.getElementById(id);
+function setPageTitle(name){document.title=name+' · Hereby'}
 /*share:elements*/
 const add = (parent, tag, text, cls='') => {
   const e=document.createElement(tag); e.className=cls; e.textContent=text; parent.append(e); return e;
@@ -614,7 +615,7 @@ function linkTo(book,index) {
 }
 function render(b,which) {
   const e=b.editions[which];
-  document.title=b.title+' · Law';
+  setPageTitle(b.title);
   bookHeader(b);
   byId('pick').value=b.id;byId('title').textContent=b.title;byId('note').textContent=b.note;
   const {params,slug}=routeParts();

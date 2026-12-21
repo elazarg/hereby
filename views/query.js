@@ -14,6 +14,8 @@ function makeQuery(box,e,jump){
   const {relations,params}=e.explore;
   box.replaceChildren();
   const context=add(box,'div','','qContext');
+  const joint=add(box,'section','','qJoint');
+  const selected=new Map();
   const input=add(box,'input','','question');
   input.type='search';
   input.autocomplete='off';
@@ -32,6 +34,131 @@ function makeQuery(box,e,jump){
   }
   function call(r,values){
     return r.name+'('+values.map(v=>v||'*').join(', ')+')';
+  }
+  // Isolating a whole call is insufficient. Two RTL arguments separated
+  // by a neutral comma can still appear in the opposite order.
+  function code(parent,text){
+    const outer=add(parent,'bdi','');
+    outer.dir='ltr';
+    for(const part of text.split(/([\s,()·]+)/u)){
+      if(!part)continue;
+      if(/^[\s,()·]+$/u.test(part))outer.append(part);
+      else add(outer,'bdi',part);
+    }
+    return outer;
+  }
+  function labelledQuestion(parent,r,row){
+    const {lang}=view;
+    const head=headOf(e,lang,r.name);
+    const parts=locales[lang].joinRoles?.(head.parts)??head.parts;
+    parent.title=call(r,row.args);
+    const slots=parts.filter(p=>p.kind==='role').map(p=>p.slot);
+    if(!row.args.every((_,i)=>slots.includes(i+1))){
+      code(parent,parent.title);
+      return;
+    }
+    for(const p of parts){
+      if(p.kind==='heading')continue;
+      parent.append(p.text.replace(/[‹›]/g,''));
+      if(p.kind==='role'){
+        const value=add(parent,'span',' (','qValue');
+        add(value,'bdi',row.args[p.slot-1]);
+        value.append(')');
+      }
+    }
+  }
+  function settings(parent,path){
+    for(const [i,value] of path){
+      const p=params[i];
+      const line=add(parent,'div','','qChoice');
+      add(line,'span',t(({provider:'outsideAnswer',pending:'awaiting',provision:'switch',fixed:'fact',finding:'finding'})[p.kind]));
+      code(line,p.args?call(p,p.args):p.name);
+      add(line,'strong',t(value?'yes':'no'));
+      if(p.kind==='provider'){
+        const scope=add(line,'span',t('missingCoverage')+' ','qUses');
+        code(scope,p.key);
+      }
+      if(p.uses?.length)code(line,p.uses.join(' · ')).className='qUses';
+    }
+  }
+  function toggle(r,row){
+    if(!selected.delete(row.port))selected.set(row.port,{r,row});
+    // A list of questions describes the original example. Do not publish
+    // private edits in a fragment or pretend a link contains those edits.
+    if(!state.modified){
+      const entries=[...selected.values()].map(({r,row})=>['ask',call(r,row.args)]);
+      history.replaceState(null,'',view.base+(entries.length?'?'+new URLSearchParams(entries):''));
+      view.deskHash=location.hash;
+    }
+    compare();
+    input.focus();
+    input.select();
+    desk.scrollTop=0;
+  }
+  function compare(){
+    joint.replaceChildren();
+    joint.hidden=!selected.size;
+    for(const el of output.querySelectorAll('[data-contrast]')){
+      const active=selected.has(Number(el.dataset.contrast));
+      el.textContent=t(active?'dropQuestion':'addQuestion');
+      el.setAttribute('aria-pressed',active);
+    }
+    if(!selected.size)return;
+    add(joint,'h3',t('together'));
+    const list=add(joint,'ol','');
+    for(const {r,row} of selected.values()){
+      const li=add(list,'li','');
+      const name=call(r,row.args);
+      const remove=button(li,'×',()=>toggle(r,row),'textAction');
+      remove.setAttribute('aria-label',t('dropQuestion')+' · '+name);
+      const link=button(li,'',()=>choose(r.name,row.args),'qLink');
+      labelledQuestion(link,r,row);
+    }
+    if(selected.size===1){add(joint,'p',t('addAnother'));return}
+    let rows;
+    try{
+      rows=jointAnswers(investigate(e.explore,state.pins),[...selected.keys()]);
+    }catch(error){
+      add(joint,'p',error instanceof RangeError?t('jointLimit'):error.message,'qNotice');
+      return;
+    }
+    if(!rows.length){add(joint,'p',t('impossible'),'qNotice');return}
+    const grid=add(add(joint,'div','','qScroll'),'table','');
+    add(grid,'caption',t('jointHelp'));
+    const header=add(add(grid,'thead',''),'tr','');
+    let n=0;
+    for(const {r,row} of selected.values()){
+      const th=add(header,'th',String(++n));
+      th.scope='col';th.title=call(r,row.args);th.setAttribute('aria-label',th.title);
+    }
+    add(header,'th',t('jointExample')).scope='col';
+    const body=add(grid,'tbody','');
+    for(const row of rows){
+      const {answers}=row;
+      const line=add(body,'tr','');
+      for(const value of answers)add(line,'td',t(value?'yes':'no'),value?'answerYes':'');
+      const last=add(line,'td','');
+      const details=add(body,'tr','');
+      details.hidden=true;
+      const example=add(details,'td','','qEvidence');
+      example.colSpan=selected.size+1;
+      const expand=button(last,'+',()=>{
+        details.hidden=!details.hidden;
+        expand.textContent=details.hidden?'+':'−';
+        expand.setAttribute('aria-expanded',!details.hidden);
+        if(example.childElementCount)return;
+        // A fresh search keeps the optional shortening work independent
+        // of the ordinary question budget. The full path already suffices.
+        let path=row.path;
+        try{path=row.shorten(investigate(e.explore,state.pins))}catch(error){
+          if(!(error instanceof CircuitLimit)){add(example,'span',error.message);return}
+        }
+        if(path.length)settings(example,path);
+        else add(example,'span',t('jointEmpty'));
+      },'textAction');
+      expand.setAttribute('aria-label',t('jointExample')+' · '+answers.map(v=>t(v?'yes':'no')).join(', '));
+      expand.setAttribute('aria-expanded','false');
+    }
   }
   function contextLine(){
     context.replaceChildren();
@@ -82,7 +209,7 @@ function makeQuery(box,e,jump){
     for(const r of matches){
       const b=button(output,'',()=>choose(r.name),'suggestion');
       add(b,'span',phrase(e,view.lang,r.name));
-      add(b,'bdi',signature(r)).dir='ltr';
+      code(b,signature(r));
     }
   }
   function choose(name,values,focus=true){
@@ -128,7 +255,7 @@ function makeQuery(box,e,jump){
           const a=state.ask(row.port);
           const details=add(results,'details','','qRow');
           const line=add(details,'summary','');
-          add(line,'bdi',row.args.join(' · ')||call(table,[])).dir='ltr';
+          code(line,row.args.join(' · ')||call(table,[]));
           add(line,'strong',t(a.kind),'verdict '+a.kind);
           line.title=t('why');
           details.ontoggle=()=>{
@@ -137,18 +264,7 @@ function makeQuery(box,e,jump){
             try{
               if(a.kind==='depends')for(const answer of ['yes','no']){
                 add(info,'strong',t(answer+'If'));
-                for(const [i,value] of a[answer]){
-                  const p=params[i];
-                  const line=add(info,'div','','qChoice');
-                  if(p.kind==='provider')add(line,'span',t('outsideAnswer'));
-                  add(line,'bdi',p.name).dir='ltr';
-                  add(line,'strong',t(value?'yes':'no'));
-                  if(p.kind==='provider'){
-                    const scope=add(line,'span',t('missingCoverage')+' ','qUses');
-                    add(scope,'bdi',p.key).dir='ltr';
-                  }
-                  if(p.uses?.length)add(line,'bdi',p.uses.join(' · '),'qUses').dir='ltr';
-                }
+                settings(info,a[answer]);
               }
               for(const g of row.grounds){
                 const hit=state.ask(g.port);
@@ -156,6 +272,10 @@ function makeQuery(box,e,jump){
                 const text=[g.label,...g.witnesses.map(([k,v])=>k+' = '+v),hit.no?t('sometimes'):''].filter(Boolean).join(' · ');
                 button(info,text,el=>jump(el,'label',g.label),'textAction').dir='auto';
               }
+              const active=selected.has(row.port);
+              const pin=button(info,t(active?'dropQuestion':'addQuestion'),()=>toggle(table,row),'textAction');
+              pin.dataset.contrast=row.port;
+              pin.setAttribute('aria-pressed',active);
               button(info,t('result'),()=>check(row.args),'textAction');
             }catch(err){add(info,'p',err.message)}
           };
@@ -186,8 +306,25 @@ function makeQuery(box,e,jump){
       else first.focus();
     }
   };
-  return {update:s=>{state=s},choose,enter:text=>{input.value=text;search()},open(){
+  function enter(questions){
+    if(questions.length===1){input.value=questions[0];search();return}
+    const all=new Map();
+    for(const text of questions){
+      const parsed=parseQuestion(relations,text);
+      const row=parsed?.table.rows.find(r=>r.args.every((v,i)=>v===parsed.args[i]));
+      if(!row){
+        output.replaceChildren();
+        add(output,'p',t('jointInvalid'),'qNotice');
+        return;
+      }
+      all.set(row.port,{r:parsed.table,row});
+    }
+    for(const [port,item] of all)selected.set(port,item);
+    compare();
+  }
+  return {update:s=>{state=s},choose,enter,open(){
     contextLine();
+    compare();
     input.placeholder=t('hint');
     input.setAttribute('aria-label',t('hint'));
     if(table)choose(table.name,args,false);else search();

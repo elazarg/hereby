@@ -88,12 +88,49 @@ function investigate(model,pins,limit=65536){
   return searchCircuit(values=>runCircuit(model,values),pins,model.params.length+model.code.length,limit);
 }
 
+// Drop a choice only when every admissible completion still satisfies
+// the entire request. The original path witnesses existence throughout.
+function sufficientPath(ask,expr,path){
+  if(!path)return null;
+  for(const [i] of path){
+    const rest=path.filter(([j])=>j!==i);
+    const guard=rest.map(([j,v])=>v?j:['!',j]);
+    if(!ask(['&',...guard,['!',expr]]).yes)path=rest;
+  }
+  return path;
+}
+
+// Ask for the image of this list of columns on one admissible record.
+// Extend only attainable prefixes. Keep a sufficient path for each vector,
+// never a Cartesian product of separately obtained examples. The output
+// limit rejects the whole table so truncation cannot suggest an implication.
+function jointAnswers(ask,ports,limit=128){
+  if(ports.length>limit)throw new RangeError('Too many questions');
+  let rows=[{answers:[],tests:[]}];
+  for(const port of ports){
+    const next=[];
+    for(const row of rows)for(const value of [false,true]){
+      const tests=[...row.tests,value?port:['!',port]];
+      const path=ask(['&',...tests]).yes;
+      if(!path)continue;
+      if(next.length>=limit)throw new RangeError('Too many joint answers');
+      next.push({answers:[...row.answers,value],tests,path});
+    }
+    rows=next;
+  }
+  return rows.map(({answers,path,tests})=>({
+    answers,path,shorten:(search=ask)=>sufficientPath(search,['&',...tests],path)
+  }));
+}
+
+class CircuitLimit extends Error {}
+
 function searchCircuit(run,pins,size,limit){
   let remaining=limit,space=2000000;
   function visit(node,expr,path,answer){
     if(!node.run){
       if(--remaining<0||path.length>64)
-        throw Error('Search limit reached. Set more of the open inputs and try again.');
+        throw new CircuitLimit('Search limit reached. Set more of the open inputs and try again.');
       const values=pins.slice();
       for(const [i,v] of path)values[i]=v;
       node.run=run(values);
@@ -153,18 +190,8 @@ function pairReadings(left,pins,topic,a,right,b){
     return {allowed:true,registers:l.registers.concat(r.registers)};
   };
   const ask=searchCircuit(run,pins,offset+right.params.length+right.code.length,65536);
-  // Drop a choice only when every joint completion of the remaining
-  // choices still gives this direction of disagreement. A path from
-  // the initial search can also contain irrelevant admissibility splits.
   function witness(expr){
-    let path=ask(expr).yes;
-    if(!path)return null;
-    for(const [i] of path){
-      const rest=path.filter(([j])=>j!==i);
-      const guard=rest.map(([j,v])=>v?j:['!',j]);
-      if(!ask(['&',...guard,['!',expr]]).yes)path=rest;
-    }
-    return path;
+    return sufficientPath(ask,expr,ask(expr).yes);
   }
   return {
     common:!!ask(true).yes,
@@ -178,4 +205,4 @@ function pairReadings(left,pins,topic,a,right,b){
   };
 }
 
-if(typeof module!=='undefined')module.exports={investigate,runCircuit,pairReadings};
+if(typeof module!=='undefined')module.exports={investigate,runCircuit,pairReadings,jointAnswers};

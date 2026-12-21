@@ -542,6 +542,27 @@ async function run(browser){
   await page.waitForSelector('.qReasons button');
   assert.deepEqual(await page.locator('.qReasons button[dir=auto]').allTextContents(),['1 Title','1 Entitled to possess']);
   await page.keyboard.press('Escape');
+  // A single key, two possible senders. Receipt is certain in either case.
+  const receipt='owner_received(מפתח,שמעון)',returned='finder_returned_to(מפתח,שמעון)';
+  await go('lost?ask='+receipt+'&ask='+returned);
+  const answersTogether=()=>page.locator('.qJoint tbody tr:has(button)').allTextContents();
+  await page.waitForSelector('.qJoint tbody button');
+  assert.deepEqual(await answersTogether(),['כןלא+','כןכן+']);
+  assert.deepEqual(await page.locator('.qJoint .qLink .qValue bdi').allTextContents(),
+    ['שמעון','מפתח','מפתח','שמעון']);
+  await click('.qJoint tbody button');
+  assert.match(await page.innerText('.qEvidence:visible'),/returned/);
+  await click('.qJoint li button[aria-label]');
+  assert.equal(await page.locator('.qJoint li').count(),1);
+  await page.fill('#quick .question',receipt);
+  await click('.qReasons [data-contrast]');
+  assert.deepEqual(await answersTogether(),['לאכן+','כןכן+']);
+  assert.equal(await page.evaluate(()=>routeParts().params.getAll('ask').length),2);
+  await page.keyboard.press('Escape');
+  await go('lost?ask='+receipt+'&ask=owner(*,*)');
+  await page.waitForSelector('#quick .qNotice');
+  assert.equal(await page.locator('.qJoint li').count(),0);
+  await page.keyboard.press('Escape');
   // Edit a specific right, leaving other people's and other items' cells alone.
   await go('lost?explore=owner');
   const ownerCells=()=>page.locator('.exp-grid[aria-label=owner] .exp-cell').allTextContents();
@@ -569,7 +590,7 @@ async function run(browser){
     const choice=page.locator('#quick .qChoice').first();
     await choice.waitFor({state:'visible'});
     assert.equal(await choice.locator(':scope > bdi').textContent(),`excluded(first, testimony, ${purpose})`);
-    assert.equal(await choice.locator('.qUses bdi').textContent(),'no_other_provision(first, testimony)');
+    assert.equal(await choice.locator('.qUses > bdi').textContent(),'no_other_provision(first, testimony)');
   }
   await page.keyboard.press('Escape');
   await go('lost');

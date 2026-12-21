@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync}=require('node:child_process');
-const {investigate,runCircuit,pairReadings}=require('./circuit.js');
+const {investigate,runCircuit,pairReadings,jointAnswers}=require('./circuit.js');
 require('./check-bounds.cjs');
 
 const html=fs.readFileSync('.lake/audit/index.html','utf8');
@@ -46,6 +46,26 @@ function compare({name,model,pins},reference){
     worlds++;tests+=ports.length;
   }
   const ask=investigate(model,pins);
+  if(ports.length){
+    const columns=[0,...(ports.length>1?[1,ports.length-1]:[]),0];
+    const joint=jointAnswers(ask,columns.map(i=>ports[i]));
+    const key=bits=>bits.map(Number).join('');
+    const answers=r=>key(columns.map(i=>r.expected[i]));
+    const wanted=new Set(records.map(answers));
+    assert.equal(joint.length,wanted.size,name);
+    for(const row of joint){
+      assert(wanted.delete(key(row.answers)),name);
+      const sufficient=path=>{
+        const matches=records.filter(r=>path.every(([i,v])=>r.fixed[i]===v));
+        return matches.length&&matches.every(r=>answers(r)===key(row.answers));
+      };
+      const short=row.shorten();
+      assert(sufficient(row.path)&&sufficient(short),name+' joint witness');
+      for(const drop of short)assert(!sufficient(short.filter(pair=>pair!==drop)),name+' unnecessary choice');
+    }
+    if(joint.length>1)
+      assert.throws(()=>jointAnswers(ask,columns.map(i=>ports[i]),1),RangeError);
+  }
   ports.forEach((port,k)=>{
     const a=ask(port);
     for(const flag of [false,true]){

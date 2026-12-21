@@ -44,7 +44,7 @@ Use [a snapshot](docs/amendments.md#saving-and-replaying-a-result) to save a que
 
 ## Does the book mean what its words suggest?
 
-The owner got the key back. Did the finder return it? The same example
+The owner got the key back. [Did the finder return it?](https://elazarg.github.io/law/#lost?ask=owner_received(מפתח,שמעון)&ask=finder_returned_to(מפתח,שמעון)) The same example
 can answer several questions together and show a record for each possible
 combination. See [which claims can come apart](docs/formalization.md#which-answers-can-hold-together).
 

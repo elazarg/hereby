@@ -121,6 +121,26 @@ The address identifies the selected edition. For example, `#overtime/drivers` op
 
 ## Explore any book
 
+In **Ask**, expand one answer and choose **Compare answers**. Search
+for another question and add its answer. The numbered columns refer to
+the questions above the table. Their argument values follow the words of
+the selected language, even when those words introduce the recipient
+before the item. Open a row with **+** to see choices sufficient to give
+all those answers together. Removing any choice from a shortened example
+would allow a different answer in at least one column. If that extra
+search reaches its limit, the original example remains available.
+
+Try **#lost?ask=owner_received(מפתח,שמעון)&ask=finder_returned_to(מפתח,שמעון)**.
+Both possible rows agree about receipt. Only one attributes the handover
+to the finder. With the original example, the address bar keeps the
+selected questions. A link does not carry your edits to the record.
+Use a concrete question for each `ask` in a comparison. A wildcard still
+works for finding individual rows. The reader searches for attainable
+combinations over the current selection, with a display limit of 128
+questions and 128 answer rows. A limit or inconsistent selection yields
+a diagnostic. See [contrast](../docs/formalization.md#reading-a-contrast)
+for complete example settings on the command line.
+
 Open **Ask → Record & checks** in any example, or pin a defined phrase and choose **Ask**. The result menu includes every declared conclusion. Select a row or matrix cell to see its direct grounds. Follow a clause back to the text. Pin a result to compare several relations while editing the same record.
 
 - **Aiding an attempt** (`#sentencing?explore=available`) opens directly on `available`. Raise the minimum to 6. With the completed offence as reference, the pinned `floor_reversal(attempt)` now has two witnesses, 1 and 2. Switch to the principal at this stage (`#sentencing/attempt`) and both disappear. Choose **Both readings** to find which result depends on the interpretation. The [auditor](../examples/properties/bounds.law) defines the tests. The [record](../examples/properties/sentence-record.law) lists the positive whole years in scope. A first available term alone says nothing about the presence of a statutory minimum.

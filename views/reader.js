@@ -278,7 +278,7 @@ function startReader(book,e,which,params,slug,jump){
   else if(params.has('case'))openDesk('case');
   else if(params.has('ask')){
     openDesk('quick');
-    view.query.enter(params.get('ask'));
+    view.query.enter(params.getAll('ask'));
   }else if(params.has('rule')){
     const block=headOf(e,native,params.get('rule'));
     if(block){

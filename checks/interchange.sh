@@ -15,5 +15,6 @@ node checks/test-witness-scope.mjs
 node checks/test-reading.mjs
 node checks/test-provisions.mjs
 node checks/test-subjects.mjs
+node checks/test-references.mjs
 node examples/decision/impact/test.cjs
 node examples/calendar/records/check.cjs

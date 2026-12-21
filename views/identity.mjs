@@ -76,3 +76,50 @@ export function fixedLinks(projection,blocks) {
     if (counts.get(id).size!==sites.size) throw Error('Partial substitution at '+id);
   return links;
 }
+
+// Find adjacent mentions before asking a language how to refer back.
+// A positive call can introduce a role for the next test, even in a
+// longer conjunction. A single guard can refer to its own heading.
+// No use in a sibling alternative, negation or quantifier supplies a name.
+export function adjacentMentions(projection,rule,clause,types,dictionary) {
+  if (!types || !rule || rule.coverage || clause.witnesses.length) return [];
+  const {index,words}=projection, calls=[];
+  function visit(t) {
+    const child=suffix=>index.byId.get(t.id+'.'+suffix);
+    if (t.op==='and') return visit(child('l')) && visit(child('r'));
+    const atom=t.op==='not' ? child('l') : t;
+    if (atom.op!=='call' || atom.args.some(x=>x.op!=='role')) return false;
+    calls.push({frame:atom,negative:atom!==t});
+    return true;
+  }
+  if (!visit(clause.body)) return [];
+  if (calls.length===1) {
+    if (rule.clauses.length!==1 || calls[0].negative) return [];
+    calls.unshift({frame:rule});
+  }
+  function named(frame) {
+    const negative=words(frame.id).some(w=>w.code.startsWith('not '));
+    const key=(negative?'!':'')+frame.name;
+    return dictionary?.[key]?.key?.includes('(');
+  }
+  if (!named(rule) || rule.binders.some(x=>!types.carrier(x.sort))) return [];
+  function mention(frame,binder) {
+    const args=(frame.binders??frame.args).filter(x=>x===binder||x.target===binder.id);
+    if (args.length!==1) return;
+    const [p]=words(args[0].id);
+    if (p?.kind==='role' && p.target===binder.id) return p;
+  }
+  const unique=rule.binders.filter(binder=>!rule.binders.some(x=>x!==binder &&
+    (types.comparable(x.sort,binder.sort) || words(x.id)[0]?.text===words(binder.id)[0]?.text)));
+  const pairs=[];
+  for (let i=1;i<calls.length;i++) {
+    const {frame:first,negative}=calls[i-1], {frame:next}=calls[i];
+    if (negative || !named(first) || !named(next)) continue;
+    for (const binder of unique) {
+      const a=mention(first,binder), b=mention(next,binder);
+      if (!a || !b || a.text!==b.text || !a.grammar || a.grammar!==b.grammar) continue;
+      pairs.push({prior:a,p:b,literals:[rule,first,next].flatMap(f=>words(f.id))});
+    }
+  }
+  return pairs;
+}

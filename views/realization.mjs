@@ -4,9 +4,14 @@
 import {lexicalEntry,lexicalForm,provisionPlan} from './provision.mjs';
 import {distinctIntroductions,subjectPlan} from './subjects.mjs';
 import {declarations} from './declarations.mjs';
-import {nameParticipant} from './identity.mjs';
+import {adjacentMentions,nameParticipant} from './identity.mjs';
 
 const englishProvision={
+  demonstrative:(name,plain,features,competes)=>{
+    const noun=plain.replace(/^an? /,'');
+    if (features==='Noun phrase · singular definite' && noun!==plain && name==='the '+noun && !competes(noun))
+      return 'that '+noun;
+  },
   joinSubjects:' and ', relativeSubject:word=>' '+word+' ',
   witnesses:n=>n===1?'there is ':'there are ',
   exists:'there is ', such:' such that ', all:'all of the following hold —',
@@ -22,6 +27,11 @@ const englishProvision={
   }
 };
 const hebrewProvision={
+  demonstrative:(name,plain,features,competes)=>{
+    if (name!=='ה'+plain || plain.includes(' ') || competes(plain) || competes(name)) return;
+    if (features==='Noun phrase · feminine singular definite') return plain+' זו';
+    if (features==='Noun phrase · masculine singular definite') return plain+' זה';
+  },
   joinSubjects:' ו', relativeSubject:word=>' '+word,
   witnesses:()=> 'יש ',
   exists:'יש ', such:' כך ש', all:'מתקיימים כל התנאים הבאים —',
@@ -119,16 +129,28 @@ function realizeSubjects(projection,clause,block,explicit,style,forms,grammar,fo
     if (call?.node!==node || !lexicalEntry(dictionary,'subject '+call.name) ||
         !lexicalEntry(dictionary,call.name)?.key?.includes('(')) return;
     const fields=new Set([call.id,...call.args.map(x=>x.id)]);
-    const [subject,verb,...rest]=block.parts.filter(p=>fields.has(p.node));
+    // The controlled printer puts inherited fields before the spoken
+    // phrase. Their slots can occur on either side of the subject.
+    const pieces=block.parts.filter(p=>fields.has(p.node));
+    const hidden=pieces.filter(p=>p.kind==='implicit' && !p.antecedent);
+    const short='short '+call.name;
+    if (hidden.some((p,i)=>{
+      const field=call.args[p.slot-1], binder=index.byId.get(p.target);
+      return pieces[i]!==p || binder?.scope!=='head' || field?.id!==p.node ||
+        field.target!==p.target || field.field!==binder.name;
+    })) return;
+    const [subject,verb,...rest]=pieces.slice(hidden.length);
     if (subject?.kind!=='role' && subject?.kind!=='implicit' || verb?.node!==call.id ||
         !verb.text.trim() || !verb.pattern.startsWith('$'+subject.slot+' ') ||
-        rest.some(p=>p.kind==='implicit' || p.change?.rules.includes('headings'))) return;
+        rest.some(p=>p.kind==='implicit')) return;
+    if (!!hidden.length!==!!verb.change?.rules?.includes('headings')) return;
+    if (hidden.length && (!lexicalEntry(dictionary,short) || !verb.change?.keys?.includes(short))) return;
     const position=subject.slot-1;
     if (lexicalEntry(subjects,call.name)!==subject.slot ||
-        call.args[position]?.id!==subject.node || verb.change?.rules.includes('headings')) return;
+        call.args[position]?.id!==subject.node) return;
     const {roles}=index.byId.get(call.target);
     if (roles.some(([,sort])=>types.carrier(sort)===null)) return;
-    return {position,roles,subject,verb,rest,lexicalKeys:[call.name,'subject '+call.name]};
+    return {position,roles,hidden,subject,verb,rest,lexicalKeys:[call.name,'subject '+call.name]};
   }
   const plan=subjectPlan(clause.node,resolve,types.comparable);
   if (!plan) return;
@@ -160,7 +182,7 @@ function realizeSubjects(projection,clause,block,explicit,style,forms,grammar,fo
     // Every use, including the grammatical subject, stays visible.
     if (full) {
       if (group.main.frame.subject.kind==='implicit'||group.relative?.frame.subject.kind==='implicit') return;
-      const complete=({frame:f})=>[f.subject,f.verb,...f.rest,dot];
+      const complete=({frame:f})=>[...f.hidden,f.subject,f.verb,...f.rest,dot];
       const marker=block.parts.find(p=>p.node===quantifier);
       const where=witness?marker:block.parts.find(p=>p.node===quantifier&&p.kind==='where');
       if (!marker||!where) return;
@@ -176,8 +198,8 @@ function realizeSubjects(projection,clause,block,explicit,style,forms,grammar,fo
     const line=independent?[]:parts;
     if (!independent) line.push(i?join('',grammar.joinSubjects):blank);
     line.push(word(binder,'‹'+introduction+'›',{grammar:'',covers:[quantifier],binding}));
-    const predicate=({subject,verb,rest,lexicalKeys})=>{
-      line.push({...subject,text:'',kind:'implicit',antecedent:id},
+    const predicate=({hidden,subject,verb,rest,lexicalKeys})=>{
+      line.push(...hidden,{...subject,text:'',kind:'implicit',antecedent:id},
         word(verb,verb.text.trimStart(),{covers:[subject.node],binding,lexicalKeys}),...rest);
     };
     if (group.relative) {
@@ -234,6 +256,30 @@ function introduceWitnesses(clause,block,original,explicit,forms,grammar,formSou
   return {...block,parts:[...intro,...parts.slice(from+2)],witnessScope:true};
 }
 
+// A demonstrative keeps the noun. It never licenses a bare pronoun or
+// the omission of some other argument. Its article can differ from the
+// definite form, especially after a Hebrew preposition.
+function pointBack(pairs,block,explicit,forms,grammar,formSource) {
+  const choices=[];
+  const tokens=s=>' '+s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim()+' ';
+  for (const {prior,p,literals} of pairs) {
+    const name=p.text.replace(/^‹|›$/g,'');
+    const noun=lexicalEntry(forms.nouns,name);
+    if (noun?.demonstrative!==true || !lexicalForm(noun.introduce)) continue;
+    // A literal such as “another notice” vetoes a reference even if
+    // there is only one formal notice. Text can never establish identity.
+    const competes=word=>literals.some(w=>tokens(w.text).includes(tokens(word)));
+    const form=grammar.demonstrative(name,noun.introduce,p.grammar,competes);
+    if (lexicalForm(form) && !choices.some(x=>x.p.target===p.target)) choices.push({prior,p,form});
+  }
+  if (choices.length!==1) return;
+  const [{prior,p,form}]=choices;
+  const expanded=explicit.parts.slice(1).map(w=>w.text).join('').trim();
+  const word={...p,text:'‹'+form+'›',grammar:p.grammar.replace(/ definite$/,' demonstrative'),
+    antecedent:prior.node,expanded,layout:true,formSource};
+  return {...block,parts:block.parts.map(w=>w===p?word:w)};
+}
+
 // Compose before the final checkedLayout pass. Unsupported books keep
 // their existing layout. The explicit text is still the recovery target.
 export function composeProvisions(projection,blocks,edition,lang,options) {
@@ -245,8 +291,10 @@ export function composeProvisions(projection,blocks,edition,lang,options) {
   const styles=edition.styles[lang], replacements=new Map(styles.versions['']);
   const explicit=i=>replacements.has(i)?styles.blocks[replacements.get(i)]:edition[lang][i];
   const full=options.coordinate===false;
+  let rule;
   index.paragraphs.forEach((paragraph,i)=>{
     const {head}=paragraph;
+    if (head) rule=head;
     if (paragraph.op==='clause') {
       const sentence=realizeSubjects(projection,paragraph,projection.blocks[i],explicit(i),
         styles,forms,grammar,edition.formsSource,types,full);
@@ -257,6 +305,15 @@ export function composeProvisions(projection,blocks,edition,lang,options) {
       if (!sentence)
         result[i]=introduceWitnesses(paragraph,result[i],projection.blocks[i],explicit(i),
           forms,grammar,edition.formsSource)??result[i];
+      if (forms?.nouns && grammar.demonstrative && result[i]===projection.blocks[i] &&
+          !result[i].parts.some(p=>p.mention)) {
+        const pairs=adjacentMentions(projection,rule,paragraph,types,styles.dictionary);
+        const named=pointBack(pairs,result[i],explicit(i),forms,grammar,edition.formsSource);
+        if (named) {
+          options.available?.();
+          if (options.shorten) result[i]=named;
+        }
+      }
       return;
     }
     if (!head || full) return;

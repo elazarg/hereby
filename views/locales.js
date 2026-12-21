@@ -115,7 +115,7 @@ locales.he.joinRoles=parts=>{
   for(const [i,p] of parts.entries()){
     const prev=parts[i-1];
     if(!['role','every','value'].includes(p.kind)||!prev||!/[בלכמ]־$/.test(prev.text)||
-       !/^Noun phrase · (?:(?:masculine|feminine) (?:singular|plural) )?(?:definite|construct)$/.test(p.grammar))continue;
+       !/^Noun phrase · (?:(?:masculine|feminine) (?:singular|plural) )?(?:definite|construct|demonstrative)$/.test(p.grammar))continue;
     joined[i-1]={...prev,text:prev.text.slice(0,-1)};
     if(p.grammar.endsWith('definite')&&!prev.text.endsWith('מ־')){
       joined[i]={...p,text:p.text.replace(/^‹ה/,'‹')};

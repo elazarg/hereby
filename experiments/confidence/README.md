@@ -25,7 +25,7 @@ return (bounds, answer, next.map (·.cutoff))                         -- cutoff 
 
 Pass the table itself to the question. Its events, judgments, exact weights, actions and reports carry the table in their types. Adding a new event may change which records merge. Read the events together and rebuild the judgments on that table, even if the pattern count stayed the same.
 
-Declare which named findings describe facts. A standalone `Model` has no reading catalogue, so `Table.read` relies on that declaration. When the book has a catalogue, pass the assembly to `Table.byReading`. It rejects a factual declaration that includes an interpretation selector.
+Declare which named findings describe facts. A standalone `Model` has no reading catalogue, so `Table.read` relies on that declaration. When the book has a catalogue, pass the assembly to `Table.byReading`. It holds all catalogued choices fixed within each table, including issues of applicability. It rejects any of those selectors in the factual declaration.
 
 ## What a judge says, and what follows
 

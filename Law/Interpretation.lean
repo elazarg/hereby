@@ -56,7 +56,7 @@ private def align (a b : Compose.Assembly) (varying : List String) : Except Stri
 
 /-- The selectors are disjoint by construction. The admissibility test
     decides which combinations can occur on each particular record. -/
-private def profiles (topics : List Topic) : Except String (List (Profile × List (String × Bool))) := do
+def profiles (topics : List Topic) : Except String (List (Profile × List (String × Bool))) := do
   let mut rows := [([],[])]
   for t in topics do
     if rows.length * t.variants.length > Decision.maxSettings then throw "too many reading combinations"

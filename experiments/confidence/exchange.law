@@ -1,0 +1,12 @@
+# One fictional grant application from the North campus.
+input north_hosts()
+input support_host()
+vary north_hosts() = host
+vary support_host() = interpretation
+
+define eligible()
+  under "Host support" if support_host() and north_hosts()
+  under "Visitor support" if not support_host() and not north_hosts()
+
+define guaranteed()
+  under "Every interpretation" if across every (support_host()) (eligible())

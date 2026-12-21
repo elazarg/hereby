@@ -5,7 +5,7 @@ Fix one reading of a law. Let $C$ be a conclusion and $E$ something we learn abo
 | Question | Assumptions | Exact test |
 | --- | --- | --- |
 | When is $P(C\mid E)\ge P(C)$ guaranteed? | Any dependence on any set of admissible records | $E$ implies $C$ or $C$ implies $E$. |
-| When does learning a finding is true preserve or raise confidence in $C$? | That finding is independent of the entire remaining context | Turning the finding on can never turn the conclusion off. |
+| When does learning a finding is true preserve or raise confidence in $C$? | Each context admits both values and the finding is independent of the entire remaining context | Turning the finding on can never turn the conclusion off. |
 | Do individual finding rates always determine $P(C)$, or even a comparison with one fixed interior threshold? | Every Boolean assignment allowed, arbitrary dependence | Only for a constant or a single finding, possibly negated. |
 | Do the rates always decide a comparison of $P(C\mid E)$ with a fixed interior threshold? | Same assumptions, $E$ can fail, both outcomes possible within $E$ | Exactly at half, and only when $E$ says two possibly negated findings disagree and $C$ selects the first on that disagreement. |
 
@@ -51,7 +51,7 @@ The sign of the total answers the comparison. Four observations give the proof.
 3. **A genuine third value forces half.** A record and its bitwise complement always supply one yes and one no per finding. Every complementary pair must have the same total. Reflection must exchange the extreme scores $b$ and $-a$, so that total is $b-a$. The complement of a zero-score record must itself score $b-a$. The only possibility among $-a,0,b$ is zero, hence $a=b$.
 4. **At half only two literals can matter.** Divide the scores by their common scale. At a zero-score record some bit must change the score, or the score would be constant. Orient the bit as a literal $X$ so its effect is $+1$. With values confined to $-1,0,1$, the residual $X-\text{score}$ is binary. Its total is also fixed by the marginals, so it is a literal $Y$. Thus the score is $X-Y$. Conversely this score plainly has total fixed by the marginals. This is `difference_iff`.
 
-The universal quantifier matters. Particular marginal rates can settle much more. In [Release](release.law) the rule is $C=R\land K$. Rates of at least 9/10 for both findings force $P(C)\ge 4/5$. Other rates leave the comparison with half open. In the [strict reading](strict.law), $C=(R\land K)\lor R=R$. Knowledge disappears from the calculation for **every** prior.
+The universal quantifier matters. Particular marginal rates can settle much more. In [Release](release.law) the rule is $C=R\land K$. Rates of at least 9/10 for both findings force $P(C)\ge 4/5$. Rates of 3/5 each leave the comparison with half open. In the [strict reading](strict.law), $C=(R\land K)\lor R=R$. Knowledge disappears from the calculation for **every** prior.
 
 ## When the direction alone matters
 

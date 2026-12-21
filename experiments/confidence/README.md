@@ -9,7 +9,7 @@ A book says what could be the case. `Model.enumerate` lists the admissible recor
 **Which question should come first?** The [research note](research.md) compares the cost of asking for different shares and shows why the order matters when one answer might leave a second question.
 
 ```lean
-let t ← Table.read m [finding "released", finding "knew", cell "liable"]
+let t ← Table.read m ["released","knew"] [finding "released", finding "knew", cell "liable"]
 let released ← t.event (finding "released")
 let knew ← t.event (finding "knew")
 let liable ← t.event (cell "liable")
@@ -24,6 +24,8 @@ return (bounds, answer, next.map (·.cutoff))                         -- cutoff 
 ```
 
 Pass the table itself to the question. Its events, judgments, exact weights, actions and reports carry the table in their types. Adding a new event may change which records merge. Read the events together and rebuild the judgments on that table, even if the pattern count stayed the same.
+
+Declare which named findings describe facts. A standalone `Model` has no reading catalogue, so `Table.read` relies on that declaration. When the book has a catalogue, pass the assembly to `Table.byReading`. It rejects a factual declaration that includes an interpretation selector.
 
 ## What a judge says, and what follows
 
@@ -93,7 +95,8 @@ For example, start with knowledge certain and ask whether knowledge given releas
 | --- | --- |
 | A finding with no weight, or a weight with no source | Every number needs an origin. |
 | Two weights and no source for treating them as unrelated | Multiplying is itself a judgment. |
-| A provision switch or an unrecorded answer among the unknowns | Only a named finding of fact takes a weight. State a judgment about the rest. |
+| A variable provision switch | Choose a legal setting before constructing the table. |
+| An unrecorded or outside answer among the unknowns | Only a declared finding of fact takes odds. A sourced judgment can still bound an event involving an unknown. |
 | A book whose assumptions exclude some combinations | The stated shares would no longer hold among the admitted records. |
 
 In [dispatch](../../books/dispatch.law) exactly one depot called. Separate weights for the three calls are refused. Judgments still answer. If North called half the time, West called in 0 to 1/2.
@@ -145,7 +148,7 @@ With independent readings, opposite notes return the share to 1/3. For the copy 
 | Clear given both positive | 8/9 | 17/21 | 3/4 | 19/27 | 2/3 |
 | Depart | Yes | Yes | Yes | No | No |
 
-## A question of law takes no weight
+## Hold the interpretation fixed across records
 
 [Strict](strict.law) adds a disputed ground under which release alone suffices.
 
@@ -160,9 +163,19 @@ The answer is `(if ?knew then ?released else (?released ∧ §Strict release))`.
 | --- | ---: | --- |
 | Knowledge required | 9/25 | No |
 | Release alone suffices | 3/5 | Yes |
-| Left open | 9/25 to 3/5 | Open |
 
-The provision switch is one more unknown with no judgment about it. `Table.weigh` refuses to give it odds. The table shows that the outcome turns on the law alone. A clause application is an event of its own. The knowledge ground applies in 9/25 under either reading.
+The two readings disagree. Neither admits a share of 1/2. Adding a third judgment that exactly half are liable produces a clash under **each** reading. A clause application is an event of its own. The knowledge ground applies in 9/25 either way.
+
+The [exchange grant](exchange.parts) shows why this matters even when every judgment concerns a fact. North hosts half the exchanges. The handbook gives the grant to “the partner campus”. Under the host interpretation North receives half the grants. Under the visitor interpretation it also receives half. If a different interpretation could be chosen for each record, one could always choose the one that rewards North, or always the one that excludes it. Pooling would produce the spurious range 0 to 1.
+
+```lean
+let a ← Law.Compose.load "experiments/confidence/exchange.parts"
+let tables := Table.byReading a ["host"] [finding "host", cell "eligible", cell "guaranteed"]
+```
+
+`Table.byReading` evaluates the original book and partitions the admitted records by the [catalogue](exchange.readings.json) before calculating shares. The selector leaves the list of free parameters. A profile with no admissible record has no table. Restate the judgments on each table, especially when their meaning depends on the reading. A rule inside the book can still ask about every interpretation. North is never guaranteed the grant in that sense.
+
+The [checks](Check.lean) also use the [Maine overtime assembly](../../examples/parts/readings.parts). Treating its selector as a finding of fact is refused. The driver's exemption is reported separately under each reading.
 
 ## An answer nobody recorded
 
@@ -178,7 +191,7 @@ The missing answer is one unknown, shared by both rules that read it. So `availa
 
 ## The kernel's own questions are shares
 
-With no judgment, every weighting is allowed. `--all` then asks whether the share is 1 under every weighting, and `--some` whether it can exceed 0. The check compares 28 such answers with `Model.ask` on the [permit book](../../books/inquiry.law).
+With no judgment, every weighting is allowed. When they name all open findings in a table with no other free parameters, `--all` asks whether the share is 1 under every weighting, and `--some` whether it can exceed 0. The check compares 28 such answers with `Model.ask` on the [permit book](../../books/inquiry.law).
 
 ```text
 define safe(d:District, a:Decision)
@@ -261,7 +274,7 @@ A question that names many events still grows. Four elements of one claim give 1
 
 | Theorem | Statement in brief |
 | --- | --- |
-| `Updating.helpful_iff`, `apart_iff` | With unrestricted dependence, favorable evidence for every prior is equivalent to logical necessity or sufficiency. With the observed finding independent of its remaining context, the test is monotonicity. |
+| `Updating.helpful_iff`, `apart_iff` | With unrestricted dependence, favorable evidence for every prior is equivalent to logical necessity or sufficiency. If each context admits both finding values and the finding is independent of its remaining context, the test is monotonicity. |
 | `Marginals.binary_iff`, `unconditional_iff`, `conditional_iff` | On the full Boolean cube the separate rates identify a nonconstant binary outcome only for a literal. For a contingent observation permitting both outcomes, the only universal interior threshold test compares two literals at half. See [assumptions and proofs](mathematics.md). |
 | `Certificate.sound`, `Question.always?`, `never?`, `incoherent?`, `open?` | Always and never each require a checked certificate and an admitted weighting. Open needs checked weightings on both sides. Incoherence needs a certificate that no weighting is admitted. |
 | `Question.settled_stays`, `Question.refuted_stays` | With a fixed observation, adding linear constraints preserves a settled implication. Feasibility may be lost. This theorem does not cover changing layers in `.suppose`. |
@@ -272,7 +285,8 @@ A question that names many events still grows. Four elements of one claim give 1
 | `Scouts.rectangle`, `need_clear`, `need_blocked`, `clear_alone` | In the separate count model every feasible pair of joint counts is attainable. The need for a second answer is characterized for both strict and inclusive standards. |
 | `live_together`, `Question.settled_live`, `Question.refuted_live` | Conditions that can each carry weight can all carry it at once. Requiring that leaves a settled answer that allows equality unchanged. |
 | `enumerate_ok` | When `Model.enumerate` answers, its rows are the admitted settings of its parameters, in order. |
-| `Table.complete`, `Table.sound` | Every assignment the assumptions admit is a row, and every row is one. The events are answered as `Model.run` answers them there. |
+| `Table.complete`, `Table.sound` | After a successful `Table.read`, every assignment the assumptions admit is a row, and every row is one. The events are answered as `Model.run` answers them there. The extra partition by catalogue in `byReading` is tested. |
+| `Table.declared`, `Table.no_provision` | Every free named finding belongs to the supplied factual list. No free parameter is a provision switch. The author remains responsible for classifying standalone findings. |
 | `Question.merged`, `Table.faithful` | A question is always met on the merged patterns exactly when it is always met under every weighting of the individual records. The same holds for never. |
 | `Question.realized` | A weighting shown for an open answer or an attained bound is the summed weight of a weighting of the records that is allowed, and passes, exactly as it does. |
 | `Judgment.share_says`, `share_iff` | The linear statements of a share judgment hold under a weighting exactly when the weight of the event inside the observation stands to the weight of the observation as stated. |

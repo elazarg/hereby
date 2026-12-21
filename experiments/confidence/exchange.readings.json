@@ -1,0 +1,32 @@
+{
+  "passage": {
+    "id": "exchange.grant",
+    "citation": "Exchange handbook §1",
+    "jurisdiction": "Fictional exchange",
+    "source": "exchange.law",
+    "excerpt": "The partner campus receives the grant."
+  },
+  "id": "partner",
+  "kind": "interpretation",
+  "question": "Which campus is the partner?",
+  "choices": [
+    {
+      "id": "host",
+      "title": "Host campus",
+      "byWhom": "Visitors",
+      "status": "Hypothesis",
+      "reason": "The partner provides the accommodation.",
+      "reference": "Exchange handbook §1",
+      "grounds": ["Host support"]
+    },
+    {
+      "id": "visitor",
+      "title": "Visiting campus",
+      "byWhom": "Hosts",
+      "status": "Hypothesis",
+      "reason": "The partner sends the visiting students.",
+      "reference": "Exchange handbook §1",
+      "grounds": ["Visitor support"]
+    }
+  ]
+}

@@ -126,7 +126,7 @@ private def outright (t : Table) (lists : List (List (Judgment t))) : IO Unit :=
 
 private def release : IO Unit := do
   let m ← load (folder ++ "release.law")
-  let t ← get (Table.read m [finding "released",finding "knew",cell "liable"])
+  let t ← get (Table.read m ["released","knew"] [finding "released",finding "knew",cell "liable"])
   expect (t.n == 4 && t.rows.length == 4) "four records, each its own pattern"
   let released ← get (t.event (finding "released"))
   let knew ← get (t.event (finding "knew"))
@@ -306,7 +306,7 @@ private def statute : IO Unit := do
   let m ← load (folder ++ "strict.law")
   let events := [finding "released",finding "knew",cell "liable",ground "Release with knowledge" "liable"]
   let read := fun (o : Law.Options) => do
-    let t ← get (Table.read m events o)
+    let t ← get (Table.read m ["released","knew"] events o)
     let released ← get (t.event (finding "released"))
     let knew ← get (t.event (finding "knew"))
     let liable ← get (t.event (cell "liable"))
@@ -315,20 +315,64 @@ private def statute : IO Unit := do
     let same ← get (Judgment.regardless "release three in five whether or not he knew" "Ledger entry"
       t released [knew] 3 5)
     let js := clerk :: same
-    return (t,span (← get (range t js liable everywhere)),← kind t js half liable everywhere,
+    let pooled ← get (Judgment.share "half liable" "Disputed estimate" t liable everywhere .eq 1 2)
+    expect ((← kind t (pooled :: js) half liable everywhere) == .incoherent)
+      "pooled estimate should clash under each fixed interpretation"
+    return (span (← get (range t js liable everywhere)),← kind t js half liable everywhere,
       span (← get (range t js onKnowledge everywhere)))
-  let (_,narrow,narrowly,_) ← read {repeal := ["Strict release"]}
-  let (_,strict,strictly,onKnowledge) ← read {}
-  let (t,either,unsettled,stillKnowledge) ← read {vary := ["Strict release"]}
+  let (narrow,narrowly,alsoKnowledge) ← read {repeal := ["Strict release"]}
+  let (strict,strictly,onKnowledge) ← read {}
+  rejects (Table.read m ["released","knew"] events {vary := ["Strict release"]})
+    "§Strict release — fix the reading"
   expect (narrow == "9/25" && narrowly == .never) "knowledge required"
   expect (strict == "3/5" && strictly == .always) "release alone suffices"
-  expect (onKnowledge == "9/25" && stillKnowledge == "9/25") "the share of one ground"
-  expect (t.n == 5 && either == "9/25 to 3/5" && unsettled == .open) "the reading left open"
-  let stated : Separate := ⟨[⟨"released",3,2,"Ledger entry"⟩,⟨"knew",3,2,"Clerk's assessment"⟩],
-    "Assumed independent for this comparison"⟩
-  rejects (t.weigh stated) "§Strict release — only a named finding takes a weight"
+  expect (onKnowledge == "9/25" && alsoKnowledge == onKnowledge) "the share of one ground"
   IO.println (s!"Statute · knowledge required {narrow} and No · release alone suffices {strict} and Yes" ++
-    s!" · the reading left open {either} and open · the knowledge ground alone {onKnowledge} either way")
+    s!" · half is incompatible with either reading · the knowledge ground alone {onKnowledge}")
+
+/-- A single fact has share 1/2. Permitting a different interpretation in
+    every record would let eligibility follow the fact or its complement
+    at will. Both single interpretations give exactly half. -/
+private def readings : IO Unit := do
+  let a ← Law.Compose.load (folder ++ "exchange.parts")
+  let events := [finding "host",cell "eligible",cell "guaranteed"]
+  let m ← get a.book.build
+  rejects (Table.read m ["host"] events) "?interpretation — fix the reading"
+  rejects (Table.byReading a ["host","interpretation"] events) "selects a reading"
+  let cases ← get (Table.byReading a ["host"] events)
+  expect (cases.map Prod.fst == [[("partner","host")],[("partner","visitor")]]) "reading names"
+  for (profile,table) in cases do
+    let some t := table | throw (IO.userError "missing exchange profile")
+    expect (t.profile == profile && t.parameters == [.finding "host"] && t.n == 2) "selector in weights"
+    let here ← get (t.event (finding "host"))
+    let eligible ← get (t.event (cell "eligible"))
+    let certain ← get (t.event (cell "guaranteed"))
+    let js := [← get (Judgment.share "half at North" "Exchange rotation" t here everywhere .eq 1 2)]
+    expect (span (← get (range t js eligible everywhere)) == "1/2" &&
+      (← kind t js ⟨.ge,1,2⟩ eligible everywhere) == .always) "mixed the readings"
+    expect (span (← get (range t js certain everywhere)) == "0")
+      "selecting a reading changed a quantifier in the book"
+    let mass ← get (t.weigh ⟨[⟨"host",1,1,"Exchange rotation"⟩],""⟩)
+    expect ((← get (portion t mass eligible everywhere)) == (1,2)) "counted selectors as facts"
+  -- The catalogue still matters if the question does not use its input.
+  let hosts ← get (Table.byReading a ["host"] [finding "host"])
+  expect (hosts.length == 2 && hosts.all fun (_,t) => t.isSome) "dropped an irrelevant selection"
+  let restriction ← get (Law.Text.read "assume support_host()")
+  let limited := {a with book := {a.book with assumptions := restriction.assumptions}}
+  let remaining ← get (Table.byReading limited ["host"] events)
+  expect (remaining.map (·.2.isSome) == [true,false]) "lost or averaged an inadmissible profile"
+  let dairy ← Law.Compose.load "examples/parts/readings.parts"
+  let claim := cell "exempt" ["driver"]
+  rejects (Table.byReading dairy ["oakhurst"] [claim]) "selects a reading"
+  let choices ← get (Table.byReading dairy [] [claim])
+  expect (choices.length == 2) "missing overtime reading"
+  for (profile,table) in choices do
+    let some t := table | throw (IO.userError "missing overtime profile")
+    let exempt ← get (t.event claim)
+    let expected := if profile.lookup "distribution" == some "dairy" then "1" else "0"
+    expect (span (← get (range t [] exempt everywhere)) == expected) "swapped overtime readings"
+    rejects (t.weigh ⟨[⟨"oakhurst",1,1,"Unsupported estimate"⟩],""⟩) "none of these events"
+  IO.println "Readings · North eligible 1/2 under each, never guaranteed · driver exempt only under the dairy reading"
 
 private def passage : IO Unit := do
   let src ← IO.FS.readFile (folder ++ "passage.law")
@@ -342,7 +386,7 @@ private def passage : IO Unit := do
     (Odds.mk "clear" 1 2 "Tide table" :: slips.map fun s => Odds.mk s 1 4 "One error in five in each gate state")
     "The slips are independent of the gate and of each other"
   -- Separate weights: one for the gate and one for each scout's slip.
-  let t ← get (Table.read m [gate,ira,mo])
+  let t ← get (Table.read m ["clear","slipIra","slipMo"] [gate,ira,mo])
   let deep ← get (t.event gate)
   let a ← get (t.event ira)
   let b ← get (t.event mo)
@@ -365,7 +409,7 @@ private def passage : IO Unit := do
     !(← get (most.holds t w deep a)) &&
     (← get (most.holds t w (fun r => !deep r) fun r => !a r))) "a rule judged overall and note by note"
   -- Mo copies Ira: one slip stands behind both notes. The book says so, and no table is needed.
-  let e ← get (Table.read copied [gate,ira,mo])
+  let e ← get (Table.read copied ["clear","slipIra"] [gate,ira,mo])
   let deepE ← get (e.event gate)
   let aE ← get (e.event ira)
   let bE ← get (e.event mo)
@@ -379,7 +423,7 @@ private def passage : IO Unit := do
   IO.println (s!"Procedure · following Ira's note is right {frac overall} of the time overall" ++
     s!", {frac one} of the time when the note says clear and {frac blocked} when it says blocked")
   -- Symmetric state-specific rates alone leave the prior free.
-  let t ← get (Table.read m [finding "clear",finding "slipIra",ira])
+  let t ← get (Table.read m ["clear","slipIra","slipMo"] [finding "clear",finding "slipIra",ira])
   let deep ← get (t.event (finding "clear"))
   let slip ← get (t.event (finding "slipIra"))
   let said ← get (t.event ira)
@@ -475,7 +519,7 @@ private def corroboration (t : Table) (clear both blocked : Event t)
     across scouts. Each step changes one assumption on the same records. -/
 private def reliability : IO Unit := do
   let m ← load (folder ++ "passage.law")
-  let t ← get (Table.read m [finding "clear",finding "slipIra",finding "slipMo",
+  let t ← get (Table.read m ["clear","slipIra","slipMo"] [finding "clear",finding "slipIra",finding "slipMo",
     cell "says" ["Ira"],cell "says" ["Mo"]])
   let clear ← get (t.event (finding "clear"))
   let ira ← get (t.event (cell "says" ["Ira"]))
@@ -550,7 +594,7 @@ private def reliability : IO Unit := do
   -- Independent choice to copy with probability k/4. The private errors
   -- and the gate are independent of each other and of that choice.
   let copying ← load (folder ++ "copying.law")
-  let u ← get (Table.read copying [finding "clear",cell "agreeClear"])
+  let u ← get (Table.read copying ["clear","slipIra","slipMo","copy"] [finding "clear",cell "agreeClear"])
   let gate ← get (u.event (finding "clear"))
   let agree ← get (u.event (cell "agreeClear"))
   for k in [0:5] do
@@ -566,7 +610,7 @@ private def reliability : IO Unit := do
     the rules read it. Nothing has to be divided. -/
 private def unsettled : IO Unit := do
   let m ← load (folder ++ "pilot.law")
-  let t ← get (Table.read m [cell "deep",cell "pilot",cell "available",cell "blocked"])
+  let t ← get (Table.read m ["deep"] [cell "deep",cell "pilot",cell "available",cell "blocked"])
   let deep ← get (t.event (cell "deep"))
   let pilot ← get (t.event (cell "pilot"))
   let available ← get (t.event (cell "available"))
@@ -595,7 +639,7 @@ private def unsettled : IO Unit := do
     "a roster judgment about deep days"
   -- An answer outside the book's coverage is one more unknown of the same kind.
   let mandate ← load "books/mandate.law"
-  let review ← get (Table.read mandate [cell "review" ["Thu"]])
+  let review ← get (Table.read mandate ["reinstated"] [cell "review" ["Thu"]])
   let thursday ← get (review.event (cell "review" ["Thu"]))
   expect (review.n == 2 && span (← get (range review [] thursday everywhere)) == "0 to 1") "an outside answer"
   IO.println (s!"Unsettled · with the roster unrecorded, available is {span alone} and blocked is {span stopped}" ++
@@ -612,7 +656,7 @@ private def quantifiers : IO Unit := do
   let derived := plain ++ decisions.map (fun a => Law.Atom.mk "correct" [a]) ++
     districts.map (fun d => Law.Atom.mk "extract" [d]) ++
     districts.flatMap fun d => decisions.map fun a => Law.Atom.mk "safe" [d,a]
-  let t ← get (Table.read m (derived.map Law.Wire.cell))
+  let t ← get (Table.read m ["livesEast","eastEntry","westEntry"] (derived.map Law.Wire.cell))
   let findings := ["livesEast","eastEntry","westEntry"]
   let mut asked := 0
   for atom in derived do
@@ -646,7 +690,7 @@ private def decisions : IO Unit := do
   let names := ["east","west","district"]
   let grant := cell "correct" ["grant"]
   let refuse := cell "correct" ["refuse"]
-  let t ← get (Table.read m ([grant,refuse] ++ names.map (cell ·)))
+  let t ← get (Table.read m ["livesEast","eastEntry","westEntry"] ([grant,refuse] ++ names.map (cell ·)))
   let acts : List (Act t) := [("grant",← get (t.event grant)),("refuse",← get (t.event refuse))]
   let menu : List (Report t) ← names.mapM fun name => do return (name,[← get (t.event (cell name))])
   let sure : Threshold := ⟨.ge,1,1⟩
@@ -739,7 +783,7 @@ private def decisions : IO Unit := do
     s!" and for {span western} of Western ones")
   -- A report can unsettle what was settled.
   let r ← load (folder ++ "release.law")
-  let u ← get (Table.read r [finding "released",finding "knew"])
+  let u ← get (Table.read r ["released","knew"] [finding "released",finding "knew"])
   let released ← get (u.event (finding "released"))
   let knew ← get (u.event (finding "knew"))
   let findings : List (Act u) := [("find a release",released),("find none",fun x => !released x)]
@@ -779,7 +823,7 @@ private def menuSweep : IO Unit := do
     let m ← get (parse (((elements 2).replace "e1" x).replace "e2" y))
     let events := if renamed then [cell "claim",finding y,finding x,finding y]
       else [finding x,finding y,cell "claim"]
-    let t ← get (Table.read m events)
+    let t ← get (Table.read m [x,y] events)
     let first ← get (t.event (finding x))
     let second ← get (t.event (finding y))
     let claim ← get (t.event (cell "claim"))
@@ -816,7 +860,7 @@ private def conjunctions : IO Unit := do
   let whole := fun (k num den : Nat) => do
     let m ← get (parse (elements k))
     let names := (List.range k).map fun j => s!"e{j + 1}"
-    let t ← get (Table.read m (cell "claim" :: names.map finding))
+    let t ← get (Table.read m names (cell "claim" :: names.map finding))
     expect (t.n == 2 ^ k) "one pattern for each combination of elements"
     let claim ← get (t.event (cell "claim"))
     let js ← names.mapM fun e => do
@@ -842,7 +886,7 @@ private def choose : Nat → Nat → Nat
     a question names, however many records lie behind them. -/
 private def crowd : IO Unit := do
   let m ← load (folder ++ "crowd.law")
-  let t ← get (Table.read m [cell "passable",cell "most"])
+  let t ← get (Table.read m ("clear" :: (List.range 10).map fun i => s!"slip{i}") [cell "passable",cell "most"])
   expect (t.parameters.length == 11 && t.rows.length == 2048 && t.n == 4) "records and patterns"
   let deep ← get (t.event (cell "passable"))
   let most ← get (t.event (cell "most"))
@@ -869,10 +913,10 @@ private def crowd : IO Unit := do
 
 private def refusals : IO Unit := do
   let m ← load (folder ++ "release.law")
-  let t ← get (Table.read m [finding "released",cell "liable"])
+  let t ← get (Table.read m ["released","knew"] [finding "released",cell "liable"])
   rejects (t.event (finding "knew")) "?knew was not read with the other events"
-  rejects (Table.read m [cell "typo"]) "missing typo()"
-  let full ← get (Table.read m [finding "released",finding "knew",cell "liable"])
+  rejects (Table.read m ["released","knew"] [cell "typo"]) "missing typo()"
+  let full ← get (Table.read m ["released","knew"] [finding "released",finding "knew",cell "liable"])
   rejects (Judgment.share "x" "Clerk" full everywhere everywhere .gt 1 2) "at least, at most or exactly"
   rejects (Judgment.share "x" "Clerk" full everywhere everywhere .ge 1 0) "positive denominator"
   let unsourced : Judgment full := ⟨"hunch","",[[1,0,0,0]],[1,1,1,1]⟩
@@ -904,7 +948,7 @@ private def refusals : IO Unit := do
   rejects (full.weigh ⟨[ledger,{clerk with yes := 0, no := 0}],"Separate"⟩) "positive total"
   -- Exactly one depot called. Separate weights for the three calls cannot all keep their shares.
   let dispatch ← load "books/dispatch.law"
-  let d ← get (Table.read dispatch [cell "deliver" ["North"],cell "deliver" ["West"]])
+  let d ← get (Table.read dispatch ["north","east","west"] [cell "deliver" ["North"],cell "deliver" ["West"]])
   let calls : Separate := ⟨["north","east","west"].map fun x => Odds.mk x 1 1 "Call log","Separate depots"⟩
   rejects (d.weigh calls) "the assumptions exclude some combinations"
   let north ← get (Judgment.share "north called half the time" "Call log" d
@@ -914,7 +958,7 @@ private def refusals : IO Unit := do
     "judgments on admitted records"
   -- The kernel's own limit passes through.
   let wide ← get (parse (elements 17))
-  rejects (Table.read wide [cell "claim"]) "enumeration limit is 16"
+  rejects (Table.read wide [] [cell "claim"]) "enumeration limit is 16"
   IO.println ("Refused · event not read with the others, unknown result, open bound as a judgment, zero denominator," ++
     " unsourced judgment, empty observation, false certificate, missing weight, unsourced weight," ++
     " unstated independence, repeated weight, weight on a provision or an unrecorded answer," ++
@@ -933,10 +977,11 @@ private def draw (seed count reach : Nat) : List Int × Nat := Id.run do
     answer. It could not show as a wrong answer, since findings are checked. -/
 private def sweep : IO Unit := do
   -- The generated forms need tables of three, four and five patterns.
-  let three ← get (Table.read (← load "books/dispatch.law") [cell "deliver" ["North"],cell "deliver" ["West"]])
-  let four ← get (Table.read (← load (folder ++ "release.law")) [finding "knew",finding "released"])
-  let five ← get (Table.read (← load (folder ++ "strict.law")) [finding "knew",finding "released",cell "liable"]
-    {vary := ["Strict release"]})
+  let three ← get (Table.read (← load "books/dispatch.law") ["north","east","west"] [cell "deliver" ["North"],cell "deliver" ["West"]])
+  let four ← get (Table.read (← load (folder ++ "release.law")) ["released","knew"] [finding "knew",finding "released"])
+  let names := ["e1","e2","e3"]
+  let m ← get (parse (elements 3 ++ "\nassume not e3() or (e1() and e2())"))
+  let five ← get (Table.read m names (names.map finding))
   let mut seed := 20261216
   let mut seen := [0,0,0,0]
   let mut ranges := 0
@@ -983,6 +1028,7 @@ private def sweep : IO Unit := do
 def main : IO Unit := do
   release
   statute
+  readings
   passage
   reliability
   unsettled

@@ -56,8 +56,9 @@ def Offer.eligible (c : Offer t) (d : Issue t) : Bool :=
     ((t.indices.any fun r => d.within r && c.event r == d.event r) &&
      (t.indices.any fun r => d.within r && c.event r != d.event r))
 
-/-- A lower bound must exclude even rules that see the two counts
-    separately. A source must have a defined rate in every admitted model. -/
+/-- A rule sees the numerator and denominator of the offered share.
+    The population size is not a third input. Every admitted weighting
+    must give this offer a defined rate. -/
 def Usable (d : Issue t) (c : Offer t) : Prop :=
   c.eligible d = true ∧ ∃ rule : Int → Int → Prop, ∀ w : Mass t,
     d.problem.question.admits (weighting w.values) →

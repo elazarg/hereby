@@ -211,8 +211,8 @@ structure Counterexample (h : Threshold) (t : Table) (js : List (Judgment t))
   sameWhole : yes.count condition = no.count condition
   samePart : yes.count (fun r => condition r && candidate r) = no.count (fun r => condition r && candidate r)
 
-/-- Even a rule that sees both counts separately must agree on this pair.
-    In particular no threshold on their ratio can reproduce the decision. -/
+/-- The two counts behind the offered rate agree on this pair. Total
+    mass may differ. No rule of just these counts can recover the decision. -/
 theorem Counterexample.noRule {h : Threshold} {t : Table} {js : List (Judgment t)}
     {event within candidate condition : Event t}
     (c : Counterexample h t js event within candidate condition) (rule : Int → Int → Prop) :

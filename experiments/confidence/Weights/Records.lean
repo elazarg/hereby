@@ -45,11 +45,24 @@ theorem mem_records {α : Type} (m : Model) (ports : List Wire)
           (Decision.overlay (m.prepare ports o).parameters on.contains o.base)) = a := by
   simp only [records,List.mem_filterMap,guarded]
 
+/-- A bare model cannot tell which finding selects a legal reading.
+    Require an explicit account of which names range over facts.
+    Unrecorded and outside answers remain uncertain, without odds. -/
+def factual (names : List String) : Parameter → Bool
+  | .finding name => names.contains name
+  | .pending _ | .provider .. => true
+  | .fixed .. | .provision _ => false
+
 /-- The listed events answered in every admissible record, and the
     distinct patterns of answers. A pattern stands for the records that
     answer every event the same way. -/
 structure Table where
+  private mk ::
+  profile : Readings.Profile
+  repeal : List String
+  facts : List String
   parameters : List Parameter
+  allowed : parameters.all (factual facts) = true
   events : List Wire
   rows : List (List Parameter × List Bool)
   patterns : List (List Bool)
@@ -57,26 +70,81 @@ structure Table where
   reached : ∀ p ∈ patterns, p ∈ rows.map Prod.snd
   distinct : patterns.Nodup
 
-/-- Events must be read in one call. Two tables need not list the same
-    records, and a judgment about an event of one says nothing in the other. -/
-def Table.read (m : Model) (events : List Wire) (o : Options := {}) : Except String Table :=
-  match m.enumerate events (fun on state => (on,events.map state)) o with
-  | .error e => .error e
-  | .ok (ps,rows) =>
+private def Table.collect (profile : Readings.Profile) (repeal facts : List String)
+    (ps : List Parameter) (events : List Wire) (rows : List (List Parameter × List Bool)) :
+    Except String Table :=
+  if allowed : ps.all (factual facts) = true then
     if distinct : ((rows.map Prod.snd).eraseDups).Nodup then
-      .ok ⟨ps,events,rows,(rows.map Prod.snd).eraseDups,
+      .ok ⟨profile,repeal,facts,ps,allowed,events,rows,(rows.map Prod.snd).eraseDups,
         fun r mem => List.mem_eraseDups.mpr (List.mem_map.mpr ⟨r,mem,rfl⟩),
         fun _ mem => List.mem_eraseDups.mp mem,distinct⟩
     else .error "a pattern of answers is listed twice"
+  else
+    let other := ps.filter fun p => !factual facts p
+    let reason := if other.any (· matches .provision _) then "fix the reading before weighing records"
+      else "fix the reading or declare a factual finding"
+    .error s!"{String.intercalate ", " (other.map toString)} — {reason}"
 
-theorem Table.read_ok {m : Model} {events : List Wire} {o : Options} {t : Table}
-    (h : Table.read m events o = .ok t) :
+theorem Table.declared (t : Table) (name : String) (h : .finding name ∈ t.parameters) :
+    name ∈ t.facts := by
+  simpa [factual] using List.all_eq_true.mp t.allowed _ h
+
+theorem Table.no_provision (t : Table) (label : String) : .provision label ∉ t.parameters := by
+  intro h
+  have := List.all_eq_true.mp t.allowed _ h
+  simp [factual] at this
+
+/-- Standalone model, with the factual findings declared by the caller.
+    Use byReading on an assembly with a reading catalogue. Events must
+    be read together to preserve their dependence. -/
+def Table.read (m : Model) (facts : List String) (events : List Wire) (o : Options := {}) :
+    Except String Table :=
+  match m.enumerate events (fun on state => (on,events.map state)) o with
+  | .error e => .error e
+  | .ok (ps,rows) => collect [] o.repeal facts ps events rows
+
+/-- Evaluate once, then separate records by the declared reading before
+    merging answer patterns. Fixing a selector in the source instead
+    would change what a rule over alternatives can see. A profile with
+    no admissible record is reported explicitly, without a table. -/
+def Table.byReading (a : Compose.Assembly) (facts : List String) (events : List Wire)
+    (o : Options := {}) : Except String (List (Readings.Profile × Option Table)) := do
+  let names := a.readings.flatMap Readings.Topic.names
+  for name in names do
+    if facts.contains name then throw s!"?{name} selects a reading and cannot be a factual finding"
+  let profiles ← Readings.profiles a.readings
+  let selectors := names.map Parameter.finding
+  let m ← a.book.build
+  let ports := events ++ selectors.map Wire.param
+  let (ps,rows) ← m.enumerate ports (fun on state => (on,events.map state)) o
+  let keep := fun p => !selectors.contains p
+  let mut groups : Std.HashMap (List Bool) (Array (List Parameter × List Bool)) := ∅
+  for (on,values) in rows do
+    let key := selectors.map on.contains
+    groups := groups.insert key ((groups.getD key #[]).push (on.filter keep,values))
+  let mut result := #[]
+  let parameters := ps.filter keep
+  for (profile,pins) in profiles do
+    let key ← names.mapM fun name => do
+      let some b := pins.lookup name | throw s!"reading does not set ?{name}"
+      pure b
+    let table ← groups[key]?.mapM (fun rs =>
+      collect profile o.repeal facts parameters events rs.toList)
+    groups := groups.erase key
+    result := result.push (profile,table)
+  unless groups.isEmpty do throw "an admissible record has no matching reading"
+  return result.toList
+
+theorem Table.read_ok {m : Model} {facts : List String} {events : List Wire} {o : Options} {t : Table}
+    (h : Table.read m facts events o = .ok t) :
     m.enumerate events (fun on state => (on,events.map state)) o = .ok (t.parameters,t.rows) ∧
       t.events = events := by
   unfold Table.read at h
   split at h
   · contradiction
   · next ps rows found =>
+    unfold collect at h
+    split at h <;> try contradiction
     split at h
     · injection h with h
       subst h
@@ -102,8 +170,8 @@ private theorem answers (m : Model) (events : List Wire) (o : Options) (v : Para
 
 /-- Every assignment the assumptions admit is a row, with the events
     answered as the whole model answers them there. -/
-theorem Table.complete {m : Model} {events : List Wire} {o : Options} {t : Table}
-    (h : Table.read m events o = .ok t) (v : Parameter → Bool)
+theorem Table.complete {m : Model} {facts : List String} {events : List Wire} {o : Options} {t : Table}
+    (h : Table.read m facts events o = .ok t) (v : Parameter → Bool)
     (ok : m.admissible.eval (Decision.overlay t.parameters v o.base) = true) :
     (t.parameters.filter v,events.map (m.run (Decision.overlay t.parameters v o.base))) ∈ t.rows := by
   obtain ⟨ps,rows⟩ := enumerate_ok (Table.read_ok h).1
@@ -114,8 +182,8 @@ theorem Table.complete {m : Model} {events : List Wire} {o : Options} {t : Table
   · rw [overlay_filter,answers]
 
 /-- Every row is an assignment the assumptions admit, answered likewise. -/
-theorem Table.sound {m : Model} {events : List Wire} {o : Options} {t : Table}
-    (h : Table.read m events o = .ok t) :
+theorem Table.sound {m : Model} {facts : List String} {events : List Wire} {o : Options} {t : Table}
+    (h : Table.read m facts events o = .ok t) :
     ∀ r ∈ t.rows, ∃ on ∈ Decision.settings t.parameters,
       m.admissible.eval (Decision.overlay t.parameters on.contains o.base) = true ∧
       r = (on,events.map (m.run (Decision.overlay t.parameters on.contains o.base))) := by

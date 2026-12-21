@@ -163,6 +163,20 @@ private def guarded : IO Unit := do
     evidence := [(⟨"flag",["0"]⟩,.lit true)]}
   let .error e := b.buildFor [] | throw (IO.userError "discarded a missing fact")
   expect (e == "under Duty, missing flag(1)") e
+  -- A duplicate is not evidence for the second buyer. The estimator
+  -- can run before the record validator reports duplicate evidence.
+  let dup := {b with evidence := b.evidence ++ b.evidence}
+  expect ((← get (← get dup.elaborate).estimate).skipped == 0) "counted a duplicated key twice"
+  let .error e := dup.build | throw (IO.userError "accepted duplicate evidence")
+  expect (e.contains "duplicate evidence") e
+  let full := {b with evidence := (⟨"flag",["1"]⟩,.var (.finding "late")) :: b.evidence}
+  let e ← get (← get full.elaborate).preflight
+  expect (e.skipped == 1 && e.terms == 2) "fully supplied required table disabled filtering"
+  let m ← get full.build
+  expect ((← get (m.ask ⟨"due",["0"]⟩)) == .result true &&
+          (← get (m.ask ⟨"due",["1"]⟩)) == .result false) "wrong answer after checking coverage"
+  let (_,reason) ← get full.editableModel
+  expect reason.isNone "complete adjustable record failed"
   let absent := Formula.compare .eq (.scalar (.role "p")) (.scalar (.value "7"))
   let b := {facts 2 with relations := [⟨"due",[("p","Amount")],[⟨"Rate",[],absent⟩],none⟩]}
   let e ← get (← get b.elaborate).preflight

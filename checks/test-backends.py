@@ -438,6 +438,20 @@ define unaffected()
     book.write_text(source.replace("1, 2\n", "1, 02\n"))
     invoke("estimate", book, code=1, contains="noncanonical amount")
 
+    # A client that supplies both years should have no incentive to
+    # weaken a required register to get the closed table's cost.
+    supplied = source[:source.index("input signed")] + (
+        "input effective(y:Year)\nyes effective(2)\nno effective(1)\n"
+    ) + source[source.index("define changed"):]
+    book.write_text(supplied)
+    cost = invoke("estimate", book, contains="44 expanded bodies")
+    assert invoke("ask", book, question).strip() == "always"
+    book.write_text(supplied.replace("effective(y:Year)", "effective(y:Year) closed"))
+    assert invoke("estimate", book) == cost
+    # Stay within the dense budget to see the missing-cell diagnostic.
+    book.write_text(supplied.split("  under Shift1 ")[0].replace("no effective(1)\n", ""))
+    invoke("ask", book, question, code=1, contains="missing effective(1)")
+
 
 def check_replay_budget(tmp, sat):
     """Enumeration width alone does not bound copies of earlier writes."""

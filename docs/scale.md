@@ -102,7 +102,9 @@ The [dated amendments test](../checks/test-backends.py) has 14 sections, 18 date
 
 The [plan](../Law/Estimate.lean) collects role-to-constant equalities required by a conjunction, including numeric equalities in either order. After unit and canonical numeral checks, `y = 2` and `2:Year = y` give the same filter. It stops at disjunctions, negations and binders. A matching assignment must still satisfy the entire original body.
 
-[Book.rejected_body_false](../Law/Book.lean) proves that if ordinary grounding succeeds and a required constant fails to match, the resulting expression is false under every assignment of its calls. The theorem assumes success. Clauses containing private questions or references to required inputs stay dense so that an impossible branch cannot hide a missing cell or an invalid question.
+[Book.rejected_body_false](../Law/Book.lean) proves that if ordinary grounding succeeds and a required constant fails to match, the resulting expression is false under every assignment of its calls. The theorem assumes success. Clauses containing private questions or references to an incomplete required input stay dense so that an impossible branch cannot hide a missing cell or an invalid question.
+
+A fully supplied required input gets the same optimization as a closed table. Once the types of the recorded tuples have been checked, the estimator compares the number of distinct keys with the size of the product. An explicit negative or a named finding supplies a key. Duplicating a row cannot supply another key. The evidence policy remains in force if a later record omits a row.
 
 The [grounder](../Law/Book.lean) keeps every head, witness binding, provision switch and addressable ground. An impossible application can still be named by `applies`, inspected with `why` and matched across amendments. The address budget uses the ordinary write limit as its ceiling. The linker separately charges the writes and expression nodes of the selected schedule, including repeated rounds in recursive components. Tables with too many addresses can still exceed the grounding budget even if most bodies are impossible.
 

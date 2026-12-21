@@ -68,14 +68,14 @@ private def check (budget : Option Budget) (subject : String) (n : Estimate) :
 
 private structure Sizes where
   domains : Std.HashMap String Nat
-  required : Std.HashSet String
+  incomplete : Std.HashSet String := ∅
 
 private def sizes (b : Book) : Sizes := Id.run do
   let mut counts := Std.HashMap.ofList (b.domains.map fun (name,vs) => (name,vs.length))
   for (name,spec) in b.sorts do
     if let .role base := spec then
       if let some n := counts[base]? then counts := counts.insert name n
-  return ⟨counts,.ofList ((b.inputs.filter (·.mode == .required)).map Input.name)⟩
+  return {domains := counts}
 
 private def size (counts : Sizes) (sort : String) : Evaluation Nat := do
   let some n := counts.domains[sort]? | throw (.invalid .validation s!"unknown domain {sort}")
@@ -83,6 +83,24 @@ private def size (counts : Sizes) (sort : String) : Evaluation Nat := do
 
 private def rows (counts : Sizes) (binding : Binding) : Evaluation Nat :=
   binding.foldlM (fun n (_,t) => do return n * (← size counts t)) 1
+
+/-- Elaboration checks the arity and domain of every recorded tuple.
+    Thus distinct keys covering the product certify completeness without
+    building it. A named finding supplies a cell even before it is settled.
+    Ordinary record validation still rejects duplicate evidence. -/
+private def Sizes.withCoverage (counts : Sizes) (checked : CheckedBook) : Evaluation Sizes := do
+  let mut missing : Std.HashMap String Nat := ∅
+  for input in checked.source.inputs do
+    if input.mode == .required then
+      missing := missing.insert input.name (← rows counts input.roles)
+  let mut seen : Std.HashSet Atom := ∅
+  for (a,_) in checked.source.evidence do
+    if missing.isEmpty then break
+    let some n := missing[a.name]? | continue
+    if seen.contains a then continue
+    seen := seen.insert a
+    missing := if n == 1 then missing.erase a.name else missing.insert a.name (n-1)
+  return {counts with incomplete := .ofList missing.keys}
 
 /-- Width counts terms in the returned linear form. Terms also include
     nested comparisons. Nodes count traversals of the resulting formula
@@ -137,7 +155,7 @@ private def Shape.multiply (l r : Shape) : Shape :=
 
 mutual
 private def formula (counts : Sizes) : Formula → Evaluation Shape
-  | .call a => return {nodes := 1, required := counts.required.contains a.name}
+  | .call a => return {nodes := 1, required := counts.incomplete.contains a.name}
   | .equal .. => return {nodes := 1}
   | .applies .. => return {nodes := 1, questions := 1}
   | .across _ sources body reports => do
@@ -217,6 +235,7 @@ private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Opt
   let b := checked.source
   let counts := sizes b
   let mut total ← scanInputs counts b.inputs budget
+  let counts ← counts.withCoverage checked
   let mut tests := ∅
   for r in b.relations do
     let heads ← rows counts r.roles

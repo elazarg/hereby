@@ -213,6 +213,8 @@ Choose a [reading style](views/README.md#reading-styles) independently for each 
 
 [From rules to readable law](docs/naturalization.md) explains which words an author needs to supply, how to [name the participants](views/README.md#name-the-participants) in a bilingual vocabulary and how to test whether a reader understood the rule.
 
+Can we also write the law that way? The [drafting experiment](experiments/drafting/README.md) lets you change “that owner” to “another owner” in a controlled sentence, compile the result and find a case where the answers differ. Try the reverse direction by generating Hebrew clauses directly from the lost-property book.
+
 ## Open up a definition
 
 ```sh
@@ -279,4 +281,4 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 
 The [evidence guide](docs/book-review.md) gives examples where fluent wording or missing evidence can conceal a modeling choice. [Inspect the record](docs/books.md#inspecting-the-record) with `audit`, reopen selected facts together with `reopen` or check a computed result against a finite type with `value ... --into`.
 
-Run `bash checks/stability.sh` for the Lean tests, the [22 source cases](cases/README.md), the runner checks and amendment replays. Add `--legacy` for the archived comparison, `--reader` for replay and browser checks, `--external` for the [SQLite pilot](examples/calendar/README.md#an-independent-calculation) or `--research` for the judgment, population, access, interaction, invariance, bitset, observation, solver, diagram and confidence experiments. Use `--all` to include those four groups. With a separate lawbook checkout, `--israel PATH` adds the pinned civil-law comparison. See the [prerequisites](docs/roadmap.md#0--reproduce-the-baseline) and the [separate external GDL check](experiments/interaction/README.md#compare-with-an-independent-gdl-engine).
+Run `bash checks/stability.sh` for the Lean tests, the [22 source cases](cases/README.md), the runner checks and amendment replays. Add `--legacy` for the archived comparison, `--reader` for replay and browser checks, `--external` for the [SQLite pilot](examples/calendar/README.md#an-independent-calculation) or `--research` for the drafting, judgment, population, access, interaction, invariance, bitset, observation, solver, diagram and confidence experiments. Use `--all` to include those four groups. With a separate lawbook checkout, `--israel PATH` adds the pinned civil-law comparison. See the [prerequisites](docs/roadmap.md#0--reproduce-the-baseline) and the [separate external GDL check](experiments/interaction/README.md#compare-with-an-independent-gdl-engine).

@@ -1,0 +1,11 @@
+language | en | he
+role b Board | the board | הוועדה
+role m Motion | the motion | ההצעה
+role w1 Person | person A | אדם א
+value Dan | Dan | דן
+member(person:Person, board:Board) | $(person) sits on $(board) | $(person) חבר ב$(board)
+supported(motion:Motion, voter:Person) | $(voter) supported $(motion) | $(motion) נתמכת בידי $(voter)
+signed(signatory:Person, motion:Motion) | $(signatory) signed $(motion) | $(signatory) חתם על $(motion)
+adopted(m:Motion, b:Board) | $(b) adopted $(m) | $(b) קיבלה את $(m)
+subject supported | 2 | 1
+subject signed | 1 | 1

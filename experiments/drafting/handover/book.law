@@ -1,0 +1,26 @@
+# A fictional conduct test. The question supplies the finder and item.
+type Person = Ada, Ari, Bo, Cy
+type Item = Ring, Watch
+
+input owner(item:Item,person:Person) closed
+input handover(item:Item,sender:Person,recipient:Person) closed
+input notified(sender:Person,item:Item,recipient:Person) closed
+category handover = Event
+category notified = Event
+
+vary owner(Ring,Ari) = ownerA
+vary owner(Ring,Bo) = ownerB
+vary handover(Ring,Ada,Ari) = gaveA
+vary handover(Ring,Ada,Bo) = gaveB
+vary notified(Ada,Ring,Ari) = toldA
+vary notified(Ada,Ring,Bo) = toldB
+
+# A bystander did both things. The finder did both for a different item.
+yes handover(Ring,Cy,Ari)
+yes notified(Cy,Ring,Ari)
+yes owner(Watch,Ari)
+yes handover(Watch,Ada,Ari)
+yes notified(Ada,Watch,Ari)
+
+define met(finder:Person,i:Item)
+category met = Conduct

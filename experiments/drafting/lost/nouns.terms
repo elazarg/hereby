@@ -1,0 +1,5 @@
+language | en | he
+one owner.p | an owner of $(i) | אחד מבעלי $(i)
+name owner.p | owner | אדם
+singular owner.p | owner of $(i) | בעלים של $(i)
+plural owner.p | owners of $(i) | בעלי $(i)

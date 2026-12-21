@@ -1,0 +1,5 @@
+language | en | he
+one member.person | a member of $(board) | אחד מחברי $(board)
+name member.person | member | חבר
+singular member.person | member of $(board) | חבר של $(board)
+plural member.person | members of $(board) | חברי $(board)

@@ -1,0 +1,27 @@
+# Fictional standing orders. Dan's signature has a special effect.
+type Person = Ari, Bo, Cy, Dan
+type Motion = M, N
+type Board = East, West
+
+input member(person:Person,board:Board) closed
+input supported(motion:Motion,voter:Person) closed
+input signed(signatory:Person,motion:Motion) closed
+category signed = Event
+vary member(Ari,East) = seatedA
+vary member(Bo,East) = seatedB
+vary supported(M,Ari) = backedA
+vary supported(M,Bo) = backedB
+vary signed(Ari,M) = signedA
+vary signed(Bo,M) = signedB
+vary signed(Dan,M) = signedD
+
+# A different panel member supports and signs, on a different board.
+yes member(Cy,West)
+yes supported(M,Cy)
+yes signed(Cy,M)
+yes supported(N,Ari)
+yes supported(N,Bo)
+yes signed(Dan,N)
+
+define adopted(m:Motion,b:Board)
+category adopted = Event

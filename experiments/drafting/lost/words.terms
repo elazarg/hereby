@@ -1,0 +1,35 @@
+language | en | he
+role p Person | the person | האדם
+role i Item | the lost item | האבדה
+role sender Person | the sender | המוסר
+role recipient Person | the recipient | המקבל
+role finder Person | the finder | המוצא
+role occupier Person | the occupier | בעל הרשות
+role authority Institution | the authority | הרשות
+noun role authority | singular | definite
+noun role i | singular | definite
+value IsraelPolice | the Israel Police | משטרת ישראל
+owner(i:Item, p:Person) | $(p) is an owner of $(i) for the purposes of this law | $(p) נחשב לבעל $(i) לעניין חוק זה
+title_holder(i:Item, p:Person) | $(p) holds title to $(i) | $(i) בבעלות $(p)
+entitled_to_possess(i:Item, p:Person) | $(p) is entitled to possess $(i) | $(p) זכאי להחזיק ב$(i)
+returned_to(sender:Person, i:Item, recipient:Person) | $(sender) returned $(i) to $(recipient) | $(sender) השיב את $(i) לידי $(recipient)
+handover(item:Item, sender:Person, recipient:Person) | $(sender) handed $(item) to $(recipient) | $(sender) מסר את $(item) לידי $(recipient)
+returned_to_any(sender:Person, i:Item) | $(sender) returned $(i) to at least one of its owners | $(sender) השיב את $(i) לאחד מבעליה לפחות
+returned_to_all(sender:Person, i:Item) | $(sender) returned $(i) to all its owners | $(sender) השיב את $(i) לכל בעליה
+original_finder(i:Item, finder:Person) | $(finder) found and took possession of $(i) | $(finder) מצא ונטל את $(i)
+reported(reporter:Person, item:Item, recipient:Institution) | $(reporter) reported finding $(item) to $(recipient) | $(reporter) מסר ל$(recipient) הודעה על מציאת $(item)
+finder_reported(finder:Person, i:Item, authority:Institution) | $(finder) notified $(authority) of the finding of $(i) | $(finder) הודיע ל$(authority) על מציאת $(i)
+subject original_finder | 2 | 2
+subject reported | 1 | 1
+occupier_request(occupier:Person, i:Item, finder:Person) | $(occupier) demanded delivery of $(i) from $(finder) under section 3 | $(occupier) דרש מאת $(finder) למסור לידיו את $(i) כאמור בסעיף 3
+found_on_others_premises(finder:Person, i:Item, occupier:Person) | $(finder) found $(i) on the premises of a different person, $(occupier) | $(finder) מצא את $(i) ברשותו של אדם אחר, הוא $(occupier)
+delivery_request(requester:Person, item:Item, addressee:Person) | $(requester) requested delivery of $(item) from $(addressee) | $(requester) דרש מאת $(addressee) את מסירת $(item)
+must_hand_to_occupier(finder:Person, i:Item, occupier:Person) | $(finder) must deliver $(i) to $(occupier) | $(finder) חייב למסור את $(i) לידי $(occupier)
+finder_duty(finder:Person, i:Item) | $(finder) owes the duty under section 2(a) for $(i) | על $(finder) חלה החובה שבסעיף 2(א) לעניין $(i)
+abandoned_for_value(i:Item) | the low-value exception applies to $(i) | חל החריג בשל מיעוט שוויה של $(i)
+!abandoned_for_value(i:Item) | the low-value exception does not apply to $(i) | לא חל החריג בשל מיעוט שוויה של $(i)
+sale_notice_condition(finder:Person, i:Item) | $(finder) meets the notice condition for the sale of $(i) | $(finder) קיים את תנאי ההודעה לעניין מכירת $(i)
+advance_sale_notice(sender:Person, item:Item, recipient:Institution) | $(sender) gave $(recipient) advance notice of the sale of $(item) | $(sender) הודיע מראש ל$(recipient) על מכירת $(item)
+subject advance_sale_notice | 1 | 1
+authority_request(requester:Institution, item:Item, addressee:Person) | $(requester) demanded delivery of $(item) from $(addressee) | $(requester) דרשה מאת $(addressee) את מסירת $(item)
+!authority_request(requester:Institution, item:Item, addressee:Person) | $(requester) did not demand delivery of $(item) from $(addressee) | $(requester) לא דרשה מאת $(addressee) את מסירת $(item)

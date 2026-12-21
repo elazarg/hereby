@@ -1,0 +1,5 @@
+language | en | he
+one owner.person | an owner of $(item) | אחד מבעלי $(item)
+name owner.person | owner | אדם
+singular owner.person | owner of $(item) | בעלים של $(item)
+plural owner.person | owners of $(item) | בעלי $(item)

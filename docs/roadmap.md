@@ -18,7 +18,7 @@ The [default](../checks/stability.sh) builds the executable, runs Lean, [command
 | `--legacy` | [Relational comparison](kernel.md#what-we-compare) | The archived Lake project in this checkout |
 | `--reader` | Components, independent snapshot and [source replay](../checks/README.md#replay-the-source-questions), [overtime edition](../examples/edition/README.md), local [reader](../views/README.md), exploration and interviews | Node, Playwright and Chromium. Use `CHROMIUM` to select a compatible executable. |
 | `--external` | Independent calendar comparison | Python with SQLite date modifiers `floor` and `ceiling` |
-| `--research` | SAT backend tests, judgments, populations, access, interaction, invariance, bitsets, observations, scale, diagrams and confidence | GNU `timeout`, CaDiCaL from the pinned toolchain and `flock` for incremental builds |
+| `--research` | SAT backend tests, bilingual drafting, judgments, populations, access, interaction, invariance, bitsets, observations, scale, diagrams and confidence | Python 3.10 or newer, GNU `timeout`, CaDiCaL from the pinned toolchain and `flock` for incremental builds |
 | `--all` | All four groups above | Their combined requirements |
 | `--israel PATH` | [Pinned civil-law client](../examples/issues/README.md) | Separate local Git repository at `PATH`. Add explicitly even with `--all`. |
 

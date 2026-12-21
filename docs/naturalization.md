@@ -179,6 +179,15 @@ tests whether an author can choose constructions directly. Its decision
 criteria and reasons for rejecting mandatory parts of speech are recorded
 there. The experiment can end without changing this plan.
 
+An initial comparison recovered the same nine Hebrew grounds from an
+existing book and from a controlled draft. In a separate test a swapped
+sender and recipient survived round trips through both the experimental
+grammar and the existing controlled publisher. A separating case caught
+it. Keep the checked vocabulary and test a reversal
+of each pair of confusable roles. The trial gives us a reason to share
+constructions between reading and editing. Whether an author makes fewer
+mistakes with this notation remains open.
+
 ### 1. Agree on what each sentence has to preserve
 
 Start with an event, a finding about a claim and a counted condition.

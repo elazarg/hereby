@@ -56,6 +56,7 @@ if "$external"; then
   python3 -B examples/calendar/compare.py --check
 fi
 if "$research"; then
+  python3 -B experiments/drafting/check.py
   lake env lean -DautoImplicit=false -DwarningAsError=true experiments/judgments/Majority.lean
   python3 -B experiments/judgments/check.py
   python3 -B experiments/populations/check.py

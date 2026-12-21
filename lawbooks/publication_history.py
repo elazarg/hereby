@@ -1,10 +1,12 @@
-"""Read-only checks for a lawbook published as one Git commit per event.
+"""Replay and verification for a lawbook published as one Git commit per event.
 
 Each ordered event is (local metadata, original message bytes, path -> bytes).
 A repeated file may be unchanged. None denotes an explicit removal.
 """
+from datetime import datetime
 from difflib import SequenceMatcher
 from pathlib import Path
+import os
 import re
 import subprocess
 
@@ -84,3 +86,66 @@ def changes(old, new):
     left, right = index(old), index(new)
     return [dict(id=key, parts=paragraph_diff(left.get(key), right.get(key)))
             for key in dict.fromkeys([*right, *left]) if left.get(key) != right.get(key)]
+
+
+def replay(repository, events, stamp, *, expected_tip=None):
+    """Build a fresh register. stamp(metadata) returns name, email and recording time.
+
+    Use a disposable destination. Failure can leave a partial repository for
+    inspection. Only a successful return identifies a verified reconstruction.
+    """
+    if any(k in os.environ for k in (
+            "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE",
+            "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE")):
+        raise ValueError("Replay requires an independent Git environment")
+    if expected_tip is not None and not re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", expected_tip):
+        raise ValueError("Expected a full release commit ID")
+
+    events = [(info, message, dict(files)) for info, message, files in events]
+    if not events:
+        raise ValueError("Empty publication journal")
+    records = []
+    for metadata, message, files in events:
+        name, email, recorded = stamp(metadata)
+        if not name or not email or datetime.fromisoformat(recorded).tzinfo is None:
+            raise ValueError("Expected a recording identity and time with offset")
+        if not isinstance(message, bytes) or not message or not files:
+            raise ValueError("Expected a publication message and files")
+        for path, body in files.items():
+            if (path.is_absolute() or not path.parts or ".." in path.parts
+                    or any(part.casefold() in {".git", ".gitattributes"} for part in path.parts)
+                    or body is not None and not isinstance(body, bytes)):
+                raise ValueError(f"Invalid publication file {path}")
+        records.append((message, files, name, email, recorded))
+
+    repo = Path(repository)
+    repo.mkdir(mode=0o700)
+
+    def git(*args, **kwargs):
+        return subprocess.check_output(["git", "--literal-pathspecs", "-C", repo, *args], **kwargs)
+
+    algorithm = "sha256" if expected_tip and len(expected_tip) == 64 else "sha1"
+    git("init", "-q", "-b", "main", f"--object-format={algorithm}")
+    for message, files, name, email, recorded in records:
+        for path, body in files.items():
+            dest = repo / path
+            if any((repo / part).is_symlink() for part in (path, *path.parents)):
+                raise ValueError(f"Symlink in publication path {path}")
+            if body is None:
+                dest.unlink()
+            else:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(body)
+        git("add", "--", *files)
+        env = os.environ.copy()
+        for role in ("AUTHOR", "COMMITTER"):
+            env[f"GIT_{role}_NAME"] = name
+            env[f"GIT_{role}_EMAIL"] = email
+            env[f"GIT_{role}_DATE"] = recorded
+        git("commit", "-q", "--cleanup=verbatim", "--file=-", input=message, env=env)
+
+    tip = git("rev-parse", "HEAD").decode().strip()
+    if expected_tip is not None and tip != expected_tip:
+        raise ValueError(f"Rebuilt {tip}, expected {expected_tip}")
+    verified_history(repo, events, tip)
+    return tip

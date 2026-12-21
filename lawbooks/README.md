@@ -19,6 +19,29 @@ The function checks the entire sequence before returning it. It follows the chos
 
 The adapter supplies event order, source authentication, publication dates, exact filenames, decoding and metadata. A pinned commit identifies a release. Independently reproducing the exact commit IDs also requires the original authorship and recording metadata. The check says nothing about the legal effect of publication or the accuracy of a reading.
 
+## Rebuilding a release
+
+Use `replay` for a journal recorded by a single identity per event, with the author and committer sharing a timestamp. The callback reads the local metadata. It supplies the Git name, email and recording time in ISO format with an explicit UTC offset. The recording time can differ from enactment, publication and commencement.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from publication_history import replay
+
+def recording(metadata):
+    return "Example Register", "register@example.invalid", metadata["time"]
+
+with TemporaryDirectory() as directory:
+    tip = replay(Path(directory) / "register", events, recording,
+                 expected_tip=release_commit)
+```
+
+Supply a full commit ID from a trusted release record for a historical reconstruction. This checks recording metadata as well as the chain of snapshots and messages. When preparing a new release, omit `expected_tip` and compare the returned ID to an independently assembled candidate. Replay uses SHA-1 by default and selects SHA-256 for a 64-digit pin. Every successful replay also passes `verified_history`.
+
+Use a fresh destination outside your working books. Replay creates an independent Git repository on `main`, with no remote configured by the tool. It runs ordinary Git hooks. A failed run can leave a partial checkout for inspection. Keep only successful results. Use trusted inputs, Git configuration and hooks. Paths must be relative, with no traversal, symlinks, Git control directories or `.gitattributes`. Use a regular file tree on a case-sensitive filesystem. Each event must change at least one file.
+
+Reconstruction has no authority to publish. The custodian still decides which release to trust, whether earlier publications may be corrected and who may update the official register. A book with signed commits or separate author and committer details can use the read-only checker independently.
+
 ## Comparing sections
 
 `changes(old, new)` accepts two lists of sections with an `id`, a `title` and a `body` of paragraph strings. IDs must be unique within each edition. The output lists changed sections in new order, followed by removals. Concatenating spans marked `=` and `-` recovers the old text. Using `=` and `+` recovers the new text. Paragraphs are joined with two newlines.

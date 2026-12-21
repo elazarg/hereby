@@ -5,18 +5,26 @@ import subprocess
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from publication_history import changes, verified_history
+from publication_history import changes, replay, verified_history
 
 
-def check(root):
+def stamp(info):
+    return "Example Register", "register@example.invalid", info["time"]
+
+
+def check(base):
+    root = base / "original"
+    root.mkdir()
+
     def git(*args):
         env = os.environ.copy()
         for role in ("AUTHOR", "COMMITTER"):
+            env[f"GIT_{role}_DATE"] = "2024-03-04T14:00:00-03:30"
             env[f"GIT_{role}_NAME"] = "Example Register"
             env[f"GIT_{role}_EMAIL"] = "register@example.invalid"
         return subprocess.check_output(["git", "-C", root, *args], env=env).decode().strip()
 
-    git("init", "-q", "-b", "main")
+    git("init", "-q", "-b", "main", "--object-format=sha1")
     events = []
 
     def publish(title, files):
@@ -29,7 +37,7 @@ def check(root):
                 dest.write_bytes(value)
         git("add", "--all")
         git("commit", "-q", "-m", title)
-        events.append(({}, (title + "\n").encode(), files))
+        events.append(({"time": "2024-03-04T14:00:00-03:30"}, (title + "\n").encode(), files))
 
     left, right = Path("port/notice.txt"), Path("public/avis.txt")
     publish("Notice", {left: b"Tell the port.\n"})
@@ -41,6 +49,32 @@ def check(root):
     assert len(verified_history(root, events)) == 4
     assert verified_history(root, events[:1], first) == [(first, events[0])]
     case = TestCase()
+    tip = git("rev-parse", "HEAD")
+    copy = base / "another register"
+    assert replay(copy, iter(events), stamp, expected_tip=tip) == tip
+    assert (copy / left).read_bytes() == b"Tell the city.\n"
+    assert not (copy / right).exists()
+    assert not subprocess.check_output(["git", "-C", copy, "remote"])
+    with case.assertRaises(FileExistsError):
+        replay(root, events, stamp)
+    assert (root / left).read_bytes() == b"Unpublished change"
+    with case.assertRaisesRegex(ValueError, "Rebuilt"):
+        replay(base / "wrong-time", events[:1],
+               lambda _: stamp({"time": "2024-03-04T14:00:01-03:30"}),
+               expected_tip=first)
+    with case.assertRaisesRegex(ValueError, "offset"):
+        replay(base / "no-zone", [({"time": "2024-03-04"}, *events[0][1:])], stamp)
+    for path in [Path("../outside"), base.resolve() / "outside", Path(".Git/config"),
+                 Path("sub/.git/hooks/x"), Path(".gitattributes"), Path(".")]:
+        with case.assertRaisesRegex(ValueError, "Invalid publication file"):
+            replay(base / "unsafe", [(*events[0][:2], {path: b"x"})], stamp)
+    assert not (base / "unsafe").exists()
+    literal = Path(":(glob)two/levels/*")
+    replay(base / "literal", [(*events[0][:2], {literal: b"raw\0bytes"})], stamp)
+    assert (base / "literal" / literal).read_bytes() == b"raw\0bytes"
+    with case.assertRaisesRegex(ValueError, "Rebuilt"):
+        replay(base / "wrong-text", [(events[0][0], b"Notice amended\n", events[0][2])],
+               stamp, expected_tip=first)
     for problem in [events[:-1], events[::-1], [*events, events[-1]]]:
         with case.assertRaises(ValueError):
             verified_history(root, problem)
@@ -59,7 +93,7 @@ def check(root):
             [original["title"], *original["body"]])
     with case.assertRaises(ValueError):
         changes([a, a], [b])
-    print("Publication history · pin, repeated file, joint amendment, removal, mismatches and section alignment.")
+    print("Publication history · reconstruction, pin, repeated file, joint amendment, removal, mismatches and section alignment.")
 
 
 if __name__ == "__main__":

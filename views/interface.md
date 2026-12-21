@@ -74,3 +74,27 @@ Mounting replaces the target element. Supply a new target for the next mount. Th
 - A language can supply a layout adapter under `layouts[language]` at creation. Its `blocks` method receives the checked blocks, edition and naming helpers. Its optional `annotate` method receives a block, a rendered cell and the standard annotation callback. Preserve block order, origins and kinds. Check referents and recoverability separately. Preserving paragraph identity alone cannot establish that a rewritten sentence is faithful.
 
 The component exporter assembles explicitly named sections and modules. A host never needs to search the collection template for a CSS selector or copy part of a JavaScript function. Run `python3 -B checks/reader.py --collection --browser` with Playwright and Chromium installed to exercise the packaged interface.
+
+## Read a fragment without a case
+
+`law structure BOOK` emits the parsed rule tree. Use this for a library or a statute with unfilled roles, missing type rosters or references to other books. It runs the same source reader as `law source`. An invalid sentence still fails. A successful parse establishes no claim about linking, type correctness, truth or the availability of an answer. The command does not choose a sample case, supply unknown facts, expand assignments or export an executable model. Normal serialization limits apply to each document.
+
+```sh
+.lake/build/bin/law structure books/watch.law
+```
+
+The UTF-8 JSON object has format `hereby.structure/1`. It carries four fields.
+
+- `inputs` lists names, ordered role bindings and modes (`required`, `open`, `closed`). A binding is a pair of name and sort. An anonymous input column has an empty name.
+- `relations` lists names, bindings, optional coverage calls and ordered alternative clauses. Each clause has a distinct position, a label, witness bindings and a body. Preserve the entire label even when the reader shows only a citation.
+- `assumptions` contains formula trees. `declarations` holds the remaining canonical notation, including domains, categories, sort declarations and evidence.
+
+Every node is an array starting with a tag. For example, the body of the watch rule is
+
+```json
+["compare","=",["count","k","Keeper",["call","assigned",[["role","k"]]]],["value","1"]]
+```
+
+The [encoder](../LawCLI/Structure.lean) specifies the order of fields for each constructor. Keep role references distinct from constants and introduce bindings in the scope of their bodies. Preserve the difference between an absent source list and an empty list in an alternative. A label or name containing “or” is one string. Only an `or` node introduces disjunction.
+
+A publisher supplies edition identity, source anchors and language conventions. Store the exact input separately for comparison. The syntax tree cannot recover comments, original spacing or publication history. A renderer can offer links to local definitions and show unresolved external calls explicitly. Interactive questions can use a separate [explorer export](#try-one-book) from a fully assembled case.

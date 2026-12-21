@@ -212,6 +212,8 @@ In [mandate](../books/mandate.law) either Route A or Route B supports review on 
 
 ## Asking questions
 
+For reading alone, [`law structure BOOK`](../views/interface.md#read-a-fragment-without-a-case) exposes the parsed conditions, roles and clause labels even when the record or supporting definitions are missing. Use a linked book with an explicit record for the queries below.
+
 Run `lake build` and set `law=.lake/build/bin/law`. All names in a question refer to the book's own vocabulary. A book can be a single file or a [manifest of definitions and evidence](definitions.md) ending in `.parts`. For `transcribe`, expand the manifest with `source` first.
 
 ```sh

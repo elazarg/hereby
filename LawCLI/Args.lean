@@ -8,6 +8,7 @@ law publish BOOK LANGUAGE TERMS [--style STYLE]
 law inspect BOOK LANGUAGE TERMS [--style STYLE | --styles]
 STYLE = explicit, direct, compact or a comma-separated subset of negatives,headings,coordination
 law source BOOK
+law structure BOOK
 law explore BOOK
 law readings BOOK [--json]
 law readings BOOK [BOOK ...] --on 'result(args)' [--issue ID ...] [--json]

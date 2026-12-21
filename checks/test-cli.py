@@ -118,12 +118,45 @@ def exercise(law, against, line):
     return out
 
 
+def check_structure(law):
+    # No roster, no facts and no external definition. Reading the syntax must
+    # neither invent a record nor require a linked executable interpretation.
+    with tempfile.TemporaryDirectory() as tmp:
+        book = Path(tmp) / "fragment.law"
+        book.write_text("""input released(Person, Item) open
+define due(x:Person) when covered(x)
+  under "A or B" for y:Item if not released(x,y) and outside(@A,x)
+""")
+        def read():
+            return subprocess.run([law, "structure", book], capture_output=True, timeout=10)
+        result = read()
+        assert result.returncode == 0 and not result.stderr, result.stderr
+        data = json.loads(result.stdout)
+        assert data["format"] == "hereby.structure/1" and not data["declarations"].strip()
+        assert data["inputs"][0]["mode"] == "open"
+        relation, = data["relations"]
+        assert relation["roles"] == [["x", "Person"]]
+        assert relation["coverage"] == ["call", "covered", [["role", "x"]]]
+        clause, = relation["clauses"]
+        assert clause["label"] == "A or B" and clause["witnesses"] == [["y", "Item"]]
+        assert clause["body"] == ["and", ["not", ["call", "released", [["role", "x"], ["role", "y"]]]],
+                                 ["call", "outside", [["value", "A"], ["role", "x"]]]]
+        book.write_text("define broken(\n")
+        result = read()
+        assert result.returncode and result.stderr and not result.stdout
+    watch = json.loads(subprocess.check_output([law, "structure", "books/watch.law"], cwd=ROOT))
+    assert watch["relations"][0]["clauses"][0]["body"] == [
+        "compare", "=", ["count", "k", "Keeper", ["call", "assigned", [["role", "k"]]]], ["value", "1"]]
+    assert "vary assigned(Bo) = not shift" in watch["declarations"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--against", type=Path, help="compare both streams byte for byte with another law executable")
     args = parser.parse_args()
     against = args.against.resolve() if args.against else None
     law = ROOT / ".lake/build/bin/law"
+    check_structure(law)
     lines = MATRIX.splitlines()
     comparisons = {}
     for line in lines:

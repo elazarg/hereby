@@ -1,0 +1,13 @@
+define personal(actor:Actor,matter:Matter)
+define occurred(matter:Matter)
+define via(party:Party,matter:Matter,actor:Actor)
+define attributed(party:Party,matter:Matter)
+
+define performer(a:Actor,m:Matter)
+  under "Only actual performers, regardless of credit" if (personal(a,m) and count d:Detail (act(a,m,d)) > 0) or (not personal(a,m) and every d:Detail (not act(a,m,d)))
+define occurrence(m:Matter)
+  under "Occurrence requires only an act" if (occurred(m) and some a:Actor (some d:Detail (act(a,m,d)))) or (not occurred(m) and every a:Actor (every d:Detail (not act(a,m,d))))
+define link(p:Party,m:Matter,a:Actor)
+  under "Each attribution uses one matching act" if (via(p,m,a) and personal(a,m) and some d:Detail (act(a,m,d) and counts_for(a,m,d,p))) or (not via(p,m,a) and every d:Detail (not act(a,m,d) or not counts_for(a,m,d,p)))
+define exact(p:Party,m:Matter)
+  under "One qualifying pair suffices and no other credit arises" if (attributed(p,m) and occurred(m) and some a:Actor (some d:Detail (act(a,m,d) and counts_for(a,m,d,p)))) or (not attributed(p,m) and every a:Actor (every d:Detail (not act(a,m,d) or not counts_for(a,m,d,p))))

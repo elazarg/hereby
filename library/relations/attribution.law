@@ -1,0 +1,21 @@
+# Matter identifies the question under review. Detail keeps different
+# attempts, recipients or capacities apart within that matter.
+input act(actor:Actor,matter:Matter,detail:Detail)
+category act = Event
+input counts_for(actor:Actor,matter:Matter,detail:Detail,party:Party)
+
+define personal(actor:Actor,matter:Matter)
+  under "Act by this actor" for detail:Detail if act(actor,matter,detail)
+category personal = Event
+define occurred(matter:Matter)
+  under "Some actor performed the act" for actor:Actor if personal(actor,matter)
+category occurred = Event
+
+# The policy can credit someone else, several parties or no one.
+# Even a person's own act needs the appropriate capacity.
+define via(party:Party,matter:Matter,actor:Actor)
+  under "Credit for this act" for detail:Detail if act(actor,matter,detail) and counts_for(actor,matter,detail,party)
+category via = Conduct
+define attributed(party:Party,matter:Matter)
+  under "Act credited to this party" for actor:Actor if via(party,matter,actor)
+category attributed = Conduct

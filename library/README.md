@@ -19,6 +19,7 @@ A shared definition fixes a computation. The importing book specifies what its p
 | [requirements.all@1](relations/requirements.lib) | All members of a nonempty required set acted on the same matter | The required roster and evidence for one mode of participation |
 | [delivery.directed@1](relations/delivery.lib) | Dispatch and receipt by the addressee of the same item in the same event | Event identities, parties, items and evidence of dispatch, direction and receipt |
 | [conduct.directed@1](relations/conduct.lib) | An act for the subject with a matching actor and recipient, exactly at or by a time | The permitted pairs for each subject, dated acts and the choice of cutoff |
+| [conduct.attribution@1](relations/attribution.lib) | Occurrence, personal action and credit through a matching act | Which acts qualify, their distinguishing details and whom each counts for |
 | [possession.snapshot@1](relations/possession.lib) | Holding with entitlement and holding as owner with title, at one identified observation | The holder, item and time for each review, and separate evidence of all four conditions |
 | [time.transition@1](time/transition.lib) | Before or on/after a unique cutoff, with a separate identification test | One observation and transition per subject on the same numeric scale |
 | [order.strict@1](order.lib) | Strict ascending order on a numeric scale | The scale, the timestamps and the choice of events |
@@ -94,6 +95,35 @@ Each parameter needs one explicit binding, even when the spellings coincide. A b
 The alias belongs to the importing book. It qualifies local domains, outputs and labels. Reusing a template twice under different aliases gives independent labels, so `--without 'vote.Strict majority'` disables that instance alone. Clients can mention qualified names in rules, queries and contracts. A matching `supply` can connect an existing named input to an imported definition. All rules ultimately enter the same type checker, grounding and dependency schedule. Binding a parameter cannot make an invalid cycle executable.
 
 The optional `expect` checks the declared identity when loading a file. Change the version when changing the formal definition or its promises. Within an assembly and across the books passed to `concepts`, the checker compares the formal parameters, parsed rules and contracts of identical IDs before substitution. It ignores paths, comments and wording. Even a renamed clause can change a repeal question, so it counts as a change here. This check is local to the compared files. There is no global registry, authenticity check or proof of equivalence of differently written rules. Keep the sources under version control.
+
+### Match different field names and orders
+
+The [filing book](../examples/relations/attribution/filing.parts) lists
+the file first. The library lists the actor first. The local author can
+specify exactly how the two signatures correspond.
+
+```text
+bind credit.act filed fields matter:file actor:filer detail:attempt
+bind credit.counts_for represents fields party:applicant matter:file actor:filer detail:attempt
+```
+
+Write each pair as `formal:local` in **the provider's order**. This
+turns the call `act(a,m,d)` into `filed(m,a,d)`. Check the result with
+`source`. The mapping is also visible in `concepts` and
+`structure BOOK --origins`. Omitting `fields` retains the original check
+on position, sort and any declared name.
+
+Both signatures must be fully named for a mapping. Use every field once.
+Categories, modes and sorts still have to agree. A map affects every
+occurrence of that input in the rules and contract, including guards and
+aggregates. Context keys are added separately at the front. Supply the
+wording in the importing book as for a contextual use. If a field must
+be fixed, dropped or computed, define that transformation as a local rule.
+
+The [direction test](../examples/relations/attribution/open.contract)
+checks a promise the type checker cannot make. Applicant and filer may
+both be people, so even a complete, well-typed correspondence can give
+the wrong person credit. Make at least one case distinguish those roles.
 
 ## Carry the context through a shared definition
 

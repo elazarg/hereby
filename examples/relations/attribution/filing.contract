@@ -1,0 +1,8 @@
+define first()
+  under "A filing without authority still occurred" if credit.occurred(@licence) and credit.personal(@Ada,@licence) and not credit.personal(@Bo,@licence)
+define agency()
+  under "Bo depends solely on authority for the licence" if (authorised(@Bo,@licence,@Ada) and duty.met(@Bo,@licence)) or (not authorised(@Bo,@licence,@Ada) and duty.unmet(@Bo,@licence))
+define personal_capacity()
+  under "Ada cannot use the first filing to satisfy her own duty" if (filed(@licence,@Ada,@retry) and duty.met(@Ada,@licence)) or (not filed(@licence,@Ada,@retry) and duty.unmet(@Ada,@licence))
+define voluntary()
+  under "Bo gets credit for the appeal without a duty" if credit.via(@Bo,@appeal,@Ada) and not duty.met(@Bo,@appeal) and not duty.unmet(@Bo,@appeal)

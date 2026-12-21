@@ -1,0 +1,8 @@
+book open.law
+use ../../../library/relations/attribution.lib as credit expect conduct.attribution@1
+bind credit.Actor Person
+bind credit.Matter File
+bind credit.Detail Attempt
+bind credit.Party Person
+bind credit.act filed fields matter:file actor:filer detail:attempt
+bind credit.counts_for represents fields party:applicant matter:file actor:filer detail:attempt

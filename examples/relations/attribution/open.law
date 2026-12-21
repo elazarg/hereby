@@ -1,0 +1,7 @@
+# No local policy. Include self-credit, multiple parties and no credit.
+type Person = Ada, Bo
+type File = licence, appeal
+type Attempt = first, retry
+input filed(file:File,filer:Person,attempt:Attempt) open
+category filed = Event
+input represents(applicant:Person,file:File,filer:Person,attempt:Attempt) open

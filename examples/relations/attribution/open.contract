@@ -1,0 +1,4 @@
+# Same names and same sorts for two different people. Check the local
+# direction of credit independently of the library's checks on its ports.
+define direction(p:Person,f:File,a:Person)
+  under "This applicant and this filer on the same attempt" if (credit.via(p,f,a) and some t:Attempt (filed(f,a,t) and represents(p,f,a,t))) or (not credit.via(p,f,a) and every t:Attempt (not filed(f,a,t) or not represents(p,f,a,t)))

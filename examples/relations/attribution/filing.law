@@ -1,0 +1,18 @@
+type Person = Ada, Bo
+kind Person = Entity
+role Filer = Person
+role Applicant = Person
+type File = licence, appeal
+type Attempt = first, retry
+
+# Each attempt can have instructions even if never submitted.
+input filed(file:File,filer:Filer,attempt:Attempt) closed
+category filed = Event
+input instructions(filer:Filer,file:File,attempt:Attempt,applicant:Applicant) closed
+input authorised(applicant:Applicant,file:File,filer:Filer) closed
+input required(party:Applicant,file:File) closed
+category required = Obligation
+
+define represents(applicant:Applicant,file:File,filer:Filer,attempt:Attempt)
+  under "Personal capacity" if instructions(filer,file,attempt,applicant) and applicant = filer
+  under "Authority for this file" if instructions(filer,file,attempt,applicant) and authorised(applicant,file,filer)

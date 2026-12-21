@@ -1,0 +1,6 @@
+# A hypothetical additional question. Keep the source book's tests of
+# personal return, notice and duty performance exactly as written.
+input appointed(sender:Person,item:Item,recipient:Person,finder:Person) closed
+define on_behalf(sender:Person,item:Item,recipient:Person,finder:Person)
+  under "The finder personally" if original_finder(item,finder) and sender = finder
+  under "Appointed return" if original_finder(item,finder) and appointed(sender,item,recipient,finder)

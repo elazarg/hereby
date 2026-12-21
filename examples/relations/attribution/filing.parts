@@ -1,0 +1,13 @@
+book filing.law
+record register.law
+use ../../../library/relations/attribution.lib as credit expect conduct.attribution@1
+bind credit.Actor Filer
+bind credit.Matter File
+bind credit.Detail Attempt
+bind credit.Party Applicant
+bind credit.act filed fields matter:file actor:filer detail:attempt
+bind credit.counts_for represents fields party:applicant matter:file actor:filer detail:attempt
+use ../../../library/performance.lib as duty expect duty.performance@1 within party:Applicant
+bind duty.Subject File
+bind duty.required required
+bind duty.conforms credit.attributed

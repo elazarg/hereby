@@ -1,0 +1,10 @@
+include ../../parts/lost.parts
+interpretation return.law
+record deputy.law
+use ../../../library/relations/attribution.lib as credit expect conduct.attribution@1
+bind credit.Actor Person
+bind credit.Matter Item
+bind credit.Detail Person
+bind credit.Party Person
+bind credit.act returned_to fields actor:sender matter:i detail:recipient
+bind credit.counts_for on_behalf fields actor:sender matter:item detail:recipient party:finder

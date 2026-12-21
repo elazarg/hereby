@@ -1,6 +1,51 @@
 # Participation, delivery, possession and time
 
-Run `examples/relations/check.sh` after building Law. The script checks the imported contracts with all inputs open, repeats them on specific records and checks the clients' conclusions. Both symbolic backends run the same finite domains. Use `--reference` for just the [role keys](../../library/authoring/README.md) and finite returns example.
+Run `examples/relations/check.sh` after building Law. The script checks the imported contracts with all inputs open, repeats them on specific records and checks the clients' conclusions. Both symbolic backends run the same finite domains. Use `--reference` for the [role keys](../../library/authoring/README.md), attribution and the finite returns example.
+
+## Who acted and whose duty was met?
+
+Ada files a licence application in Bo's name. Each owes a filing. Did
+Ada meet her own duty? Did Bo meet his? The [register](attribution/register.law)
+leaves two things open. Ada might file a second time, this time for
+herself. Bo might have authorized her to file the licence application.
+Authority over his separate appeal is settled.
+
+| Ada files again | Bo authorized this filing | Ada filed | Ada's duty met | Bo's duty met |
+| --- | --- | --- | --- | --- |
+| No | No | Yes | No | No |
+| No | Yes | Yes | No | Yes |
+| Yes | No | Yes | Yes | No |
+| Yes | Yes | Yes | Yes | Yes |
+
+```sh
+law=.lake/build/bin/law
+d=examples/relations/attribution
+"$law" contrast "$d/filing.parts" 'credit.personal(Ada,licence)' 'duty.met(Ada,licence)' 'duty.met(Bo,licence)'
+"$law" concepts "$d/filing.parts" "$d/return.parts"
+"$law" verify "$d/filing.parts" "$d/filing.contract"
+"$law" contrast "$d/return.parts" 'owner_received(מפתח,שמעון)' 'finder_returned_to(מפתח,שמעון)' 'credit.attributed(ראובן,מפתח)'
+```
+
+[Attribution](../../library/relations/attribution.law) keeps the act and
+policy joined on actor, matter and detail. The [filing book](attribution/filing.law)
+uses the attempt as the detail. This stops the first filing combining
+with instructions for the retry. It uses the resulting credit to assess
+the duty. A party may get credit without owing a duty, as Bo does on
+the appeal.
+
+The [second book](attribution/return.parts) extends a lost property
+example with a **hypothetical** question. Would the finder get credit
+if an appointed person returned the key? The detail here is the recipient.
+The appointment has to cover this sender, item, recipient and finder.
+The source book still asks who personally returned the key. The added
+policy makes no claim about what its author meant.
+
+The [open model](attribution/open.law) leaves all 24 input cells open.
+The [check](attribution/check.py) swaps the applicant and filer in a
+copy of the [bindings](attribution/open.parts). The types and the
+library's own contract still pass. The [client contract](attribution/open.contract)
+produces a counterexample because it checks the direction of credit
+against the local record. This is why a shared concept needs a local test.
 
 ## Returning borrowed equipment
 

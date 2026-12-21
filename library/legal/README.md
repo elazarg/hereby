@@ -7,10 +7,16 @@ This is a catalogue of versioned definitions in the [standard library](../README
 | Definition | Shared meaning | Still a local question |
 | --- | --- | --- |
 | [duty.performance@1](../performance.lib) | A duty is met when applicable and satisfied, unmet when applicable and unsatisfied. Neither status applies otherwise. | Who owes what to whom, when to assess it and which acts suffice |
+| [conduct.attribution@1](../relations/attribution.lib) | A party gets credit only through an actual act with the same actor, matter and detail. The performer remains available. | What makes conduct count for someone and whether to use that credit for any particular duty |
 | [duty.compatibility@1](../compatibility.lib) | One candidate act satisfies all applicable duties | Which acts are available and whether several steps count as one act |
 | [evidence.admitted@1](../evidence.lib) | An admitted source supports or opposes a proposition, possibly both across sources | Admission, evidentiary weight and the inference from testimony to fact |
 | [possession.snapshot@1](../relations/possession.lib) | Separate tests for entitled holding and ownership with holding as owner | What establishes possession, entitlement or ownership |
 | [law.search@1](../environment/search.lib) | Search versions within a specified legal environment | Which sources count, coverage, interpretation and the effect of a match |
+
+The [filing and return examples](../../examples/relations/README.md#who-acted-and-whose-duty-was-met)
+use both attribution and performance. Only the filing book uses the
+attributed act to assess the duty. The return example asks about an
+appointment separately and preserves the existing test of personal return.
 
 ## A Hebrew import
 

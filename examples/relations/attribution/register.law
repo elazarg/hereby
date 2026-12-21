@@ -1,0 +1,13 @@
+# This register lists every instruction, filing, mandate and requirement.
+yes required(Ada,licence)
+yes required(Bo,licence)
+yes filed(licence,Ada,first)
+yes instructions(Ada,licence,first,Bo)
+yes instructions(Ada,licence,retry,Ada)
+vary filed(licence,Ada,retry) = resubmitted
+
+# A mandate for the appeal does not authorize a licence filing.
+yes authorised(Bo,appeal,Ada)
+vary authorised(Bo,licence,Ada) = mandate
+yes filed(appeal,Ada,first)
+yes instructions(Ada,appeal,first,Bo)

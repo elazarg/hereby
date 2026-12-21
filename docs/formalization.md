@@ -29,6 +29,11 @@ discharge someone else's duty is a further question. The last two rows
 would disappear if the example assumed the duty applied. The library also
 answers **no** to `finder.unmet` in both rows.
 
+The [attribution example](../examples/relations/README.md#who-acted-and-whose-duty-was-met)
+adds a hypothetical appointment. It separates an event from its credit
+to another party. A further rule decides whether that credit satisfies a
+duty. Each distinction survives use as a premise in another rule.
+
 Try three more comparisons.
 
 ```sh

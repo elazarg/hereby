@@ -1,0 +1,4 @@
+concept conduct.attribution@1
+sorts Actor Matter Detail Party
+rules attribution.law
+contract attribution.contract

@@ -130,18 +130,8 @@ private def Instance.checkBeforeIdentification (i : Instance) (b : Book) : Excep
   if (bindings.map Prod.snd).Nodup then return
   let spec := i.template.contract.getD {}
   let rules := i.template.rules
-  let mut domains := rules.domains
-  let mut sorts := rules.sorts
-  for (formal,actual) in bindings do
-    domains := (formal,← b.domain actual) :: domains
-    if (sorts.lookup formal).isNone then
-      if let some annotation := b.annotation actual then
-        let s := match annotation with
-          | .role _ => SortSpec.kind "Role"
-          | k => k
-        sorts := (formal,s) :: sorts
   let tests := spec.relations.filter (!·.clauses.isEmpty)
-  discard <| {rules with domains, sorts, relations := rules.relations ++ tests}.elaborate
+  {rules with relations := rules.relations ++ tests}.checkRules b i.mapping.sort
 
 def Instance.check (i : Instance) (b : Book) : Except String Unit := do
   i.checkBeforeIdentification b

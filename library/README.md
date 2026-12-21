@@ -73,6 +73,8 @@ The identity and rules are required. Omit `sorts` for a definition with no type 
 
 A formal sort is a parameter. A domain defined with `type` inside the library belongs to that instance. A unit, point or kind annotation on a formal sort requires the client to supply that meaning. Units, categories and constant values retain their spelling across the boundary.
 
+A library can distinguish a `Member` from a `Candidate` and still ask whether they are the same person. In `nominates(member,candidate) and member = candidate`, the call checks the two formal positions and equality compares their identities in the client. This works whether both sorts bind to `Person` or each binds to its own role over `Person`. Reversing the call in either the rule or its contract fails even if the client uses `Person` twice. Two unrelated domains with matching lists of names do not supply a common identity.
+
 Each `input` is a predicate parameter. Anonymous fields require the ordered types to match. Named fields also require the declared role names. A category on a parameter requires the same category from its provider. The default input can bind to either an input or a definition. An explicit `closed` or `open` in the template requires that particular input policy. A contract may refer to these parameters directly. A signature declared separately in the contract requires an exact match.
 
 ## Bind it in a manifest

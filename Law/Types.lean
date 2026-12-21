@@ -144,7 +144,20 @@ def annotations (b : Book) : List (String × SortSpec) :=
     guard (b.sorts.lookup name).isNone
     return (name,← b.annotation name)
 
-private def scope (b : Book) (env vars : Binding) : Except String Binding := do
+/-- Calls use the signature as written. Values, comparisons and units
+    use the client's domains. With no imports these are the same book. -/
+private structure Typing where
+  ports : Book
+  client : Book
+  resolve : String → String
+
+namespace Typing
+
+private def domain (b : Typing) (t : String) := b.client.domain (b.resolve t)
+private def carrier (b : Typing) (t : String) := b.client.carrier (b.resolve t)
+private def measureOf (b : Typing) (t : String) := b.client.measureOf (b.resolve t)
+
+private def scope (b : Typing) (env vars : Binding) : Except String Binding := do
   let mut next := env
   for (x,t) in vars do
     if (next.lookup x).isSome then throw s!"role {x} already bound"
@@ -156,32 +169,32 @@ private def sortOf (env : Binding) (x : String) : Except String String := do
   let some t := env.lookup x | throw s!"unbound role {x}"
   return t
 
-private def argument (b : Book) (env : Binding) (sort : String) : Term → Except String Unit
+private def argument (b : Typing) (env : Binding) (sort : String) : Term → Except String Unit
   | .value v => do
     unless (← b.domain sort).contains v do throw s!"{v} outside {sort}"
   | .role x => do
     let actual ← sortOf env x
     unless actual == sort do throw s!"role {x} has type {actual}, expected {sort}"
 
-private def checkCall (b : Book) (env : Binding) (a : Call) : Except String Unit := do
-  let ss ← b.signature a.name
+private def checkCall (b : Typing) (env : Binding) (a : Call) : Except String Unit := do
+  let ss ← b.ports.signature a.name
   unless ss.length == a.args.length do throw s!"{a.name} expects {ss.length} arguments"
   for ((s,t),i) in (ss.zip a.args).zipIdx do
     (b.argument env s t).mapError fun e => s!"{a.name} argument {i+1} — {e}"
 
 mutual
-private def checkFormula (b : Book) (env : Binding) : Formula → Except String Unit
+private def checkFormula (b : Typing) (env : Binding) : Formula → Except String Unit
   | .call a => b.checkCall env a
   | .applies label a => do
     b.checkCall env a
-    let some r := b.relations.find? (·.name == a.name)
+    let some r := b.ports.relations.find? (·.name == a.name)
       | throw s!"expected a defined relation for {a.name}"
     unless r.clauses.any (·.label == label) do throw s!"no clause {label} for {a.name}"
   | .across _ sources q pairs => do
     if sources == some [] then throw "across needs at least one input"
     for a in sources.getD [] do
       b.checkCall env a
-      unless b.inputs.any (·.name == a.name) do throw s!"across expects an input, found {a.name}"
+      unless b.ports.inputs.any (·.name == a.name) do throw s!"across expects an input, found {a.name}"
     for (x,y) in pairs do
       b.checkCall env x
       b.checkCall env y
@@ -205,7 +218,7 @@ private def checkFormula (b : Book) (env : Binding) : Formula → Except String 
     let r ← inferQuantity b env y
     unless l.comparable r do throw s!"cannot compare {l.render} with {r.render}"
 
-def inferQuantity (b : Book) (env : Binding) : Quantity → Except String Measure
+private def inferQuantity (b : Typing) (env : Binding) : Quantity → Except String Measure
   | .scalar (.role r) => do b.measureOf (← sortOf env r)
   | .scalar (.value v) => do number v; return .literal
   | .measured _ t => b.measureOf t
@@ -222,6 +235,23 @@ def inferQuantity (b : Book) (env : Binding) : Quantity → Except String Measur
   | .sub p q => do Measure.add true (← inferQuantity b env p) (← inferQuantity b env q)
   | .mul p q => do Measure.multiply (← inferQuantity b env p) (← inferQuantity b env q)
 end
+
+end Typing
+
+def inferQuantity (b : Book) (env : Binding) : Quantity → Except String Measure :=
+  Typing.inferQuantity ⟨b,b,id⟩ env
+
+/-- Check calls before a binding can erase a difference between argument
+    types. Equality still asks whether the two values can be compared.
+    Only elaborating the assembled book produces a CheckedBook. -/
+def checkRules (ports client : Book) (resolve : String → String) : Except String Unit := do
+  let b : Typing := ⟨ports,client,resolve⟩
+  for r in ports.relations do
+    let head ← b.scope [] r.roles
+    if let some a := r.coverage then b.checkCall head a
+    for c in r.clauses do
+      let check := do b.checkFormula (← b.scope head c.witnesses) c.body
+      check.mapError fun e => s!"{r.name} under {c.label} — {e}"
 
 /-- Inspect an interface even when the required facts have yet to arrive. -/
 def elaborate (b : Book) : Except String CheckedBook := do
@@ -247,13 +277,8 @@ def elaborate (b : Book) : Except String CheckedBook := do
   for i in b.inputs do
     i.checkRoles
     for t in i.sorts do discard <| b.domain t
-  for r in b.relations do
-    let head ← b.scope [] r.roles
-    if let some a := r.coverage then b.checkCall head a
-    for c in r.clauses do
-      let check := do checkFormula b (← b.scope head c.witnesses) c.body
-      check.mapError fun e => s!"{r.name} under {c.label} — {e}"
-  let record := {b with relations := []}
+  b.checkRules b id
+  let record : Typing := ⟨{b with relations := []},b,id⟩
   for (a,_) in b.evidence do
     unless b.inputs.any (·.name == a.name) do throw s!"not an input {a.name}"
     record.checkCall [] ⟨a.name,a.args.map Term.value⟩

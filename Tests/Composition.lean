@@ -229,8 +229,42 @@ define eligible(x:Member,y:Candidate)
   bad (collapsed (← get (Text.readContract "define eligible(x:Candidate,y:Member)")))
     "signature mismatch for contract output eligible"
 
+/-- A personal nomination tests identity across two roles. Preserving
+    that test must not also license a transposed call. Check a clause
+    and a quantified contract before substitution, then run both. -/
+private def samePerson : IO Unit := do
+  let rules := "input nominates(x:Member,y:Candidate)
+define personal(x:Member,y:Candidate)
+  under Own if nominates(x,y) and x = y"
+  let property := "define exact()
+  under Sound if every x:Member (every y:Candidate (not personal(x,y) or (x = y and nominates(x,y))))"
+  let make := fun (src spec m c declarations : String) => do
+    let t : Library.Template := {
+      identity := "nomination@1", sorts := ["Member","Candidate"]
+      rules := ← Text.read src, contract := some (← Text.readContract spec)}
+    let i ← t.useAs "vote" [("Member",m),("Candidate",c),("nominates","proposes")]
+    let client ← Text.read s!"type Person = Ada, Bo
+{declarations}
+input proposes(x:{m},y:{c}) closed
+yes proposes(Ada,Ada)
+yes proposes(Ada,Bo)"
+    Compose.withLibraries [⟨.book,"client",client⟩] [] [] [i]
+  for (m,c,decl) in [("Person","Person","kind Person = Entity"),
+      ("Person","Person",""),("Voter","Nominee","role Voter = Person\nrole Nominee = Person")] do
+    let a ← get (make rules property m c decl)
+    let model ← get a.book.build
+    check model "vote.personal(Ada,Ada)" "always"
+    check model "vote.personal(Ada,Bo)" "never"
+    let [(_,report)] ← get a.verify | throw (IO.userError "missing identity contract")
+    expect report.passed "personal nomination contract"
+    let swap := fun (s : String) => s.replace "nominates(x,y)" "nominates(y,x)"
+    bad (make (swap rules) property m c decl) "argument 1"
+    bad (make rules (swap property) m c decl) "argument 1"
+  bad (make rules property "Person" "Other" "type Other = Ada, Bo") "expected Person"
+
 def libraries : IO Unit := do
   fieldMaps
+  samePerson
   let t ← Library.load "library/decision/majority.lib"
   let args := [("Voter","Member"),("Proposal","Motion"),("eligible","roll"),("favours","yesVote")]
   let a ← get (t.useAs "all" args)

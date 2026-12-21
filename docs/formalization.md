@@ -228,16 +228,61 @@ If “the item was returned” is the only fact, a [return by a third party](../
 
 A description like “at the occupier’s request” can hide an identity test. Record who asked whom for what. In [§3](../cases/il-lost/premises.law), the requester must control the place where the item was found. Use that same person as the recipient in the resulting duty. Try `law forget examples/parts/lost.parts must_hand_to_occupier delivery_request.requester`. Without the requester, a demand by the owner looks identical to one by the occupier. Even two qualifying occupiers can differ in who asked and who received the item.
 
+## When does a promise need its own identity?
+
+If the donor promises the same scholarship to the same recipient twice,
+the parties and item together cannot identify which promise the recipient
+relied on. The same problem arises with repeated filings, notices and votes.
+Give the occurrence an identifier when a later question needs to point to
+that particular occurrence.
+
+The [Gift Law example](../cases/il-gift/REVIEW.md) uses two kinds of
+objects. In this English gloss, `p` identifies an undertaking by the
+specified parties, `g` the item and `w` a document.
+
+```text
+requires_document(p,g) if promised_for_future(p,g)
+documented(p) for w:Document if written(w) and records(w,p)
+meets_form(p,g) if requires_document(p,g) and documented(p)
+```
+
+These are first-order relations. An undertaking can require a document
+before anyone supplies one. A single document must pass both tests. The
+same document can record two promises or contain a waiver concerning
+just one. Whether the text records a particular promise is a finding in
+this example. The rules never evaluate a quoted sentence as a predicate.
+
+Try the [three records](../examples/contexts/documents.law). The recipient
+relied on the first promise. Only the letter is written. There is no
+waiver or independent ground under §5(c).
+
+| What the record contains | A ground for withdrawing at least one promise |
+| --- | --- |
+| The letter records the first promise | No, the recipient relied on it |
+| The letter records the second promise | Yes, the recipient relied only on the first |
+| The audio attachment records the second promise | No, the writing test fails |
+
+```sh
+book=examples/contexts/documents.parts
+.lake/build/bin/law forget "$book" רשאי_לחזור מעגן.ה
+.lake/build/bin/law forget "$book" רשאי_לחזור מעגן.ס
+```
+
+Dropping the promise field makes the first two records look alike.
+Dropping the document field merges the last two. Both changes lose
+the answer even to the item-level question. That is a reason to keep
+both fields in the book, even where the reader can say “that undertaking”.
+
 ## Expand the words shared by alternatives
 
 In [Gift Law §5(c)](../cases/il-gift/SOURCE.md), “כלפי הנותן או כלפי בן־משפחתו” shares a description of the conduct. Read the phrase twice, once with each target.
 
-The [small test book](../cases/il-gift/rules.law) isolates the **or**. In this English gloss, `g` is the gift item and `m` identifies one act. The record keeper assumes one donor and one recipient for that gift and supplies the two target assessments directly.
+The [small test book](../cases/il-gift/rules.law) isolates the **or**. The act `m` and the promise `p` have separate identities. The record keeper fixes one donor and one recipient and supplies the two target assessments directly.
 
 ```text
-undertaking(g) and disgraceful(g,m)
+meets_form(p,g) and disgraceful(p,m)
   and (toward_donor(m) or toward_family_member(m))
-  and justifies_withdrawal(g,m)
+  and justifies_withdrawal(p,m)
 ```
 
 This checks that the conduct, target assessment and justification concern the same act. It **cannot** check who acted, who was affected or whose family that person belongs to. The [tests](../cases/il-gift/gift.cases) vary the assessments independently and keep evidence of two acts apart.
@@ -245,13 +290,13 @@ This checks that the conduct, target assessment and justification concern the sa
 The [reader's gift example](https://elazarg.github.io/hereby/#gift) uses the [expanded book](../examples/contexts/gifts.parts). Its `within` declaration adds the donor and recipient to the promise and assessments. Its [target definitions](../examples/contexts/conduct.law) check the participants. With `d` the donor and `r` the recipient, the conduct ground amounts to
 
 ```text
-undertaking(d,r,g) and disgraceful(d,r,g,m)
+meets_form(d,r,p,g) and disgraceful(d,r,p,m)
   and acted(r,m)
-  and (directed(m,d) or some p:Person (directed(m,p) and family(p,d)))
-  and justifies_withdrawal(d,r,g,m)
+  and (directed(m,d) or some k:Person (directed(m,k) and family(k,d)))
+  and justifies_withdrawal(d,r,p,m)
 ```
 
-In the [record](../examples/contexts/ring.law) Ari promised Noa a scholarship. Noa acted toward Dan. The first question below identifies Dan as the relative. The second changes only the alleged actor to Bo.
+In the [record](../examples/contexts/ring.law) Ari promised Noa a scholarship twice. The assessment justifies withdrawal from the first promise. Noa acted toward Dan. The first question below identifies Dan as the relative. The second changes only the alleged actor to Bo.
 
 ```sh
 book=examples/contexts/gifts.parts

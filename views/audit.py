@@ -12,6 +12,7 @@ from reader_data import bundle, payload_of
 
 ASSETS = Path(__file__).resolve().parent
 LAW = ASSETS.parent / ".lake/build/bin/law"
+SHARED_FORMS = {"responses": "gift"}
 BOOKS = [
     ("filing", "Filing on behalf of another", "examples/relations/attribution/filing.parts",
      "Ada filed a licence application in Bo’s name. Each owes a filing. "
@@ -65,7 +66,7 @@ def write(folder, name, text):
 def edition(folder, name, path, *flags, terms=None, forms=None):
     terms = terms or "views/" + name
     if forms is None:
-        candidate = Path("views", name + ".forms.json")
+        candidate = Path("views", SHARED_FORMS.get(name, name) + ".forms.json")
         if candidate.is_file():
             forms = candidate
     source = run(LAW, *flags, "source", path)
@@ -359,7 +360,7 @@ ALTERNATIVES = {
 CONTEXTS = {
     "gift": (
         "gifts", ["parties", "delivery", "order"],
-        "Ari proposes giving the ring to Noa or Dan. Dan rejects it. In this example the giver must hand the ring to the intended recipient. Try hiding a participant. In a separate promise of a scholarship, Noa’s conduct concerns Dan, a member of Ari’s family. The record judges that conduct disgraceful and sufficient to justify withdrawal.",
+        "Ari proposes giving the ring to Noa or Dan. Dan rejects it. Try hiding a participant. Ari also promises Noa the same scholarship twice. Only the first promise is in the letter. Noa relies on it. The record judges Noa’s conduct toward Dan, a member of Ari’s family, disgraceful and sufficient to justify withdrawal of the first promise.",
         [("A gift is completed", "completed"), ("Someone hands over the item", "handed_over")],
         [("Receiver", ["delivered.receiver"]), ("Sender", ["delivered.sender"]),
          ("Both participants", ["delivered.sender", "delivered.receiver"])]),
@@ -382,7 +383,11 @@ def contextual(folder, name, title):
                              ("The gift of the ring takes effect", "completed(טבעת)"),
                              ("Noa’s conduct was directed toward Ari", "כלפי_הנותן(Ari,Noa,ראשון)"),
                              ("Noa’s conduct was directed toward a member of Ari’s family", "כלפי_בן_משפחה(Ari,Noa,ראשון)"),
-                             ("Ari may withdraw the scholarship promise", "רשאי_לחזור(Ari,Noa,מלגה)")], findings=options)
+                             ("The first promise meets the writing requirement", "מקיימת_דרישת_כתב(Ari,Noa,ראשונה,מלגה)"),
+                             ("The second meets the writing requirement", "מקיימת_דרישת_כתב(Ari,Noa,שנייה,מלגה)"),
+                             ("Ari may withdraw the first promise", "רשאי_לחזור_בו(Ari,Noa,ראשונה,מלגה)"),
+                             ("Ari may withdraw the second promise", "רשאי_לחזור_בו(Ari,Noa,שנייה,מלגה)"),
+                             ("Ari may withdraw at least one scholarship promise", "רשאי_לחזור(Ari,Noa,מלגה)")], findings=options)
         item["choice"] = dict(title="Who hands over the ring?", options=[(caption, [key]) for key, caption in options])
     else:
         answers(item, path, [("The first hearing requires an instruction", "instruct(first,warning)"),

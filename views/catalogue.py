@@ -16,7 +16,11 @@ REGIONS = {
 # The editor can put an imported rule on the page or put a local
 # calculation in Definitions. Both stay inspectable and queryable.
 # The word choices and every condition still come from the projection.
+GIFT_DEFINITIONS = {name: "definition" for name in
+                    ("תועדה", "ויתר_בכתב", "מקיימת_דרישת_כתב", "רשאי_לחזור")}
 PLACEMENT = {
+    "gift": GIFT_DEFINITIONS,
+    "responses": GIFT_DEFINITIONS,
     "filing": {"duty.met": "main", "duty.unmet": "main"},
     "agency": {"ratified": "definition"},
 }

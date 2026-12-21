@@ -53,7 +53,7 @@ A namespace distinguishes two declarations. A context identifies which people, h
 | `within donor:Person donee:Person sharing listed` | Every local input except `listed` | Separate |
 | `within purpose:Purpose varying exception` | Only `exception` | Shared |
 
-The [gift example](../examples/contexts/gifts.parts) assumes that special-law coverage depends on the item alone. In the [five-book example](../examples/issues/israel/civil.parts), the same transaction is considered twice. Only the search for a competing provision changes with the question. Decide whether a newly introduced fact should follow the default. Sharing a fact gives it one cell even when its value is missing. Separate cells can still depend on the same named finding.
+The [gift example](../examples/contexts/gifts.parts) shares special-law coverage by item and written form by document. Which undertaking the document records depends on the donor and recipient as well as the undertaking ID. In the [five-book example](../examples/issues/israel/civil.parts), the same transaction is considered twice. Only the search for a competing provision changes with the question. Decide whether a newly introduced fact should follow the default. Sharing a fact gives it one cell even when its value is missing. Separate cells can still depend on the same named finding.
 
 Both lists use input names as written inside the fragment or [library template](../library/README.md#carry-the-context-through-a-shared-definition). Defined relations always receive the whole key. Pick fresh role names for the key. An occurrence of `stage` in the original rule cannot silently acquire its meaning from `within stage:Stage`. Put a stage-specific judgment in a varying input and supply it from outside.
 
@@ -203,7 +203,7 @@ A `.parts` file lists ordinary text fragments and bindings, one per line. For pa
 
 ## Where to look next
 
-The 22 primary `cases/*/rules.law` files contain 164 input declarations and 132 defined relations, counting each book separately. This inventory excludes the optional providers in other files. It suggests a question for each book. The examples above expand selected boundaries.
+The 22 primary `cases/*/rules.law` files contain 160 input declarations and 136 defined relations, counting each book separately. This inventory excludes the optional providers in other files. It suggests a question for each book. The examples above expand selected boundaries.
 
 | Book | Question to uncover | Candidate location |
 | --- | --- | --- |

@@ -15,29 +15,41 @@ value טבעת | the ring | הטבעת
 בלי_דין_מיוחד | no special law governs the transfer of $1 | אין בדין אחר הוראות מיוחדות להקניית $1
 דחה(donor:Person, donee:Person, ד:דבר) | $(donee) notified $(donor) of rejection of $(ד) in due time | $(donee) הודיע ל־$(donor) על דחיית $(ד) בזמן סביר
 !דחה(donor:Person, donee:Person, ד:דבר) | $(donee) did not notify $(donor) of rejection of $(ד) in due time | $(donee) לא הודיע ל־$(donor) על דחיית $(ד) בזמן סביר
-הובטח(donor:Person, donee:Person, דבר_המתנה:דבר) | $(donor) promised $(דבר_המתנה) to $(donee) | $(donor) התחייב לתת את $(דבר_המתנה) ל־$(donee)
-בכתב(donor:Person, donee:Person, דבר_המתנה:דבר) | the promise of $(דבר_המתנה) by $(donor) to $(donee) was in writing | ההתחייבות של $(donor) לתת את $(דבר_המתנה) ל־$(donee) נעשתה בכתב
-שינה_מצבו(donor:Person, donee:Person, דבר_המתנה:דבר) | $(donee) changed position in reliance on the promise of $(דבר_המתנה) by $(donor) | $(donee) שינה את מצבו בהסתמך על התחייבות $(donor) לתת את $(דבר_המתנה)
-!שינה_מצבו(donor:Person, donee:Person, דבר_המתנה:דבר) | $(donee) has not changed position in reliance on the promise of $(דבר_המתנה) by $(donor) | $(donee) לא שינה את מצבו בהסתמך על התחייבות $(donor) לתת את $(דבר_המתנה)
-ויתר_בכתב(donor:Person, donee:Person, דבר_המתנה:דבר) | $(donor) waived in writing the right to withdraw the promise of $(דבר_המתנה) to $(donee) | $(donor) ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $(דבר_המתנה) ל־$(donee)
-!ויתר_בכתב(donor:Person, donee:Person, דבר_המתנה:דבר) | $(donor) has not waived in writing the right to withdraw the promise of $(דבר_המתנה) to $(donee) | $(donor) לא ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $(דבר_המתנה) ל־$(donee)
+role ה הבטחה | the undertaking | ההתחייבות
+role ס מסמך | the document | המסמך
+noun role ה | singular definite | feminine singular definite
+noun role ס | singular definite | masculine singular definite
+subject בכתב | 1 | 1
+בכתב(ס:מסמך) | $(ס) is in writing | $(ס) נערך בכתב
+subject מעגן | 3 | 3
+subject כולל_ויתור | 3 | 3
+הובטח(donor:Person, donee:Person, ה:הבטחה, ד:דבר) | under $(ה), $(donor) promised to give $(ד) to $(donee) in the future | ב־$(ה) הבטיח $(donor) לתת ל־$(donee) את $(ד) בעתיד
+מעגן(donor:Person, donee:Person, ס:מסמך, ה:הבטחה) | $(ס) records $(ה) by $(donor) to $(donee) | $(ס) מעגן את $(ה) של $(donor) כלפי $(donee)
+כולל_ויתור(donor:Person, donee:Person, ס:מסמך, ה:הבטחה) | $(ס) contains a waiver by $(donor) of the right to withdraw from $(ה) to $(donee) | $(ס) כולל ויתור של $(donor) על רשותו לחזור בו מ־$(ה) כלפי $(donee)
+שינה_מצבו(donor:Person, donee:Person, ה:הבטחה) | $(donee) changed position in reliance on $(ה) by $(donor) | $(donee) שינה את מצבו בהסתמך על $(ה) של $(donor)
+!שינה_מצבו(donor:Person, donee:Person, ה:הבטחה) | $(donee) has not changed position in reliance on $(ה) by $(donor) | $(donee) לא שינה את מצבו בהסתמך על $(ה) של $(donor)
+ויתר_בכתב(donor:Person, donee:Person, ה:הבטחה) | $(donor) waived in writing the right to withdraw from $(ה) to $(donee) | $(donor) ויתר בכתב על רשותו לחזור בו מ־$(ה) כלפי $(donee)
+!ויתר_בכתב(donor:Person, donee:Person, ה:הבטחה) | $(donor) has not waived in writing the right to withdraw from $(ה) to $(donee) | $(donor) לא ויתר בכתב על רשותו לחזור בו מ־$(ה) כלפי $(donee)
 role מ מעשה | conduct | ההתנהגות
 role relative Person | person C | האדם הנוגע בדבר
-התנהגות_מחפירה(donor:Person, donee:Person, דבר_המתנה:דבר, אירוע:מעשה) | $(אירוע) by $(donee) in connection with the gift of $(דבר_המתנה) from $(donor) was disgraceful | $(אירוע) של $(donee) בעניין מתן $(דבר_המתנה) מאת $(donor) היתה מחפירה
+התנהגות_מחפירה(donor:Person, donee:Person, ה:הבטחה, מ:מעשה) | $(מ) by $(donee) in connection with $(ה) by $(donor) was disgraceful | $(מ) של $(donee) בעניין $(ה) של $(donor) היתה מחפירה
 כלפי_הנותן(donor:Person, donee:Person, מ:מעשה) | $(מ) was directed by $(donee) toward $(donor) | $(מ) הופנתה בידי $(donee) כלפי $(donor)
 כלפי_בן_משפחה(donor:Person, donee:Person, מ:מעשה) | $(מ) was directed by $(donee) toward a member of $(donor)’s family | $(מ) הופנתה בידי $(donee) כלפי בן משפחתו של $(donor)
 subject כלפי_הנותן | 3 | 3
 subject כלפי_בן_משפחה | 3 | 3
-מצדיק_חזרה(donor:Person, donee:Person, דבר_המתנה:דבר, אירוע:מעשה) | $(אירוע) justified withdrawal of the promise of $(דבר_המתנה) by $(donor) to $(donee) | $(אירוע) הצדיקה את חזרת $(donor) מההתחייבות לתת את $(דבר_המתנה) ל־$(donee)
+מצדיק_חזרה(donor:Person, donee:Person, ה:הבטחה, מ:מעשה) | $(מ) justified withdrawal by $(donor) from $(ה) to $(donee) | $(מ) הצדיקה את חזרת $(donor) מ־$(ה) כלפי $(donee)
 acted | $1 engaged in $2 | $2 היא התנהגותו של $1
 directed | $1 was directed toward $2 | $1 כוונה כלפי $2
 family(member:Person, relativeOf:Person) | $(member) is a member of $(relativeOf)’s family | $(member) הוא בן משפחתו של $(relativeOf)
-הרעה_ניכרת(donor:Person, donee:Person, דבר_המתנה:דבר) | a substantial deterioration in the financial position of $(donor) justified withdrawal of the promise of $(דבר_המתנה) to $(donee) | הרעה ניכרת במצבו הכלכלי של $(donor) הצדיקה חזרה מההתחייבות לתת את $(דבר_המתנה) ל־$(donee)
+הרעה_ניכרת(donor:Person, donee:Person, ה:הבטחה) | a substantial deterioration in the financial position of $(donor) justified withdrawal from $(ה) to $(donee) | הרעה ניכרת במצבו הכלכלי של $(donor) הצדיקה חזרה מ־$(ה) כלפי $(donee)
 הסכמה(donor:Person, donee:Person, ד:דבר) | $(donee) is presumed to consent to the gift of $(ד) from $(donor) | חזקה על $(donee) שהסכים לקבל מאת $(donor) את $(ד)
 הקניה(donor:Person, donee:Person, ד:דבר) | title to $(ד) passes from $(donor) to $(donee) | הבעלות ב־$(ד) עוברת מ־$(donor) ל־$(donee)
 נגמרה(donor:Person, donee:Person, ד:דבר) | the gift of $(ד) from $(donor) to $(donee) is complete | מתן $(ד) מאת $(donor) ל־$(donee) הושלם
-התחייבות(donor:Person, donee:Person, ד:דבר) | the undertaking by $(donor) to give $(ד) to $(donee) is established | נוצרה התחייבות של $(donor) לתת את $(ד) ל־$(donee)
-רשאי_לחזור(donor:Person, donee:Person, ד:דבר) | $(donor) may withdraw the promise of $(ד) to $(donee) | $(donor) רשאי לחזור בו מההתחייבות לתת את $(ד) ל־$(donee)
+טעונה_מסמך(donor:Person, donee:Person, ה:הבטחה, ד:דבר) | $(ה) by $(donor) to give $(ד) to $(donee) requires a written document | $(ה) של $(donor) לתת ל־$(donee) את $(ד) טעונה מסמך בכתב
+תועדה(donor:Person, donee:Person, ה:הבטחה) | $(ה) by $(donor) to $(donee) was put in writing | $(ה) של $(donor) כלפי $(donee) הועלתה על הכתב
+מקיימת_דרישת_כתב(donor:Person, donee:Person, ה:הבטחה, ד:דבר) | $(ה) by $(donor) to give $(ד) to $(donee) meets the writing requirement | $(ה) של $(donor) לתת ל־$(donee) את $(ד) מקיימת את דרישת הכתב
+רשאי_לחזור_בו(donor:Person, donee:Person, ה:הבטחה, ד:דבר) | $(donor) may withdraw from $(ה) to give $(ד) to $(donee) | $(donor) רשאי לחזור בו מ־$(ה) לתת ל־$(donee) את $(ד)
+רשאי_לחזור(donor:Person, donee:Person, ד:דבר) | $(donor) may withdraw from at least one undertaking to give $(ד) to $(donee) | $(donor) רשאי לחזור בו מהתחייבות אחת לפחות לתת ל־$(donee) את $(ד)
 הוצע(donor:Person, donee:Person, דבר_המתנה:דבר) | $(donor) proposed giving $(דבר_המתנה) to $(donee) | $(donor) הציע לתת את $(דבר_המתנה) ל־$(donee)
 handed_over | someone handed over $1 | $1 נמסר לידי אדם
 completed | a proposed gift of $1 is complete | מתנה מוצעת של $1 נגמרה

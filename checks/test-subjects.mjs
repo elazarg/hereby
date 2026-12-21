@@ -74,7 +74,8 @@ function exercise(path,terms,formsFile,expected) {
         return [text,...(row.items??[]).map(printable)].join('\n• ');
       }
       const text=sentences.map(b=>printable(b.rows??b));
-      assert.deepEqual(text,expected[lang],keys.join(', '));
+      const target=keys.includes('headings') && expected.short ? expected.short : expected;
+      assert.deepEqual(text,target[lang],keys.join(', '));
       if (terms==='@' && !keys.includes('coordination')) {
         // A bare subject can be called "a person" only if later words
         // do not presume a different noun for the very same binder.
@@ -95,12 +96,29 @@ function exercise(path,terms,formsFile,expected) {
         for (const p of block.parts) {
           if (p.kind!=='implicit') continue;
           const arg=index.byId.get(p.node);
+          if (!p.antecedent) {
+            assert(expected.short && keys.includes('headings'));
+            assert.equal(index.byId.get(arg.target).scope,'head');
+            assert.equal(arg.target,p.target);
+            assert.equal(arg.field,index.byId.get(arg.target).name);
+            continue;
+          }
           assert.equal(arg.target,p.antecedent);
           assert(result.words(arg.id).some(w=>w.text.trim() && result.meaning(w).includes(arg)));
           assert(block.parts.some(w=>w.node===arg.target&&w.kind==='role'));
         }
         for (const arg of clause.witnesses) assert(result.words(arg.id).some(w=>w.text.trim()));
-        assert(!result.silent.has(block));
+        const inherited=block.parts.filter(p=>p.kind==='implicit'&&!p.antecedent);
+        assert.deepEqual((result.silent.get(block)??[]).map(arg=>arg.id),inherited.map(p=>p.node));
+      }
+      if (target===expected.short) {
+        const inherited=b=>b.parts.filter(p=>p.kind==='implicit'&&!p.antecedent).map(p=>p.slot);
+        assert.deepEqual(sentences.map(inherited),[[1,2],[2]]);
+        const copy=structuredClone(edition);
+        delete copy.styles[lang].dictionary['short מעגן'];
+        const fallback=checkedLayout(projection,render(copy));
+        assert.equal(fallback.restored.size,0);
+        assert.deepEqual(fallback.blocks.filter(b=>b.introduced).map(b=>b.origin),[sentences[1].origin]);
       }
       // Authorities are separate. Positional wording or a missing
       // subject entry cannot justify lifting that slot out of a call.
@@ -217,4 +235,19 @@ exercise('examples/parts/lost.parts','@','views/lost.forms.json',{
       'אדם שמצא ונטל את האבידה השיב את האבידה לידי המקבל, אחד מבעליה.',
       'אדם מסר את האבידה לידי המקבל.']
 });
-console.log('Subject gaps restored at the same fields and binders across inspection and return.');
+// The witness is slot 1 in the relative and slot 3 in the main clause.
+// The heading supplies both parties for one verb and only the recipient for the other.
+exercise('examples/contexts/gifts.parts','views/parties,views/delivery,views/order,views/brief-gifts',
+  'views/gift.forms.json',{
+    en:['a document that is in writing records the undertaking by the donor to the recipient.',
+        'a document that is in writing contains a waiver by the donor of the right to withdraw from the undertaking to the recipient.'],
+    he:['מסמך שנערך בכתב מעגן את ההתחייבות של הנותן כלפי המקבל.',
+        'מסמך שנערך בכתב כולל ויתור של הנותן על רשותו לחזור בו מ־ההתחייבות כלפי המקבל.'],
+    short:{
+      en:['a document that is in writing records the undertaking.',
+          'a document that is in writing contains a waiver by the donor of the right to withdraw from the undertaking.'],
+      he:['מסמך שנערך בכתב מעגן את ההתחייבות.',
+          'מסמך שנערך בכתב כולל ויתור של הנותן על רשותו לחזור בו מ־ההתחייבות.']
+    }
+  });
+console.log('Subject gaps restored at the same fields and binders across inspection, return and documentation.');

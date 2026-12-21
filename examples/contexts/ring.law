@@ -16,12 +16,15 @@ vary delivered(Bo,Noa,טבעת) = bo_to_noa
 assume count a:Person (some b:Person (delivered(a,b,@טבעת))) = 1
 assume count b:Person (some a:Person (delivered(a,b,@טבעת))) = 1
 
-# A separate undertaking. Dan belongs to Ari's family.
-yes הובטח(Ari,Noa,מלגה)
-yes בכתב(Ari,Noa,מלגה)
-yes שינה_מצבו(Ari,Noa,מלגה)
+# Two promises of the same scholarship. Only the first is in the letter.
+yes הובטח(Ari,Noa,ראשונה,מלגה)
+yes הובטח(Ari,Noa,שנייה,מלגה)
+yes בכתב(מכתב)
+yes מעגן(Ari,Noa,מכתב,ראשונה)
+yes שינה_מצבו(Ari,Noa,ראשונה)
+# Dan belongs to Ari's family. The assessment concerns the first promise.
 yes acted(Noa,ראשון)
 yes directed(ראשון,Dan)
 yes family(Dan,Ari)
-yes התנהגות_מחפירה(Ari,Noa,מלגה,ראשון)
-yes מצדיק_חזרה(Ari,Noa,מלגה,ראשון)
+yes התנהגות_מחפירה(Ari,Noa,ראשונה,ראשון)
+yes מצדיק_חזרה(Ari,Noa,ראשונה,ראשון)

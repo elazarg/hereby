@@ -10,7 +10,7 @@ python3 -B cases/test_runner.py           # after building, test the runner itse
 python3 -B cases/replay.py                # after building, compare the reader with saved programs (Node)
 ```
 
-There are 816 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
+There are 839 executable checks and no pending expectations. Several scenarios state an illustrative interpretation or exercise the limits of the text. Unknown case names fail in either mode. Strict mode also compares the selection with [the reviewed inventory](baseline.txt). When intentionally changing coverage, run the following from the repository root and inspect the diff. A count alone cannot catch a different assertion replacing an old one.
 
 ```sh
 (export LC_ALL=C; cd cases && grep -cH '^?' */*.cases | tr : ' ' > baseline.txt)
@@ -67,7 +67,8 @@ house_without_new_york() {
 
 ## Changes to records
 
-- For [gifts](il-gift/REVIEW.md), replace the old combined `התנהגות_מחפירה(דבר)` finding with the incident, the assessment of disgraceful conduct, the relevant target or targets and the justification for this withdrawal. The old Boolean alone cannot tell you which target to enter. See the [two examples](il-gift/gift.cases).
+- For [gifts](il-gift/REVIEW.md), give each promise an ID. Replace `הובטח(ד)` and `בכתב(ד)` with `הובטח(ה,ד)`, `בכתב(ס)` and `מעגן(ס,ה)` for the actual document. Reliance and the two §5(c) grounds refer to the promise. Record the written waiver with `בכתב(ס)` and `כולל_ויתור(ס,ה)`. Ask `מקיימת_דרישת_כתב(ה,ד)` about the form of a particular promise and `רשאי_לחזור_בו(ה,ד)` for its withdrawal grounds. The item-level question `רשאי_לחזור(ד)` accepts any qualifying promise.
+- For earlier gift records, replace the old combined `התנהגות_מחפירה(דבר)` finding with the incident, the assessment of disgraceful conduct, the relevant target or targets and the justification for this withdrawal. The old Boolean alone cannot tell you which target to enter. See the [two examples](il-gift/gift.cases).
 - For [written acceptance](cisg-formation/REVIEW.md), include the dispatch date when recording receipt. A missing date made a revocation appear early.
 - For [debt allocation](de-appropriation/REVIEW.md), use `book allocation.parts` in a scenario, then `extend Amount` and `extend Payment`. The template provides zero in each domain. `division.tied` replaces `peer`. The [worked assembly](de-appropriation/split.parts) includes a record and an attached contract.
 - For [company ownership](uk-subsidiary/REVIEW.md), certify each complete register with `complete_roll`. Use [tallies.parts](uk-subsidiary/tallies.parts) for measured votes and the primary book for a supplied majority.

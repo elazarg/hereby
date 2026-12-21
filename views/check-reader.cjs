@@ -821,7 +821,10 @@ async function run(browser){
   assert.match(await page.innerText('#text'),/more than two thirds/);
   await go('responses?rule=נמסר');
   assert(await visible('#text'));
-  assert(await page.locator('.pair[data-origin="r9"]').evaluate(el=>{
+  const [handoverId,dueId,beforeId]=await page.evaluate(()=>
+    ['נמסר','due','clock.before'].map(name=>headOf(view.e,'he',name).origin));
+  assert.match(await page.innerText('#text'),/בהתחייבות זו הבטיח הנותן/);
+  assert(await page.locator('.pair[data-origin="'+handoverId+'"]').evaluate(el=>{
     const r=el.getBoundingClientRect();
     return r.top>=0&&r.bottom<=innerHeight;
   }));
@@ -840,27 +843,28 @@ async function run(browser){
   await click('#insight');
   await click('.passage:nth-child(3) .passageLinks button:last-child');
   assert(await visible('#supplement .pair>[lang=he] .jump'));
-  assert.equal(await page.evaluate(()=>view.ref),'r10');
+  assert.equal(await page.evaluate(()=>view.ref),dueId);
   await click('#back');
   assert(await visible('#passages'));
   await click('#readModel');
   await click('#definitions');
-  await click('#definitionList button[data-key=r9]');
-  assert(await visible('#supplement [data-key=r9] .pair>[lang=he] .assumptionLinks button'));
-  await click('#supplement [data-key=r9] .pair>[lang=he] .assumptionLinks button');
+  const handoverBody='#supplement [data-key='+handoverId+'] .pair>[lang=he] ';
+  await click('#definitionList button[data-key='+handoverId+']');
+  assert(await visible(handoverBody+'.assumptionLinks button'));
+  await click(handoverBody+'.assumptionLinks button');
   assert(await visible('.pair[data-kind=assume]>[lang=he] .jump'));
   await click('#back');
   await click('#insight');
-  assert(!await visible('#supplement [data-key=r9] .pair>[lang=he] .assumptionLinks button'));
-  assert(await visible('#supplement [data-key=r9] .pair>[lang=he] .substitution'));
-  assert.match(await page.locator('#supplement [data-key=r9] .pair>[lang=he] .substitution').last().innerText(),/הנותן מסר למקבל המיועד את המתנה/);
+  assert(!await visible(handoverBody+'.assumptionLinks button'));
+  assert(await visible(handoverBody+'.substitution'));
+  assert.match(await page.locator(handoverBody+'.substitution').last().innerText(),/הנותן מסר למקבל המיועד את המתנה/);
   await click('#refIndex');
-  await click('#definitionList button[data-key=r10]');
-  await page.locator('#supplement [data-key=r10] .clause[lang=he] .rule').first().click({modifiers:['Control']});
-  assert(await visible('#supplement [data-key=r11]'));
+  await click('#definitionList button[data-key='+dueId+']');
+  await page.locator('#supplement [data-key='+dueId+'] .clause[lang=he] .rule').first().click({modifiers:['Control']});
+  assert(await visible('#supplement [data-key='+beforeId+']'));
   assert(!await visible('#reader.inspecting'));
   await click('#back');
-  assert(await visible('#supplement [data-key=r10]'));
+  assert(await visible('#supplement [data-key='+dueId+']'));
   await click('#closeReference');
   assert(!await visible('#reference'));
   const unsafe=await page.evaluate(()=>{
@@ -942,7 +946,32 @@ async function run(browser){
   assert(await visible('#text'));
   assert.match(await page.innerText('#text'),/הבעלות בדבר המתנה עוברת מהנותן למקבל/);
   assert.match(await page.innerText('#text'),/כלפי הנותן או כלפי בן משפחתו של הנותן/);
+  assert.match(await page.innerText('#text'),/בהסתמך על התחייבות זו וכן הנותן לא ויתר בכתב על רשותו לחזור בו מההתחייבות/);
+  assert.match(await page.innerText('#text'),/הצדיקה חזרה מהתחייבות זו/);
+  const ordinary=page.locator('#text .clause[lang=he]').filter({hasText:'בהסתמך'});
   await click('#insight');
+  for(const [word,code] of [['המקבל','donee:Person'],['הנותן','donor:Person'],['התחייבות זו','ה:הבטחה']]){
+    await ordinary.locator('[data-kind=role]').filter({hasText:word}).click();
+    assert.equal(await page.innerText('#code'),code);
+    if(word==='התחייבות זו'){
+      assert.match(await page.innerText('#wording'),/views\/gift.forms.json/);
+      assert.match(await page.innerText('#wording'),/ההתחייבות/);
+      assert.match(await page.innerText('#wording button'),/אזכור קודם/);
+      assert.equal(await ordinary.locator('[data-kind=role]').evaluateAll(elements=>
+        new Set(elements.map(el=>el.word.part).filter(p=>p.code==='ה:הבטחה').map(p=>p.target)).size),1);
+    }
+    await page.keyboard.press('Escape');
+  }
+  await click('#options');
+  await click('#shortRoles');
+  await page.keyboard.press('Escape');
+  assert.match(await ordinary.innerText(),/בהסתמך על ההתחייבות/);
+  await click('#options');
+  await click('#shortRoles');
+  await page.keyboard.press('Escape');
+  await page.selectOption('#language','en');
+  assert.match(await page.innerText('#text'),/in reliance on that undertaking/);
+  await page.selectOption('#language','he');
   const disjunction='#text [lang=he] [data-kind=or]';
   await click(disjunction);
   assert.equal(await page.innerText('#code'),'(כלפי_הנותן(donor, donee, מ) or כלפי_בן_משפחה(donor, donee, מ))');
@@ -953,6 +982,22 @@ async function run(browser){
   assert.match(await page.innerText('#slots'),/מהנושא המשותף/);
   await click('#jump');
   assert.match(await page.innerText('#supplement'),/בן משפחתו/);
+  await page.keyboard.press('Escape');
+  await go('gift?rule=תועדה');
+  await page.waitForFunction(()=>view.ref===headOf(view.e,'he','תועדה').origin);
+  assert.match(await page.innerText('#supplement'),/מסמך שנערך בכתב מעגן את ההתחייבות\./);
+  if(await page.getAttribute('#insight','aria-pressed')==='false')await click('#insight');
+  await page.locator('#supplement [data-kind=input]:visible').filter({hasText:'מעגן'}).click();
+  assert.equal(await page.innerText('#code'),'מעגן(donor, donee, ס, ה)');
+  assert.equal(await page.locator('#slots .inherited').count(),3);
+  const recordSlots=await page.innerText('#slots');
+  assert.equal(recordSlots.match(/מהמסקנה/g)?.length,2);
+  assert.match(recordSlots,/מהנושא המשותף/);
+  assert.match(recordSlots,/ה:הבטחה/);
+  await page.keyboard.press('Escape');
+  await go('gift?ask=טעונה_מסמך(Ari,Noa,שנייה,מלגה)&ask=מקיימת_דרישת_כתב(Ari,Noa,ראשונה,מלגה)&ask=מקיימת_דרישת_כתב(Ari,Noa,שנייה,מלגה)');
+  await page.waitForSelector('.qJoint tbody button');
+  assert.deepEqual(await answersTogether(),['כןכןלא+']);
   await page.keyboard.press('Escape');
   await go('gift');
   await click('#definitions');

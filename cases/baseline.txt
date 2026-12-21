@@ -6,7 +6,7 @@ eu-flight/flight.cases 47
 http-preconditions/precedence.cases 28
 il-agency/agency.cases 33
 il-contracts/contracts.cases 31
-il-gift/gift.cases 27
+il-gift/gift.cases 50
 il-knesset/votes.cases 14
 il-lost/lost.cases 55
 il-lost/owners.cases 99

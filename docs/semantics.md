@@ -56,7 +56,7 @@ Read each row as one observation of the linked model. The links give the evidenc
 
 | Book and question | What a positive answer establishes | What else to check |
 | --- | --- | --- |
-| [Gifts](../cases/il-gift/REVIEW.md) · `נגמרה(ד)` | Transfer and presumed consent complete this immediate gift. | `רשאי_לחזור(ד)` concerns withdrawal from a future promise. Exercise of that power is a further event. |
+| [Gifts](../cases/il-gift/REVIEW.md) · `נגמרה(ד)` | Transfer and presumed consent complete this immediate gift. | `רשאי_לחזור_בו(ה,ד)` concerns one promise. `רשאי_לחזור(ד)` asks about at least one. Exercise of that power is a further event. |
 | [Agency](../cases/il-agency/REVIEW.md) · `bound(a)` | The act binds the principal. | Authority, later ratification and protection of another person's acquired right can differ. |
 | [Contracts](../cases/il-contracts/REVIEW.md) · `can_revoke(o)` | The offeror's notice meets the withdrawal test for this offer. | The offeree's `can_retract(o)` has a different cutoff. The book stops short of deciding formation. |
 | [CISG](../cases/cisg-formation/REVIEW.md) · `concluded(d)` | The modeled written acceptance produces a contract on day *d*. | Dispatch and receipt have separate jobs. Within-day ordering is unavailable. |

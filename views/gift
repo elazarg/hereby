@@ -8,22 +8,36 @@ role ד דבר | the gift | המתנה
 בלי_דין_מיוחד | no special law governs the transfer of $1 | אין בדין אחר הוראות מיוחדות להקניית $1
 דחה | the recipient notified the donor of rejection of $1 in due time | המקבל הודיע לנותן על דחיית $1 בזמן סביר
 !דחה | the recipient did not notify the donor of rejection of $1 in due time | המקבל לא הודיע לנותן על דחיית $1 בזמן סביר
-הובטח | the donor promised $1 | הנותן התחייב לתת את $1
-בכתב | the promise of $1 was made in writing | ההתחייבות לתת את $1 נעשתה בכתב
-שינה_מצבו | the recipient changed position in reliance on $1 | המקבל שינה את מצבו בהסתמך על $1
-!שינה_מצבו | the recipient has not changed position in reliance on $1 | המקבל לא שינה את מצבו בהסתמך על $1
-ויתר_בכתב | the donor waived in writing the right to withdraw the promise of $1 | הנותן ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $1
-!ויתר_בכתב | the donor has not waived in writing the right to withdraw the promise of $1 | הנותן לא ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $1
+role ה הבטחה | the undertaking | ההתחייבות
+role ס מסמך | the document | המסמך
+noun role ה | singular definite | feminine singular definite
+noun role ס | singular definite | masculine singular definite
+subject בכתב | 1 | 1
+בכתב(ס:מסמך) | $(ס) is in writing | $(ס) נערך בכתב
+subject מעגן | 1 | 1
+subject כולל_ויתור | 1 | 1
+הובטח(ה:הבטחה, ד:דבר) | under $(ה), the donor promised to give $(ד) in the future | ב־$(ה) הבטיח הנותן לתת את $(ד) בעתיד
+מעגן(ס:מסמך, ה:הבטחה) | $(ס) records $(ה) | $(ס) מעגן את $(ה)
+כולל_ויתור(ס:מסמך, ה:הבטחה) | $(ס) contains the donor’s waiver of the right to withdraw from $(ה) | $(ס) כולל ויתור של הנותן על רשותו לחזור בו מ־$(ה)
+שינה_מצבו(ה:הבטחה) | the recipient changed position in reliance on $(ה) | המקבל שינה את מצבו בהסתמך על $(ה)
+!שינה_מצבו(ה:הבטחה) | the recipient has not changed position in reliance on $(ה) | המקבל לא שינה את מצבו בהסתמך על $(ה)
+ויתר_בכתב(ה:הבטחה) | the donor waived in writing the right to withdraw from $(ה) | הנותן ויתר בכתב על רשותו לחזור בו מ־$(ה)
+!ויתר_בכתב(ה:הבטחה) | the donor has not waived in writing the right to withdraw from $(ה) | הנותן לא ויתר בכתב על רשותו לחזור בו מ־$(ה)
 role מ מעשה | conduct | ההתנהגות
 subject כלפי_הנותן | 1 | 1
 subject כלפי_בן_משפחה | 1 | 1
-התנהגות_מחפירה | $2 by the recipient of $1 was disgraceful | $2 של מקבל $1 היתה מחפירה
+התנהגות_מחפירה(ה:הבטחה, מ:מעשה) | $(מ) by the recipient in connection with $(ה) was disgraceful | $(מ) של המקבל בעניין $(ה) היתה מחפירה
 כלפי_הנותן | $1 was directed toward the donor | $1 כלפי הנותן
 כלפי_בן_משפחה | $1 was directed toward a member of the donor’s family | $1 כלפי בן משפחתו של הנותן
-מצדיק_חזרה | $2 justified withdrawal of the promise of $1 | $2 הצדיקה חזרה מההתחייבות לתת את $1
-הרעה_ניכרת | a substantial deterioration in the financial position of the donor of $1 justified withdrawal | הרעה ניכרת במצבו הכלכלי של נותן $1 הצדיקה חזרה מההתחייבות
+מצדיק_חזרה(ה:הבטחה, מ:מעשה) | $(מ) justified withdrawal from $(ה) | $(מ) הצדיקה חזרה מ־$(ה)
+הרעה_ניכרת(ה:הבטחה) | a substantial deterioration in the donor’s financial position justified withdrawal from $(ה) | הרעה ניכרת במצבו הכלכלי של הנותן הצדיקה חזרה מ־$(ה)
 הסכמה | the recipient is presumed to consent to $1 | חזקה על המקבל שהסכים לקבל את $1
 הקניה | title to $1 passes to the recipient | $1 מוקנית למקבל
 נגמרה | the transfer of $1 is complete | הקניית $1 הושלמה
-התחייבות | the undertaking to give $1 is established | קיימת התחייבות לתת את $1
-רשאי_לחזור | the donor may withdraw the promise of $1 | הנותן רשאי לחזור בו מההתחייבות לתת את $1
+טעונה_מסמך(ה:הבטחה, ד:דבר) | $(ה) to give $(ד) requires a written document | $(ה) לתת את $(ד) טעונה מסמך בכתב
+תועדה(ה:הבטחה) | $(ה) was put in writing | $(ה) הועלתה על הכתב
+מקיימת_דרישת_כתב(ה:הבטחה, ד:דבר) | $(ה) to give $(ד) meets the writing requirement | $(ה) לתת את $(ד) מקיימת את דרישת הכתב
+רשאי_לחזור_בו(ה:הבטחה, ד:דבר) | the donor may withdraw from $(ה) to give $(ד) | הנותן רשאי לחזור בו מ־$(ה) לתת את $(ד)
+רשאי_לחזור(ד:דבר) | the donor may withdraw from at least one undertaking to give $(ד) | הנותן רשאי לחזור בו מהתחייבות אחת לפחות לתת את $(ד)
+short מקיימת_דרישת_כתב | $(ה) meets the writing requirement | $(ה) עומדת בדרישת הכתב
+short טעונה_מסמך | $(ה) requires a written document | $(ה) טעונה מסמך בכתב

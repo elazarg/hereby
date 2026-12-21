@@ -370,6 +370,33 @@ Using a definite noun for a total function still requires exactly one.
 
 ### 4. Shorten only where a reader can follow
 
+**Give the reference a target.** If the rule tests only the gift, the
+printer cannot tell which promise the recipient relied on. Two promises
+about the same gift can have different terms. The [document example](formalization.md#when-does-a-promise-need-its-own-identity)
+gives each promise a role. The checked wording can then inherit the
+item from the heading while retaining the promise and the person who
+acted. The visible noun still denotes the same role when other fields
+of the call are omitted.
+
+**Keep the noun.** For a noun with a reviewed indefinite form and
+`demonstrative: true`, the [planner](../views/identity.mjs) can point
+back to the same role in the preceding positive call or, for one simple
+guard, in the heading. The [language](../views/realization.mjs) supplies
+“that undertaking”, “התחייבות זו” or “צו זה”. In Hebrew the first letter
+of “התחייבות זו” belongs to the noun. A following contraction step must
+keep that letter in “בהתחייבות זו”.
+
+The planner needs named fields, a visible mention at each end, and a
+unique candidate. Another role on the same underlying domain blocks
+the change even if it has a different role type. Local binders, complex
+negation and disjunction keep their existing wording. No record or
+legal predicate name enters this decision. A literal competing noun
+can veto the change. The author still has to review the vocabulary for
+competing descriptions and inflections the reader cannot recognize.
+The [notice and order tests](../checks/test-references.mjs) cover these
+boundaries in all eight printer styles. Bare pronouns have a separate,
+more restrictive license.
+
 **First use.** Selecting a role can take the reader to a phrase carrying
 its implicit occurrence. In the driving example, English can resume the
 vehicle with “it”, while Hebrew repeats the noun. Other word orders, new

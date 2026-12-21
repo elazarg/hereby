@@ -1,0 +1,12 @@
+{
+  "en": {"nouns": {
+    "the undertaking": {"introduce": "an undertaking", "demonstrative": true},
+    "the document": {"introduce": "a document", "relative": "that"},
+    "conduct": {"introduce": "an instance of conduct"}
+  }},
+  "he": {"nouns": {
+    "ההתחייבות": {"introduce": "התחייבות", "demonstrative": true},
+    "המסמך": {"introduce": "מסמך", "relative": "ש"},
+    "ההתנהגות": {"introduce": "התנהגות"}
+  }}
+}

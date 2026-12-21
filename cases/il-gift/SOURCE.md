@@ -1,6 +1,7 @@
 # חוק המתנה, תשכ״ח–1968
 
 - Citation: חוק המתנה, תשכ״ח–1968; ס״ח תשכ״ח, 102
+- [Original publication, Knesset](https://fs.knesset.gov.il/6/law/6_lsr_210199.PDF#page=1)
 - Source: https://he.wikisource.org/w/index.php?title=%D7%97%D7%95%D7%A7_%D7%94%D7%9E%D7%AA%D7%A0%D7%94&action=raw
 - Version: consolidated text as shown on Hebrew Wikisource (page revision 1002709 of 2020-11-27); the page states no amendments and cites only the original publication
 - Retrieved: 2026-12-16

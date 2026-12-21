@@ -52,7 +52,7 @@ def contexts : IO Unit := do
   let h := (← Compose.load "cases/us-hearsay/assessment.parts").book
   let people := (gift.domains.lookup "Person").getD []
   let pairs := people.flatMap fun x => people.map fun y => [x,y]
-  let ng ← checkContexts g gift pairs ["בלי_דין_מיוחד"]
+  let ng ← checkContexts g gift pairs ["בלי_דין_מיוחד","בכתב"]
   let nh ← checkContexts h hearing [["first"],["second"]]
   expect (ng == 48 && nh > 0) "empty slice comparison"
   let m ← get gift.build
@@ -67,6 +67,21 @@ def contexts : IO Unit := do
   check m "דחה(Dan,Ari,טבעת)" "never"
   check m "דחה(Ari,Noa,טבעת)" "never"
   check m "רשאי_לחזור(Ari,Noa,מלגה)" "always"
+  for promise in ["ראשונה","שנייה"] do
+    check m s!"טעונה_מסמך(Ari,Noa,{promise},מלגה)" "always"
+    let answer := if promise == "ראשונה" then "always" else "never"
+    check m s!"מקיימת_דרישת_כתב(Ari,Noa,{promise},מלגה)" answer
+    check m s!"רשאי_לחזור_בו(Ari,Noa,{promise},מלגה)" answer
+  check m "תועדה(Ari,Dan,ראשונה)" "never"
+  check m "תועדה(Bo,Noa,ראשונה)" "never"
+  check m "ויתר_בכתב(Ari,Noa,ראשונה)" "never"
+  let docs := (← Compose.load "examples/contexts/documents.parts").book
+  for (field,common) in [("ה","מכתב"),("ס","שנייה")] do
+    let report ← get (Projection.check docs "רשאי_לחזור" ["מעגן." ++ field])
+    let some pair := report.difference | throw (IO.userError s!"lost the need for {field}")
+    expect (report.records == 3 && report.summaries == 2 && pair.summary == [s!"מעגן({common})"] &&
+      pair.question == "רשאי_לחזור(מלגה)" && pair.first.holds != pair.second.holds)
+      s!"wrong witness after dropping {field}"
   check m "כלפי_הנותן(Ari,Noa,ראשון)" "never"
   check m "כלפי_הנותן(Dan,Noa,ראשון)" "always"
   check m "כלפי_בן_משפחה(Ari,Noa,ראשון)" "always"

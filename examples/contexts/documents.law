@@ -1,0 +1,13 @@
+# One donor and recipient. Only the first promise was relied on.
+yes הובטח(ראשונה,מלגה)
+yes הובטח(שנייה,מלגה)
+yes שינה_מצבו(ראשונה)
+yes בכתב(מכתב)
+
+# Three possible readings of one link. In each, one record contains
+# one promise. Here the annex is an audio attachment, the letter is written.
+vary מעגן(מכתב,ראשונה) = first
+vary מעגן(מכתב,שנייה) = second
+vary מעגן(נספח,שנייה) = annex
+assume count p:הבטחה (some d:מסמך (מעגן(d,p))) = 1
+assume count d:מסמך (some p:הבטחה (מעגן(d,p))) = 1

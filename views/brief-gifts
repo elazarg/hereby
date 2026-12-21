@@ -4,18 +4,21 @@ short נמסר_מסמך donor donee | a document entitling the recipient to rece
 short ברשות_המקבל donor donee | the donee already possesses $1 | $1 כבר ברשות המקבל
 short הודעת_הנותן donor donee | notice of the gift of $1 was given | ניתנה הודעה על מתן $1
 short !דחה donor donee | no timely rejection of $1 was communicated to the donor | לא נמסרה לנותן הודעת דחייה של $1 בזמן סביר
-short הובטח donor donee | $1 was promised | הובטח לתת את $1
-short בכתב donor donee | the promise of $1 was in writing | ההתחייבות לתת את $1 נעשתה בכתב
-short !שינה_מצבו donor donee | the donee has not changed position in reliance on the promise of $1 | המקבל לא שינה את מצבו בהסתמך על ההתחייבות לתת את $1
-short !ויתר_בכתב donor donee | the donor has not waived in writing the right to withdraw the promise of $1 | הנותן לא ויתר בכתב על זכותו לחזור בו מההתחייבות לתת את $1
-short התנהגות_מחפירה donor donee | $2 by the recipient of $1 was disgraceful | $2 של מקבל $1 היתה מחפירה
+short הובטח | $(ה) provides for giving $(ד) in the future | לפי $(ה) יינתן $(ד) בעתיד
+short מעגן | $(ס) records $(ה) | $(ס) מעגן את $(ה)
+short כולל_ויתור | $(ס) contains a waiver by $(donor) of the right to withdraw from $(ה) | $(ס) כולל ויתור של $(donor) על רשותו לחזור בו מ־$(ה)
+short !שינה_מצבו | $(donee) has not changed position in reliance on $(ה) | $(donee) לא שינה את מצבו בהסתמך על $(ה)
+short !ויתר_בכתב | $(donor) has not waived in writing the right to withdraw from $(ה) | $(donor) לא ויתר בכתב על רשותו לחזור בו מ־$(ה)
+short התנהגות_מחפירה | $(מ) by $(donee) was disgraceful | $(מ) של $(donee) היתה מחפירה
 short כלפי_הנותן donor donee | $1 was directed toward the donor | $1 כלפי הנותן
 short כלפי_בן_משפחה donor donee | $1 was directed toward a member of the donor’s family | $1 כלפי בן משפחתו של הנותן
-short מצדיק_חזרה donor donee | $2 justified withdrawal of the promise of $1 | $2 הצדיקה חזרה מההתחייבות לתת את $1
-short הרעה_ניכרת donor donee | a substantial deterioration in the financial position of the donor of $1 justified withdrawal | הרעה ניכרת במצבו הכלכלי של נותן $1 הצדיקה חזרה מההתחייבות
+short מצדיק_חזרה | $(מ) justified withdrawal from $(ה) | $(מ) הצדיקה חזרה מ־$(ה)
+short הרעה_ניכרת | a substantial deterioration in the financial position of $(donor) justified withdrawal from $(ה) | הרעה ניכרת במצבו הכלכלי של $(donor) הצדיקה חזרה מ־$(ה)
 short הסכמה donor donee | consent to the gift of $1 is presumed | קיימת חזקת הסכמה לקבלת $1
 short הקניה donor donee | title to $1 passes | הבעלות ב־$1 עוברת
-short התחייבות donor donee | the undertaking to give $1 is established | קיימת התחייבות לתת את $1
+short טעונה_מסמך | $(ה) requires a written document | $(ה) טעונה מסמך בכתב
+short תועדה | $(ה) is recorded in a written document | $(ה) מעוגנת במסמך בכתב
+short מקיימת_דרישת_כתב | $(ה) meets the writing requirement | $(ה) עומדת בדרישת הכתב
 short הוצע donor donee | the gift of $1 was proposed | מתן $1 הוצע
 short delivered donor donee | $1 was handed over | $1 נמסר
 short reasonable donor donee | the interval from $2 to $3 is judged reasonable for $1 | פרק הזמן מ־$2 עד $3 נחשב סביר לגבי $1

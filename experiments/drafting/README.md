@@ -172,7 +172,10 @@ standard publisher.
 - A separate test combines six owner phrases in one to four alternating
   handover and notice conditions. Of the 1,554 English sequences, 526
   have valid references and read back in all three languages. The other
-  1,028 fail in English for a missing or ambiguous antecedent.
+  1,028 fail in English for a missing or ambiguous antecedent. Give each
+  accepted sequence its own clause label. Over the 64 ring records, all
+  33,664 sets of witnesses from Hereby agree with an independent search
+  over the actual recipients.
 
 ### Limits
 

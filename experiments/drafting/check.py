@@ -1,5 +1,6 @@
 """Independent checks for controlled drafting. Requires a built law executable."""
 from contextlib import contextmanager
+from dataclasses import replace
 from itertools import permutations, product
 import json
 from pathlib import Path
@@ -288,7 +289,28 @@ def visible_people():
     print("One witness and a count of at least one agree on answers but expose different people.")
 
 
-def sequences():
+def participants(path, world):
+    """Try actual recipients for each successive mention in a ring record."""
+    owners = people(world, "owner")
+    recipients = (owners & people(world, "gave"), owners & people(world, "told"))
+    ways = [()]
+    for i, phrase in enumerate(path):
+        eligible = recipients[i % 2]
+        if phrase == "an owner":
+            ways = [w + (p,) for w in ways for p in eligible]
+        elif phrase == "that owner":
+            ways = [w for w in ways if w[0] in eligible]
+        elif phrase == "another owner":
+            ways = [w + (p,) for w in ways for p in eligible if p != w[0]]
+        elif phrase == "every owner":
+            if eligible != owners:
+                return []
+        elif len(eligible) < {"at least one owner": 1, "at least 2 owners": 2}[phrase]:
+            return []
+    return ways
+
+
+def sequences(worlds):
     """Cross language and scope boundaries, independently of which evidence is true."""
     folder = HERE / "handover"
     book = Interface(folder / "book.law")
@@ -296,7 +318,7 @@ def sequences():
     start = (folder / "same.en").read_text(encoding="utf-8").split("if ")[0]
     phrases = ["an owner", "that owner", "another owner", "every owner",
                "at least one owner", "at least 2 owners"]
-    accepted = rejected = 0
+    accepted, rejected = [], 0
     for length in range(1, 5):
         for path in product(phrases, repeat=length):
             lines, live, valid = [], 0, True
@@ -314,7 +336,7 @@ def sequences():
                 assert render(grounds, en) == source
                 render(grounds, he)
                 render(grounds, de)
-                accepted += 1
+                accepted.append((path, replace(grounds[0], label=" / ".join(path))))
             else:
                 try:
                     parse(source, en)
@@ -323,7 +345,15 @@ def sequences():
                     rejected += 1
                 else:
                     raise AssertionError(source)
-    print(f"Up to four steps. {accepted} sequences recovered in three languages, {rejected} refused.")
+    # Give each sequence a separate label. One native explanation per
+    # batch then exposes every successful sequence and all of its witnesses.
+    for start in range(0, len(accepted), 60):
+        batch = accepted[start:start+60]
+        native = compile_book(book, [g for _, g in batch])
+        check_grounds(native, "met(Ada,Ring)", worlds,
+                      lambda w: [(g.label, args) for path, g in batch for args in participants(path, w)])
+    print(f"Up to four steps. {len(accepted)} sequences recovered in three languages, {rejected} refused."
+          f" {len(accepted)*len(worlds)} sets of witnesses matched.")
 
 
 def inflection(native):
@@ -399,15 +429,15 @@ def vocabulary_checks():
 
 
 def main():
-    worlds = list(settings("ownerA ownerB gaveA gaveB toldA toldB".split()))
+    rings = list(settings("ownerA ownerB gaveA gaveB toldA toldB".split()))
     drafts = {}
     for name in ("same.en", "any.en", "another.he", "every.he", "nonempty.en"):
         reading = name.split(".")[0]
         drafts[reading] = check_draft("handover/" + name)
         for f, i in product(("Ada", "Ari", "Bo", "Cy"), ("Ring", "Watch")):
-            check_grounds(drafts[reading], f"met({f},{i})", worlds, lambda w: handover(reading, f, i, w))
+            check_grounds(drafts[reading], f"met({f},{i})", rings, lambda w: handover(reading, f, i, w))
     print("Handover agrees on answers, labels and witnesses for 5 drafts × 8 questions × 64 records.")
-    compare(drafts, worlds)
+    compare(drafts, rings)
     order = check_draft("panel/order.he")
     worlds = list(settings("seatedA seatedB backedA backedB signedA signedB signedD".split()))
     for m, b in product(("M", "N"), ("East", "West")):
@@ -419,7 +449,7 @@ def main():
     visible_people()
     vocabulary_checks()
     inflection(drafts["same"])
-    sequences()
+    sequences(rings)
     print(f"{len(REFUSALS)} expected refusals checked.")
     inventory()
 

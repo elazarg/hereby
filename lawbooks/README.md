@@ -215,3 +215,32 @@ A matching spelling across two sorts need not identify the same object.
 Use an explicit shared carrier when comparing roles of one domain. These
 occurrences record the references made by the rules. They establish
 neither membership in the final roster nor truth in a given case.
+
+## Where does a variable go?
+
+`bindingIndex(rule)` in `scope.mjs` indexes one definition. Its `heading`
+array follows the declared order. The `fields` array also includes local
+declarations. Each field has a list of `sites` in coverage and clauses.
+A call site records a zero-based argument `position` and an index into
+`calls`. Sites in arithmetic and identity tests give the enclosing node
+and operand position. The path identifies the occurrence in that condition.
+
+To follow an argument, start with `index.calls[i].args[position]` in
+the caller. All references to the same variable return the same field.
+To continue into the definition of the called relation, look up its
+`heading[position]`. A variable passed twice has one identity in the
+caller and two positions in the called definition. A constant has no
+local binding. Missing or ambiguous variable declarations appear in
+`unresolved` and never supply a guessed field.
+
+Use `index.indexOf(node)` on an occurrence in a parsed tree. It returns
+null for a node outside the definition or one shared by several paths.
+Call numbering is in syntax traversal order, starting with coverage.
+An occurrence index is meaningful only within that rule and version.
+Run `node check-scope.mjs` to exercise these distinctions.
+
+A field with no sites in a definition may be intentional. For instance,
+several rules may share a time parameter that only some of them read.
+Conversely, a syntactic use need not affect a verdict. A predicate may
+ignore the argument it receives, or another ground may settle the case.
+Check dependency with admitted records separately.

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {reviewInputs} from '../lawbooks/distinctions.mjs';
-import {valueUses} from '../lawbooks/scope.mjs';
+import {valueUses,bindingIndex} from '../lawbooks/scope.mjs';
 import {reviewJoins} from '../lawbooks/keys.mjs';
 
 const dir=mkdtempSync(join(tmpdir(),'hereby-scope-'));
@@ -35,7 +35,14 @@ try{
     [atMost('visited(x,p) or signed(x,p)'),true,7,0]
   ]){
     writeFileSync(path,source+inline+assumptions);
-    const joins=reviewJoins(run('structure'));
+    const document=run('structure');
+    const joins=reviewJoins(document);
+    const bindings=name=>bindingIndex(document.relations.find(r=>r.name===name));
+    for(const [name,count] of [['both_at_once',1],['separate_steps',2]]){
+      const links=bindings(name);
+      assert.equal(new Set(links.calls.map(s=>s.args[1])).size,count);
+      assert(links.calls.every(s=>s.args[0]===links.heading[0]));
+    }
     assert.deepEqual(joins.map(j=>j.relation).sort(),['final_check','separate_steps','team_eligible']);
     for(const j of joins)assert.equal(!!j.common,common);
     const joint=answer('eligible'),separate=answer('team_eligible');

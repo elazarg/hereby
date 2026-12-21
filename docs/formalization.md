@@ -65,6 +65,15 @@ can trace a common bound or point out incompatible numeric conditions.
 The [replay](../checks/test-witness-scope.mjs) compares these questions
 with named helper rules on all sixteen possible records.
 
+When the same person appears twice in a call, follow each position
+into the called definition. For example, in `notified(x,x)` there is
+one variable at the call and potentially two quite different jobs in the
+definition. The [binding index](../lawbooks/README.md#where-does-a-variable-go)
+also finds declared fields with no occurrences in a rule's conditions.
+Check whether these express a deliberately uniform interface. A field in
+a question can still matter to an outside provider. A role mentioned
+only in vocabulary cannot vary independently in a record.
+
 A singular noun like “the owner” need not identify a unique person. In the [lost-property example](../cases/il-lost/REVIEW.md), keep the relation between items and people in both directions. Test two owners of one item and one person with rights in two items. Also try two grounds for the same person's rights. Counting grounds would overstate the number of owners.
 
 Ask who received the item and whose presumed abandonment is supported before deciding what either fact means for the whole item. Suppose one owner receives it and the other is presumed to have given it up. **Every owner satisfies one of the two tests** holds. **One test holds for every owner** fails. Name both questions and state what the book does with each. Specify what happens if the set is empty. With missing evidence, check which person and item the answer still depends on.

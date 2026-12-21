@@ -2,11 +2,17 @@
 // syntax, not rendered positions. Bound fields are in declaration order,
 // outermost first. Return false from the visitor to omit the children.
 export function walkExpression(root, visit) {
-  function walk(node, path, bound) {
-    if (visit(node, path, bound) === false) return;
+  walk(root,visit,(_,fields)=>fields);
+}
+
+// The same traversal can build the environment from declarations or
+// from identities allocated at the exact point of each binding.
+function walk(root, visit, introduce) {
+  function descend(node, path, bound, parent) {
+    if (visit(node, path, bound, parent) === false) return;
     const [op, a, b, c, d] = node;
-    const child = (key, expr, fields) => walk(expr, [...path, [op, key]],
-      fields ? bound.concat(fields) : bound);
+    const child = (key, expr, fields) => descend(expr, [...path, [op, key]],
+      fields ? bound.concat(introduce(node,fields,path)) : bound, node);
     switch (op) {
       case 'role': case 'value': case 'size': case 'measured': break;
       case 'call': b.forEach((x,i) => child(['argument',i],x)); break;
@@ -29,7 +35,53 @@ export function walkExpression(root, visit) {
       default: throw Error('Unknown structure tag ' + op);
     }
   }
-  walk(root, [], []);
+  descend(root, [], []);
+}
+
+// Index a definition, including its coverage. Heading fields survive
+// across all grounds. Allocate clause and nested variables afresh on
+// every visit, even if two branches reuse an expression object.
+// A site records an occurrence, never an inference that a call succeeds.
+export function bindingIndex(rule) {
+  const fields=[],calls=[],unresolved=[];
+  const byNode=new WeakMap();
+  function introduce(roles,scope,location,path) {
+    return roles.map(([variable,sort],position)=>{
+      const field={variable,sort,scope,position,location,path,sites:[]};
+      fields.push(field);
+      return field;
+    });
+  }
+  const heading=introduce(rule.roles,'head',null,[]);
+  function inspect(root,location,witnesses) {
+    const visible=heading.concat(introduce(witnesses,'witness',location,[]));
+    function resolve(term,locals,site){
+      if(term[0]!=='role')return null;
+      const matches=visible.concat(locals).filter(f=>f.variable===term[1]);
+      if(matches.length!==1){
+        unresolved.push({variable:term[1],...site});
+        return null;
+      }
+      matches[0].sites.push(site);
+      return matches[0];
+    }
+    walk(root,(node,path,locals,parent)=>{
+      if(node[0]==='call'){
+        const index=calls.length;
+        const args=node[2].map((term,position)=>
+          resolve(term,locals,{location,path,node,call:index,position}));
+        calls.push({location,path,node,args});
+        // Object identity is a convenience for parsed trees. A shared
+        // subtree has several addresses and needs an explicit index.
+        byNode.set(node,byNode.has(node)?null:index);
+        return false;
+      }
+      if(node[0]==='role')resolve(node,locals,{location,path,node:parent,position:path.at(-1)?.[1]});
+    }, (node,roles,path)=>introduce(roles,node[0],location,path));
+  }
+  if(rule.coverage)inspect(rule.coverage,{coverage:true},[]);
+  rule.clauses.forEach((c,clause)=>inspect(c.body,{clause,label:c.label},c.witnesses));
+  return {heading,fields,calls,unresolved,indexOf:node=>byNode.get(node)??null};
 }
 
 // Expose the same arguments a helper relation would need if the author

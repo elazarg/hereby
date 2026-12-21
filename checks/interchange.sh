@@ -10,6 +10,7 @@ python3 -B checks/reader.py
 python3 -B lawbooks/check.py
 node lawbooks/check-distinctions.mjs
 node lawbooks/check-keys.mjs
+node lawbooks/check-scope.mjs
 node checks/test-witness-scope.mjs
 node examples/decision/impact/test.cjs
 node examples/calendar/records/check.cjs

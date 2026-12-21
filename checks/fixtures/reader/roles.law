@@ -1,0 +1,21 @@
+# Independent counts can refer to different people.
+type Person = Ada, Bo, Cy
+type Item = Ring
+input known(Item) closed
+input handed(sender:Person,item:Item,recipient:Person) closed
+input told(sender:Person,recipient:Person,item:Item) closed
+category handed = Event
+category told = Event
+yes known(Ring)
+yes handed(Ada,Ring,Bo)
+yes told(Ada,Cy,Ring)
+
+define once(p:Person,i:Item) when known(i)
+  under "Handover and notice" if count x:Person (handed(p,i,x)) = 1 and count x:Person (told(p,x,i)) = 1
+
+define matched(p:Person,i:Item)
+  under "One person" for x:Person if handed(p,i,x) and told(p,x,i)
+  under "Self" if told(p,p,i)
+
+define split(p:Person,i:Item)
+  under "Which recipient" if applies "Handover and notice" once(p,i) and not some x:Person (handed(p,i,x) and told(p,x,i))

@@ -100,6 +100,7 @@ def check(directory, collection, browser):
     if collection:
         assert {b["language"] for b in content} == {"en", "he"}
         if browser:
+            subprocess.run(["node", ROOT / "checks/test-reading.mjs", publication], cwd=ROOT, check=True)
             sample = next(b for b in content if b["id"] == "responses")
             subprocess.run(["node", VIEWS / "check-host.cjs"], check=True, text=True,
                            input=payload_of(dict(assets=assets, book=sample)))

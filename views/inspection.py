@@ -103,11 +103,15 @@ def add_language(edition, language, doc):
                 if not table or table["policy"] not in ("closed", "open", "required"):
                     raise ValueError(f"no evidence policy for {p['target']} in {language}")
     shared = dict(references=references(doc), origins=origins, signatures=dict(doc["signatures"]))
+    if "structure" in doc:
+        shared["structure"] = doc["structure"]
     for key, value in shared.items():
         if key in edition and edition[key] != value:
             raise ValueError(f"{key} changed in {language}")
     first = next(iter(edition["styles"]), None)
     if first:
+        if ("structure" in edition) != ("structure" in doc):
+            raise ValueError("include the rule tree in all languages or none")
         def paragraphs(blocks):
             return [(b["origin"], b["kind"]) for b in blocks]
 
@@ -116,6 +120,8 @@ def add_language(edition, language, doc):
         if occurrences(edition[first], origins) != occurrences(doc["blocks"], origins):
             raise ValueError(f"unpaired occurrence between {first} and {language}")
     styles = variants(doc, origins, language)
+    if "structure" in doc:
+        styles["mentions"] = doc["mentions"]
     edition.update(shared)
     edition[language] = doc["blocks"]
     edition["styles"][language] = styles

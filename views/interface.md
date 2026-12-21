@@ -106,6 +106,29 @@ about the second and third participants in a report. Only the report is
 tested. Inspection type checks the book and reads the generated prose
 back. Answering a question requires a model and a record.
 
+The controlled [word links](wording.mjs) use the same
+[occurrence index](reading.mjs) as a fragment renderer.
+
+```js
+import {readingIndex} from './reading.mjs';
+import {linkProjection} from './wording.mjs';
+
+const index = readingIndex(inspection.structure, inspection);
+const page = linkProjection(index, inspection.blocks, inspection.mentions);
+for (const occurrence of page.meaning(piece)) {
+  console.log(occurrence.id, occurrence.source, page.words(occurrence.id));
+}
+```
+
+Use a piece from these exact blocks. `page.at(piece.node)` accepts a
+printer address and returns every occurrence linked there. Address
+strings alone can be misleading. “No person” can stand for a negation
+and an existential, and a single question can compare two records.
+An omitted subject keeps its own empty piece and binder. The adapter
+checks the annotations against the rule tree before layout. It assumes
+the words themselves came from the checked printer. Later changes to
+the wording need separate checks.
+
 The optional `types` object contains three arrays of pairs. Each entry of
 `domains` is a domain name and its ordered roster of value strings. An
 entry of `categories` is a relation name and the category given by the

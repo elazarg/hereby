@@ -239,6 +239,47 @@ Call numbering is in syntax traversal order, starting with coverage.
 An occurrence index is meaningful only within that rule and version.
 Run `node check-scope.mjs` to exercise these distinctions.
 
+## What is the reader pointing at?
+
+Use [reading.mjs](reading.mjs) to work with a whole `hereby.structure/1`
+document. It uses the same expression traversal as `bindingIndex`. It
+requires neither a model nor a vocabulary.
+
+```js
+import {readingIndex, wordLinks} from './reading.mjs';
+
+const index = readingIndex(document);
+const call = index.calls.find(x => x.purpose === 'current');
+if (call) {
+  const other = index.byId.get(call.peer);
+  console.log(call.source, call.args, other.args);
+}
+```
+
+`rules` lists the conclusions, each with its own binders, optional coverage
+test and grounds. `paragraphs` includes assumptions. `byId` covers the
+expressions, labels, binders and arguments. An input or conclusion has a
+signature and any declared category. A call's `target` is its declaration.
+For each argument, `field` and `expected` come from that declaration. A
+variable's `target` and `sort` come from its own binding. A constant has
+no binder. A numeric literal outside a call or equality has no slot.
+`uses(id)` goes the other way. `unresolved` includes missing predicates,
+wrong arity, missing referenced grounds and missing or ambiguous bindings.
+An empty list cannot establish that the book passes the type checker.
+
+Identifiers are local to one edition. `at(node)` looks up an object from
+the parsed tree, returning null if the object occurs more than once. Use
+`occurrences(node)` for a shared subtree. The optional metadata from
+`law structure BOOK --origins` gives each occurrence its canonical line
+and contributing parts and gives library exports their versioned identity.
+
+For each rendering, create `const links = wordLinks(index)` and call
+`links.attach(token, ...items)` with the occurrences expressed by a token
+object. Query `links.meaning(token)` or `links.words(id)`. A single
+report phrase can stand for two tests, one in each record. The two
+occurrences retain independent IDs and argument lists even if identical.
+Whether a particular wording is faithful is a separate check.
+
 A field with no sites in a definition may be intentional. For instance,
 several rules may share a time parameter that only some of them read.
 Conversely, a syntactic use need not affect a verdict. A predicate may

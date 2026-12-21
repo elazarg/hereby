@@ -60,7 +60,7 @@ def edition(folder, name, path, *flags, terms=None):
               "tables": {t["name"]: t for t in audit["tables"]},
               "rosters": {s["name"]: s for s in audit["rosters"]}}
     for lang in ("en", "he"):
-        doc = json.loads(run(LAW, *flags, "inspect", path, lang, terms, "--styles"))
+        doc = json.loads(run(LAW, *flags, "inspect", path, lang, terms, "--styles", "--structure"))
         add_language(result, lang, doc)
         if lang == "en" and doc["concepts"]:
             result["concepts"] = doc["concepts"]

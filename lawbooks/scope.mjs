@@ -1,13 +1,8 @@
 // Traverse one hereby.structure/1 expression. Path segments identify
 // syntax, not rendered positions. Bound fields are in declaration order,
 // outermost first. Return false from the visitor to omit the children.
-export function walkExpression(root, visit) {
-  walk(root,visit,(_,fields)=>fields);
-}
-
-// The same traversal can build the environment from declarations or
-// from identities allocated at the exact point of each binding.
-function walk(root, visit, introduce) {
+// The optional third argument assigns identities at each binding site.
+export function walkExpression(root, visit, introduce=(_,fields)=>fields) {
   function descend(node, path, bound, parent) {
     if (visit(node, path, bound, parent) === false) return;
     const [op, a, b, c, d] = node;
@@ -65,7 +60,7 @@ export function bindingIndex(rule) {
       matches[0].sites.push(site);
       return matches[0];
     }
-    walk(root,(node,path,locals,parent)=>{
+    walkExpression(root,(node,path,locals,parent)=>{
       if(node[0]==='call'){
         const index=calls.length;
         const args=node[2].map((term,position)=>

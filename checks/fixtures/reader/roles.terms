@@ -1,0 +1,12 @@
+language | en | he
+role p Person | the sender | המוסר
+role x Person | the recipient | המקבל
+role i Item | the item | החפץ
+known | the record covers $1 | הרישום כולל את $1
+handed(sender:Person,item:Item,recipient:Person) | $(sender) gave $(item) to $(recipient) | $(sender) מסר לידי $(recipient) את $(item)
+told(sender:Person,recipient:Person,item:Item) | $(sender) notified $(recipient) about $(item) | $(sender) הודיע על $(item) ל$(recipient)
+subject handed | 1 | 1
+subject told | 1 | 1
+once | $1 gave and issued notice once about $2 | $1 מסר את $2 פעם אחת והודיע על כך פעם אחת
+matched | $1 made a matching or personal notification for $2 | $1 מסר הודעה מתאימה או אישית לגבי $2
+split | $1 notified a different person about $2 | $1 הודיע לאדם אחר לגבי $2

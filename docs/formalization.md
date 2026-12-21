@@ -128,7 +128,7 @@ For each consequential closed table, record who keeps it, the people or events c
 2. Compare absence, explicit confirmation and an open answer. Try `reopen` on related rows together. In the gift example, neither omission changes the answer alone. Together they allow a timely rejection.
 3. Record the changed domain, answer or ground and keep the distinguishing case. If the result stays fixed, state the question and the range tested. A different client might still need the lost distinction.
 
-See the [input inventory](book-review.md#current-review) for the size of this review and [W10](work-plan.md#w10) for the first pair of books to examine.
+See the [input inventory](book-review.md#reproduce-the-input-inventory) and [worked examples](book-review.md#evidence-boundaries).
 
 ### Challenge a missing denominator
 

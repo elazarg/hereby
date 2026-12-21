@@ -29,7 +29,7 @@ Start with the three existing repositories, then the shared tooling, Israeli com
 
 **Portable evaluation.** The [JavaScript runtime](../runtime/README.md) belongs with Hereby. Both report replay and the reader consume it. A reader release carries its own pinned copy. CI builds the CLI and checks saved reports with the entire reader directory absent.
 
-**Reader.** The [publication interface](../views/interface.md) serves single books, the example collection and [embedded projections](../views/interface.md#embed-a-projection-in-another-site). The renderer runs offline from a Python archive. The Israeli client now uses the embedded component for layout, language selection, inspection and definition jumps. Its own adapter supplies Hebrew transformations, editorial notices and links to legislation. The US guided cases still call the compatibility functions in `audit.py`. Before the repository move, switch those calls to the portable publisher and keep sample vocabularies with the examples that import them.
+**Reader.** The [publication interface](../views/interface.md) serves single books, the example collection and [embedded projections](../views/interface.md#embed-a-projection-in-another-site). The renderer runs offline from a Python archive. The Israeli client now uses the embedded component for layout, language selection, inspection and definition jumps. Its own adapter supplies Hebrew transformations, editorial notices and links to legislation. The US guided cases can use `publish_book.export_book` and `render.render` directly. Keep sample vocabularies with the examples that import them.
 
 ## What a new country should supply
 
@@ -60,6 +60,12 @@ The current coordination directory is not a repository. Never import it wholesal
 - Preserve the verification of the previous tip and the explicit lease in `tools/publish_checked.sh`. Test organization rules against a disposable replay first. Restrict any permission to replace legislative history to the publication process. Ordinary development repositories need no such exception.
 
 Keep `formal-law/` as a plain local parent. Use one directory per repository. Today `tools/history.py` expects a nested `lawbook-israel`, the staging scripts use the same relative name, and `tools/upstream.py` reaches a sibling called `law`. The US checks depend on their current depth too. Pass explicit engine, library, reader and legislative paths through the build entry points before relocating checkouts. Keep staging paths relative to each isolated replay. Exercise a differently named temporary layout and ensure archive copies contain real Git directories. A symlink to the live book can turn an archive into a pointer to changing data.
+
+## Testing the split
+
+Use independent repositories with no publication remotes for a rehearsal. Build Hereby from the public branch. Export the renderer from its declared assets and compare the repacked archive byte for byte. Run the US checks and both readers with the sibling engine, standard library and renderer. Check library references inside manifests too. A passing build can accidentally use an older checkout at the former relative path.
+
+For the Israeli companion, freeze the journal before comparing the inventory and replay. Validate each interactive question against the same edition. A newer fixture can refer to a predicate absent from the released law, and a valid question can exceed the export budget. Preserve the prior static release until its replacement passes the reader checks. Never use the register count as a proxy for interactive coverage.
 
 ## Publication and cutover
 

@@ -121,7 +121,7 @@ The [replay proof](../Law/Replay.lean) treats one expanded question over a given
 
 The checker can verify a proposed dependency order without proving the graph algorithm always finds one. Parsing, assembly, grounding, selection of literal inputs for specialization, construction of the index, assumptions, requested roots and exported metadata still need independent checks. So do query parameter ordering, [amendment alignment](amendments.md), grouping, obstruction and optimal tree search.
 
-The [implementation review](review.md#evidence-from-the-review) gives a reproducible `#print axioms` check. Include the following lines for [W09](work-plan.md#w09).
+To inspect the axioms used by these theorems, import `Law` in a Lean file and run the following commands with `lake env lean`.
 
 ```lean
 #print axioms Law.Schedule.check_correct

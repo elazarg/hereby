@@ -1,32 +1,6 @@
-# Stabilizing Law
+# Hereby development and verification
 
-**First make an existing book safe to question, change and compare.** The near-term deliverable is a finite reference implementation with inspectable assumptions and reproducible answers. The [design](design.md) sets out the domains and boundaries. This plan orders work by what can invalidate a result.
-
-**Current position.** The [implementation review](review.md) found that compatible outputs could hide incompatible evidence and an empty contract could pass. The [amendment](amendments.md#when-a-finding-moves) and [verification](types.md#keep-a-reviewed-list-of-obligations) guides show how to check these cases today. The [work plan](work-plan.md) records the completed reviews and the next proposed experiments.
-
-| Milestone | Decision it enables | State |
-| --- | --- | --- |
-| 0. Reproduce the baseline | Can we tell whether a change broke a known example? | Checked and hardened |
-| 1. Review the books | Are omissions, identities and result ranges intentional? | Reviewed all 22 primary books. [Decisions](milestones.md) |
-| 2. Preserve the meaning of an answer | Can a second reader reproduce a reported change, including a change of scope or reason? | [Versioned snapshots and replay](amendments.md#saving-and-replaying-a-result) |
-| 3. Share domain calculations | Can two books rely on one calculation while stating different rules? | [Civil periods](../examples/calendar/README.md) and [exact shares](../library/quantity/README.md), each used by two sources |
-| 4. Compare independent implementations | Can we say precisely where another implementation agrees? | [SQLite pilot](../examples/calendar/README.md#an-independent-calculation) on 38 records |
-| 5. Preserve meaning across interfaces | Do selectors, grounds, provider keys and units survive each handoff? | [Regression checks](milestones.md) |
-| 6. Carry modeling obligations | Do clients inherit shared checks and expose consequential omissions? | [Inherited contracts and coverage tests](types.md#checks-inherited-through-composition) |
-| 7. Check generated components | Do the components sent to the evaluator meet the theorem's hypotheses? | [Component check and proof](kernel.md#what-lean-establishes) |
-| 8. Reproduce an edition | Can another reader rebuild and replay the same attributed answer? | [Offline pilot](../examples/edition/README.md) |
-| 9. Challenge the transition between legal rules | Does a change of law, conflicting evidence or an unreported event change only the right answers? | [Calendar review](milestones.md#9--a-change-of-constitutional-calendar) |
-| 10. Reconcile independent records | Does an individual objection, a mismatched total or a missing event affect the correct office and stage? | [Reconciliation review](milestones.md#10--reconcile-an-election) |
-| 11. Isolate a modeling choice | Can a small record show which distinction is lost and which observations stay fixed? | [Four examples and one composition](../examples/challenges/README.md) |
-| 12. Compare evidence and obligations | What correspondence and contract did a successful check use? | [Evidence and contract review](milestones.md#12--which-comparisons-and-obligations-ran) |
-| 13. Check execution | Was the requested calculation selected, completed and checked within its limits? | [Execution and proof review](milestones.md#13--did-we-evaluate-the-requested-question) |
-| 14. Replay the answer | Does the client preserve admission, support and the identity of the request? | [Independent reader review](milestones.md#14--can-a-second-reader-check-the-result) |
-| 15. Retain the intended checks | Would a missing property or a misread finding name be detected? | [Inventory and comparison review](milestones.md#15--can-an-obligation-quietly-disappear) |
-| 16. Combine client findings | Can a second reader explain a loss of choice and tell it from a loss of information? | [Amendment report](milestones.md#16--can-the-registrar-act-on-the-available-information) |
-| 17. Compare different records | Can a supplied judgment and a date calculation agree on one question and differ on another? | [Review of the paired cases](milestones.md#17--which-records-describe-the-same-case) |
-| 18. Calibrate structural limits | Can a large roster with few open questions still be evaluated? | [Grounding calibration](milestones.md#18--how-large-can-a-settled-question-be) |
-
-Milestones 1 and 2 define the first stability target. The two shared calculations have explicit conventions and independent client checks. The outside comparison remains a bounded pilot. The [review log](milestones.md) records the tests, counterexamples, corrections and stopping decisions. A Python package and a proof of the whole compiler remain separate proposals. [Symbolic checks](scale.md) are opt-in.
+The reference implementation should let a reader inspect the assumptions behind an answer, change one rule and identify which cases change. The [design](design.md) describes the boundaries. The [amendment](amendments.md) and [verification](types.md#keep-a-reviewed-list-of-obligations) guides explain how to check evidence and obligations.
 
 ## 0 · Reproduce the baseline
 
@@ -48,7 +22,7 @@ The [default](../checks/stability.sh) builds the executable, runs Lean, [command
 | `--all` | All four groups above | Their combined requirements |
 | `--israel PATH` | [Pinned civil-law client](../examples/issues/README.md) | Separate local Git repository at `PATH`. Add explicitly even with `--all`. |
 
-These commands do not publish a site or fetch the source websites. The interaction tests run inside `--research`. The optional [GDL-III comparison](../experiments/interaction/README.md#compare-with-an-independent-gdl-engine) needs a separate interpreter. Three further checks from the [implementation review](review.md#evidence-from-the-review) remain outside `--all`. The last uses a [separate Lake project](../experiments/realization/README.md) with additional dependencies including Mathlib.
+These commands do not publish a site or fetch the source websites. The interaction tests run inside `--research`. The optional [GDL-III comparison](../experiments/interaction/README.md#compare-with-an-independent-gdl-engine) needs a separate interpreter. Three further checks remain outside `--all`. The last uses a [separate Lake project](../experiments/realization/README.md) with additional dependencies including Mathlib.
 
 ```sh
 bash experiments/preservation/run.sh --check
@@ -56,7 +30,7 @@ python3 -B experiments/symmetry/check.py
 bash experiments/realization/check.sh
 ```
 
-The first review increased coverage from 509 to 617 source expectations. The [omission audit](work-plan.md#w10) added 35 checks on withdrawal notices and a House ballot. Two [domain checks](work-plan.md#w06) cover a disputed storm and an allocation. The current suite has 816 expectations in 22 sources, seven [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The suite includes 816 expectations in 22 sources, seven [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
 ## 1 · Review the books before expanding them
 
@@ -77,7 +51,7 @@ Use `audit` and `reopen` to find consequential defaults. A complete table is app
 
 ## 2 · Preserve the meaning of an answer
 
-The original [amendment review](amendments.md) replayed only changed answers. The [milestone review](milestones.md) covers the new examples for changed reasons and admitted records.
+The [amendment examples](../examples/decision/README.md) exercise changes to answers, reasons and admitted records.
 
 1. Specify a small versioned result format for a question and for a comparison. Preserve the assembly and record revision, target and units, assumptions, parameter identities, quantifiers and switches, admissible domain and condition. Make validation errors, inconsistent evidence, uncovered cells and resource limits distinguishable.
 2. Compare rosters and admitted records first. Retain examples for each nonempty difference, including a disjoint comparison. For a lost record show the original outcome and the rejection on the other side. An added tuple needs its identity and roster change. It has no prior verdict.
@@ -92,7 +66,7 @@ Treat unversioned JSON as revision-specific. The [verification report](types.md#
 
 Start with one pair of reviewed books. For time, distinguish order, elapsed days, civil anniversaries and business calendars. A book selects the triggering event, endpoint and exceptions. A calendar supplies the dated operations and states its coverage. Test an exact boundary, a leap day, a closed day and an exhausted calendar. For quantities, start from the [allocation checks](../cases/de-appropriation/allocation.contract). Make precision, rounding stage and remainder explicit before considering new numeric primitives.
 
-The [two calculations](milestones.md#3--shared-computations) expose different gaps. An uncertified endpoint leaves the period test awaiting an answer. An exact fraction may have no representative on an integer roster. The latter has a positive amount due and a failed representability check. Filling that gap by rounding or treating it as zero would change the allocation.
+The two calculations expose different gaps. An uncertified endpoint leaves the period test awaiting an answer. An exact fraction may have no representative on an integer roster. The latter has a positive amount due and a failed representability check. Filling that gap by rounding or treating it as zero would change the allocation.
 
 **Exit per library.** Two independent clients can bind it with checked units and explicit conventions. A change of convention affects only the intended scenarios. A missing entry or unrepresentable result stays visible. Keep bespoke judgments in their books until these conditions hold.
 

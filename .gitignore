@@ -1,2 +1,5 @@
 .lake/
 __pycache__/
+
+# Local drafting notes
+*.tmp.md

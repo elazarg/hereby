@@ -23,9 +23,9 @@ The [worked example](../examples/decision/README.md) also changes the electorate
 
 Use `distinguish` for one tuple. It checks the same output signature, evidence and library identities, then requires the tuple on both rosters and a common admissible record. For instance, two results called `due(1)` cannot be compared if one position measures euros and the other measures days.
 
-**Inspect the evidence on both sides.** Run `law types BEFORE` and `law types AFTER`. Trace the target with `law trace BOOK RELATION` and inspect the assumptions. Check the roles, units, subjects, finding names and witness bindings that a comparison treats as shared. The checker now rejects the [days and euros example](review.md#shared-names-can-hide-incompatible-evidence), even for an output with no arguments. Two compatible fields may still describe different events. Qualify independent names or supply an explicit conversion before comparing.
+**Inspect the evidence on both sides.** Run `law types BEFORE` and `law types AFTER`. Trace the target with `law trace BOOK RELATION` and inspect the assumptions. Check the roles, units, subjects, finding names and witness bindings that a comparison treats as shared. The checker now rejects the days and euros example, even for an output with no arguments. Two compatible fields may still describe different events. Qualify independent names or supply an explicit conversion before comparing.
 
-When the domains are disjoint, there are no outcomes to compare. `distinguish` reports that there is no common admissible world. A complete `review` also computes each side's own answers and can [exceed its limit](review.md#unrelated-work-can-exhaust-the-budget) even then. Use `domains` to compare admission alone, or inspect `possible` on each book separately.
+When the domains are disjoint, there are no outcomes to compare. `distinguish` reports that there is no common admissible world. A complete `review` also computes each side's own answers and can exceed its limit even then. Use `domains` to compare admission alone, or inspect `possible` on each book separately.
 
 ### When a finding moves
 

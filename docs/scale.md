@@ -41,7 +41,7 @@ The [original evaluator](https://github.com/elazarg/law/blob/e626387/Law/Decisio
 
 The [board fixture](../experiments/scale/board.law) isolates three failures in the reference evaluator. Its five exclusions use ten variables. Restating them over all 15 voters brings ten additional support bits into the assumptions, even though their corresponding objections are fixed false. Admission fails. With the five exclusions alone, admission succeeds and the ordinary question reaches 20 bits. Put the question inside `across some record` and expansion fails first. The [combined test](../experiments/scale/board.parts) keeps the general assumption and both quantifiers. It runs via the diagram backend.
 
-Two [small counterexamples](review.md#unrelated-work-can-exhaust-the-budget) separate the cost of the question from the work currently requested. Before [W04](work-plan.md#w04), `value` could expand a scope unrelated to its expression. The query now selects dependencies from the grounded quantity. A full `review` can exceed the limit on individual answers even when the domains are already known to be disjoint. [Focusing a quantity](work-plan.md#w04) preserves its result. [`domains`](amendments.md#comparing-admission-alone) compares the same admission predicates and roster while omitting all outcomes and grounds.
+`value` selects dependencies from the grounded quantity. A full `review` can exceed the limit on individual answers even when the domains are already known to be disjoint. Focusing a quantity preserves its result. [`domains`](amendments.md#comparing-admission-alone) compares the same admission predicates and roster while omitting all outcomes and grounds.
 
 ### A wide claim and a concrete vote
 
@@ -97,7 +97,7 @@ The [tests](../Tests/Estimate.lean) compare counts against grounded programs and
 
 ### Why count applications separately?
 
-Two [outside books](milestones.md#18--how-large-can-a-settled-question-be) combine several roles even when most facts are fixed. A priority clause tries two numbers for each ordered pair of rules at each turn. A kinship clause tries a common ancestor and two path lengths. The totals below include all other clauses in each book. The kinship test annotates the two lengths and the resulting degree with the same unit.
+Two outside books combine several roles even when most facts are fixed. A priority clause tries two numbers for each ordered pair of rules at each turn. A kinship clause tries a common ancestor and two path lengths. The totals below include all other clauses in each book. The kinship test annotates the two lengths and the resulting degree with the same unit.
 
 | Book | Heads | Applications | Witness bindings | Expression nodes |
 | --- | ---: | ---: | ---: | ---: |

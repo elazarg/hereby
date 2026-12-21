@@ -16,7 +16,7 @@ Try [four small challenges](examples/challenges/README.md). Which batch should b
 
 See [references to other law](examples/environment/README.md), [one dispute across several laws](examples/issues/README.md) and [what each of the 22 source examples decides](docs/semantics.md). The [design](docs/design.md) explains where each kind of definition belongs.
 
-**For contributors** — the [implementation review](docs/review.md) traces a book through the engine at the reviewed revision. The [work plan](docs/work-plan.md) records the fixes, independent tests and remaining proposals. Follow the [roadmap](docs/roadmap.md#0--reproduce-the-baseline) to reproduce the current baseline.
+**For contributors** follow the [roadmap](docs/roadmap.md#0--reproduce-the-baseline) to reproduce the current baseline.
 
 ## Try it
 
@@ -275,6 +275,6 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 - [Confidence](experiments/confidence/README.md) asks what stated judgments about shares of weighted records settle. The kernel lists the records and gives none of them a weight.
 - [The previous generation](archive/v1/README.md) is a separate Lake project. The tag `v1` preserves its original layout. The [conditional experiment](archive/v1/experiments/conditional/README.md) and [Bayesian evidence experiments](archive/v1/experiments/confidence/README.md) live with the code they use.
 
-The [book review](docs/book-review.md) gives counterexamples where fluent wording or missing evidence can conceal a modeling choice. [Inspect the record](docs/books.md#inspecting-the-record) with `audit`, reopen selected facts together with `reopen` or check a computed result against a finite type with `value ... --into`.
+The [evidence guide](docs/book-review.md) gives examples where fluent wording or missing evidence can conceal a modeling choice. [Inspect the record](docs/books.md#inspecting-the-record) with `audit`, reopen selected facts together with `reopen` or check a computed result against a finite type with `value ... --into`.
 
 Run `bash checks/stability.sh` for the Lean tests, the [22 source cases](cases/README.md), the runner checks and amendment replays. Add `--legacy` for the archived comparison, `--reader` for replay and browser checks, `--external` for the [SQLite pilot](examples/calendar/README.md#an-independent-calculation) or `--research` for the judgment, population, access, interaction, invariance, bitset, observation, solver, diagram and confidence experiments. Use `--all` to include those four groups. With a separate lawbook checkout, `--israel PATH` adds the pinned civil-law comparison. See the [prerequisites](docs/roadmap.md#0--reproduce-the-baseline) and the [separate external GDL check](experiments/interaction/README.md#compare-with-an-independent-gdl-engine).

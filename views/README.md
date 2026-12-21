@@ -363,7 +363,17 @@ short=$full,views/brief-gifts
 "$law" --prose en "$short" publish /tmp/gifts.en he "$full"
 ```
 
-The table entry `short delivered donor donee` permits a short form when the call starts with the heading's donor and donee in that order. The remaining slots in the shorter template start at `$1`. For `delivered(donor,donee,item)` the visible slot is the item. A reversed pair, literal participant or locally introduced witness uses the full wording. An ambiguous reading fails. Templates containing a mentioned claim keep their full form.
+For a predicate with a named signature, write `short` and its name, then use the fields you want to keep. For example, a posting rule might already identify the addressee and site in its heading.
+
+```text
+language | en
+sent(from:Person, to:Person, item:Item, site:Site) | $(item) was sent to $(to) by $(from) at $(site)
+short sent | $(item) came from $(from)
+```
+
+The short sentence still expresses `sent(from,to,item,site)`. Fields 2 and 4 must refer to the heading roles `to` and `site` of the declared sorts. The printer checks the actual arguments. The reader restores the two roles at their original positions, even though the sentence puts field 3 first. The short form must keep at least one field and omit at least one. Each retained field occurs once. An inherited role cannot also serve as an omitted subject in a coordination.
+
+Positional entries can inherit a prefix. The table entry `short delivered donor donee` permits a short form when the call starts with the heading's donor and donee in that order. The remaining slots in the shorter template start at `$1`. For `delivered(donor,donee,item)` the visible slot is the item. In both forms, a reversed pair, literal participant or locally introduced witness in an inherited slot requires the full wording. An ambiguous reading fails. Templates containing a mentioned claim keep their full form.
 
 The reader restores the arguments from the heading. The printer checks the resulting book including evidence, labels and argument order. The inspector receives both the full signature and the omitted role occurrences with links to their binders. The separate [projection experiment](../docs/definitions.md#can-a-record-discard-a-role) asks what would happen if someone discarded the corresponding input columns.
 

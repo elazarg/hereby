@@ -55,7 +55,7 @@ def bindFields (pattern : String) (fields : List String) : Except String String 
 /-- At vocabulary loading, check the category, name and slot. At use,
     resolve the noun features and require a matching inflection. -/
 def render (g : Agreement) (pattern : String) (arity : Nat)
-    (args : Option (List Term) := none) : Except String Wording := do
+    (args : Option (List Term) := none) (originalSlots : List Nat := []) : Except String Wording := do
   let first :: parts := pattern.splitOn "[" | throw "missing phrase"
   if first.contains ']' then throw s!"unexpected ] in {pattern}"
   let mut pieces := #[(first,"")]
@@ -68,7 +68,8 @@ def render (g : Agreement) (pattern : String) (arity : Nat)
       let some t := ts[i]? | throw s!"missing argument {index}"
       let some features := g.nouns.lookup t | throw s!"missing noun features for slot {index} of {pattern}"
       let some form := table.lookup features | throw s!"missing {features} form of {kind} {name}"
-      let note := s!"{kind.capitalize} {name} · {features} · agrees with argument {index}"
+      let slot := originalSlots[i]?.getD (i+1)
+      let note := s!"{kind.capitalize} {name} · {features} · agrees with argument {slot}"
       pieces := (pieces.push (form,note)).push (rest,"")
   return ⟨pieces.toList⟩
 

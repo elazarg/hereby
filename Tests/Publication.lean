@@ -253,6 +253,65 @@ under Denial if not first(x) or second(y,x)")
     "a heading hid the licensed subject"
   IO.println "styles · per-language subjects, clause boundaries, all eight selections, sources and ambiguity"
 
+/-- The object can be printed first even when fields on both sides of
+    its declaration have been inherited from the heading. -/
+def namedHeadings : IO Unit := do
+  let grammar ← IO.FS.readFile "lexicons/grammar"
+  let terms := "language | en
+role from Person | the sender
+role to Person | the addressee
+role other Person | the courier
+role item Item | the letter
+role site Site | the post office
+value Bob | Bob
+noun role item | singular
+verb come | singular=came
+subject sent | 3
+subject marked | 1
+short sent | $(item) [verb come $(item)] from $(from)
+short !sent | $(from) did not send $(item)
+sent(from:Person, to:Person, item:Item, site:Site) | $(item) was sent to $(to) by $(from) at $(site)
+!sent(from:Person, to:Person, item:Item, site:Site) | $(from) did not send $(item) to $(to) at $(site)
+marked | $1 was stamped
+record | $1 sent $3 to $2 at $4"
+  let b ← get (Text.read "type Person = Ana, Bob
+type Item = letter
+type Site = office
+input sent(from:Person,to:Person,item:Item,site:Site) closed
+input marked(Item) closed
+define record(from:Person,to:Person,item:Item,site:Site)
+under Exact if sent(from,to,item,site)
+under Reverse if sent(to,from,item,site)
+under Fixed if sent(from,@Bob,item,site)
+under Other for other:Person if sent(from,other,item,site)
+under Negative if not sent(from,to,item,site)
+under Joined if marked(item) and sent(from,to,item,site)")
+  let vocab := Prose.vocabulary "en" grammar
+  let v ← get (vocab terms)
+  let compact := {v with style := ← get (Prose.Style.select "compact")}
+  let (page,blocks) ← get (compact.inspect b)
+  discard <| get (Text.checkRecovery b (← get (v.read page)))
+  expect ((← get (v.variants b blocks)).length == 8) "named short form lost a style"
+  let slots := fun (i : Nat) => (blocks.flatMap (·.parts)).filter fun p =>
+    p.node.startsWith s!"r0.c{i}.body" && p.kind == "implicit"
+  expect ((slots 0).map (·.slot) == [2,4] && (slots 4).map (·.slot) == [2,4])
+    "the address or site was not recovered"
+  for i in [1,2,3] do
+    expect (slots i).isEmpty "hid a different addressee"
+  expect ((slots 5).any fun p => p.slot == 3 && p.antecedent == "r0.c5.body.l.1")
+    "coordination lost the original subject slot"
+  expect ((blocks.flatMap (·.parts)).any fun p => p.text == "came" &&
+    p.grammar.endsWith "argument 3" && p.change.any (·.keys.contains "short sent"))
+    "the inflection or the dictionary link used a renumbered slot"
+  for bad in ["$(from) sent it", "$1 [verb come $(item)] from $(from)",
+      "$(item) came from $(other)", "$(item) went to $(to) from $(from) at $(site)",
+      "$(item) came from $(item)", "mailed"] do
+    expect (vocab (terms.replace "$(item) [verb come $(item)] from $(from)" bad)).toOption.isNone
+      s!"invalid named abbreviation {bad}"
+  expect (vocab (terms.replace "role site Site" "role site Item")).toOption.isNone
+    "inherited a heading role of the wrong sort"
+  IO.println "named headings · arbitrary hidden positions, agreement, coordination and reversals"
+
 def publication : IO Unit := do
   let gift ← get (Text.Lexicon.read (← IO.FS.readFile "lexicons/he.txt"))
   let samples := [("survivorship","survivorship"),("us-hearsay","hearsay"),

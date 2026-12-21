@@ -47,6 +47,20 @@ structure EntrySource where
   key : String
   deriving Lean.ToJson
 
+/-- Hidden fields are in declaration order, with zero-based positions.
+    Printing selects the complement. Reading inserts the same roles back
+    into those positions after undoing the surface word order. -/
+structure ShortForm where
+  hidden : List (Nat × String)
+  pattern : String
+  entry : String
+
+def ShortForm.visible (f : ShortForm) (xs : List α) : List α :=
+  xs.zipIdx.filterMap fun (x,i) => if (f.hidden.lookup i).isSome then none else some x
+
+def ShortForm.restore (f : ShortForm) (args : List Term) : List Term :=
+  f.hidden.foldl (fun ts (i,x) => ts.insertIdx i (.role x)) args
+
 structure Vocabulary where
   grammar : Words
   roles : List ((String × String) × String)
@@ -54,7 +68,7 @@ structure Vocabulary where
   sorts : Words
   predicates : Words
   mentions : List (String × Mention) := []
-  shortForms : List (String × List String × String) := []
+  shortForms : List (String × ShortForm) := []
   headingRoles : List String := []
   agreement : Agreement := {}
   subjects : List (String × Nat) := []
@@ -126,6 +140,31 @@ private def namedSlots (name : String) (fields : Binding) (form : String) : Exce
     throw s!"expected {fields.length} fields in wording for {name}"
   return out
 
+/-- A positional short form inherits a prefix. In a named form each
+    omitted field must have a heading role of the very same name and sort.
+    Neither form can recover a value by looking at a sample record. -/
+private def shorten (name : String) (bound : List String) (s : String)
+    (fields : List (String × Binding)) (roles : List ((String × String) × String)) :
+    Except String ShortForm := do
+  let entry := String.intercalate " " ("short" :: name :: bound)
+  if !bound.isEmpty then
+    for x in bound do
+      unless roles.any (·.1.1 == x) do throw s!"unknown heading role {x}"
+    return ⟨bound.zipIdx.map (fun (x,i) => (i,x)),s,entry⟩
+  let some signature := fields.lookup (name.dropPrefix "!").toString
+    | throw s!"{entry} requires a named signature"
+  unless ((s.splitOn "$").drop 1).all (·.startsWith "(") do
+    throw s!"{entry} requires named fields"
+  let shown := fun (x : String) => s.contains ("$(" ++ x ++ ")")
+  let visible := signature.filter fun (x,_) => shown x
+  if visible.isEmpty || visible.length == signature.length then
+    throw s!"{entry} must name some but not all fields"
+  let hidden ← signature.zipIdx.filterMapM fun (field,i) => do
+    if shown field.1 then return none
+    unless (roles.lookup field).isSome do throw s!"missing heading role {field.1}:{field.2} for {entry}"
+    return some (i,field.1)
+  return ⟨hidden,← namedSlots entry visible s,entry⟩
+
 namespace Vocabulary
 
 /-- A fragment can use a subset of the slots. The full pattern must still
@@ -186,7 +225,7 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
   let mut sorts := []
   let mut patterns := []
   let mut claims := []
-  let mut shortForms := []
+  let mut brief := []
   let mut subjects := []
   let mut fields : List (String × Binding) := []
   unless (terms.map Prod.fst).Nodup do throw "duplicate vocabulary key across tables"
@@ -218,9 +257,9 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
       let some (n+1) := s.toNat? | throw s!"expected subject slot for {name}"
       subjects := (name,n+1) :: subjects
     | "short" :: name :: bound =>
-      if bound.isEmpty || !bound.Nodup || !hasLiteral s then throw s!"invalid short form {key}"
-      if (shortForms.lookup name).isSome then throw s!"repeated short form {name}"
-      shortForms := (name,bound,s) :: shortForms
+      if !bound.Nodup then throw s!"invalid short form {key}"
+      if (brief.lookup name).isSome then throw s!"repeated short form {name}"
+      brief := (name,bound,s) :: brief
     | "claim" :: name :: argTypes =>
       unless (← positions s).length == argTypes.length do throw s!"wrong number of slots for claim {name}"
       unless hasLiteral s do throw s!"missing words for claim {name}"
@@ -244,14 +283,16 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
     discard <| agreement.render pattern (← positions pattern).length
     if let some claim := m then mentions := (name,claim) :: mentions
     predicates := (name,pattern) :: predicates
-  for (name,bound,s) in shortForms do
+  let shortForms ← brief.mapM fun (name,bound,raw) => do
+    let form ← shorten name bound raw fields roles
+    let s := form.pattern
+    unless hasLiteral s do throw s!"invalid short form {form.entry}"
     discard <| agreement.render s (← positions s).length
     let some full := predicates.lookup name | throw s!"missing full wording for {name}"
     if (mentions.lookup name).isSome then throw s!"keep mentioned claim explicit in {name}"
-    unless (← positions full).length == bound.length + (← positions s).length do
+    unless (← positions full).length == form.hidden.length + (← positions s).length do
       throw s!"wrong number of slots in short form {name}"
-    for x in bound do
-      unless roles.any (·.1.1 == x) do throw s!"unknown heading role {x}"
+    return (name,form)
   for (name,types,_) in claims do
     let some meaning := predicates.lookup name | throw s!"missing wording for {name}"
     unless (← positions meaning).length == types.length do throw s!"wrong arity for {name}"
@@ -260,8 +301,9 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
     unless !name.startsWith "!" && p.startsWith ("$" ++ toString n ++ " ") &&
         (mentions.lookup name).isNone do
       throw s!"subject {name} needs a leading slot {n} in a full positive phrase without a mention"
-    if let some (bound,short) := shortForms.lookup name then
-      unless bound.length < n && short.startsWith ("$" ++ toString (n - bound.length) ++ " ") do
+    if let some form := shortForms.lookup name then
+      let slot := n - (form.hidden.filter (·.1 < n-1)).length
+      unless (form.hidden.lookup (n-1)).isNone && form.pattern.startsWith ("$" ++ toString slot ++ " ") do
         throw s!"short form {name} must lead with the same subject slot {n}"
   unless ((roles.map Prod.snd) ++ values.map Prod.snd).Nodup do throw "ambiguous name in vocabulary"
   unless (roles.map fun e => e.1.1).Nodup do throw "each role must have one sort in this vocabulary"
@@ -301,8 +343,7 @@ def underHeading (v : Vocabulary) (roles : Binding) :=
   {v with headingRoles := roles.map Prod.fst}
 
 def abbreviations (v : Vocabulary) :=
-  v.shortForms.filterMap fun (name,bound,s) =>
-    if bound.all v.headingRoles.contains then some (name,bound.map Term.role,s) else none
+  v.shortForms.filter fun (_,form) => form.hidden.all fun (_,x) => v.headingRoles.contains x
 
 /-- Only an adjacent positive call may supply a subject. A name
     shared across two different scopes is never a licence for omission. -/
@@ -368,9 +409,10 @@ private def matchesOf (v : Vocabulary) (s : String) : Except String (List Formul
   let names := parts.map fun p => (p.takeWhile (· != '›')).toString
   let args ← names.mapM v.readTerm
   let full := [("", v.word "same"),("!", v.word "different")] ++ v.predicates
-  let templates := full.map (fun (k,p) => (k,[],p)) ++ v.abbreviations
+  let templates := full.map (fun (k,p) => (k,ShortForm.mk [] p k)) ++ v.abbreviations
   let mut candidates := []
-  for (key,context,pattern) in templates do
+  for (key,form) in templates do
+    let pattern := form.pattern
     let order ← positions pattern
     if order.length != args.length then continue
     let ordered := ((order.zip args).mergeSort (fun x y => x.1 ≤ y.1)).map Prod.snd
@@ -381,7 +423,7 @@ private def matchesOf (v : Vocabulary) (s : String) : Except String (List Formul
     let q ← if name.isEmpty then do
         let [x,y] := ordered | throw "equality needs two terms"
         pure (Formula.equal x y)
-      else pure (.call ⟨name,context ++ ordered⟩)
+      else pure (.call ⟨name,form.restore ordered⟩)
     candidates := (if neg then .neg q else q) :: candidates
   return candidates
 

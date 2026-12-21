@@ -141,18 +141,16 @@ private def call (c : Context) (path : String) (a : Call) (neg := false)
           let rest := rest.modifyHead fun p => {p with text := p.text.trimAsciiStart.toString}
           return ← finish (hidden ++ omitted :: rest) (rules ++ ["coordination"]) (keys ++ ["subject " ++ key])
     finish (hidden ++ parts) rules keys
-  if let some (bound,short) := c.v.abbreviations.lookup key then
-    let fromHead := bound.all fun t => match t with
-      | .role x => ((c.binders.lookup x).getD "").contains ".head."
-      | _ => false
-    if c.v.style.headings && fromHead && a.args.take bound.length == bound then
-      let omitted := (args.take bound.length).flatten.map fun p =>
-        {p with text := "",kind := "implicit"}
-      let rest := a.args.drop bound.length
-      let brief ← c.v.agreement.render short rest.length (some rest)
-      let entry := String.intercalate " " ("short" :: key :: bound.filterMap fun
-        | .role x => some x | _ => none)
-      return ← coordinate omitted (← outer brief (args.drop bound.length)) ["headings"] [entry]
+  if let some form := c.v.abbreviations.lookup key then
+    let fromHead := form.hidden.all fun (i,x) =>
+      a.args[i]? == some (.role x) && ((c.binders.lookup x).getD "").contains ".head."
+    if c.v.style.headings && fromHead then
+      let omitted := form.hidden.flatMap fun (i,_) =>
+        (args[i]?.getD []).map fun p => {p with text := "",kind := "implicit"}
+      let rest := form.visible a.args
+      let slots := form.visible ((List.range args.length).map (·+1))
+      let brief ← c.v.agreement.render form.pattern rest.length (some rest) slots
+      return ← coordinate omitted (← outer brief (form.visible args)) ["headings"] [form.entry]
   let some m := c.v.mentions.lookup key | return ← coordinate [] (← outer full args) [] []
   -- A mention has its own occurrence. Its terms keep their original binders
   -- and slot numbers, even when the wording moves them into another order.

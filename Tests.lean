@@ -27,6 +27,7 @@ def main : IO Unit := do
   Evaluation.emission
   Review.readingCatalogues
   Publication.readingStyles
+  Publication.namedHeadings
   Review.evidenceAudit
   Evaluation.focused
   Evaluation.prepared

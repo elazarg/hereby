@@ -185,7 +185,12 @@ define due(x:Person) when covered(x)
     mentions = dict(inspected.pop("mentions"))
     assert mentions["order_claim"] == dict(name="actually_survived", sorts=["Person"] * 2, slots=[2, 3])
     assert mentions["!established"] == mentions["established"]
+    assert inspected.pop("subjects") == []
     assert inspected == load("inspect", book, "he", "@", "--styles")
+    for lang in ("he", "en"):
+        inspection = load("inspect", "examples/reading/inspection.law", lang,
+                          "views/inspection", "--structure")
+        assert dict(inspection["subjects"]) == {"visited": 2, "signed": 1}
 
 
 def check_contrast(law):

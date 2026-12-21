@@ -2,15 +2,17 @@ import Law.Types
 import Law.Failure
 
 /-!
-Count before grounding. Each expression is visited once in the source.
-Products of role sizes replace lists of environments. Counts use
-the declared carriers, including required inputs that have no evidence.
+Count before grounding. Products of role sizes replace lists of
+environments. Counts use the declared carriers, including required
+inputs that have no evidence. Retain the tests that justified a smaller
+body count for use by the grounder.
 -/
 namespace Law
 
 /-- Counts before specialization, focusing, scheduling or scope replay.
     A clause position is a clause at one head. Its witnesses multiply it
     into applications. Each application records every witness binding.
+    An impossible application keeps its address and a one-node false body.
     Quantified branches count ordinary quantifiers. Terms include rows
     of counts and sums plus the pairs introduced by multiplication.
     Nodes cover source formula trees, private question bodies and ports,
@@ -20,6 +22,7 @@ structure Estimate where
   heads : Nat := 0
   clauses : Nat := 0
   applications : Nat := 0
+  skipped : Nat := 0
   witnesses : Nat := 0
   quantified : Nat := 0
   terms : Nat := 0
@@ -30,15 +33,16 @@ structure Estimate where
 
 namespace Estimate
 
-/-- Inclusive cumulative bounds. Clause positions are bounded by applications
-    because checked carriers are nonempty. Products are included in terms.
-    Count witness products independently of formula size. A priority
-    rule can try two numbers for each pair of rules even with no open
-    evidence. These work limits do not bound memory or elapsed time. -/
+/-- Inclusive cumulative bounds. Each full application requires an
+    address and a body expansion. Even an impossible application needs
+    an address, witness bindings and a literal. Bound addresses by the
+    ordinary write budget before allocating any. The linker separately
+    accounts for the inputs, heads and repeated writes of its actual plan. -/
 structure Budget where
   inputs : Nat := 65_536
   heads : Nat := 32_768
   applications : Nat := 131_072
+  addresses : Nat := ({} : Expansion.Limits).writes
   witnesses : Nat := 262_144
   quantified : Nat := 524_288
   terms : Nat := 524_288
@@ -54,24 +58,27 @@ private def check (budget : Option Budget) (subject : String) (n : Estimate) :
       throw <| Failure.under subject (.limit .grounding name requested bound)
   limit "input tuples" n.inputs b.inputs
   limit "ground heads" n.heads b.heads
-  limit "clause applications" n.applications b.applications
+  limit "clause applications" (n.applications - n.skipped) b.applications
+  limit "ground addresses" n.applications b.addresses
   limit "witness bindings" n.witnesses b.witnesses
   limit "quantifier branches" n.quantified b.quantified
   limit "aggregate terms" n.terms b.terms
   limit "private questions" n.questions b.questions
   limit "expression nodes" n.nodes b.nodes
 
-private abbrev Sizes := Std.HashMap String Nat
+private structure Sizes where
+  domains : Std.HashMap String Nat
+  required : Std.HashSet String
 
 private def sizes (b : Book) : Sizes := Id.run do
   let mut counts := Std.HashMap.ofList (b.domains.map fun (name,vs) => (name,vs.length))
   for (name,spec) in b.sorts do
     if let .role base := spec then
       if let some n := counts[base]? then counts := counts.insert name n
-  return counts
+  return ⟨counts,.ofList ((b.inputs.filter (·.mode == .required)).map Input.name)⟩
 
 private def size (counts : Sizes) (sort : String) : Evaluation Nat := do
-  let some n := counts[sort]? | throw (.invalid .validation s!"unknown domain {sort}")
+  let some n := counts.domains[sort]? | throw (.invalid .validation s!"unknown domain {sort}")
   return n
 
 private def rows (counts : Sizes) (binding : Binding) : Evaluation Nat :=
@@ -89,6 +96,7 @@ private structure Shape where
   products : Nat := 0
   quantified : Nat := 0
   questions : Nat := 0
+  required : Bool := false
 
 private def Shape.plus (l r : Shape) : Shape :=
   { width := l.width + r.width
@@ -97,7 +105,8 @@ private def Shape.plus (l r : Shape) : Shape :=
     terms := l.terms + r.terms
     products := l.products + r.products
     quantified := l.quantified + r.quantified
-    questions := l.questions + r.questions }
+    questions := l.questions + r.questions
+    required := l.required || r.required }
 
 private def Shape.times (q : Shape) (n : Nat) : Shape :=
   { width := n*q.width
@@ -106,7 +115,8 @@ private def Shape.times (q : Shape) (n : Nat) : Shape :=
     terms := n*q.terms
     products := n*q.products
     quantified := n*q.quantified
-    questions := n*q.questions }
+    questions := n*q.questions
+    required := q.required }
 
 private def Shape.branch (q : Shape) : Shape := {q with width := 0, nodes := q.nodes+1}
 
@@ -127,7 +137,8 @@ private def Shape.multiply (l r : Shape) : Shape :=
 
 mutual
 private def formula (counts : Sizes) : Formula → Evaluation Shape
-  | .call _ | .equal .. => return {nodes := 1}
+  | .call a => return {nodes := 1, required := counts.required.contains a.name}
+  | .equal .. => return {nodes := 1}
   | .applies .. => return {nodes := 1, questions := 1}
   | .across _ sources body reports => do
     let q ← formula counts body
@@ -171,11 +182,42 @@ private def scanInputs (counts : Sizes) (inputs : List Input) (budget : Option B
 def checkInputs (b : Book) (inputs : List Input) (budget : Budget := {}) : Evaluation Unit := do
   discard <| scanInputs (sizes b) inputs (some budget)
 
+/-- A necessary equality on a head or witness. Only a conjunction
+    exposes further requirements. Keep at most one test per role.
+    Even contradictory tests leave a safe filter, since the entire
+    unmodified body is still evaluated on a match. Numeric roles and
+    literals have canonical decimal spelling after type checking. -/
+def constants (acc : Std.HashMap String String) : Formula → Std.HashMap String String
+  | .and p q => constants (constants acc p) q
+  | .equal (.role x) (.value v) | .equal (.value v) (.role x)
+  | .compare .eq (.scalar (.role x)) (.scalar (.value v))
+  | .compare .eq (.scalar (.value v)) (.scalar (.role x)) => acc.insert x v
+  | .compare .eq (.scalar (.role x)) (.measured n _)
+  | .compare .eq (.measured n _) (.scalar (.role x)) => acc.insert x (toString n)
+  | _ => acc
+
+private def candidates (counts : Sizes) (b : Book) (roles : Binding)
+    (tests : Std.HashMap String String) : Evaluation Nat := do
+  let mut n := 1
+  for (x,t) in roles do
+    if let some v := tests[x]? then
+      -- An integer used in a comparison can be outside the roster.
+      unless (← Evaluation.validate .validation (b.domain t)).contains v do return 0
+    else n := n * (← size counts t)
+  return n
+
+/-- Labels are unique in a checked book. Each entry lists the roles
+    and constant values required before expanding that clause body. -/
+structure Plan where
+  cost : Estimate
+  tests : Std.HashMap String Binding
+
 private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Option Budget) :
-    Evaluation Estimate := do
+    Evaluation Plan := do
   let b := checked.source
   let counts := sizes b
   let mut total ← scanInputs counts b.inputs budget
+  let mut tests := ∅
   for r in b.relations do
     let heads ← rows counts r.roles
     total := {total with heads := total.heads+heads}
@@ -183,12 +225,22 @@ private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Opt
     for c in r.clauses do
       let subject := s!"{r.name} under {c.label}"
       let applications := heads * (← rows counts c.witnesses)
+      let shape ← formula counts c.body
+      -- The linker must still check every private question and every
+      -- use of a possibly missing required input, even behind false.
+      let fixed := if shape.required || shape.questions != 0 then ∅ else constants ∅ c.body
+      let mut kept := applications
+      unless fixed.isEmpty do
+        kept ← candidates counts b (r.roles ++ c.witnesses) fixed
+        tests := tests.insert c.label fixed.toList
+      let skipped := applications - kept
       total := {total with
         clauses := total.clauses+heads,
         applications := total.applications+applications,
+        skipped := total.skipped+skipped,
+        nodes := total.nodes+skipped,
         witnesses := total.witnesses+applications*c.witnesses.length}
-      check budget subject total
-      total := includeShape total (← formula counts c.body) applications
+      total := includeShape total shape kept
       check budget subject total
   for p in b.assumptions, i in [:b.assumptions.length] do
     total := includeShape total (← formula counts p)
@@ -196,13 +248,15 @@ private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Opt
   if let some q := query then
     total := includeShape total (← quantity counts q)
     check budget "quantity query" total
-  return total
+  return ⟨total,tests⟩
 
-def render (e : Estimate) : String := String.intercalate "\n" [
+def render (e : Estimate) : String := String.intercalate "\n" ([
   s!"{e.inputs} input tuples · {e.heads} ground heads",
-  s!"{e.clauses} clause positions · {e.applications} applications · {e.witnesses} witness bindings",
+  s!"{e.clauses} clause positions · {e.applications} applications · {e.witnesses} witness bindings"] ++
+  (if e.skipped == 0 then [] else
+    [s!"{e.applications-e.skipped} expanded bodies · {e.skipped} constant-false bodies"]) ++ [
   s!"{e.quantified} quantifier branches · {e.terms} aggregate terms ({e.products} product pairs)",
-  s!"{e.questions} private questions · {e.nodes} expression nodes"]
+  s!"{e.questions} private questions · {e.nodes} expression nodes"])
 
 end Estimate
 
@@ -210,12 +264,18 @@ end Estimate
     quantity already checked with CheckedBook.measure. -/
 def CheckedBook.estimate (checked : CheckedBook) (quantity : Option Quantity := none) :
     Evaluation Estimate :=
-  Estimate.scan checked quantity none
+  Estimate.Plan.cost <$> Estimate.scan checked quantity none
+
+/-- Use the same filters that justify the bound, including when
+    computing a model for an editable record. -/
+def CheckedBook.groundPlan (checked : CheckedBook) (quantity : Option Quantity := none)
+    (budget : Estimate.Budget := {}) : Evaluation Estimate.Plan :=
+  Estimate.scan checked quantity (some budget)
 
 /-- Check before allocating any products of rows. This traverses the
     whole book even when the eventual query requests only a few cells. -/
 def CheckedBook.preflight (checked : CheckedBook) (quantity : Option Quantity := none)
     (budget : Estimate.Budget := {}) : Evaluation Estimate :=
-  Estimate.scan checked quantity (some budget)
+  Estimate.Plan.cost <$> checked.groundPlan quantity budget
 
 end Law

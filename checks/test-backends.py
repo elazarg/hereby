@@ -388,6 +388,57 @@ define enough()
     reject(districts.rstrip() + body + "\n", "disputed(D1)", "expression nodes", 17 * 131072, 2097152)
 
 
+def check_dated_changes(tmp, sat):
+    """Twenty-two amendments name their section, old date and replacement."""
+    book = tmp / "changes.law"
+    contract = tmp / "changes.contract"
+    sections = ", ".join(f"S{i}" for i in range(14))
+    dates = ", ".join(f"D{i}" for i in range(18))
+    clauses = [
+        f"  under Shift{i} if effective(y) and s = @S{i % 14}"
+        f" and x = @D{i % 18} and z = @D{(i + 1) % 18}"
+        for i in range(22)
+    ]
+    book.write_text(f"""type Section = {sections}
+type Date = {dates}
+type Year = 1, 2
+input signed() open
+vary signed() = signature
+define effective(y:Year)
+  under Commencement if y = 2 and signed()
+define changed(s:Section,x:Date,z:Date,y:Year)
+""" + "\n".join(clauses) + "\n")
+    growth = invoke("estimate", book)
+    assert "199586 applications" in growth and "45 expanded bodies" in growth
+    question = "changed(S0,D0,D1,2)"
+    saved = json.loads(invoke("snapshot", "why", book, question))["result"]
+    signature = {"finding": "signature", "yes": True, "no": False}
+    assert saved["condition"] == signature
+    assert saved["grounds"] == [
+        {"label": f"Shift{i}", "witnesses": [], "condition": signature if i == 0 else False}
+        for i in range(22)
+    ]
+    contract.write_text("""define before()
+  under Previous if not changed(@S0,@D0,@D1,@1)
+define after()
+  under Following if not signed() or changed(@S0,@D0,@D1,@2)
+define unaffected()
+  under NoShift if not changed(@S0,@D0,@D2,@2)
+""")
+    for method in ["reference", "diagram"] + (["sat"] if sat else []):
+        report = json.loads(invoke("--backend", method, "verify", book, contract, "--json"))
+        assert report["status"] == "verified" and len(report["contracts"][0]["properties"]) == 3
+    source = book.read_text()
+    for test in ["2 = y", "2:Year = y", "y = 2:Year"]:
+        book.write_text(source.replace("y = 2", test))
+        assert invoke("estimate", book) == growth
+    for test, problem in [("y = 02:Year", "noncanonical amount"), ("y = 2:Date", "not a natural amount")]:
+        book.write_text(source.replace("y = 2", test))
+        invoke("estimate", book, code=1, contains=problem)
+    book.write_text(source.replace("1, 2\n", "1, 02\n"))
+    invoke("estimate", book, code=1, contains="noncanonical amount")
+
+
 def check_replay_budget(tmp, sat):
     """Enumeration width alone does not bound copies of earlier writes."""
     book, contract = tmp / "filing.law", tmp / "filing.contract"
@@ -437,6 +488,7 @@ def check(tmp, sat):
     check_replay_budget(tmp, sat)
     check_grounding(tmp, sat)
     check_witness_products(tmp)
+    check_dated_changes(tmp, sat)
     check_verification(tmp, sat)
     check_status(tmp, sat)
     check_reports(tmp, sat)

@@ -98,11 +98,75 @@ private def thresholds : IO Unit := do
   boundary b n.inputs (fun k => {inputs := k}) "input tuples" "input owed"
   boundary b n.heads (fun k => {heads := k}) "ground heads" "definition noted"
   boundary b n.applications (fun k => {applications := k}) "clause applications" "noted under Report"
+  boundary b n.applications (fun k => {addresses := k}) "ground addresses" "noted under Report"
   boundary b n.witnesses (fun k => {witnesses := k}) "witness bindings" "base under Charged"
   boundary b n.quantified (fun k => {quantified := k}) "quantifier branches" "assumption 1"
   boundary b n.terms (fun k => {terms := k}) "aggregate terms" "quantity query"
   boundary b n.questions (fun k => {questions := k}) "private questions" "quantity query"
   boundary b n.nodes (fun k => {nodes := k}) "expression nodes" "quantity query"
+
+/-- Compare the indexed form of a head and two witness tests with one
+    that embeds the very same tests in disjunctions. The latter must
+    visit the original full product. -/
+private def indexed (dense : Bool) : Book :=
+  let test := fun (q : Formula) => if dense then Formula.or q q else q
+  let head := test (.equal (.value "0") (.role "p"))
+  let person := test (.equal (.role "q") (.value "2"))
+  let amount := test (.compare .eq (.scalar (.value "1")) (.scalar (.role "a")))
+  let count := Quantity.count "i" "Buyer" (.call (flag "i"))
+  let due := Formula.and (owed "q") (.compare .ge count (.scalar (.value "1")))
+  let clause := Clause.mk "Due" [("q","Buyer"),("a","Amount")]
+    (.and head (.and person (.and amount due)))
+  let report := Clause.mk "Reported" [] (.applies "Due" ⟨"base",[.role "p"]⟩)
+  let buyer := [("p","Buyer")]
+  {facts 3 with relations := [⟨"base",buyer,[clause],some (flag "p")⟩,
+                              ⟨"report",buyer,[report],none⟩]}
+
+private def matchesDense : IO Unit := do
+  let b := indexed false
+  let checked ← get b.elaborate
+  let e ← get (checked.preflight none {applications := 4, addresses := 21})
+  expect (e.skipped == 17 && e.applications == 21 && e.witnesses == 36 &&
+    e.questions == 3 && e.terms == 3 && e.nodes == 32) "indexed costs"
+  let full ← get (← get (indexed true).elaborate).preflight
+  expect (full.skipped == 0 && full.terms == 54) "filter escaped a disjunction"
+  let a ← get b.build
+  let d ← get (indexed true).build
+  let ports := a.outputs.map Wire.cell ++ a.grounds.map Wire.ground
+  let opts : Law.Options := {vary := ["Due","Reported"]}
+  let ps := a.parameters ports opts
+  expect (a.outputs == d.outputs && a.grounds == d.grounds && a.grounds.length == 21 &&
+    ps == d.parameters ports opts && ps.length == 9) "lost head, ground, switch or provider"
+  for on in Decision.settings ps do
+    let x := a.run on.contains
+    let y := d.run on.contains
+    expect (ports.all fun k => x k == y k) "disagreement with dense product"
+  let hits ← get (a.why ⟨"base",["0"]⟩)
+  let live := (hits.filter (·.2 != .result false)).map (·.1.witnesses)
+  expect (hits.length == 6 && live == [[("q","2"),("a","1")]]) "moved witness"
+  expect ((← get (a.ask ⟨"report",["1"]⟩)) == .result false) "impossible clause reference"
+
+private def guarded : IO Unit := do
+  let make := fun (body : Formula) =>
+    let fixed := Formula.equal (.role "p") (.value "0")
+    let clause := Clause.mk "Duty" [] (.and fixed body)
+    {facts 2 with relations := [⟨"due",[("p","Buyer")],[clause],none⟩]}
+  let report := Formula.across true none (.call (flag "p"))
+  let b ← get (make report).elaborate
+  let e ← get b.preflight
+  expect (e.questions == 2 && e.skipped == 0) "discarded a private question"
+  -- Even a required reference nested inside a count on a false branch
+  -- must be validated. The missing item is precisely the nonmatching one.
+  let total := Quantity.count "i" "Buyer" (.call (flag "p"))
+  let b := {make (.compare .ge total (.scalar (.value "1"))) with
+    inputs := [Input.mk "flag" ["Buyer"] false]
+    evidence := [(⟨"flag",["0"]⟩,.lit true)]}
+  let .error e := b.buildFor [] | throw (IO.userError "discarded a missing fact")
+  expect (e == "under Duty, missing flag(1)") e
+  let absent := Formula.compare .eq (.scalar (.role "p")) (.scalar (.value "7"))
+  let b := {facts 2 with relations := [⟨"due",[("p","Amount")],[⟨"Rate",[],absent⟩],none⟩]}
+  let e ← get (← get b.elaborate).preflight
+  expect (e.skipped == 2 && e.nodes == 2) "comparison outside the roster"
 
 private def huge : IO Unit := do
   -- Fully required rows still allocate the product during completion.
@@ -129,6 +193,12 @@ private def huge : IO Unit := do
   let .error e := b.preflight | throw (IO.userError "unbounded witness product")
   expect (e.reason == .limit "clause applications" (2^35) defaults.applications)
     "witness assignment count"
+  let pinned := names.foldr (fun (x,_) q => Formula.and (.equal (.role x) (.value "0")) q) body
+  let few := Relation.mk "few" [] [⟨"Pinned",names,pinned⟩] none
+  let b ← get {sample with relations := [few]}.elaborate
+  let .error e := b.preflight | throw (IO.userError "unbounded address product")
+  expect (e.reason == .limit "ground addresses" (2^35) defaults.addresses)
+    "impossible witnesses omitted from address budget"
   let amount := Quantity.sumOver names "a" "Amount" (.call (flag "x0"))
   let q := Quantity.mul amount amount
   let b ← get sample.elaborate
@@ -142,6 +212,8 @@ private def huge : IO Unit := do
 def run : IO Unit := do
   for n in [1,2,3] do measured n
   thresholds
+  matchesDense
+  guarded
   huge
   IO.println "grounding estimates · rows, witnesses, private questions, products and inclusive limits"
 

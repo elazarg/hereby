@@ -117,16 +117,29 @@ private def expand (b : Book) (env : Env) (scale : Int) : Quantity → Grounding
       return (scale * (← amount e (.role x)),← ground b e q))
 end
 
-private def table (b : Book) (r : Relation) : Grounding Table := do
+private def matchesConstants (env : Env) (tests : Binding) : Bool :=
+  tests.all fun (x,v) => (env.lookup x).map Prod.snd == some v
+
+private def table (b : Book) (plan : Estimate.Plan) (r : Relation) : Grounding Table := do
   if r.clauses.isEmpty then throw s!"no clauses for {r.name}"
+  -- Witness names are disjoint from the head. Reuse their ordered
+  -- assignments and origin fields across the whole output roster.
+  let clauses ← r.clauses.mapM fun c => do
+    let choices := (← b.assign [] c.witnesses).map fun w =>
+      (w,w.reverse.map fun (k,_,v) => (k,v))
+    return (c,plan.tests.getD c.label [],choices)
   let cells ← (← b.assign [] r.roles).mapM fun env => do
     let head ← b.instantiate env ⟨r.name,r.roles.map fun (x,_) => .role x⟩
     let coverage ← r.coverage.mapM (fun a => do return ← b.instantiate env a)
     let mut rules := #[]
-    for c in r.clauses do
-      for e in ← b.assign env c.witnesses do
-        let bindings := ((e.take c.witnesses.length).reverse.map fun (k,_,v) => (k,v))
-        let q ← try b.ground e c.body catch msg => throw s!"under {c.label}, {msg}"
+    for (c,tests,choices) in clauses do
+      for (w,bindings) in choices do
+        -- A rejected pair still has a ground. Keep its address for
+        -- 'applies', explanation, amendment review and provision edits.
+        let e := w ++ env
+        let q ← if matchesConstants e tests then
+            try b.ground e c.body catch msg => throw s!"under {c.label}, {msg}"
+          else pure (.lit false)
         rules := rules.push ⟨⟨c.label,head,bindings⟩,q⟩
     return Definition.mk head rules.toList coverage
   return ⟨r.name,cells⟩
@@ -241,9 +254,9 @@ private def requestWith (checked : CheckedBook) (query : Grounding α)
     (quantity : Option Quantity := none) :
     Evaluation (Request × α) := do
   let b := checked.source
-  discard <| checked.preflight quantity
+  let plan ← checked.groundPlan quantity
   let inputs ← Evaluation.validate .grounding b.complete
-  let (tables,questions) ← Evaluation.validate .grounding ((b.relations.mapM b.table).run #[])
+  let (tables,questions) ← Evaluation.validate .grounding ((b.relations.mapM (b.table plan)).run #[])
   let domain ← (Evaluation.validate .admission (b.domainCondition inputs)).mapError (Failure.under "assumptions")
   let (result,questions) ← Evaluation.validate .grounding (query.run questions)
   let finish := fun d =>
@@ -260,9 +273,9 @@ def build (b : Book) := Evaluation.text b.buildChecked
     the source record first, then retain the full assumption test for edits. -/
 def editableModel (b : Book) : Except String (Model × Option String) := do
   let checked ← b.elaborate
-  discard <| Evaluation.text checked.preflight
+  let plan ← Evaluation.text checked.groundPlan
   let record ← b.complete
-  let (tables,questions) ← (b.relations.mapM b.table).run #[]
+  let (tables,questions) ← (b.relations.mapM (b.table plan)).run #[]
   let allowed ← (b.domainCondition record >>= fun d => Evaluation.text (byEnumeration d)).mapError fun msg => s!"assumptions — {msg}"
   let original ← link record tables questions allowed
   let inputs := record.map fun (a,e) => match e with
@@ -330,6 +343,109 @@ def valueChecked (b : Book) (q : Quantity) (o : Options := {}) :
 
 def value (b : Book) (q : Quantity) (o : Options := {}) :=
   Evaluation.text (b.valueChecked q o)
+
+/-! A justification for the equality filter, using the original
+    grounder to interpret the unfiltered formula. -/
+
+private abbrev ConstantsAgree (env : Env) (f : Std.HashMap String String) : Prop :=
+  ∀ x v, f[x]? = some v → (env.lookup x).map Prod.snd = some v
+
+private theorem insert_constant {env : Env} {f : Std.HashMap String String} {x v : String}
+    (prior : ConstantsAgree env f) (sameValue : (env.lookup x).map Prod.snd = some v) :
+    ConstantsAgree env (f.insert x v) := by
+  intro name value test
+  rw [Std.HashMap.getElem?_insert] at test
+  split at test
+  · rename_i same
+    simp_all
+  · exact prior name value test
+
+private theorem amount_spelling (z : Term) {env : Env} {n : Nat} (h : amount env z = .ok n) :
+    (match z with
+    | .role x => (env.lookup x).map Prod.snd
+    | .value x => some x) = some (toString n) := by
+  cases z
+  case' role x => cases hx : env.lookup x <;> simp [amount,hx] at h
+  case' value x => simp [amount] at h
+  all_goals
+    simp only [Functor.map,Except.map,pure,Except.pure,throw,throwThe,MonadExceptOf.throw,bind,Except.bind] at h
+    repeat' split at h <;> simp_all
+    all_goals simp_all
+
+private theorem constants_sound (q : Formula) {b : Book} {env : Env} {f : Std.HashMap String String}
+    {s t : Array Question} {e : Expr Atom} {w : Atom → Bool}
+    (h : (b.ground env q).run s = .ok (e,t)) (he : e.eval w = true) (prior : ConstantsAgree env f) :
+    ConstantsAgree env (Estimate.constants f q) := by
+  induction f, q using Estimate.constants.induct generalizing s t e with
+  | case1 f p q ihp ihq =>
+    simp [ground] at h
+    cases hp : (b.ground env p).run s with
+    | error => simp [hp,bind,Except.bind] at h
+    | ok pair =>
+      obtain ⟨left,mid⟩ := pair
+      cases hq : (b.ground env q).run mid with
+      | error => simp [hp,hq,bind,Except.bind,Functor.map,Except.map] at h
+      | ok pair =>
+        obtain ⟨right,fin⟩ := pair
+        simp [hp,hq,bind,Except.bind,Functor.map,Except.map] at h
+        obtain ⟨rfl,rfl⟩ := h
+        simp [Expr.eval_all] at he
+        exact ihq hq he.2 (ihp hp he.1 prior)
+  | case2 f x v | case3 f v x =>
+    apply insert_constant prior
+    cases ht : env.lookup x with
+    | none =>
+      simp [ground,known,ht] at h
+      contradiction
+    | some p =>
+      obtain ⟨sort,value⟩ := p
+      simp [ground,known,ht,resolve] at h
+      cases hd : b.domain sort <;> simp [hd,bind,Except.bind] at h
+      split at h <;> simp [Functor.map,Except.map,pure,Except.pure,throw,throwThe,MonadExceptOf.throw] at h
+      obtain ⟨rfl,rfl⟩ := h
+      simp [Expr.eval] at he
+      simp [he]
+  | case4 f x v | case5 f v x =>
+    apply insert_constant prior
+    cases hp : amount env (.role x) <;> cases hv : amount env (.value v) <;>
+      simp [ground,expand,hp,hv,Comparison.test] at h
+    all_goals simp only [bind,Except.bind,Functor.map,Except.map] at h
+    all_goals try contradiction
+    obtain ⟨rfl,rfl⟩ := h
+    simp [Expr.eval] at he
+    have := Int.ofNat_inj.mp he
+    subst_vars
+    exact (amount_spelling _ hp).trans (amount_spelling _ hv).symm
+  | case6 f x n u | case7 f n u x =>
+    apply insert_constant prior
+    cases hp : amount env (.role x) <;> simp [ground,expand,hp,Comparison.test] at h
+    all_goals simp only [Functor.map,Except.map] at h
+    all_goals try contradiction
+    obtain ⟨rfl,rfl⟩ := h
+    simp [Expr.eval] at he
+    have := Int.ofNat_inj.mp he
+    subst_vars
+    exact amount_spelling _ hp
+  | case8 x f a b c d j k l => rwa [Estimate.constants.eq_8 f x a b c d j k l]
+
+/-- A missed constant test permits a false body in any world, even
+    with arbitrary values for the other calls. This assumes successful
+    ordinary grounding. The planner separately checks whether skipping
+    the body could hide a validation error or a private question. -/
+theorem rejected_body_false {b : Book} {env : Env} {q : Formula} {s t : Array Question}
+    {e : Expr Atom} (h : (b.ground env q).run s = .ok (e,t))
+    (miss : matchesConstants env (Estimate.constants ∅ q).toList = false) (w : Atom → Bool) :
+    e.eval w = false := by
+  cases he : e.eval w with
+  | false => rfl
+  | true =>
+    have all := constants_sound q (f := ∅) h he (by simp [ConstantsAgree])
+    suffices yes : matchesConstants env (Estimate.constants ∅ q).toList = true by
+      rw [yes] at miss
+      contradiction
+    simp only [matchesConstants, List.all_eq_true]
+    rintro ⟨x,v⟩ hx
+    exact beq_iff_eq.mpr (all x v (Std.HashMap.mem_toList_iff_getElem?_eq_some.mp hx))
 
 end Book
 end Law

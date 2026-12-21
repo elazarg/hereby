@@ -78,7 +78,7 @@ lake build law
 .lake/build/bin/law estimate books/market.law 'count g:Ground (incurred(g))'
 ```
 
-The market has 17 input tuples, eight heads and 13 clause positions. Witness choices turn those positions into 30 applications with 38 witness bindings. The extra quantity contributes two aggregate terms. Even the cells of a closed or required input count, since the completion step visits them. A checked input with 70 binary roles would need 2⁷⁰ rows, which the estimator can count without constructing one row.
+The market has 17 input tuples, eight heads and 13 clause positions. Witness choices turn those positions into 30 applications with 38 witness bindings. Nine applications of the shortfall clause concern the wrong ground. Each keeps its label and witnesses with a single false literal. The other 21 bodies expand normally. The extra quantity contributes two aggregate terms. Even the cells of a closed or required input count, since the completion step visits them. A checked input with 70 binary roles would need 2⁷⁰ rows, which the estimator can count without constructing one row.
 
 [Grounding limits](../Law/Estimate.lean) apply cumulatively to a request. Products of sums contribute one term per pair in addition to the original operands. On the original survey of example books and source scenarios the largest counts observed were 1,520 inputs, 506 heads, 3,361 applications, 4,720 witness bindings, 54,374 quantified branches, 49,759 terms, 108 private questions and 204,494 expression nodes. Two outside examples needed larger witness products. The defaults below are engineering choices. Each counter describes structural work and makes no promise about elapsed time or memory.
 
@@ -86,7 +86,8 @@ The market has 17 input tuples, eight heads and 13 clause positions. Witness cho
 | --- | ---: |
 | Potential input tuples | 65,536 |
 | Defined heads | 32,768 |
-| Clause applications | 131,072 |
+| Expanded clause bodies | 131,072 |
+| Ground addresses, including constant-false bodies | 262,144 |
 | Witness bindings | 262,144 |
 | Quantifier branches | 524,288 |
 | Aggregate terms | 524,288 |
@@ -94,6 +95,16 @@ The market has 17 input tuples, eight heads and 13 clause positions. Witness cho
 | Expression nodes | 2,097,152 |
 
 The [tests](../Tests/Estimate.lean) compare counts against grounded programs and exercise each boundary. `CheckedBook.estimate` gives counts. `CheckedBook.preflight` checks them with a configurable `Estimate.Budget`. Both accept an optional quantity after `CheckedBook.measure` checks it. A focused request still grounds the book. An evidence audit only needs the products of the selected input tables.
+
+### Which bodies can be skipped?
+
+The [dated amendments test](../checks/test-backends.py) has 14 sections, 18 date labels and two years. A table maps a section, old date, replacement and year to a decision. Each of its 22 clauses fixes three arguments, for example `effective(y) and s = @S0 and x = @D0 and z = @D1`. Of 199,584 applications in that table, only 44 require expanding the body. The test checks both years in one book and inspects all 22 grounds of one decision.
+
+The [plan](../Law/Estimate.lean) collects role-to-constant equalities required by a conjunction, including numeric equalities in either order. After unit and canonical numeral checks, `y = 2` and `2:Year = y` give the same filter. It stops at disjunctions, negations and binders. A matching assignment must still satisfy the entire original body.
+
+[Book.rejected_body_false](../Law/Book.lean) proves that if ordinary grounding succeeds and a required constant fails to match, the resulting expression is false under every assignment of its calls. The theorem assumes success. Clauses containing private questions or references to required inputs stay dense so that an impossible branch cannot hide a missing cell or an invalid question.
+
+The [grounder](../Law/Book.lean) keeps every head, witness binding, provision switch and addressable ground. An impossible application can still be named by `applies`, inspected with `why` and matched across amendments. The address budget uses the ordinary write limit as its ceiling. The linker separately charges the writes and expression nodes of the selected schedule, including repeated rounds in recursive components. Tables with too many addresses can still exceed the grounding budget even if most bodies are impossible.
 
 ### Why count applications separately?
 
@@ -107,7 +118,7 @@ Two outside books combine several roles even when most facts are fixed. A priori
 
 The last book checks 32 districts with two witnesses chosen from 64 electors. A reported fact and an objection must come from different electors. One disputed fact is open. The checker retains all 4,096 possible grounds for a district but only one can support the decision in the first district. The second has the same elector on both sides and fails. A separate example uses four witnesses on each application and reaches the binding limit in half as many applications.
 
-The first limits of 65,536 applications and 131,072 bindings rejected both outside books. The defaults now cover the two products and still reject the next application, the next binding and an oversized expression tree separately. A larger witness product gives no additional room for input tuples, output cells, expression nodes, replay work or Boolean enumeration.
+The first limits of 65,536 applications and 131,072 bindings rejected both outside books. The defaults now cover the two products and still reject the next expanded body, the next binding and an oversized expression tree separately. A larger witness product gives no additional room for input tuples, output cells, expression nodes, replay work or Boolean enumeration.
 
 ### From a schedule to an answer
 

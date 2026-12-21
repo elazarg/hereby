@@ -135,3 +135,17 @@ See the [input inventory](book-review.md#reproduce-the-input-inventory) and [wor
 For a field intended to be reported, try two admissible completions of the same partial record. If they yield opposite answers, check what remains when the field is omitted. Assert both the key that would settle the question and the result it supplies. Repeat for each interpretation that uses a different denominator. An omission in a table declared complete has a different meaning, so choose the fields to test from the evidence policy.
 
 The [repair vote](../examples/challenges/repairs.law) is four to one. With six present it reaches two thirds. With seven present it falls short. The members-present reading needs the roll for both quorum and the fraction. The members-voting reading needs it only for quorum. [Selecting one unknown turnout](../examples/challenges/roll.parts) excludes a simultaneous failure of both tests in this case. Leaving two independent provider answers open permits that combination. Ask whether the missing information is a shared fact or two separate judgments.
+
+### Can the reader identify the ground?
+
+Try a record for each consideration alone, both together and neither.
+If the decision can rest on their combined weight even when neither would
+suffice alone, replacing the assessment with a disjunction changes the rule.
+Keep the assessment explicit and model its evidence separately if needed.
+
+When either ground suffices, [the award challenge](../examples/challenges/grounds.law)
+shows two ways to say so. One clause with an `or` and two labelled clauses
+give the same decision. Only the second reports the successful alternatives
+as separate clause labels. Even then, observing the decision alone may leave
+the ground unknown. The [input review](../lawbooks/README.md#reviewing-distinctions-inside-inputs)
+locates names worth investigating and the rules that use them.

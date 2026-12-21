@@ -1,0 +1,22 @@
+# Fictional higher award. Hold all eligibility conditions fixed.
+type Claim = A
+input severity_or_context_justifies(Claim)
+input severity_supports(Claim)
+input context_supports(Claim)
+vary severity_or_context_justifies(A) = assessment
+vary severity_supports(A) = severity
+vary context_supports(A) = context
+
+define assessed(x:Claim)
+  under Overall if severity_or_context_justifies(x)
+define either(x:Claim)
+  under Alternative if severity_supports(x) or context_supports(x)
+define separately(x:Claim)
+  under Seriousness if severity_supports(x)
+  under Circumstances if context_supports(x)
+
+# What can be certified from the outcome alone?
+define certifies_severity(x:Claim)
+  under Report if across every record matching (either(x)) (severity_supports(x))
+define certifies_some_basis(x:Claim)
+  under Reported if across every record matching (either(x)) (severity_supports(x) or context_supports(x))

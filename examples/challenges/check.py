@@ -38,6 +38,23 @@ def question(book, target, *flags):
     return json.loads(run("ask", book, target, *flags, "--full-json"))
 
 
+def grounds():
+    book = "grounds.law"
+    targets = ["assessed", "either", "separately", "certifies_severity", "certifies_some_basis"]
+    reports = {name: json.loads(run("why", book, name + "(A)", "--json")) for name in targets}
+    for assessment, severity, context in product([False, True], repeat=3):
+        record = dict(assessment=assessment, severity=severity, context=context)
+        outcome = severity or context
+        for name, wanted in zip(targets, [assessment, outcome, outcome, False, outcome], strict=True):
+            report = reports[name]
+            check(value(report["domain"], record), True, name, record)
+            check(value(report["condition"], record), wanted, name, record)
+        def active(name):
+            return {g["label"] for g in reports[name]["grounds"] if value(g["condition"], record)}
+        check(active("either"), {"Alternative"} if outcome else set(), record)
+        check(active("separately"), {k for k, v in [("Seriousness", severity), ("Circumstances", context)] if v}, record)
+
+
 def recall():
     book = "recall.law"
     for target, answer in [("always_one()", True), ("fixed_choice()", False), ("can_act()", True)]:
@@ -168,6 +185,7 @@ def projection(tmp):
 
 
 if __name__ == "__main__":
+    grounds()
     recall()
     dispatch()
     repairs()
@@ -177,4 +195,4 @@ if __name__ == "__main__":
         shutil.copytree(HERE, copy)
         challenge_contracts(copy)
         projection(copy)
-    print("Small books · report policies, transfer witnesses, attendance, incident caps and five rejected variants")
+    print("Small books · grounds, report policies, transfer witnesses, attendance, incident caps and five rejected variants")

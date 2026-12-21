@@ -8,5 +8,6 @@ node checks/test-correspondence.cjs
 node checks/edition.cjs
 python3 -B checks/reader.py
 python3 -B lawbooks/check.py
+node lawbooks/check-distinctions.mjs
 node examples/decision/impact/test.cjs
 node examples/calendar/records/check.cjs

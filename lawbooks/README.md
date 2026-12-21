@@ -84,3 +84,23 @@ force or the quality of an interpretation.
 A book supplies stable provision identities, including any correspondence across a renumbering. The comparison does not infer identity from similar wording, report moves of otherwise identical sections, or claim that a textual amendment changes the formal answers. Use [amendment review](../docs/amendments.md) for the last question.
 
 Books arranged as curated editions can use the section comparison and [projection host](../views/interface.md#embed-a-projection-in-another-site) without adopting the legislative Git convention.
+
+## Reviewing distinctions inside inputs
+
+Pass the JSON from `law structure` and the words to look for to the browser
+or Node module. For example, with the parsed document in `doc`:
+
+```js
+import {compoundInputs} from './distinctions.mjs';
+for (const [name, input] of compoundInputs(doc, ['or', 'או'])) {
+  for (const use of input.uses) console.log(name, use);
+}
+```
+
+The index matches whole interior underscore-separated words in input names.
+It includes unused inputs. Each direct call records its arguments, enclosing
+assumption, coverage condition or labelled clause, and path through the syntax
+tree. Indices start at zero. An `or` on the path combines expressions around
+the call. The name itself still supplies one answer per tuple. Use these
+matches to ask which distinctions a reader needs. Names alone cannot establish
+that the assessment should be split, or find every bundled assessment.

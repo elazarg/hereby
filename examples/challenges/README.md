@@ -1,4 +1,4 @@
-# Four small books that challenge a formalization
+# Small books that challenge a formalization
 
 Each example is fictional. Change one detail and predict which answers, grounds or decisions should change. The [checks](check.py) exercise the actual books through the CLI, independently calculate expected results and try five deliberately broken variations in a temporary folder.
 
@@ -10,6 +10,24 @@ d=examples/challenges
 ```
 
 For an interactive copy, run `python3 -B views/audit.py examples/challenges/fund.parts --out .lake/fund.html`. Open the file and select `may_pay`. Change the findings, then compare `due` on the same record. The same command works with each of the books below.
+
+## What does “or” let the reviewer ask?
+
+[The award book](grounds.law) isolates a drafting choice suggested by the seating example. It holds eligibility fixed. “Supports” means an accepted sufficient reason in this fictional model. Considering a factor does not entail accepting it. The example makes no claim that either factor legally suffices.
+
+| Report | Severity alone | Context alone | Both |
+| --- | --- | --- | --- |
+| One supplied assessment | Independent | Independent | Independent |
+| One disjunctive clause | Alternative | Alternative | Alternative |
+| Two independently labelled clauses | Seriousness | Circumstances | Both labels |
+
+The first report can disagree with either of the others. For instance, both reasons can be individually insufficient but persuasive together. The second and third give identical outcomes in all eight records. A positive outcome certifies some basis in the disjunctive model. No outcome certifies severity alone. A reader with the third report's grounds can tell which reasons held.
+
+```sh
+$law why $d/grounds.law 'either(A)' --json
+$law why $d/grounds.law 'separately(A)' --json
+$law ask $d/grounds.law 'certifies_severity(A)'
+```
 
 ## Which batch should we recall?
 

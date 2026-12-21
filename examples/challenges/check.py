@@ -38,6 +38,27 @@ def question(book, target, *flags):
     return json.loads(run("ask", book, target, *flags, "--full-json"))
 
 
+def scope():
+    book = "scope.law"
+    named = [question(book, f"completed(port,{p})") for p in ("Ada", "Bo")]
+    shared = json.loads(run("why", book, "eligible(port)", "--json"))
+    team = question(book, "team_eligible(port)")
+    separated = []
+    for va, vb, sa, sb in product([False, True], repeat=4):
+        record = dict(va=va, vb=vb, sa=sa, sb=sb)
+        persons = dict(Ada=va and sa, Bo=vb and sb)
+        for report in [*named, shared, team]:
+            check(value(report["domain"], record), True, record)
+        check([value(q["condition"], record) for q in named], list(persons.values()), record)
+        check({dict(g["witnesses"])["p"]: value(g["condition"], record)
+               for g in shared["grounds"]}, persons, record)
+        check(value(shared["condition"], record), any(persons.values()), record)
+        check(value(team["condition"], record), (va or vb) and (sa or sb), record)
+        if value(shared["condition"], record) != value(team["condition"], record):
+            separated.append((va, vb, sa, sb))
+    check(separated, [(False, True, True, False), (True, False, False, True)])
+
+
 def grounds():
     book = "grounds.law"
     targets = ["assessed", "either", "separately", "certifies_severity", "certifies_some_basis"]
@@ -185,6 +206,7 @@ def projection(tmp):
 
 
 if __name__ == "__main__":
+    scope()
     grounds()
     recall()
     dispatch()
@@ -195,4 +217,4 @@ if __name__ == "__main__":
         shutil.copytree(HERE, copy)
         challenge_contracts(copy)
         projection(copy)
-    print("Small books · grounds, report policies, transfer witnesses, attendance, incident caps and five rejected variants")
+    print("Small books · witness scope, grounds, report policies, transfer witnesses, attendance, incident caps and five rejected variants")

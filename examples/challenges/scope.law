@@ -1,0 +1,22 @@
+# A grant requires the same examiner to visit the site and sign the report.
+type Site = port
+type Examiner = Ada, Bo
+input visited(Site,Examiner)
+input signed(Site,Examiner)
+vary visited(port,Ada) = va
+vary visited(port,Bo) = vb
+vary signed(port,Ada) = sa
+vary signed(port,Bo) = sb
+
+define completed(x:Site,p:Examiner)
+  under Both if visited(x,p) and signed(x,p)
+define eligible(x:Site)
+  under Qualified for p:Examiner if completed(x,p)
+
+# A different policy accepts two separate examiners.
+define inspected(x:Site)
+  under Visit for p:Examiner if visited(x,p)
+define recorded(x:Site)
+  under Signature for p:Examiner if signed(x,p)
+define team_eligible(x:Site)
+  under Team if inspected(x) and recorded(x)

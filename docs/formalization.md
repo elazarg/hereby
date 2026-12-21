@@ -17,6 +17,19 @@ For a draft with one row per case, the [role key generator](../library/authoring
 
 ## Keep the relation until the rule says how to aggregate it
 
+Before drafting the sentence, write down the questions a later clause or
+reader must be able to ask. Give each independently selectable participant,
+event or time a role. Keep it in the result through the last join that
+needs its identity. Use a local witness when the caller needs only existence.
+An explanation can name that witness, but a caller of the shorter relation
+does not acquire a binding for it.
+
+Try splitting two acts between different people and between different
+occasions for one person. Compare the result with a record where both acts
+belong together. If a uniqueness assumption excludes the split, record
+which key it constrains and test the assumption itself. Do not infer
+uniqueness from a singular noun. See [the inspection challenge](../examples/challenges/scope.law).
+
 A singular noun like “the owner” need not identify a unique person. In the [lost-property example](../cases/il-lost/REVIEW.md), keep the relation between items and people in both directions. Test two owners of one item and one person with rights in two items. Also try two grounds for the same person's rights. Counting grounds would overstate the number of owners.
 
 Ask who received the item and whose presumed abandonment is supported before deciding what either fact means for the whole item. Suppose one owner receives it and the other is presumed to have given it up. **Every owner satisfies one of the two tests** holds. **One test holds for every owner** fails. Name both questions and state what the book does with each. Specify what happens if the set is empty. With missing evidence, check which person and item the answer still depends on.

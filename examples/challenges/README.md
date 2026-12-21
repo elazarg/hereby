@@ -11,6 +11,16 @@ d=examples/challenges
 
 For an interactive copy, run `python3 -B views/audit.py examples/challenges/fund.parts --out .lake/fund.html`. Open the file and select `may_pay`. Change the findings, then compare `due` on the same record. The same command works with each of the books below.
 
+## When must two acts belong to the same person?
+
+[The site inspection](scope.law) varies two visits and two signatures.
+`completed(site, examiner)` keeps the person available for later use.
+`eligible(site)` asks whether anyone completed both acts. Its explanation
+identifies each successful witness. `team_eligible(site)` asks separately
+whether someone visited and someone signed. The same local name in two
+definitions does not connect them. Exactly two of the sixteen records
+separate these policies. Exchange the people and the difference persists.
+
 ## What does “or” let the reviewer ask?
 
 [The award book](grounds.law) isolates a drafting choice suggested by the seating example. It holds eligibility fixed. “Supports” means an accepted sufficient reason in this fictional model. Considering a factor does not entail accepting it. The example makes no claim that either factor legally suffices.

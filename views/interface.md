@@ -90,6 +90,22 @@ The UTF-8 JSON object has format `hereby.structure/1`.
 - `assumptions` contains formula trees. `declarations` holds the remaining canonical notation, including domains, categories, sort declarations and evidence.
 - `types` exposes the explicit domain, sort and category declarations as ordered data. Older documents can omit this field. Keep the original `declarations` string for canonical notation.
 
+Add `--origins` to include `source` (ordered pairs of key and canonical
+line), `origins` (keys and contributing parts) and `concepts` (versioned
+library identities with their local names, bindings and exports). Blank
+lines have an empty key. A clause inherits its rule's part. Positions in
+this text belong to the normalized book. The original files can have
+different line numbers. Check file names before publishing.
+
+For controlled prose, `law inspect BOOK LANGUAGE TERMS --styles --structure`
+includes the same tree under `structure`, computed from the same assembly
+as the page. The three origin fields already travel with the page.
+`mentions` pairs a vocabulary key with the name, sorts and one-based
+slots of a quoted claim. For example, a phrase can refer to a claim
+about the second and third participants in a report. Only the report is
+tested. Inspection type checks the book and reads the generated prose
+back. Answering a question requires a model and a record.
+
 The optional `types` object contains three arrays of pairs. Each entry of
 `domains` is a domain name and its ordered roster of value strings. An
 entry of `categories` is a relation name and the category given by the

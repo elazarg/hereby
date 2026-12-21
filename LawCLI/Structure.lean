@@ -73,10 +73,23 @@ private def types (b : Book) : Json := Json.mkObj [
   ("sorts",toJson (b.sorts.map fun (name,spec) => (name,sortSpec spec))),
   ("categories",toJson b.categories)]
 
-def document (b : Book) : Except String Json := do
+-- Keep origin metadata identical for a parsed fragment and an inspection.
+-- The line keys belong to the canonical source, not the files it came from.
+def origins (assembly : Compose.Assembly) : Except String (List (String × Json)) := do
+  let source ← Text.sourceLines assembly.book
+  let concepts := assembly.instances.map fun i =>
+    let tests := (i.contract.getD {}).relations.filter (!·.clauses.isEmpty)
+    Json.mkObj [("identity",toJson i.template.identity),
+      ("name",toJson i.mapping.aliasName),("sorts",toJson i.mapping.sorts),
+      ("inputs",toJson i.mapping.inputs),("context",toJson i.context),
+      ("exports",toJson (i.rules.relations.map Relation.name)),
+      ("properties",toJson (tests.map Relation.name))]
+  return [("concepts",toJson concepts),("source",toJson source),("origins",toJson assembly.origins)]
+
+def document (b : Book) (extra : List (String × Json) := []) : Except String Json := do
   let declarations ← Text.write {b with relations := [], assumptions := [], inputs := []}
-  return Json.mkObj [("format",toJson "hereby.structure/1"),
+  return Json.mkObj ([("format",toJson "hereby.structure/1"),
     ("declarations",toJson declarations), ("types",types b), ("inputs",toJson (b.inputs.map input)),
-    ("assumptions",toJson (b.assumptions.map formula)), ("relations",toJson (b.relations.map relation))]
+    ("assumptions",toJson (b.assumptions.map formula)), ("relations",toJson (b.relations.map relation))] ++ extra)
 
 end Law.CLI.Structure

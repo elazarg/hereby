@@ -1,4 +1,3 @@
-import LawCLI.Structure
 import LawCLI.Documents
 import LawCLI.Query
 import Law.Evidence
@@ -116,6 +115,9 @@ def command (read : Reader) (args : List String) : IO UInt32 := do
   | "audit" :: file :: rest => audit read file rest
   | "reopen" :: file :: target :: rest => reopen read file target rest
   | ["structure",file] => Serialization.write (← IO.ofExcept (Structure.document (← loadSource read file).book))
+  | ["structure",file,"--origins"] =>
+    let a ← loadSource read file
+    Serialization.write (← IO.ofExcept do Structure.document a.book (← Structure.origins a))
   | ["source",file] => IO.print (← IO.ofExcept (Text.write (← loadSource read file).book))
   | ["trace",file,name] =>
     for line in ← IO.ofExcept ((← loadSource read file).trace name) do IO.println line

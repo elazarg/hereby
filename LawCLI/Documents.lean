@@ -1,4 +1,4 @@
-import LawCLI.Load
+import LawCLI.Structure
 import LawCLI.Args
 import Law.Output
 
@@ -47,6 +47,8 @@ def readingQuery (read : Reader) (args : List String) : IO Unit := do
 
 def project (read : Reader) (file lang terms : String) (flags : List String) (inspect : Bool) :
     IO Unit := do
+  let withTree := inspect && flags.getLast? == some "--structure"
+  let flags := if withTree then flags.dropLast else flags
   let style ← match flags with
     | [] => pure ({} : Prose.Style)
     | ["--style",name] => IO.ofExcept (Prose.Style.select name)
@@ -58,24 +60,23 @@ def project (read : Reader) (file lang terms : String) (flags : List String) (in
   let book := assembly.book
   let (page,blocks) ← IO.ofExcept (v.inspect book)
   unless inspect do return ← IO.print page
-  let source ← IO.ofExcept (Text.sourceLines book)
+  let origins ← IO.ofExcept (Structure.origins assembly)
   let signatures := book.inputs.map (fun i => ("input." ++ i.name,i.roles)) ++
     book.relations.zipIdx.map (fun (r,i) => (s!"r{i}.head",r.roles))
   let refs := book.relations.map fun r => (r.name,r.references)
-  let concepts := assembly.instances.map fun i =>
-    let tests := (i.contract.getD {}).relations.filter (!·.clauses.isEmpty)
-    Json.mkObj [("identity",toJson i.template.identity),
-      ("name",toJson i.mapping.aliasName),("sorts",toJson i.mapping.sorts),
-      ("inputs",toJson i.mapping.inputs),("context",toJson i.context),
-      ("exports",toJson (i.rules.relations.map Relation.name)),
-      ("properties",toJson (tests.map Relation.name))]
+  let extra ← if withTree then do
+    -- A claim can be mentioned without testing it. Keep that lexical
+    -- choice alongside the tree, never among the book's actual calls.
+    let mentions := v.mentions.map fun (key,m) =>
+      (key,Json.mkObj [("name",toJson m.name),("sorts",toJson m.sorts),("slots",toJson m.slots)])
+    pure [("structure",← IO.ofExcept (Structure.document book)),("mentions",toJson mentions)]
+    else pure []
   let variants ← if flags == ["--styles"] then IO.ofExcept (v.variants book blocks) else pure []
-  Serialization.write (Json.mkObj [("page",toJson page),("blocks",toJson blocks),
+  Serialization.write (Json.mkObj ([("page",toJson page),("blocks",toJson blocks),
     ("language",toJson lang),("style",toJson style),("variants",toJson variants),
     ("dictionary",toJson v.sources),("readings",toJson assembly.readings),
     ("contracts",toJson (assembly.contracts.map Prod.fst)),
-    ("concepts",toJson concepts),("references",toJson refs),
-    ("signatures",toJson signatures),("source",toJson source),("origins",toJson assembly.origins)])
+    ("references",toJson refs),("signatures",toJson signatures)] ++ origins ++ extra))
 
 def transcribe (read : Reader) (file dest : String) : IO Unit := do
   if file.endsWith ".parts" then throw (IO.userError "use source to expand a manifest first")

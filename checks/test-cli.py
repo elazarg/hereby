@@ -142,6 +142,10 @@ define due(x:Person) when covered(x)
         assert clause["label"] == "A or B" and clause["witnesses"] == [["y", "Item"]]
         assert clause["body"] == ["and", ["not", ["call", "released", [["role", "x"], ["role", "y"]]]],
                                  ["call", "outside", [["value", "A"], ["role", "x"]]]]
+        located = json.loads(subprocess.check_output([law, "structure", book, "--origins"]))
+        assert located.pop("concepts") == [] and located.pop("origins") == []
+        assert [key for key, _ in located.pop("source")] == ["input.released", "", "r0", "r0.c0"]
+        assert located == data
         # These declarations can be inspected even without their carrier or definition.
         book.write_text("role Examiner = Person\ncategory visited = Event\nunit Ratio = 1\n")
         result = read()
@@ -168,6 +172,19 @@ define due(x:Person) when covered(x)
         ["Date", ["point", "day"]], ["Days", ["unit", ["day"], []]],
         ["Rate", ["unit", ["crown"], ["day"]]], ["Amount", ["unit", ["crown"], []]]]
     assert delivery["inputs"][0]["roles"][:2] == [["sender", "Sender"], ["recipient", "Recipient"]]
+
+    book = "examples/parts/survival.parts"
+    def load(*args):
+        return json.loads(subprocess.check_output([law, *args], cwd=ROOT))
+    located = load("structure", book, "--origins")
+    inspected = load("inspect", book, "he", "@", "--styles", "--structure")
+    for key in ("concepts", "origins", "source"):
+        assert inspected[key] == located.pop(key) and inspected[key]
+    assert inspected.pop("structure") == located == load("structure", book)
+    mentions = dict(inspected.pop("mentions"))
+    assert mentions["order_claim"] == dict(name="actually_survived", sorts=["Person"] * 2, slots=[2, 3])
+    assert mentions["!established"] == mentions["established"]
+    assert inspected == load("inspect", book, "he", "@", "--styles")
 
 
 def main():

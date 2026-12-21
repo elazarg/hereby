@@ -5,10 +5,10 @@ namespace Law.CLI
 
 def usage := "law [--lexicon FILE | --prose LANGUAGE TERMS] COMMAND ...
 law publish BOOK LANGUAGE TERMS [--style STYLE]
-law inspect BOOK LANGUAGE TERMS [--style STYLE | --styles]
+law inspect BOOK LANGUAGE TERMS [--style STYLE | --styles] [--structure]
 STYLE = explicit, direct, compact or a comma-separated subset of negatives,headings,coordination
 law source BOOK
-law structure BOOK
+law structure BOOK [--origins]
 law explore BOOK
 law readings BOOK [--json]
 law readings BOOK [BOOK ...] --on 'result(args)' [--issue ID ...] [--json]

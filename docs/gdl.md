@@ -1,4 +1,4 @@
-# Law and the Game Description Language
+# Hereby and the Game Description Language
 
 Can two versions of a procedure allow exactly the same actions, with exactly the same consequences, yet give someone different powers?
 
@@ -13,9 +13,9 @@ Both editions have the same ten state updates and the same effects for all eight
 
 ## How close is the relationship?
 
-Law is an independent finite relational language. It shares a logic programming foundation with [GDL](https://ijcai.org/proceedings/2011/189). Calling the entire language a GDL dialect would suggest a common syntax or execution model. The precise connection lives in the [interaction experiment](../experiments/interaction/README.md). It gives selected ordinary books a **GDL-II-style execution model** and tests the resulting histories against a GDL-III interpreter.
+Hereby is an independent finite relational language. It shares a logic programming foundation with [GDL](https://ijcai.org/proceedings/2011/189). The two differ in syntax and execution. The [interaction experiment](../experiments/interaction/README.md) gives selected ordinary books a **GDL-II-style execution model** and tests the resulting histories against a GDL-III interpreter.
 
-| Question | GDL family | Law |
+| Question | GDL family | Hereby |
 | --- | --- | --- |
 | What does a description supply? | Roles, an initial position, available moves, updates, termination and scores | Typed relations, evidence, admissibility conditions and labelled rules. The ordinary evaluator needs no clock, player or objective. |
 | What happens next? | A complete joint move determines the next state. GDL-II can give a move to a special random role. | A book can relate times or states explicitly. The experimental runner supplies one move per role and advances the position. Open findings have no default probability. |
@@ -24,6 +24,51 @@ Law is an independent finite relational language. It shares a logic programming 
 | What can a reviewer inspect? | A game description specifies how play proceeds | The evaluator returns conditions for tuples and individual grounds. [Review](amendments.md) can expose a change in reasons even when the outcome stays fixed. |
 
 The sources for the information model are [Thielscher's GDL-II paper, pp. 996–998](https://cdn.aaai.org/ojs/7647/7647-13-11177-1-2-20201228.pdf#page=3) and [GDL-III, §§2–3](https://ijcai.org/Proceedings/2017/0177.pdf#page=2). In particular, GDL-II's Kriegspiel example already separates an attempted move from a valid move. In a legal procedure, bind GDL's `legal` to **available attempts**. Specify permission, authority, effect and breach separately. In [the release book](../books/registry.law) a prohibited filing clears a debt if the signature is genuine. Filtering out prohibited filings would erase that case.
+
+## Which distinctions belong to the language?
+
+Consider [castling](../cases/chess-castling/rules.law). An attack can
+temporarily prevent a move. Moving the king costs the right to castle
+even after the attack passes. A chess author chooses how to represent
+that right. One GDL description could use `true(right(white,kingside))`
+to consult a remembered right and a derived `prevented` predicate to
+check the current obstruction. The game defines both terms.
+
+The [GDL semantics](https://cdn.aaai.org/ojs/7647/7647-13-11177-1-2-20201228.pdf#page=4)
+give selected predicates a further job. The engine supplies `true` for
+the current state, reads `legal` to build the menu, supplies `does` for
+the chosen moves and takes the derived `next` facts as the next state.
+Both `legal` and `next` can occur as rule heads. Their different uses by
+the engine explain why it needs to distinguish them. A rule can establish
+a new fact that another turn takes as given.
+
+Try the corresponding information test in Hereby. The book takes a
+short history as evidence. This example varies a king move and fixes
+the attack on the crossing square at time 4 only.
+
+```sh
+law=.lake/build/bin/law
+probe=$(mktemp --suffix=.law)
+cat cases/chess-castling/rules.law - > "$probe" <<'END'
+vary moved(king,2) = stepped
+yes attacked(f1,4)
+define available_now()
+  under "Current move" if may_castle(@kingside,@4)
+define retained()
+  under "Current right" if right(@kingside,@4)
+define available_later()
+  under "After the attack" if may_castle(@kingside,@5)
+END
+"$law" preserve "$probe" available_later --from retained
+"$law" preserve "$probe" available_later --from available_now || test "$?" -eq 2
+rm "$probe"
+```
+
+The right suffices for these two histories. The second check exits 2
+and exhibits the separating pair. Both deny castling at time 4. At
+time 5 only the history without the king move allows it. This tests the
+selected observations of a supplied history. Generating legal chess
+histories would require a much larger book.
 
 ## Knowing a menu and choosing from it
 
@@ -64,7 +109,7 @@ Permitted evidence can differ from everything an official remembers. A reliable 
 
 The [adapter](../experiments/interaction/Protocol.lean) uses one known starting position, the full product of simultaneous choices and exactly one successor per joint move. The book supplies private signal sets. The [optional comparison](../experiments/interaction/README.md#compare-with-an-independent-gdl-engine) writes that finite table as ground GDL rules, adds knowledge queries, and compares every reachable prefix with an independent engine.
 
-| Procedure | Editions | Prefixes per edition including the start | What the Law test varies |
+| Procedure | Editions | Prefixes per edition including the start | What the Hereby test varies |
 | --- | ---: | ---: | --- |
 | [Receipt](../experiments/interaction/Receipt.lean) | 2 | 17 | Whether the receipt names the assigned desk |
 | [Hearing](../experiments/interaction/Hearing.lean) | 4 | 5 | Separate notices of closure and of a grant |
@@ -79,7 +124,7 @@ The engines agree on the 54 prefixes, their positions, menus, terminal flags, ou
 
 ### Grounding with sparse evidence
 
-Game players also [compile rules into propositional networks](https://dke.maastrichtuniversity.nl/m.winands/documents/CGW_2016_Sironi-Winands-OptimizingPropNets.pdf#page=5). Law already has [slicing and constant propagation](../Law/Program.lean). The promising earlier step is to [separate static facts from possible bindings](https://jnv.up8.site/publication/vittaut-2014-b/vittaut-2014-b.pdf#page=3) before [expanding every witness](../Law/Book.lean).
+Game players also [compile rules into propositional networks](https://dke.maastrichtuniversity.nl/m.winands/documents/CGW_2016_Sironi-Winands-OptimizingPropNets.pdf#page=5). Hereby already has [slicing and constant propagation](../Law/Program.lean). The promising earlier step is to [separate static facts from possible bindings](https://jnv.up8.site/publication/vittaut-2014-b/vittaut-2014-b.pdf#page=3) before [expanding every witness](../Law/Book.lean).
 
 Try `why` on `handed(I1)` with this book. Then replace `closed` with `open`.
 

@@ -157,10 +157,15 @@ search reaches its limit, the original example remains available.
 
 Try **#lost?ask=owner_received(מפתח,שמעון)&ask=finder_returned_to(מפתח,שמעון)**.
 Both possible rows agree about receipt. Only one attributes the handover
-to the finder. With the original example, the address bar keeps the
-selected questions. A link does not carry your edits to the record.
+to the finder. The address bar keeps the questions in selection order
+and the chosen reading. [Try both sentencing readings](https://elazarg.github.io/hereby/#sentencing?reading.reference-minimum=&ask=floor_reversal(attempt)&ask=comparable(attempt)).
+Switching readings in Explore and returning to Ask updates the link.
+Changing evidence or switching off a provision keeps the comparison
+local. The address then identifies the book alone.
 Use a concrete question for each `ask` in a comparison. A wildcard still
-works for finding individual rows. The reader searches for attainable
+works for finding individual rows. Adding the same row twice selects
+one column. A single leading backslash escapes a name as in a command,
+so a literal leading backslash is written twice. The reader searches for attainable
 combinations over the current selection, with a display limit of 128
 questions and 128 answer rows. A limit or inconsistent selection yields
 a diagnostic. See [contrast](../docs/formalization.md#reading-a-contrast)

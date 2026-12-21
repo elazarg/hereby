@@ -9,7 +9,11 @@ structure Atom where
   args : List String := []
   deriving Repr, DecidableEq, Hashable
 
-def Atom.text (a : Atom) := a.name ++ "(" ++ String.intercalate ", " a.args ++ ")"
+/-- An atom printed in a report can be asked again. A leading backslash
+    in a name would otherwise be consumed as a lexical escape. -/
+def Atom.text (a : Atom) :=
+  let word := fun (s : String) => if s.startsWith "\\" then "\\" ++ s else s
+  word a.name ++ "(" ++ String.intercalate ", " (a.args.map word) ++ ")"
 instance : ToString Atom := ⟨Atom.text⟩
 
 abbrev Binding := List (String × String)

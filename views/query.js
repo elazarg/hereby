@@ -1,10 +1,19 @@
 // Look up finite, declared output rows. A typo or a value outside the
 // domain is never interpreted as a negative answer.
+function questionText(r,values){
+  const word=s=>s.startsWith('\\')?'\\'+s:s;
+  return word(r.name)+'('+values.map(v=>v?word(v):'*').join(', ')+')';
+}
+function trimQuestion(text){
+  // Match Lean's Char.isWhitespace. A nonbreaking space can occur in a name.
+  return text.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g,'');
+}
 function parseQuestion(relations,text){
-  const call=/^([^()\s]+)\s*\(([^()]*)\)$/.exec(text.trim());
+  const call=/^([^() \t\r\n]+)[ \t\r\n]*\(([^()]*)\)$/.exec(trimQuestion(text));
   if(!call)return;
-  const table=relations.find(r=>r.name===call[1]);
-  const args=call[2].trim()?call[2].split(',').map(s=>s.trim()):[];
+  const name=s=>s.startsWith('\\')?s.slice(1):s;
+  const table=relations.find(r=>r.name===name(call[1]));
+  const args=trimQuestion(call[2])?call[2].split(',').map(s=>name(trimQuestion(s))):[];
   if(!table||args.length!==table.roles.length||
       args.some((v,j)=>v!=='*'&&!table.rows.some(row=>row.args[j]===v)))return;
   return {table,args:args.map(v=>v==='*'?'':v)};
@@ -32,9 +41,7 @@ function makeQuery(box,e,jump){
   function signature(r){
     return r.name+'('+r.roles.map(([name])=>name).join(', ')+')';
   }
-  function call(r,values){
-    return r.name+'('+values.map(v=>v||'*').join(', ')+')';
-  }
+  const call=questionText;
   // Isolating a whole call is insufficient. Two RTL arguments separated
   // by a neutral comma can still appear in the opposite order.
   function code(parent,text){
@@ -81,15 +88,18 @@ function makeQuery(box,e,jump){
       if(p.uses?.length)code(line,p.uses.join(' · ')).className='qUses';
     }
   }
+  function saveQuestions(){
+    const args=new URLSearchParams();
+    if(!state.modified&&selected.size){
+      for(const [key,id] of state.readings)args.set(key,id);
+      for(const {r,row} of selected.values())args.append('ask',call(r,row.args));
+    }
+    history.replaceState(null,'',view.base+(args.size?'?'+args:''));
+    view.deskHash=location.hash;
+  }
   function toggle(r,row){
     if(!selected.delete(row.port))selected.set(row.port,{r,row});
-    // A list of questions describes the original example. Do not publish
-    // private edits in a fragment or pretend a link contains those edits.
-    if(!state.modified){
-      const entries=[...selected.values()].map(({r,row})=>['ask',call(r,row.args)]);
-      history.replaceState(null,'',view.base+(entries.length?'?'+new URLSearchParams(entries):''));
-      view.deskHash=location.hash;
-    }
+    saveQuestions();
     compare();
     input.focus();
     input.select();
@@ -188,7 +198,7 @@ function makeQuery(box,e,jump){
   function search(){
     output.replaceChildren();
     table=null;
-    const text=input.value.trim();
+    const text=trimQuestion(input.value);
     input.dir=/[()]/.test(text)?'ltr':'auto';
     const parsed=parseQuestion(relations,text);
     if(parsed)return choose(parsed.table.name,parsed.args,false);
@@ -324,6 +334,7 @@ function makeQuery(box,e,jump){
   }
   return {update:s=>{state=s},choose,enter,open(){
     contextLine();
+    if(selected.size)saveQuestions();
     compare();
     input.placeholder=t('hint');
     input.setAttribute('aria-label',t('hint'));
@@ -331,3 +342,4 @@ function makeQuery(box,e,jump){
     input.select();
   }};
 }
+if(typeof module!=='undefined')module.exports={questionText,parseQuestion};

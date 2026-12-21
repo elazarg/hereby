@@ -86,6 +86,12 @@ The example for each vector is one complete choice of the relevant free
 parameters. Other choices can give the same answers. For a repeated column
 both entries must agree. An unconditional row can have an empty example.
 
+The [reader](../views/README.md) shows each selected question once and
+uses the current reading. For example, the sentencing page starts on the
+completed-offence reading. Choose **Both readings** to compare that
+table with a CLI query leaving the interpretation open. The reader can
+shorten an example by omitting choices irrelevant to the whole row.
+
 The JSON arrays `questions` and `parameters` name the columns of
 `examples[].answers` and `examples[].values`, respectively. Preserve each
 parameter's kind, including unresolved inputs and provider answers, and

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const {investigate,runCircuit,pairReadings,jointAnswers}=require('./circuit.js');
+const {questionText,parseQuestion}=require('./query.js');
 require('./check-bounds.cjs');
 
 const html=fs.readFileSync('.lake/audit/index.html','utf8');
@@ -120,6 +121,29 @@ function checkReadings(book,first,second,name,args,issue){
 }
 
 try{
+  // Parse the same identifiers on both sides, then ask the printed
+  // questions again. An escape in a value can select a different row.
+  const names=path.join(work,'names.law');
+  fs.writeFileSync(names,[
+    'type T = x, \\\\x, A\u00a0B','input p(T) closed','yes p(\\\\x)','yes p(A\u00a0B)',
+    'define q(t:T)','  under R if p(t)','define \\\\q(t:T)','  under S if not p(t)',
+    'define nearly\u00a0equal(t:T)','  under U if p(t)'
+  ].join('\n'));
+  const cli=(...args)=>JSON.parse(execFileSync('.lake/build/bin/law',args));
+  const model=cli('explore',names);
+  const calls=['q(\\x)','\\q(\\\\x)','\\\\q(x)','nearly\u00a0equal(A\u00a0B)'];
+  const report=cli('contrast',names,...calls,'--json');
+  assert.deepEqual(report.examples.map(r=>r.answers),[[false,true,true,true]]);
+  assert.deepEqual(cli('contrast',names,...report.questions,'--json'),report);
+  for(const list of [calls,report.questions]){
+    const ports=list.map((s,i)=>{
+      const {table,args}=parseQuestion(model.relations,s);
+      assert.equal(questionText(table,args),report.questions[i]);
+      return table.rows.find(r=>r.args[0]===args[0]).port;
+    });
+    const result=jointAnswers(investigate(model,model.params.map(p=>p.initial)),ports);
+    assert.deepEqual(result.map(r=>r.answers),report.examples.map(r=>r.answers));
+  }
   // A separate client can build an explorer from its own directory.
   // Replay the exported source independently, as for the catalogue.
   const standalone=path.join(work,'fund.html');

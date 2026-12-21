@@ -860,6 +860,36 @@ async function run(browser){
   await go('sentencing?explore=floor_reversal&compare=readings');
   await page.waitForSelector('.exp-summary');
   assert.equal(await page.inputValue('select[aria-label=Check]'),'readings');
+  // A preset reading belongs to the example. Named readings, including
+  // opening both, can travel with questions. Private edits cannot.
+  const floors=['floor_reversal(attempt)','comparable(attempt)'];
+  await go('sentencing?ask='+floors.join('&ask='));
+  await page.waitForSelector('.qJoint tbody button');
+  assert.equal(await page.innerText('.qContext span'),'נתוני הדוגמה');
+  assert.deepEqual(await answersTogether(),['כןכן+']);
+  await click('.qJoint li button[aria-label]');
+  assert.deepEqual(await page.evaluate(()=>routeParts().params.getAll('ask')),floors.slice(1));
+  await go('sentencing?ask='+floors.join('&ask='));
+  const switchReading=async(id,rows)=>{
+    await click('#tabs button[data-tab=lab]');
+    await page.selectOption('#explorer select[aria-label^="Which minimum"]',id);
+    await click('#tabs button[data-tab=quick]');
+    assert.equal(await page.evaluate(()=>routeParts().params.get('reading.reference-minimum')),id);
+    assert.deepEqual(await page.evaluate(()=>routeParts().params.getAll('ask')),floors);
+    assert.deepEqual(await answersTogether(),rows);
+    await page.reload();
+    await page.waitForSelector('.qJoint tbody button');
+    assert.deepEqual(await answersTogether(),rows);
+  };
+  await switchReading('attempt',['לאכן+']);
+  await switchReading('',['לאכן+','כןכן+']);
+  await click('#tabs button[data-tab=lab]');
+  await click('.exp-drawers summary');
+  await click('.exp-drawer input[type=checkbox]');
+  await click('#tabs button[data-tab=quick]');
+  assert.equal(await page.innerText('.qContext span'),'נתונים ששונו');
+  assert.equal(await page.evaluate(()=>location.hash),'#sentencing');
+  await page.keyboard.press('Escape');
   await go('ledger?ask=payable(rent,5)');
   await page.waitForSelector('.verdict');
   assert.equal(await page.textContent('.verdict'),'Yes');

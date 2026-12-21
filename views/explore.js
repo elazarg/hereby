@@ -427,7 +427,19 @@ function mountExplorer(panel,model,{base,slug,params,preset={},jump,phrases=new 
     const edited=entries.filter(p=>p.initial!==undefined&&pins[p.i]!==p.initial).length;
     status.textContent=edited?edited+' changed cell'+(edited===1?'':'s')+' · Source unchanged':'Original facts and provisions';
     ask=investigate(model,pins);
-    onUpdate?.({ask,pins,groups,modified:pins.some((v,i)=>v!==initial[i])});
+    if(onUpdate){
+      // Reconstruct exactly what the question link can reproduce.
+      // A named reading is public. A partial assignment or changed
+      // evidence must never be encoded as if it were a complete reading.
+      const linked=defaults.slice(),readings=[];
+      for(const g of groups){
+        const id=g.get(pins);
+        if(id===g.get(defaults))continue;
+        readings.push(['reading.'+g.topic.issue.id,id]);
+        g.set(linked,id);
+      }
+      onUpdate({ask,pins,groups,readings,modified:pins.some((v,i)=>v!==linked[i])});
+    }
     address();draw();
   }
   configure();refresh();

@@ -104,3 +104,42 @@ tree. Indices start at zero. An `or` on the path combines expressions around
 the call. The name itself still supplies one answer per tuple. Use these
 matches to ask which distinctions a reader needs. Names alone cannot establish
 that the assessment should be split, or find every bundled assessment.
+
+## Which values must agree?
+
+Use the same parsed document with `keys.mjs`. For a valid book, a recognized
+bound holds on every admitted record. No case roster or sample is used.
+
+```js
+import {cardinality, reviewJoins} from './keys.mjs';
+const keys = cardinality(doc);
+for (const row of reviewJoins(doc, keys)) {
+  console.log(row.relation, row.left.sort, row.common?.assumption);
+}
+```
+
+`keys.forRelation(name)` returns the positions of the key and value, a
+`total` flag and a link to the assumption. Indices start at zero.
+A fact means *at most one* value for each key. Only an exact count of one
+on a single input establishes totality here. An upper bound on a union
+also bounds each member. An exact count on the union alone does not make
+any individual member total.
+
+The analysis recognizes universal counts in unconditional assumptions,
+including conjuncts. Every key variable and the counted variable must each
+occupy one position. Membership can follow through positive calls that
+pass the full tuple in any order, provided every alternative implies the
+same bound on the same positions. The analysis skips coverage fallbacks
+and does not rely on circular reasoning.
+
+`reviewJoins` looks at positive conjunctions of different calls on the same
+ordered arguments. It follows simple forwarding definitions to a single
+clause with local witnesses. A pair of witnesses of the same sort warrants
+a question. Should the acts or observations concern a single value?
+`common` identifies a shared upper bound on the same key when both
+witnesses must belong to that population. Without such a certificate the
+review leaves the question open. It cannot conclude that different values
+are possible. It also skips many policies, including negative tests,
+alternative definitions and changes of the calling tuple.
+
+Run `node check-keys.mjs` here to exercise the structural checks.

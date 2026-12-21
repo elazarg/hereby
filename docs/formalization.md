@@ -162,3 +162,19 @@ give the same decision. Only the second reports the successful alternatives
 as separate clause labels. Even then, observing the decision alone may leave
 the ground unknown. The [input review](../lawbooks/README.md#reviewing-distinctions-inside-inputs)
 locates names worth investigating and the rules that use them.
+
+### Individual uniqueness and joint identity
+
+Suppose one examiner visits and one signs. Those two upper bounds still
+allow Ada to visit and Bo to sign. A bound on the number of examiners
+who *visit or sign* covers both acts together. It excludes that record.
+This changes which records are admitted. Use it only when the domain
+justifies that restriction. To allow separate work but deny a grant on
+that basis, keep both people in the record and join on a single examiner
+in the qualifying rule.
+
+The [structural review](../lawbooks/README.md#which-values-must-agree)
+identifies some places to ask this question. The [executable comparison](../checks/test-witness-scope.mjs)
+checks the grant rule with no bounds, two independent bounds and one
+joint bound. In the three versions, 16, 9 and 7 records are admitted.
+The two policies disagree in 2, 2 and 0 of them respectively.

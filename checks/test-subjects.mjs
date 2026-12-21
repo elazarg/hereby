@@ -75,6 +75,20 @@ function exercise(path,terms,formsFile,expected) {
       }
       const text=sentences.map(b=>printable(b.rows??b));
       assert.deepEqual(text,expected[lang],keys.join(', '));
+      if (terms==='@' && !keys.includes('coordination')) {
+        // A bare subject can be called "a person" only if later words
+        // do not presume a different noun for the very same binder.
+        const explicit=checkedLayout(projection,composeProvisions(projection,blocks,edition,lang,{coordinate:false}));
+        const handover=explicit.blocks.find(b=>b.origin===sentences.at(-1).origin);
+        assert.match(printable(handover.rows??handover),lang==='en'
+          ? /there is a sender such that the sender handed/
+          : /יש מוסר כך שהמוסר מסר/);
+        const fallback=structuredClone(edition);
+        delete fallback.styles[lang].subjects.handover;
+        const visible=render(fallback).find(b=>b.origin===handover.origin);
+        assert(visible.witnessScope);
+        assert.equal(printable(visible),printable(handover.rows??handover));
+      }
       if (process.argv.includes('--show') && keys.length===3) console.log(text.join('\n'));
       for (const block of sentences) {
         const clause=index.byId.get(block.origin);
@@ -197,8 +211,10 @@ try {
 }
 exercise('examples/parts/lost.parts','@','views/lost.forms.json',{
   en:['a person returned the lost item to the recipient, one of its owners.',
-      'a person who took possession of the lost item on finding it returned the lost item to the recipient, one of its owners.'],
+      'a person who took possession of the lost item on finding it returned the lost item to the recipient, one of its owners.',
+      'a person handed the lost item to the recipient.'],
   he:['אדם השיב את האבידה לידי המקבל, אחד מבעליה.',
-      'אדם שמצא ונטל את האבידה השיב את האבידה לידי המקבל, אחד מבעליה.']
+      'אדם שמצא ונטל את האבידה השיב את האבידה לידי המקבל, אחד מבעליה.',
+      'אדם מסר את האבידה לידי המקבל.']
 });
 console.log('Subject gaps restored at the same fields and binders across inspection and return.');

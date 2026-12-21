@@ -343,6 +343,15 @@ both the event and the credit policy. When a noun is unavailable or two
 introductions coincide, the reader can still state the quantifier using
 the original role labels. Sharing a sort never requires different values.
 
+An indefinite noun must introduce the role used by later definite
+references. The [lost-property vocabulary](../views/lost.forms.json)
+pairs “a sender” with “the sender”. Its optional `subjectHead` permits
+“a person handed the item to the recipient” when the verb takes that
+person directly as its subject. If a later clause still calls them “the
+sender”, the longer form introduces a sender. These are lexical choices
+to review in each language. The renderer checks the binding and keeps
+the underlying field available for inspection.
+
 The [date construction](../views/phrasing.js) can put a single existential
 inside a positive event as “at some time”. It requires a time point, a
 single occurrence and a trailing time phrase in the chosen language.
@@ -350,6 +359,14 @@ Its field can come first in the predicate. Changing the event to an
 assessment or using the time again disables that contraction. Inspect
 [the ratification example](https://elazarg.github.io/hereby/#agency?rule=ratified)
 to see the time and the clause that binds it.
+
+In “A before B”, which occurrence of B is meant? If a pump failed on
+days 1 and 3 and was serviced on day 2, service preceded *some* failure.
+It did not precede the first failure. The short time comparison requires
+an explicit assumption of at most one reference time per key. Its
+comparison word links to that assumption. Without it, both times
+remain in the text. The event test supplies existence in this clause.
+Using a definite noun for a total function still requires exactly one.
 
 ### 4. Shorten only where a reader can follow
 

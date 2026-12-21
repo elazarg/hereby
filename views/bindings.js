@@ -193,21 +193,31 @@ function bindingBoundary(block){
     }
   }
 }
-// Recognize exactly ∀x. count y. R(x,y) = 1. Match operator and binder
-// identities, not printed words or the cardinality of the current record.
-function functionsOf(edition,lang){
-  const keys=new Map();
+// One occurrence at most for each key. Require an unfiltered count
+// with a distinct binder per field, in any declared argument order.
+// A sample containing one row gives no such guarantee.
+function singleFields(edition,lang){
+  const fields=[];
   for(const block of edition[lang]){
     if(block.kind!=='assume')continue;
-    const all=projectionTree(block,edition)?.body;
-    if(all?.kind!=='every'||all.body.kind!=='eq')continue;
-    const {l:count,r:n}=all.body;
+    let q=projectionTree(block,edition)?.body;
+    const keys=[];
+    while(q?.kind==='every'){keys.push(q.x);q=q.body}
+    if(q?.kind!=='eq'&&q?.kind!=='le')continue;
+    const {l:count,r:n}=q;
     if(count.kind!=='count'||n.kind!=='number'||n.p.code!=='1')continue;
     const call=count.body;
-    if(call.kind==='call'&&!call.negative&&call.p.kind==='input'&&call.args.length===2&&
-       sameRole(call.args[0],all.x)&&sameRole(call.args[1],count.x))keys.set(call.p.target,block.origin);
+    if(call.kind!=='call'||call.negative||call.p.kind!=='input'||call.args.length!==keys.length+1)continue;
+    const position=call.args.findIndex(a=>sameRole(a,count.x));
+    if(position<0||!keys.every(x=>call.args.some(a=>sameRole(a,x))))continue;
+    fields.push({target:call.p.target,arity:call.args.length,position,total:q.kind==='eq',origin:block.origin});
   }
-  return keys;
+  return fields;
+}
+// Only a total function of a single first argument can license the
+// definite noun or sum constructions below.
+function functionsOf(edition,lang,fields=singleFields(edition,lang)){
+  return new Map(fields.filter(f=>f.total&&f.arity===2&&f.position===1).map(f=>[f.target,f.origin]));
 }
 function roleNames(edition,nouns,lang){
   const names=new Map();

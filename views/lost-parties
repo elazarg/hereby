@@ -8,6 +8,7 @@ title_holder | $2 holds title to $1 | $1 בבעלות $2
 entitled_to_possess | $2 is entitled to possess $1 | $2 זכאי להחזיק ב־$1
 owner | $2 is an owner of $1 for purposes of this law | $2 נחשב לבעל $1 לעניין חוק זה
 !owner | $2 is not an owner of $1 for purposes of this law | $2 אינו נחשב לבעל $1 לעניין חוק זה
+subject handover | 2 | 2
 handover(item:Item, sender:Person, recipient:Person) | $(sender) handed $(item) to $(recipient) | $(sender) מסר את $(item) לידי $(recipient)
 presumed_abandonment | the circumstances justify presuming that $2 gave up $1 because of its low value | בנסיבות העניין יש להניח כי $2 התייאש מן $1 מחמת מיעוט שוויה
 subject returned_to | 1 | 1

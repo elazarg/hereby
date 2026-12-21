@@ -261,11 +261,34 @@ async function run(browser){
   await go('contracts');
   assert.match(await page.innerText('#text'),/לפני שהניצע נתן הודעת קיבול/);
   assert.match(await page.innerText('#text'),/לא יאוחר מהמועד שבו/);
+  // Removing the single-time assumption must put the second time
+  // back in the sentence, even with only one event in today's record.
+  assert(await page.evaluate(()=>{
+    const e=view.e;
+    return ['en','he'].every(lang=>{
+      const fields=singleFields(e,lang);
+      const info=fields.find(f=>f.target==='input.sent');
+      if(!info?.total||info.position!==1)return false;
+      const raw=e[lang].find(b=>b.origin==='r1.c0');
+      const render=book=>clauseLayout(book,e[lang],lang,conditionLayout).find(b=>b.origin===raw.origin);
+      const actual=render(e);
+      if(!actual.parts.some(p=>p.assumption===info.origin))return false;
+      const without={...e,[lang]:e[lang].filter(b=>b.origin!==info.origin)};
+      const explicit=render(without);
+      if(!explicit.parts.some(p=>p.kind==='witness')||explicit.parts.some(p=>p.assumption))return false;
+      // An at-most-one field can locate the reference event but cannot
+      // replace a total function in a noun or an amount.
+      return !functionsOf(e,lang).has('input.offer_notice')&&
+        fields.some(f=>f.target==='input.offer_notice'&&!f.total);
+    });
+  }));
   assert(await page.evaluate(()=>{
     const b=structuredClone(view.e.en.find(b=>b.origin==='r1.c0'));
-    const render=b=>phrasesFor(b,'en',projectionTree(b,view.e));
+    const fields=singleFields(view.e,'en');
+    const render=(b,proof=fields)=>phrasesFor(b,'en',projectionTree(b,view.e),new Map(),proof);
     const before=render(b);
     if(before===b||!before.parts.some(p=>p.target==='r0.head'))return false;
+    if(render(b,fields.map(f=>({...f,position:0})))!==b)return false;
     const rebound=structuredClone(b);
     rebound.parts.find(p=>p.node.endsWith('.body.l.r.r')).target=b.origin+'.w.0';
     for(const p of b.parts)if(p.kind==='role')p.typing='unit Time = tick';
@@ -320,6 +343,9 @@ async function run(browser){
   await page.waitForFunction(()=>location.hash==='#knesset');
   await go('agency');
   assert.match(await page.innerText('#text'),/לפני שהשולח אישר/);
+  assert(await page.evaluate(()=>singleFields(view.e,'he').some(f=>!f.total&&
+    f.target==='input.ratified_at'&&[...byId('text').querySelectorAll('.word')].some(w=>
+      w.word?.part.assumption===f.origin))));
   assert(!await visible('#text [data-node="r0.head"]'));
   await go('agency?rule=ratified');
   await page.waitForSelector('#supplement [data-node="r0.head"]:visible');

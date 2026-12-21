@@ -179,7 +179,8 @@ function shortReference(block,tree,head,forms){
 
 function clauseLayout(edition,blocks,lang,layout){
   if(!byId('typeset').checked)return blocks;
-  const functions=functionsOf(edition,lang);
+  const fields=singleFields(edition,lang);
+  const functions=functionsOf(edition,lang,fields);
   const styles=edition.styles[lang],explicit=new Map(styles.versions['']);
   const lines=blocks.slice();
   for(const [i,block] of blocks.entries()){
@@ -194,7 +195,7 @@ function clauseLayout(edition,blocks,lang,layout){
     const head=blocks[i-1];
     const single=head.kind==='heading'&&blocks[i+1]?.kind!=='clause';
     lines[i]=(single&&alternativeLayout(block,lang,tree))||layout?.(block,lang,tree)||
-      phrasesFor(block,lang,tree,functions);
+      phrasesFor(block,lang,tree,functions,fields);
     if(!single||tree.intro||lines[i]!==block)continue;
     // A short conjunction can contain the same named identity that a
     // longer list would render with a copula. Keep its occurrence ID.
@@ -225,7 +226,7 @@ function clauseLayout(edition,blocks,lang,layout){
   return lines;
 }
 
-function phrasesFor(block,lang,tree,functions=new Map()){
+function phrasesFor(block,lang,tree,functions=new Map(),fields=[]){
   const {parts}=block;
   const grammar=locales[lang].quantity;
   if(!tree||!grammar)return block;
@@ -291,13 +292,22 @@ function phrasesFor(block,lang,tree,functions=new Map()){
     const op=comparison(segment.r);
     if(!op||!grammar.timeOrder?.[op.kind]||!sameRole(op.l,x)||!sameRole(op.r,y))return;
     if([x,y].some(v=>parts.filter(p=>p.target===v.p.node).length!==3))return;
+    // "A before B" can suggest the first B. Only use B as the temporal
+    // reference if the book allows at most one time for this key.
+    // The existential in the clause itself establishes occurrence.
+    const reference=segment.l.r;
+    if(reference.kind!=='call')return;
+    const unique=fields.find(f=>f.target===reference.p.target&&f.arity===reference.args.length&&
+      sameRole(reference.args[f.position],y));
+    if(!unique)return;
     const first=withoutLast(segment.l.l,grammar.timeSuffix,x);
     const second=withoutLast(segment.l.r,grammar.timeSuffix,y);
     if(!first||!second)return;
     const tail=segment===body?[]:parts.slice(parts.indexOf(body.p),-1);
     if(tail.some(p=>p.kind==='implicit'))return;
     if(tail.length)tail[0]=emit(tail[0],' '+tail[0].text.trim()+' ');
-    const order=emit(op.p,grammar.timeOrder[op.kind],[segment.l.p,segment.p,op.l.p,op.r.p]);
+    const order={...emit(op.p,grammar.timeOrder[op.kind],[segment.l.p,segment.p,op.l.p,op.r.p]),
+      assumption:unique.origin};
     return [...first,order,...second,...tail];
   }
   // A sum of one amount is that amount. This relies on an exact-one

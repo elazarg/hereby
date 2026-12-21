@@ -148,8 +148,12 @@ function realizeSubjects(projection,clause,block,explicit,style,forms,grammar,fo
         group.relative && group.relative.frame.subject.target!==id) return;
     const name=binder.text.replace(/^‹|›$/g,'');
     const noun=lexicalEntry(forms.nouns,name);
-    if (!lexicalForm(noun?.introduce) || group.relative && !lexicalForm(noun.relative)) return;
-    names.push(noun.introduce);
+    // The noun that directly governs a verb can be more general than
+    // the introduction needed to resume a role by its definite name.
+    // "A person handed…" works. "A person … the sender handed…" does not.
+    const introduction=full?noun?.introduce:(noun?.subjectHead??noun?.introduce);
+    if (!lexicalForm(introduction) || group.relative && !lexicalForm(noun.relative)) return;
+    names.push(introduction);
     const binding=group.relative?'commonSubject':independent?'independentSubjects':'oneSubject';
     // In the longer reading the list is inside the binder when the
     // individual must be shared, outside when the two choices are free.
@@ -161,7 +165,7 @@ function realizeSubjects(projection,clause,block,explicit,style,forms,grammar,fo
       const where=witness?marker:block.parts.find(p=>p.node===quantifier&&p.kind==='where');
       if (!marker||!where) return;
       const start=[word(marker,grammar.exists,{binding}),
-        word(binder,'‹'+noun.introduce+'›',{grammar:'',binding}),word(where,grammar.such,{binding})];
+        word(binder,'‹'+introduction+'›',{grammar:'',binding}),word(where,grammar.such,{binding})];
       if (group.relative) rows.push({kind:'and',parts:[...start,join(group.path,grammar.all,binding)],
         items:[{parts:complete(group.relative)},{parts:complete(group.main)}]});
       else rows.push({parts:[...start,...complete(group.main)]});
@@ -171,7 +175,7 @@ function realizeSubjects(projection,clause,block,explicit,style,forms,grammar,fo
     // a single participant. Give each same-sort introduction its own row.
     const line=independent?[]:parts;
     if (!independent) line.push(i?join('',grammar.joinSubjects):blank);
-    line.push(word(binder,'‹'+noun.introduce+'›',{grammar:'',covers:[quantifier],binding}));
+    line.push(word(binder,'‹'+introduction+'›',{grammar:'',covers:[quantifier],binding}));
     const predicate=({subject,verb,rest,lexicalKeys})=>{
       line.push({...subject,text:'',kind:'implicit',antecedent:id},
         word(verb,verb.text.trimStart(),{covers:[subject.node],binding,lexicalKeys}),...rest);

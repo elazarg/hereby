@@ -230,7 +230,9 @@ A description like “at the occupier’s request” can hide an identity test. 
 
 ## Expand the words shared by alternatives
 
-In [Gift Law §5(c)](../cases/il-gift/SOURCE.md), “כלפי הנותן או כלפי בן־משפחתו” shares a description of the conduct. Read the phrase twice, once with each target. A single [clause](../cases/il-gift/rules.law) can bind an incident `m` and require
+In [Gift Law §5(c)](../cases/il-gift/SOURCE.md), “כלפי הנותן או כלפי בן־משפחתו” shares a description of the conduct. Read the phrase twice, once with each target.
+
+The [small test book](../cases/il-gift/rules.law) isolates the **or**. In this English gloss, `g` is the gift item and `m` identifies one act. The record keeper assumes one donor and one recipient for that gift and supplies the two target assessments directly.
 
 ```text
 undertaking(g) and disgraceful(g,m)
@@ -238,7 +240,26 @@ undertaking(g) and disgraceful(g,m)
   and justifies_withdrawal(g,m)
 ```
 
-Both branches refer to the same incident. Giving each test an independent witness would let one incident supply the conduct and another supply the target. The [tests](../cases/il-gift/gift.cases) separate those incidents and vary the two targets and the justification independently. The [expanded definitions](../examples/contexts/conduct.law) also make the affected person available to a question. Keep the connective in the rule wherever it changes what can be asked. Shorten the repeated description in the [projection](../views/README.md#reading-styles).
+This checks that the conduct, target assessment and justification concern the same act. It **cannot** check who acted, who was affected or whose family that person belongs to. The [tests](../cases/il-gift/gift.cases) vary the assessments independently and keep evidence of two acts apart.
+
+The [reader's gift example](https://elazarg.github.io/hereby/#gift) uses the [expanded book](../examples/contexts/gifts.parts). Its `within` declaration adds the donor and recipient to the promise and assessments. Its [target definitions](../examples/contexts/conduct.law) check the participants. With `d` the donor and `r` the recipient, the conduct ground amounts to
+
+```text
+undertaking(d,r,g) and disgraceful(d,r,g,m)
+  and acted(r,m)
+  and (directed(m,d) or some p:Person (directed(m,p) and family(p,d)))
+  and justifies_withdrawal(d,r,g,m)
+```
+
+In the [record](../examples/contexts/ring.law) Ari promised Noa a scholarship. Noa acted toward Dan. The first question below identifies Dan as the relative. The second changes only the alleged actor to Bo.
+
+```sh
+book=examples/contexts/gifts.parts
+.lake/build/bin/law why "$book" 'כלפי_בן_משפחה(Ari,Noa,ראשון)'
+.lake/build/bin/law why "$book" 'כלפי_בן_משפחה(Ari,Bo,ראשון)'
+```
+
+The choice of key matters even here. All actors linked to `m` share all its targets. If Noa addressed Bo and Bo addressed Dan at the same meeting, use separate act IDs or record `directed(actor,meeting,target)`. With only the meeting as the join key, the rule would also attribute Bo's target to Noa. Shorten the wording only in the [projection](../views/README.md#reading-styles).
 
 ## When an institution has only one name
 

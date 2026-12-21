@@ -18,7 +18,7 @@ finder_reported | $1 notified $3 about $2 | $1 הודיע ל־$3 על $2
 original_finder | $2 took possession of $1 on finding it | $2 מצא ונטל את $1
 took | the record shows that $2 took $1 upon finding it | לפי הרישום $2 מצא ונטל את $1
 found_on | the record places the finding of $1 on the premises of $2 | לפי הרישום $1 נמצאה ברשותו של $2
-delivery_request | $1 requested delivery of $2 from $3 | $1 דרש מאת $3 את מסירת $2
+delivery_request(requester:Person, item:Item, addressee:Person) | $(requester) requested delivery of $(item) from $(addressee) | $(requester) דרש מאת $(addressee) את מסירת $(item)
 found_on_others_premises | $1 found $2 on the premises of another person ($3) | $1 מצא את $2 ברשותו של אדם אחר ($3)
 on_premises | $1 was found on $2’s premises | $1 נמצאה ברשותו של $2
 occupier_request | $1 called on $3 to deliver $2 | $1 דרש מ־$3 למסור לידיו את $2

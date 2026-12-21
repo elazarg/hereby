@@ -60,6 +60,7 @@ structure Vocabulary where
   subjects : List (String × Nat) := []
   style : Style := {}
   sources : List (String × EntrySource) := []
+  fields : List (String × Binding) := []
 
 def column (lang table : String) : Except String Words := do
   let lines := (table.splitOn "\n").map (·.trimAscii.toString)
@@ -96,6 +97,34 @@ private def positions (pattern : String) : Except String (List Nat) := do
   unless slots.mergeSort == (List.range slots.length).map (·+1) do
     throw s!"each argument must occur once in {pattern}"
   return slots
+
+/-- A vocabulary may specify the interface it describes. This order is
+    part of the contract. The reader of a paragraph must know it even
+    before it has recovered the declarations from the text. -/
+def fieldKey (key : String) : Except String (String × Option Binding) := do
+  unless key.contains '(' || key.contains ')' do return (key,none)
+  if key.contains '#' then throw s!"invalid vocabulary signature {key}"
+  let (name,fields) ← (Text.namedSignature key).mapError fun e => s!"{key} — {e}"
+  unless (fields.map Prod.fst).Nodup do throw s!"duplicate field in {key}"
+  return (name,some fields)
+
+-- Compile once. The existing checks on permutations, mentions and
+-- agreement then apply to all language columns, including direct negatives.
+private def namedSlots (name : String) (fields : Binding) (form : String) : Except String String := do
+  let names := fields.map Prod.fst
+  let pattern ← Agreement.bindFields form names
+  let first :: tail := pattern.splitOn "$(" | throw "missing wording"
+  let mut out := first
+  for part in tail do
+    let field := (part.takeWhile (· != ')')).toString
+    if field.length == part.length || !names.contains field then
+      throw s!"unknown or unclosed field {field} in wording for {name}"
+    let rest := (part.drop (field.length+1)).toString
+    if rest.toList.head?.any Char.isDigit then throw s!"digit immediately after {field} in {name}"
+    out := out ++ "$" ++ toString (names.idxOf field+1) ++ rest
+  unless (← positions out).length == fields.length do
+    throw s!"expected {fields.length} fields in wording for {name}"
+  return out
 
 namespace Vocabulary
 
@@ -159,8 +188,18 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
   let mut claims := []
   let mut shortForms := []
   let mut subjects := []
+  let mut fields : List (String × Binding) := []
   unless (terms.map Prod.fst).Nodup do throw "duplicate vocabulary key across tables"
-  for (key,s) in terms do
+  for (raw,s) in terms do
+    let (key,signature) ← fieldKey raw
+    let s ← match signature with
+      | none => pure s
+      | some expected => do
+        let name := (key.dropPrefix "!").toString
+        if let some other := fields.lookup name then
+          unless other == expected do throw s!"conflicting vocabulary signatures for {name}"
+        else fields := (name,expected) :: fields
+        namedSlots key expected s
     match key.splitOn " " with
     | ["noun",kind,name] =>
       let t ← match kind with
@@ -191,6 +230,7 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
       claims := (name,argTypes,s) :: claims
     | [pred] =>
       if pred == "!" || pred.isEmpty then throw "empty predicate name"
+      if (patterns.lookup pred).isSome then throw s!"duplicate wording for {pred}"
       patterns := (pred,s) :: patterns
     | _ => throw s!"unrecognized entry {key}"
   for (t,_) in agreement.nouns do
@@ -227,7 +267,7 @@ def vocabularyEntries (lang grammar : String) (terms : Words) : Except String Vo
   unless (roles.map fun e => e.1.1).Nodup do throw "each role must have one sort in this vocabulary"
   unless (sorts.map Prod.snd).Nodup do throw "ambiguous type name"
   unless (predicates.map Prod.snd).Nodup do throw "ambiguous predicate in vocabulary"
-  return {grammar := forms,roles,values,sorts,predicates,mentions,shortForms,agreement,subjects}
+  return {grammar := forms,roles,values,sorts,predicates,mentions,shortForms,agreement,subjects,fields}
 
 def vocabularyFrom (lang grammar : String) (tables : List String) : Except String Vocabulary := do
   vocabularyEntries lang grammar (← tables.mapM (column lang)).flatten
@@ -237,9 +277,23 @@ def vocabulary (lang grammar terms : String) := vocabularyFrom lang grammar [ter
 def fromColumns (lang grammar : String) (rows : List ((String × String) × EntrySource)) :
     Except String Vocabulary := do
   let v ← vocabularyEntries lang grammar (rows.map Prod.fst)
-  return {v with sources := rows.map fun (entry,source) => (entry.1,source)}
+  let sources ← rows.mapM fun (entry,source) => do return ((← fieldKey entry.1).1,source)
+  return {v with sources}
 
 namespace Vocabulary
+
+/-- A printer and its inverse can agree on the same obsolete order.
+    Compare with the actual declarations independently of recovery. -/
+def checkFields (v : Vocabulary) (book : Book) : Except String Unit := do
+  if v.fields.isEmpty then return
+  for sig in book.signatures do
+    if let some expected := v.fields.lookup sig.name then
+      unless expected == sig.roles do
+        let source := [sig.name, "!" ++ sig.name].findSome? fun name =>
+          (v.sources.lookup name).filter fun row => row.key.contains '('
+        let loc := (source.map fun row => s!"{row.file}:{row.line} — ").getD ""
+        let actual := Text.inputText (.declare sig.name sig.roles .required)
+        throw s!"{loc}wording expects {sig.name}({Text.rolesText expected}), book declares {actual}"
 
 /-- Only a rule heading supplies omitted arguments. A nearby witness,
     a default value or a matching type is insufficient. -/

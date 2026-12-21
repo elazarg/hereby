@@ -1,2 +1,2 @@
 language | en | he
-delivered | $1 handed $3 to $2 | $1 מסר ל־$2 את $3
+delivered(sender:Person, receiver:Person, item:דבר) | $(sender) handed $(item) to $(receiver) | $(sender) מסר ל־$(receiver) את $(item)

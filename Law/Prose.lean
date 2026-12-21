@@ -205,6 +205,7 @@ def read (v : Vocabulary) (page : String) : Except String Book := do
   if rs.isEmpty then throw "no rule paragraphs"
   let result := {b with relations := rs.reverse, assumptions := assumptions.toList}
   discard <| result.elaborate
+  v.checkFields result
   return result
 
 /-- Check the inverse on this publication, including its finite record. -/

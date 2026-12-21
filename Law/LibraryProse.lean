@@ -16,16 +16,20 @@ private def Library.Mapping.wording (m : Mapping) (entry : String × String) : S
       let name := (after.takeWhile (· != ' ')).toString
       before ++ "{" ++ m.predicate name ++ (after.drop name.length).toString
     | _ => s
-  match key.splitOn " " with
-  | ["role",x,t] => ("role " ++ x ++ " " ++ m.sort t,form)
-  | ["type",t] => ("type " ++ m.sort t,form)
-  | ["subject",name] => ("subject " ++ pred name,form)
-  | "claim" :: name :: types =>
-    (String.intercalate " " ("claim" :: m.predicate name :: types.map m.sort),form)
-  | "short" :: name :: args =>
-    (String.intercalate " " ("short" :: pred name :: args),template form)
-  | [name] => (pred name,template form)
-  | _ => entry
+  if let .ok (name,some fields) := Prose.fieldKey key then
+    let bound := fields.map fun (x,t) => (x,m.sort t)
+    (pred name ++ "(" ++ Text.rolesText bound ++ ")",template form)
+  else
+    match key.splitOn " " with
+    | ["role",x,t] => ("role " ++ x ++ " " ++ m.sort t,form)
+    | ["type",t] => ("type " ++ m.sort t,form)
+    | ["subject",name] => ("subject " ++ pred name,form)
+    | "claim" :: name :: types =>
+      (String.intercalate " " ("claim" :: m.predicate name :: types.map m.sort),form)
+    | "short" :: name :: args =>
+      (String.intercalate " " ("short" :: pred name :: args),template form)
+    | [name] => (pred name,template form)
+    | _ => entry
 
 /-- Deliberately read the dictionaries only for a publication request.
     Missing wording in one language cannot disable evaluation. -/

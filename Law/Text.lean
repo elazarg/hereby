@@ -359,6 +359,12 @@ def atom (s : String) : Except String Atom := do
   let p := do return Atom.mk (← word) (← args word)
   return (← parse p (← tokens s) {} {}).1
 
+/-- Read a predicate and its named fields without introducing a rule or
+    an input policy. Vocabulary keys use the same syntax as a heading. -/
+def namedSignature (s : String) : Except String (String × Binding) := do
+  let p := do return (← word, ← args role)
+  return (← parse p (← tokens s) {} {}).1
+
 private def parseLines (s : String) (src dst : Lexicon) : Except String (Book × String) := do
   let mut b : Book := {}
   let mut lines := #[]

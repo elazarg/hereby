@@ -37,6 +37,7 @@ def main : IO Unit := do
   Contracts.allocations
   Contracts.typedBooks
   Publication.agreement
+  Publication.fieldBindings
   Decisions.assumptions
   Decisions.alternatives
   Review.records

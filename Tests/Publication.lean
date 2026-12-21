@@ -31,6 +31,13 @@ def agreement : IO Unit := do
   let grammar ← IO.FS.readFile "lexicons/grammar"
   let table ← IO.FS.readFile "views/typed"
   let parseTerms := fun s => Prose.vocabulary "en" grammar s
+  for slot in ["$(other)", "1$(sender)", "$(sender)1", "$(sender)$(parcel)"] do
+    bad (parseTerms (table.replace "deliver $(sender)]" ("deliver " ++ slot ++ "]"))) "unknown agreement slot"
+  let delivered := "delivered(sender:Sender, recipient:Recipient, parcel:Parcel, on:Date)"
+  let reordered := "delivered(recipient:Recipient, sender:Sender, parcel:Parcel, on:Date)"
+  let moved ← get (parseTerms (table.replace delivered reordered))
+  expect (moved.predicates.lookup "delivered" == some "$2 [verb deliver 2] $3 to $1 on $4")
+    "the agreement controller must follow its field"
   for marker in ["[verb owe 0]","[verb owe 5]","[adjective owe 1]","[verb owe 1","[verb 1]"] do
     expect (parseTerms (table.replace "[verb owe 1]" marker)).toOption.isNone "bad agreement slot"
   let missing ← get (parseTerms (table.replace "singular=owes" "other=owes"))
@@ -48,6 +55,61 @@ def agreement : IO Unit := do
   let page ← get (ledger.publish (← get (Text.read (← IO.FS.readFile "books/ledger.law"))))
   expect ((ledger.read (page.replace "is payable" "are payable")).toOption.isNone) "accepted amount A are payable"
   IO.println "agreement · bilingual inflection, role order, missing forms and invalid edits"
+
+-- Both editions answer the same questions. A positional dictionary and
+-- its inverse can nevertheless agree on a reversed statement of kinship.
+def fieldBindings : IO Unit := do
+  let grammar ← IO.FS.readFile "lexicons/grammar"
+  let before := "parentOf(parent:Person, child:Person)"
+  let after := "parentOf(child:Person, parent:Person)"
+  let rules := "type Person = Ava, Bea
+input parentOf(parent:Person, child:Person) closed
+yes parentOf(Ava,Bea)
+define eligible(x:Person,y:Person)
+  under Care if parentOf(x,y)"
+  let a ← get (Text.read rules)
+  let b ← get (Text.read (rules.replace before after |>.replace "(Ava,Bea)" "(Bea,Ava)"
+    |>.replace "parentOf(x,y)" "parentOf(y,x)"))
+  for book in [a,b] do
+    let m ← get book.build
+    check m "eligible(Ava,Bea)" "always"
+    check m "eligible(Bea,Ava)" "never"
+  let terms := "language | en | he
+role x Person | person A | אדם א
+role y Person | person B | אדם ב
+eligible(x:Person,y:Person) | $(x) may apply for $(y) | $(x) רשאי להגיש בקשה עבור $(y)
+parentOf(parent:Person, child:Person) | $(parent) is a parent of $(child) | $(child) הוא ילדו של $(parent)"
+  for (lang,phrase) in [("en","‹person A› is a parent of ‹person B›"),("he","‹אדם ב› הוא ילדו של ‹אדם א›")] do
+    let rows ← get (Prose.locatedColumn lang "family.terms" terms)
+    let v ← get (Prose.fromColumns lang grammar rows)
+    expect ((v.sources.lookup "parentOf").map (·.key) == some before) "lost the original signature"
+    expect ((← get (v.publish a)).contains phrase) "wrong parent"
+    bad (v.publish b) "family.terms:5"
+    let corrected ← get (Prose.vocabulary lang grammar (terms.replace before after))
+    let page ← get (corrected.publish b)
+    expect (page.contains phrase) "changing the order changed the participants"
+    bad (v.read page) after
+    let stale ← get (Prose.vocabulary lang grammar (terms.replace before "parentOf"
+      |>.replace "$(parent)" "$1" |>.replace "$(child)" "$2"))
+    expect (!(← get (stale.publish b)).contains phrase) "positional control no longer distinguishes the editions"
+  let parseTerms := fun s => Prose.vocabulary "en" grammar ("language | en\n" ++ s)
+  bad (parseTerms (before ++ " | $(other) raised $(child)")) "unknown"
+  bad (parseTerms (before ++ " | $(parent) raised $(child")) "unclosed"
+  bad (parseTerms (before ++ " | $(parent)0 raised $(child)")) "digit"
+  bad (parseTerms (before ++ " | $(parent) raised $(parent)")) "once"
+  bad (parseTerms (before ++ " | $(parent) raised")) "2 fields"
+  bad (parseTerms (before ++ " | $1 raised $2\nparentOf | $1 has $2")) "duplicate wording"
+  bad (parseTerms (before ++ " | $1 raised $2\n!" ++ after ++ " | $2 did not raise $1")) "conflicting"
+  bad (parseTerms "p(x:T,x:T) | $1 met $2") "duplicate field"
+  let guarded ← get (parseTerms ("!" ++ before ++ " | $(parent) did not raise $(child)"))
+  bad (guarded.publish b) "wording expects"
+  let named ← get (parseTerms "p(נותן:אדם,מקבל:אדם) | $(מקבל) received from $(נותן)")
+  expect (named.predicates.lookup "p" == some "$2 received from $1") "non-Latin fields"
+  for (key,wrong) in [(before,"parentOf(parent:Other, child:Person)"),
+      ("eligible(x:Person,y:Person)","eligible(y:Person,x:Person)")] do
+    let v ← get (Prose.vocabulary "en" grammar (terms.replace key wrong))
+    bad (v.publish a) "wording expects"
+  IO.println "fields · declarations, inverse, source line and same-sort argument order across languages"
 
 def inspection : IO Unit := do
   let (en,he) ← languages "survivorship"

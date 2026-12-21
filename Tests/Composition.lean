@@ -294,6 +294,15 @@ under L if applies \"K\" known(x) and sum y:P, n:Coin (seen(y)) - 1:Coin >= 0:Co
   expect (flat.contains "one.Tag" && flat.contains "1:Price" && flat.contains "matching (appears(x))")
     "renaming missed a nested reference"
   let grammar ← IO.FS.readFile "lexicons/grammar"
+  let order ← Library.load "library/order.lib"
+  let days ← get (order.useAs "clock" [("Time","Day")])
+  let calendar : Compose.Assembly :=
+    {book := {days.rules with domains := [("Day",["1","2"])]}, instances := [days]}
+  let clock ← calendar.vocabulary "he" grammar
+  expect (clock.fields.lookup "clock.before" == some [("u","Day"),("v","Day")] &&
+    (clock.sources.lookup "clock.before").map (·.key) == some "before(u:Time, v:Time)")
+    "qualification changed the field names or lost the library vocabulary"
+  discard <| get (clock.publish calendar.book)
   -- One concept, two standards of compliance, two languages per standard.
   let notice ← Compose.load "library/legal/notice.parts"
   let receipt ← Compose.load "library/legal/receipt.parts"

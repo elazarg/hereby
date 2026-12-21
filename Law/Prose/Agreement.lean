@@ -32,6 +32,26 @@ structure Wording where
 
 def Wording.text (w : Wording) := String.join (w.pieces.map Prod.fst)
 
+private def marker (part pattern : String) : Except String (String × String × String × String) := do
+  let [spec,rest] := part.splitOn "]" | throw s!"expected a closing ] in {pattern}"
+  let [kind,name,index] := spec.splitOn " " | throw s!"expected word class, name and slot in [{spec}]"
+  return (kind,name,index,rest)
+
+/-- The controller of an inflection is a whole slot, never a second
+    mention. Resolve it before substituting references in the text. -/
+def bindFields (pattern : String) (fields : List String) : Except String String := do
+  if !pattern.contains '[' then return pattern
+  let first :: parts := pattern.splitOn "[" | throw "missing phrase"
+  let refs := fields.map fun field => "$(" ++ field ++ ")"
+  let mut out := first
+  for part in parts do
+    let (kind,name,index,rest) ← marker part pattern
+    if kind.contains '$' || name.contains '$' then throw s!"unexpected field in [{kind} {name} {index}]"
+    let slot := if refs.contains index then toString (refs.idxOf index + 1) else index
+    unless slot.toNat?.isSome do throw s!"unknown agreement slot {index} in {pattern}"
+    out := out ++ s!"[{kind} {name} {slot}]" ++ rest
+  return out
+
 /-- At vocabulary loading, check the category, name and slot. At use,
     resolve the noun features and require a matching inflection. -/
 def render (g : Agreement) (pattern : String) (arity : Nat)
@@ -40,9 +60,8 @@ def render (g : Agreement) (pattern : String) (arity : Nat)
   if first.contains ']' then throw s!"unexpected ] in {pattern}"
   let mut pieces := #[(first,"")]
   for part in parts do
-    let [marker,rest] := part.splitOn "]" | throw s!"expected a closing ] in {pattern}"
-    let [kind,name,index] := marker.splitOn " " | throw s!"expected word class, name and slot in [{marker}]"
-    let some (i+1) := index.toNat? | throw s!"invalid slot in [{marker}]"
+    let (kind,name,index,rest) ← marker part pattern
+    let some (i+1) := index.toNat? | throw s!"invalid slot in [{kind} {name} {index}]"
     unless i < arity do throw s!"no argument {index} in {pattern}"
     let some table := g.forms.lookup (kind,name) | throw s!"unknown {kind} {name}"
     if let some ts := args then

@@ -327,6 +327,7 @@ private def paragraph (c : Context) (id : String) (r : Relation) : Except String
 end Context
 
 def Vocabulary.blocks (v : Vocabulary) (book : Book) : Except String (List Block) := do
+  v.checkFields book
   let c : Context := {v,book}
   let assumptions ← book.assumptions.zipIdx.mapM fun (q,i) => do
     let id := s!"a{i}"

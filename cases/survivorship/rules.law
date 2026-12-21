@@ -2,9 +2,9 @@
 # The law answers a question of fact that the evidence cannot answer.
 type Person = husband, wife
 # it is established that the first survived the second
-input established(Person, Person) closed
+input established(survivor:Person, other:Person) closed
 # the first is the elder of the two
-input elder(Person, Person) closed
+input elder(older:Person, younger:Person) closed
 
 define survived(x:Person, y:Person)
   under Proof of the order if established(x,y)

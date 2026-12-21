@@ -2,7 +2,7 @@
 input recipient(דבר,Person) closed
 input donor(דבר,Person) closed
 input delivered(sender:Person,receiver:Person,item:דבר) closed
-input response(Person,Person,דבר,Reply,Time) closed
+input response(sender:Person,receiver:Person,item:דבר,reply:Reply,at:Time) closed
 input learned(Person,דבר,Time) closed
 assume every ד:דבר (count p:Person (recipient(ד,p)) = 1)
 assume every ד:דבר (count p:Person (donor(ד,p)) = 1)

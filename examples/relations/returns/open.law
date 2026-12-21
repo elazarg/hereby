@@ -4,8 +4,8 @@ type Loan = camera, lens
 type Object = body, glass
 type Person = Ana, Bo
 input sitting(Day) open
-input permitted(Loan,Person,Person) open
-input returned(Person,Loan,Person,Day) open
+input permitted(loan:Loan,actor:Person,recipient:Person) open
+input returned(actor:Person,loan:Loan,recipient:Person,at:Day) open
 input borrower(Loan,Person) open
 input equipment(Loan,Object) open
 input checked(Loan,Day) open

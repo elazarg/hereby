@@ -15,6 +15,23 @@ The [custody log](../examples/challenges/signatures.law) records two attempts by
 
 For a draft with one row per case, the [role key generator](../library/authoring/README.md) can turn an explicit choice of roles into evidence tables and joins. Compare independent and shared keys, then move a positive observation to a different key. If the answer survives, check for another sufficient ground before deciding that the role was redundant. The [returns example](../examples/relations/README.md#returning-borrowed-equipment) retains the actor and recipient as a pair even when each can occur in several routes.
 
+### Name the positions that can be exchanged
+
+A reader looking at `returned(Person,Loan,Person,Day)` has to guess
+who gave the item back. The [returns register](../examples/relations/returns/desk.law)
+declares `returned(actor:Person,loan:Loan,recipient:Person,at:Day)`.
+The call is still positional. Move the same person from actor to recipient
+and check the legal result. Use distinct [role types](types.md#objects-and-positions)
+when the book should reject an exchange during type checking.
+
+In the [voting register](../cases/uk-subsidiary/tallies.law), the same
+two fields appear on the input and on its replacement definition.
+Supplying a definition must preserve the declared field names as well as
+the ordered types. Keep each library's own port contract in mind before
+adding a name to a published interface. The [input review](../lawbooks/README.md#can-a-reader-tell-the-participants-apart)
+finds repeated sorts with missing field names and lists the corresponding
+calls without inferring a sender from a verb.
+
 ## Keep the relation until the rule says how to aggregate it
 
 Before drafting the sentence, write down the questions a later clause or

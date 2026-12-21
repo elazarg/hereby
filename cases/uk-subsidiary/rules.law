@@ -10,14 +10,14 @@ yes company(C)
 yes company(D)
 
 # holder, company
-input majority(Party, Party) closed
-input member(Party, Party) closed
+input majority(holder:Party, company:Party) closed
+input member(participant:Party, company:Party) closed
 # The register for this company lists every member, even if it is empty.
 input complete_roll(Party) closed
-input appoints(Party, Party) closed
-input controls(Party, Party) closed
+input appoints(holder:Party, company:Party) closed
+input controls(holder:Party, company:Party) closed
 # nominee, principal
-input behalf(Party, Party) closed
+input behalf(nominee:Party, principal:Party) closed
 
 # Use tallies.parts to calculate the majority from voting rights instead.
 define voting(h:Party,s:Party)

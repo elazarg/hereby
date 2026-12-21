@@ -1,7 +1,7 @@
 # Massachusetts General Laws c. 190B, section 2-702(a). Text in SOURCE-upc.md.
 type Person = husband, wife
-input established(Person, Person) closed
-input elder(Person, Person) closed
+input established(survivor:Person, other:Person) closed
+input elder(older:Person, younger:Person) closed
 
 define survived(x:Person, y:Person)
   under 2-702.a Established to have survived if established(x,y)

@@ -20,6 +20,15 @@ The answer is `¬?extra ∨ ?receipt`. Without the extra sitting the day 12 retu
 * **Whose act?** [conduct.directed](../../library/relations/conduct.law) matches the actor and recipient as a pair on one subject. Ana can return the camera to Bo and Bo to Cy. Ana's return to Cy counts only for the lens. `matched(s,t)` looks at time `t`, and `by(s,t)` includes earlier acts. A client can ask this twice, at maturity and at review. A late act can change the second answer alone. Cases requiring independent dispatch and receipt evidence can use [delivery.directed](../../library/relations/delivery.law) to establish the act.
 * **Who held what?** [possession.snapshot](../../library/relations/possession.law) checks the selected holder, item and time together. A missing or nonunique key makes `identified` false and supports neither finding. Check identification before interpreting a negative. Give each holder or observation its own review when there are several. Holding with entitlement can be true without title. Title alone cannot establish that a person held as owner. Any connection between observations at different times belongs in the client.
 
+To see why both participant fields matter, compare the pairs of records
+that become indistinguishable when either one is hidden.
+
+```sh
+book=examples/relations/returns/open.parts
+.lake/build/bin/law --backend diagram forget "$book" handover.matched returned.actor
+.lake/build/bin/law --backend diagram forget "$book" handover.matched returned.recipient
+```
+
 The [client contract](returns/desk.contract) covers all eight settings of the three disputed facts. The [open book](returns/open.law) uses two members of each sort, keeping the diagrams small while allowing role reversal, a competing match and an empty selection. These contracts check the computations on their supplied domains. The client decides what counts as a sitting, a qualifying act, evidence of title and a sufficient record.
 
 ## Participation, dispatch and change of rule

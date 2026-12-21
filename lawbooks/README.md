@@ -105,6 +105,34 @@ the call. The name itself still supplies one answer per tuple. Use these
 matches to ask which distinctions a reader needs. Names alone cannot establish
 that the assessment should be split, or find every bundled assessment.
 
+## Can a reader tell the participants apart?
+
+An input such as `delivered(Person,Item,Person)` specifies the argument
+order but leaves the direction of delivery to the author. Locate those
+declarations and inspect every direct call with the same parsed document.
+
+```js
+import {reviewInputs} from './distinctions.mjs';
+const {compounds, positions} = reviewInputs(doc, ['or', 'או']);
+for (const [name, input] of positions) {
+  for (const group of input.groups) console.log(name, group.sort, group.unnamed);
+  for (const use of input.uses) console.log(use.relation, use.clause, use.args);
+}
+```
+
+The `positions` index selects a repeated sort when at least one of its
+positions is unnamed. `group.positions` covers the entire group and
+`group.unnamed` lists the missing names. An input can appear in both
+indices. Each use has an `occurrence` number among calls of that input in
+one clause, coverage guard or assumption. Positions and occurrences start
+at zero. They follow the parsed order, independently of word order in a
+translation. They are local to the edition.
+
+A named field helps a reviewer ask which role a call supplies. A
+well-named predicate can still have its arguments reversed in a rule.
+Test the two directions separately. This review works without a roster
+and makes no claim about which direction the law intends.
+
 ## Which values must agree?
 
 Use the same parsed document with `keys.mjs`. For a valid book, a recognized

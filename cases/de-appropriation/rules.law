@@ -7,10 +7,10 @@ input designated(Debt) closed
 # (2)
 input due(Debt) closed
 # the first offers the creditor less security than the second
-input less_secure(Debt, Debt) closed
+input less_secure(lessSecured:Debt, comparator:Debt) closed
 # the first is more onerous to the debtor than the second
-input more_onerous(Debt, Debt) closed
-input older(Debt, Debt) closed
+input more_onerous(moreOnerous:Debt, comparator:Debt) closed
+input older(earlier:Debt, later:Debt) closed
 
 define determined()
   under 366.1 Determination for d:Debt if designated(d)

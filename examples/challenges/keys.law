@@ -1,7 +1,7 @@
 # A transfer takes effect on the next tick. Only a current custodian
 # can transfer. The log can contain attempts and conflicting grants.
 input initial(Person) closed
-input handover(Person,Person,Tick) closed
+input handover(sender:Person,recipient:Person,at:Tick) closed
 input cancelled(Person,Tick) closed
 
 define transfers(p:Person,q:Person,t:Tick)

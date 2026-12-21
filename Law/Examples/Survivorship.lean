@@ -15,7 +15,8 @@ def book : Book :=
   let fallback := Clause.mk "184 Younger deemed to survive" []
     (.and unknown younger)
   { domains := [("Person",["husband","wife"])]
-    inputs := ["established","elder"].map fun name => Input.mk name ["Person","Person"] true
+    inputs := [.ofRoles "established" [("survivor","Person"),("other","Person")] true,
+      .ofRoles "elder" [("older","Person"),("younger","Person")] true]
     relations := [⟨"survived",[("x","Person"),("y","Person")],[proof,fallback],none⟩] }
 
 def disputed : Book :=

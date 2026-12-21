@@ -6,7 +6,7 @@ type Time = 1, 2, 3, 4, 5, 6
 type Wing = kingside, queenside
 type Piece = king, rook_a, rook_h
 type Square = b1, c1, d1, e1, f1, g1
-input next(Time, Time) closed
+input next(earlier:Time, later:Time) closed
 yes next(1,2)
 yes next(2,3)
 yes next(3,4)
@@ -29,7 +29,7 @@ input moved(Piece, Time) closed
 input attacked(Square, Time) closed
 input between(Wing, Time) closed
 # 9.2.3: same player to move, same kinds and colours on the same squares
-input alike(Time, Time) closed
+input alike(first:Time, second:Time) closed
 input en_passant(Time) closed
 
 define right(w:Wing, t:Time)

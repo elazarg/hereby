@@ -4,6 +4,7 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
+import {reviewInputs} from '../lawbooks/distinctions.mjs';
 import {reviewJoins} from '../lawbooks/keys.mjs';
 
 const dir=mkdtempSync(join(tmpdir(),'hereby-scope-'));
@@ -44,3 +45,29 @@ try{
   }
 }finally{rmSync(dir,{recursive:true})}
 console.log('Independent uniqueness still permits two split records. A joint bound removes both.');
+
+
+// Field names are observable on an assembled book. Check that both people
+// matter and that the example pairs agree after projecting the named role.
+const returns='examples/relations/returns/open.parts';
+const law=(...args)=>JSON.parse(execFileSync('.lake/build/bin/law',args,{encoding:'utf8'}));
+const register=law('structure',returns);
+const receipt=register.inputs.find(i=>i.name==='returned');
+assert(!reviewInputs(register).positions.has(receipt.name));
+assert.deepEqual(receipt.roles.map(([k])=>k),['actor','loan','recipient','at']);
+for(const [name,index] of [['actor',0],['recipient',2]]){
+  const {difference}=law('--backend','diagram','forget',returns,'handover.matched','returned.'+name,'--json');
+  assert(difference,name+' should affect the answer');
+  const {first,second,summary}=difference;
+  assert.notEqual(first.holds,second.holds);
+  assert.notDeepEqual(first.rows,second.rows);
+  for(const {rows} of [first,second]){
+    const projected=rows.map(row=>{
+      const terms=row.match(/^returned\(([^)]+)\)$/)[1].split(', ');
+      terms.splice(index,1);
+      return 'returned('+terms.join(', ')+')';
+    });
+    assert.deepEqual(new Set(projected),new Set(summary));
+  }
+}
+console.log('Two named participants, two independently replayed projections of a return.');

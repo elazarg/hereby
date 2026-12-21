@@ -9,11 +9,11 @@ input sitting(Day) closed
 yes sitting(3)
 vary sitting(8) = extra
 yes sitting(12)
-input permitted(Loan,Person,Person) closed
+input permitted(loan:Loan,actor:Person,recipient:Person) closed
 yes permitted(camera,Ana,Bo)
 yes permitted(camera,Bo,Cy)
 yes permitted(lens,Ana,Cy)
-input returned(Person,Loan,Person,Day) closed
+input returned(actor:Person,loan:Loan,recipient:Person,at:Day) closed
 # Right actor and recipient separately, but the wrong pair.
 yes returned(Ana,camera,Cy,3)
 yes returned(Ana,lens,Cy,3)

@@ -4,7 +4,7 @@ type Vessel = A, B
 type Kind = power, sailing, fishing, restricted, adrift
 input kind(Vessel, Kind) closed
 # Rule 18(a) to (c): the first keeps out of the way of the second
-input yields(Kind, Kind) closed
+input yields(givingWay:Kind, other:Kind) closed
 yes yields(power, adrift)
 yes yields(power, restricted)
 yes yields(power, fishing)
@@ -16,17 +16,17 @@ yes yields(fishing, adrift)
 yes yields(fishing, restricted)
 
 # 13(b): coming up from more than 22.5 degrees abaft the other's beam; 13(c): in doubt whether she is
-input astern(Vessel, Vessel) closed
-input doubt_astern(Vessel, Vessel) closed
+input astern(approaching:Vessel, other:Vessel) closed
+input doubt_astern(approaching:Vessel, other:Vessel) closed
 # 13(d). The observer supplies the earlier classification and final clearance
 # for this encounter, separately from the current bearing.
-input was_overtaking(Vessel, Vessel) closed
-input past_and_clear(Vessel, Vessel) closed
+input was_overtaking(overtaking:Vessel, other:Vessel) closed
+input past_and_clear(overtaking:Vessel, other:Vessel) closed
 # 14(b), (c)
 input reciprocal() closed
 input doubt_reciprocal() closed
 # 15: the first has the second on her own starboard side
-input to_starboard(Vessel, Vessel) closed
+input to_starboard(observer:Vessel, other:Vessel) closed
 # 7(a)
 input risk() closed
 input doubt_risk() closed

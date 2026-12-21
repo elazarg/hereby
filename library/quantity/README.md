@@ -9,6 +9,11 @@
 | `ahead` | The priority derived by the book | One owner is established to have survived the other |
 | Unit | Whole euros | Whole currency units |
 
+In `ahead(x,y)`, x has priority over y. The two positions of this
+version's port are anonymous so clients can supply a comparison with
+their own local role names. Check the order against a case in which
+the two awards differ.
+
 The account is a check on the abstraction. The [local rule](../../cases/survivorship/massachusetts.law) states half or whole directly. The [client contract](../../cases/survivorship/split.contract) compares each owner's award under every admitted order of survival, including neither order established. Reversing priority leaves the total and the generic contract intact but fails this comparison.
 
 ## Calculation and scope

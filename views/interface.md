@@ -72,6 +72,17 @@ selects word forms after that comparison. The normal checks for visible
 origins still run. Use `node checks/test-provisions.mjs` to try the
 constructions on two independent vocabularies.
 
+Another construction needs only the existing named vocabulary.
+[A fixed participant](identity.mjs) can be named in the heading and
+every call when a single unscoped ground starts by equating a role with
+a named constant, followed by a conjunction of positive calls. At least
+one such call must use the role. The noun features have to match.
+The link check reconstructs the binding from the rule and checks every
+site. Both the original role and the equality remain inspectable.
+The [filing example](../checks/fixtures/reading/filing.law) contrasts
+a fixed office, alternatives, separate grounds and a role appearing
+only in the equality. No choice depends on the current record.
+
 ## Compatibility checks
 
 After `lake build law`, run `python3 -B checks/reader.py`. The test exports from an isolated publisher directory, builds the renderer archive and exercises it with an empty command search path. It also reads a saved v1 publication and tries damaged and incompatible inputs.

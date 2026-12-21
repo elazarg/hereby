@@ -291,6 +291,14 @@ its implicit occurrence. In the driving example, English can resume the
 vehicle with “it”, while Hebrew repeats the noun. Other word orders, new
 competitors and morphological agreement still need individual review.
 
+**A name supplied by the rule.** In [lost property](../cases/il-lost/rules.law)
+one ground restricts the authority to the police and tests whether the
+finder notified that authority. Both occurrences can say “the police”.
+The [binding check](../views/identity.mjs) establishes this from the
+required equality. Picking the only authority that happens to be named
+in a sample record would be unsound. The question about a different
+authority still has to be expressible.
+
 Track the live referents in each branch. An earlier mention can license
 “it” when only one plausible antecedent remains. If two items compete,
 repeat the distinguishing noun phrase. A single variable in a clause

@@ -2,7 +2,7 @@ language | en | he
 value IsraelPolice | the police | המשטרה
 role authority Institution | the public authority | הרשות הציבורית
 noun role authority | singular | feminine singular definite
-noun value IsraelPolice | singular | definite
+noun value IsraelPolice | singular | feminine singular definite
 role i Item | the lost item | האבידה
 role finder Person | the finder | המוצא
 role occupier Person | the occupier | בעל הרשות
@@ -10,11 +10,11 @@ role subject Item | the item under review | האבידה הנדונה
 noun role i | singular | definite
 abandoned_for_value | the exception for presumed abandonment because of the low value of $1 applies | חל החריג בשל ייאוש משוער מחמת מיעוט שוויה של $1
 !abandoned_for_value | the exception for presumed abandonment because of the low value of $1 does not apply | לא חל החריג בשל ייאוש משוער מחמת מיעוט שוויה של $1
-reported | $1 reported the finding of $2 to $3 | $1 הודיע ל־$3 על מציאת $2
-timely_notice | the first report of $2 by $1 to $3 was prompt | ההודעה הראשונה של $1 ל־$3 על $2 נמסרה בהקדם
-authority_request | $1 demanded delivery of $2 from $3 | $1 דרשה מ־$3 למסור לה את $2
-!authority_request | $1 has not demanded delivery of $2 from $3 | $1 לא דרשה מ־$3 למסור לה את $2
-finder_reported | $1 notified $3 about $2 | $1 הודיע ל־$3 על $2
+reported(reporter:Person, item:Item, recipient:Institution) | $(reporter) reported the finding of $(item) to $(recipient) | $(reporter) הודיע ל־$(recipient) על מציאת $(item)
+timely_notice(reporter:Person, item:Item, recipient:Institution) | the first report of $(item) by $(reporter) to $(recipient) was prompt | ההודעה הראשונה של $(reporter) ל־$(recipient) על $(item) נמסרה בהקדם
+authority_request(requester:Institution, item:Item, addressee:Person) | $(requester) demanded delivery of $(item) from $(addressee) | $(requester) דרשה מ־$(addressee) למסור לה את $(item)
+!authority_request(requester:Institution, item:Item, addressee:Person) | $(requester) has not demanded delivery of $(item) from $(addressee) | $(requester) לא דרשה מ־$(addressee) למסור לה את $(item)
+finder_reported(finder:Person, i:Item, authority:Institution) | $(finder) notified $(authority) about $(i) | $(finder) הודיע ל־$(authority) על $(i)
 original_finder | $2 took possession of $1 on finding it | $2 מצא ונטל את $1
 took | the record shows that $2 took $1 upon finding it | לפי הרישום $2 מצא ונטל את $1
 found_on | the record places the finding of $1 on the premises of $2 | לפי הרישום $1 נמצאה ברשותו של $2
@@ -28,8 +28,8 @@ finder_duty | $1 owes the duty under section 2(a) for $2 | על $1 חלה החו
 qualifying_act | the conduct of $1 regarding $2 meets the standard in section 2(a) | מעשי $1 בעניין $2 תואמים את הנדרש בסעיף 2(א)
 finder.met | $1 fulfilled the duty under section 2(a) for $2 | $1 קיים את חובתו לפי סעיף 2(א) בעניין $2
 finder.unmet | $1 has yet to fulfil the applicable duty under section 2(a) for $2 | $1 טרם קיים את חובתו לפי סעיף 2(א) בעניין $2
-may_hand_to_authority | $1 may deliver $2 to $3 | $1 רשאי למסור את $2 ל־$3
-must_hand_to_authority | $1 must hand $2 over to $3 | $1 חייב למסור ל־$3 את $2
+may_hand_to_authority(finder:Person, i:Item, authority:Institution) | $(finder) may deliver $(i) to $(authority) | $(finder) רשאי למסור את $(i) ל־$(authority)
+must_hand_to_authority(finder:Person, i:Item, authority:Institution) | $(finder) must hand $(i) over to $(authority) | $(finder) חייב למסור ל־$(authority) את $(i)
 must_notify_occupier | $1 must notify $3 about $2 | $1 חייב להודיע ל־$3 על $2
 must_hand_to_occupier | $1 must deliver $2 to $3 | $1 חייב למסור את $2 ל־$3
 occupier_is_finder | $2 is deemed to be the finder of $1 | רואים את $2 כמי שמצא את $1

@@ -66,6 +66,13 @@ const parentOf = id => id.slice(0,id.lastIndexOf('.'));
 const category = k => ['input','rule','role','value','label','claim'].includes(k)? k : k==='type'?'value':'logic';
 const findWord = (id,lang) => words.find(w=>w.part.node===id && w.lang===lang);
 const sourceFor = key => lines.find(line=>line.dataset.origin===key);
+function displayedValue({part,lang,items}){
+  if(part.kind==='value')return part;
+  if(part.fixed){
+    const value=items.find(x=>x.op==='value'&&x.parent===part.fixed);
+    return displayed[lang].projection.words(value.id)[0];
+  }
+}
 // A pronoun or suffix can carry several bound arguments. Keep the
 // reverse path from a participant even if it has no span in that call.
 function implicitUses(part,lang){
@@ -90,9 +97,12 @@ const uses = word => {
   const {part:p,lang}=word;
   return words.filter(w=>{
     const q=w.part;
-    if(lang!==w.lang || !p.target || p.target!==q.target || seen.has(q.node))return false;
+    if(lang!==w.lang || !p.target || seen.has(q.node))return false;
     if(!!p.mention!==!!q.mention)return false;
-    if(p.kind==='value' && (p.code!==q.code || q.kind!=='value'))return false;
+    if(p.kind==='value'){
+      const value=displayedValue(w);
+      if(value?.code!==p.code || value.target!==p.target || (q.fixed&&q.target!==q.node))return false;
+    }else if(p.target!==q.target)return false;
     seen.add(q.node);
     return true;
   });
@@ -292,12 +302,14 @@ function highlight(word){
   const carried=new Set(Array.from(implicitUses(p,word?.lang).values(),x=>x.dest.part.node));
   const bindings=new Set();
   if(p)for(const item of implicit.values())if(parentOf(item.node)===p.node)bindings.add(item.target);
-  for(const {el,part:q,items} of words){
+  for(const w of words){
+    const {el,part:q,items}=w;
     const covered=(p?.covers||q.covers)&&!p?.mention&&!q.mention&&items?.some(x=>selected.has(x));
     const hot=p && (p.node===q.node || covered || (split && direct(q) && scope===q.node) ||
       (direct(p) && q.node===scope+'.not'));
-    const related=carried.has(q.node)||(p?.target && p.target===q.target && !!p.mention===!!q.mention &&
-      (p.kind!=='value'||q.code===p.code));
+    const value=p?.kind==='value'&&displayedValue(w);
+    const related=carried.has(q.node)||!!(p?.target && !!p.mention===!!q.mention &&
+      (p.kind==='value'?value?.code===p.code&&value.target===p.target:p.target===q.target));
     const operand=args?args.includes(q.node):p && p.kind!=='heading' &&
       (q.node.startsWith(scope+'.') || (split && q.node===scope));
     el.classList.toggle('hot',!!hot);
@@ -343,6 +355,20 @@ function showScope({part,lang,items}) {
   box.hidden=true;
   if(!links||!items?.length||part.mention)return;
   const {index,projection}=links;
+  if(part.fixed){
+    const guard=index.byId.get(part.fixed);
+    const [identity]=projection.words(guard.id);
+    const [role]=projection.words(part.target);
+    setLanguage(box,lang);
+    box.hidden=false;
+    add(box,'small',t('fixedByRule',lang));
+    const list=add(box,'dl','');
+    add(list,'dt',role.text);
+    add(list,'dd',identity.code,'term').dir='ltr';
+    const link=add(box,'button',t('conditionSource',lang),'textAction');
+    link.onclick=()=>navigate(findWord(part.node,lang).el,null,guard.source.origin);
+    return;
+  }
   const pairs=new Set(),counts=new Set();
   function pair(call){
     if(call?.peer)pairs.add(call.purpose==='current'?call:index.byId.get(call.peer));
@@ -386,7 +412,7 @@ function showReferences(word){
   box.hidden=true;
   if(p.mention)return;
   const graph=styledEdition.references;
-  if(p.kind==='role'){
+  if(p.kind==='role'&&!p.fixed){
     const matches=implicitUses(p,lang);
     if(!matches.size)return;
     setLanguage(box,lang);
@@ -400,11 +426,12 @@ function showReferences(word){
     box.hidden=false;
     return;
   }
-  if(p.kind==='value'){
+  if(p.kind==='value'||p.fixed){
     // Follow the typed constant to its actual occurrences. Repeated uses
     // in one definition share a link. Next use visits each occurrence.
     const matches=new Map();
-    for(const ref of uses(word)){
+    const value=displayedValue(word);
+    for(const ref of uses({part:value,lang})){
       const rule=graph[ref.origin.split('.')[0]+'.head'];
       if(rule&&!matches.has(rule.name))matches.set(rule.name,ref);
     }

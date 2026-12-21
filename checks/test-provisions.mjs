@@ -18,7 +18,7 @@ for (const [book,person,result] of [['Algebra','Bo','always'],['Logic','Bo','nev
 function example(path,terms,file,lang) {
   const doc=JSON.parse(law('inspect',path,lang,terms,'--styles','--structure'));
   const index=readingIndex(doc.structure),rule=index.rules[0];
-  const forms=JSON.parse(readFileSync(file));
+  const forms=file?JSON.parse(readFileSync(file)):{};
   const blocks=doc.blocks.slice();
   const changes=doc.variants.find(([keys])=>keys.length===3)[1];
   for (const [i,block] of changes) blocks[i]=block;
@@ -29,7 +29,7 @@ function example(path,terms,file,lang) {
   const plan=()=>provisionPlan(projection,rule,dictionary,forms[lang]);
   const render=(options={})=>composeProvisions(projection,blocks,ed,lang,
     {prefix:lang==='he'?'אם':'if',shorten:true,...options});
-  return {projection,blocks,rule,plan,render,forms:forms[lang],dictionary};
+  return {index,projection,blocks,rule,plan,render,forms:forms[lang],dictionary};
 }
 
 function sentence(sample,expected) {
@@ -95,4 +95,42 @@ for (const lang of ['en','he']) {
     'a student must replace a book they borrowed if it is lost or damaged.' :
     'תלמיד חייב להחליף ספר ששאל אם הספר אבד או ניזוק.');
 }
-console.log('Composed provisions · both languages, two field orders and a separating case.');
+
+const filing='checks/fixtures/reading/filing';
+assert.equal(law('ask',filing+'.law','effective(Brief,Clerk)').trim(),'never');
+assert.equal(law('ask',filing+'.law','effective(Brief,Council)').trim(),'always');
+assert.equal(law('ask',filing+'.law','alternative(Brief,Clerk)').trim(),'always');
+for (const lang of ['he','en']) {
+  const sample=example(filing+'.law',filing+'.terms',null,lang);
+  const {projection,render,blocks}=sample;
+  const layout=render(), result=checkedLayout(projection,layout);
+  assert.equal(result.silent.size,0);
+  assert.equal(result.restored.size,0);
+  // The constant is first in the equality and the second argument
+  // in the heading. It moves to the first argument of the call.
+  const fixed=layout.flatMap(b=>b.parts.filter(p=>p.fixed));
+  assert.equal(fixed.length,2);
+  assert.deepEqual(fixed.map(p=>p.slot),[2,1]);
+  assert.equal(fixed[0].text,lang==='he'?'‹המועצה›':'‹the council›');
+  assert.equal(fixed[1].text,fixed[0].text);
+  for (const p of fixed) {
+    const value=result.meaning(p).find(x=>x.op==='value');
+    assert.equal(value.name,'Council');
+    assert.deepEqual(result.words(value.id),fixed);
+    assert(result.meaning(p).some(x=>x.op==='equal'));
+  }
+  // Equality inside an alternative, a separate ground, or a role
+  // absent from the rest of the condition must stay explicit.
+  assert.deepEqual(layout.slice(2),blocks.slice(2));
+  assert.deepEqual(render({shorten:false}),blocks);
+  for (const damage of [p=>{p.text='‹other›'},p=>{p.target='r0.head.1'},
+      p=>{delete p.fixed},p=>{p.fixed='r1.c0.body.l'}]) {
+    const malformed=structuredClone(layout);
+    damage(malformed[1].parts.find(p=>p.fixed));
+    assert.throws(()=>checkedLayout(projection,malformed),/substitution|fixed participant/);
+  }
+  const p=blocks[0].parts.find(p=>p.node==='r0.head.2');
+  p.grammar='Noun phrase · plural';
+  assert.equal(render()[0],blocks[0]);
+}
+console.log('Composed provisions · two languages, two field orders, a separating case and fixed participants.');

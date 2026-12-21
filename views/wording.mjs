@@ -2,6 +2,7 @@
 // checks annotations, including those on omitted words. Lean independently
 // reads the actual controlled text back. No matching by display strings.
 import {wordLinks} from './reading.mjs';
+import {fixedLinks} from './identity.mjs';
 
 function quoted(name) {
   const reserved=['some','every','across','applies','count','sum','size','not'];
@@ -193,6 +194,7 @@ export function linkLayout(projection,blocks) {
   const bases=blocks.map((b,i)=>b.wording??projection.blocks[i]);
   if (bases.some((b,i)=>b!==projection.blocks[i]))
     projection=linkProjection(projection.index,bases,projection.mentions);
+  const fixed=fixedLinks(projection,blocks);
   blocks.forEach((block,i)=>{
     const original=projection.blocks[i];
     if (block.origin!==original.origin || block.kind!==original.kind)
@@ -201,6 +203,11 @@ export function linkLayout(projection,blocks) {
     const missing=new Set([...local.values()].flat());
     for (const p of block.parts) {
       if (!p.node || !p.text.trim()) continue;
+      const more=fixed.get(p);
+      if (more) {
+        links.attach(p,...more);
+        for (const item of more) missing.delete(item);
+      }
       for (const path of [p.node,...p.covers??[]]) {
         if (!local.has(path)) throw Error('Layout refers outside paragraph at '+path);
         const items=local.get(path);

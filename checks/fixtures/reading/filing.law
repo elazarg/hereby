@@ -1,0 +1,15 @@
+type Office = Council, Clerk
+type Notice = Brief
+input filed(office:Office, notice:Notice) open
+yes filed(Council,Brief)
+yes filed(Clerk,Brief)
+
+define effective(n:Notice,o:Office)
+  under "Named office" if @Council = o and filed(o,n)
+define alternative(n:Notice,o:Office)
+  under "Either office" if (@Council = o and filed(o,n)) or o = @Clerk
+define grounds(n:Notice,o:Office)
+  under "Principal" if o = @Council and filed(o,n)
+  under "Substitute" if o = @Clerk and filed(o,n)
+define independent(n:Notice,o:Office)
+  under "Other actor" if o = @Council and filed(@Clerk,n)

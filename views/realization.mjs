@@ -2,6 +2,7 @@
 // Every emitted word inherits a controlled occurrence. A suffix may
 // represent several silent arguments, which remain independently bound.
 import {provisionPlan} from './provision.mjs';
+import {nameParticipant} from './identity.mjs';
 
 const englishProvision={
   opening:text=>text,
@@ -87,12 +88,18 @@ function realizeProvision(projection,plan,head,clause,explicit,forms,grammar,pre
 export function composeProvisions(projection,blocks,edition,lang,options) {
   const grammar=options.grammar??({en:englishProvision,he:hebrewProvision})[lang];
   const forms=edition.forms?.[lang];
-  if (!projection || !forms || !grammar) return blocks;
+  if (!projection || !grammar) return blocks;
   const {index}=projection, result=blocks.slice();
   const styles=edition.styles[lang], replacements=new Map(styles.versions['']);
   const explicit=i=>replacements.has(i)?styles.blocks[replacements.get(i)]:edition[lang][i];
   index.paragraphs.forEach(({head},i)=>{
     if (!head) return;
+    const fixed=nameParticipant(projection,head,projection.blocks[i],projection.blocks[i+1],styles.dictionary);
+    if (fixed) {
+      options.available?.();
+      if (options.shorten) [result[i],result[i+1]]=fixed;
+      return;
+    }
     const plan=provisionPlan(projection,head,styles.dictionary,forms);
     if (!plan) return;
     options.available?.();

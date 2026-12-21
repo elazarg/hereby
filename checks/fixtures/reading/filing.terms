@@ -1,0 +1,13 @@
+language | en | he
+role n Notice | the notice | ההודעה
+role o Office | the office | הרשות
+value Council | the council | המועצה
+value Clerk | the clerk | המזכירות
+noun role o | singular | feminine singular definite
+noun value Council | singular | feminine singular definite
+noun value Clerk | singular | feminine singular definite
+filed(office:Office, notice:Notice) | $(office) filed $(notice) | $(office) הגישה את $(notice)
+effective(n:Notice,o:Office) | $(n) takes effect at $(o) | $(n) תקפה אצל $(o)
+alternative(n:Notice,o:Office) | $(n) is admissible at $(o) | $(n) קבילה אצל $(o)
+grounds(n:Notice,o:Office) | $(n) counts at $(o) | $(n) נחשבת אצל $(o)
+independent(n:Notice,o:Office) | $(n) applies at $(o) | $(n) חלה אצל $(o)

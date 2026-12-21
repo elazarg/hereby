@@ -30,7 +30,7 @@ python3 -B experiments/symmetry/check.py
 bash experiments/realization/check.sh
 ```
 
-The suite includes 816 expectations in 22 sources, seven [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 37 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
+The suite includes 816 expectations in 22 sources, seven [amendment reviews](../examples/decision/README.md), the relational comparison on 121 archived books and 39 reader editions. Record changes in coverage alongside changes to the examples. A count can stay constant when a valuable test disappears.
 
 ## 1 · Review the books before expanding them
 

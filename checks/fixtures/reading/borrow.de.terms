@@ -1,0 +1,9 @@
+language | de
+role s Student | Schüler S
+role b Book | Buch B
+subject damaged | 1
+subject lost | 1
+must_replace(b:Book,s:Student) | $(s) muss $(b) ersetzen
+borrowed(book:Book,student:Student) | $(student) hat $(book) ausgeliehen
+lost(book:Book) | $(book) ist verloren
+damaged(book:Book) | $(book) ist beschädigt

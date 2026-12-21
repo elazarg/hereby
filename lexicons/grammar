@@ -1,34 +1,34 @@
 # Common sentence forms. Each language occupies one column.
-language | en | he
-heading | In any of the following cases, $. | בכל אחד מהמקרים הבאים, $.
-scope | This determination is made only where $. | ההכרעה בעניין זה מוגבלת למקרים שבהם $.
-and | and | וכן
-or | or | או
-neg | it is not the case that | התנאי הבא אינו מתקיים
-some | for at least one | קיים
-every | for every | לכל
-holds | it holds that | מתקיים
-witness | For some | לגבי
-same | $1 is identical to $2 | $1 זהה ל־$2
-different | $1 is distinct from $2 | $1 שונה מ־$2
-none | there is no | לא קיים
-size | the total number of | מספר כל
-count | the number of choices for | מספר האפשרויות עבור
-sum | the sum of | סכום הערכים של
-where | such that | שעבורו מתקיים
-lt | is less than | קטן מ־
-le | is at most | הוא לכל היותר
-eq | equals | שווה ל־
-ge | is at least | הוא לפחות
-gt | exceeds | גדול מ־
-assume | Assume that $. | מניחים כי $.
-over | over | לפי
-allCases | for every admissible answer to | לכל תשובה אפשרית לפי ההנחות לשאלה
-someCases | for some admissible answer to | לתשובה אפשרית כלשהי לפי ההנחות לשאלה
-whether | whether | האם
-clause | clause | סעיף
-supports | supports | מבסס את הקביעה
-allRecords | for every admissible record | לכל תיעוד אפשרי לפי ההנחות
-someRecords | for some admissible record | לתיעוד אפשרי כלשהו לפי ההנחות
-matching | agreeing with this one on | התואם לתיעוד הנוכחי בשאלה
-counterpart | here compared with whether | כאן לעומת השאלה האם
+language | en | he | de
+heading | In any of the following cases, $. | בכל אחד מהמקרים הבאים, $. | In jedem der folgenden Fälle gilt „$“.
+scope | This determination is made only where $. | ההכרעה בעניין זה מוגבלת למקרים שבהם $. | Die Entscheidung steht unter der Voraussetzung „$“.
+and | and | וכן | und
+or | or | או | oder
+neg | it is not the case that | התנאי הבא אינו מתקיים | es trifft nicht zu
+some | for at least one | קיים | es gibt mindestens eine Belegung für
+every | for every | לכל | für jede Belegung von
+holds | it holds that | מתקיים | gilt
+witness | For some | לגבי | Für mindestens eine Belegung von
+same | $1 is identical to $2 | $1 זהה ל־$2 | $1 ist identisch mit $2
+different | $1 is distinct from $2 | $1 שונה מ־$2 | $1 unterscheidet sich von $2
+none | there is no | לא קיים | es gibt keine Belegung für
+size | the total number of | מספר כל | die Gesamtzahl der Elemente von
+count | the number of choices for | מספר האפשרויות עבור | die Anzahl der Möglichkeiten für
+sum | the sum of | סכום הערכים של | die Summe der Werte von
+where | such that | שעבורו מתקיים | mit der Eigenschaft
+lt | is less than | קטן מ־ | ist kleiner als
+le | is at most | הוא לכל היותר | ist höchstens
+eq | equals | שווה ל־ | ist gleich
+ge | is at least | הוא לפחות | ist mindestens
+gt | exceeds | גדול מ־ | ist größer als
+assume | Assume that $. | מניחים כי $. | Es gilt die Annahme „$“.
+over | over | לפי | über
+allCases | for every admissible answer to | לכל תשובה אפשרית לפי ההנחות לשאלה | für jede zulässige Antwort auf
+someCases | for some admissible answer to | לתשובה אפשרית כלשהי לפי ההנחות לשאלה | für mindestens eine zulässige Antwort auf
+whether | whether | האם | ob
+clause | clause | סעיף | Klausel
+supports | supports | מבסס את הקביעה | begründet
+allRecords | for every admissible record | לכל תיעוד אפשרי לפי ההנחות | für jeden zulässigen Datensatz
+someRecords | for some admissible record | לתיעוד אפשרי כלשהו לפי ההנחות | für mindestens einen zulässigen Datensatz
+matching | agreeing with this one on | התואם לתיעוד הנוכחי בשאלה | in Übereinstimmung mit dem vorliegenden Datensatz bezüglich
+counterpart | here compared with whether | כאן לעומת השאלה האם | hier im Vergleich zur Frage, ob

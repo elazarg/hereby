@@ -44,6 +44,7 @@ function page(index,base,edits,mentions) {
   const blocks=base.slice();
   for (const [i,b] of edits) blocks[i]=b;
   const links=linkProjection(index,blocks,mentions);
+  assert.equal(checkedLayout(links,blocks).restored.size,0);
   for (const item of index.byId.values()) {
     if (item.op==='input'||item.op==='clause') continue;
     assert(links.words(item.id).length,'unprinted '+item.id);
@@ -103,6 +104,18 @@ function test() {
     const clause=blocks.find(b=>b.origin==='r1.c1');
     clause.parts=clause.parts.filter(p=>p.node!=='r1.c1.body.2');
   });
+  for (const change of [
+    p=>{p.antecedent=hand.args[2].id}, // both x:Person, two different counts
+    p=>{p.antecedent=tell.args[1].id}, // refers to itself
+    p=>{p.antecedent='r1.head.1'},     // later paragraph
+    p=>{p.target=hand.args[2].target},
+    p=>{p.slot=3}
+  ]) {
+    const bad=structuredClone(roles.he.blocks);
+    const term=bad.flatMap(b=>b.parts).find(p=>p.node===tell.args[1].id);
+    change(term);
+    assert.throws(()=>checkedLayout(roles.he.links,bad),/changed (antecedent|participant)/);
+  }
   const draftLayout=structuredClone(roles.he.blocks);
   const damaged=draftLayout.find(b=>b.origin==='r1.c0');
   damaged.parts=damaged.parts.filter(p=>p.kind!=='and');

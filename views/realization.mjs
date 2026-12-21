@@ -6,26 +6,27 @@ import {nameParticipant} from './identity.mjs';
 
 const englishProvision={
   opening:text=>text,
-  relative:(person,verb)=>({subject:person.subject,verb}),
+  relative:({actor,verb})=>({subject:actor.subject,verb}),
   // With singular "they" the verb itself would need a plural form.
   resume:(noun,other)=>noun.subject==='it' && other.subject && other.subject!=='it'
     ? 'it' : noun.definite,
-  coordinate:(first,next,forms)=>{
+  predicate:({full,prior},forms)=>{
     const adjective=s=>s.startsWith('is ') && Array.isArray(forms.adjectives) &&
       forms.adjectives.includes(s.slice(3));
-    return adjective(first)&&adjective(next) ? next.slice(3) : next;
+    return prior && adjective(prior) && adjective(full) ? full.slice(3) : full;
   }
 };
 const hebrewProvision={
   // The object in the controlled wording is definite. An indefinite
   // direct object does not take את. With a prefix, join the new noun.
   opening:text=>text.replace(/ את $/,' ').replace(/([בלכמ])־$/,'$1'),
-  relative:(_,verb)=>({verb}),
+  relative:({verb})=>({verb}),
   resume:noun=>noun.definite,
-  coordinate:(_,next)=>next
+  predicate:({full})=>full
 };
 
 function realizeProvision(projection,plan,head,clause,explicit,forms,grammar,prefix,formSource) {
+  if ((plan.head.tail || plan.relation?.tail) && !grammar.split) return;
   const [actor,theme]=plan.participants;
   const one=id=>projection.words(id)[0];
   const text=parts=>parts.map(p=>p.text).join('').trim();
@@ -34,51 +35,66 @@ function realizeProvision(projection,plan,head,clause,explicit,forms,grammar,pre
   const word=(p,value,options={})=>({...p,text:value,layout:true,expanded:body,formSource,...options});
   const noun=(p,value,antecedent)=>word(p,'‹'+value+'›',{antecedent});
   const silent=p=>({...p,text:'',kind:'implicit',antecedent:''});
-  const blank={node:'',kind:'',text:' '};
+  const punctuation=text=>({node:'',kind:'',text});
+  const blank=punctuation(' ');
   const opening=head.parts.map(p=>{
     if (p===plan.head.word) return word(p,grammar.opening(p.text),{expanded:intro});
+    if (p===plan.head.tail) return word(p,p.text,{expanded:intro});
     const person=plan.participants.find(a=>a.word===p);
     return person ? word(p,'‹'+person.introduce+'›',{expanded:intro,grammar:''}) : p;
   });
 
-  const parts=[clause.parts[0],blank];
+  const parts=[clause.parts[0]];
   if (plan.relation) {
-    const r=plan.relation, form=grammar.relative(actor,r.relative);
+    const r=plan.relation;
+    const form=grammar.relative({actor,theme,verb:r.relative,cases:r.cases},forms);
+    if (!form) return;
     const controller=one(r.id+'.'+r.first), object=one(r.id+'.'+(3-r.first));
-    const covers=[object.node];
-    if (form.subject) parts.push(noun(controller,form.subject,actor.id),blank);
-    else {
-      parts.push(silent(controller));
-      covers.push(controller.node);
+    const covers=[];
+    function refer(p,spelling,id) {
+      if (spelling) parts.push(noun(p,spelling,id),blank);
+      else {
+        parts.push(silent(p));
+        covers.push(p.node);
+      }
     }
-    parts.push(silent(object),word(r.word,form.verb,{covers}),blank,
-      word(one(r.join),prefix,{restriction:true}),blank);
+    parts.push(punctuation(form.before??' '));
+    refer(object,form.object,theme.id);
+    refer(controller,form.subject,actor.id);
+    parts.push(word(r.word,form.verb,{covers}),punctuation(form.after??' '),
+      word(one(r.join),prefix,{restriction:true}));
   }
+  parts.push(blank);
   const {subject,tree}=plan.conditions;
   const referent=subject===actor.id ? actor : theme;
   const other=referent===actor ? theme : actor;
   let first;
-  function condition(test) {
+  const start=test=>test.op==='predicate'?test:start(test.left);
+  function condition(test,next) {
     if (test.op!=='predicate') {
-      condition(test.left);
+      if (!condition(test.left,start(test.right))) return false;
       const join=one(test.id);
       parts.push(blank,join,blank);
-      condition(test.right);
-      return;
+      return condition(test.right,next);
     }
-    const p=one(test.id+'.1');
-    let verb=test.word.text.trim();
+    const p=one(test.id+'.1'), inherited=p.kind==='implicit';
+    const full=test.word.text.trim();
+    const end=!next || one(next.id+'.1').kind!=='implicit';
+    const verb=grammar.predicate({full,prior:inherited?first:undefined,end},forms);
+    if (!verb || inherited&&!first) return false;
     // Preserve the controlled printer's decision to repeat the subject
     // or to inherit it from a particular preceding occurrence.
-    if (p.kind==='implicit') {
-      verb=grammar.coordinate(first,verb,forms);
+    if (inherited) {
       parts.push(p,word(test.word,verb,{covers:[p.node]}));
     } else {
-      first=verb;
-      parts.push(noun(p,grammar.resume(referent,other),referent.id),blank,word(test.word,verb));
+      const subject=grammar.resume(referent,other);
+      if (!subject) return false;
+      first=full;
+      parts.push(noun(p,subject,referent.id),blank,word(test.word,verb));
     }
+    return true;
   }
-  condition(tree);
+  if (!condition(tree)) return;
   parts.push(clause.parts.at(-1));
   return [{...head,parts:opening,attached:!!plan.relation},{...clause,parts}];
 }
@@ -102,10 +118,11 @@ export function composeProvisions(projection,blocks,edition,lang,options) {
     }
     const plan=provisionPlan(projection,head,styles.dictionary,forms);
     if (!plan) return;
-    options.available?.();
-    if (!options.shorten) return;
-    [result[i],result[i+1]]=realizeProvision(projection,plan,projection.blocks[i],
+    const sentence=realizeProvision(projection,plan,projection.blocks[i],
       projection.blocks[i+1],[explicit(i),explicit(i+1)],forms,grammar,options.prefix,edition.formsSource);
+    if (!sentence) return;
+    options.available?.();
+    if (options.shorten) [result[i],result[i+1]]=sentence;
   });
   return result;
 }

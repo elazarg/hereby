@@ -52,16 +52,19 @@ function frame(projection,dictionary,x) {
   const row=lexicalEntry(dictionary,x.name);
   if (!row?.key?.includes('(')) return;
   const predicates=projection.words(x.id);
-  if (predicates.length!==1) return;
-  const [p]=predicates;
-  if (!['input','rule'].includes(p.kind)||p.mention||p.change?.rules.includes('headings')) return;
+  if (predicates.length<1 || predicates.length>2) return;
+  const [p,tail]=predicates;
+  if (predicates.some(w=>!['input','rule'].includes(w.kind) || w.mention ||
+      w.change?.rules.includes('headings') || w.pattern!==p.pattern || !w.text.trim())) return;
   const args=x.binders??x.args;
-  if (args.length===1 && p.pattern==='$1 '+p.text.trim())
+  if (args.length===1 && !tail && p.pattern==='$1 '+p.text.trim())
     return {id:x.id,name:x.name,word:p};
   if (args.length!==2) return;
   for (const first of [1,2]) {
-    if (p.pattern==='$'+first+p.text+'$'+(3-first))
-      return {id:x.id,name:x.name,word:p,first};
+    // A verb can surround its second argument. Require both halves
+    // in their original positions, even if they later come together.
+    if (p.pattern==='$'+first+p.text+'$'+(3-first)+(tail?.text??''))
+      return {id:x.id,name:x.name,word:p,tail,first};
   }
 }
 
@@ -95,12 +98,18 @@ export function provisionPlan(projection,rule,dictionary,forms) {
   if (test.op==='and') {
     const first=child(test,'l'), verb=lexical(first);
     if (verb?.first) {
-      const entry=lexicalEntry(forms.relatives,verb.word.text.trim());
+      const key=verb.word.text.trim()+(verb.tail?' … '+verb.tail.text.trim():'');
+      const entry=lexicalEntry(forms.relatives,key);
       if (!['first','last'].includes(entry?.controller)) return;
       const controller=entry.controller==='first'?verb.first:3-verb.first;
-      const relative=lexicalEntry(entry.forms,a.subject);
+      // The participant being referred to may differ from the one
+      // controlling agreement. In "das ihr gehört", das governs gehört.
+      const agreement=entry.agreement??entry.controller;
+      if (!['first','last'].includes(agreement)) return;
+      const agreeing=agreement===entry.controller?a:b;
+      const relative=agreeing.subject&&lexicalEntry(entry.forms,agreeing.subject);
       if (!lexicalForm(relative) || !a.subject || a.subject===b.subject) return;
-      plan.relation={...verb,first:controller,relative,join:test.id};
+      plan.relation={...verb,first:controller,key,relative,cases:entry.cases,join:test.id};
       test=child(test,'r');
     }
   }

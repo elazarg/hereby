@@ -1,0 +1,9 @@
+language | de
+role p Person | Person P
+role v Vehicle | Fahrzeug F
+subject registered | 1
+subject exempt | 1
+may_drive(p:Person,v:Vehicle) | $(p) darf $(v) führen
+owns(owner:Person,vehicle:Vehicle) | $(vehicle) gehört $(owner)
+registered(vehicle:Vehicle) | $(vehicle) ist zugelassen
+exempt(vehicle:Vehicle) | $(vehicle) ist von der Zulassung befreit

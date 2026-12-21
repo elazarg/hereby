@@ -1,0 +1,24 @@
+{
+  "de": {
+    "adjectives": ["zugelassen", "von der Zulassung befreit", "verloren", "beschädigt"],
+    "nouns": {
+      "Person P": {"introduce": "Eine Person", "subject": "sie"},
+      "Fahrzeug F": {"introduce": "ein Fahrzeug", "subject": "es"},
+      "Schüler S": {"introduce": "Ein Schüler", "subject": "er"},
+      "Buch B": {"introduce": "ein Buch", "subject": "es"}
+    },
+    "relatives": {
+      "gehört": {
+        "controller": "last",
+        "agreement": "first",
+        "cases": {"actor": "dative", "theme": "nominative"},
+        "forms": {"es": "gehört"}
+      },
+      "hat … ausgeliehen": {
+        "controller": "first",
+        "cases": {"actor": "nominative", "theme": "accusative"},
+        "forms": {"er": "ausgeliehen hat"}
+      }
+    }
+  }
+}

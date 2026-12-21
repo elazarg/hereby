@@ -53,12 +53,23 @@ that controls a relative, such as “they” or “הוא”. In English it can 
 license “it” for a unique inanimate participant. In Hebrew a relative
 can already contain the controller as a suffix.
 
-In `relatives`, use the words between the two arguments. Set `controller`
+In `relatives`, use the words between the two arguments. If the verb
+continues after the second argument, include both parts joined with
+` … `, as in `hat … ausgeliehen`. Set `controller`
 to `first` or `last` **in the printed phrase**, then give `forms` for the
 subject forms this relative can take. The other argument has to be the
 noun being described. English `adjectives` licenses sharing “is” across
 predicates that already share their subject in the controlled wording.
-Omitting this list retains each copula.
+Omitting this list retains each copula in English.
+
+An adapter can license a split verb. It can request a separate
+`agreement` position when a different participant determines the
+verb form, using the same `first` or `last` convention. The
+[German trial](../checks/fixtures/reading/de.forms.json) uses `cases`
+for the actor and the theme. A missing or ambiguous case form leaves
+the whole provision explicit. A displayed reference must refer to its
+own binder or to a preceding occurrence of that binder within the same
+paragraph. Repeating a variable name in two counts cannot link them.
 
 The [planner](provision.mjs) consumes the checked roles and the actual
 arguments at this occurrence. It handles one unscoped ground of a

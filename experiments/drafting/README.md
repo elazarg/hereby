@@ -140,8 +140,9 @@ recipient's form. `owner.item` requests the genitive, giving *Eigentümer
 der Fundsache*. A separate [table](handover/forms.de) supplies 16
 forms by hand. The interpreter checks their slots and uses them in
 both directions. The data still needs linguistic review. This tests
-one example with German case marking. It adds no German support to the
-standard publisher.
+one example with German case marking. A [separate reading test](../../docs/naturalization.md#4-shorten-only-where-a-reader-can-follow)
+uses the standard publisher's German column and other books. The two
+vocabularies remain independent.
 
 ## What the checks establish
 

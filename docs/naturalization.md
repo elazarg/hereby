@@ -154,6 +154,15 @@ definitions. The useful investment is a small collection of constructions
 that accept new vocabulary, plus explicit links to shared concepts. Review
 ambiguous roles before spending time on rare word forms.
 
+A second pass over the same editions gave technical prefixes an explicit
+scope in six books. If two names would collide, the reader can retain a
+distinguishing section, as in חברה (סעיף 1) and חברה (סעיף 104). A formal
+name remains available in the inspector. This shortened 29,314 declaration
+names and qualified 884 more. Of the 328,467 calls, 291,073 still used a raw identifier and 31,533
+used an abbreviated or qualified name. The remaining 5,861 used other
+constructions. A shorter identifier still tells us very little about who
+did what to whom. Count those two improvements separately.
+
 ### A trial with one construction
 
 We tried one construction in two languages, as in “The sender handed the
@@ -314,8 +323,24 @@ antecedent and the unshortened text.
 The [German handover trial](../experiments/drafting/README.md#the-same-person-in-a-different-case)
 also needs a request from the field where the phrase occurs. A reference
 to the same owner can be *diesem Eigentümer* after one choice of verb
-and *diesen Eigentümer* after another. Try sharing these requests between
-verbs and measuring how many forms a new book has to supply.
+and *diesen Eigentümer* after another.
+
+**Test with a third language.** Run `node checks/test-provisions.mjs --show`
+after `lake build law`. The [German adapter](../checks/fixtures/reading/german.mjs)
+uses the same sentence plan as English and Hebrew. It produces, for example,
+
+> Eine Person darf ein Fahrzeug führen, das ihr gehört, wenn es zugelassen
+> oder von der Zulassung befreit ist.
+
+The vehicle is the subject of *gehört*. The person appears as *ihr*
+in the dative. The adapter checks competitors in the requested case,
+since *er* and *es* would both become *ihm*. The borrowing example also
+moves two pieces around a book in *hat das Buch ausgeliehen* to the end
+of a relative in *das er ausgeliehen hat*. The [words](../checks/fixtures/reading/de.forms.json)
+come from a small vocabulary shared across these two examples.
+Only the controlled grammar has a German column in the publisher. The
+adapter is a reading test. It provides neither a German interface nor
+general morphology.
 
 ### 5. Test what people understand
 
@@ -332,7 +357,8 @@ the requester and addressee, change one of two witnesses, move a date
 onto the boundary, or keep the finding while changing the fact. Check
 the expected distinction against the formal book. Compare the explicit
 and natural versions for wrong answers, uncertainty and ease of reading.
-Repeat with a third language before fixing a permanent interchange format.
+Repeat with speakers of a third language before fixing a permanent
+interchange format. The automated tests above leave this question open.
 
 A fluent sentence that regularly produces the wrong answer blocks that
 construction. A correct sentence that still sounds like code needs more

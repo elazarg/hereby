@@ -6,6 +6,7 @@ import {readingIndex} from '../views/reading.mjs';
 import {checkedLayout,linkProjection} from '../views/wording.mjs';
 import {expandsTo,provisionPlan} from '../views/provision.mjs';
 import {composeProvisions} from '../views/realization.mjs';
+import {german} from './fixtures/reading/german.mjs';
 
 const law=(...args)=>execFileSync('.lake/build/bin/law',args,{encoding:'utf8'});
 const dir='examples/reading/', fixture='checks/fixtures/reading/borrow';
@@ -15,7 +16,7 @@ assert.match(law('distinguish',dir+'drive.law',dir+'wider.law',target),
 for (const [book,person,result] of [['Algebra','Bo','always'],['Logic','Bo','never'],['Algebra','Ari','never']])
   assert.equal(law('ask',fixture+'.law','must_replace('+book+','+person+')').trim(),result);
 
-function example(path,terms,file,lang) {
+function example(path,terms,file,lang,language={}) {
   const doc=JSON.parse(law('inspect',path,lang,terms,'--styles','--structure'));
   const index=readingIndex(doc.structure),rule=index.rules[0];
   const forms=file?JSON.parse(readFileSync(file)):{};
@@ -28,7 +29,7 @@ function example(path,terms,file,lang) {
   const ed={[lang]:doc.blocks,styles,forms};
   const plan=()=>provisionPlan(projection,rule,dictionary,forms[lang]);
   const render=(options={})=>composeProvisions(projection,blocks,ed,lang,
-    {prefix:lang==='he'?'אם':'if',shorten:true,...options});
+    {prefix:lang==='he'?'אם':'if',shorten:true,...language,...options});
   return {index,projection,blocks,rule,plan,render,forms:forms[lang],dictionary};
 }
 
@@ -41,7 +42,9 @@ function sentence(sample,expected) {
   assert.equal(result.restored.size,0);
   assert.equal(result.silent.size,0);
   const words=result.blocks.flatMap(b=>b.parts).filter(p=>!['heading','label'].includes(p.kind));
-  assert.equal(words.map(p=>p.text).join('').replace(/[‹›]/g,'').trim(),expected);
+  const actual=words.map(p=>p.text).join('').replace(/[‹›]/g,'').trim();
+  assert.equal(actual,expected);
+  if (process.argv.includes('--show')) console.log(actual);
   for (const p of words) if (p.antecedent) {
     const [prior]=projection.words(p.antecedent);
     assert.equal(p.target,prior.target);
@@ -67,12 +70,13 @@ function sentence(sample,expected) {
     return provisionPlan(projection,other,sample.dictionary,sample.forms);
   }
   const {nouns,relatives}=sample.forms;
-  const [a,b]=Object.values(nouns);
-  const relation=Object.values(relatives)[0];
+  const [a,b]=proposed.participants.map(p=>nouns[p.definite]);
+  const relation=relatives[proposed.relation.key];
   // Simulate a competing antecedent and then a stale word order.
+  const subject=b.subject;
   b.subject=a.subject;
   assert(!plan());
-  delete b.subject;
+  b.subject=subject;
   relation.controller=relation.controller==='first'?'last':'first';
   assert(!plan());
   relation.controller=relation.controller==='first'?'last':'first';
@@ -94,6 +98,51 @@ for (const lang of ['en','he']) {
   sentence(example(fixture+'.law',fixture+'.terms',fixture+'.forms.json',lang),lang==='en' ?
     'a student must replace a book they borrowed if it is lost or damaged.' :
     'תלמיד חייב להחליף ספר ששאל אם הספר אבד או ניזוק.');
+}
+
+const reading='checks/fixtures/reading/';
+function trial(loan=false,path=loan?fixture+'.law':dir+'drive.law') {
+  return example(path,reading+(loan?'borrow':'drive')+'.de.terms',reading+'de.forms.json','de',
+    {grammar:german,prefix:'wenn'});
+}
+sentence(trial(),'Eine Person darf ein Fahrzeug führen, das ihr gehört, wenn es zugelassen oder von der Zulassung befreit ist.');
+sentence(trial(true),'Ein Schüler muss ein Buch ersetzen, das er ausgeliehen hat, wenn es verloren oder beschädigt ist.');
+{
+  const wider=trial(false,dir+'wider.law');
+  assert.deepEqual(wider.render(),wider.blocks);
+  const {projection,render,plan,rule}=trial();
+  const result=checkedLayout(projection,render()),r=plan().relation;
+  assert.deepEqual(result.words(rule.id).map(p=>p.text.trim()),['darf','führen']);
+  for (const [slot,word] of [[1,'‹ihr›'],[2,'‹das›']]) {
+    const id=r.id+'.'+slot;
+    const [p]=result.words(id);
+    assert.equal(p.text,word);
+    assert.equal(p.slot,slot);
+    assert.equal(p.target,rule.binders[slot-1].id);
+    assert.deepEqual(result.meaning(p),[projection.index.byId.get(id)]);
+  }
+  assert.equal(result.words(r.id)[0].text,'gehört');
+}
+for (const change of [
+  f=>{delete f.relatives.gehört.cases.actor},
+  f=>{f.relatives.gehört.cases.theme='dative'},
+  f=>{f.relatives.gehört.agreement='last'},
+  // er and es would both become ihm in this case.
+  f=>{f.nouns['Person P'].subject='er'},
+  f=>{f.adjectives.shift()}
+]) {
+  const {forms,render,blocks}=trial();
+  change(forms);
+  let offered=false;
+  assert.deepEqual(render({available:()=>{offered=true}}),blocks);
+  assert(!offered);
+}
+{
+  const {forms,plan,render,blocks}=trial(true);
+  forms.relatives.hat=forms.relatives['hat … ausgeliehen'];
+  delete forms.relatives['hat … ausgeliehen'];
+  assert(!plan());
+  assert.deepEqual(render(),blocks);
 }
 
 const filing='checks/fixtures/reading/filing';
@@ -133,4 +182,4 @@ for (const lang of ['he','en']) {
   p.grammar='Noun phrase · plural';
   assert.equal(render()[0],blocks[0]);
 }
-console.log('Composed provisions · two languages, two field orders, a separating case and fixed participants.');
+console.log('Composed provisions · three languages, two field orders, a separating case and fixed participants.');

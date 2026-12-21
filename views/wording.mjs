@@ -194,14 +194,34 @@ export function linkLayout(projection,blocks) {
   const bases=blocks.map((b,i)=>b.wording??projection.blocks[i]);
   if (bases.some((b,i)=>b!==projection.blocks[i]))
     projection=linkProjection(projection.index,bases,projection.mentions);
-  const fixed=fixedLinks(projection,blocks);
+  const fixed=fixedLinks(projection,blocks), earlier=new Map();
   blocks.forEach((block,i)=>{
     const original=projection.blocks[i];
     if (block.origin!==original.origin || block.kind!==original.kind)
       throw Error('Layout changed paragraph at '+original.origin);
     const local=new Map(original.parts.filter(p=>p.node).map(p=>[p.node,projection.at(p.node)]));
+    const isTerm=p=>['role','value','implicit'].includes(p.kind);
+    const terms=new Map(original.parts.filter(isTerm).map(p=>[p.node,p]));
     const missing=new Set([...local.values()].flat());
     for (const p of block.parts) {
+      // A surface reference may point to a heading or an earlier use
+      // in this paragraph. Two uses of the same spelling, or even the
+      // same variable name under different binders, do not suffice.
+      const base=terms.get(p.node);
+      if (base || isTerm(p) || p.antecedent) {
+        if (!base || p.kind!==base.kind && p.kind!=='implicit' ||
+            p.slot!==base.slot || p.code!==base.code || p.target!==base.target ||
+            (p.kind==='implicit')!==!p.text.trim())
+          throw Error('Layout changed participant at '+p.node);
+        if (p.antecedent) {
+          const prev=earlier.get(p.antecedent);
+          if (!prev || prev.target!==p.target || prev.code!==p.code ||
+              prev.node!==p.target && !terms.has(prev.node) ||
+              prev.kind==='implicit' && p.kind!=='implicit')
+            throw Error('Layout changed antecedent at '+p.node);
+        }
+        earlier.set(p.node,p);
+      }
       if (!p.node || !p.text.trim()) continue;
       const more=fixed.get(p);
       if (more) {

@@ -29,6 +29,7 @@ function variants(x,edit) {
 // One candidate for every local participant, so "some" adds no choice.
 function holds(x,facts) {
   const [op,a,b,c]=x;
+  if(facts.has(JSON.stringify(x)))return facts.get(JSON.stringify(x));
   if(op==='and')return holds(a,facts)&&holds(b,facts);
   if(op==='or')return holds(a,facts)||holds(b,facts);
   if(op==='not')return !holds(a,facts);

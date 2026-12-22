@@ -10,6 +10,8 @@ import {fileURLToPath} from 'node:url';
 import {planner} from './planner.mjs';
 import {compile} from './words.mjs';
 import {pairs,flat} from './quiz.mjs';
+import {html} from './outputs.mjs';
+import {readingIndex} from '../../lawbooks/reading.mjs';
 const here=fileURLToPath(new URL('.',import.meta.url)),root=here+'../../',[journal,out]=process.argv.slice(2);
 const read=f=>readFileSync(f,'utf8'),json=f=>JSON.parse(read(here+f));
 const structure=(file,...args)=>JSON.parse(execFileSync(root+'.lake/build/bin/law',[...args,'structure',file],{encoding:'utf8',maxBuffer:1e9}));
@@ -63,10 +65,19 @@ const stages={
 // --- 2. A whole law -----------------------------------------------------
 const marks=[...car.text.matchAll(/^(\d+)\. (.*)$/gmu)],english=['Definitions','Entitlement to information on a used vehicle','Duty to keep information','Proper disclosure','Penalties','Stating the kilometres on the vehicle licence','Implementation and regulations','Other laws preserved','Commencement'];
 assert.equal(marks.length,english.length);
+// A condition that another rule defines links to that rule.
+const index=readingIndex(car.doc),planners=Object.fromEntries(['he','en'].map(l=>[l,planner(car.doc,car.record,l)]));
+const linked=(r,l)=>{
+  const n=car.doc.relations.indexOf(r),p=planners[l];
+  return html(p,p.provision(r),'r'+n).replace(/<span data-node="([^"]+)">([^<]*)<\/span>/g,(_,id,t)=>{
+    const target=index.byId.get(id)?.target?.match(/^r(\d+)\.head$/)?.[1];
+    return target&&target!==String(n)?'<a href="#'+l+'-'+target+'">'+t+'</a>':t;
+  });
+};
 const whole=marks.map((m,i)=>{
   const rules=car.doc.relations.filter(r=>r.clauses[0].label.match(/^\d+/)[0]===m[1]);
   const cite=r=>'<small>§ '+esc(r.clauses[0].label.split(' ')[0])+'</small>';
-  const print=l=>rules.map(r=>'<div class="one">'+lines(say(car,r.name,l))+cite(r)+'</div>').join('')||(l==='he'?'<p class="none">הקנס שבסעיף זה מנוסח יחד עם סעיף 4.</p>':'<p class="none">The fine in this section is printed with section 4.</p>');
+  const print=l=>rules.map(r=>'<div class="one" id="'+l+'-'+car.doc.relations.indexOf(r)+'">'+linked(r,l)+cite(r)+'</div>').join('')||(l==='he'?'<p class="none">הקנס שבסעיף זה מנוסח יחד עם סעיף 4.</p>':'<p class="none">The fine in this section is printed with section 4.</p>');
   return '<section class="pair"><h3>'+label(m[1]+'. '+esc(m[2]),m[1]+'. '+english[i])+'</h3><div>'+enacted(car.text.slice(m.index+m[0].length,marks[i+1]?.index))+'</div><div>'+both(print('he'),print('en'))+'</div></section>';
 }).join('');
 

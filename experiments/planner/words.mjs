@@ -35,9 +35,15 @@ export function compile(lines,doc) {
       if(!m||!known.has(m[1])||Number(m[2])>known.get(m[1]).roles.length||m[2]==='0')return bad('role needs a declaration and one of its fields');
       return void((out.roles??={})[name]=entry);
     }
+    if(verb==='names') {
+      const m=name.match(/^(.*) (\d)$/u),entry={};
+      if(!m||!known.has(m[1])||!(Number(m[2])>=1&&Number(m[2])<=known.get(m[1]).roles.length))return bad('names needs a declaration and one of its fields');
+      for(const l of ['he','en','de'])if(by[l]){const [the,g]=field(by[l]);entry[l]={the,...(g?{g}:{})}}
+      return void((out.names??={})[name]=entry);
+    }
     if(verb==='unit'){out.units[name]={he:by.he,en:by.en,de:by.de};return}
     if(verb==='value'){const [sort,v]=rest;(out.values[sort]??={})[v]={he:by.he,en:by.en,de:by.de?.includes('/')?Object.fromEntries(by.de.split('/').map((x,j)=>[['nom','acc','dat','gen'][j],x.trim()])):by.de};return}
-    if(verb!=='say')return bad('expected noun, value, unit, date or say');
+    if(verb!=='say')return bad('expected noun, role, names, value, unit, date or say');
     const d=known.get(name);
     if(!d)return bad('no declaration '+name);
     if(out.declarations[name])return bad('second entry for '+name);
@@ -54,6 +60,8 @@ export function compile(lines,doc) {
       if(m){own.subject=Number(m[1]);v=v.slice(m[0].length)}
       const fixed=v.match(/^\(by ([^)]*?)(?: ([mfn]))?\)\s*/u);
       if(fixed){own.by={text:fixed[1].includes('/')?Object.fromEntries(fixed[1].split('/').map((x,j)=>[['nom','acc','dat'][j],x.trim()])):fixed[1],g:fixed[2]??'m'};v=v.slice(fixed[0].length)}
+      const about=v.match(/^\(about ([^)]*)\)\s*/u);
+      if(about){own.about=about[1];v=v.slice(about[0].length)}
       const [a,b]=field(v),split=s=>l==='de'&&s?.includes(' / ')?s.split(' / '):s;
       entry[l]=modal.has(kind)?{...own,[kind==='classification'?'as':'to']:a,...(l==='de'&&b?{zu:b}:{})}:{...own,yes:split(a),no:split(b)};
     }

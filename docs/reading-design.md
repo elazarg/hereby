@@ -491,6 +491,13 @@ What this changed in the design:
 * **Every list item carries its full number.** Of everything tried, this
   helped readers most. Fluent sentences did no better than plain numbered
   lists in Hebrew, so offer both.
+* **A condition must be one the reader can check.** The first page said
+  “this Law, except section 6, applies” where the rule tests a date. The
+  sentence now gives the date. Other defined conditions link to their
+  definition.
+* **The model's own furniture must not show.** A book that hangs every
+  fact on one “case” made each passage open with “as regards the matter”.
+  The case is now named only if there are two.
 * **Vague sorts caused half of the serious wording errors.** “The item”
   tempts an annotator to invent a noun. Ask for a noun in each rule.
 * **Writing the words raises good questions about the rules.** Annotators

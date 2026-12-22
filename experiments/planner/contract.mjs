@@ -80,7 +80,7 @@ export function resolve(doc,contract={}) {
   }
   // The shared vocabulary obeys the same rule as the phrases.
   const plain={};
-  for(const part of ['nouns','binders','roles','local','values','units']) {
+  for(const part of ['nouns','binders','roles','names','local','values','units']) {
     plain[part]={};
     for(const [k,v] of Object.entries(contract[part]??{}))
       if(forges(v))notes.push({name:k,status:'disabled',why:'a line break or a list number inside the words'});else plain[part][k]=v;

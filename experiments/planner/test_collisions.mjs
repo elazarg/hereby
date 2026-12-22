@@ -74,6 +74,23 @@ for(const [name,pair] of Object.entries(forms))for(const language of ['en','he',
   for(const medium of ['text','spoken'])assert(a[medium]===null||a[medium]!==b[medium],name);
 }
 console.log('ok  totals, versions and grounds stay apart in three languages');
+// A value has a name only where the book assumes that there is just one.
+const once=['every','m','M',['compare','=',['count','t','T',call('dated',role('m'),role('t'))],value(1)]];
+const later=(op,n)=>({name:'in force',roles:[['m','M']],coverage:null,clauses:[{label:'9',witnesses:[['t','T']],body:and(call('dated',role('m'),role('t')),['compare',op,role('t'),value(n)])}]});
+const force=(body,{assumptions=[once],op='≥',n=20081206,language='en'}={})=>{
+  const doc={assumptions,inputs:[{name:'dated',mode:'open',roles:[['m','M'],['t','T']]}],types:{},relations:[later(op,n),{name:'R',roles:[['m','M']],coverage:null,clauses:[{label:'a',witnesses:[],body}]}]};
+  const {record,errors}=compile('noun M|en the matter; a matter; matter\ndate T\nsay dated|state|context 1|subject 0|en the date is {2}; the date is not {2}\nnames dated 2|en the date\nsay in force|applicability|context 1|subject 0|en the Law applies; the Law does not apply\nsay R|state|context 1|subject 0|en a duty exists; no duty exists',doc);
+  assert.deepEqual(errors,[]);const P=planner(doc,record,language);return P.print(P.provision(doc.relations[1]));
+};
+const inForce=call('in force',role('m'));
+assert.equal(force(inForce),'A duty exists if the date is 6 December 2008 or later.');
+assert.equal(force(not(inForce)),'A duty exists if the date is before 6 December 2008.');
+assert.equal(force(inForce,{assumptions:[]}),'A duty exists if the Law applies.');
+assert.notEqual(force(inForce,{op:'>'}),force(inForce));assert.notEqual(force(inForce,{n:20081207}),force(inForce));
+console.log('ok  "the Law applies" gives its date, if there can be only one');
+const seller={inputs:{p:'M',q:'M'},heading:{x:'M'},words:noun('M','matter')+'say p|state|context 1|subject 0|en (about the seller) is a dealer; is not a dealer\nsay q|state|context 1|subject 0|en (about the seller) sells cars; does not sell cars'};
+assert.match(say(and(call('p',x),call('q',x)),seller).text,/if the seller is a dealer and sells cars\.$/);
+console.log('ok  a subject inside the words is said once');
 const board={inputs:{p:'P',q:'P'},heading:head,words:noun('P','board')+'say p|permission|quote may|en meet\nsay q|state|en requires notice'};
 assert.match(say(and(not(call('p',x)),call('q',x)),board).text,/and the board requires notice/);
 console.log('ok  a denied permission does not lend its subject');

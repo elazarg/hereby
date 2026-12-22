@@ -39,10 +39,19 @@ say נעילה | prohibition | he (subject 0) להעביר את {1} | en be tran
   as the subject or in braces. Avoid ב־ before המקרה (it reads as "by chance"). `subject 0` means there is none.
 * `context N` marks a field that only says which case, transaction or
   piece of information is being discussed. Leave it out of the words.
-  The program opens the passage with "לגבי העסקה:" and names the case
-  again only when a rule compares two. If every phrase would start with
+  The program names the case only when a rule compares two. If every phrase would start with
   the same "in this case", use `context` in all of them, and the words then describe the facts:
   `say רכש | event | context 1 | he הקונה רכש את הרכב; הקונה לא רכש את הרכב`.
+* `(about הקונה)` before the words names a subject that is not a field:
+  `he (about הקונה) רכש את הרכב; לא רכש את הרכב`. Two conditions in a row
+  about the same person then name that person once.
+* `names DECLARATION FIELD | he המועד הנבדק; m | en the date in question`
+  gives a value its own name, so a rule can say "the date in question is
+  6 December 2008 or later". It works only if the book assumes that each
+  case has exactly one such value.
+* An `applicability` phrase such as "this Law applies" tells the reader
+  nothing they can check. If its rule is one test of a named value, the
+  program prints the test in its place.
 * In Hebrew write a one-letter prefix with a maqaf, `ב־{2}`, `ל־{2}`. The
   program joins it. Agree verbs with the gender of the subject noun.
 * For `event`, `state`, `condition`, `validity`, `applicability` and

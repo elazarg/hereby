@@ -1,0 +1,83 @@
+[
+ {
+  "id": "u61",
+  "title": "2(a), insurer: purchased",
+  "people": ["B", "A", "V"],
+  "things": ["C1 (car)", "I (claim record)"],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "A owned C1 before 1 May 2012.",
+   "B purchased C1 from A on 1 May 2012.",
+   "V insured C1 during 2011.",
+   "V paid insurance benefits for hail damage to C1 on 1 August 2011.",
+   "I states the amount V paid for C1 and the kind of damage it was paid for.",
+   "V created I on 1 August 2011.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from V?",
+  "expect": "yes",
+  "change": {
+   "add": ["B hired C1 from A for one year from 1 May 2012; A remains its owner."],
+   "remove": ["B purchased C1 from A on 1 May 2012."],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "The right against 'every insurer that insured the vehicle' belongs to 'whoever purchased a used vehicle'. Hiring is not purchasing."
+ },
+ {
+  "id": "u62",
+  "title": "2(a), insurer: used vehicle",
+  "people": ["B", "V"],
+  "things": ["C1 (car)", "I (claim record)"],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "B purchased C1 on 1 May 2012.",
+   "V insured C1 during 2011.",
+   "V paid insurance benefits for hail damage to C1 on 1 August 2011.",
+   "I states the amount V paid for C1 and the kind of damage it was paid for.",
+   "V created I on 1 August 2011.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from V?",
+  "expect": "yes",
+  "change": {
+   "add": ["C1 is a racing car that was never registered under the Traffic Ordinance and never licensed."],
+   "remove": ["C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it."],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'used vehicle'; 2(a)",
+  "why": "The right belongs to a purchaser of a 'used vehicle', defined as one 'registered under the Traffic Ordinance, and for which a vehicle licence was given'. After the change C1 is neither, although V insured it and holds I."
+ },
+ {
+  "id": "u63",
+  "title": "9(a) for the right against an insurer",
+  "people": ["B", "V"],
+  "things": ["C1 (car)", "I (claim record)", "D (a day)"],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "In the morning of day D, V insured C1.",
+   "At noon of day D, hail dented C1, and V paid insurance benefits for the dents.",
+   "V then created I, stating the amount paid and the kind of damage, and holds it for the rest of day D.",
+   "In the afternoon of day D, B purchased C1.",
+   "Day D is 5 December 2008."
+  ],
+  "unknown": [],
+  "question": "In the evening of day D, is B entitled under this Law to receive I from V?",
+  "expect": "no",
+  "change": {
+   "add": ["Day D is 6 December 2008."],
+   "remove": ["Day D is 5 December 2008."],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "9(a); 2(a)",
+  "why": "Under section 9(a) the Law, except section 6, commences four months from publication, here 6 December 2008. All events fall on day D, so no question of earlier events arises."
+ }
+]

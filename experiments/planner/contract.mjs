@@ -1,0 +1,66 @@
+// What a declaration asserts, who is involved and how to say it. The
+// record stays beside the book. A changed interface disables an entry.
+// A changed definition keeps the words and asks for a review.
+import {createHash} from 'node:crypto';
+
+export const direct=new Set(['condition','event','state','validity','applicability','breach']);
+export const modal=new Set(['obligation','prohibition','permission','power','entitlement','classification']);
+// These say what follows from a rule. The source has to say it first.
+export const quoted=new Set([...modal,'validity','breach']);
+export const defects=new Set(['hidden participant','bundled tests','bundled assertions','quantity in head','unanchored noun','missing condition','extra condition']);
+
+const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0,12);
+export const signature=d=>('mode' in d?'input':'define')+'('+d.roles.map(([n,s])=>n?n+':'+s:s).join(',')+')';
+export const fingerprint=d=>'mode' in d?undefined:digest([d.coverage,d.clauses.map(c=>[c.witnesses,c.body])]);
+const slots=text=>[...text.matchAll(/\{(\d+)(?::\w+)?\}/gu)].map(m=>Number(m[1]));
+
+function words(entry,language,arity) {
+  const w=entry[language];
+  if(!w)return 'no words';
+  const need=modal.has(entry.kind)?[entry.kind==='classification'?'as':'to']:w.no===undefined?['yes']:['yes','no'];
+  const subject=w.by?0:w.subject===undefined?entry.subject:w.subject;
+  for(const key of need) {
+    if(typeof w[key]!=='string'&&!Array.isArray(w[key]))return 'missing form '+key;
+    // An omitted participant would be invisible to the reader.
+    const used=slots([w[key]].flat().join(' ')).concat(subject?[subject]:[]).toSorted((a,b)=>a-b);
+    if(used.length!==arity||used.some((n,i)=>n!==i+1))return key+' must mention each field once';
+  }
+}
+
+export function resolve(doc,contract={}) {
+  const entries=contract.declarations??{},all=[...doc.inputs,...doc.relations];
+  const rows=new Map(),notes=[];
+  for(const d of all) {
+    const e=Object.hasOwn(entries,d.name)?entries[d.name]:undefined;
+    const row={declaration:d,signature:signature(d),languages:{}};
+    rows.set(d.name,row);
+    if(!e)continue;
+    const reject=why=>notes.push({name:d.name,status:'disabled',why});
+    if(e.signature!==row.signature){reject('interface changed from '+e.signature);continue}
+    if(!direct.has(e.kind)&&!modal.has(e.kind)){reject('unknown kind '+e.kind);continue}
+    if(quoted.has(e.kind)&&!e.quote){reject(e.kind+' without a quotation');continue}
+    if(e.fingerprint&&e.fingerprint!==fingerprint(d))
+      notes.push({name:d.name,status:'review',why:'the definition changed after these words were chosen'});
+    row.entry=e;
+    for(const language of ['he','en','de']) {
+      if(!e[language])continue;
+      const why=words(e,language,d.roles.length);
+      if(why)reject(language+' · '+why);
+      else row.languages[language]={...e[language],kind:e.kind,
+        subject:e[language].by?0:e[language].subject===undefined?e.subject:e[language].subject};
+    }
+  }
+  for(const name of Object.keys(entries))if(!rows.has(name))notes.push({name,status:'disabled',why:'no such declaration'});
+  return {rows,notes,nouns:contract.nouns??{},binders:contract.binders??{},roles:contract.roles??{},values:contract.values??{},units:contract.units??{},dates:new Set(contract.dates??[])};
+}
+
+// Editorial checks that need the enacted text.
+export function audit(doc,contract,text) {
+  const {notes}=resolve(doc,contract),flat=s=>s.normalize('NFC').replace(/["'״׳“”„]/gu,'').replace(/[–—־]/gu,'-').replace(/\s+/gu,' ');
+  const source=flat(text??'');
+  for(const [name,e] of Object.entries(contract.declarations??{})) {
+    if(e.quote&&text!==undefined&&!source.includes(flat(e.quote)))notes.push({name,status:'disabled',why:'quotation not found: '+e.quote});
+    for(const d of e.defects??[])if(!defects.has(d.type))notes.push({name,status:'disabled',why:'unknown defect '+d.type});
+  }
+  return notes;
+}

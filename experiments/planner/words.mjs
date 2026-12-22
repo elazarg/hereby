@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+// Compile an annotator's lines into the record kept beside a book.
+//   words.mjs LINES STRUCTURE.json [--text ENACTED.txt] [--out RECORD.json] [--print he|en|de]
+import {readFileSync,writeFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import {signature,fingerprint,audit,modal} from './contract.mjs';
+import {planner} from './planner.mjs';
+
+const field=s=>s.split(';').map(x=>x.trim());
+export function compile(lines,doc) {
+  const out={nouns:{},values:{},units:{},dates:[],declarations:{}},errors=[];
+  const known=new Map([...doc.inputs,...doc.relations].map(d=>[d.name,d]));
+  lines.split('\n').forEach((line,i)=>{
+    const row=line.replace(/^\s*#.*/,'').trim();
+    if(!row)return;
+    const [head,...cells]=row.split('|').map(s=>s.trim()),[verb,...rest]=head.split(/\s+/u),name=rest.join(' ');
+    const by=Object.fromEntries(cells.filter(c=>/^(he|en|de|quote|defect|subject|bearer|section|role)\b/.test(c)).map(c=>{const [,k,v]=c.match(/^(\S+?):?\s+(.*)$/u)??[c,c,''];return [k,v]}));
+    const bad=why=>errors.push('line '+(i+1)+' · '+why);
+    if(verb==='date')return void out.dates.push(name);
+    if(verb==='noun'||verb==='role') {
+      const entry={};
+      for(const l of ['he','en','de'])if(by[l]) {
+        const [the,a,bare,g]=field(by[l]);
+        if(!the||!a||!bare)return bad('noun needs definite; indefinite; bare');
+        const cases=s=>s.includes('/')?Object.fromEntries(s.split('/').map((x,j)=>[['nom','acc','dat','gen'][j],x.trim()])):s;
+        entry[l]={the:cases(the),a:cases(a),bare,...(g?{g}:{})};
+      }
+      if(verb==='noun'){out.nouns[name]=entry;return}
+      const m=name.match(/^(.*) (\d)$/u);
+      if(!m||!known.has(m[1])||Number(m[2])>known.get(m[1]).roles.length||m[2]==='0')return bad('role needs a declaration and one of its fields');
+      return void((out.roles??={})[name]=entry);
+    }
+    if(verb==='unit'){out.units[name]={he:by.he,en:by.en,de:by.de};return}
+    if(verb==='value'){const [sort,v]=rest;(out.values[sort]??={})[v]={he:by.he,en:by.en,de:by.de};return}
+    if(verb!=='say')return bad('expected noun, value, unit, date or say');
+    const d=known.get(name);
+    if(!d)return bad('no declaration '+name);
+    if(out.declarations[name])return bad('second entry for '+name);
+    const kind=cells[0],entry={signature:signature(d),kind,subject:Number(by.subject??(d.roles.length?1:0))};
+    if(fingerprint(d))entry.fingerprint=fingerprint(d);
+    for(const k of ['quote','bearer','section'])if(by[k])entry[k]=by[k];
+    const wrongs=cells.filter(c=>c.startsWith('defect')).map(c=>c.replace(/^defect:?\s*/u,'').split(/\s*[-–—]\s+/u));
+    if(wrongs.length)entry.defects=wrongs.map(([type,...note])=>({type,note:note.join(' - ')}));
+    for(const l of ['he','en','de']) {
+      if(!by[l])continue;
+      let v=by[l],own={};
+      const m=v.match(/^\(subject (\d)\)\s*/u);
+      if(m){own.subject=Number(m[1]);v=v.slice(m[0].length)}
+      const fixed=v.match(/^\(by ([^)]*?)(?: ([mfn]))?\)\s*/u);
+      if(fixed){own.by={text:fixed[1].includes('/')?Object.fromEntries(fixed[1].split('/').map((x,j)=>[['nom','acc','dat'][j],x.trim()])):fixed[1],g:fixed[2]??'m'};v=v.slice(fixed[0].length)}
+      const [a,b]=field(v),split=s=>l==='de'&&s?.includes(' / ')?s.split(' / '):s;
+      entry[l]=modal.has(kind)?{...own,[kind==='classification'?'as':'to']:a,...(l==='de'&&b?{zu:b}:{})}:{...own,yes:split(a),no:split(b)};
+    }
+    out.declarations[name]=entry;
+  });
+  return {record:out,errors};
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
+  const args=process.argv.slice(2),option=n=>{const i=args.indexOf(n);return i<0?undefined:args.splice(i,2)[1]};
+  const text=option('--text'),target=option('--out'),show=option('--print'),book=option('--book');
+  let doc=JSON.parse(readFileSync(args[1],'utf8'));
+  if(book!==undefined)doc=sampled(doc[Number(book)-1]);
+  const {record,errors}=compile(readFileSync(args[0],'utf8'),doc);
+  const notes=audit(doc,record,text&&readFileSync(text,'utf8'));
+  for(const e of errors)console.error(e);
+  for(const n of notes)console.error(n.name+' · '+n.status+' · '+n.why);
+  const missing=[...doc.inputs,...doc.relations].filter(d=>!record.declarations[d.name]).map(d=>d.name);
+  if(missing.length)console.error('no words for '+missing.join(', '));
+  if(target)writeFileSync(target,JSON.stringify(record,null,1)+'\n');
+  if(show) {
+    const p=planner(doc,record,show);
+    for(const r of doc.relations)if(r.clauses.length){const q=p.provision(r);console.log(p.print(q)??r.name+' declined · '+q.declined);console.log()}
+  }
+  process.exitCode=errors.length||notes.some(n=>n.status==='disabled')?1:0;
+}
+
+// The sample keeps only the drawn provisions and what they call.
+export function sampled(b) {
+  return {inputs:b.declarations.filter(d=>d.input).map(({name,roles})=>({name,roles,mode:'open'})),
+    relations:b.declarations.filter(d=>!d.input).map(d=>b.provisions.find(p=>p.name===d.name)??{name:d.name,roles:d.roles,coverage:null,clauses:[]}),
+    types:{categories:[],domains:[],sorts:[]}};
+}

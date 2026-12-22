@@ -1,0 +1,64 @@
+// Can two different rules print the same words? Generate small rules over
+// a vocabulary chosen to mislead, including a name with "and" inside it.
+import assert from 'node:assert/strict';
+import {planner,normal} from './planner.mjs';
+const roles=[['p','Person'],['q','Person'],['h','House'],['n','Days']];
+const inputs=[['owns',['Person','House']],['met',['Person','Person']],['open',['House']],['wait',['House','Days']],['war',[]],['old and tall',['Person']],['old',['Person']],['tall',['Person']]]
+  .map(([name,s])=>({name,mode:'open',roles:s.map(x=>['',x])}));
+const sig=(n,s)=>'input('+s.join(',')+')';
+const words={
+  owns:[2,1,{yes:'owns {2}',no:'does not own {2}'},{yes:['besitzt','{2:acc}'],no:['besitzt','{2:acc} nicht']},{yes:'מחזיק ב־{2}',no:'אינו מחזיק ב־{2}'}],
+  met:[2,1,{yes:'met {2}',no:'did not meet {2}'},{yes:['traf','{2:acc}'],no:['traf','{2:acc} nicht']},{yes:'פגש את {2}',no:'לא פגש את {2}'}],
+  open:[1,1,{yes:'is open',no:'is not open'},{yes:['ist','offen'],no:['ist','nicht offen']},{yes:'פתוח',no:'אינו פתוח'}],
+  wait:[2,1,{yes:'was empty for {2}',no:'was not empty for {2}'},{yes:['war','für {2:acc} leer'],no:['war','nicht für {2:acc} leer']},{yes:'עמד ריק במשך {2}',no:'לא עמד ריק במשך {2}'}],
+  war:[0,0,{yes:'there is a war',no:'there is no war'},{yes:['herrscht','Krieg'],no:['herrscht','kein Krieg']},{yes:'יש מלחמה',no:'אין מלחמה'}],
+  'old and tall':[1,1,{yes:'is old and is tall',no:'is not old and is tall'},{yes:['ist','alt und groß'],no:['ist','nicht alt und groß']},{yes:'זקן וגם גבוה',no:'אינו זקן וגם גבוה'}],
+  old:[1,1,{yes:'is old',no:'is not old'},{yes:['ist','alt'],no:['ist','nicht alt']},{yes:'זקן',no:'אינו זקן'}],
+  tall:[1,1,{yes:'is tall',no:'is not tall'},{yes:['ist','groß'],no:['ist','nicht groß']},{yes:'גבוה',no:'אינו גבוה'}]};
+const contract={units:{Days:{en:'days',he:'ימים',de:'Tage'}},
+  nouns:{Person:{en:{the:'the person',a:'a person',bare:'person'},he:{the:'האדם',a:'אדם',bare:'אדם',g:'m'},de:{the:{nom:'der Mensch',acc:'den Menschen',dat:'dem Menschen'},a:{nom:'ein Mensch',acc:'einen Menschen',dat:'einem Menschen'},bare:'Mensch',g:'m'}},
+    House:{en:{the:'the house',a:'a house',bare:'house'},he:{the:'הבית',a:'בית',bare:'בית',g:'m'},de:{the:'das Haus',a:'ein Haus',bare:'Haus',g:'n'}},
+    Days:{en:{the:'the period',a:'a period',bare:'period'},he:{the:'התקופה',a:'תקופה',bare:'תקופה',g:'f'},de:{the:'die Frist',a:'eine Frist',bare:'Frist',g:'f'}}},
+  declarations:Object.fromEntries(inputs.map(d=>{const [,s,en,de,he]=words[d.name];return [d.name,{signature:sig(d.name,d.roles.map(r=>r[1])),kind:'state',subject:s,en,de,he}]}))};
+let seed=Number(process.argv[3]??7);
+// mulberry32. A short cycle would repeat a handful of rules.
+const rnd=n=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)%n};
+const v=(s,env)=>{const c=env.filter(r=>r[1]===s);return ['role',c[rnd(c.length)][0]]};
+let fresh=0;
+function tree(depth,env) {
+  const k=depth?rnd(12):rnd(5);
+  if(k<4){const [name,s]=[inputs[rnd(inputs.length)]].map(d=>[d.name,d.roles.map(r=>r[1])])[0];const c=['call',name,s.map(x=>v(x,env))];return rnd(3)?c:['not',c]}
+  if(k===4)return ['compare',['≥','≤'][rnd(2)],v('Days',env),['value',String(3+rnd(2))]];
+  if(k===11&&fresh<2){const name='x'+(++fresh),s=['Person','House'][rnd(2)],t=['some',name,s,tree(depth-1,[...env,[name,s]])];return rnd(2)?t:['not',t]}
+  if(k===9&&fresh<2){const name='x'+(++fresh),t=[['every',name,'Person'],['count',name,'House']][rnd(2)],b=tree(depth-1,[...env,[name,t[2]]]);
+    const y=[...t,b];return t[0]==='count'?['compare',['≥','<','='][rnd(3)],y,['value',String(1+rnd(2))]]:rnd(2)?y:['not',y]}
+  const op=k%2?'and':'or';const t=[op,tree(depth-1,env),tree(depth-1,env)];
+  return k===10?['not',t]:t;
+}
+const total=Number(process.argv[2]??1500),counts={};
+for(const language of ['en','he','de']) {
+  const seen=new Map();let printed=0,declined=0,refused=0;
+  const doc={inputs,relations:[{name:'result',roles,clauses:[]}],types:{}};
+  const P=planner(doc,contract,language);
+  for(let i=0;i<total;i++) {
+    fresh=0;
+    const body=tree(3,roles),rule={name:'result',roles,clauses:[{label:'a',witnesses:[],body}]};
+    const p=P.provision(rule),t=P.print(p);
+    if(!t){declined++;continue}
+    printed++;
+    // Local names are not visible, so compare up to renaming.
+    const names=new Map(),shape=JSON.stringify(normal(body)).replace(/"x\d"/g,x=>names.get(x)??(names.set(x,'"y'+names.size+'"'),names.get(x)));
+    const flat=t.replace(/\s+/g,' ');
+    if(seen.has(flat))assert.equal(seen.get(flat),shape,language+'\n'+t);
+    seen.set(flat,shape);
+  }
+  counts[language]={printed,declined,distinct:seen.size};
+}
+console.log("ok "+JSON.stringify(counts));
+// The check is what separates these two. One has "and" inside a name.
+const pair=[['call','old and tall',[['role','p']]],['and',['call','old',[['role','p']]],['call','tall',[['role','p']]]]];
+const words2=check=>pair.map(body=>{const P=planner({inputs,relations:[{name:'result',roles,clauses:[]}],types:{}},contract,'en',{check});
+  return P.print(P.provision({name:'result',roles,clauses:[{label:'a',witnesses:[],body}]}))});
+const [a,b]=words2(false),[c,d]=words2(true);
+assert.equal(a,b);assert.notEqual(c,d);
+console.log('ok  the recognizer separates\n    '+c+'\n    '+d);

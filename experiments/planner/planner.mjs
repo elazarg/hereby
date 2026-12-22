@@ -289,7 +289,13 @@ export function planner(doc,contract,language,{check=true}={}) {
   const leadsAt=(s,at)=>[g.all,g.any,g.none,g.notall].some(t=>s.startsWith(t,at));
   const leadsList=t=>[g.all,g.any,g.none,g.notall].includes(t);
   const clipped=s=>g.clip&&s.endsWith(g.clip)?s.slice(0,-g.clip.length):s;
-  function opening(lead,v,{test,limit,words,one}={},scope=[],order='main') {
+  function opening(lead,v,options={},scope=[],order='main') {
+    if(options.limit)return introduce(lead,v,options,scope,order);
+    const id='opening'+[lead,v.id,order,options.test,options.words,options.one].join('|');
+    if(!cache.has(id))cache.set(id,introduce(lead,v,options,scope,order));
+    return cache.get(id);
+  }
+  function introduce(lead,v,{test,limit,words,one},scope,order) {
     const n=words??(limit&&term(limit,scope)),counted=n!==undefined,name=v.unique?v.noun.bare:g.bare?.(kase(v.a,'nom'))??kase(v.a,'nom'),single=one??limit?.[1]==='1';
     const again=v.again&&!counted?' ('+(g.again[v.noun.g]??g.again.m)+')':'';
     // "Every second person" would mean every other person.
@@ -382,10 +388,12 @@ export function planner(doc,contract,language,{check=true}={}) {
   // The constant before a blank, without a prefix that merges into it.
   const stem=s=>{const m=language==='he'?s.match(/^([\s\S]*?)((?:^|(?<=[\s(]))[^\s(]*־)$/u):null;return m?[m[1],m[2]]:[s,'']};
   let cache=new Map();
+  const mark=/ \d+(?:\.\d+)*\) /u;
   function look(s,scope,order) {
     const id=order+scope.map(v=>v.id).join()+'|'+s;
     if(cache.has(id))return cache.get(id);
     const out={full:[],gapped:[]};cache.set(id,out);
+    if(mark.test(s))return out; // one test never spans a list item
     const add=(gap,x)=>{const to=out[gap?'gapped':'full'],k=key(x);if(!to.some(y=>key(y)===k))to.push(x)};
     // One declaration: fill its blanks from left to right.
     const fill=(name,plain)=>{
@@ -538,7 +546,8 @@ export function planner(doc,contract,language,{check=true}={}) {
     const out=[];
     const read=(t,prev)=>{const r=look(t,scope,order);return [...r.full,...(prev&&lends(prev,scope,order)?r.gapped.filter(x=>same(subjectOf(x),subjectOf(prev))):[])]};
     (function step(rest,xs){
-      for(let at=rest.indexOf(joiner);at>=0;at=rest.indexOf(joiner,at+1)) {
+      const edge=mark.exec(rest)?.index??Infinity;
+      for(let at=rest.indexOf(joiner);at>=0&&at<=edge;at=rest.indexOf(joiner,at+1)) {
         const tail=rest.slice(at+joiner.length);
         for(const x of read(rest.slice(0,at),xs.at(-1))) {
           for(const y of read(tail,x))out.push([...xs,x,y]);
@@ -546,7 +555,7 @@ export function planner(doc,contract,language,{check=true}={}) {
             for(const y of parse(tail,scope,order,path))out.push([...xs,x,y]);
         }
       }
-      for(let at=rest.indexOf(g.comma);at>=0;at=rest.indexOf(g.comma,at+1))
+      for(let at=rest.indexOf(g.comma);at>=0&&at<=edge;at=rest.indexOf(g.comma,at+1))
         for(const x of read(rest.slice(0,at),xs.at(-1)))step(rest.slice(at+g.comma.length),[...xs,x]);
     })(s,[]);
     return out;

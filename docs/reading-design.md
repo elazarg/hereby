@@ -498,6 +498,13 @@ What this changed in the design:
 * **The model's own furniture must not show.** A book that hangs every
   fact on one “case” made each passage open with “as regards the matter”.
   The case is now named only if there are two.
+* **Dates and amounts need a grammar of their own.** A rule often names
+  a date in one test and limits it in the next. Listed separately, “the
+  hearing was set for the date” is nothing a reader can judge. A date
+  that exists only to be compared now joins its test: “occurred on a day
+  after 5 February 1988”. A date that the heading also mentions keeps its
+  name: “was set for the date, which is 1 December 2026 or later”. This
+  works in Hebrew and English. German still lists the two parts.
 * **Vague sorts caused half of the serious wording errors.** “The item”
   tempts an annotator to invent a noun. Ask for a noun in each rule.
 * **Writing the words raises good questions about the rules.** Annotators

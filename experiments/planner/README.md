@@ -53,6 +53,8 @@ summary and what it changed. Details that matter for rerunning:
 
   The Hebrew runs of the first three forms follow a correction that the
   earlier Hebrew runs prompted. The English runs came before it. Those gave 27 and 29, 30 and 28, 15 and 15.
+  All runs came before dates and amounts were joined to their tests. One
+  altered rule then split a date from its limit, so it was not a fair item.
   The reader must be allowed a line of working. Asked for bare
   answers it did no better than chance on the fluent form.
 - **Wording.** Claude Fable compared every entry with the enacted text.

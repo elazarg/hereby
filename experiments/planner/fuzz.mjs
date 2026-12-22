@@ -39,12 +39,15 @@ function tree(depth,env) {
 // Totals, versions of the facts and single grounds.
 let wide=false;
 function special(depth,env) {
-  const own=(s,f)=>{const n='x'+(++fresh);return f(n,[...env,[n,s]])},test=['≥','<','='][rnd(3)],k=rnd(5),flip=x=>rnd(3)?x:['not',x];
+  const own=(s,f)=>{const n='x'+(++fresh);return f(n,[...env,[n,s]])},test=['≥','<','='][rnd(3)],k=rnd(7),flip=x=>rnd(3)?x:['not',x];
   const calls=()=>Array.from({length:1+rnd(2)},()=>{let c;do c=tree(0,env);while(c[0]!=='call');return c});
   const count=()=>own(['Person','House'][rnd(2)],(n,e)=>['count',n,e.at(-1)[1],tree(depth-1,e)]);
   if(k===0){const c=count(),n=['size',['Person','House'][rnd(2)]];return flip(['compare',test,['mul',['value','2'],c],n])}
   if(k===1)return flip(own('Days',(n,e)=>['compare',test,['sum',[],[n,'Days'],tree(depth-1,e)],v('Days',env)]));
   if(k===2)return flip(own('House',(h,e)=>{const n='x'+(++fresh);return ['compare',test,['sum',[[h,'House']],[n,'Days'],tree(depth-1,[...e,[n,'Days']])],['value',String(3+rnd(2))]]}));
+  // A period that is only compared, and one of the heading that is set first.
+  if(k===5)return flip(own('Days',(n,e)=>['some',n,'Days',['and',['call','wait',[v('House',env),['role',n]]],['compare',['≥','≤','>','<','='][rnd(5)],['role',n],rnd(3)?['value',String(3+rnd(2))]:v('Days',env)]]]));
+  if(k===6)return ['and',['call','wait',[v('House',env),['role','n']]],['compare',test,['role','n'],['value',String(3+rnd(2))]]];
   if(k===3)return flip(['applies',['Main','Second'][rnd(2)],calls()[0]]);
   return flip(['across',!!rnd(2),rnd(2)?calls():null,tree(depth-1,env),rnd(2)?calls().map(a=>[a,rnd(2)?a:calls()[0]]):[]]);
 }

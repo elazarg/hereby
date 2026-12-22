@@ -10,6 +10,9 @@ const same=x=>[x,x];
 const by=(g,m,f,n=m)=>g==='f'?f:g==='n'?n:m;
 
 export const english={
+  which:', which ',
+  range:{'≥':'at least {b}','≤':'at most {b}','>':'more than {b}','<':'less than {b}'},
+  when:{'≥':'{b} or later','≤':'{b} or earlier','>':'{a} after {b}','<':'{a} before {b}'},
   letters:'ABCDEFGH',where:', where:',stands:' is ',applies:['on the ground “{n}” alone, the rule supports this: ','on the ground “{n}” alone, the rule does not support this: '],
   total:{count:'the number of different cases of {bare} such that ',size:'the total number of different cases of {bare}',each:'the sum of every different {bare} such that ',sum:'the sum of {v}, counted once for every different combination of ',over:' such that '},
   across:{lead:['in every version of the facts allowed here, the last item holds:','not in every version of the facts allowed here does the last item hold:','in at least one version of the facts allowed here, the last item holds:','in no version of the facts allowed here does the last item hold:'],
@@ -40,6 +43,9 @@ export const english={
 };
 const ordinals=[['הראשון','הראשונה'],['השני','השנייה'],['השלישי','השלישית'],['הרביעי','הרביעית'],['החמישי','החמישית'],['השישי','השישית'],['השביעי','השביעית'],['השמיני','השמינית']];
 export const hebrew={
+  which:', ש',
+  range:{'≥':'לפחות {b}','≤':'לכל היותר {b}','>':'יותר מ־{b}','<':'פחות מ־{b}'},
+  when:{'≥':'{b} או מאוחר יותר','≤':'{b} או מוקדם יותר','>':'{a} שאחרי {b}','<':'{a} שלפני {b}'},
   letters:'אבגדהוזח',where:', כאשר:',stands:' הוא ',applies:['על יסוד הנימוק ״{n}״ לבדו, הכלל תומך בכך: ','על יסוד הנימוק ״{n}״ לבדו, הכלל אינו תומך בכך: '],
   total:{count:'מספר המקרים השונים של {bare} שלגביהם מתקיים: ',size:'המספר הכולל של המקרים השונים של {bare}',each:'סכום כל הערכים השונים של {bare} שלגביהם מתקיים: ',sum:'הסכום של {v}, שנספר פעם אחת לכל צירוף שונה של ',over:' שלגביו מתקיים: '},
   across:{lead:['בכל גרסה של העובדות המותרת כאן, הפריט האחרון מתקיים:','לא בכל גרסה של העובדות המותרת כאן הפריט האחרון מתקיים:','לפחות בגרסה אחת של העובדות המותרת כאן, הפריט האחרון מתקיים:','באף גרסה של העובדות המותרת כאן הפריט האחרון אינו מתקיים:'],

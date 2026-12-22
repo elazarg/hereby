@@ -91,6 +91,20 @@ console.log('ok  "the Law applies" gives its date, if there can be only one');
 const seller={inputs:{p:'M',q:'M'},heading:{x:'M'},words:noun('M','matter')+'say p|state|context 1|subject 0|en (about the seller) is a dealer; is not a dealer\nsay q|state|context 1|subject 0|en (about the seller) sells cars; does not sell cars'};
 assert.match(say(and(call('p',x),call('q',x)),seller).text,/if the seller is a dealer and sells cars\.$/);
 console.log('ok  a subject inside the words is said once');
+// A date that is there only to be compared needs no introduction. The
+// date of the heading does, and its test stays in the same sentence.
+const heard={inputs:{set:'PT',late:'P'},words:noun('P','hearing')+noun('T','date')+'date T\nsay set|event|en was set for {2}; was not set for {2}\nsay late|state|en is late; is not late'};
+const day=role('d'),fixed=call('set',x,day),after=(op,n=20261201)=>['compare',op,day,value(n)],some=b=>['some','d','T',b];
+const local={...heard,heading:{x:'P'}},given={...heard,heading:{x:'P',d:'T'}};
+for(const [op,words] of [['≥','1 December 2026 or later'],['≤','1 December 2026 or earlier'],['>','a date after 1 December 2026'],['<','a date before 1 December 2026']])
+  assert.match(say(some(and(fixed,after(op))),local).text,new RegExp('if the hearing was set for '+words+'\\.$'));
+assert.match(say(not(some(and(fixed,after('≥')))),local).text,/was not set for 1 December 2026 or later\.$/);
+assert.match(say(some(and(and(fixed,after('≥')),call('late',x))),local).text,/if the hearing was set for 1 December 2026 or later and is late\.$/);
+assert.match(say(some(and(fixed,['or',after('≥'),call('late',x)])),local).text,/there is a date such that/);
+assert.match(say(and(fixed,after('≥')),given).text,/was set for the date, which is 1 December 2026 or later\.$/);
+assert.match(say(['or',and(fixed,after('≥')),call('late',x)],given).text,/1\) the hearing was set for the date, which is 1 December 2026 or later\n/);
+assert.match(say(call('set',x,value(20261201)),local).text,/if the hearing was set for 1 December 2026\.$/); // not a quoted name
+console.log('ok  a date is compared in the words that mention it');
 const board={inputs:{p:'P',q:'P'},heading:head,words:noun('P','board')+'say p|permission|quote may|en meet\nsay q|state|en requires notice'};
 assert.match(say(and(not(call('p',x)),call('q',x)),board).text,/and the board requires notice/);
 console.log('ok  a denied permission does not lend its subject');

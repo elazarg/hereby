@@ -21,6 +21,20 @@ const edits={
   connective:x=>logic(x)?[[x[0]==='and'?'or':'and',x[1],x[2]]]:[],
   denial:x=>x[0]==='not'?[x[1]]:x[0]==='call'?[['not',x]]:[],
 };
+// "The hearing was set for the date" only says which date is meant. An
+// edit that parts it from the test of that date leaves two halves that
+// nobody can judge.
+const flat2=x=>x[0]==='and'?[...flat2(x[1]),...flat2(x[2])]:[x];
+function loose(x,set=new Set(),out=new Set()) {
+  if(x[0]==='and') {
+    const ps=flat2(x),own=new Set(set);
+    for(const p of ps)if(p[0]==='call')for(const a of p[2])if(a[0]==='role')own.add(a[1]);
+    for(const p of ps)if(p[0]!=='call')loose(p,own,out);
+  } else if(x[0]==='compare'){for(const y of [x[2],x[3]])if(y[0]==='role'&&!set.has(y[1]))out.add(y[1])}
+  else for(const y of x.slice(1))if(Array.isArray(y)&&typeof y[0]==='string')loose(y,set,out);
+  return out;
+}
+const sensible=(before,after)=>{const was=loose(before);return [...loose(after)].every(v=>was.has(v))};
 function variants(x,edit) {
   const here=edits[edit](x);
   if(x[0]==='not'&&edit==='denial')return here;
@@ -54,7 +68,7 @@ for(const {book,doc,record,provisions} of books)for(const name of provisions) {
   const make=body=>({...original,coverage:null,clauses:[{...clause,body}]});
   const p=planner(doc,record,language);
   for(const edit of Object.keys(edits)) {
-    const choices=variants(clause.body,edit);
+    const choices=variants(clause.body,edit).filter(b=>sensible(clause.body,b));
     let made=null;
     for(let t=0;t<30&&choices.length&&!made;t++) {
       const [body]=choices.splice(rnd(choices.length),1),pair=[clause.body,body].map(make);

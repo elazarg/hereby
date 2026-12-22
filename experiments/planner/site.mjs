@@ -83,7 +83,7 @@ const whole=marks.map((m,i)=>{
 
 // --- 3. Tell two rules apart --------------------------------------------
 // [collection, position of the pair, which of its rules to show]
-const pick=[['car',12,0],['car',9,1],['unseen',20,1],['car',13,0],['unseen',6,0],['car',3,1],['unseen',30,1],['car',26,1]];
+const pick=[['car',12,0],['car',9,1],['unseen',20,1],['car',13,0],['unseen',6,0],['car',3,1],['unseen',30,0],['car',26,1]];
 const made=Object.fromEntries(['he','en'].map(l=>[l,{car:pairs(l,[{...car,provisions:json('whole.json')[0].provisions.map(p=>p.name)}]),unseen:pairs(l,unseen.map(load))}]));
 const title=b=>b.replaceAll('-',' '),names={'חוק-מכירת-רכב-משומש-זכאות-למידע-וגילוי-נאות':'Used Vehicle Sale Law','חוק-חתימה-אלקטרונית':'Electronic Signature Law','חוק-השומרים':'Bailees Law','חוק-שחרור-על-תנאי-ממאסר':'Conditional Release from Prison Law','חוק-השימוש-בהיפנוזה':'Use of Hypnosis Law'};
 const yes={he:['כן','לא'],en:['Yes','No']};

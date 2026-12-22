@@ -49,6 +49,9 @@ say נעילה | prohibition | he (subject 0) להעביר את {1} | en be tran
   gives a value its own name, so a rule can say "the date in question is
   6 December 2008 or later". It works only if the book assumes that each
   case has exactly one such value.
+* Put a date or an amount **last** in the words, "was set for {2}". The
+  program can then write "was set for 1 December 2026 or later". With
+  words after it, the date and its limit become two separate items.
 * An `applicability` phrase such as "this Law applies" tells the reader
   nothing they can check. If its rule is one test of a named value, the
   program prints the test in its place.

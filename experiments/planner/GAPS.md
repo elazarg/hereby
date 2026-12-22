@@ -30,3 +30,20 @@ Four hold, eight are false alarms and five can be argued either way.
 
 Most false alarms came from reading one rule alone. Show an annotator
 the definitions a rule calls, and the amending law if its title cites one.
+
+## What a fuller model showed
+
+Sections 1 to 3 of the used-car law were rewritten with people, vehicles,
+items and dates in the rules (`model/`). A reader without our notes then
+compared the copy with the statute. These points are the same in the
+published rules, where one “case” hid them. We have not settled them.
+
+* A garage must keep information for seven years “from the day of the
+  repair”. The rules do not say that the information is about that repair,
+  or that the garage ever had it.
+* If both a repair and a later receipt start the seven years, each starts
+  a period of its own. The statute says “or”.
+* The rules do not ask whether the vehicle was a used vehicle when it was
+  bought.
+* The meaning of “information” for an insurer replaces the general one.
+  The statute could also be read as adding to it.

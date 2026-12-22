@@ -4,6 +4,25 @@ You get a few rules from a statute, every declaration they call and the
 sections they cite. Write one `say` line per declaration. The program
 builds the sentences. You never write a whole provision.
 
+**The first rule: a sentence may not tell the reader anything that its
+rule could not answer.** Who, to whom, what, when, how much and under
+what condition have to come from the rule. If a sentence reads badly
+without them, report what the rule lacks (`defect hidden participant`).
+Do not repair it in the phrase. The section helps you understand a
+name. It is not a source of details to add.
+
+* A phrase states one relation between its fields: “bought {2}”, “holds
+  {2}”, “keep {2} for {3} from {4}”.
+* A thing that two phrases mention must be a field. “The vehicle” in two
+  phrases is one vehicle to the reader, and the rule does not know that.
+* A conclusion has no amount or condition of its own.
+* An input is a question for somebody outside. It may be long if the
+  question really is: “indicates the condition and working order of {2}”.
+  Split it only if this law, or a rule that uses it, depends on a part.
+
+`node screen.mjs WORDS STRUCTURE.json --list` finds suspects. Clear them
+before you work on style. Compare styles only among sentences that pass.
+
 **Read the cited section first.** A name like "annual publication" may
 stand for a duty, a deadline or a finding. The section decides.
 

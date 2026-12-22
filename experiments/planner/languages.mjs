@@ -50,6 +50,9 @@ export const english={
 const ordinals=[['הראשון','הראשונה'],['השני','השנייה'],['השלישי','השלישית'],['הרביעי','הרביעית'],['החמישי','החמישית'],['השישי','השישית'],['השביעי','השביעית'],['השמיני','השמינית']];
 export const hebrew={
   define:{statute:'״{t}״ – ',ours:'בכללים אלה, ״{t}״ – ',name:s=>s,rel:'ש',and:' ו',or:' או ',which:g=>g==='f'?' שלגביה מתקיים: ':' שלגביו מתקיים: ',are:'{x} הם:'},
+  // The object marker stands only before something definite. After a
+  // prefix that swallows the article, "in a" and "in the" look alike.
+  indefinite:(f,k,gender)=>f.replace(new RegExp('את (?=\\{'+k+'[:}])'),'').replace(new RegExp('(?<=(?:^|\\s)[ו]?[בכל]־)(\\{'+k+'(?::\\w+)?\\})'),'$1 '+by(gender,'כלשהו','כלשהי')),
   isa:(t,g)=>[by(g,'הוא ','היא ')+t,by(g,'אינו ','אינה ')+t],allmet:x=>[x+' התקיימו','לא כל '+x+' התקיימו'],
   govern:{to:' עד ',and:' ו־',then:['רק אז חל כלל {n}.','רק אז חלים כללים {n}.'],when:['כלל {n} חל רק אם ','כללים {n} חלים רק אם ']},
   which:', ש',

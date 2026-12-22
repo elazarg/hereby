@@ -100,7 +100,7 @@ for(const [op,words] of [['≥','1 December 2026 or later'],['≤','1 December 2
   assert.match(say(some(and(fixed,after(op))),local).text,new RegExp('if the hearing was set for '+words+'\\.$'));
 assert.match(say(not(some(and(fixed,after('≥')))),local).text,/was not set for 1 December 2026 or later\.$/);
 assert.match(say(some(and(and(fixed,after('≥')),call('late',x))),local).text,/if the hearing was set for 1 December 2026 or later and is late\.$/);
-assert.match(say(some(and(fixed,['or',after('≥'),call('late',x)])),local).text,/there is a date such that/);
+assert.match(say(some(and(fixed,['or',after('≥'),call('late',x)])),local).text,/1\) the hearing was set for a date\n  2\) the date is 1 December 2026 or later or the hearing is late/);
 assert.match(say(and(fixed,after('≥')),given).text,/was set for the date, which is 1 December 2026 or later\.$/);
 assert.match(say(['or',and(fixed,after('≥')),call('late',x)],given).text,/1\) the hearing was set for the date, which is 1 December 2026 or later\n/);
 assert.match(say(call('set',x,value(20261201)),local).text,/if the hearing was set for 1 December 2026\.$/); // not a quoted name
@@ -115,5 +115,6 @@ const employed={inputs:{p:'P',q:'P'},heading:head,coverage:call('q',x),words:'ro
 assert.doesNotMatch(say(call('p',x),employed).text.split('\n')[0],/employee/);
 console.log('ok  the scope sentence does not presume what the rule tests');
 const w={inputs:{p:'P'},witnesses:[['x','P']],words:noun('P','person')+'say p|event|en signed'},pages=['A','B'].map(label=>say(call('p',x),{...w,label}).page);
-assert.notEqual(pages[0],pages[1]);assert.match(pages[0],/data-node="r0\.c0\.w\.0">there is a person/);
+assert.notEqual(pages[0],pages[1]);assert.match(pages[0],/data-node="r0\.c0\.body">a person signed/);
+const none=say(['or',call('p',x),not(call('p',x))],{...w,label:'A'}).page;assert.match(none,/data-node="r0\.c0\.w\.0">there is a person/);
 console.log('ok  a ground keeps its label and a witness its own link');

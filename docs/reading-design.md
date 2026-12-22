@@ -524,6 +524,17 @@ What this changed in the design:
   check covers what joins them. The page now shows each rule beside its
   sentence with those phrases marked, so a phrase that says more than
   its rule can be seen.
+* **A good sentence can hide a poor rule.** Annotators read the statute
+  first, so what a rule lacked was copied into its phrase, and the check
+  cannot see inside a phrase. The order is now fixed: a sentence may not
+  tell the reader anything its rule could not answer, and only sentences
+  that pass are compared for style. An input is a question for somebody
+  outside, so its phrase may be as complex as that question.
+* **Better rules made better sentences.** With people, vehicles and dates
+  in the rules, short phrases and four general constructions gave “The
+  buyer is entitled to receive the information from the holder if the
+  buyer bought a used vehicle …”. No phrase says so. The text also shows
+  what the rule leaves open, such as which repair starts the seven years.
 * **Compiling is not reviewing.** The words were compiled again for each
   edition, and their fingerprints with them, so a changed unit or a
   permission turned prohibition went unnoticed. A lock beside the words

@@ -59,15 +59,15 @@ footer{margin-top:4rem;border-top:1px solid #cfd3cc;padding-top:1rem;color:#5460
 <main>
 <div lang="en">
 <h1>Read the rule, then check it</h1>
-<p class="lead">Hereby stores legal rules in a form a computer can apply. A program then prints each rule as a sentence. It accepts a sentence only if the words can be read in exactly one way, and that way is the rule.</p>
+<p class="lead">Hereby stores legal rules in a form a computer can apply. A program then prints each rule as a sentence. It joins phrases that were written in advance, and accepts a sentence only if the joined words lead back to the rule and to no other. It cannot tell whether a phrase says more than the rule knows. <a href="#model">That needs a check of its own</a>.</p>
 <p class="lead">That leaves two questions a program cannot answer. Do people understand the sentences? Do the rules match the law? You need no legal training to help with either. Compare what you read here and say where it goes wrong.</p>
-<nav aria-label="On this page"><ul><li><a href="#stages">From statute to sentence</a></li><li><a href="#law">A whole law</a></li><li><a href="#quiz">Try it yourself</a></li><li><a href="#numbers">Why the numbers</a></li><li><a href="#check">What the check catches</a></li><li><a href="#game">Three languages</a></li><li><a href="#gaps">Possible mistakes</a></li><li><a href="#results">Results so far</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#stages">From statute to sentence</a></li><li><a href="#law">A whole law</a></li><li><a href="#model">Does the rule know that?</a></li><li><a href="#quiz">Try it yourself</a></li><li><a href="#numbers">Why the numbers</a></li><li><a href="#check">What the check catches</a></li><li><a href="#game">Three languages</a></li><li><a href="#gaps">Possible mistakes</a></li><li><a href="#results">Results so far</a></li></ul></nav>
 </div>
 <div lang="he">
 <h1>קראו את הכלל ובדקו אותו</h1>
-<p class="lead">ב־<bdi>Hereby</bdi> כללים משפטיים נשמרים בצורה שמחשב יכול להפעיל. תוכנה מדפיסה כל כלל כמשפט. היא מקבלת משפט רק אם אפשר לקרוא אותו בדרך אחת בלבד, והדרך הזאת היא הכלל עצמו.</p>
+<p class="lead">ב־<bdi>Hereby</bdi> כללים משפטיים נשמרים בצורה שמחשב יכול להפעיל. תוכנה מדפיסה כל כלל כמשפט. היא מחברת ביטויים שנכתבו מראש, ומקבלת משפט רק אם המילים המחוברות מובילות בחזרה אל הכלל ולא אל כלל אחר. היא לא יודעת אם ביטוי אומר יותר ממה שהכלל יודע. <a href="#model">לזה דרושה בדיקה נפרדת</a>.</p>
 <p class="lead">נשארות שתי שאלות שתוכנה אינה יכולה לענות עליהן. האם אנשים מבינים את המשפטים? האם הכללים תואמים את החוק? לא צריך השכלה משפטית כדי לעזור. השוו בין הנוסחים וספרו לנו איפה טעינו.</p>
-<nav aria-label="בדף הזה"><ul><li><a href="#stages">מהחוק אל המשפט</a></li><li><a href="#law">חוק שלם</a></li><li><a href="#quiz">נסו בעצמכם</a></li><li><a href="#numbers">למה המספרים</a></li><li><a href="#check">מה הבדיקה תופסת</a></li><li><a href="#game">שלוש שפות</a></li><li><a href="#gaps">טעויות אפשריות</a></li><li><a href="#results">התוצאות עד כה</a></li></ul></nav>
+<nav aria-label="בדף הזה"><ul><li><a href="#stages">מהחוק אל המשפט</a></li><li><a href="#law">חוק שלם</a></li><li><a href="#model">האם הכלל יודע את זה?</a></li><li><a href="#quiz">נסו בעצמכם</a></li><li><a href="#numbers">למה המספרים</a></li><li><a href="#check">מה הבדיקה תופסת</a></li><li><a href="#game">שלוש שפות</a></li><li><a href="#gaps">טעויות אפשריות</a></li><li><a href="#results">התוצאות עד כה</a></li></ul></nav>
 </div>
 
 <section id="stages">
@@ -83,6 +83,12 @@ footer{margin-top:4rem;border-top:1px solid #cfd3cc;padding-top:1rem;color:#5460
 <div lang="en"><h2>A whole law beside its sentences</h2><p>The Hebrew text is the Used Vehicle Sale (Right to Information and Proper Disclosure) Law, 2008. The sentences are printed from our rules. A dotted line marks a condition that another rule defines. Select it to see that rule. Open “How this was made” to see the rule itself and which words were written in advance. That is {{share.en}}% of the letters here. The program supplies the order, the grouping, the grammar and the check, so a mistake inside a shaded phrase is one it cannot catch. As in the statute, the rules at the end say from what date the others apply. Do the two sides say the same thing?</p></div>
 <div lang="he"><h2>חוק שלם לצד המשפטים</h2><p>בצד אחד נוסח חוק מכירת רכב משומש (זכאות למידע וגילוי נאות), התשס״ח–2008. בצד השני המשפטים שהודפסו מהכללים שלנו. קו מנוקד מסמן תנאי שכלל אחר מגדיר. לחצו עליו כדי לראות את הכלל. פתחו את ״איך נוצר המשפט״ כדי לראות את הכלל עצמו ואילו מילים נכתבו מראש. אלה {{share.he}}% מהאותיות כאן. התוכנה מוסיפה את הסדר, את הקיבוץ, את הדקדוק ואת הבדיקה, ולכן טעות בתוך ביטוי מסומן היא טעות שהיא לא יכולה לתפוס. כמו בחוק עצמו, הכללים שבסוף קובעים מאיזה מועד חלים האחרים. האם שני הצדדים אומרים אותו דבר?</p></div>
 {{whole}}
+</section>
+
+<section id="model">
+<div lang="en"><h2>Does the rule know that?</h2><p>The sentences above mention a buyer, a garage and an insurer. The rules behind them know none of these. They hold yes-or-no facts about one “case”, and the phrases supply the rest. A sentence should not tell you anything that its rule could not answer.</p><p>A simple screen looks for things that several phrases mention and no rule knows. It flags {{copy.flagged}} of the {{copy.phrases}} phrases in this law. So we rewrote sections 1 to 3 in an experimental copy, where every person, vehicle, item of information and date is something the rules know. Each phrase now states one relation, such as “bought” or “holds”. The program works out how to join them.</p><p>Both versions give the same answers wherever both can answer. We compared all 196,608 of those answers. Only the copy can say what a garage and an insurer each owe when both are involved.</p></div>
+<div lang="he"><h2>האם הכלל יודע את זה?</h2><p>המשפטים שלמעלה מזכירים רוכש, מוסך ומבטח. הכללים שמאחוריהם לא מכירים אף אחד מהם. יש בהם עובדות של כן ולא על ״מקרה״ אחד, ואת השאר מוסיפים הביטויים. משפט לא צריך לספר דבר שהכלל שלו לא יכול לענות עליו.</p><p>בדיקה פשוטה מחפשת דברים שכמה ביטויים מזכירים ושום כלל לא מכיר. היא מסמנת {{copy.flagged}} מתוך {{copy.phrases}} הביטויים בחוק הזה. לכן כתבנו מחדש את סעיפים 1 עד 3 בעותק ניסיוני, שבו הכללים מכירים כל אדם, רכב, פריט מידע ומועד. כל ביטוי אומר עכשיו קשר אחד, כמו ״רכש״ או ״מחזיק״. התוכנה קובעת איך לחבר אותם.</p><p>שני הנוסחים נותנים אותן תשובות בכל מקום ששניהם יכולים לענות. השווינו את כל 196,608 התשובות האלה. רק העותק יכול לומר מה חייב המוסך ומה חייב המבטח כששניהם מעורבים.</p></div>
+{{copy.cards}}
 </section>
 
 <section id="quiz">

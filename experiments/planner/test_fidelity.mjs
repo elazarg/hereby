@@ -155,6 +155,60 @@ test('the words that somebody wrote can be told from the grammar',()=>{
   assert.deepEqual(parts.filter(x=>!x.own).map(x=>x.t.trim()),['may','if','.']);
 });
 
+// Whoever is mentioned first with "a" comes in there. The words must still
+// say who is meant, and how far "there is" reaches.
+function market(roles,body,language='en',witnesses=[]) {
+  const doc={inputs:[input('registered','V'),input('bought','P','V'),input('sold','P','V'),input('seen','V','D'),input('late','P')],types:{},
+    relations:[define('used',{v:'V'},call('registered',role('v'))),{...define('owes',{...roles,n:'Y'},body,witnesses),roles:[...Object.entries(roles),['n','Y']]}]};
+  const words=['noun V|en the vehicle; a vehicle; vehicle|he הרכב; רכב; רכב; m|de das Auto; ein Auto; Auto; n','noun P|en the person; a person; person|he האדם; אדם; אדם; m|de die Person; eine Person; Person; f',
+    'noun D|en the date; a date; date|he המועד; מועד; מועד; m|de das Datum; ein Datum; Datum; n','date D','unit Y|en years|he שנים|de Jahre',
+    'say used|definition|quote a used car|subject 1|en a used car; a vehicle|he רכב משומש; רכב; ; m|de ein gebrauchtes Auto; ein Auto; ; n',
+    'say registered|state|subject 1|en is registered; is not registered|he רשום; אינו רשום|de ist / gemeldet; ist / nicht gemeldet',
+    'say bought|event|subject 1|en bought {2}; did not buy {2}|he רכש את {2}; לא רכש את {2}|de hat / {2:acc} gekauft; hat / {2:acc} nicht gekauft',
+    'say sold|event|subject 1|en sold {2}; did not sell {2}|he מכר את {2}; לא מכר את {2}|de hat / {2:acc} verkauft; hat / {2:acc} nicht verkauft',
+    'say seen|event|subject 1|en was seen on {2}; was not seen on {2}|he נראה ב־{2}; לא נראה ב־{2}|de wurde / am {2} gesehen; wurde / nicht am {2} gesehen',
+    'say late|state|subject 1|en is late; is not late|he מאחר; אינו מאחר|de ist / spät; ist / nicht spät',
+    'say owes|obligation|quote shall|subject 1|en pay for {'+(Object.keys(roles).length+1)+'}|he לשלם במשך {'+(Object.keys(roles).length+1)+'}|de für {'+(Object.keys(roles).length+1)+'} zahlen'].join('\n');
+  const P=planner(doc,compiled(words,doc),language),r=doc.relations[1],q=P.provision(r),t=P.print(q);assert(t,language+' refused: '+q.declined);
+  const back=P.read(t);assert.equal(back.length,1,t+back.join('\n'));assert.equal(back[0],P.meaning(r));return t;
+}
+const p=role('p'),v=role('v'),bought=call('bought',p,v),usedCar=call('used',v),soldIt=call('sold',p,v),lateP=call('late',p),or=(a,b)=>['or',a,b],neg=a=>['not',a],exists=(n,s,b)=>['some',n,s,b],years=n=>['equal',role('n'),value(n)];
+test('somebody is brought in where they are first mentioned',()=>{
+  const say=b=>market({p:'P'},and(b,years(7)));
+  assert.equal(say(exists('v','V',bought)),'The person must pay for 7 years if the person bought a vehicle.');
+  assert.equal(say(exists('v','V',and(bought,usedCar))),'The person must pay for 7 years if the person bought a used car.');
+  assert.match(say(exists('v','V',and(and(bought,usedCar),neg(soldIt)))),/if the person bought a used car, unless the person sold the vehicle\.$/);
+  // A denial or an alternative cannot bring anybody in for the others.
+  for(const b of [and(neg(bought),usedCar),or(bought,and(soldIt,usedCar)),and(or(bought,soldIt),usedCar)])assert.match(say(exists('v','V',b)),/there is a vehicle such that/);
+  assert.doesNotMatch(say(neg(exists('v','V',bought))),/did not buy a vehicle/);
+});
+test('rules about somebody new never share their words',()=>{
+  const x=b=>exists('v','V',b),bodies=[x(bought),x(and(bought,usedCar)),x(and(bought,soldIt)),and(x(bought),x(soldIt)),x(and(and(bought,usedCar),soldIt)),and(x(and(bought,usedCar)),x(soldIt)),
+    and(x(bought),x(and(soldIt,usedCar))),x(or(bought,soldIt)),or(x(bought),x(soldIt)),x(neg(bought)),neg(x(bought)),neg(x(and(bought,usedCar))),x(and(bought,neg(usedCar))),x(and(bought,or(soldIt,lateP))),and(x(bought),or(x(soldIt),lateP)),
+    ['every','v','V',bought],x(and(bought,neg(soldIt))),and(x(bought),neg(x(soldIt))),x(exists('d','D',and(bought,call('seen',v,role('d'))))),x(and(bought,exists('d','D',and(call('seen',v,role('d')),usedCar))))];
+  for(const l of languages){const seen=bodies.map(b=>market({p:'P'},and(b,years(7)),l)),twice=seen.filter((t,i)=>seen.indexOf(t)!==i);assert.deepEqual(twice,[],l)}
+});
+test('"a vehicle" is not "the vehicle" of the conclusion',()=>{
+  for(const l of languages) {
+    const own=market({p:'P',v:'V'},and(bought,years(7)),l),other=market({p:'P',v:'V'},and(exists('w','V',call('bought',p,role('w'))),years(7)),l);
+    assert.notEqual(own,other,l);
+  }
+});
+test('somebody new keeps the address of each test',()=>{
+  const page=body=>{let out;const doc={inputs:[input('bought','P','V'),input('late','P'),input('registered','V')],types:{},relations:[define('used',{v:'V'},call('registered',v)),define('R',{p:'P'},body)]};
+    out=say(doc,compiled('noun P|en the person; a person; person\nnoun V|en the vehicle; a vehicle; vehicle\nsay used|definition|quote a used car|subject 1|en a used vehicle; a vehicle\nsay registered|state|subject 1|en is registered; is not registered\nsay bought|event|subject 1|en bought {2}; did not buy {2}\nsay late|state|subject 1|en is late; is not late\nsay R|state|subject 1|en is listed; is not listed',doc),'R');return out.page};
+  const has=(t,...ids)=>ids.forEach(([id,words])=>assert(t.includes('data-node="r1.c0.body'+id+'">'+words),id+'\n'+t));
+  has(page(exists('v','V',and(bought,usedCar))),['.r.l','the person bought '],['.r.r','a used vehicle']);
+  has(page(or(lateP,exists('v','V',bought))),['.l','the person is late'],['.r.r','bought a vehicle']);
+  has(page(and(lateP,exists('v','V',and(bought,usedCar)))),['.l','the person is late'],['.r.r.l','bought '],['.r.r.r','a used vehicle']);
+});
+test('an amount moves to the conclusion only if every ground fixes it',()=>{
+  assert.match(market({p:'P'},and(lateP,years(7))),/must pay for 7 years if the person is late/);
+  assert.notEqual(market({p:'P'},and(lateP,years(7))),market({p:'P'},and(lateP,years(8))));
+  assert.doesNotMatch(market({p:'P'},or(lateP,years(7))),/pay for 7/);
+  assert.doesNotMatch(market({p:'P'},and(lateP,neg(years(7)))),/pay for 7/);
+});
+
 const waits=(unit,category='Permission')=>({inputs:[input('waited','P','Days')],types:{sorts:[['Days',['unit',unit]]],domains:[],categories:[['may',category]]},
   relations:[define('may',{x:'P'},['some','n','Days',and(call('waited',role('x'),role('n')),['compare','≥',role('n'),value(5)])])]});
 const waitWords='noun P|en the person; a person; person\nnoun Days|en the period; a period; period\nunit Days|en days\nsay waited|event|subject 1|en waited {2}; did not wait {2}\nsay may|permission|subject 1|quote may|en leave';

@@ -16,6 +16,7 @@ record to work. Without one it prints the declared name as a condition.
 | --- | --- |
 | `planner.mjs` | Composes and reads back. |
 | `languages.mjs` | English, Hebrew and German constructions. |
+| `screen.mjs`, `model/` | Phrases that say more than their rule knows, and one law rewritten so that they do not. |
 | `contract.mjs` | Matches a record to a book. A changed signature or unit, or a category that contradicts the words, disables an entry. A changed definition asks for review. |
 | `outputs.mjs` | The same provision as a page and as speech. |
 | `words.mjs`, `ANNOTATING.md` | The one-line-per-declaration format an annotator writes. `check-words.sh` validates a file and prints it back. |
@@ -36,6 +37,33 @@ node examples.mjs en
 node coverage.mjs JOURNAL 120 20
 ./check.sh
 ```
+
+## Faithful first, then natural
+
+The check compares a sentence with its rule, but a phrase is sealed to
+it. A fluent phrase can say who, to whom and when although the rule
+knows none of that. So there are two steps.
+
+1. **Screen.** `screen.mjs` lists phrases that mention a thing which other
+   phrases mention too and no field holds, and conclusions with an amount
+   or a condition of their own. On the annotated laws it flags 97
+   of 287 phrases, 56 of them in the used-car law, and 38 of 70 rules.
+   About a quarter of the flags outside the used-car law are false alarms.
+   It also misses things: a reader without our notes found a test that
+   had moved into a phrase of the copy below.
+2. **Improve the text** with constructions that serve every law. The
+   independent reader has a counterpart for each: bring somebody in at
+   first mention (“bought a vehicle … the vehicle”), use a defined term as
+   a noun (“bought a used vehicle”), put a fixed amount in the conclusion
+   (“for 7 years”), and define a relation (“information on a vehicle”).
+
+`model/` tries this on sections 1 to 3 of the used-car law. People,
+vehicles, items, payments and dates are things in the rules.
+`model/compare.mjs JOURNAL` finds that the copy and the published rules
+agree on all 196,608 answers both can give, and that the copy separates
+what a garage and an insurer owe when both are involved. About 84% of the
+English letters still come from phrases, so that share is no measure of
+faithfulness. What changed is what a phrase may say.
 
 ## Definitions
 

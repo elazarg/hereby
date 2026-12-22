@@ -43,8 +43,8 @@ if(journal) {
     for(const [x,y,...args] of pairs){n++;const v=a(x,'m');yes+=v;assert.equal(b(y,...args),v,y+' · '+flags.filter((_,i)=>on(i)).map(f=>f[0]))}
   };
   const every=(flags,pairs,fixed=[])=>{for(let bits=0;bits<1<<flags.length;bits++)compare([...flags,...fixed],i=>i>=flags.length||!!(bits>>i&1),pairs)};
-  every([...kinds,...costs],[...['שומר','שואל','שומר_שכר','שומר_חנם'].map(f=>[f,f,'keeper','thing']),['רשאי_לפעול','רשאי_לפעול','keeper','act'],['חייב_בעלים_לשפות','חייב_לשפות','owner','keeper','cost'],['עכבון','עכבון','keeper','thing','debt']]);
-  const liability=[['אחראי','אחראי','keeper','loss'],['זכאות_לפיצויי_הפרה','זכאי_לפיצויים','owner','keeper','loss'],['תביעה_מתוך_שיפוי','רשאי_לתבוע','owner','keeper','loss','award']];
+  every([...kinds,...costs],[...['שומר','שואל','שומר_שכר','שומר_חנם'].map(f=>[f,f,'keeper','thing']),['רשאי_לפעול','רשאי_לפעול','keeper','act','thing'],['חייב_בעלים_לשפות','חייב_לשפות','owner','keeper','cost'],['עכבון','עכבון','keeper','thing','debt']]);
+  const liability=[['אחראי','אחראי','keeper','owner','loss'],['זכאות_לפיצויי_הפרה','זכאי_לפיצויים','owner','keeper','loss'],['תביעה_מתוך_שיפוי','רשאי_לתבוע','owner','keeper','loss','award']];
   // One keeper of each kind, and somebody who is no keeper.
   for(const kind of [[],[kinds[0]],[kinds[0],kinds[5]],[kinds[0],kinds[4]]]) {
     every(harm,liability,kind);

@@ -24,6 +24,8 @@ record to work. Without one it prints the declared name as a condition.
 | `words/`, `words-transfer/`, `words-whole/`, `words-game/` | Records for ten sampled laws, eight unseen laws, one whole law and an archery game. |
 | `terms.mjs`, `examples.mjs` | Read the existing bilingual vocabularies in `views/` as records. |
 | [`GAPS.md`](GAPS.md) | Places where a rule seemed to differ from its statute, and what checking them showed. |
+| `identities.mjs` | Participants that a rule loses sight of, with the smallest record found in which it matters. |
+| `model/cases/`, `model/run-cases.mjs` | Cases written from the statutes alone, put to the actual engine. |
 | `fuzz.mjs`, `test_*.mjs` | Random rules over misleading words, and pairs that once printed alike. `check.sh` runs everything. |
 | `reread.mjs` | Prints the annotated laws and has each rule recovered by a planner that holds a different one. |
 | `coverage.mjs`, `folder.mjs` | How much of a journal prints with no records, or a folder with its own vocabulary. |
@@ -66,7 +68,9 @@ changed, why, and which check found each mistake. People,
 vehicles, items, payments and dates are things in the rules.
 `model/compare.mjs JOURNAL` finds that the copy and the published rules
 agree on all 196,608 answers both can give, and that the copy separates
-what a garage and an insurer owe when both are involved. About 85% of the
+what a garage and an insurer owe when both are involved. Agreement with
+the older rules says nothing about cases they cannot describe. For those
+there are cases written from the statute and `identities.mjs`. About 85% of the
 English letters still come from phrases, so that share is no measure of
 faithfulness. What changed is what a phrase may say.
 

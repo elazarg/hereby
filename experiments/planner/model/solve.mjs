@@ -1,4 +1,6 @@
-// Rules as data, and their answers for one record.
+// Rules as data, and their answers for one record. A fact that is not
+// given counts as false here. The engine can also leave it open, so use
+// this only to compare many complete records quickly. See run-cases.mjs.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';

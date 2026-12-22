@@ -1,0 +1,180 @@
+[
+ {
+  "id": "b22",
+  "title": "An emergency action for one thing raises the cost of keeping another",
+  "people": [
+   "K",
+   "A",
+   "B"
+  ],
+  "things": [
+   "crate",
+   "piano"
+  ],
+  "facts": [
+   "K lawfully holds the crate for B, its owner",
+   "K lawfully holds the piano for A, its owner",
+   "B pays K for keeping the crate",
+   "A pays K for keeping the piano",
+   "K holds neither the crate nor the piano as a pledge or other security",
+   "K did not agree with A or with B on repayment of any expense",
+   "The power failed without warning, and K took an urgent action that could not have been foreseen",
+   "The action was reasonably needed to prevent damage to the piano and was not needed to prevent damage to the crate",
+   "Because of that action K reasonably incurred a cost in keeping the crate"
+  ],
+  "unknown": [],
+  "question": "Must B indemnify K for that cost?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "The action was reasonably needed to prevent damage to the crate and was not needed to prevent damage to the piano"
+   ],
+   "remove": [
+    "The action was reasonably needed to prevent damage to the piano and was not needed to prevent damage to the crate"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "6, 8(a), 8(b)",
+  "why": "As a paid keeper K has nothing from B under 8(a). 8(b) gives every keeper the indemnity 'as stated in (a)', owed by 'the owner of the property', for an action under section 6, and section 6 covers action to prevent damage to 'the property' as if its owner had authorized it. An action for the piano is one A is taken to have authorized, not B; an action for the crate is one B is taken to have authorized."
+ },
+ {
+  "id": "b23",
+  "title": "One statue, two owners, one not warned: claiming out of the insurance",
+  "people": [
+   "K",
+   "A",
+   "B",
+   "I"
+  ],
+  "things": [
+   "statue"
+  ],
+  "facts": [
+   "K lawfully holds the statue for A and B, who own it jointly",
+   "K receives no payment and no other benefit for keeping the statue, and does not use it",
+   "K learned of a danger that the statue would be destroyed",
+   "K warned B of the danger in time",
+   "K never warned A of the danger and took no steps to inform A",
+   "B did not tell A of the danger",
+   "Either A or B, if warned in time, could have prevented the whole loss",
+   "The statue was destroyed by that danger",
+   "K was not negligent with regard to the loss of the statue",
+   "I, an insurer, owes K an indemnity because of the loss of the statue"
+  ],
+  "unknown": [],
+  "question": "May B claim B's loss from K out of the indemnity that I owes K, under section 5(b)?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "K warned A of the danger in time"
+   ],
+   "remove": [
+    "K never warned A of the danger and took no steps to inform A",
+    "B did not tell A of the danger"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(d), 5(b), 13",
+  "why": "5(b) applies only where the keeper 'was not liable' for the loss. If both owners were warned K is liable to nobody, so 5(b) is open to B. If A was not warned, it depends on whether the resulting liability under 2(d), if any, counts against B, who was warned.",
+  "readings": [
+   {
+    "answer": "no",
+    "afterChange": "yes",
+    "basis": "Under 13 A is 'the owner' and was not notified, so K is 'liable for that damage' under 2(d), without limit as to whom. The opening condition of 5(b), that the keeper 'was not liable for the loss', then fails for everybody; B's route would be compensation under 5(a)."
+   },
+   {
+    "answer": "yes",
+    "afterChange": "yes",
+    "basis": "13 defines the owner 'towards a keeper' as every person for whom the keeper holds, so 2(d) and 5 are applied to each owner separately. K notified B, is not liable to B, and so B may claim under 5(b), whatever K owes A."
+   },
+   {
+    "answer": "yes",
+    "afterChange": "yes",
+    "basis": "2(d) requires notice to 'the owner', and B answers that description under 13. Notice to B satisfied the duty altogether, K is liable to nobody, and 5(b) applies."
+   }
+  ]
+ },
+ {
+  "id": "b24",
+  "title": "Which of two borrowed things was damaged by ordinary use",
+  "people": [
+   "K",
+   "A",
+   "B"
+  ],
+  "things": [
+   "loom",
+   "generator"
+  ],
+  "facts": [
+   "K lawfully holds the loom for A, its owner",
+   "K lawfully holds the generator for B, its owner",
+   "K holds the loom and the generator in order to use them and gives nothing in return for either",
+   "The loom was damaged through ordinary use under the terms on which K holds it",
+   "On the same day the generator was damaged by an outside cause, not by its use, natural wear or any defect in it",
+   "A person holding the generator unlawfully would also have been liable for the damage to it",
+   "K was not negligent with regard to the damage to the loom or to the generator",
+   "K had no knowledge beforehand that either thing might be damaged"
+  ],
+  "unknown": [],
+  "question": "Is K liable to B for the damage to the generator?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The generator was damaged through ordinary use under the terms on which K holds it",
+    "On the same day the loom was damaged by an outside cause, not by its use, natural wear or any defect in it",
+    "A person holding the loom unlawfully would also have been liable for the damage to it"
+   ],
+   "remove": [
+    "The loom was damaged through ordinary use under the terms on which K holds it",
+    "On the same day the generator was damaged by an outside cause, not by its use, natural wear or any defect in it",
+    "A person holding the generator unlawfully would also have been liable for the damage to it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(c), 4",
+  "why": "A borrower is liable whatever the causes, up to the liability of an unlawful holder. Section 4 excuses only loss or damage of the property caused by ordinary use 'of the property', so ordinary use of the loom does not excuse damage to the generator, while ordinary use of the generator does."
+ },
+ {
+  "id": "b25",
+  "title": "Paid for one thing, unpaid for the other, same owner",
+  "people": [
+   "K",
+   "A"
+  ],
+  "things": [
+   "painting",
+   "carpet"
+  ],
+  "facts": [
+   "K lawfully holds the painting for A, its owner",
+   "K lawfully holds the carpet for A, its owner",
+   "A pays K for keeping the painting",
+   "K receives no payment and no other benefit for keeping the carpet, and does not use it",
+   "K learned beforehand of a danger that the carpet would be damaged",
+   "K told A nothing of any danger and took no steps to inform A",
+   "A, if told in time, could have prevented all the damage to the carpet",
+   "The carpet was damaged by that danger",
+   "K was not negligent with regard to the damage to the carpet",
+   "K could have prevented the damage to the carpet by precautions going beyond ordinary care"
+  ],
+  "unknown": [],
+  "question": "Is K liable to A for the damage to the carpet?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "K did not learn beforehand of the danger that the carpet would be damaged"
+   ],
+   "remove": [
+    "K learned beforehand of a danger that the carpet would be damaged"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1(b), 1(c), 2(a), 2(b), 2(d)",
+  "why": "K is an unpaid keeper of the carpet, since the payment is for keeping the painting, so 2(b) does not apply and 2(a) gives no liability without negligence. The liability in the first record is under 2(d): K learned of damage for which K was not otherwise liable and did not notify the owner. Without that knowledge 2(d) falls away and nothing is left."
+ }
+]

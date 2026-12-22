@@ -61,6 +61,18 @@ The same was done for the Bailees Law. Open in both versions:
 * Section 8(a) names a holder of a pledge beside an unpaid keeper. The
   rules require the holder to be a keeper under this Law.
 
+Cases written from the statutes alone (`model/cases/`) raised these. The
+model has to give some answer, and nothing here says it is the right one.
+
+| Cases | Question | The model says |
+| --- | --- | --- |
+| `b05`, `b23` | A thing is kept for two owners and one was not warned. Is the keeper liable to the other as well? | No. Liability under section 2(d) is to the owner who was not warned. |
+| `b08` | The keeper took reasonable steps, and no warning arrived in time. Is that enough? | No. Either failure makes the keeper liable. |
+| `u09` | Must an insurer hand over information that is not about a payment? | No |
+| `u11` | Does a purchase before commencement count? | Yes |
+| `u15` | Does another repair by the same garage start the seven years again for the record of the first? | Yes |
+| `u16` | A report arrives after the repair it is about. Which date counts? | Either |
+
 The copy differs from the published rules where those have no words for
 the case. Returning a thing to its owner is not handing it to another
 person (section 3). The owner pays for an action only if the keeper took

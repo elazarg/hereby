@@ -5,7 +5,7 @@
 // the words of the model from cases/BOOK.facts.
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
-import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {promisify} from 'node:util';
@@ -56,7 +56,7 @@ async function answer(book,doc,facts,question) {
 }
 try {
   for(const book of books.length?books:['bailees','used-car']) {
-    const doc=structure(model+book+'.law'),facts=records(readFileSync(model+'cases/'+book+'.facts','utf8')),cases=JSON.parse(readFileSync(model+'cases/'+book+'.json','utf8'));
+    const doc=structure(model+book+'.law'),facts=records(readFileSync(model+'cases/'+book+'.facts','utf8')),cases=[book,book+'-more'].map(f=>model+'cases/'+f+'.json').filter(f=>existsSync(f)).flatMap(f=>JSON.parse(readFileSync(f,'utf8')));
     assert.deepEqual([...facts.keys()],cases.map(c=>c.id));
     const out=[];
     for(let i=0;i<cases.length;i+=4)out.push(...await Promise.all(cases.slice(i,i+4).map(async c=>{

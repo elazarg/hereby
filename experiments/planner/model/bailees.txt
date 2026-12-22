@@ -5,7 +5,6 @@ noun פעולה | he הפעולה; פעולה; פעולה; f | en the action; an
 noun פיצוי | he הפיצוי או השיפוי; פיצוי או שיפוי; פיצוי או שיפוי; m | en the compensation or indemnity; compensation or indemnity; compensation or indemnity
 noun הוצאה | he ההוצאה או ההתחייבות; הוצאה או התחייבות; הוצאה או התחייבות; f | en the expense or liability; an expense or liability; expense or liability
 noun חוב | he החוב; חוב; חוב; m | en the debt; a debt; debt
-noun אדם in אחראי | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
 role שואל 1 | he השואל; שואל; שואל; m | en the borrower; a borrower; borrower
 role מסר 3 | he האדם האחר; אדם אחר; אדם אחר; m | en the other person; another person; other person
 role שומר 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
@@ -16,6 +15,10 @@ role מחזיק_בשביל 1 | he השומר; שומר; שומר; m | en the kee
 role מחזיק_בשביל 3 | he הבעלים; בעלים; בעלים; m | en the owner; an owner; owner
 role זכות_כלפי 3 | he הצד השלישי; צד שלישי; צד שלישי; m | en the third party; a third party; third party
 role אחראי_לפי_2 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+role אחראי_לאי_הודעה 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+role אחראי_לאי_הודעה 2 | he הבעלים; בעלים; בעלים; m | en the owner; an owner; owner
+role אחראי 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+role אחראי 2 | he הבעלים; בעלים; בעלים; m | en the owner; an owner; owner
 role פטור_לפי_4 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
 say מחזיק_כדין | state | subject 1 | he מחזיק ב־{2} כדין; אינו מחזיק ב־{2} כדין | en lawfully holds {2}; does not lawfully hold {2}
 say מכוח_בעלות | state | subject 1 | he מחזיק ב־{2} מכוח בעלות; אינו מחזיק ב־{2} מכוח בעלות | en holds {2} by virtue of ownership; does not hold {2} by virtue of ownership
@@ -56,11 +59,11 @@ say שומר_שכר | definition | subject 1 | he שומר שכר של {2}; אד
 say שומר_חנם | definition | subject 1 | he שומר חנם של {2}; אדם; ; m | en an unpaid keeper of {2}; a person; ; p | quote הוא שומר חנם
 say אחראי_כשואל | state | subject 1 | he נושא באחריות של שואל כלפי {2}; אינו נושא באחריות של שואל כלפי {2} | en bears a borrower's liability for {2}; does not bear a borrower's liability for {2}
 say אחראי_לפי_2 | state | subject 1 | he אחראי לפי סעיף 2(א) עד (ג) ל־{2}; אינו אחראי לפי סעיף 2(א) עד (ג) ל־{2} | en is liable under section 2(a) to (c) for {2}; is not liable under section 2(a) to (c) for {2}
-say אחראי_לאי_הודעה | state | subject 1 | he אחראי לפי סעיף 2(ד) ל־{2}; אינו אחראי לפי סעיף 2(ד) ל־{2} | en is liable under section 2(d) for {2}; is not liable under section 2(d) for {2}
+say אחראי_לאי_הודעה | state | subject 1 | he אחראי לפי סעיף 2(ד) כלפי {2} ל־{3}; אינו אחראי לפי סעיף 2(ד) כלפי {2} ל־{3} | en is liable to {2} under section 2(d) for {3}; is not liable to {2} under section 2(d) for {3}
 say פטור_לפי_4 | state | subject 1 | he פטור לפי סעיף 4 מאחריות ל־{2}; אינו פטור לפי סעיף 4 מאחריות ל־{2} | en is exempt under section 4 from liability for {2}; is not exempt under section 4 from liability for {2}
-say אחראי | state | subject 1 | he אחראי ל־{2}; אינו אחראי ל־{2} | en is liable for {2}; is not liable for {2}
+say אחראי | state | subject 1 | he אחראי כלפי {2} ל־{3}; אינו אחראי כלפי {2} ל־{3} | en is liable to {2} for {3}; is not liable to {2} for {3}
 say זכאי_לפיצויים | entitlement | subject 1 | he לקבל מאת {2} פיצויים כמו על הפרת חוזה בשל {3} | en receive damages from {2}, as for breach of contract, for {3} | quote זכאי בעל הנכס לפיצויים
 say רשאי_לתבוע | permission | subject 1 | he להיפרע מ{2} בשל {3} מתוך {4} | en recover from {2} for {3} out of {4} | quote רשאי בעל הנכס לתבוע מן השומר
-say רשאי_לפעול | permission | subject 1 | he לבצע את {2} | en take {2} | quote שומר רשאי לעשות כל פעולה דחופה
+say רשאי_לפעול | permission | subject 1 | he לבצע את {2} כדי להגן על {3} | en take {2} to protect {3} | quote שומר רשאי לעשות כל פעולה דחופה
 say חייב_לשפות | obligation | subject 1 | he לשפות את {2} על {3} | en indemnify {2} for {3} | quote בעל הנכס חייב לשפות
 say עכבון | entitlement | subject 1 | he לעיכבון על {2} להבטחת {3} | en a lien on {2} for {3} | quote לשומר תהא זכות עכבון על הנכס

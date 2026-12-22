@@ -16,6 +16,9 @@ name. It is not a source of details to add.
 * A thing that two phrases mention must be a field. “The vehicle” in two
   phrases is one vehicle to the reader, and the rule does not know that.
 * A conclusion has no amount or condition of its own.
+* Say for whom and for which thing. “May take the action” leaves out what
+  the action protects. If a rule uses that result about a particular
+  thing, `node identities.mjs BOOK.law` reports it.
 * Do not name somebody after the relation they stand in: “the holder
   holds it”. Use the statute's word for one of the two. If the statute
   has no name for them, the rule may have merged people whom it lists

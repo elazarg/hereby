@@ -13,6 +13,8 @@ node test_names.mjs & pids+=($!)
 node model/compare.mjs & pids+=($!)
 node model/compare-bailees.mjs & pids+=($!)
 node model/addresses.mjs & pids+=($!)
+node model/run-cases.mjs & pids+=($!)
+node test_identities.mjs & pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
 exit $failed

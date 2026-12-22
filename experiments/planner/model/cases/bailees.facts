@@ -1,9 +1,10 @@
 # The cases of bailees.json in the words of bailees.law. This file is
 # written by whoever keeps the model. The expected answers are not here.
 #   both    facts of both records       then   facts after the change
+# A loss is of one thing. One fire that destroyed two things is two losses.
 #   first   facts before the change     ?fact  it is not known
 b01
-ask אחראי(K,theft)
+ask אחראי(K,A,theft)
 both מחזיק_כדין(K,bicycle) מחזיק_בשביל(K,bicycle,A) מחזיק_כדין(K,piano) מחזיק_בשביל(K,piano,B) אבדן_או_נזק(theft,bicycle) היה_עליו_לחזות(K,theft) יכול_היה_למנוע(K,theft)
 first תמורה(K,piano)
 then תמורה(K,bicycle)
@@ -15,7 +16,7 @@ b03
 ask שומר_חנם(K,suitcase)
 both מחזיק_כדין(K,suitcase) מחזיק_בשביל(K,suitcase,A) תמורה(K,suitcase)
 b04
-ask אחראי(K,flooding)
+ask אחראי(K,B,flooding)
 both מחזיק_כדין(K,painting) מחזיק_בשביל(K,painting,A) מחזיק_כדין(K,carpet) מחזיק_בשביל(K,carpet,B) אבדן_או_נזק(flooding,carpet) נודע(K,flooding) יכול_למנוע_אילו_ידע(B,flooding)
 first הודיע_בזמן(K,B,flooding) נקט_אמצעים(K,B,flooding)
 then הודיע_בזמן(K,A,flooding) נקט_אמצעים(K,A,flooding)
@@ -24,52 +25,52 @@ ask זכאי_לפיצויים(B,K,flood)
 both מחזיק_כדין(K,piano) מחזיק_בשביל(K,piano,A) מחזיק_בשביל(K,piano,B) אבדן_או_נזק(flood,piano) נודע(K,flood) יכול_למנוע_אילו_ידע(A,flood) יכול_למנוע_אילו_ידע(B,flood) הודיע_בזמן(K,B,flood) נקט_אמצעים(K,B,flood)
 first הודיע_בזמן(K,A,flood) נקט_אמצעים(K,A,flood)
 b06
-ask אחראי(K,storm)
+ask אחראי(K,A,storm)
 both מחזיק_כדין(K,boat) מחזיק_בשביל(K,boat,A) אבדן_או_נזק(storm,boat) יכול_למנוע_אילו_ידע(A,storm)
 first נודע(N,storm)
 then נודע(K,storm)
 b07
-ask אחראי(K,fire)
+ask אחראי(K,A,fire)
 both מחזיק_כדין(K,tent) מחזיק_בשביל(K,tent,A) אבדן_או_נזק(fire,tent) יכול_למנוע_אילו_ידע(A,fire)
 then ?נודע(K,fire)
 b08
-ask אחראי(K,landslide)
+ask אחראי(K,A,landslide)
 both מחזיק_כדין(K,sculpture) מחזיק_בשביל(K,sculpture,A) אבדן_או_נזק(landslide,sculpture) נודע(K,landslide) יכול_למנוע_אילו_ידע(A,landslide)
 then נקט_אמצעים(K,A,landslide)
 b09
-ask אחראי(K,loss)
+ask אחראי(K,A,loss)
 both מחזיק_כדין(K,camera) מחזיק_בשביל(K,camera,A) אבדן_או_נזק(loss,camera) גם_מחזיק_שלא_כדין(loss,camera) ?ברשלנות(loss,K)
 then שימוש_בלי_תמורה(K,camera)
 b10
-ask אחראי(K,fire)
-both מחזיק_כדין(K,violin) מחזיק_בשביל(K,violin,A) מחזיק_כדין(K,cello) מחזיק_בשביל(K,cello,B) לשמירה_אישית(K,violin) לשמירה_אישית(K,cello) אבדן_או_נזק(fire,violin) אבדן_או_נזק(fire,cello) גם_מחזיק_שלא_כדין(fire,violin) גם_מחזיק_שלא_כדין(fire,cello)
+ask אחראי(K,A,violin_fire)
+both מחזיק_כדין(K,violin) מחזיק_בשביל(K,violin,A) מחזיק_כדין(K,cello) מחזיק_בשביל(K,cello,B) לשמירה_אישית(K,violin) לשמירה_אישית(K,cello) אבדן_או_נזק(violin_fire,violin) אבדן_או_נזק(cello_fire,cello) גם_מחזיק_שלא_כדין(violin_fire,violin) גם_מחזיק_שלא_כדין(cello_fire,cello)
 first מסר(K,cello,C)
 then מסר(K,violin,C)
 b11
-ask אחראי(K,gearbox)
+ask אחראי(K,A,gearbox)
 both מחזיק_כדין(K,tractor) מחזיק_בשביל(K,tractor,A) שימוש_בלי_תמורה(K,tractor) אבדן_או_נזק(gearbox,tractor) גם_מחזיק_שלא_כדין(gearbox,tractor) משימוש_רגיל(gearbox,tractor,K)
 then ברשלנות(gearbox,K)
 b12
-ask אחראי(K,explosion)
-both מחזיק_כדין(K,loom) מחזיק_בשביל(K,loom,A) מחזיק_כדין(K,generator) מחזיק_בשביל(K,generator,B) שימוש_בלי_תמורה(K,loom) שימוש_בלי_תמורה(K,generator) אבדן_או_נזק(explosion,loom) אבדן_או_נזק(explosion,generator) גם_מחזיק_שלא_כדין(explosion,loom) גם_מחזיק_שלא_כדין(explosion,generator)
-first ממום_קודם(explosion,generator,K)
-then ממום_קודם(explosion,loom,K)
+ask אחראי(K,A,loom_explosion)
+both מחזיק_כדין(K,loom) מחזיק_בשביל(K,loom,A) מחזיק_כדין(K,generator) מחזיק_בשביל(K,generator,B) שימוש_בלי_תמורה(K,loom) שימוש_בלי_תמורה(K,generator) אבדן_או_נזק(loom_explosion,loom) אבדן_או_נזק(generator_explosion,generator) גם_מחזיק_שלא_כדין(loom_explosion,loom) גם_מחזיק_שלא_כדין(generator_explosion,generator)
+first ממום_קודם(generator_explosion,generator,K)
+then ממום_קודם(loom_explosion,loom,K)
 b13
-ask אחראי(K,van_theft)
+ask אחראי(K,B,van_theft)
 both מחזיק_כדין(K,truck) מחזיק_בשביל(K,truck,A) מחזיק_כדין(K,van) מחזיק_בשביל(K,van,B) תמורה(K,truck) תמורה(K,van) שמירה_טפלה(K,van) אבדן_או_נזק(truck_theft,truck) אבדן_או_נזק(van_theft,van) היה_עליו_לחזות(K,truck_theft) יכול_היה_למנוע(K,truck_theft) היה_עליו_לחזות(K,van_theft) יכול_היה_למנוע(K,van_theft)
 first ברשלנות(truck_theft,K)
 then ברשלנות(van_theft,K)
 b14
-ask רשאי_לתבוע(A,K,fire,indemnity)
-both מחזיק_כדין(K,statue) מחזיק_בשביל(K,statue,A) מחזיק_כדין(K,vase) מחזיק_בשביל(K,vase,B) אבדן_או_נזק(fire,statue) אבדן_או_נזק(fire,vase)
-first זכות_כלפי(K,indemnity,I,fire)
-then זכות_כלפי(K,indemnity,I,fire)
+ask רשאי_לתבוע(A,K,statue_fire,indemnity)
+both מחזיק_כדין(K,statue) מחזיק_בשביל(K,statue,A) מחזיק_כדין(K,vase) מחזיק_בשביל(K,vase,B) אבדן_או_נזק(statue_fire,statue) אבדן_או_נזק(vase_fire,vase)
+first זכות_כלפי(K,indemnity,I,vase_fire)
+then זכות_כלפי(K,indemnity,I,statue_fire)
 b15
 ask זכאי_לפיצויים(A,K,destruction) or רשאי_לתבוע(A,K,destruction,indemnity)
 both מחזיק_כדין(K,watch) מחזיק_בשביל(K,watch,A) אבדן_או_נזק(destruction,watch) ?ברשלנות(destruction,K)
 first זכות_כלפי(K,indemnity,I,destruction)
 b16
-ask רשאי_לפעול(K,horse_operation)
+ask רשאי_לפעול(K,horse_operation,horse)
 both מחזיק_כדין(K,horse) מחזיק_בשביל(K,horse,A) מחזיק_כדין(K,goat) מחזיק_בשביל(K,goat,B)
 first דחופה(horse_operation) בלתי_צפויה(horse_operation) דרושה_למניעת_נזק(horse_operation,horse)
 then דחופה(goat_operation) בלתי_צפויה(goat_operation) דרושה_למניעת_נזק(goat_operation,goat)
@@ -93,7 +94,25 @@ ask זכאי_לפיצויים(T,K,loss)
 both מחזיק_כדין(K,necklace) מחזיק_בשביל(K,necklace,A) אבדן_או_נזק(loss,necklace) ברשלנות(loss,K)
 then מחזיק_בשביל(K,necklace,T)
 b21
-ask אחראי(K,destruction)
+ask אחראי(K,A,destruction)
 both מחזיק_כדין(K,desk) מחזיק_בשביל(K,desk,A) מחזיק_כדין(K,mirror) מחזיק_בשביל(K,mirror,B) אבדן_או_נזק(destruction,desk) ברשלנות(destruction,K)
 first כוונה_אחרת(K,mirror)
 then כוונה_אחרת(K,desk)
+b22
+ask חייב_לשפות(B,K,cost)
+both מחזיק_כדין(K,crate) מחזיק_בשביל(K,crate,B) תמורה(K,crate) מחזיק_כדין(K,piano) מחזיק_בשביל(K,piano,A) תמורה(K,piano) דחופה(act) בלתי_צפויה(act) ביצע(K,act) עקב_פעולה(cost,act) הוצאה_עקב_שמירה(cost,K,crate)
+first דרושה_למניעת_נזק(act,piano)
+then דרושה_למניעת_נזק(act,crate)
+b23
+ask רשאי_לתבוע(B,K,destruction,indemnity)
+both מחזיק_כדין(K,statue) מחזיק_בשביל(K,statue,A) מחזיק_בשביל(K,statue,B) אבדן_או_נזק(destruction,statue) נודע(K,destruction) יכול_למנוע_אילו_ידע(A,destruction) יכול_למנוע_אילו_ידע(B,destruction) הודיע_בזמן(K,B,destruction) נקט_אמצעים(K,B,destruction) זכות_כלפי(K,indemnity,I,destruction)
+then הודיע_בזמן(K,A,destruction) נקט_אמצעים(K,A,destruction)
+b24
+ask אחראי(K,B,generator_damage)
+both מחזיק_כדין(K,loom) מחזיק_בשביל(K,loom,A) שימוש_בלי_תמורה(K,loom) מחזיק_כדין(K,generator) מחזיק_בשביל(K,generator,B) שימוש_בלי_תמורה(K,generator) אבדן_או_נזק(loom_damage,loom) אבדן_או_נזק(generator_damage,generator) גם_מחזיק_שלא_כדין(loom_damage,loom) גם_מחזיק_שלא_כדין(generator_damage,generator)
+first משימוש_רגיל(loom_damage,loom,K)
+then משימוש_רגיל(generator_damage,generator,K)
+b25
+ask אחראי(K,A,damage)
+both מחזיק_כדין(K,painting) מחזיק_בשביל(K,painting,A) תמורה(K,painting) מחזיק_כדין(K,carpet) מחזיק_בשביל(K,carpet,A) אבדן_או_נזק(damage,carpet) יכול_היה_למנוע(K,damage) יכול_למנוע_אילו_ידע(A,damage)
+first נודע(K,damage)

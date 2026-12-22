@@ -10,8 +10,11 @@ what was wrong, what replaced it, why, and which check found it.
 | `used-car.law` | 1 to 3, 9(a) | `compare.mjs JOURNAL`: 196,608 answers, all equal |
 | `bailees.law` | 1 to 6, 8, 9, 13, 14 | `compare-bailees.mjs JOURNAL`: 312,064 answers, all equal |
 
-Equal answers show that nothing was lost. They do not show that either
-version is right. A second language model compared each copy with the
+Equal answers cover only the cases that the older rules can describe.
+They missed every mistake about two things, two owners or two events,
+because the older rules know a single “case”. For those there are the
+cases in [`cases/`](cases/README.md), written from the statutes alone and
+put to the engine by `run-cases.mjs`. A second language model compared each copy with the
 statute as well, and what it left open is in [`GAPS.md`](../GAPS.md).
 No lawyer has checked them.
 
@@ -36,10 +39,18 @@ No lawyer has checked them.
 | Handing a thing back to its owner counted as giving it to another person | A second model without the notes |
 | The owner paid for an action that nobody checked the keeper had taken | The same model. The published rules put both in one fact. |
 | “The holder holds the information”: in Hebrew the noun and the verb are one word. Both words were ours. The statute says “in their hands”, and lists garages and insurers separately. Following it removed the holder from that rule. | The owner of the project |
+| An action needed for one thing let the keeper charge the owner of another. “May take the action” had forgotten for which thing. | A review by another model. The comparison, and the first cases from the statute, had missed it. `identities.mjs` now finds it. |
+| One fire harmed two things, and each owner got the terms of the other. A loss is now of one thing, and the book says so. | The cases from the statute (`b10`, `b12`, `b14`) |
+| One owner's right depended on whether another owner was warned, and nothing said so | The same review. Which answer is right is open (`b05`). |
+| Two clauses had one label. The engine refused the book, and every check used a helper of ours that did not mind. | The same review |
+| The helper took an unknown fact for a false one | The same review. The cases run on the engine, with unknown facts. |
 | Facts left out of a comparison had opposite defaults in the two versions | The comparison itself |
 
 ## What to do
 
+0. Have somebody write cases from the statute before there are rules:
+   pairs that differ in one fact, with two of everything. Do not edit
+   them to fit.
 1. List who and what the section talks about. Each is a field, unless
    nothing else depends on it.
 2. Write relations between them, one per fact. An input may be a long
@@ -48,5 +59,11 @@ No lawyer has checked them.
    anything the rule could not answer.
 4. Compare with the older rules on every combination of facts, and add a
    case that the older rules could not express.
-5. Have somebody who has not seen your notes compare the rules with the
+5. Run `identities.mjs`. For each participant that a rule loses sight of,
+   repair the rule, or record why it need not be the same one, with a
+   case. Not every pair must be one: a garage can repair a car on one day
+   and receive a report about it on another.
+6. Run the cases on the engine (`run-cases.mjs`). Where the statute can be
+   read in two ways, record which reading the rules take.
+7. Have somebody who has not seen your notes compare the rules with the
    statute.

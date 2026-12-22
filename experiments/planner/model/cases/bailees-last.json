@@ -1,0 +1,677 @@
+[
+ {
+  "id": "b107",
+  "title": "Free use, with the Law excluded",
+  "people": [
+   "K",
+   "A"
+  ],
+  "things": [
+   "bicycle"
+  ],
+  "facts": [
+   "K lawfully holds the bicycle for A, its owner",
+   "K holds the bicycle in order to use it",
+   "K gives nothing in return for the bicycle",
+   "The agreement between K and A implies nothing against applying this Law"
+  ],
+  "unknown": [],
+  "question": "Is K a borrower of the bicycle under this Law?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The agreement between K and A implies that this Law is not to apply between them"
+   ],
+   "remove": [
+    "The agreement between K and A implies nothing against applying this Law"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1(d), 14",
+  "why": "K keeps the bicycle in order to use it without giving consideration. Under 14 the Law's provisions apply only where 'no other intention is implied by the agreement between the parties'. If it is excluded, K has no status under it."
+ },
+ {
+  "id": "b108",
+  "title": "Paid keeping, with the Law excluded",
+  "people": [
+   "K",
+   "A"
+  ],
+  "things": [
+   "trunk"
+  ],
+  "facts": [
+   "K lawfully holds the trunk for A, its owner",
+   "A pays K for keeping the trunk",
+   "K does not use the trunk",
+   "The agreement between K and A implies nothing against applying this Law"
+  ],
+  "unknown": [],
+  "question": "Is K a paid keeper of the trunk under this Law?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The agreement between K and A implies that this Law is not to apply between them"
+   ],
+   "remove": [
+    "The agreement between K and A implies nothing against applying this Law"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1(c), 14",
+  "why": "K receives consideration for the keeping. Under 14 the Law's provisions apply only where 'no other intention is implied by the agreement between the parties'. If it is excluded, K has no status under it."
+ },
+ {
+  "id": "b109",
+  "title": "Handing over, with the Law excluded",
+  "people": [
+   "K",
+   "A",
+   "C"
+  ],
+  "things": [
+   "violin"
+  ],
+  "facts": [
+   "K lawfully holds the violin for A, its owner",
+   "K gets no payment and no other benefit for keeping the violin, and does not use or enjoy it",
+   "K received the violin in order to keep it personally",
+   "A did not permit K, expressly or by implication, to hand the violin to anybody else",
+   "K handed the violin to C for one evening; C did not undertake to keep it",
+   "That evening, while in the hands of the one who received it from K, the violin was destroyed by lightning, which K did not have to foresee and whose results K could not prevent",
+   "K was not negligent with regard to the loss of the violin",
+   "A person holding the violin unlawfully would also have been liable for its loss",
+   "The agreement between K and A implies nothing against applying this Law"
+  ],
+  "unknown": [],
+  "question": "Is K liable to A for the loss of the violin under this Law?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The agreement between K and A implies that this Law is not to apply between them"
+   ],
+   "remove": [
+    "The agreement between K and A implies nothing against applying this Law"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(c), 3, 14",
+  "why": "Section 3 makes a keeper who handed the property to another without permission liable as a borrower. Under 14 the Law's provisions apply only where 'no other intention is implied by the agreement between the parties'. If it is excluded, section 3 does not apply."
+ },
+ {
+  "id": "b110",
+  "title": "Handed to somebody else or back to the owner",
+  "people": [
+   "K",
+   "A",
+   "C"
+  ],
+  "things": [
+   "violin"
+  ],
+  "facts": [
+   "K lawfully holds the violin for A, its owner",
+   "K gets no payment and no other benefit for keeping the violin, and does not use or enjoy it",
+   "K received the violin in order to keep it personally",
+   "A did not permit K, expressly or by implication, to hand the violin to anybody else",
+   "K handed the violin to C for one evening; C did not undertake to keep it",
+   "That evening, while in the hands of the one who received it from K, the violin was destroyed by lightning, which K did not have to foresee and whose results K could not prevent",
+   "K was not negligent with regard to the loss of the violin",
+   "A person holding the violin unlawfully would also have been liable for its loss"
+  ],
+  "unknown": [],
+  "question": "Is K liable to A for the loss of the violin?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "K handed the violin to A for one evening"
+   ],
+   "remove": [
+    "K handed the violin to C for one evening; C did not undertake to keep it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a), 3, 13",
+  "why": "Section 3 concerns handing the property to 'another person' without having been 'permitted to do so'. That presupposes a recipient other than the one whose permission is needed, so handing it to A, for whom K holds it, is outside section 3. Under 2(a) there is no liability without negligence."
+ },
+ {
+  "id": "b111",
+  "title": "Handing over and negligence: does the borrower's limit help the keeper",
+  "people": [
+   "K",
+   "A",
+   "C"
+  ],
+  "things": [
+   "violin"
+  ],
+  "facts": [
+   "K lawfully holds the violin for A, its owner",
+   "K gets no payment and no other benefit for keeping the violin, and does not use or enjoy it",
+   "K received the violin in order to keep it personally",
+   "A did not permit K, expressly or by implication, to hand the violin to anybody else",
+   "K handed the violin to C for one evening; C did not undertake to keep it",
+   "The violin was lost because of K's negligence",
+   "A person holding the violin unlawfully would also have been liable for its loss"
+  ],
+  "unknown": [],
+  "question": "Is K liable to A for the loss of the violin?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A person holding the violin unlawfully would not have been liable for its loss"
+   ],
+   "remove": [
+    "A person holding the violin unlawfully would also have been liable for its loss"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "2(a), 2(c), 3",
+  "why": "K is liable for negligence under 2(a), and section 3 gives K a borrower's liability. The text does not say whether the limit on a borrower's liability can then relieve K of liability K would have had without section 3.",
+  "readings": [
+   {
+    "answer": "yes",
+    "afterChange": "no",
+    "basis": "Section 3 says the keeper's liability 'shall be like that of a borrower'. That replaces the ordinary measure, and by 2(c) a borrower's liability 'shall not be more severe than that of one who holds the property unlawfully'."
+   },
+   {
+    "answer": "yes",
+    "afterChange": "yes",
+    "basis": "Section 3 is headed 'aggravation of liability' and is directed at a keeper who broke the terms. It adds to the liability under 2(a) and does not take it away, so K remains liable because K was negligent."
+   }
+  ]
+ },
+ {
+  "id": "b112",
+  "title": "Handing over by a paid keeper who could have prevented the loss",
+  "people": [
+   "K",
+   "A",
+   "C"
+  ],
+  "things": [
+   "violin"
+  ],
+  "facts": [
+   "K lawfully holds the violin for A, its owner",
+   "A pays K for keeping the violin",
+   "Keeping the violin safe is the main purpose for which K holds it",
+   "K received the violin in order to keep it personally",
+   "A did not permit K, expressly or by implication, to hand the violin to anybody else",
+   "K handed the violin to C for one evening; C did not undertake to keep it",
+   "The violin was stolen; K had to foresee the theft and could have prevented it by precautions going beyond ordinary care",
+   "K was not negligent with regard to the loss of the violin",
+   "A person holding the violin unlawfully would also have been liable for its loss"
+  ],
+  "unknown": [],
+  "question": "Is K liable to A for the loss of the violin?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A person holding the violin unlawfully would not have been liable for its loss"
+   ],
+   "remove": [
+    "A person holding the violin unlawfully would also have been liable for its loss"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "2(b), 2(c), 3",
+  "why": "K is liable under 2(b), since the theft was foreseeable and preventable, and section 3 gives K a borrower's liability. The text does not say whether the limit on a borrower's liability can then relieve K of liability K would have had without section 3.",
+  "readings": [
+   {
+    "answer": "yes",
+    "afterChange": "no",
+    "basis": "Section 3 says the keeper's liability 'shall be like that of a borrower'. That replaces the ordinary measure, and by 2(c) a borrower's liability 'shall not be more severe than that of one who holds the property unlawfully'."
+   },
+   {
+    "answer": "yes",
+    "afterChange": "yes",
+    "basis": "Section 3 is headed 'aggravation of liability' and is directed at a keeper who broke the terms. It adds to the liability under 2(b) and does not take it away, so K remains liable because the theft was foreseeable and preventable."
+   }
+  ]
+ },
+ {
+  "id": "b113",
+  "title": "Duty to warn, with the Law excluded",
+  "people": [
+   "K",
+   "A"
+  ],
+  "things": [
+   "boat"
+  ],
+  "facts": [
+   "K lawfully holds the boat for A, its owner",
+   "K gets no payment and no other benefit for keeping the boat, and does not use or enjoy it",
+   "K learned beforehand that a storm might destroy the boat",
+   "K told nobody of the danger and took no steps to inform A",
+   "A, if told within a reasonable time, could have prevented the whole loss",
+   "The storm destroyed the boat",
+   "K was not negligent with regard to the loss of the boat",
+   "The agreement between K and A implies nothing against applying this Law"
+  ],
+  "unknown": [],
+  "question": "Is K liable to A for the loss of the boat under this Law?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The agreement between K and A implies that this Law is not to apply between them"
+   ],
+   "remove": [
+    "The agreement between K and A implies nothing against applying this Law"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(d), 14",
+  "why": "A keeper who learned of the danger and did not notify the owner is liable under 2(d). Under 14 the Law's provisions apply only where 'no other intention is implied by the agreement between the parties'. If it is excluded, 2(d) does not apply."
+ },
+ {
+  "id": "b114",
+  "title": "Duty to warn: for whom the property is held",
+  "people": [
+   "K",
+   "A",
+   "T"
+  ],
+  "things": [
+   "piano"
+  ],
+  "facts": [
+   "A has title to the piano",
+   "K lawfully holds the piano for A, and not for T",
+   "K gets no payment and no other benefit for keeping the piano, and does not use or enjoy it",
+   "K learned beforehand that a flood might destroy the piano",
+   "K told nobody of the danger and took no steps to inform anybody",
+   "Either A or T, if told within a reasonable time, could have prevented the whole loss",
+   "The flood destroyed the piano",
+   "K was not negligent with regard to the loss of the piano"
+  ],
+  "unknown": [],
+  "question": "Is K liable to A for the loss of the piano under this Law?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "K lawfully holds the piano for T, and not for A"
+   ],
+   "remove": [
+    "K lawfully holds the piano for A, and not for T"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(d), 5(a), 13",
+  "why": "The notice is owed to 'the owner of the property', who is also the one entitled to compensation, and under 13 that is the person for whom the keeper holds it. If K holds the piano for T, then T is the owner in this sense and A is not, in spite of A's title."
+ },
+ {
+  "id": "b115",
+  "title": "Duty to warn: a thing the keeper does not keep",
+  "people": [
+   "K",
+   "A"
+  ],
+  "things": [
+   "rug",
+   "sofa"
+  ],
+  "facts": [
+   "K lawfully holds the rug for A, its owner",
+   "K gets no payment and no other benefit for keeping the rug, and does not use or enjoy it",
+   "A owns the sofa and holds it at A's home; K does not hold it",
+   "K learned beforehand that a flood might destroy both the rug and the sofa",
+   "K told nobody of the danger and took no steps to inform A",
+   "A, if told within a reasonable time, could have saved both the rug and the sofa",
+   "The flood destroyed the rug and did not harm the sofa",
+   "K was not negligent with regard to the loss"
+  ],
+  "unknown": [],
+  "question": "Is K liable to A under this Law for the loss caused by the flood?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The flood destroyed the sofa and did not harm the rug"
+   ],
+   "remove": [
+    "The flood destroyed the rug and did not harm the sofa"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1(a), 2(d)",
+  "why": "2(d) binds a keeper who learned of possible damage 'to the property', the one being kept. K does not hold the sofa and is not its keeper."
+ },
+ {
+  "id": "b116",
+  "title": "No warning that ordinary use would do damage",
+  "people": [
+   "K",
+   "A"
+  ],
+  "things": [
+   "machine"
+  ],
+  "facts": [
+   "K lawfully holds the machine for A, its owner",
+   "K pays A for the use of the machine",
+   "K holds the machine mainly in order to use it, and keeping it safe is subsidiary to that",
+   "K learned beforehand that ordinary use on the agreed terms would damage the machine, and also that damp in the building might damage it",
+   "K told A nothing about either danger and took no steps to inform A",
+   "A, if told within a reasonable time, could have prevented all the damage from either cause",
+   "K used the machine only in the ordinary way and on the agreed terms",
+   "The machine was damaged by that ordinary use, and not by damp",
+   "K was not negligent with regard to the damage to the machine"
+  ],
+  "unknown": [],
+  "question": "Is K liable to A for the damage to the machine?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "The machine was damaged by damp in the building, and not by its use, natural wear or a defect in it"
+   ],
+   "remove": [
+    "The machine was damaged by that ordinary use, and not by damp"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(b), 2(d), 4",
+  "why": "K is exempt under 2(b), since keeping safe was subsidiary and there was no negligence. All the conditions of 2(d) are met in both records, but section 4 says a keeper is not liable for damage caused by ordinary use, and the text does not say which of the two prevails.",
+  "readings": [
+   {
+    "answer": "no",
+    "afterChange": "yes",
+    "basis": "Section 4 is a general limit: 'a keeper is not liable' for damage caused by ordinary use under the terms. It keeps alive only liability 'for negligence', and there was none. It therefore also excludes liability under 2(d)."
+   },
+   {
+    "answer": "yes",
+    "afterChange": "yes",
+    "basis": "2(d) is made for damage the keeper is otherwise 'not liable for', and makes the keeper 'liable for that same damage' for not giving notice. It has no exception for damage from ordinary use, and what K answers for is the silence, not the use."
+   }
+  ]
+ },
+ {
+  "id": "b117",
+  "title": "Borrower of one thing, loss of another",
+  "people": [
+   "K",
+   "A"
+  ],
+  "things": [
+   "loom",
+   "lathe"
+  ],
+  "facts": [
+   "K lawfully holds the loom for A, its owner",
+   "K holds the loom in order to use it and gives nothing in return",
+   "A owns the lathe and holds it in A's workshop; K does not hold it",
+   "The loom was destroyed by a fire, and the lathe was not harmed",
+   "K was not negligent with regard to the fire",
+   "A person holding the destroyed thing unlawfully would have been liable for its loss"
+  ],
+  "unknown": [],
+  "question": "Is K liable to A under this Law for the loss caused by the fire?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The lathe was destroyed by a fire, and the loom was not harmed"
+   ],
+   "remove": [
+    "The loom was destroyed by a fire, and the lathe was not harmed"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1(a), 1(d), 2(c)",
+  "why": "A borrower is liable for the loss of 'the property', the one borrowed. K does not hold the lathe and is not its keeper."
+ },
+ {
+  "id": "b118",
+  "title": "Whose thing was lost",
+  "people": [
+   "K",
+   "A",
+   "B"
+  ],
+  "things": [
+   "clock",
+   "mirror"
+  ],
+  "facts": [
+   "K lawfully holds the clock for B, its owner",
+   "K gets no payment and no other benefit for keeping the clock, and does not use or enjoy it",
+   "K lawfully holds the mirror for B, its owner",
+   "K gets no payment and no other benefit for keeping the mirror, and does not use or enjoy it",
+   "The clock was lost because of K's negligence",
+   "The mirror was neither lost nor damaged"
+  ],
+  "unknown": [],
+  "question": "Is K liable to B for the loss of the clock?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "K lawfully holds the clock for A, its owner"
+   ],
+   "remove": [
+    "K lawfully holds the clock for B, its owner"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a), 5(a), 13",
+  "why": "An unpaid keeper is liable for negligent loss of the property, and it is 'the owner of the property' who is entitled. That K also keeps B's mirror does not make B the owner of the clock."
+ },
+ {
+  "id": "b119",
+  "title": "Claiming out of the indemnity, with the Law excluded",
+  "people": [
+   "K",
+   "A",
+   "I"
+  ],
+  "things": [
+   "statue"
+  ],
+  "facts": [
+   "K lawfully holds the statue for A, its owner",
+   "K gets no payment and no other benefit for keeping the statue, and does not use or enjoy it",
+   "The statue was destroyed by a fire",
+   "K was not negligent with regard to the fire",
+   "K had no knowledge beforehand of any danger",
+   "I, an insurer, owes K an indemnity because of the loss of the statue",
+   "The agreement between K and A implies nothing against applying this Law"
+  ],
+  "unknown": [],
+  "question": "May A claim A's loss out of that indemnity under section 5(b)?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The agreement between K and A implies that this Law is not to apply between them"
+   ],
+   "remove": [
+    "The agreement between K and A implies nothing against applying this Law"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "5(b), 14",
+  "why": "The keeper was not liable but had a right to indemnity because of the loss, so the owner may claim out of it. Under 14 the Law's provisions apply only where 'no other intention is implied by the agreement between the parties'. If it is excluded, 5(b) gives A nothing."
+ },
+ {
+  "id": "b120",
+  "title": "Claiming out of the indemnity: for whom the property is held",
+  "people": [
+   "K",
+   "A",
+   "T",
+   "I"
+  ],
+  "things": [
+   "statue"
+  ],
+  "facts": [
+   "A has title to the statue",
+   "K lawfully holds the statue for A, and not for T",
+   "K gets no payment and no other benefit for keeping the statue, and does not use or enjoy it",
+   "The statue was destroyed by a fire",
+   "K was not negligent with regard to the fire",
+   "K had no knowledge beforehand of any danger",
+   "I, an insurer, owes K an indemnity because of the loss of the statue"
+  ],
+  "unknown": [],
+  "question": "May A claim A's loss out of that indemnity under section 5(b)?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "K lawfully holds the statue for T, and not for A"
+   ],
+   "remove": [
+    "K lawfully holds the statue for A, and not for T"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "5(b), 13",
+  "why": "5(b) gives the claim to 'the owner of the property', and under 13 that is the person for whom the keeper holds it. If K holds the statue for T, the claim is T's."
+ },
+ {
+  "id": "b121",
+  "title": "Claiming out of the indemnity for the keeper's own thing",
+  "people": [
+   "K",
+   "A",
+   "I"
+  ],
+  "things": [
+   "statue",
+   "vase"
+  ],
+  "facts": [
+   "K lawfully holds the statue for A, its owner",
+   "K gets no payment and no other benefit for keeping the statue, and does not use or enjoy it",
+   "K owns the vase and holds it for nobody else",
+   "K was not negligent with regard to the fire",
+   "K had no knowledge beforehand of any danger",
+   "The fire destroyed the statue and did not harm the vase, and I, an insurer, owes K an indemnity because of the loss of the statue"
+  ],
+  "unknown": [],
+  "question": "May A claim out of that indemnity under section 5(b)?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The fire destroyed the vase and did not harm the statue, and I, an insurer, owes K an indemnity because of the loss of the vase"
+   ],
+   "remove": [
+    "The fire destroyed the statue and did not harm the vase, and I, an insurer, owes K an indemnity because of the loss of the statue"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1(a), 5(b)",
+  "why": "5(b) concerns loss of the property being kept and lets its owner claim 'his damage' out of the indemnity. The vase is K's own, K is not its keeper, and A lost nothing."
+ },
+ {
+  "id": "b122",
+  "title": "Indemnity: for whom the property is held",
+  "people": [
+   "K",
+   "A",
+   "T"
+  ],
+  "things": [
+   "dog"
+  ],
+  "facts": [
+   "A has title to the dog",
+   "K lawfully holds the dog for A, and not for T",
+   "K gets no payment and no other benefit for keeping the dog, and does not use or enjoy it",
+   "K spent 100, a reasonable sum, on the dog's ordinary food because of keeping it"
+  ],
+  "unknown": [],
+  "question": "Must A indemnify K for the 100 under this Law?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "K lawfully holds the dog for T, and not for A"
+   ],
+   "remove": [
+    "K lawfully holds the dog for A, and not for T"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "8(a), 13",
+  "why": "'The owner of the property' must indemnify the unpaid keeper, and under 13 that is the person for whom the keeper holds it. If K holds the dog for T, the duty is T's."
+ },
+ {
+  "id": "b123",
+  "title": "Emergency action by the keeper or by somebody else",
+  "people": [
+   "K",
+   "A",
+   "C"
+  ],
+  "things": [
+   "crate of fish"
+  ],
+  "facts": [
+   "K lawfully holds the crate of fish for A, its owner",
+   "A pays K for keeping the crate of fish",
+   "K does not hold the crate of fish as a pledge or other security",
+   "The power failed without warning, and an urgent action that could not have been foreseen was reasonably needed to save the fish from spoiling",
+   "K took the action",
+   "As a result of the action K incurred an expense of 100, a reasonable sum, because of keeping the crate of fish"
+  ],
+  "unknown": [],
+  "question": "Must A indemnify K for the 100?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "C took the action on C's own initiative; K neither took part in it nor asked for it"
+   ],
+   "remove": [
+    "K took the action"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6, 8(a), 8(b)",
+  "why": "8(b) gives every keeper indemnity 'because of an action that he took under section 6'. If C took the action, K did not, and as a paid keeper without security K has nothing under 8(a)."
+ },
+ {
+  "id": "b124",
+  "title": "Lien, with the Law excluded",
+  "people": [
+   "K",
+   "A"
+  ],
+  "things": [
+   "car"
+  ],
+  "facts": [
+   "K lawfully holds the car for A, its owner",
+   "A owes K 500 because of the keeping of the car",
+   "The agreement between K and A implies nothing against applying this Law"
+  ],
+  "unknown": [],
+  "question": "Does K have a lien on the car under section 9?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The agreement between K and A implies that this Law is not to apply between them"
+   ],
+   "remove": [
+    "The agreement between K and A implies nothing against applying this Law"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "9, 14",
+  "why": "A keeper has a lien to the extent of what the owner owes because of the keeping. Under 14 the Law's provisions apply only where 'no other intention is implied by the agreement between the parties'. If it is excluded, section 9 gives no lien."
+ }
+]

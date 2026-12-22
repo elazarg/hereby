@@ -230,6 +230,36 @@ quantities early. Of 114 local variables in the sample, 71 were ages or
 numbers. Each definition had a single ground. This draw gave no evidence
 about the multi-ground captions in the [writing example](https://elazarg.github.io/hereby/#writing).
 
+**Could the newer wording help?** We ran the first structural check in
+[`assertionChain`](../views/introductions.mjs) separately on the same
+trees. It is shared by two ways of introducing a participant or an event
+in the example reader. Of 92 definitions with a local binding, 35 bound
+variables only inside a condition. Another 46 failed the check on the
+sequence of assertions, including 37 with comparisons. Just **11** passed
+this first check. They still need lexical and reference checks. This
+limit applies to those two constructions. The register already has its
+own way to phrase some numerical tests.
+
+**What a shorter sentence might assume.** In a separate probe of
+Citizenship §13, the register's awkward “age has a value of at least
+18” preserved a real distinction. We kept the two definitions for adult
+and minor and supplied one person and two numbers, 17 and 18. We varied
+the marriage finding both ways and each age finding independently over
+yes, no and missing. All 36 answers came from `ask`.
+
+| Age findings for an unmarried person | Adult | Minor |
+| --- | --- | --- |
+| Only 17 affirmed, 18 denied | No | Yes |
+| Only 18 affirmed, 17 denied | Yes | No |
+| Both affirmed | Yes | Yes |
+| Both denied | No | No |
+| Neither supplied | Awaiting age 18 | Awaiting age 17 |
+
+The fragment places no uniqueness constraint on age. If the intended
+input is one age at a particular time, make that contract explicit.
+If the values are competing reports, preserve who reported each and
+what has been established. A fluent singular noun cannot settle this.
+
 **What list structure carries.** Flip one conjunction or disjunction
 in the syntax tree and render again. In 129 of 2,615 edits, across 93
 definitions in all ten books, the displayed list changed but the words

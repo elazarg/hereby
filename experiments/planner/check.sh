@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Run after `lake build law`. The checks do not depend on each other.
+cd "$(dirname "$0")"
+pids=()
+node fuzz.mjs 1500 7 & pids+=($!)
+node test_contract.mjs & pids+=($!)
+node test_outputs.mjs | tail -1 & pids+=($!)
+node test_scope.mjs & pids+=($!)
+failed=0
+for p in "${pids[@]}"; do wait "$p" || failed=1; done
+exit $failed

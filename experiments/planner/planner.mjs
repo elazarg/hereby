@@ -488,5 +488,13 @@ export function planner(doc,contract,language,{check=true}={}) {
       ...(!first?[[lead,{t:g.never}]]:p.grounds.length===1?[[lead,{t:g.if},first,{t:'.'}]]:
         [[lead,{t:g.cases}],...p.grounds.map((c,i)=>[{t:'('+(i+1)+') '},c,...(i===p.grounds.length-1?[{t:'.'}]:[])])])];
   }
-  return {provision,print,sections,book,text,language};
+  // One declaration as a sentence with numbered blanks, for a publisher
+  // that has a grammar of its own.
+  function phrase(name,negative=false) {
+    const row=book.rows.get(name),w=row?.languages[language];
+    if(!w)return null;
+    const noun=book.nouns[row.declaration.roles[w.subject-1]?.[1]]?.[language],f=frames(name,negative,'main',noun);
+    return f&&f.text.replace(/\{S\b/gu,'{'+f.subject);
+  }
+  return {provision,print,phrase,sections,book,text,language};
 }

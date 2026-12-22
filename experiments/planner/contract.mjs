@@ -27,16 +27,38 @@ function words(entry,language,arity) {
   }
 }
 
+// A shared sense names its own roles. An entry says which declared field
+// fills each. Both sides must be used up, so a declaration about custody
+// at a time cannot borrow the words for handing over an item.
+function borrow(e,senses,roles) {
+  const sense=senses?.[e.sense];
+  if(!sense)return {why:'no sense '+e.sense};
+  const place={};
+  for(const role of sense.roles) {
+    const at=roles.flatMap(([n],i)=>n&&n===e.fields?.[role]?[i+1]:[]);
+    if(at.length!==1)return {why:'sense '+e.sense+' needs a field for '+role};
+    place[role]=at[0];
+  }
+  if(Object.keys(e.fields).some(r=>!sense.roles.includes(r))||new Set(Object.values(place)).size!==roles.length)
+    return {why:'sense '+e.sense+' leaves a field unused'};
+  const fill=x=>typeof x==='string'?x.replace(/\{(\p{L}+)(:\w+)?\}/gu,(_,r,c)=>'{'+place[r]+(c??'')+'}'):Array.isArray(x)?x.map(fill):x;
+  const out={...e,kind:sense.kind,quote:e.quote??sense.quote,subject:place[sense.subject]??0};
+  for(const l of ['he','en','de'])if(sense[l]&&!e[l])
+    out[l]=Object.fromEntries(Object.entries(sense[l]).map(([k,v])=>[k,k==='subject'?place[v]??0:fill(v)]));
+  return {entry:out};
+}
+
 export function resolve(doc,contract={}) {
   const entries=contract.declarations??{},all=[...doc.inputs,...doc.relations];
   const rows=new Map(),notes=[];
   for(const d of all) {
-    const e=Object.hasOwn(entries,d.name)?entries[d.name]:undefined;
+    let e=Object.hasOwn(entries,d.name)?entries[d.name]:undefined;
     const row={declaration:d,signature:signature(d),languages:{}};
     rows.set(d.name,row);
     if(!e)continue;
     const reject=why=>notes.push({name:d.name,status:'disabled',why});
     if(e.signature!==row.signature){reject('interface changed from '+e.signature);continue}
+    if(e.sense){const {entry,why}=borrow(e,contract.senses,d.roles);if(why){reject(why);continue}e=entry}
     if(!direct.has(e.kind)&&!modal.has(e.kind)){reject('unknown kind '+e.kind);continue}
     if(quoted.has(e.kind)&&!e.quote){reject(e.kind+' without a quotation');continue}
     if(e.fingerprint&&e.fingerprint!==fingerprint(d))

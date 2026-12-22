@@ -1,0 +1,54 @@
+# FIDE Laws of Chess (2023), articles 3.8.2 and 9.2. Rewritten from
+# cases/chess-castling, which follows White alone. Here the player is named.
+type Time = 1, 2, 3, 4, 5, 6
+type Player = White, Black
+type Wing = kingside, queenside
+type Piece = king, rook_a, rook_h
+type Square = c1, d1, e1, f1, g1, c8, d8, e8, f8, g8
+
+input next(before:Time, time:Time) closed
+input rook(wing:Wing, piece:Piece) closed
+input path(player:Player, wing:Wing, square:Square) closed
+input opponent(rival:Player, player:Player) closed
+input moved(player:Player, piece:Piece, time:Time) closed
+input attacks(rival:Player, square:Square, time:Time) closed
+input blocked(player:Player, wing:Wing, time:Time) closed
+input alike(compared:Time, time:Time) closed
+input en_passant(time:Time) closed
+input to_move(player:Player, time:Time) closed
+category next = Status
+category rook = Status
+category path = Status
+category opponent = Status
+category moved = Event
+category attacks = Status
+category blocked = Status
+category alike = Status
+category en_passant = Status
+category to_move = Status
+
+define keeps_right(player:Player, wing:Wing, time:Time)
+  under "3.8.2 Start of the game" if time = @1
+  under "3.8.2.1 Not yet lost" for before:Time if next(before,time) and keeps_right(player,wing,before) and not moved(player,@king,before) and not some piece:Piece (rook(wing,piece) and moved(player,piece,before))
+category keeps_right = Status
+define prevented(player:Player, wing:Wing, time:Time)
+  under "3.8.2.2 Attacked square" for rival:Player, square:Square if opponent(rival,player) and path(player,wing,square) and attacks(rival,square,time)
+  under "3.8.2.2 Piece between" if blocked(player,wing,time)
+category prevented = Status
+define may_castle(player:Player, wing:Wing, time:Time)
+  under "3.8.2 Castling" if keeps_right(player,wing,time) and not prevented(player,wing,time)
+category may_castle = Permission
+define differs(compared:Time, time:Time)
+  under "9.2.3.2 Castling rights" for player:Player, wing:Wing if (keeps_right(player,wing,compared) and not keeps_right(player,wing,time)) or (keeps_right(player,wing,time) and not keeps_right(player,wing,compared))
+  under "9.2.3.1 En passant" if (en_passant(compared) and not en_passant(time)) or (en_passant(time) and not en_passant(compared))
+category differs = Status
+define same(compared:Time, time:Time)
+  under "9.2.3 Same position" if alike(compared,time) and not differs(compared,time)
+category same = Status
+define earlier(before:Time, time:Time)
+  under "Next move" if next(before,time)
+  under "Later moves" for between:Time if next(before,between) and earlier(between,time)
+category earlier = Status
+define may_claim_draw(player:Player, time:Time)
+  under "9.2 Third occurrence" if to_move(player,time) and count compared:Time (same(compared,time) and (compared = time or earlier(compared,time))) >= 3
+category may_claim_draw = Permission

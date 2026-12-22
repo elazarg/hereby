@@ -1,0 +1,23 @@
+# The register's formalization. Keywords, types and values are in English
+# here. Every predicate, variable and label keeps its original spelling.
+input מכהן(Person,Office,Day) open
+input הכנסת_עבודה(Person,Component,Office,Day) open
+input בכסף(Component) open
+input דין(Norm) open
+input החלטה_או_הוראה_מכוח(Norm,Source) open
+define משכורת(א:Person,ש:Component,ת:Office,ז:Day)
+  under "1 משכורת" if מכהן(א,ת,ז) and הכנסת_עבודה(א,ש,ת,ז) and בכסף(ש)
+define מסלול(ת:Office,ב:Index)
+  under "1,2 מסלול" if ((ת = @scheduled or ת = @mayor) and ב = @average_wage) or ((ת = @associate_judge or ת = @associate_dayan) and ב = @consumer_prices)
+define הקפאה(א:Person,ש:Component,ת:Office,ז:Day,ב:Index)
+  under "2 הקפאה" if משכורת(א,ש,ת,ז) and מסלול(ת,ב) and ז >= 20250101 and ז <= 20251231
+define עדכון(א:Person,ש:Component,ת:Office,ז:Day,ב:Index,ד:Day)
+  under "3 עדכון" if משכורת(א,ש,ת,ז) and מסלול(ת,ב) and ז = 20260101 and ((ב = @average_wage and ד = 20240101) or (ב = @consumer_prices and ד = 20241215))
+define כפופה(ה:Norm)
+  under "4 כפופה" if דין(ה) or some מ:Source (החלטה_או_הוראה_מכוח(ה,מ) and not מ = @outside)
+define עדיפות_הקפאה(א:Person,ש:Component,ת:Office,ז:Day,ב:Index,ה:Norm)
+  under "4 עדיפות_הקפאה" if הקפאה(א,ש,ת,ז,ב) and כפופה(ה)
+define עדיפות_עדכון(א:Person,ש:Component,ת:Office,ז:Day,ב:Index,ד:Day,ה:Norm)
+  under "4 עדיפות_עדכון" if עדכון(א,ש,ת,ז,ב,ד) and כפופה(ה)
+define ממונה(ר:Minister)
+  under "5 ממונה" if ר = @finance

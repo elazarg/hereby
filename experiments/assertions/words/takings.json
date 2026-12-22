@@ -1,0 +1,22 @@
+{
+  "nouns": {
+    "government": {"en": {"the": "the government", "new": "government"}, "he": {"the": "הממשלה", "new": "ממשלה", "gender": "f"}},
+    "property": {"en": {"the": "the property", "new": "property"}, "he": {"the": "הנכס", "new": "נכס", "gender": "m"}},
+    "soldier": {"en": {"the": "the soldier", "new": "soldier"}, "he": {"the": "החייל", "new": "חייל", "gender": "m"}},
+    "owner": {"en": {"the": "the owner", "new": "owner"}, "he": {"the": "הבעלים", "new": "בעלים", "gender": "m"}}
+  },
+  "values": {},
+  "predicates": {
+    "took": {"subject": "government", "en": {"past": "took", "base": "take", "rest": "{property}"}, "he": {"past": ["נטל", "נטלה"], "rest": "את {property}"}},
+    "privately_owned": {"subject": "property", "en": {"now": "is privately owned"}, "he": {"is": "רכוש פרטי"}},
+    "public_use": {"subject": "property", "en": {"now": "is for public use", "rest": "by {government}"}, "he": {"now": ["מיועד לשימוש ציבורי", "מיועדת לשימוש ציבורי"], "rest": "בידי {government}"}},
+    "compensated": {"subject": "government", "en": {"now": "pays just compensation", "base": "pay just compensation", "rest": "for {property}"}, "he": {"now": ["משלם פיצוי הוגן", "משלמת פיצוי הוגן"], "rest": "עבור {property}"}},
+    "unlawful_taking": {"subject": "government", "en": {"past": "took", "base": "take", "rest": "{property}"}, "he": {"past": ["נטל", "נטלה"], "rest": "את {property}"}},
+    "quartered": {"subject": "soldier", "en": {"past": "was quartered", "rest": "in {property}"}, "he": {"past": ["שוכן", "שוכנה"], "rest": "ב־{property}"}},
+    "owns": {"subject": "owner", "en": {"now": "owns", "base": "own", "rest": "{property}"}, "he": {"is": "הבעלים", "rest": "של {property}"}},
+    "consented": {"subject": "owner", "en": {"past": "agreed", "base": "agree", "rest": "to lodge {soldier} in {property}"}, "he": {"past": ["הסכים", "הסכימה"], "rest": "לשיכון {soldier} ב־{property}"}},
+    "wartime": {"en": {"subject": "the country", "now": "is at war"}, "he": {"subject": "המדינה", "gender": "f", "now": ["נמצא במלחמה", "נמצאת במלחמה"]}},
+    "prescribed": {"subject": "soldier", "en": {"now": "is lodged", "rest": "in {property} in a manner prescribed by law"}, "he": {"now": ["משוכן", "משוכנת"], "rest": "ב־{property} באופן שנקבע בחוק"}},
+    "unlawful_quartering": {"subject": "soldier", "en": {"past": "was quartered", "rest": "in {property}"}, "he": {"past": ["שוכן", "שוכנה"], "rest": "ב־{property}"}}
+  }
+}

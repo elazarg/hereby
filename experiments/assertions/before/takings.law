@@ -1,0 +1,16 @@
+# Excerpt from constitution/civil.law in the United States lawbook.
+input private_property() open
+input public_use() open
+category public_use = Assessment
+input taken() open
+input compensated() open
+category compensated = Assessment
+input quartering() open
+input owner_consent() open
+input wartime() open
+input prescribed() open
+define taking_violation()
+  under "V Private property" if taken() and private_property() and public_use() and not compensated()
+define quartering_violation()
+  under "III amendment Peace" if quartering() and not wartime() and not owner_consent()
+  under "III amendment War" if quartering() and wartime() and not prescribed()

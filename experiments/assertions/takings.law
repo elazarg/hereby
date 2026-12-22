@@ -1,0 +1,34 @@
+# United States Constitution, amendments III and V (property). Rewritten
+# from the lawbook's civil.law, where each act was a finding with no
+# participants. Whether amendment V binds a state is left to the reader.
+type Government = union, state
+type Property = house, farm
+type Person = Ada, Bo
+type Soldier = Cy
+
+input took(government:Government, property:Property) open
+input privately_owned(property:Property) open
+input public_use(property:Property, government:Government) open
+input compensated(government:Government, property:Property) open
+category took = Event
+category privately_owned = Status
+category public_use = Assessment
+category compensated = Assessment
+define unlawful_taking(government:Government, property:Property)
+  under "V Private property" if took(government,property) and privately_owned(property) and public_use(property,government) and not compensated(government,property)
+category unlawful_taking = Breach
+
+input quartered(soldier:Soldier, property:Property) open
+input owns(owner:Person, property:Property) open
+input consented(owner:Person, soldier:Soldier, property:Property) open
+input wartime() open
+input prescribed(soldier:Soldier, property:Property) open
+category quartered = Event
+category owns = Status
+category consented = Event
+category wartime = Status
+category prescribed = Assessment
+define unlawful_quartering(soldier:Soldier, property:Property)
+  under "III Peace" if quartered(soldier,property) and not wartime() and not some owner:Person (owns(owner,property) and consented(owner,soldier,property))
+  under "III War" if quartered(soldier,property) and wartime() and not prescribed(soldier,property)
+category unlawful_quartering = Breach

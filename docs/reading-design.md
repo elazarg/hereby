@@ -87,6 +87,42 @@ There are two limits to that result.
 The useful unit of reuse is often **how to say a relationship**.
 Its legal definition can remain local.
 
+## First, let each declaration say what it asserts
+
+A planner cannot phrase a conclusion called “freeze” or “annual
+publication” until it knows whether this is a duty, a ban or something
+that happened. In the current editions of the 1,088 register books, a
+scan on 22 December 2026 found 209 categories for 102,014 definitions.
+Of 197,711 inputs, 559 name a field. The same gap appears outside Israeli
+law. The United States lawbook has inputs such as `taken()`, with nobody
+taking anything.
+
+Before choosing words, give each declaration a small contract that
+belongs to no language or legal system.
+
+* **What it asserts.** Record an obligation, prohibition, permission,
+  breach, event, status or assessment in its `category`. Leave it out
+  when the source is unclear and show that gap to the reader.
+* **Who and what is involved.** Name every field. A participant hidden
+  in a “case” or in the predicate's name cannot become a subject. If the
+  source does not say who bears a duty, record that too.
+* **One question per input.** Split conditions that can be tested
+  separately. An “or” inside a name is one answer to two questions.
+
+A tool can list missing categories and fields. Filling them in means
+returning to the source. The best time is when the declaration is first
+written, together with its words.
+
+The [assertions trial](../experiments/assertions/README.md) applied the
+first two parts to an Israeli statute, two constitutional clauses and
+the rules of chess. One grammar with seven kinds phrased all three in
+English and Hebrew. It was written for the first two and handled six of
+seven chess provisions before any change. The answers stayed the same
+where the originals could express the case. It still needed an entry of
+words for every declaration, so the contract removes the guesswork and
+leaves the cost of vocabulary. Splitting inputs and reading by people
+remain untested.
+
 ## What the author supplies
 
 ### A binding for one declaration
@@ -354,6 +390,11 @@ Compare the recovered structure with the indexed original.
   referent into its sibling. Recheck surrounding references after any
   fallback. If a local repair fails, restore the entire definition.
 
+Recovering the plan says nothing about two plans that print alike. Edit
+the rule by one connective, limit, negation or participant and reject the
+wording if the text stays the same. The [trial](../experiments/assertions/test_say.py)
+does this on plain text, where the list failures appeared.
+
 Test the checks themselves. Remove the last visible mention of a
 participant without accounting for the omission. The [layout check](../views/wording.mjs)
 should restore the explicit reading. Merge the two independent examiners
@@ -415,6 +456,7 @@ for an edition. Keep language resources usable across jurisdictions.
 
 | Step | Deliverable | How to decide whether to continue |
 | --- | --- | --- |
+| 0. State the assertion | Apply the [contract](#first-let-each-declaration-say-what-it-asserts) to a fresh sample of register books. Record categories, named fields, split inputs and words from the source. | Answers are preserved or the difference is explained. Count minutes per declaration, unclear sources and inputs that needed splitting. Stop if the cost cannot be met while formalizing. |
 | 1. Share one expression | Resolve the handover bindings from one author entry per declaration in both readers. Try a fragment with missing domains. | Recover identical fields and targets. Reject the custody signature. Catch a stale mapping and test an actor reversal. |
 | 2. Compose a condition | Introduce a participant inside a branch and handle a quantity comparison. Try the inspection rule and the [game with two shots](../checks/test-introductions.mjs). | One shared witness and two independent witnesses stay distinct. An unrelated unsupported condition stays explicit. A competing participant blocks a pronoun. |
 | 3. Preserve scope across outputs | Produce visual, plain text and spoken readings from the plan. | Replay the [driving pair](naturalization.md#a-target-for-a-whole-provision) and the list failures. A change in grouping remains detectable after copying. Check comprehension without showing the source. |

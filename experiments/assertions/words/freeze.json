@@ -1,0 +1,44 @@
+{
+  "dates": ["day"],
+  "nouns": {
+    "person": {"en": {"the": "the person", "new": "person"}, "he": {"the": "האדם", "new": "אדם", "gender": "m"}},
+    "component": {"en": {"the": "the pay component", "new": "pay component"}, "he": {"the": "רכיב השכר", "new": "רכיב שכר", "gender": "m"}},
+    "office": {"en": {"the": "the office", "new": "office"}, "he": {"the": "המשרה", "new": "משרה", "gender": "f"}},
+    "index": {"en": {"the": "the index", "new": "index"}, "he": {"the": "המדד", "new": "מדד", "gender": "m"}},
+    "day": {"en": {"the": "the day", "new": "day"}, "he": {"the": "היום", "new": "יום", "gender": "m"}},
+    "published": {"en": {"the": "the reference day", "new": "reference day"}, "he": {"the": "המועד הקובע", "new": "מועד קובע", "gender": "m"}},
+    "norm": {"en": {"the": "the other norm", "new": "other norm"}, "he": {"the": "ההוראה האחרת", "new": "הוראה אחרת", "gender": "f"}},
+    "source": {"en": {"the": "the source of authority", "new": "source of authority"}, "he": {"the": "מקור הסמכות", "new": "מקור סמכות", "gender": "m"}},
+    "minister": {"en": {"the": "the minister", "new": "minister"}, "he": {"the": "השר", "new": "שר", "gender": "m"}}
+  },
+  "values": {
+    "scheduled": {"en": "one listed in the Schedule", "he": "משרה המנויה בתוספת"},
+    "mayor": {"en": "that of head of a local authority", "he": "משרת ראש רשות מקומית"},
+    "associate_judge": {"en": "that of associate judge", "he": "משרת שופט עמית"},
+    "associate_dayan": {"en": "that of associate dayan", "he": "משרת דיין עמית"},
+    "average_wage": {"en": "the average wage", "he": "השכר הממוצע"},
+    "consumer_prices": {"en": "the consumer price index", "he": "מדד המחירים לצרכן"},
+    "outside": {"en": "one outside the list in section 4", "he": "מקור שמחוץ לרשימה שבסעיף 4"},
+    "finance": {"en": "the Minister of Finance", "he": "שר האוצר"},
+    "20240101": {"en": "1 January 2024", "he": "1 בינואר 2024"},
+    "20241215": {"en": "15 December 2024", "he": "15 בדצמבר 2024"},
+    "20250101": {"en": "1 January 2025", "he": "1 בינואר 2025"},
+    "20251231": {"en": "31 December 2025", "he": "31 בדצמבר 2025"},
+    "20260101": {"en": "1 January 2026", "he": "1 בינואר 2026"}
+  },
+  "predicates": {
+    "holds": {"subject": "person", "en": {"now": "holds", "base": "hold", "rest": "{office} on {day}"}, "he": {"now": ["מכהן", "מכהנת"], "rest": "ב־{office} ב־{day}"}},
+    "earned": {"subject": "person", "en": {"past": "earned", "base": "earn", "rest": "{component} as income from {office} for {day}"}, "he": {"past": ["השתכר", "השתכרה"], "rest": "את {component} כהכנסת עבודה מ{office} עבור {day}"}},
+    "in_money": {"subject": "component", "en": {"now": "is paid in money"}, "he": {"now": ["משולם בכסף", "משולמת בכסף"]}},
+    "statute": {"subject": "norm", "en": {"now": "is a law"}, "he": {"is": "דין"}},
+    "made_under": {"subject": "norm", "en": {"past": "was made under", "rest": "{source}"}, "he": {"past": ["התקבל", "התקבלה"], "rest": "לפי {source}"}},
+    "salary": {"subject": "component", "en": {"now": "is part of", "rest": "{person}'s salary for {office} on {day}"}, "he": {"is": "חלק", "rest": "ממשכורתו של {person} ב־{office} ב־{day}"}},
+    "linked": {"subject": "office", "en": {"now": "is linked", "rest": "to {index}"}, "he": {"now": ["צמוד", "צמודה"], "rest": "ל־{index}"}},
+    "frozen": {"subject": "component", "en": {"base": "be updated", "rest": "on {day} by the change in {index}, for {person} in {office}"}, "he": {"will": ["יעודכן", "תעודכן"], "to": "להתעדכן", "rest": "ב־{day} לפי השינוי ב־{index}, לגבי {person} ב־{office}"}},
+    "updated_from": {"subject": "component", "en": {"base": "be updated", "rest": "on {day} from the level of {index} on {published}, for {person} in {office}"}, "he": {"will": ["יעודכן", "תעודכן"], "to": "להתעדכן", "rest": "ב־{day} על בסיס {index} כפי שהיה ב־{published}, לגבי {person} ב־{office}"}},
+    "yields": {"subject": "norm", "en": {"now": "gives way", "base": "give way", "rest": "to this Act"}, "he": {"now": ["נסוג", "נסוגה"], "rest": "מפני חוק זה"}},
+    "yields_to_freeze": {"subject": "norm", "en": {"now": "gives way", "base": "give way", "rest": "to the ban on updating {component} on {day} by {index}, for {person} in {office}"}, "he": {"now": ["נסוג", "נסוגה"], "rest": "מפני האיסור לעדכן את {component} ב־{day} לפי {index}, לגבי {person} ב־{office}"}},
+    "yields_to_update": {"subject": "norm", "en": {"now": "gives way", "base": "give way", "rest": "to the duty to update {component} on {day} from the level of {index} on {published}, for {person} in {office}"}, "he": {"now": ["נסוג", "נסוגה"], "rest": "מפני החובה לעדכן את {component} ב־{day} על בסיס {index} כפי שהיה ב־{published}, לגבי {person} ב־{office}"}},
+    "in_charge": {"subject": "minister", "en": {"now": "is in charge of carrying out this Act"}, "he": {"now": ["ממונה על ביצוע חוק זה", "ממונה על ביצוע חוק זה"]}}
+  }
+}

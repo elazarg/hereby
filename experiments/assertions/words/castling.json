@@ -1,0 +1,34 @@
+{
+  "nouns": {
+    "player": {"en": {"the": "the player", "new": "player"}, "he": {"the": "השחקן", "new": "שחקן", "gender": "m"}},
+    "rival": {"en": {"the": "the opponent", "new": "opponent"}, "he": {"the": "היריב", "new": "יריב", "gender": "m"}},
+    "wing": {"en": {"the": "the wing", "new": "wing"}, "he": {"the": "האגף", "new": "אגף", "gender": "m"}},
+    "piece": {"en": {"the": "the piece", "new": "piece"}, "he": {"the": "הכלי", "new": "כלי", "gender": "m"}},
+    "square": {"en": {"the": "the square", "new": "square"}, "he": {"the": "המשבצת", "new": "משבצת", "gender": "f"}},
+    "time": {"en": {"the": "this turn", "new": "turn"}, "he": {"the": "התור הזה", "new": "תור", "gender": "m"}},
+    "before": {"en": {"the": "the earlier turn", "new": "earlier turn"}, "he": {"the": "התור המוקדם", "new": "תור מוקדם", "gender": "m"}},
+    "compared": {"en": {"the": "the compared turn", "new": "compared turn", "many": "turns"}, "he": {"the": "התור המושווה", "new": "תור מושווה", "many": "תורים", "gender": "m"}},
+    "between": {"en": {"the": "the turn between", "new": "turn between"}, "he": {"the": "תור הביניים", "new": "תור ביניים", "gender": "m"}}
+  },
+  "values": {"1": {"en": "the first turn", "he": "התור הראשון"}, "3": {"en": "three", "he": "שלושה"},
+    "king": {"en": "the king", "he": {"the": "המלך", "gender": "m"}}},
+  "predicates": {
+    "next": {"subject": "time", "en": {"now": "comes right after", "base": "come right after", "rest": "{before}"}, "he": {"now": ["בא מיד אחרי", "באה מיד אחרי"], "rest": "{before}"}},
+    "rook": {"subject": "piece", "en": {"now": "is the rook", "rest": "on {wing}"}, "he": {"is": "הצריח", "rest": "ב־{wing}"}},
+    "path": {"subject": "square", "en": {"now": "is on the king's path", "rest": "when {player} castles on {wing}"}, "he": {"now": ["נמצא במסלול המלך", "נמצאת במסלול המלך"], "rest": "כאשר {player} מצריח ב־{wing}"}},
+    "opponent": {"subject": "rival", "en": {"now": "is playing against", "rest": "{player}"}, "he": {"now": ["משחק נגד", "משחקת נגד"], "rest": "{player}"}},
+    "moved": {"subject": "player", "en": {"past": "moved", "base": "move", "rest": "{piece} on {time}"}, "he": {"past": ["הזיז", "הזיזה"], "rest": "את {piece} ב־{time}"}},
+    "attacks": {"subject": "rival", "en": {"now": "attacks", "base": "attack", "rest": "{square} on {time}"}, "he": {"now": ["תוקף", "תוקפת"], "rest": "את {square} ב־{time}"}},
+    "blocked": {"subject": "player", "en": {"now": "has a piece in the way", "base": "have a piece in the way", "rest": "between king and rook on {wing} on {time}"}, "he": {"is": "חסום", "rest": "בין המלך לצריח ב־{wing} ב־{time}"}},
+    "alike": {"subject": "compared", "en": {"now": "shows the same board and player to move", "base": "show the same board and player to move", "rest": "as {time}"}, "he": {"is": "בעל אותו לוח ואותו שחקן בתור", "rest": "כמו {time}"}},
+    "en_passant": {"subject": "time", "en": {"now": "allows an en passant capture", "base": "allow an en passant capture"}, "he": {"now": ["מאפשר הכאה דרך הילוכו", "מאפשרת הכאה דרך הילוכה"]}},
+    "to_move": {"subject": "player", "en": {"now": "is to move", "rest": "on {time}"}, "he": {"is": "בעל התור", "rest": "ב־{time}"}},
+    "keeps_right": {"subject": "player", "en": {"now": "still has the right to castle", "base": "still have the right to castle", "rest": "on {wing} on {time}"}, "he": {"now": ["שומר על זכות ההצרחה", "שומרת על זכות ההצרחה"], "rest": "ב־{wing} ב־{time}"}},
+    "prevented": {"subject": "player", "en": {"now": "is temporarily prevented from castling", "rest": "on {wing} on {time}"}, "he": {"now": ["מנוע זמנית מהצרחה", "מנועה זמנית מהצרחה"], "rest": "ב־{wing} ב־{time}"}},
+    "may_castle": {"subject": "player", "en": {"base": "castle", "rest": "on {wing} on {time}"}, "he": {"to": "להצריח", "rest": "ב־{wing} ב־{time}"}},
+    "differs": {"subject": "compared", "en": {"now": "allows different moves", "base": "allow different moves", "rest": "from {time}"}, "he": {"now": ["מאפשר מהלכים שונים", "מאפשרת מהלכים שונים"], "rest": "מ{time}"}},
+    "same": {"subject": "compared", "en": {"now": "has the same position", "base": "have the same position", "rest": "as {time}"}, "he": {"is": "בעל אותה עמדה", "rest": "כמו {time}"}},
+    "earlier": {"subject": "before", "en": {"now": "comes before", "base": "come before", "rest": "{time}"}, "he": {"now": ["קודם", "קודמת"], "rest": "ל־{time}"}},
+    "may_claim_draw": {"subject": "player", "en": {"base": "claim a draw", "rest": "on {time}"}, "he": {"to": "לדרוש תיקו", "rest": "ב־{time}"}}
+  }
+}

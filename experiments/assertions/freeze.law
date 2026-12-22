@@ -1,0 +1,52 @@
+# Israel, pay freeze for office holders, 2025 (Economic Efficiency Law,
+# 5785-2024). Rewritten from the register so that each declaration says
+# what it asserts and names everyone and everything involved.
+type Person = Dana
+type Component = wages, car
+type Office = scheduled, mayor, associate_judge, associate_dayan, other
+type Index = average_wage, consumer_prices
+type Day = 20240101, 20241215, 20241231, 20250101, 20251231, 20260101
+type Norm = order
+type Source = basic_law, outside
+type Minister = finance, interior
+
+input holds(person:Person, office:Office, day:Day) open
+input earned(person:Person, component:Component, office:Office, day:Day) open
+input in_money(component:Component) open
+input statute(norm:Norm) open
+input made_under(norm:Norm, source:Source) open
+category holds = Status
+category earned = Event
+category in_money = Status
+category statute = Status
+category made_under = Event
+
+define salary(component:Component, person:Person, office:Office, day:Day)
+  under "1 Salary" if holds(person,office,day) and earned(person,component,office,day) and in_money(component)
+category salary = Status
+define linked(office:Office, index:Index)
+  under "1, 2 Average wage" if (office = @scheduled or office = @mayor) and index = @average_wage
+  under "1, 2 Price index" if (office = @associate_judge or office = @associate_dayan) and index = @consumer_prices
+category linked = Status
+# The Act forbids the update. It does not say who would have made it.
+define frozen(component:Component, person:Person, office:Office, index:Index, day:Day)
+  under "2 Freeze in 2025" if salary(component,person,office,day) and linked(office,index) and day >= 20250101 and day <= 20251231
+category frozen = Prohibition
+define updated_from(component:Component, person:Person, office:Office, index:Index, published:Day, day:Day)
+  under "3(1) Average wage" if salary(component,person,office,day) and linked(office,index) and day = @20260101 and index = @average_wage and published = @20240101
+  under "3(2) Price index" if salary(component,person,office,day) and linked(office,index) and day = @20260101 and index = @consumer_prices and published = @20241215
+category updated_from = Obligation
+define yields(norm:Norm)
+  under "4 Any law" if statute(norm)
+  under "4 Listed source" for source:Source if made_under(norm,source) and not source = @outside
+category yields = Status
+# These two compare rules. The norm that gives way is the participant.
+define yields_to_freeze(norm:Norm, component:Component, person:Person, office:Office, index:Index, day:Day)
+  under "4 Freeze prevails" if frozen(component,person,office,index,day) and yields(norm)
+category yields_to_freeze = Status
+define yields_to_update(norm:Norm, component:Component, person:Person, office:Office, index:Index, published:Day, day:Day)
+  under "4 Update prevails" if updated_from(component,person,office,index,published,day) and yields(norm)
+category yields_to_update = Status
+define in_charge(minister:Minister)
+  under "5 Implementation" if minister = @finance
+category in_charge = Status

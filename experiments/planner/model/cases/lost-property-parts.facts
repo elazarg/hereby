@@ -1,6 +1,7 @@
 # Written by somebody who saw neither the rules nor the expected answers.
 # Added by hand afterwards:
 #   takes     which reading the model follows (r01, r17, r19, r56, r58)
+#   r19b      the question got its day (2 March 2021) when the rule did
 #   misses    what the model cannot tell apart, and so gets wrong (r40b)
 
 # The question is about 1 June 2020; it is put about 20200301, the day on which the two months after the leaving ended.
@@ -127,7 +128,7 @@ then מצא_ברשות(F,wallet,S)
 # The record gives the value without a date; 20200310 is chosen as a day on which it holds.
 r17
 ask חייב_להשיב(B,bicycle,A,20200310)
-takes 1
+takes 2
 both מיטלטלין(bicycle) בעלים_מקורי(A,bicycle) אבד(bicycle,A) שווי(1000,bicycle,20200310) מצא(B,bicycle,20200301) נטל(B,bicycle)
 first בעלים_מקורי(B,bicycle) זכאי_להחזיק(A,bicycle) זכאי_להחזיק(B,bicycle)
 
@@ -159,7 +160,7 @@ lacks the question: whether F is still in breach on a given day of the duty to a
 
 # The record gives the value without a date; 20210301 is chosen as a day on which it holds.
 r19b
-ask קיים_את_סעיף_2(F,bag)
+ask קיים_את_סעיף_2(F,bag,20210302)
 both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20210301) מצא(F,bag,20200301) נטל(F,bag)
 first הודיע_למשטרה(F,bag,20210301) נודע_למשטרה(bag,20210301)
 then הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302)

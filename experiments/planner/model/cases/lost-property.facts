@@ -2,6 +2,7 @@
 # the expected answers nor the rules. Changed afterwards, by hand:
 #   takes     which reading the model follows
 #   p17       the question, which was put the other way round
+#   p10       the question got a day, after both notices, when the rule did
 # the value is stated without a date; the day of the find is used
 # nothing said about how the cabin looked to a finder, so nothing is written on what the circumstances suggest
 p01
@@ -70,7 +71,7 @@ then הודיע_למשטרה(F,silver-watch,20200302) בהקדם(F,silver-watch,
 
 # the value is stated without a date; the day of the find is used
 p10
-ask קיים_את_סעיף_2(F,watch)
+ask קיים_את_סעיף_2(F,watch,20210111)
 both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch)
 first הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
 then הודיע_למשטרה(F,watch,20210110) נודע_למשטרה(watch,20210110)

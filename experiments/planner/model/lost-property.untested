@@ -30,3 +30,20 @@
 רשאי_למכור (2) · condition מכירה_של(ס,ק) | Matters if the owner of one thing sells another.
 שנת_הפדיון · condition ס ≤ ת | Nobody can redeem before there is a new owner, and that is asked separately.
 זכאי_לפדות · condition במקום(ק,נ,ת) | Matters if what is redeemed stands for another thing that the same person got.
+# Added when the rules learned the order of events.
+מוצא (2) · condition not בעל(מ,נ) | An owner of the premises who owns the thing too. v01 has the same for a finder.
+נמסר_למשטרה · condition not בעל(ל,נ) | An owner who brings the thing to the police after somebody found it. By then it has been returned to them.
+הוחלף · condition not ר = מ | Nobody hands a thing over to themself.
+נמצא_לראשונה (1) · condition not א = מ | The same.
+נמצא_לראשונה (2) · condition not א = מ | The same.
+נמצא_לראשונה (1) · condition מצא_ברשות(א,נ,מ) | Whoever got the thing on the day they became its finder got it as owner of the premises. A hotel that is handed the thing on that very day is not tried.
+נמצא_לראשונה (1) · condition מסר(א,נ,מ,ת) | An owner of the premises is a finder only through a handover, or by finding it themself on another day.
+נמצא_לראשונה (2) · condition מצא_ברשות(א,נ,מ) | The same as for the first ground.
+נמצא_לראשונה (2) · condition מסר(א,נ,מ,ת) | The same.
+נמצא_לראשונה (2) · condition מוצא(מ,נ,ת) | Whoever asks for the first day also asks whether the finder complied, and that asks for a finder.
+תחילת_התקופה (2) · condition מוצא(מ,נ,ה) | The start has to be four months before a day on which somebody is a finder who complied. Another date of the record that fits by chance is not tried.
+תחילת_התקופה (2) · condition not some ב עליו_להשיב(מ,נ,ב) | Whoever had to notify and did not has not complied, and gets nothing anyway. Matters if the notice came days after the find.
+המדינה_זכתה (1) · condition ת ≤ ס | A find after the police had known of it for four months.
+לא_נענה_למשטרה · condition י ≤ ת | A demand before any notice.
+קיים_את_סעיף_2 · condition ה ≤ ת | A notice cannot come before the find.
+חייב_למסור_לבעל_הרשות · condition מצא(מ,נ,ה) | Only the day of the find is taken from it.

@@ -530,5 +530,250 @@
   "expectAfter": "no",
   "section": "8, 2, 3",
   "why": "Section 8 applies sections 2 and 6 to such property. Section 3, which puts the occupier in the finder's place, is about lost property."
+ },
+ {
+  "id": "v17",
+  "title": "A sale after the occupier took it over",
+  "people": [
+   "F",
+   "O",
+   "R"
+  ],
+  "things": [
+   "dog"
+  ],
+  "facts": [
+   "The dog is a movable thing that O owns",
+   "O lost the dog",
+   "F found the dog in R's yard on 1 January 2020 and took it",
+   "The dog is an animal",
+   "F promptly told the police of it on 2 January 2020",
+   "F gave the police reasonable notice of a sale of the dog in a reasonable way",
+   "R asked for the dog, and F handed it over to R on 5 January 2020"
+  ],
+  "unknown": [],
+  "question": "May F sell the dog on 10 January 2020 under section 6?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "R asked for nothing"
+   ],
+   "remove": [
+    "R asked for the dog, and F handed it over to R on 5 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3, 6",
+  "why": "R has taken F's place as finder."
+ },
+ {
+  "id": "v18",
+  "title": "The police gave it back, and then sell",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "dog"
+  ],
+  "facts": [
+   "The dog is a movable thing that O owns",
+   "O lost the dog",
+   "F found the dog in the street on 1 January 2020 and picked it up",
+   "The dog is an animal",
+   "F promptly told the police of it on 2 January 2020",
+   "F handed the dog over to the police on 5 January 2020",
+   "The police plan a sale of the dog in a reasonable way",
+   "The police gave the dog back to O on 7 January 2020"
+  ],
+  "unknown": [],
+  "question": "May the police sell the dog on 10 January 2020 under section 6?",
+  "expect": "no",
+  "change": {
+   "add": [],
+   "remove": [
+    "The police gave the dog back to O on 7 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "6(a)",
+  "why": "It is no longer a find in the hands of the police."
+ },
+ {
+  "id": "v19",
+  "title": "With the police before the find, or after",
+  "people": [
+   "F",
+   "O",
+   "K"
+  ],
+  "things": [
+   "dog"
+  ],
+  "facts": [
+   "The dog is a movable thing that O owns",
+   "O lost the dog",
+   "F found the dog in the street on 1 January 2020 and picked it up",
+   "The dog is an animal",
+   "F promptly told the police of it on 2 January 2020",
+   "The police plan a sale of the dog in a reasonable way",
+   "K had brought the dog to the police on 1 December 2019. It went home, and O lost it later"
+  ],
+  "unknown": [],
+  "question": "May the police sell the dog on 10 January 2020 under section 6?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "K brought the dog to the police on 5 January 2020"
+   ],
+   "remove": [
+    "K had brought the dog to the police on 1 December 2019. It went home, and O lost it later"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "6(a)",
+  "why": "This find was never handed to the police."
+ },
+ {
+  "id": "v20",
+  "title": "Given back before the find, or after it",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "dog"
+  ],
+  "facts": [
+   "The dog is a movable thing that O owns",
+   "O lost the dog",
+   "F found the dog in the street on 1 January 2020 and picked it up",
+   "The dog is an animal",
+   "F promptly told the police of it on 2 January 2020",
+   "F gave the police reasonable notice of a sale of the dog in a reasonable way",
+   "A kennel had handed the dog over to O on 1 December 2019, before O lost it"
+  ],
+  "unknown": [],
+  "question": "May F sell the dog on 10 January 2020 under section 6?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F gave the dog back to O on 5 January 2020"
+   ],
+   "remove": [
+    "A kennel had handed the dog over to O on 1 December 2019, before O lost it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6",
+  "why": "Only a return after the find ends it."
+ },
+ {
+  "id": "v21",
+  "title": "Given back later than the day in question",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "dog"
+  ],
+  "facts": [
+   "The dog is a movable thing that O owns",
+   "O lost the dog",
+   "F found the dog in the street on 1 January 2020 and picked it up",
+   "The dog is an animal",
+   "F promptly told the police of it on 2 January 2020",
+   "F gave the police reasonable notice of a sale of the dog in a reasonable way",
+   "F gave the dog back to O on 15 January 2020"
+  ],
+  "unknown": [],
+  "question": "May F sell the dog on 10 January 2020 under section 6?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F gave the dog back to O on 5 January 2020"
+   ],
+   "remove": [
+    "F gave the dog back to O on 15 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6",
+  "why": "On the day of the question F still had it."
+ },
+ {
+  "id": "v22",
+  "title": "The owner has it, and the occupier asks",
+  "people": [
+   "F",
+   "O",
+   "R"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing that O owns",
+   "O lost the watch",
+   "F found the watch in R's shop on 1 January 2020 and picked it up",
+   "R demanded the watch from F on 3 January 2020",
+   "F gave the watch back to O on 5 January 2020"
+  ],
+  "unknown": [],
+  "question": "Must F hand the watch over to R on 10 January 2020?",
+  "expect": "no",
+  "change": {
+   "add": [],
+   "remove": [
+    "F gave the watch back to O on 5 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3",
+  "why": "The owner has the thing."
+ },
+ {
+  "id": "v23",
+  "title": "The occupier asked for the goat, and it was sold",
+  "people": [
+   "F",
+   "O",
+   "R"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a movable thing that O owns",
+   "O lost the goat",
+   "The goat is an animal",
+   "F found the goat in R's yard on 1 January 2020 and took it",
+   "F promptly told the police of it on 2 January 2020",
+   "R demanded the goat on 5 January 2020",
+   "F gave the police reasonable notice of a sale and sold the goat in a reasonable way on 10 January 2020, for 400 shekels"
+  ],
+  "unknown": [],
+  "question": "Must F hand the goat itself over to R on 20 January 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "R demanded the goat on 5 January 2020"
+   ],
+   "remove": [
+    "R demanded the goat on 5 January 2020",
+    "F gave the police reasonable notice of a sale and sold the goat in a reasonable way on 10 January 2020, for 400 shekels"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3, 6(c)",
+  "why": "The proceeds have taken the place of the goat."
  }
 ]

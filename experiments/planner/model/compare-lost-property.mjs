@@ -60,7 +60,7 @@ for(let i=0;i<count;i++) {
   if(k.changed)both('שינוי_של_ממש('+n+',20201215)','חל_שינוי_של_ממש_באבידה('+n+')');
   was.push('טרם_חלפה_שנה_מהזכייה('+n+')');
   const domain={'אדם':people,'נכס':[n],'מוסד':['inn'],'מכירה':['sale'],'עניין':matters,'סכום':['none'],'חודשים':['2','4','12'],'תאריך':['20200301']};
-  const first=tables(old,was,{'אדם':people,'נכס':[n],'תאריך':['20200301']}),one=tables(mine,new_,domain),before=inn?'20200512':'20200312';
+  const first=tables(old,was,{'אדם':people,'נכס':[n],'תאריך':['20200301']}),one=tables(mine,new_,domain),before=inn?'20200512':'20200312',demand=inn?'20200510':'20200310';
   const state=['20200702','20200902','20201102','20200901','20201101','20200701'].some(d=>one.ask('המדינה_זכתה',n,d)),winner=state?'המדינה':finder;
   // Somebody who got the thing from whoever became owner.
   if(k.holder!=='same'){new_.push('רכש_מאת(B,'+n+','+winner+',20201201)');if(k.holder==='sale')new_.push('נתן_תמורה(B,'+n+','+winner+')')}
@@ -70,8 +70,8 @@ for(let i=0;i<count;i++) {
   const absent=!a.ask('אבידה',n)&&b.ask('נכס_של_נעדר',n);
   const same=(name,x,y,why=absent&&'section 8')=>{if(!x&&y&&why){known[why]++;return}tally[name]??=[0,0];tally[name][x?1:0]++;if(x!==y){differ[name]??=[];differ[name].push({k,x,y,new_})}};
   same('must return or notify',a.ask('חייב_להשיב_או_להודיע',n),b.ask('עליו_להשיב',finder,n,'A'));
-  same('may hand to the police',a.ask('המוצא_רשאי_למסור_למשטרה',n),b.ask('רשאי_למסור_למשטרה',finder,n,before));
-  same('must hand to the police',a.ask('המוצא_חייב_למסור_למשטרה',n),b.ask('חייב_למסור_למשטרה',finder,n,before));
+  same('may hand to the police',a.ask('המוצא_רשאי_למסור_למשטרה',n),b.ask('רשאי_למסור_למשטרה',finder,n,demand));
+  same('must hand to the police',a.ask('המוצא_חייב_למסור_למשטרה',n),b.ask('חייב_למסור_למשטרה',finder,n,demand));
   same('must tell the owner of the premises',a.ask('חייב_להודיע_לבעל_הרשות',n),b.ask('חייב_להודיע_לבעל_הרשות','F',n,'P'));
   same('must hand to the owner of the premises',a.ask('חייב_למסור_לבעל_הרשות',n),b.ask('חייב_למסור_לבעל_הרשות','F',n,'P',before));
   same('the finder becomes owner',a.ask('המוצא_זכה_באבידה',n),b.ask('המוצא_זכה',finder,n,own));

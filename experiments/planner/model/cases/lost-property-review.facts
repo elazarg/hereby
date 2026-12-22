@@ -1,6 +1,7 @@
 # Not independent. A reader compared the finished rules with the statute and
 # listed what they get wrong. Each point became a pair here, and the keeper of
-# the model wrote both the pair and these facts.
+# the model wrote both the pair and these facts. v17 to v23 came after the
+# repair, for conditions that it had added.
 
 v01
 ask חייב_להשיב(H,bicycle,O,20200120)
@@ -90,3 +91,41 @@ v16
 ask חייב_להשיב(F,box,O,20200110)
 both מיטלטלין(box) בעלים_מקורי(O,box) נעלמו_עקבותיו(O) מצא(F,box,20200101) נטל(F,box) מצא_ברשות(F,box,R) מסר(F,box,R,20200105)
 then אבד(box,O)
+
+v17
+ask מכירה_לפי_6(sale,F,20200110)
+both מיטלטלין(dog) בעלים_מקורי(O,dog) אבד(dog,O) מצא(F,dog,20200101) נטל(F,dog) בעל_חיים(dog) הודיע_למשטרה(F,dog,20200102) בהקדם(F,dog,20200102) נודע_למשטרה(dog,20200102) מכירה_של(sale,dog) הודיע_מראש(F,sale) בדרך_סבירה(sale) מצא_ברשות(F,dog,R)
+first דרש(R,dog,F,20200103) מסר(F,dog,R,20200105)
+
+v18
+ask מכירה_לפי_6(sale,המשטרה,20200110)
+both מיטלטלין(dog) בעלים_מקורי(O,dog) אבד(dog,O) מצא(F,dog,20200101) נטל(F,dog) בעל_חיים(dog) הודיע_למשטרה(F,dog,20200102) בהקדם(F,dog,20200102) נודע_למשטרה(dog,20200102) מכירה_של(sale,dog) בדרך_סבירה(sale) מסר(F,dog,המשטרה,20200105)
+first מסר(המשטרה,dog,O,20200107)
+
+v19
+ask מכירה_לפי_6(sale,המשטרה,20200110)
+both מיטלטלין(dog) בעלים_מקורי(O,dog) אבד(dog,O) מצא(F,dog,20200101) נטל(F,dog) בעל_חיים(dog) הודיע_למשטרה(F,dog,20200102) בהקדם(F,dog,20200102) נודע_למשטרה(dog,20200102) מכירה_של(sale,dog) בדרך_סבירה(sale)
+first מסר(K,dog,המשטרה,20191201)
+then מסר(K,dog,המשטרה,20200105)
+
+v20
+ask מכירה_לפי_6(sale,F,20200110)
+both מיטלטלין(dog) בעלים_מקורי(O,dog) אבד(dog,O) מצא(F,dog,20200101) נטל(F,dog) בעל_חיים(dog) הודיע_למשטרה(F,dog,20200102) בהקדם(F,dog,20200102) נודע_למשטרה(dog,20200102) מכירה_של(sale,dog) הודיע_מראש(F,sale) בדרך_סבירה(sale)
+first מסר(K,dog,O,20191201)
+then מסר(F,dog,O,20200105)
+
+v21
+ask מכירה_לפי_6(sale,F,20200110)
+both מיטלטלין(dog) בעלים_מקורי(O,dog) אבד(dog,O) מצא(F,dog,20200101) נטל(F,dog) בעל_חיים(dog) הודיע_למשטרה(F,dog,20200102) בהקדם(F,dog,20200102) נודע_למשטרה(dog,20200102) מכירה_של(sale,dog) הודיע_מראש(F,sale) בדרך_סבירה(sale)
+first מסר(F,dog,O,20200115)
+then מסר(F,dog,O,20200105)
+
+v22
+ask חייב_למסור_לבעל_הרשות(F,watch,R,20200110)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) אבד(watch,O) מצא(F,watch,20200101) נטל(F,watch) מצא_ברשות(F,watch,R) דרש(R,watch,F,20200103)
+first מסר(F,watch,O,20200105)
+
+v23
+ask חייב_למסור_לבעל_הרשות(F,goat,R,20200120)
+both מיטלטלין(goat) בעלים_מקורי(O,goat) אבד(goat,O) מצא(F,goat,20200101) נטל(F,goat) בעל_חיים(goat) מצא_ברשות(F,goat,R) הודיע_למשטרה(F,goat,20200102) בהקדם(F,goat,20200102) נודע_למשטרה(goat,20200102) דרש(R,goat,F,20200105)
+first מכירה_של(sale,goat) הודיע_מראש(F,sale) בדרך_סבירה(sale) מכר(F,sale,20200110) פדיון_המכירה(money,sale) מיטלטלין(money)

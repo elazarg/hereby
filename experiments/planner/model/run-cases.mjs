@@ -27,7 +27,7 @@ export function records(text) {
 }
 // The cases of a book, each with its two records and two questions.
 export function load(book) {
-  const facts=records(['','-more','-parts','-last'].map(x=>model+'cases/'+book+x+'.facts').filter(f=>existsSync(f)).map(f=>readFileSync(f,'utf8')).join('\n')),cases=[book,book+'-more',book+'-parts',book+'-last'].map(f=>model+'cases/'+f+'.json').filter(f=>existsSync(f)).flatMap(f=>JSON.parse(readFileSync(f,'utf8')));
+  const facts=records(['','-more','-parts','-last','-review'].map(x=>model+'cases/'+book+x+'.facts').filter(f=>existsSync(f)).map(f=>readFileSync(f,'utf8')).join('\n')),cases=[book,book+'-more',book+'-parts',book+'-last',book+'-review'].map(f=>model+'cases/'+f+'.json').filter(f=>existsSync(f)).flatMap(f=>JSON.parse(readFileSync(f,'utf8')));
   assert.deepEqual([...facts.keys()],cases.map(c=>c.id));
   return cases.map(c=>{
     const f=facts.get(c.id),sides=[[f.first,f.ask],[f.then,f.later??f.ask]].map(([own,q])=>({facts:((f.both??'')+' '+(own??'')).trim(),question:q}));

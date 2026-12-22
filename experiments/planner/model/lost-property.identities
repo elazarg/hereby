@@ -9,7 +9,6 @@
 * ~ נכס_של_נעדר.ב | open | - | A thing of two owners, one of them missing. Section 8 does not say what the other is owed.
 * ~ אבידה.ג | apart | q27 | The proprietor of the place where the thing was left. Somebody else may find it later.
 * ~ מוצא.א | apart | p39 | Whoever handed the thing to the owner of the premises, who takes their place.
-* ~ מכירה_לפי_6.א | apart | q16 | The finder who handed the thing to the police, who then sell it.
 * ~ המשטרה_ידעה.א | apart | p43 | The police can learn of the find from anybody.
 * ~ תחילת_התקופה.ב | apart | p32 | If the finder owes the duty to any owner, the period starts with the notice.
 * ~ נתגלה_לפני.ב | open | - | A thing of two owners. If one turns up in time, the finder gets nothing, and the other is safe too. The statute speaks of one owner.
@@ -28,12 +27,9 @@
 * ~ הוזנח.ה | apart | q27 | The day on which it was left.
 * ~ הושב.י | apart | p06 | The day on which it was given back.
 * ~ מכירה_לפי_6.ה | apart | q12 | The day on which the seller found it.
-* ~ מכירה_לפי_6.י | apart | q16 | The day on which the police got it or asked for it.
 * ~ לא_נענה_למשטרה.ד | apart | p36 | The day of the demand.
 * ~ לא_נענה_למשטרה.י | apart | p36 | The day of the notice.
 * ~ עליו_להשיב.ת | apart | p31 | The day of the find.
-* ~ קיים_את_סעיף_2.ת | apart | p31 | The same.
-* ~ קיים_את_סעיף_2.י | open | - | The prompt notice need not be the first one. An earlier notice that was not prompt would be odd.
 * ~ המוצא_זכה.ה | apart | p31 | The day on which the four months start.
 * ~ המוצא_זכה.ת | apart | p31 | The day of the find.
 * ~ המדינה_זכתה.ה | apart | p44 | The day on which the police learned of it.
@@ -43,3 +39,18 @@
 * ~ זכה_עד.ס | apart | q10 | The same.
 * ~ נתגלה_לפני.י | apart | p33 | The day on which an owner turned up.
 * ~ נתון_לפדיון.י | apart | q04 | The day of the present.
+* ~ הוחזר.מ | apart | v02 | Whoever gave the thing back, finder or not. What counts is that it was after the find.
+* ~ הוחזר.ש | open | - | A thing of two owners, as with הושב.ש.
+* ~ הוחזר.י | apart | v12 | The day on which it was given back.
+* ~ נמסר_למשטרה.ל | apart | v13 | Anybody can bring the thing to the police for the finder.
+* ~ נמסר_למשטרה.ה | apart | v13 | The day of the find.
+* ~ הוחלף.ר | apart | p39 | The owner of the premises, who takes the finder's place.
+* ~ הוחלף.י | apart | v05 | The day on which the owner of the premises got the thing.
+* ~ קיים_את_סעיף_2.ה | apart | p31 | The day of the find. Nobody finds the same thing twice.
+* ~ מכירה_לפי_6.נ | apart | q24 | A sale is of one thing, and the book says so.
+* ~ נמצא_לראשונה.א | apart | v11 | Whoever found the thing before the owner of the premises got it.
+* ~ הודיע_בזמן.י | open | - | The prompt notice need not be the first one. An earlier notice that was not prompt would be odd.
+* ~ המוצא_זכה.ד | apart | v11 | The day on which the thing was first found.
+* ~ המדינה_זכתה.ד | apart | v11 | The same.
+* ~ נמצא_אצל_המשטרה.י | apart | v04 | The day on which the police got the thing.
+* ~ נמסר_למשטרה.י | apart | v19 | The day on which the police got the thing.

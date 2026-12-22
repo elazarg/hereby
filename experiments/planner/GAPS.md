@@ -118,7 +118,7 @@ The Restoration of Lost Property Law (`model/UNSEEN.md`) raised these.
 | `q34` | A hotel tells the police before the thing counts as lost. | The four months run from the notice |
 | `q45` | A hotel guest vanishes. Does the hotel become the owner of what was left? | Yes |
 | `r01` | A stranger asks the hotel for the thing. Does that stop the two months? | No |
-| `r17` | One of two owners finds the thing that the other lost. | They must return or notify. |
+| `r17`, `v01` | One of two owners, or somebody who hired the thing, finds it again. | They owe nothing. Section 1 counts both as owners. |
 | `r19` | Does a notice that came a year late end the duty? | No |
 | `r56` | The finder gives the thing away before owning it. Can it be redeemed from the recipient? | No |
 | `r58` | The thing was altered before the finder owned it. Does that bar redemption? | No |

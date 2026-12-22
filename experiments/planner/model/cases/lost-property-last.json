@@ -1,0 +1,772 @@
+[
+ {
+  "id": "s01",
+  "title": "Line 1: prompt or very late notice, finder's ownership",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O when O lost it",
+   "O lost the ring on 27 February 2021",
+   "F found the ring on a public path on 1 March 2021 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "F told the police about the ring on 2 March 2021",
+   "The police did not know of the ring before F told them",
+   "F kept the ring, and the police did not ask for it",
+   "O did not come forward before 1 July 2023"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the ring on 1 June 2023?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F told the police about the ring for the first time on 1 November 2021, and had no good reason for waiting"
+   ],
+   "remove": [
+    "F told the police about the ring on 2 March 2021"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a), 4(b)",
+  "why": "4(a) gives the thing to a finder who fulfilled section 2, four months after the notice to the police. Section 2(a) asks for notice promptly; notice after eight months without reason does not fulfil it, so 4(b) applies and the State becomes the owner."
+ },
+ {
+  "id": "s02",
+  "title": "Line 1: prompt or very late notice, State's ownership",
+  "people": [
+   "F",
+   "O",
+   "the State"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O when O lost it",
+   "O lost the ring on 27 February 2021",
+   "F found the ring on a public path on 1 March 2021 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "F told the police about the ring on 2 March 2021",
+   "The police did not know of the ring before F told them",
+   "F kept the ring, and the police did not ask for it",
+   "O did not come forward before 1 July 2023"
+  ],
+  "unknown": [],
+  "question": "Is the State the owner of the ring on 1 June 2023?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F told the police about the ring for the first time on 1 November 2021, and had no good reason for waiting"
+   ],
+   "remove": [
+    "F told the police about the ring on 2 March 2021"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(b)",
+  "why": "4(b): if the finder did not fulfil section 2 and the owner was not discovered within four months after the police came to know of the find, the State becomes the owner. After the change the police know from 1 November 2021, so the State owns from about 1 March 2022."
+ },
+ {
+  "id": "s03",
+  "title": "Line 2: police learned from a neighbour, duty towards the former owner",
+  "people": [
+   "F",
+   "O",
+   "N"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O when O lost it",
+   "O lost the ring on 27 February 2021",
+   "F found the ring on a public path on 1 March 2021 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "F never told the police about the ring",
+   "N, a neighbour of F, told the police on 1 August 2021 that F had found the ring; the police had not known of it before",
+   "F still has the ring, and the police did not ask for it",
+   "O did not come forward before 1 January 2022"
+  ],
+  "unknown": [],
+  "question": "On 1 September 2021, does F still owe O, as owner of the ring, the duty to return it to O or else notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "N, a neighbour of F, told the police on 3 March 2021 that F had found the ring; the police had not known of it before"
+   ],
+   "remove": [
+    "N, a neighbour of F, told the police on 1 August 2021 that F had found the ring; the police had not known of it before"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a), 4(b)",
+  "why": "2(a) binds the finder to return the thing to its owner or notify the police. Under 4(b) O is deemed to have given up the ring four months after the police came to know of it: about 1 December 2021 before the change (O still owns it), about 3 July 2021 after it (the State owns it, and O may only redeem it under section 5)."
+ },
+ {
+  "id": "s04",
+  "title": "Line 2: police learned from a neighbour, is any duty under 2(a) left",
+  "people": [
+   "F",
+   "O",
+   "N",
+   "the State"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O when O lost it",
+   "O lost the ring on 27 February 2021",
+   "F found the ring on a public path on 1 March 2021 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "F never told the police about the ring",
+   "N, a neighbour of F, told the police on 1 August 2021 that F had found the ring; the police had not known of it before",
+   "F still has the ring, and the police did not ask for it",
+   "O did not come forward before 1 January 2022"
+  ],
+  "unknown": [],
+  "question": "On 1 September 2021, must F still either return the ring to its owner, whoever that is on that day, or notify the police of it?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "N, a neighbour of F, told the police on 3 March 2021 that F had found the ring; the police had not known of it before"
+   ],
+   "remove": [
+    "N, a neighbour of F, told the police on 1 August 2021 that F had found the ring; the police had not known of it before"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "2(a), 4(b)",
+  "why": "Before the change the ring is still O's and F has done nothing, so the duty of 2(a) stands. After it the State owns the ring under 4(b), and the statute does not say whether the finder's unfulfilled duty ends with that.",
+  "readings": [
+   {
+    "reading": "The duty of 2(a) serves the owner who lost the thing. Once 4(b) deems that owner to have given it up and makes the State the owner, the thing is no longer lost property to be returned or notified.",
+    "answer": "yes",
+    "afterChange": "no"
+   },
+   {
+    "reading": "2(a) sets no end to the duty, and notice from a neighbour is not notice from the finder. F must still notify the police, or return the ring to its owner, which is now the State.",
+    "answer": "yes",
+    "afterChange": "yes"
+   }
+  ]
+ },
+ {
+  "id": "s05",
+  "title": "Line 3: finding one's own thing or another's",
+  "people": [
+   "A",
+   "B"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing",
+   "The watch is worth 2,000 shekels",
+   "The watch belonged to A, who lost it on 1 February 2021",
+   "A found the watch on a public path on 1 March 2021 and picked it up",
+   "A did not tell the police about the watch",
+   "A still has the watch"
+  ],
+  "unknown": [],
+  "question": "On 5 March 2021, must A return the watch to its owner or notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "The watch belonged to B, who lost it on 1 February 2021"
+   ],
+   "remove": [
+    "The watch belonged to A, who lost it on 1 February 2021"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "2(a): the finder must return the thing 'to its owner' or notify the police. When A is the owner the thing is already back with its owner and nothing is left to do; when it is B's, A is bound."
+ },
+ {
+  "id": "s06",
+  "title": "Line 4: owner of a trifle comes forward within four months",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "comb"
+  ],
+  "facts": [
+   "The comb is a movable thing",
+   "The comb belonged to O when O lost it",
+   "O lost the comb on 27 February 2021",
+   "F found the comb on a public path on 1 March 2021 and picked it up",
+   "The comb is worn plastic worth less than 1 shekel, and anyone who found it would have assumed that its owner had stopped looking for it because it is worth so little",
+   "F did not tell the police about the comb, and the police did not know of it",
+   "O came forward to F on 1 May 2021, for the first time, showed that the comb was O's and asked for it",
+   "F still has the comb"
+  ],
+  "unknown": [],
+  "question": "On 3 May 2021, must F give the comb back to O or else notify the police of it?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "The comb is silver and worth 2,000 shekels, and nothing about the find suggested that its owner had stopped looking for it"
+   ],
+   "remove": [
+    "The comb is worn plastic worth less than 1 shekel, and anyone who found it would have assumed that its owner had stopped looking for it because it is worth so little"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "2(a), 4(a)",
+  "why": "2(a) frees the finder from both duties 'if in the circumstances it is to be presumed that the owner gave it up because of its small worth'. But under 4(a) the finder owns such a thing only four months after the find, so on 3 May 2021 it is still O's. For the silver comb the exception does not apply.",
+  "readings": [
+   {
+    "reading": "The exception looks at what the circumstances of the find suggested. It took away the duty, and the owner's later appearance does not bring it back.",
+    "answer": "no",
+    "afterChange": "yes"
+   },
+   {
+    "reading": "The exception is only a presumption. When the owner comes forward within the four months and asks for the thing, it can no longer be presumed that the owner gave it up, the thing is still the owner's, and the duty to return it applies.",
+    "answer": "yes",
+    "afterChange": "yes"
+   }
+  ]
+ },
+ {
+  "id": "s07",
+  "title": "Line 4: owner of a trifle comes forward after five months",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "comb"
+  ],
+  "facts": [
+   "The comb is a movable thing",
+   "The comb belonged to O when O lost it",
+   "O lost the comb on 27 February 2021",
+   "F found the comb on a public path on 1 March 2021 and picked it up",
+   "The comb is worn plastic worth less than 1 shekel, and anyone who found it would have assumed that its owner had stopped looking for it because it is worth so little",
+   "F did not tell the police about the comb, and the police did not know of it",
+   "O came forward to F on 1 August 2021, for the first time, showed that the comb was O's and asked for it",
+   "F still has the comb"
+  ],
+  "unknown": [],
+  "question": "On 3 August 2021, must F give the comb back to O, without being paid for it, or else notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "The comb is silver and worth 2,000 shekels, and nothing about the find suggested that its owner had stopped looking for it"
+   ],
+   "remove": [
+    "The comb is worn plastic worth less than 1 shekel, and anyone who found it would have assumed that its owner had stopped looking for it because it is worth so little"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a), 4(a)",
+  "why": "For a thing presumed given up because of its small worth there is no duty to notify, and 4(a) makes the finder its owner four months from the find, about 1 July 2021. For the silver comb F had to notify the police and did not, the police never knew, so neither F nor the State became the owner and the duty of 2(a) still stands."
+ },
+ {
+  "id": "s08",
+  "title": "Line 5: another statute has special provisions",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O when O lost it",
+   "O lost the ring on 27 February 2021",
+   "F found the ring on board an aircraft on 1 March 2021 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "A statute other than the Restoration of Lost Property Law has special provisions on how things found on board an aircraft are returned to their owners",
+   "F did not tell the police about the ring",
+   "O came forward to F on 10 March 2021, showed that the ring was O's and asked for it",
+   "F still has the ring"
+  ],
+  "unknown": [],
+  "question": "On 12 March 2021, must F, under the Restoration of Lost Property Law, give the ring back to O or else notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [],
+   "remove": [
+    "A statute other than the Restoration of Lost Property Law has special provisions on how things found on board an aircraft are returned to their owners"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "12, 2(a)",
+  "why": "Section 12: this law applies 'when there are no special provisions in another law on the matter at hand'. With such provisions on returning the thing, any duty comes from the other statute; without them 2(a) binds F."
+ },
+ {
+  "id": "s09",
+  "title": "Line 6: a second notice does not move the year for redemption",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O, who lost it on 27 February 2020",
+   "F found the ring on a public path on 1 March 2020 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "F told the police about the ring on 2 March 2020",
+   "F told the police about the ring a second time on 2 June 2020",
+   "F kept the ring, and the police did not ask for it",
+   "The ring has not changed since it was found",
+   "On 1 September 2021 O came forward for the first time and offered F the full present worth of the ring in order to redeem it"
+  ],
+  "unknown": [],
+  "question": "Is O entitled to redeem the ring from F by the offer O made on 1 September 2021?",
+  "expect": "no",
+  "change": {
+   "add": [],
+   "remove": [
+    "F told the police about the ring a second time on 2 June 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a), 5",
+  "why": "4(a): the four months begin 'on the day he notified the police'. F did so on 2 March 2020 and became the owner about 2 July 2020, so the year of section 5 ended about 2 July 2021. The second notice changes nothing."
+ },
+ {
+  "id": "s10",
+  "title": "Line 6: two notices, redemption within or after the year from the first",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O, who lost it on 27 February 2020",
+   "F found the ring on a public path on 1 March 2020 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "F told the police about the ring on 2 March 2020",
+   "F told the police about the ring a second time on 2 June 2020",
+   "F kept the ring, and the police did not ask for it",
+   "The ring has not changed since it was found",
+   "On 1 September 2021 O came forward for the first time and offered F the full present worth of the ring in order to redeem it"
+  ],
+  "unknown": [],
+  "question": "Is O entitled to redeem the ring from F by the offer O made in 2021?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "On 1 June 2021 O came forward for the first time and offered F the full present worth of the ring in order to redeem it"
+   ],
+   "remove": [
+    "On 1 September 2021 O came forward for the first time and offered F the full present worth of the ring in order to redeem it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(a), 5",
+  "why": "Section 5 allows redemption 'within a year after the acquisition'. F acquired the ring about 2 July 2020, four months after the first notice; 1 September 2021 is too late and 1 June 2021 is in time."
+ },
+ {
+  "id": "s11",
+  "title": "Line 7: holder of the premises moves the thing to a safe, still the finder",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O when O lost it",
+   "O lost the ring on 27 February 2021 while visiting F's shop",
+   "The shop is F's own premises and nobody else's",
+   "F found the ring in the front room of the shop on 1 March 2021 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "F told the police about the ring on 2 March 2021",
+   "The police did not ask for the ring",
+   "On 1 May 2021 F moved the ring from the front room of the shop to F's own safe in the back room",
+   "O did not come forward before 1 January 2022"
+  ],
+  "unknown": [],
+  "question": "On 1 June 2021, is F the finder of the ring, and has F been its finder ever since 1 March 2021?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F left the ring all the time in a drawer in the front room of the shop and handed it to nobody"
+   ],
+   "remove": [
+    "On 1 May 2021 F moved the ring from the front room of the shop to F's own safe in the back room"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a), 3",
+  "why": "2(a): whoever finds lost property and takes it is the finder; F did both on 1 March 2021. Section 3 concerns a thing found on another person's premises and handed to their holder, so moving it within F's own shop neither ends nor restarts anything."
+ },
+ {
+  "id": "s12",
+  "title": "Line 7: moving the thing to a safe does not restart the four months",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O when O lost it",
+   "O lost the ring on 27 February 2021 while visiting F's shop",
+   "The shop is F's own premises and nobody else's",
+   "F found the ring in the front room of the shop on 1 March 2021 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "F told the police about the ring on 2 March 2021",
+   "The police did not ask for the ring",
+   "On 1 May 2021 F moved the ring from the front room of the shop to F's own safe in the back room",
+   "O did not come forward before 1 January 2022"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the ring on 1 August 2021?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F left the ring all the time in a drawer in the front room of the shop and handed it to nobody"
+   ],
+   "remove": [
+    "On 1 May 2021 F moved the ring from the front room of the shop to F's own safe in the back room"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(a), 3",
+  "why": "4(a) counts four months from the notice to the police on 2 March 2021, so F owns the ring from about 2 July 2021. Moving it to a safe on 1 May 2021 is not a new find and not a receipt from another finder under section 3."
+ },
+ {
+  "id": "s13",
+  "title": "Line 8: goods that rot, or goods with no feature of section 6",
+  "people": [
+   "F",
+   "O",
+   "B"
+  ],
+  "things": [
+   "crate"
+  ],
+  "facts": [
+   "The crate is a movable thing",
+   "The crate belonged to O when O lost it",
+   "O lost the crate on 27 February 2021",
+   "F found the crate on a public path on 1 March 2021 and picked it up",
+   "The crate is full of goods worth 600 shekels",
+   "The goods in the crate will rot within ten days of 1 March 2021",
+   "The market price of each sound piece of the goods is steady and is not expected to fall",
+   "Keeping the crate costs F nothing",
+   "The crate contains no animal",
+   "On 1 March 2021 F told the police about the crate and told them that F meant to sell it on 5 March 2021, and that left the police reasonable time to respond",
+   "The police did not ask for the crate",
+   "On 5 March 2021 F sold the crate to B at the wholesale market for the usual price of 600 shekels",
+   "O did not come forward before 1 January 2022"
+  ],
+  "unknown": [],
+  "question": "Was F entitled under section 6 to sell the crate on 5 March 2021?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The goods in the crate will stay sound for many years"
+   ],
+   "remove": [
+    "The goods in the crate will rot within ten days of 1 March 2021"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(a), 6(b)",
+  "why": "6(a) lists alternatives: property 'liable to spoil' is enough by itself, even if its price is not falling, it costs nothing to keep and it is no animal. Goods with none of the listed features may not be sold, even after the notice that 6(b) requires."
+ },
+ {
+  "id": "s14",
+  "title": "Line 9: two animals, one sold; redeeming the money",
+  "people": [
+   "F",
+   "O",
+   "B"
+  ],
+  "things": [
+   "goat",
+   "sheep"
+  ],
+  "facts": [
+   "The goat and the sheep are live animals",
+   "The goat and the sheep belonged to O, who lost both on 27 February 2021",
+   "F found the goat and the sheep on a public path on 1 March 2021 and took both",
+   "On 2 March 2021 F told the police about both animals and told them that F might sell either of them from 9 March 2021 on, and that left the police reasonable time to respond",
+   "The police did not ask for either animal",
+   "On 10 March 2021 F sold the goat to B at the livestock market for the usual price of 900 shekels, and F kept the sheep",
+   "F still has the 900 shekels and the animal that was not sold",
+   "The animal that was not sold has not changed since it was found",
+   "O did not come forward before 1 December 2021",
+   "On 1 December 2021 O came forward and offered to pay F the full present worth of whatever O may redeem"
+  ],
+  "unknown": [],
+  "question": "On 1 December 2021, is O entitled to redeem from F the 900 shekels in place of the goat?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "On 10 March 2021 F sold the sheep to B at the livestock market for the usual price of 900 shekels, and F kept the goat"
+   ],
+   "remove": [
+    "On 10 March 2021 F sold the goat to B at the livestock market for the usual price of 900 shekels, and F kept the sheep"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(c), 5",
+  "why": "6(c): once lost property is sold, the proceeds take its place for the purposes of this law, so section 5 applies to the money for the goat. After the change the goat was not sold and the money stands in place of the sheep only. F became the owner about 2 July 2021, so the year is still running."
+ },
+ {
+  "id": "s15",
+  "title": "Line 9: two animals, one sold; redeeming the other animal",
+  "people": [
+   "F",
+   "O",
+   "B"
+  ],
+  "things": [
+   "goat",
+   "sheep"
+  ],
+  "facts": [
+   "The goat and the sheep are live animals",
+   "The goat and the sheep belonged to O, who lost both on 27 February 2021",
+   "F found the goat and the sheep on a public path on 1 March 2021 and took both",
+   "On 2 March 2021 F told the police about both animals and told them that F might sell either of them from 9 March 2021 on, and that left the police reasonable time to respond",
+   "The police did not ask for either animal",
+   "On 10 March 2021 F sold the goat to B at the livestock market for the usual price of 900 shekels, and F kept the sheep",
+   "F still has the 900 shekels and the animal that was not sold",
+   "The animal that was not sold has not changed since it was found",
+   "O did not come forward before 1 December 2021",
+   "On 1 December 2021 O came forward and offered to pay F the full present worth of whatever O may redeem"
+  ],
+  "unknown": [],
+  "question": "On 1 December 2021, is O entitled to redeem the sheep itself from F?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "On 10 March 2021 F sold the sheep to B at the livestock market for the usual price of 900 shekels, and F kept the goat"
+   ],
+   "remove": [
+    "On 10 March 2021 F sold the goat to B at the livestock market for the usual price of 900 shekels, and F kept the sheep"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "5, 6(c)",
+  "why": "The sheep was not sold, so section 5 lets O redeem it within a year after F acquired it; the sale of the goat does not touch it. After the change the sheep was lawfully sold and under 6(c) only its proceeds can be redeemed."
+ },
+ {
+  "id": "s16",
+  "title": "Line 10: ring left with the police, before the two months end",
+  "people": [
+   "F",
+   "O",
+   "the State"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O when O lost it",
+   "O lost the ring on 27 February 2021",
+   "F found the ring on a public path on 1 March 2021 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "On 2 March 2021 F told the police about the ring and handed it to them",
+   "The police have held the ring ever since",
+   "F did not ask the police for the ring at any time before 1 January 2022",
+   "O did not come forward before 1 January 2022"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the ring on 10 August 2021?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F asked the police for the ring, as its owner, on 20 July 2021"
+   ],
+   "remove": [
+    "F did not ask the police for the ring at any time before 1 January 2022"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(a), 4(b)",
+  "why": "F became the owner about 2 July 2021 under 4(a). The second part of 4(b) gives the ring to the State only if F did not claim it within two months after that, about 2 September 2021; on 10 August 2021 F owns it whether or not F has claimed it."
+ },
+ {
+  "id": "s17",
+  "title": "Line 10: ring left with the police, after the two months end",
+  "people": [
+   "F",
+   "O",
+   "the State"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable thing",
+   "The ring belonged to O when O lost it",
+   "O lost the ring on 27 February 2021",
+   "F found the ring on a public path on 1 March 2021 and picked it up",
+   "The ring is worth 2,000 shekels",
+   "On 2 March 2021 F told the police about the ring and handed it to them",
+   "The police have held the ring ever since",
+   "F did not ask the police for the ring at any time before 1 January 2022",
+   "O did not come forward before 1 January 2022"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the ring on 1 December 2021?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F asked the police for the ring, as its owner, on 20 July 2021"
+   ],
+   "remove": [
+    "F did not ask the police for the ring at any time before 1 January 2022"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(b)",
+  "why": "4(b), second part: if the finder handed the thing to the police, became its owner under 4(a) and did not claim it within two months after that, the State becomes its owner. The two months ended about 2 September 2021; a claim on 20 July 2021 is in time."
+ },
+ {
+  "id": "s18",
+  "title": "Line 11: owner known before the find, day before the find",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "bracelet"
+  ],
+  "facts": [
+   "The bracelet is a movable thing",
+   "The bracelet belonged to O when O lost it",
+   "O lost the bracelet on 1 February 2021",
+   "The bracelet is worth 2,000 shekels",
+   "On 10 February 2021 O came forward, told F that O had lost the bracelet and showed F that it was O's",
+   "F found the bracelet on a public path on 1 March 2021 and picked it up",
+   "F did not tell the police about the bracelet",
+   "F did not give the bracelet back to O before 1 April 2021"
+  ],
+  "unknown": [],
+  "question": "On 20 February 2021, must F give the bracelet back to O or else notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F found the bracelet on a public path on 14 February 2021 and picked it up"
+   ],
+   "remove": [
+    "F found the bracelet on a public path on 1 March 2021 and picked it up"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "2(a) binds 'one who finds lost property and takes it'. On 20 February 2021 F had not yet found it, so F owed nothing although F knew the owner. If F found it on 14 February 2021 the duty exists on that day."
+ },
+ {
+  "id": "s19",
+  "title": "Line 11: owner known before the find, day after the find",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "bracelet"
+  ],
+  "facts": [
+   "The bracelet is a movable thing",
+   "The bracelet belonged to O when O lost it",
+   "O lost the bracelet on 1 February 2021",
+   "The bracelet is worth 2,000 shekels",
+   "On 10 February 2021 O came forward, told F that O had lost the bracelet and showed F that it was O's",
+   "F found the bracelet on a public path on 1 March 2021 and picked it up",
+   "F did not tell the police about the bracelet",
+   "F did not give the bracelet back to O before 1 April 2021"
+  ],
+  "unknown": [],
+  "question": "On 10 March 2021, must F give the bracelet back to O or else notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [],
+   "remove": [
+    "On 10 February 2021 O came forward, told F that O had lost the bracelet and showed F that it was O's"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "F found and took the bracelet on 1 March 2021 and is bound by 2(a) from then on. That O came forward before the find does not use up the duty, and the duty does not depend on it either."
+ },
+ {
+  "id": "s20",
+  "title": "Line 12: needless notice for a trifle does not move the start of the period",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "comb"
+  ],
+  "facts": [
+   "The comb is a movable thing",
+   "The comb belonged to O when O lost it",
+   "O lost the comb on 27 February 2021",
+   "F found the comb on a public path on 1 March 2021 and picked it up",
+   "The comb is worn plastic worth less than 1 shekel, and anyone who found it would have assumed that its owner had stopped looking for it because it is worth so little",
+   "F told the police about the comb for the first time on 1 May 2021, and had no particular reason for waiting",
+   "The police did not know of the comb before F told them",
+   "F kept the comb, and the police did not ask for it",
+   "O did not come forward before 1 January 2022"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the comb on 1 August 2021?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The comb is silver and worth 2,000 shekels, and nothing about the find suggested that its owner had stopped looking for it"
+   ],
+   "remove": [
+    "The comb is worn plastic worth less than 1 shekel, and anyone who found it would have assumed that its owner had stopped looking for it because it is worth so little"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a), 2(a)",
+  "why": "4(a): if the finder did not have to notify under 2(a), the four months run 'from the day it was found', so F owns the plastic comb from about 1 July 2021 although F gave notice later. For the silver comb notice was due promptly; four months from 1 May 2021 have not passed on 1 August 2021, and the late notice points to the State under 4(b) in any case."
+ }
+]

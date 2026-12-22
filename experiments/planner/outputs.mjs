@@ -22,7 +22,7 @@ export function html(planner,p,rule) {
       } else if(x.close) {
         path.pop();out+='</li>';open.push(out.length);
       } else {
-        out+=span(id(x.at),x.t);
+        out+=span(x.at===undefined?rule+'.head':id(x.at),x.t);
       }
     }
     return out;

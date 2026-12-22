@@ -9,12 +9,14 @@ date יום_נבדק
 unit שנים | he שנים | en years
 role רכש 1 | he הרוכש; רוכש; רוכש; m | en the buyer; a buyer; buyer
 role מחזיק 1 | he המחזיק; מחזיק; מחזיק; m | en the holder; a holder; holder
+role מוסך_הרכב 1 | he המוסך; מוסך; מוסך; m | en the garage; a garage; garage
+role מבטח_הרכב 1 | he המבטח; מבטח; מבטח; m | en the insurer; an insurer; insurer
 role זכאי_לקבל 1 | he הרוכש; רוכש; רוכש; m | en the buyer; a buyer; buyer
 role זכאי_לקבל 3 | he המחזיק; מחזיק; מחזיק; m | en the holder; a holder; holder
 say נרשם_לפי_פקודת_התעבורה | event | subject 1 | he נרשם לפי פקודת התעבורה; לא נרשם לפי פקודת התעבורה | en was registered under the Traffic Ordinance; was not registered under the Traffic Ordinance
 say ניתן_רישיון_רכב | state | subject 0 | he ניתן על {1} רישיון רכב; לא ניתן על {1} רישיון רכב; שניתן עליו רישיון רכב | en a vehicle licence was issued for {1}; no vehicle licence was issued for {1}; for which a vehicle licence was issued
-say מוסך | state | subject 1 | he הוא מוסך; אינו מוסך | en is a garage; is not a garage
-say מבטח_לפי_חוק_הפיקוח | state | subject 1 | he הוא מבטח כהגדרתו בחוק הפיקוח על שירותים פיננסיים (ביטוח); אינו מבטח כהגדרתו בחוק הפיקוח על שירותים פיננסיים (ביטוח) | en is an insurer as defined in the Control of Financial Services (Insurance) Law; is not an insurer as defined in the Control of Financial Services (Insurance) Law
+say מוסך | term | subject 1 | he מוסך; אדם; ; m | en a garage; a person
+say מבטח_לפי_חוק_הפיקוח | term | subject 1 | he מבטח כהגדרתו בחוק הפיקוח על שירותים פיננסיים (ביטוח); אדם; ; m | en an insurer as defined in the Control of Financial Services (Insurance) Law; a person
 say תוקן_או_טופל | event | subject 2 | he תיקן את {1} או טיפל בו ב־{3}; לא תיקן את {1} ולא טיפל בו ב־{3} | en repaired or serviced {1} on {3}; neither repaired nor serviced {1} on {3}
 say ביטח | event | subject 1 | he ביטח את {2}; לא ביטח את {2} | en insured {2}; did not insure {2}
 say רכש | event | subject 1 | he רכש את {2}; לא רכש את {2} | en bought {2}; did not buy {2}

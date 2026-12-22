@@ -85,7 +85,7 @@ export function compile(lines,doc,lock,accepted=[]) {
         if(!G.define)return bad(kind+' has no form in '+l);
         const [term,genus,about,g,rel]=field(v);
         if(!term||kind!=='requirements'&&genus===undefined)return bad(kind+' needs its term'+(kind==='requirements'?'':'; what kind of thing it is, or nothing; who or what is tested'));
-        if(d.roles.some((_,i)=>i&&!term.includes('{'+(i+1)+'}')))return bad('the term must mention every other field');
+        if(d.roles.some((_,i)=>i&&!new RegExp('\\{'+(i+1)+'[:}]').test(term)))return bad('the term must mention every other field');
         const [yes,no,subject]=kind==='requirements'?G.allmet(term):G.isa(term,g);
         entry[l]={...own,term,...(kind==='requirements'?subject?{about:subject}:{}:{genus,...(about?{about}:{}),...(g?{g}:{}),...(rel?{rel:rel+' '}:{})}),yes,no};continue;
       }

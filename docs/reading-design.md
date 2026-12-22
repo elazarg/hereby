@@ -531,7 +531,7 @@ What this changed in the design:
   that pass are compared for style. An input is a question for somebody
   outside, so its phrase may be as complex as that question.
 * **Better rules made better sentences.** With people, vehicles and dates
-  in the rules, short phrases and four general constructions gave “The
+  in the rules, short phrases and a few general constructions gave “The
   buyer is entitled to receive the information from the holder if the
   buyer bought a used vehicle …”. No phrase says so. The text also shows
   what the rule leaves open, such as which repair starts the seven years.

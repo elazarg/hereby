@@ -55,13 +55,15 @@ knows none of that. So there are two steps.
    independent reader has a counterpart for each: bring somebody in at
    first mention (“bought a vehicle … the vehicle”), use a defined term as
    a noun (“bought a used vehicle”), put a fixed amount in the conclusion
-   (“for 7 years”), and define a relation (“information on a vehicle”).
+   (“for 7 years”), define a relation (“information on a vehicle”), and name
+   whoever a duty is about (“A garage that worked on a vehicle must keep
+   …”), with each ground as a statement of its own.
 
 `model/` tries this on sections 1 to 3 of the used-car law. People,
 vehicles, items, payments and dates are things in the rules.
 `model/compare.mjs JOURNAL` finds that the copy and the published rules
 agree on all 196,608 answers both can give, and that the copy separates
-what a garage and an insurer owe when both are involved. About 84% of the
+what a garage and an insurer owe when both are involved. About 86% of the
 English letters still come from phrases, so that share is no measure of
 faithfulness. What changed is what a phrase may say.
 

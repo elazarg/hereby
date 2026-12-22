@@ -209,6 +209,52 @@ test('an amount moves to the conclusion only if every ground fixes it',()=>{
   assert.doesNotMatch(market({p:'P'},and(lateP,neg(years(7)))),/pay for 7/);
 });
 
+// A duty of whoever a term describes. `grounds` are bodies over the person
+// p, the item i and the years n, each with its own vehicle v.
+function duty(grounds,language='en',roles=[['p','P'],['i','I'],['n','Y']]) {
+  const doc={inputs:[input('garage','P'),input('worked','P','V'),input('about','I','V'),input('got','P','I'),input('late','P'),input('sold','P','V')],types:{},
+    relations:[define('mechanic',{g:'P',v:'V'},and(call('garage',role('g')),call('worked',role('g'),role('v')))),define('record',{i:'I',v:'V'},call('about',role('i'),role('v'))),
+      {name:'keep',roles,coverage:null,clauses:grounds.map((body,k)=>({label:'g'+k,witnesses:JSON.stringify(body).includes('["role","v"]')?[['v','V']]:[],body}))}]};
+  const words=['noun V|en the vehicle; a vehicle; vehicle|he הרכב; רכב; רכב; m|de das Auto; ein Auto; Auto; n','noun P|en the person; a person; person|he האדם; אדם; אדם; m|de die Person; eine Person; Person; f',
+    'noun I|en the record; a record; record|he הרשומה; רשומה; רשומה; f|de die Akte; eine Akte; Akte; f','unit Y|en years|he שנים|de Jahre',
+    ...['mechanic','garage'].map(n=>'role '+n+' 1|en the garage; a garage; garage|he המוסך; מוסך; מוסך; m|de die Werkstatt; eine Werkstatt; Werkstatt; f'),
+    'say garage|term|subject 1|en a garage; a person|he מוסך; אדם; ; m|de eine Werkstatt; eine Person; ; f',
+    'say mechanic|term|subject 1|en a garage that worked on {2}; a person|he מוסך שטיפל ב־{2}; אדם; ; m|de eine Werkstatt für {2:acc}; eine Person; ; f',
+    'say record|term|subject 1|en a record on {2}; a record|he רשומה על {2}; רשומה; ; f|de eine Akte über {2:acc}; eine Akte; ; f',
+    'say worked|event|subject 1|en worked on {2}; did not work on {2}|he טיפל ב־{2}; לא טיפל ב־{2}|de hat / an {2:dat} gearbeitet; hat / nicht an {2:dat} gearbeitet',
+    'say about|state|subject 1|en concerns {2}; does not concern {2}|he עוסקת ב־{2}; אינה עוסקת ב־{2}|de betrifft / {2:acc}; betrifft / nicht {2:acc}',
+    'say got|event|subject 1|en received {2}; did not receive {2}|he קיבל את {2}; לא קיבל את {2}|de hat / {2:acc} erhalten; hat / {2:acc} nicht erhalten',
+    'say sold|event|subject 1|en sold {2}; did not sell {2}|he מכר את {2}; לא מכר את {2}|de hat / {2:acc} verkauft; hat / {2:acc} nicht verkauft',
+    'say late|state|subject 1|en is late; is not late|he מאחר; אינו מאחר|de ist / spät; ist / nicht spät',
+    'say keep|obligation|quote shall|subject 1|en keep {2} for {3}|he לשמור את {2} במשך {3}|de {2:acc} für {3} aufbewahren'].join('\n');
+  const P=planner(doc,compiled(words,doc),language),r=doc.relations[2],q=P.provision(r),t=P.print(q);assert(t,language+' refused: '+q.declined);
+  const back=P.read(t);assert.equal(back.length,1,t+back.join('\n'));assert.equal(back[0],P.meaning(r));return Object.assign(new String(t),{page:html(P,q,'r2')});
+}
+const mechanic=call('mechanic',p,v),record=call('record',role('i'),v),got=call('got',p,role('i')),all3=(...xs)=>xs.reduce(and);
+test('a duty names whoever it is about',()=>{
+  const both=duty([all3(mechanic,record,got,years(7)),all3(call('garage',p),lateP,years(5))]);
+  assert.equal(String(both),'(1) A garage that worked on a vehicle must keep a record on the vehicle for 7 years if the garage received the record.\n(2) '+
+    String(duty([all3(call('garage',p),lateP,years(5))])).replace(/^\(\d\) /u,''));
+  // Without a further condition there is no "if".
+  assert.equal(String(duty([all3(mechanic,record,years(7))])),'A garage that worked on a vehicle must keep a record on the vehicle for 7 years.');
+  // An alternative or a denial does not say who the person is.
+  for(const b of [all3(or(mechanic,call('sold',p,v)),got,years(7)),all3(neg(mechanic),call('sold',p,v),years(7))])assert.match(String(duty([b])),/^The person must/);
+  // If one ground does not say it, the conclusion is about any person.
+  assert.match(String(duty([all3(mechanic,got,years(7)),all3(lateP,years(7))])),/^The person must/);
+});
+test('duties of different people never share their words',()=>{
+  const x=b=>['some','v','V',b],y=years(7),one=[all3(mechanic,record,got,y),all3(mechanic,record,y),all3(mechanic,got,y),all3(record,got,y),all3(x(mechanic),x(record),got,y),all3(mechanic,record,neg(got),y),
+    all3(mechanic,record,call('sold',p,v),y),all3(x(mechanic),x(record),x(call('sold',p,v)),y),all3(x(and(mechanic,record)),x(call('sold',p,v)),y),all3(x(mechanic),x(and(record,call('sold',p,v))),y),all3(x(and(mechanic,call('sold',p,v))),x(record),y),
+    all3(call('garage',p),record,got,y),all3(call('garage',p),mechanic,record,got,y),all3(mechanic,neg(record),got,y),all3(or(mechanic,record),got,y),all3(mechanic,or(record,got),y),all3(mechanic,record,got,years(5)),all3(mechanic,record,got,neg(y))];
+  const sets=[...one.map(b=>[b]),[one[0],one[2]],[one[2],one[0]],[one[0],one[16]],[one[0],all3(lateP,y)]];
+  for(const l of languages){const seen=sets.map(s=>String(duty(s,l))),twice=seen.filter((t,i)=>seen.indexOf(t)!==i);assert.deepEqual(twice,[],l)}
+});
+test('a term in the conclusion keeps the address of its test',()=>{
+  const {page}=duty([all3(mechanic,record,got,years(7)),all3(call('garage',p),mechanic,lateP,years(5))]);
+  assert.deepEqual([...page.matchAll(/data-node="r2\.(c\d[^"]*)">([^<]*)/gu)].map(m=>m[1]+' '+m[2]),['c0.body.l.l.l A garage that worked on a vehicle','c0.body.l.l.r a record on the vehicle','c0.body.l.r the garage received the record',
+    'c1.body.l.l.l A garage','c1.body.l.l.r the garage is a garage that worked on a vehicle','c1.w.0  and ','c1.body.l.r is late']);
+});
+
 const waits=(unit,category='Permission')=>({inputs:[input('waited','P','Days')],types:{sorts:[['Days',['unit',unit]]],domains:[],categories:[['may',category]]},
   relations:[define('may',{x:'P'},['some','n','Days',and(call('waited',role('x'),role('n')),['compare','≥',role('n'),value(5)])])]});
 const waitWords='noun P|en the person; a person; person\nnoun Days|en the period; a period; period\nunit Days|en days\nsay waited|event|subject 1|en waited {2}; did not wait {2}\nsay may|permission|subject 1|quote may|en leave';

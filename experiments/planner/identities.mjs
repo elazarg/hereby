@@ -157,8 +157,9 @@ export function evaluate(doc,facts,domain,join) {
   const plans=new Map(),plan=(r,cl)=>{
     if(!plans.has(cl)){
       const all=x=>x[0]==='and'?x.slice(1).flatMap(all):[x],free=(x,own)=>!Array.isArray(x)?[]:isRole(x)?own.includes(x[1])?[]:[x[1]]:['some','every','count'].includes(x[0])?free(x[3],[...own,x[1]]):x.flatMap(y=>free(y,own));
-      const steps=[[],...cl.witnesses.map(()=>[])];
-      for(const x of cl.body===null?[]:all(cl.body))steps[Math.max(0,...free(x,[]).map(v=>cl.witnesses.findIndex(w=>w[0]===v)+1))].push(x);
+      // The rule under test hands its own participant down, and has to know it.
+      const steps=[[],...cl.witnesses.map(()=>[])],first=join&&r===join.rule?cl.witnesses.findIndex(w=>w[0]===join.here)+1:0;
+      for(const x of cl.body===null?[]:all(cl.body))steps[Math.max(first,...free(x,[]).map(v=>cl.witnesses.findIndex(w=>w[0]===v)+1))].push(x);
       plans.set(cl,steps);
     }
     return plans.get(cl);

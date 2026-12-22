@@ -16,6 +16,8 @@ value עניין מכירה | he המכירה | en sale
 value עניין פדיון | he הפדיון | en redemption
 value עניין הזנחה | he ההזנחה | en abandonment
 role עליו_להשיב 1 | he המוצא; מוצא; מוצא; m | en the finder; a finder; finder
+role מוצא 1 | he המוצא; מוצא; מוצא; m | en the finder; a finder; finder
+role המוצא_זכה 1 | he המוצא; מוצא; מוצא; m | en the finder; a finder; finder
 role עליו_להשיב 3 | he הבעלים; בעלים; בעלים; m | en the owner; an owner; owner
 role הוזנח 2 | he בעל המקום; בעל מקום; בעל מקום; m | en the proprietor; a proprietor; proprietor
 role בעל_המוסד 1 | he בעל המקום; בעל מקום; בעל מקום; m | en the proprietor; a proprietor; proprietor
@@ -29,12 +31,12 @@ say מיטלטלין | state | subject 1 | he הוא מיטלטלין; אינו 
 say בעלים_מקורי | state | subject 1 | he הוא הבעלים המקורי של {2}; אינו הבעלים המקורי של {2} | en is the original owner of {2}; is not the original owner of {2}
 say זכאי_להחזיק | state | subject 1 | he זכאי להחזיק ב־{2}; אינו זכאי להחזיק ב־{2} | en is entitled to hold {2}; is not entitled to hold {2}
 say אבד | event | subject 1 | he אבד ל־{2}; לא אבד ל־{2} | en was lost to {2}; was not lost to {2}
-say נראה_שיצא_משליטה | state | subject 0 | he בנסיבות העניין יש להניח ש{1} יצא משליטתו של {2}; בנסיבות העניין אין להניח ש{1} יצא משליטתו של {2} | en the circumstances suggest that {1} left the control of {2}; the circumstances do not suggest that {1} left the control of {2}
+say נראה_שיצא_משליטה | state | subject 0 | he בנסיבות העניין יש להניח ש{1} יצא משליטתו של {2}; בנסיבות העניין אין להניח ש{1} יצא משליטתו של {2} | en by all appearances {1} left the control of {2}; it does not appear that {1} left the control of {2}
 say דין_מיוחד | state | subject 0 | he בחוק אחר יש הוראות מיוחדות לעניין {2} לגבי {1}; בחוק אחר אין הוראות מיוחדות לעניין {2} לגבי {1} | en another law has special provisions on {2} for {1}; no other law has special provisions on {2} for {1}
 say מצא | event | subject 1 | he מצא את {2} ב־{3}; לא מצא את {2} ב־{3} | en found {2} on {3}; did not find {2} on {3}
 say נטל | event | subject 1 | he נטל את {2}; לא נטל את {2} | en took {2}; did not take {2}
 say מצא_ברשות | event | subject 1 | he מצא את {2} ברשותו של {3}; לא מצא את {2} ברשותו של {3} | en found {2} on the premises of {3}; did not find {2} on the premises of {3}
-say נראה_שהתייאש | state | subject 0 | he בנסיבות העניין יש להניח ש{1} התייאש מ{2} מחמת מיעוט שוויו; בנסיבות העניין אין להניח ש{1} התייאש מ{2} מחמת מיעוט שוויו | en the circumstances suggest that {1} gave up {2} because of its small value; the circumstances do not suggest that {1} gave up {2} because of its small value
+say נראה_שהתייאש | state | subject 0 | he בנסיבות העניין יש להניח ש{1} התייאש מ{2} מחמת מיעוט שוויו; בנסיבות העניין אין להניח ש{1} התייאש מ{2} מחמת מיעוט שוויו | en by all appearances {1} gave up {2} because of its small value; it does not appear that {1} gave up {2} because of its small value
 say הודיע_למשטרה | event | subject 1 | he הודיע למשטרה על {2} ב־{3}; לא הודיע למשטרה על {2} ב־{3} | en notified the police of {2} on {3}; did not notify the police of {2} on {3}
 say בהקדם | state | subject 0 | he הודעה של {1} למשטרה על {2} ב־{3} היא הודעה בהקדם; הודעה של {1} למשטרה על {2} ב־{3} אינה הודעה בהקדם | en for {1} to notify the police of {2} on {3} is prompt; for {1} to notify the police of {2} on {3} is not prompt
 say נודע_למשטרה | event | subject 0 | he נודע למשטרה על מציאת {1} ב־{2}; לא נודע למשטרה על מציאת {1} ב־{2} | en the police learned of the finding of {1} on {2}; the police did not learn of the finding of {1} on {2}

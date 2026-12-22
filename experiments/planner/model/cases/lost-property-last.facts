@@ -1,0 +1,162 @@
+# Written by somebody who saw neither the rules nor the expected answers.
+# Added by hand afterwards:
+#   takes     which reading the model follows (s04, s06)
+#   misses    what the model cannot tell apart, and so gets wrong (s14)
+
+# The record gives no date for the value; the day of the find is used.
+s01
+ask בעלים_לפי_4(F,ring,20230601)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20210301) נטל(F,ring) שווי(2000,ring,20210301)
+first הודיע_למשטרה(F,ring,20210302) בהקדם(F,ring,20210302) נודע_למשטרה(ring,20210302)
+then הודיע_למשטרה(F,ring,20211101) נודע_למשטרה(ring,20211101)
+
+# The record gives no date for the value; the day of the find is used.
+s02
+ask בעלים_לפי_4(המדינה,ring,20230601)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20210301) נטל(F,ring) שווי(2000,ring,20210301)
+first הודיע_למשטרה(F,ring,20210302) בהקדם(F,ring,20210302) נודע_למשטרה(ring,20210302)
+then הודיע_למשטרה(F,ring,20211101) נודע_למשטרה(ring,20211101)
+
+# The record gives no date for the value; the day of the find is used.
+s03
+ask חייב_להשיב(F,ring,O,20210901)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20210301) נטל(F,ring) שווי(2000,ring,20210301)
+first הודיע_למשטרה(N,ring,20210801) נודע_למשטרה(ring,20210801)
+then הודיע_למשטרה(N,ring,20210303) נודע_למשטרה(ring,20210303)
+
+# The record gives no date for the value; the day of the find is used.
+# "Its owner, whoever that is on that day" is put as two questions: owed to O, or owed to the State.
+# These are the people the case names, apart from F, who cannot owe a return to F, and N, who claims nothing.
+s04
+ask חייב_להשיב(F,ring,O,20210901) or חייב_להשיב(F,ring,המדינה,20210901)
+takes 1
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20210301) נטל(F,ring) שווי(2000,ring,20210301)
+first הודיע_למשטרה(N,ring,20210801) נודע_למשטרה(ring,20210801)
+then הודיע_למשטרה(N,ring,20210303) נודע_למשטרה(ring,20210303)
+
+# The record gives no date for the value; the day of the find is used.
+# "Its owner" is A in the first record and B in the second.
+s05
+ask חייב_להשיב(A,watch,A,20210305)
+later חייב_להשיב(A,watch,B,20210305)
+both מיטלטלין(watch) מצא(A,watch,20210301) נטל(A,watch) שווי(2000,watch,20210301)
+first בעלים_מקורי(A,watch) אבד(watch,A)
+then בעלים_מקורי(B,watch) אבד(watch,B)
+
+# The record gives no date for the value; the day of the find is used.
+# "Less than 1 shekel" is not a sum, so no value is written in the first record.
+s06
+ask חייב_להשיב(F,comb,O,20210503)
+takes 1
+both מיטלטלין(comb) בעלים_מקורי(O,comb) אבד(comb,O) מצא(F,comb,20210301) נטל(F,comb) נתגלה(O,comb,20210501) דרש(O,comb,F,20210501)
+first נראה_שהתייאש(O,comb)
+then שווי(2000,comb,20210301)
+
+# The record gives no date for the value; the day of the find is used.
+# "Less than 1 shekel" is not a sum, so no value is written in the first record.
+# "Without being paid for it": the duty in the question carries no payment; redeeming for the value is a separate question.
+s07
+ask חייב_להשיב(F,comb,O,20210803)
+both מיטלטלין(comb) בעלים_מקורי(O,comb) אבד(comb,O) מצא(F,comb,20210301) נטל(F,comb) נתגלה(O,comb,20210801) דרש(O,comb,F,20210801)
+first נראה_שהתייאש(O,comb)
+then שווי(2000,comb,20210301)
+
+# The record gives no date for the value; the day of the find is used.
+# The record does not say whose aircraft it was, so no fact about premises is written.
+s08
+ask חייב_להשיב(F,ring,O,20210312)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20210301) נטל(F,ring) שווי(2000,ring,20210301) נתגלה(O,ring,20210310) דרש(O,ring,F,20210310)
+first דין_מיוחד(ring,השבה)
+
+# The record gives no date for the value; the day of the find and the day of the offer are used.
+# The offer to redeem the ring is also written as a demand for it.
+s09
+ask זכאי_לפדות(O,ring,F,20210901)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20200301) נטל(F,ring) שווי(2000,ring,20200301) שווי(2000,ring,20210901) הודיע_למשטרה(F,ring,20200302) בהקדם(F,ring,20200302) נודע_למשטרה(ring,20200302) נתגלה(O,ring,20210901) דרש(O,ring,F,20210901)
+first הודיע_למשטרה(F,ring,20200602)
+
+# The record gives no date for the value; the day of the find and the days of the two offers are used.
+# The offer to redeem the ring is also written as a demand for it.
+# The offer has another date in the second record, so the question has too.
+s10
+ask זכאי_לפדות(O,ring,F,20210901)
+later זכאי_לפדות(O,ring,F,20210601)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20200301) נטל(F,ring) שווי(2000,ring,20200301) שווי(2000,ring,20210601) שווי(2000,ring,20210901) הודיע_למשטרה(F,ring,20200302) בהקדם(F,ring,20200302) נודע_למשטרה(ring,20200302) הודיע_למשטרה(F,ring,20200602)
+first נתגלה(O,ring,20210901) דרש(O,ring,F,20210901)
+then נתגלה(O,ring,20210601) דרש(O,ring,F,20210601)
+
+# The record gives no date for the value; the day of the find is used.
+# O lost the ring while visiting the shop: written as people visit it, and as the ring left there that day.
+s11
+ask מוצא(F,ring,20210301)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20210301) נטל(F,ring) מצא_ברשות(F,ring,F) בעל_המוסד(F,shop) מבקרים(shop) הושאר(ring,shop,20210227) שווי(2000,ring,20210301) הודיע_למשטרה(F,ring,20210302) בהקדם(F,ring,20210302) נודע_למשטרה(ring,20210302)
+lacks a finder moving the thing from one place to another within the finder's own premises (front room to own safe, 1 May 2021)
+same the only difference is where in F's own shop F kept the ring, and the model has no word for that
+
+# The record gives no date for the value; the day of the find is used.
+# O lost the ring while visiting the shop: written as people visit it, and as the ring left there that day.
+s12
+ask בעלים_לפי_4(F,ring,20210801)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20210301) נטל(F,ring) מצא_ברשות(F,ring,F) בעל_המוסד(F,shop) מבקרים(shop) הושאר(ring,shop,20210227) שווי(2000,ring,20210301) הודיע_למשטרה(F,ring,20210302) בהקדם(F,ring,20210302) נודע_למשטרה(ring,20210302)
+lacks a finder moving the thing from one place to another within the finder's own premises (front room to own safe, 1 May 2021)
+same the only difference is where in F's own shop F kept the ring, and the model has no word for that
+
+# The record gives no date for the value; the day of the find and the day of the sale are used.
+s13
+ask מכירה_לפי_6(sale1,F,20210305)
+both מיטלטלין(crate) בעלים_מקורי(O,crate) אבד(crate,O) מצא(F,crate,20210301) נטל(F,crate) שווי(600,crate,20210301) שווי(600,crate,20210305) הודיע_למשטרה(F,crate,20210301) בהקדם(F,crate,20210301) נודע_למשטרה(crate,20210301) מכירה_של(sale1,crate) הודיע_מראש(F,sale1) בדרך_סבירה(sale1) מכר(F,sale1,20210305) רכש_מאת(B,crate,F,20210305) נתן_תמורה(B,crate,F) פדיון_המכירה(money1,sale1) שווי(600,money1,20210305)
+first עלול_להתקלקל(crate)
+
+# The usual price is taken as the value of the sold animal on the day of the sale.
+# O offers to pay for "whatever O may redeem" and names no thing, so no demand is written.
+# The whole question is the redeeming question asked here together with במקום(money1,goat,20211201); "and" cannot be written.
+s14
+ask זכאי_לפדות(O,money1,F,20211201)
+misses The model can say that the money may be redeemed, and not in place of which thing
+both מיטלטלין(goat) מיטלטלין(sheep) בעל_חיים(goat) בעל_חיים(sheep) בעלים_מקורי(O,goat) בעלים_מקורי(O,sheep) אבד(goat,O) אבד(sheep,O) מצא(F,goat,20210301) מצא(F,sheep,20210301) נטל(F,goat) נטל(F,sheep) הודיע_למשטרה(F,goat,20210302) הודיע_למשטרה(F,sheep,20210302) בהקדם(F,goat,20210302) בהקדם(F,sheep,20210302) נודע_למשטרה(goat,20210302) נודע_למשטרה(sheep,20210302) הודיע_מראש(F,sale1) בדרך_סבירה(sale1) מכר(F,sale1,20210310) פדיון_המכירה(money1,sale1) שווי(900,money1,20210310) שווי(900,money1,20211201) נתגלה(O,goat,20211201) נתגלה(O,sheep,20211201)
+first מכירה_של(sale1,goat) רכש_מאת(B,goat,F,20210310) נתן_תמורה(B,goat,F) שווי(900,goat,20210310)
+then מכירה_של(sale1,sheep) רכש_מאת(B,sheep,F,20210310) נתן_תמורה(B,sheep,F) שווי(900,sheep,20210310)
+lacks the question: whether O may redeem the 900 shekels as what stands in place of the goat in particular; the question asked is only whether O may redeem the 900 shekels, whichever animal they came from
+
+# The usual price is taken as the value of the sold animal on the day of the sale.
+# O offers to pay for "whatever O may redeem" and names no thing, so no demand is written.
+s15
+ask זכאי_לפדות(O,sheep,F,20211201)
+both מיטלטלין(goat) מיטלטלין(sheep) בעל_חיים(goat) בעל_חיים(sheep) בעלים_מקורי(O,goat) בעלים_מקורי(O,sheep) אבד(goat,O) אבד(sheep,O) מצא(F,goat,20210301) מצא(F,sheep,20210301) נטל(F,goat) נטל(F,sheep) הודיע_למשטרה(F,goat,20210302) הודיע_למשטרה(F,sheep,20210302) בהקדם(F,goat,20210302) בהקדם(F,sheep,20210302) נודע_למשטרה(goat,20210302) נודע_למשטרה(sheep,20210302) הודיע_מראש(F,sale1) בדרך_סבירה(sale1) מכר(F,sale1,20210310) פדיון_המכירה(money1,sale1) שווי(900,money1,20210310) שווי(900,money1,20211201) נתגלה(O,goat,20211201) נתגלה(O,sheep,20211201)
+first מכירה_של(sale1,goat) רכש_מאת(B,goat,F,20210310) נתן_תמורה(B,goat,F) שווי(900,goat,20210310)
+then מכירה_של(sale1,sheep) רכש_מאת(B,sheep,F,20210310) נתן_תמורה(B,sheep,F) שווי(900,sheep,20210310)
+
+# The record gives no date for the value; the day of the find is used.
+s16
+ask בעלים_לפי_4(F,ring,20210810)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20210301) נטל(F,ring) שווי(2000,ring,20210301) הודיע_למשטרה(F,ring,20210302) בהקדם(F,ring,20210302) נודע_למשטרה(ring,20210302) מסר(F,ring,המשטרה,20210302)
+then דרש(F,ring,המשטרה,20210720)
+
+# The record gives no date for the value; the day of the find is used.
+s17
+ask בעלים_לפי_4(F,ring,20211201)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O) מצא(F,ring,20210301) נטל(F,ring) שווי(2000,ring,20210301) הודיע_למשטרה(F,ring,20210302) בהקדם(F,ring,20210302) נודע_למשטרה(ring,20210302) מסר(F,ring,המשטרה,20210302)
+then דרש(F,ring,המשטרה,20210720)
+
+# The record gives no date for the value; 1 March 2021 is used in both records.
+# O told F of the loss and showed that the bracelet was O's; the record does not say that O asked for it.
+s18
+ask חייב_להשיב(F,bracelet,O,20210220)
+both מיטלטלין(bracelet) בעלים_מקורי(O,bracelet) אבד(bracelet,O) נטל(F,bracelet) שווי(2000,bracelet,20210301) נתגלה(O,bracelet,20210210)
+first מצא(F,bracelet,20210301)
+then מצא(F,bracelet,20210214)
+
+# The record gives no date for the value; the day of the find is used.
+# O told F of the loss and showed that the bracelet was O's; the record does not say that O asked for it.
+s19
+ask חייב_להשיב(F,bracelet,O,20210310)
+both מיטלטלין(bracelet) בעלים_מקורי(O,bracelet) אבד(bracelet,O) מצא(F,bracelet,20210301) נטל(F,bracelet) שווי(2000,bracelet,20210301)
+first נתגלה(O,bracelet,20210210)
+
+# The record gives no date for the value; the day of the find is used.
+# "Less than 1 shekel" is not a sum, so no value is written in the first record.
+s20
+ask בעלים_לפי_4(F,comb,20210801)
+both מיטלטלין(comb) בעלים_מקורי(O,comb) אבד(comb,O) מצא(F,comb,20210301) נטל(F,comb) הודיע_למשטרה(F,comb,20210501) נודע_למשטרה(comb,20210501)
+first נראה_שהתייאש(O,comb)
+then שווי(2000,comb,20210301)

@@ -79,6 +79,17 @@ export async function answer(ask,facts,question) {
   return as.find(a=>a.startsWith('refused'))??(as.includes('yes')?'yes':as.includes('undecided')?'undecided':'no');
 }
 let made=0;
+// The same answers as the engine, for one record, without starting it.
+// `whole` is the book before a part of it was taken out.
+export const quick=(doc,whole)=>(facts,question)=>{
+  const dates=whole&&dated(whole,facts,question).join().match(/\b\d{8}\b/gu);
+  const {sorts}=members(doc,facts,question),domain=Object.fromEntries([...sorts].map(([s,m])=>[s,[...m]])),open=facts.filter(f=>f[0]==='?').map(f=>f.slice(1)),known=facts.filter(f=>f[0]!=='?'),seen=new Set();
+  for(let bits=0;bits<1<<open.length;bits++) {
+    const e=tables(doc,[...known,...open.filter((_,i)=>bits>>i&1)],domain,dates&&[...new Set(dates)]);
+    if(e.allowed())seen.add(question.split(' or ').some(q=>{const [,n,a]=q.match(/^([^(]+)\((.*)\)$/u);return e.ask(n,...a.split(','))}));
+  }
+  return !seen.size?'refused: no such record':seen.size>1?'undecided':seen.has(true)?'yes':'no';
+};
 // One record on the engine.
 export const engine=(book,doc,tmp)=>async(given,question)=>{
   const facts=dated(doc,given,question);
@@ -100,9 +111,14 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const show=process.argv.includes('--show'),books=process.argv.slice(2).filter(a=>!a.startsWith('--')),tmp=mkdtempSync(join(tmpdir(),'cases-'));
   try {
     for(const book of books.length?books:['bailees','used-car']) {
-      const ask=engine(book,structure(model+book+'.law'),tmp),cases=load(book),out=[];
+      const doc=structure(model+book+'.law'),ask=engine(book,doc,tmp),own=quick(doc),large=new Set(),cases=load(book),out=[];
       for(let i=0;i<cases.length;i+=4)out.push(...await Promise.all(cases.slice(i,i+4).map(async c=>{
-        const got=await Promise.all(c.sides.map(s=>answer(ask,s.facts,s.question)));
+        const got=await Promise.all(c.sides.map(async s=>{
+          const a=await answer(ask,s.facts,s.question);
+          // The engine has a limit on its size. Then only tables.mjs answers.
+          if(!/^refused: grounding needs/u.test(a))return a;
+          large.add(c.id);return answer(own,s.facts,s.question);
+        }));
         // A miss that we know of is not a right answer, and must still be one.
         if(c.misses)return {c,got,missed:true,ok:c.expected.some(r=>r.join()===got.join())?-1:0};
         return {c,got,ok:(i=>i>=0&&c.takes&&c.expected[c.takes-1].join()!==got.join()?-1:c.takes?c.takes-1:i)(c.expected.findIndex(r=>r.join()===got.join()))};
@@ -113,7 +129,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
       for(const {c,got} of missed)console.log('  MISSED  '+c.id+' · '+c.title+' · expected '+c.expected[0].join(' then ')+', got '+got.join(' then ')+' · '+c.misses);
       for(const {c} of out)if(c.same)console.log('  one record  '+c.id+' · '+c.same);
       if(show)for(const {c,got} of out)console.log('  '+c.id+' '+got.join(' then '));
-      if(!wrong.length)console.log('ok  '+book+' · the engine gives the expected answers in '+(cases.length-missed.length)+' of '+cases.length+' pairs of cases, '+open.length+' of them disputed'+(missed.length?'. The model cannot express the other '+missed.length:''));
+      if(large.size)console.log('  too large for the engine, answered by tables.mjs · '+[...large].join(', '));
+      if(!wrong.length)console.log('ok  '+book+' · the rules give the expected answers in '+(cases.length-missed.length)+' of '+cases.length+' pairs of cases, '+open.length+' of them disputed'+(missed.length?'. The model cannot express the other '+missed.length:''));
     }
   } finally{rmSync(tmp,{recursive:true})}
 }

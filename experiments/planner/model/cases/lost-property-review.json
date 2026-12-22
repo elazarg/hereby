@@ -1,0 +1,534 @@
+[
+ {
+  "id": "v01",
+  "title": "Whoever may hold the thing finds it again",
+  "people": [
+   "O",
+   "H"
+  ],
+  "things": [
+   "bicycle"
+  ],
+  "facts": [
+   "The bicycle is a movable thing that O owns",
+   "H found the bicycle in the street on 10 January 2020 and picked it up",
+   "H hired the bicycle from O until the end of 2020, and H lost it"
+  ],
+  "unknown": [],
+  "question": "Must H return the bicycle to O or notify the police on 20 January 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "O lost the bicycle, and H has no right in it"
+   ],
+   "remove": [
+    "H hired the bicycle from O until the end of 2020, and H lost it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a), 1",
+  "why": "The Act counts whoever is entitled to hold the thing as its owner."
+ },
+ {
+  "id": "v02",
+  "title": "Given back before, or after, the find",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "bicycle"
+  ],
+  "facts": [
+   "The bicycle is a movable thing that O owns",
+   "O lost the bicycle",
+   "F found the bicycle in the street on 10 March 2020 and picked it up",
+   "A garage handed the bicycle over to O on 1 January 2020, before O lost it"
+  ],
+  "unknown": [],
+  "question": "Must F return the bicycle to O or notify the police on 20 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F handed the bicycle over to O on 15 March 2020"
+   ],
+   "remove": [
+    "A garage handed the bicycle over to O on 1 January 2020, before O lost it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "Only a return after the find is a return of the find."
+ },
+ {
+  "id": "v03",
+  "title": "The police asked, and the owner has it back",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing that O owns",
+   "O lost the watch",
+   "F found the watch in the street on 1 January 2020 and picked it up",
+   "F promptly told the police of it on 2 January 2020",
+   "The police demanded the watch from F on 3 January 2020",
+   "F gave the watch back to O on 5 January 2020"
+  ],
+  "unknown": [],
+  "question": "Must F hand the watch over to the police on 10 January 2020?",
+  "expect": "no",
+  "change": {
+   "add": [],
+   "remove": [
+    "F gave the watch back to O on 5 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(b)",
+  "why": "The owner has the thing. There is nothing left to hand over."
+ },
+ {
+  "id": "v04",
+  "title": "The police asked, and have it already",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing that O owns",
+   "O lost the watch",
+   "F found the watch in the street on 1 January 2020 and picked it up",
+   "F promptly told the police of it on 2 January 2020",
+   "The police demanded the watch from F on 3 January 2020",
+   "F handed the watch over to the police on 5 January 2020"
+  ],
+  "unknown": [],
+  "question": "Must F hand the watch over to the police on 10 January 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F handed the watch over to the police on 15 January 2020"
+   ],
+   "remove": [
+    "F handed the watch over to the police on 5 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(b)",
+  "why": "F has done what was asked."
+ },
+ {
+  "id": "v05",
+  "title": "Given to the occupier after, or before, becoming owner",
+  "people": [
+   "F",
+   "O",
+   "R"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing that O owns",
+   "O lost the watch",
+   "F found the watch on 1 January 2020 and picked it up",
+   "F found the watch in R's shop",
+   "F promptly told R and the police on 2 January 2020",
+   "R asked for nothing. F gave the watch to R on 1 June 2020"
+  ],
+  "unknown": [],
+  "question": "Did F become the owner of the watch on 2 May 2020 under section 4(a)?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "R asked for the watch, and F handed it over to R on 5 January 2020"
+   ],
+   "remove": [
+    "R asked for nothing. F gave the watch to R on 1 June 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3, 4(a)",
+  "why": "Four months passed while F was the finder. What F does with it later does not undo that."
+ },
+ {
+  "id": "v06",
+  "title": "Handed over to the occupier already, or later",
+  "people": [
+   "F",
+   "O",
+   "R"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing that O owns",
+   "O lost the watch",
+   "F found the watch in R's shop on 1 January 2020 and picked it up",
+   "R demanded the watch from F on 3 January 2020",
+   "F handed the watch over to R on 5 January 2020"
+  ],
+  "unknown": [],
+  "question": "Must F hand the watch over to R on 10 January 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F handed the watch over to R on 15 January 2020"
+   ],
+   "remove": [
+    "F handed the watch over to R on 5 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3",
+  "why": "The duty ends when it is done."
+ },
+ {
+  "id": "v07",
+  "title": "The occupier asks for the money",
+  "people": [
+   "F",
+   "O",
+   "R"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a movable thing that O owns",
+   "O lost the goat",
+   "The goat is an animal",
+   "F found the goat in R's yard on 1 January 2020 and took it",
+   "F promptly told the police of it on 2 January 2020",
+   "F gave the police reasonable notice of a sale and sold the goat in a reasonable way on 10 January 2020, for 400 shekels",
+   "R demanded the money from F on 15 January 2020"
+  ],
+  "unknown": [],
+  "question": "Must F hand the money over to R on 20 January 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "R demanded nothing"
+   ],
+   "remove": [
+    "R demanded the money from F on 15 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3, 6(c)",
+  "why": "After a lawful sale the proceeds take the place of the thing."
+ },
+ {
+  "id": "v08",
+  "title": "The police ask after, or before, the finder became owner",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing that O owns",
+   "O lost the watch",
+   "F found the watch in the street on 1 January 2020 and picked it up",
+   "F promptly told the police of it on 2 January 2020",
+   "F refused to hand the watch over",
+   "The police first demanded the watch on 1 July 2020"
+  ],
+  "unknown": [],
+  "question": "Did F become the owner of the watch on 2 May 2020 under section 4(a)?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The police demanded the watch on 1 February 2020"
+   ],
+   "remove": [
+    "The police first demanded the watch on 1 July 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(b), 4(a)",
+  "why": "When the four months ended F had complied with everything."
+ },
+ {
+  "id": "v09",
+  "title": "Handed over long after the police asked, or soon",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing that O owns",
+   "O lost the watch",
+   "F found the watch in the street on 1 January 2020 and picked it up",
+   "F promptly told the police of it on 2 January 2020",
+   "The police demanded the watch on 1 February 2020",
+   "F handed it over only on 1 December 2020"
+  ],
+  "unknown": [],
+  "question": "Did F become the owner of the watch on 2 May 2020 under section 4(a)?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F handed it over on 3 February 2020"
+   ],
+   "remove": [
+    "F handed it over only on 1 December 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(b), 4",
+  "why": "When the four months ended F had not complied."
+ },
+ {
+  "id": "v10",
+  "title": "The new owner leaves it with the police",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing that O owns",
+   "O lost the watch",
+   "F found the watch in the street on 1 January 2020 and picked it up",
+   "F promptly told the police of it on 2 January 2020",
+   "F did not ask for the watch back",
+   "F first handed the watch over to the police on 1 August 2020"
+  ],
+  "unknown": [],
+  "question": "Did the State become the owner of the watch on 2 July 2020 under section 4(b)?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F handed the watch over to the police on 5 January 2020"
+   ],
+   "remove": [
+    "F first handed the watch over to the police on 1 August 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(b)",
+  "why": "The section is about a finder who had handed the thing over and then became its owner."
+ },
+ {
+  "id": "v11",
+  "title": "The owner turned up before the occupier got the thing",
+  "people": [
+   "F",
+   "O",
+   "R"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing that O owns",
+   "O lost the watch",
+   "F found the watch in R's shop on 1 January 2020 and picked it up",
+   "R asked for it, and F handed it over to R on 5 January 2020",
+   "R promptly told the police on 6 January 2020",
+   "O came forward and showed ownership on 3 January 2020"
+  ],
+  "unknown": [],
+  "question": "Did R become the owner of the watch on 6 May 2020 under section 4(a)?",
+  "expect": "no",
+  "change": {
+   "add": [],
+   "remove": [
+    "O came forward and showed ownership on 3 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3, 4(a)",
+  "why": "The owner was discovered within four months of the find."
+ },
+ {
+  "id": "v12",
+  "title": "A sale after the owner has it back",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "dog"
+  ],
+  "facts": [
+   "The dog is a movable thing that O owns",
+   "O lost the dog",
+   "F found the dog in the street on 1 January 2020 and picked it up",
+   "The dog is an animal",
+   "F promptly told the police of it on 2 January 2020",
+   "F gave the police reasonable notice of a sale of the dog in a reasonable way",
+   "F gave the dog back to O on 5 January 2020"
+  ],
+  "unknown": [],
+  "question": "May F sell the dog on 10 January 2020 under section 6?",
+  "expect": "no",
+  "change": {
+   "add": [],
+   "remove": [
+    "F gave the dog back to O on 5 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "6",
+  "why": "Once it has been returned F is no longer dealing with a find."
+ },
+ {
+  "id": "v13",
+  "title": "Who brought it to the police",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "dog"
+  ],
+  "facts": [
+   "The dog is a movable thing that O owns",
+   "O lost the dog",
+   "F found the dog in the street on 1 January 2020 and picked it up",
+   "The dog is an animal",
+   "F promptly told the police of it on 2 January 2020",
+   "The police plan a sale of the dog in a reasonable way",
+   "A courier brought the dog to the police for F on 5 January 2020"
+  ],
+  "unknown": [],
+  "question": "May the police sell the dog on 10 January 2020 under section 6?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "Nobody has brought the dog to the police"
+   ],
+   "remove": [
+    "A courier brought the dog to the police for F on 5 January 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(a)",
+  "why": "The section asks only that the thing was handed to the police."
+ },
+ {
+  "id": "v14",
+  "title": "The hotel gives it back unasked",
+  "people": [
+   "O",
+   "H"
+  ],
+  "things": [
+   "umbrella"
+  ],
+  "facts": [
+   "The umbrella is a movable thing that O owns",
+   "H is the proprietor of a hotel where guests lodge",
+   "O left the umbrella in the hotel on 1 January 2020",
+   "H gave the umbrella back to O on 8 January 2020 without being asked"
+  ],
+  "unknown": [],
+  "question": "Does H count as having found the umbrella on 1 March 2020?",
+  "expect": "no",
+  "change": {
+   "add": [],
+   "remove": [
+    "H gave the umbrella back to O on 8 January 2020 without being asked"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "7(a)",
+  "why": "The thing was no longer left there."
+ },
+ {
+  "id": "v15",
+  "title": "Asked for during an earlier stay, or this one",
+  "people": [
+   "O",
+   "H"
+  ],
+  "things": [
+   "umbrella"
+  ],
+  "facts": [
+   "The umbrella is a movable thing that O owns",
+   "H is the proprietor of a hotel where guests lodge",
+   "O left the umbrella in the hotel on 1 January 2020",
+   "O had asked for the same umbrella on 1 June 2019, after an earlier stay, and got it then"
+  ],
+  "unknown": [],
+  "question": "Does H count as having found the umbrella on 1 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "O asked for it on 1 February 2020"
+   ],
+   "remove": [
+    "O had asked for the same umbrella on 1 June 2019, after an earlier stay, and got it then"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "7(a)",
+  "why": "The two months run from the day on which it was left."
+ },
+ {
+  "id": "v16",
+  "title": "Property of a vanished person, given to the occupier",
+  "people": [
+   "F",
+   "O",
+   "R"
+  ],
+  "things": [
+   "box"
+  ],
+  "facts": [
+   "The box is a movable thing that O owns",
+   "O has vanished, and nobody knows where O is",
+   "F found the box in R's shop on 1 January 2020, took it, and gave it to R on 5 January 2020",
+   "The box was not lost. O had put it there"
+  ],
+  "unknown": [],
+  "question": "Must F return the box to O or notify the police on 10 January 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The box was lost"
+   ],
+   "remove": [
+    "The box was not lost. O had put it there"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "8, 2, 3",
+  "why": "Section 8 applies sections 2 and 6 to such property. Section 3, which puts the occupier in the finder's place, is about lost property."
+ }
+]

@@ -6,7 +6,7 @@ import {presumed,accepted} from './presumed.mjs';
 import {root,structure} from './model/solve.mjs';
 import {vocabulary} from './words.mjs';
 const at=root+'experiments/planner/model/';
-for(const b of ['used-car','bailees']) {
+for(const b of ['used-car','bailees','lost-property']) {
   const doc=structure(at+b+'.law'),known=existsSync(at+b+'.presumed')?accepted(readFileSync(at+b+'.presumed','utf8')):new Map(),rows=presumed(doc,vocabulary(at+b+'.txt',doc));
   assert.deepEqual(rows.map(r=>r.key).sort(),[...known.keys()].sort());for(const [k,why] of known)assert(why,k);
 }

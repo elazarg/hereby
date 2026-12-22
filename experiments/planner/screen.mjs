@@ -37,7 +37,9 @@ export function screen(doc,record) {
   const inputs=new Set(doc.inputs.map(d=>d.name)),rows=Object.entries(record.declarations).filter(([,e])=>e.en).map(([name,e])=>({name,kind:e.kind,input:inputs.has(name),texts:said(e.en)}));
   const uses=new Map(),count=(k,n)=>{if(!uses.has(k))uses.set(k,new Set());uses.get(k).add(n)};
   for(const r of rows){for(const t of r.texts)for(const ks of things(t))for(const k of ks)count(k,r.name);for(const t of r.texts)for(const [a] of clean(t).matchAll(amounts))count('#'+a.toLowerCase(),r.name)}
-  const shared=k=>(uses.get(k)?.size??0)>1;
+  // Whom the book names itself, such as the police, is somebody it knows.
+  const known=new Set(Object.values(record.values??{}).flatMap(vs=>Object.values(vs)).map(v=>v.en?.toLowerCase().replace(/^the /u,'')));
+  const shared=k=>!known.has(k)&&(uses.get(k)?.size??0)>1;
   for(const r of rows) {
     const why=new Set(),notes=new Set();
     for(const t of r.texts) {

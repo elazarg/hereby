@@ -8,10 +8,9 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {root,structure} from './model/solve.mjs';
-import {answer,engine,load} from './model/run-cases.mjs';
-import {quick} from './model/unused.mjs';
+import {answer,engine,load,quick} from './model/run-cases.mjs';
 const count=Number(process.argv[2]??40);let seed=Number(process.argv[3]??1);
-const random=n=>{seed=(seed*1103515245+12345)%2147483648;return Math.floor(seed/65536)%n},pick=xs=>xs[random(xs.length)];
+const random=n=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)%n},pick=xs=>xs[random(xs.length)];
 const tmp=mkdtempSync(join(tmpdir(),'tables-')),tally={};
 try {
   for(const book of ['lost-property','bailees','used-car']) {

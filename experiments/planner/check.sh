@@ -14,9 +14,13 @@ node model/compare.mjs & pids+=($!)
 node model/compare-bailees.mjs & pids+=($!)
 node model/addresses.mjs & pids+=($!)
 node model/run-cases.mjs & pids+=($!)
+node model/run-cases.mjs lost-property & pids+=($!)
+node test_tables.mjs & pids+=($!)
+node identities.mjs model/lost-property.law model/lost-property.identities | tail -1 & pids+=($!)
 node test_identities.mjs & pids+=($!)
 node test_presumed.mjs & pids+=($!)
 node model/unused.mjs & pids+=($!)
+for k in 0 1 2; do node model/unused.mjs lost-property $k/3 & pids+=($!); done
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
 exit $failed

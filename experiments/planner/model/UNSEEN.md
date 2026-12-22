@@ -63,3 +63,45 @@ new owner owns it. That is the law of sale, and the model has no word for it.
 This score says less than the first one. The rules had been repaired by
 then, and the situations were chosen by looking at the rules, though the
 answers were not.
+
+## A third round
+
+Twenty more pairs (`cases/lost-property-last.json`) for the 14 parts that a
+wrong count had left us with. Translated blind and scored first: **19 of 20**.
+The miss is `s14`, which asks in place of which thing some money may be
+redeemed. The model can only say that it may be.
+
+The count was wrong because one of three shares was asked for by a number that
+does not exist, and an empty share passed. With all shares, 230 of the 254
+parts are tested. `lost-property.untested` says why each of the others is not.
+
+## Compared with the published rules
+
+The published rules of this law know one find of one thing and take every
+period as a yes-or-no fact. On 9,000 random records of that kind the two agree
+on every answer, apart from two differences named in
+`compare-lost-property.mjs`. One more had been a mistake of ours: under another
+statute's rules on returning things, the finder lost the duty to hand the thing
+to the police and kept the permission. No case had asked.
+
+## What a reader found
+
+Then an agent that had seen neither the cases nor our notes compared the rules
+with the statute, clause by clause. It listed 21 points, 15 of them as clear.
+We wrote a pair of cases for 16 of the points (`cases/lost-property-review.json`)
+and ran them. **The rules got none of the 16 right.**
+
+At that moment they gave the expected answers in 183 of 187 pairs, and agreed
+with the published rules on 99,000 answers.
+
+Nearly all of the 16 are about the order of events:
+
+* A duty does not end when it is done (`v03`, `v04`, `v06`, `v12`).
+* Something counts although it came too late: a demand by the police or a
+  handover after the finder had become the owner (`v05`, `v08`, `v09`, `v10`).
+* Something counts although it came too early: a return, a demand or the owner
+  turning up before the find it is held against (`v02`, `v11`, `v15`).
+
+The writers of the cases changed one fact at a time and kept the order of events
+natural. Two people and two things were in their brief. Two orders of the same
+events were not.

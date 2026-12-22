@@ -16,7 +16,7 @@ record to work. Without one it prints the declared name as a condition.
 | --- | --- |
 | `planner.mjs` | Composes and reads back. |
 | `languages.mjs` | English, Hebrew and German constructions. |
-| `screen.mjs`, `model/` | Phrases that say more than their rule knows, and one law rewritten so that they do not. |
+| `screen.mjs`, `model/` | Phrases that say more than their rule knows, and three laws rewritten so that they do not. |
 | `contract.mjs` | Matches a record to a book. A changed signature or unit, or a category that contradicts the words, disables an entry. A changed definition asks for review. |
 | `outputs.mjs` | The same provision as a page and as speech. |
 | `words.mjs`, `ANNOTATING.md` | The one-line-per-declaration format an annotator writes. `check-words.sh` validates a file and prints it back. |
@@ -27,6 +27,8 @@ record to work. Without one it prints the declared name as a condition.
 | `identities.mjs` | Participants that a rule loses sight of, with the smallest record found in which it matters. |
 | `presumed.mjs` | Participants that a sentence calls by different names, although one person could be both. |
 | `model/cases/`, `model/run-cases.mjs` | Cases written from the statutes alone, put to the actual engine. |
+| `model/UNSEEN.md` | A third law, modelled to test the method: what was decided first, the scores before repair, and what failed. |
+| `model/tables.mjs` | A second evaluator, for records that are too large for the engine and for checks that ask thousands of times. |
 | `model/unused.mjs` | Parts of the rules that no case tests: each is taken out in turn, and some answer has to change. |
 | `fuzz.mjs`, `test_*.mjs` | Random rules over misleading words, and pairs that once printed alike. `check.sh` runs everything. |
 | `reread.mjs` | Prints the annotated laws and has each rule recovered by a planner that holds a different one. |

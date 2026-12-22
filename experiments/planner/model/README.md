@@ -1,4 +1,4 @@
-# Two laws modelled again
+# Three laws modelled again
 
 Each law here has a published version in the register and a copy in
 which people and things are participants of the rules. The pairs are
@@ -9,6 +9,11 @@ what was wrong, what replaced it, why, and which check found it.
 | --- | --- | --- |
 | `used-car.law` | 1 to 3, 9(a) | `compare.mjs JOURNAL`: 196,608 answers, all equal |
 | `bailees.law` | 1 to 6, 8, 9, 13, 14 | `compare-bailees.mjs JOURNAL`: 312,064 answers, all equal |
+| `lost-property.law` | 1 to 8, 12 | `compare-lost-property.mjs JOURNAL`: about 33,000 answers in 3,000 random records, equal except for two differences that the file names |
+
+The first two were repaired step by step, and the method came out of
+that. The third was the test of the method. [`UNSEEN.md`](UNSEEN.md) has what
+was decided beforehand, the scores before any repair, and what went wrong.
 
 Equal answers cover only the cases that the older rules can describe.
 They missed every mistake about two things, two owners or two events,
@@ -48,6 +53,11 @@ No lawyer has checked them.
 | A keeper who warned the owner in time was held liable, because nobody had recorded that they “took reasonable steps” to do so. The book now assumes that whoever gave notice took steps. | A translator of the cases who had not seen the rules (`b52`, `b53`). Our own translations had always put in both facts. |
 | “All cases pass”, although half of the parts of the rules could be taken out without any case noticing | The same review tried it on one part. `unused.mjs` tries it on all of them. |
 | Facts left out of a comparison had opposite defaults in the two versions | The comparison itself |
+| A duty to return or notify that never ended, even after prompt notice | The cases from the statute (`p07` to `p09`) |
+| Another statute's rules on returning things ended the duty to hand a thing to the police, and not the permission it rests on | The comparison with the published rules. No case asked, and `unused.mjs` can only take out a condition that is there. |
+| A hotel could be the finder of its own suitcase, and a finder who had given the thing back could become its owner | `presumed.mjs` |
+| “3,000 random records” were about 300, over and over, because the random numbers repeated | One seed gave 55 differences that were all alike |
+| A share of the parts that does not exist was reported as fully tested | Adding up the shares |
 
 ## What to do
 
@@ -60,13 +70,16 @@ No lawyer has checked them.
    question if somebody outside really has to answer all of it at once.
 3. Write phrases last. Run `screen.mjs`, then read the sentences for
    anything the rule could not answer.
-4. Compare with the older rules on every combination of facts, and add a
+4. Compare with the older rules on every combination of facts, or on
+   random ones. This also finds conditions that are missing. Add a
    case that the older rules could not express.
 5. Run `identities.mjs`. For each participant that a rule loses sight of,
    repair the rule, or record why it need not be the same one, with a
    case. Not every pair must be one: a garage can repair a car on one day
    and receive a report about it on another.
-6. Run the cases on the engine (`run-cases.mjs`). Where the statute can be
+6. Run the cases on the engine (`run-cases.mjs`). What is too large for it
+   is answered by `tables.mjs`, and the output says so.
+   `test_tables.mjs` compares the two on random records. Where the statute can be
    read in two ways, record which reading the rules take.
 7. Run `unused.mjs`. If a part of a rule can be taken out and no answer
    changes, get a case for it, or say in `BOOK.untested` why there is none.

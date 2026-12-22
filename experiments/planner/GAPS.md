@@ -101,3 +101,30 @@ The copy differs from the published rules where those have no words for
 the case. Returning a thing to its owner is not handing it to another
 person (section 3). The owner pays for an action only if the keeper took
 it (section 8(b)). A lien secures a debt (section 9).
+
+The Restoration of Lost Property Law (`model/UNSEEN.md`) raised these.
+
+| Cases | Question | The model says |
+| --- | --- | --- |
+| `p18`, `p19` | May a finder who never told the police hand the thing to them, and must they if asked? | No to both. Section 2(b) begins with a finder who has notified. |
+| `p27` | A thing is found in a rented flat. Who is told, the landlord or the tenant? | The tenant |
+| `p28` | Somebody sees a thing on another's premises and leaves it. Must they tell the occupier? | Yes |
+| `p29` | The occupier has taken the thing. Is the first finder still bound? | No |
+| `p41` | The owner is known and never comes. Is that “discovered”? | Yes |
+| `p51` | The finder asks the police for the thing before owning it, and not again. | The State becomes the owner |
+| `q03` | The thing went from the finder to the State. When does the year for redeeming start? | When the State got it |
+| `q05` | A gift is given on. Can it be redeemed from the second recipient? | No |
+| `q25` | Do the proceeds of a forbidden sale stand for the thing? | No. The published rules say yes. |
+| `q34` | A hotel tells the police before the thing counts as lost. | The four months run from the notice |
+| `q45` | A hotel guest vanishes. Does the hotel become the owner of what was left? | Yes |
+| `r01` | A stranger asks the hotel for the thing. Does that stop the two months? | No |
+| `r17` | One of two owners finds the thing that the other lost. | They must return or notify. |
+| `r19` | Does a notice that came a year late end the duty? | No |
+| `r56` | The finder gives the thing away before owning it. Can it be redeemed from the recipient? | No |
+| `r58` | The thing was altered before the finder owned it. Does that bar redemption? | No |
+| `s04` | The State has become the owner. Is a finder who never told the police still bound? | No |
+| `s06` | The owner of a trifle comes for it after all. | The finder is not bound to return it |
+
+One duty in that model is an inference. An owner who turns up may have the
+thing back even if the police were told in time. The section says only
+“return it or notify the police”.

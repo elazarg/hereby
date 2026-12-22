@@ -16,14 +16,47 @@ record to work. Without one it prints the declared name as a condition.
 | `planner.mjs` | Composes and reads back. |
 | `languages.mjs` | English, Hebrew and German constructions. |
 | `contract.mjs` | Matches a record to a book. A changed signature disables an entry. A changed definition asks for review. |
-| `words.mjs`, `ANNOTATING.md` | The one-line-per-declaration format an annotator writes. |
+| `outputs.mjs` | The same provision as a page and as speech. |
+| `words.mjs`, `ANNOTATING.md` | The one-line-per-declaration format an annotator writes. `check-words.sh` validates a file and prints it back. |
+| `words/`, `words-transfer/`, `words-whole/`, `words-game/` | Records for ten sampled laws, eight unseen laws, one whole law and an archery game. |
 | `terms.mjs`, `examples.mjs` | Read the existing bilingual vocabularies in `views/` as records. |
-| `fuzz.mjs` | Random rules over misleading words. No two may print alike. |
-| `coverage.mjs` | How much of a journal prints with no records. |
-| `sample.py`, `sample.json`, `packets.py` | Thirty provisions from ten random statutes. |
+| `fuzz.mjs`, `test_*.mjs` | Random rules over misleading words, and pairs that once printed alike. `check.sh` runs everything. |
+| `coverage.mjs`, `folder.mjs` | How much of a journal prints with no records, or a folder with its own vocabulary. |
+| `prepare.mjs`, `quiz.mjs`, `ask.py`, `score.mjs` | The comprehension test: write the sheets, put them to a model, score pairs. |
+| `sample.py`, `packets.py`, `sample.json`, `transfer.json`, `whole.json` | Which provisions were annotated, and the packets given to annotators. |
 
 ```sh
 node fuzz.mjs 1500 7
 node examples.mjs en
 node coverage.mjs JOURNAL 120 20
+./check.sh
 ```
+
+## Results
+
+The [design](../../docs/reading-design.md#what-the-trial-found) has the
+summary and what it changed. Details that matter for rerunning:
+
+- **Comprehension.** Each pair is a rule and a neighbour one edit away,
+  with facts on which they differ. A pair counts only if both answers
+  are right. Pairs right of 35, unseen laws, each number one run of
+  Claude Haiku 5.5:
+
+  | Form | Hebrew | English |
+  | --- | --- | --- |
+  | fluent | 27, 29, 27 | 35, 34 |
+  | numbered lists only | 30, 34, 28 | 32, 33 |
+  | fluent, numbers removed | 15, 14, 15 | 21, 22 |
+  | conclusion only | 4, 3 | 2, 1 |
+
+  The Hebrew runs of the first three forms follow a correction that the
+  earlier Hebrew runs prompted. The English runs came before it. Those gave 27 and 29, 30 and 28, 15 and 15.
+  The reader must be allowed a line of working. Asked for bare
+  answers it did no better than chance on the fluent form.
+- **Wording.** Claude Fable compared every entry with the enacted text.
+  Its corrections are in the files, so the files are better than the
+  counts in the design.
+- **Speed.** Most rules take a few milliseconds. The slowest three are
+  tables in the budget and customs laws, at 9 to 12 seconds. The whole
+  register takes about three minutes with five jobs. A page can pass `limit` to decline such a rule.
+- **Refusals.** `across`, `applies`, `sum` and `size` have no wording.

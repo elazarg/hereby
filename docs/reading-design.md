@@ -1,8 +1,8 @@
 # One rule, several languages
 
 **Design with a working trial.** The [shared planner](../experiments/planner/README.md)
-carries out the steps below in English, Hebrew and German. This document
-says what it settled, what changed on the way and what is still open.
+carries out the steps below in English, Hebrew and German. Start with
+[what the trial found](#what-the-trial-found).
 
 Write the rule once. Name the participants in the
 rule, choose the intended sense of each unfamiliar predicate once, and
@@ -117,6 +117,7 @@ belongs to no language or legal system.
 * **Names for participants.** A noun such as “the employee” appears
   only in a rule that requires the employment. Otherwise the reader sees
   “the person”. A vague sort such as “item” gets a noun in each rule.
+  A field for the case or transaction is named once, at the start.
 * **One question per input.** Split conditions that can be tested
   separately. An “or” inside a name is one answer to two questions.
 
@@ -131,8 +132,8 @@ English and Hebrew. It was written for the first two and handled six of
 seven chess provisions before any change. The answers stayed the same
 where the originals could express the case. It still needed an entry of
 words for every declaration, so the contract removes the guesswork and
-leaves the cost of vocabulary. Splitting inputs and reading by people
-remain untested.
+leaves the cost of vocabulary. [What the trial found](#what-the-trial-found)
+gives that cost. Reading by people remains untested.
 
 ## What the author supplies
 
@@ -155,7 +156,8 @@ for an actual handover. Give them one expression with three roles.
 
 In the [second book](../examples/parts/responses.law), the author
 confirms the first line below. The reader derives the rest from the
-rule. This sketches the data without choosing a file format.
+rule. This is a sketch. The trial writes [one line per
+declaration](../experiments/planner/ANNOTATING.md) in a file beside the book.
 
 ```text
 delivered  ↦  actual handover  { sender ← sender, item ← item, recipient ← receiver }
@@ -403,8 +405,10 @@ Compare the recovered structure with the indexed original.
 
 Recovering the plan says nothing about two plans that print alike. So
 **parse the printed words and accept them only if they have exactly one
-reading, the rule itself.** The parser knows every way the planner can
-phrase something, including declarations the rule never calls. An input
+reading, the rule itself.** The parser gets the vocabulary of the whole
+book and is never told what the rule says. A first version took its
+candidate names and numbers from the rule, and a reviewer found seven
+pairs of rules it could not tell apart. An input
 named “old and tall” would print the same words as two inputs joined by
 “and”. The parser finds both readings and the planner falls back to
 “the condition ‘old and tall’ is met”, or to a numbered list.
@@ -464,6 +468,48 @@ gives this case with `distinguish`. Test actual paste and listening.
 Browser accessibility structure alone cannot establish what a listener
 hears.
 
+## What the trial found
+
+All five steps below have been carried out in the
+[planner experiment](../experiments/planner/README.md). The numbers come
+from the register on 22 December 2026.
+
+| Question | Result |
+| --- | --- |
+| Can any book be printed with no words of its own? | In the register, 101,997 of 102,014 provisions, with the declared names in quotation marks. Fifteen of the 17 refusals involve arithmetic. In the United States lawbook, 391 of 404. The refused rules there use sums, sizes or a comparison across records, which have no wording yet. |
+| Can two rules print the same words? | None of 4,500 random rules did, each printed in three languages. The pairs from the review are now tests. |
+| Do the words say what the statute says? | A language model compared each entry with the enacted text. In the first ten laws it accepted 62 of 110 entries, and 31 said something else or hid a condition. The guide for annotators was corrected. In eight unseen laws it accepted 100 of 110, with 4 such errors, and in one whole law 65 of 67, with 1. The laws changed along with the guide, so the guide may not deserve all the credit. |
+| Can a reader apply the printed rule? | Two rules one edit apart, with facts that separate them. A small language model answered both correctly in 27 to 29 of 35 Hebrew pairs and 34 or 35 of 35 English ones. With the item numbers removed it managed 14 or 15 and 21 or 22. With only the conclusion shown, 1 to 4. |
+| Does it transfer? | Unseen laws and an archery game needed no new grammar in Hebrew or English. German needed its own word order in subordinate clauses, and case forms for numbers and ordinals. |
+| What does it cost? | A model spent about 1,500 tokens and 2 to 3 seconds per declaration. The register has about 300,000 declarations, so words should be added when a law is read or formalized. |
+
+What this changed in the design:
+
+* **Parsing replaced comparison.** Expanding a plan shows that the plan
+  is right. Only reading the words shows that nothing else fits them.
+* **Every list item carries its full number.** Of everything tried, this
+  helped readers most. Fluent sentences did no better than plain numbered
+  lists in Hebrew, so offer both.
+* **Vague sorts caused half of the serious wording errors.** “The item”
+  tempts an annotator to invent a noun. Ask for a noun in each rule.
+* **Writing the words finds errors in the rules.** Annotators and the
+  reviewer reported about twenty conditions that a rule omits, merges or
+  adds. These need a person who knows the law. The books were not changed.
+
+Still open:
+
+* No person has been tested. Model readers show whether the logic can be
+  recovered from the page. They do not show whether it is pleasant,
+  or clear to someone who is not a lawyer.
+* The reviewer and the annotators are models from one company. Their
+  agreement could share a mistake.
+* Sums, sizes and comparisons across records need wording.
+* A passage can be unambiguous and still awkward. “If if the prisoner …”
+  passed every automatic check and appeared only when readers failed.
+* A second participant is introduced as “possibly the same one” unless
+  the rule says otherwise. The planner does not notice when the other
+  conditions make that impossible.
+
 ## Delivery and decision points
 
 Keep [repository responsibilities](repositories.md#what-stays-together)
@@ -480,6 +526,10 @@ for an edition. Keep language resources usable across jurisdictions.
 | 2. Compose a condition | Introduce a participant inside a branch and handle a quantity comparison. Try the inspection rule and the [game with two shots](../checks/test-introductions.mjs). | One shared witness and two independent witnesses stay distinct. An unrelated unsupported condition stays explicit. A competing participant blocks a pronoun. |
 | 3. Preserve scope across outputs | Produce visual, plain text and spoken readings from the plan. | Replay the [driving pair](naturalization.md#a-target-for-a-whole-provision) and the list failures. A change in grouping remains detectable after copying. Check comprehension without showing the source. |
 | 4. Test transfer | Freeze the planner. Use unfamiliar books, include a game and try a third language. Keep the ten laws as regressions. | Measure author effort and test readers on [paired questions](../examples/reading/README.md). Check which failures require a change to the model, the vocabulary or the grammar. |
+
+These steps were the plan. [What the trial found](#what-the-trial-found)
+has the outcome. The next one is to test the pages with people, then
+decide whether the planner moves out of `experiments/`.
 
 Start by reading [existing vocabulary rows](../views/README.md#name-the-participants),
 [sentence forms](../views/interface.md#optional-forms-for-whole-sentences)

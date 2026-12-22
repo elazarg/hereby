@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Draw provisions from register books, with every declaration they call.
 
-    sample.py JOURNAL SEED BOOKS PER_BOOK > sample.json
+    sample.py JOURNAL SEED BOOKS PER_BOOK [TESTS] > sample.json
+
+TESTS keeps only provisions with at least that many tests.
 """
 import hashlib, json, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -20,13 +22,16 @@ def structure(path):
 
 def main():
     journal, seed, books, each = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-    names = sorted((p.name for p in journal.iterdir() if (p / 'rules.law').exists()), key=lambda n: rank(seed, n))[:books]
+    least = int(sys.argv[5]) if len(sys.argv) > 5 else 0
+    names = sorted((p.name for p in journal.iterdir() if (p / 'rules.law').exists()), key=lambda n: rank(seed, n))[:books * 3 if least else books]
     with ThreadPoolExecutor(3) as pool: docs = list(pool.map(lambda n: structure(journal / n / 'rules.law'), names))
     out = []
     for name, doc in zip(names, docs):
         if not doc: out.append({'book': name, 'error': 'not parsed'}); continue
         known = {d['name']: d for d in doc['inputs'] + doc['relations']}
-        chosen = sorted(doc['relations'], key=lambda r: rank(seed, name, r['name']))[:each]
+        size = lambda r: len(list(calls([k['body'] for k in r['clauses']])))
+        chosen = sorted((r for r in doc['relations'] if size(r) >= least), key=lambda r: rank(seed, name, r['name']))[:each]
+        if not chosen or len(out) == books: continue
         used = dict.fromkeys(c for r in chosen for c in [r['name'], *calls([r['coverage'], [k['body'] for k in r['clauses']]])])
         kinds = dict(doc['types']['categories'])
         out.append({'book': name, 'definitions': len(doc['relations']), 'inputs': len(doc['inputs']), 'provisions': chosen,

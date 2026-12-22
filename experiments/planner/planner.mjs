@@ -25,6 +25,14 @@ function once(xs){const seen=new Map();for(const x of xs)seen.set(key(x),x);retu
 
 export function planner(doc,contract,language,{check=true}={}) {
   const book=resolve(doc,contract),g=languages[language];
+  // A fragment can call a test that another book declares. Its fields are
+  // unknown here, but every argument is still said.
+  for(const r of doc.relations)(function walk(x) {
+    if(!Array.isArray(x))return;
+    if(x[0]==='call'&&typeof x[1]==='string'&&Array.isArray(x[2])&&!book.rows.has(x[1]))
+      book.rows.set(x[1],{declaration:{name:x[1],roles:x[2].map(()=>['',undefined])},languages:{},external:true});
+    x.forEach(walk);
+  })([r.coverage,r.clauses.map(c=>c.body)]);
   const spell=s=>s.replaceAll('_',' ');
   const nounEntry=sort=>book.nouns[sort]?.[language]??g.noun(spell(sort));
   const kase=(x,c)=>typeof x==='string'?x:x[c]??x.nom;
@@ -35,6 +43,16 @@ export function planner(doc,contract,language,{check=true}={}) {
   // without the role: a positive test assigns it in every ground, or in
   // the whole scope of a local participant.
   function people(rule,clause) {
+    // One ground can bring in a second person. Then "the person" of the
+    // heading is "the first person" in every ground.
+    const passages=rule.coverage?[{witnesses:[],body:rule.coverage},...rule.clauses]:rule.clauses;
+    const crowded=new Set(passages.length>1?passages.flatMap(c=>{
+      const groups=roster(rule,c).map(v=>v.group);
+      return groups.filter((g,i)=>groups.indexOf(g)<i);
+    }):[]);
+    return named(roster(rule,clause),crowded);
+  }
+  function roster(rule,clause) {
     const list=[];
     const add=(name,sort,path,scopes)=>list.push({name,sort,path,scopes,id:'v'+list.length});
     const all=rule.clauses.map(c=>c.body);
@@ -55,12 +73,15 @@ export function planner(doc,contract,language,{check=true}={}) {
     }
     // Two sorts can share a noun. Count by what the reader will see.
     for(const v of list)v.group=JSON.stringify(v.noun.the);
-    const names=doc.relations.length&&list;
-    for(const v of names) {
+    return list;
+  }
+  function named(list,crowded) {
+    for(const v of list) {
       const peers=list.filter(w=>w.group===v.group),i=peers.indexOf(v);
-      v.the=peers.length>1?g.label(v.noun,i):v.noun.the;
-      v.a=peers.length>1?g.introduce(v.noun,i):v.noun.a;
-      v.unique=peers.length===1;
+      const many=peers.length>1||crowded.has(v.group);
+      v.the=many?g.label(v.noun,i):v.noun.the;
+      v.a=many?g.introduce(v.noun,i):v.noun.a;
+      v.unique=!many;
       // "A second examiner" sounds like another person. Unless the rule
       // says they differ, say that it can be the same one.
       const apart=v.scopes.length&&v.scopes.every(b=>flatten('and',b).some(t=>t[0]==='not'&&t[1][0]==='equal'&&t[1].slice(1).some(a=>a[1]===v.name)));
@@ -244,14 +265,14 @@ export function planner(doc,contract,language,{check=true}={}) {
   const leads=[['some','some','.r'],['no','none','.l.r'],['every','every','.r'],['notevery','notevery','.l.r'],['many','count','.l.r']];
   function match(shape,x) {
     const inner=x[0]==='not'?x[1]:x;
-    if(shape==='count')return x[0]==='compare'&&x[2][0]==='count'&&isTerm(x[3])?{id:x[2][1],body:x[2][3],test:x[1],limit:x[3]}:null;
+    if(shape==='count')return x[0]==='compare'&&x[2][0]==='count'&&isQuantity(x[3])?{id:x[2][1],body:x[2][3],test:x[1],limit:x[3]}:null;
     const op=shape==='some'||shape==='none'?'some':'every',negative=shape==='none'||shape==='notevery';
     return inner[0]===op&&(x[0]==='not')===negative?{id:inner[1],body:inner[3]}:null;
   }
   function opening(lead,v,{test,limit}={},scope=[]) {
-    const n=limit&&term(limit,scope),name=v.unique?v.noun.bare:kase(v.a,'nom');
-    const again=v.again?' ('+(g.again[v.noun.g]??g.again.m)+')':'';
-    return g.join(g[lead].replace(/\{a(?::(\w+))?\}/u,(_,c)=>kase(v.a,c??'nom')+again).replace('{bare}',name+again).replace('{about}',g.about?.[v.noun.g]??g.about?.m??'')
+    const n=limit&&term(limit,scope),name=v.unique?v.noun.bare:kase(v.a,'nom'),single=limit?.[1]==='1';
+    const again=v.again&&!limit?' ('+(g.again[v.noun.g]??g.again.m)+')':'';
+    return g.join((single?g.single:g[lead]).replace(/\{a(?::(\w+))?\}/u,(_,c)=>kase(v.a,c??'nom')+again).replace('{bare}',name+again).replace('{about}',g.about?.[v.noun.g]??g.about?.m??'')
       .replace('{test}',limit?g.numbers[test].replace('{n}',n):''));
   }
   let all=[];
@@ -345,7 +366,7 @@ export function planner(doc,contract,language,{check=true}={}) {
       const inside=(lead,make)=>{if(s.startsWith(lead))for(const b of parse(s.slice(lead.length),[...scope,v],'main',path))found.push(make(b))};
       for(const [name,make] of Object.entries(wrap))inside(opening(name,v),make);
       for(const limit of limits)for(const test of ['≥','≤','>','<','='])
-        if(limit[0]!=='role'||scope.some(w=>w.id===limit[1]))
+        if(every(limit,t=>t[0]!=='role'||scope.some(w=>w.id===t[1])))
           inside(opening('many',v,{test,limit},scope),b=>['compare',test,['count',v.id,v.sort,b],limit]);
     }
     const one=oriented(g.oneof,order);
@@ -399,7 +420,7 @@ export function planner(doc,contract,language,{check=true}={}) {
   }
   let cache=new Map(),literals=new Map(),relevant=new Set(),sums=[],limits=[],ranged=false,current='';
   const carriers=new Map((doc.types?.sorts??[]).filter(s=>Array.isArray(s)&&typeof s[1]==='string'));
-  const compatible=(a,b)=>a===b||carriers.get(a)===b||carriers.get(b)===a;
+  const compatible=(a,b)=>a===b||a===undefined||b===undefined||carriers.get(a)===b||carriers.get(b)===a;
   function decodes(t,x,scope,order) {
     if(t===null)return false;
     const cue=oriented(g.between,order).split(/\{\w+\}/u)[2];
@@ -416,7 +437,12 @@ export function planner(doc,contract,language,{check=true}={}) {
     if(x[0]==='value'||x[0]==='measured'||x[0]==='size')return x;
     if(x[0]==='call')return ['call',x[1],x[2].map(a=>rename(a,scope,path))];
     if(['some','count','every'].includes(x[0])){const v=all.find(v=>v.path===path);return [x[0],v.id,x[2],rename(x[3],[...scope,v],path+'.r')]}
-    return x.map((y,i)=>Array.isArray(y)?rename(y,scope,path+'.'+(i-1)):y);
+    const out=x.map((y,i)=>Array.isArray(y)?rename(y,scope,path+'.'+(i-1)):y);
+    // "25 years" beside a number of years says the unit twice. Both
+    // spellings of the constant mean the same and print the same.
+    if(x[0]==='compare'||x[0]==='equal')for(const [i,j] of [[out.length-2,out.length-1],[out.length-1,out.length-2]])
+      if(out[i][0]==='measured'&&out[j][0]==='role'&&sortOf(out[j],all)===out[i][2])out[i]=['value',String(out[i][1])];
+    return out;
   }
   function collect(x,sorts=new Map()) {
     // Which constants occur, by the sort of the position they fill.
@@ -431,7 +457,7 @@ export function planner(doc,contract,language,{check=true}={}) {
       const [a,b]=x.slice(-2);
       for(const [p,q] of [[a,b],[b,a]])if(q?.[0]==='value'){const s=sortOf(p,all);if(s)note(s,q[1])}
     }
-    if(x[0]==='compare'&&x[2][0]==='count'&&isTerm(x[3]))limits.push(x[3]);
+    if(x[0]==='compare'&&x[2][0]==='count'&&isQuantity(x[3]))limits.push(x[3]);
     if(x[0] in signs){sums.push(x);return}
     x.forEach(y=>collect(y));
   }
@@ -451,7 +477,7 @@ export function planner(doc,contract,language,{check=true}={}) {
       all=people(rule,clause);cache=new Map();literals=new Map();relevant=new Set([rule.name]);sums=[];limits=[];ranged=false;
       const outer=all.filter(v=>/^[hw]/.test(v.path));
       let body;
-      try{body=rename(clause.body,outer,'b')}catch{return {declined:'unbound variable'}}
+      try{body=rename(clause.body,outer,'b')}catch{return {declined:'unbound variable'+unsupported(clause.body)}}
       collect(body);
       const witnesses=all.filter(v=>v.path[0]==='w'),scope=all.filter(v=>v.path[0]==='h');
       const whole=witnesses.reduceRight((b,v)=>['some',v.id,v.sort,b],body);
@@ -496,5 +522,21 @@ export function planner(doc,contract,language,{check=true}={}) {
     const noun=book.nouns[row.declaration.roles[w.subject-1]?.[1]]?.[language],f=frames(name,negative,'main',noun);
     return f&&f.text.replace(/\{S\b/gu,'{'+f.subject);
   }
-  return {provision,print,phrase,sections,book,text,language};
+  // The separate tests of a one-ground rule, each with its denial, under
+  // the names the whole provision uses.
+  function facts(rule) {
+    const [clause]=rule.clauses;
+    all=people(rule,clause);
+    const body=rename(clause.body,all.filter(v=>/^[hw]/.test(v.path)),'b'),found=new Map();
+    (function walk(x) {
+      if(['call','equal','compare'].includes(x[0])&&!(x[0]==='compare'&&!(isQuantity(x[2])&&isQuantity(x[3]))))
+        found.set(JSON.stringify(x),x);
+      else if(Array.isArray(x))x.forEach(y=>Array.isArray(y)&&walk(y));
+    })(body);
+    const flip={'≥':'<','≤':'>','>':'≤','<':'≥'};
+    return {body,locals:all.filter(v=>v.path[0]!=='h').map(v=>kase(v.the,'nom')),
+      tests:[...found].map(([key,x])=>({key,yes:atomText(x,all,'main'),
+        no:atomText(['not',x],all,'main')??(flip[x[1]]&&atomText(['compare',flip[x[1]],x[2],x[3]],all,'main'))}))};
+  }
+  return {provision,print,phrase,facts,sections,book,text,language};
 }

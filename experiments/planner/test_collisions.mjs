@@ -52,6 +52,10 @@ for(const [language,twice] of [['en','if if '],['he','אם אם '],['de','wenn w
   assert(text&&!text.toLowerCase().includes(twice),text);
 }
 console.log('ok  a condition of a condition does not say "if if"');
+{ const items=Array.from({length:29},(_,i)=>and(['compare','=',role('n'),value(i+1)],not(call('p',x)))),start=performance.now();
+  assert(say(items.reduce((l,r)=>['or',l,r]),{inputs:{p:'P'},heading:{x:'P',n:'Item'}}).text);
+  assert(performance.now()-start<5000,'a list of exceptions takes too long'); }
+console.log('ok  a list of 29 exceptions is read in time');
 const board={inputs:{p:'P',q:'P'},heading:head,words:noun('P','board')+'say p|permission|quote may|en meet\nsay q|state|en requires notice'};
 assert.match(say(and(not(call('p',x)),call('q',x)),board).text,/and the board requires notice/);
 console.log('ok  a denied permission does not lend its subject');

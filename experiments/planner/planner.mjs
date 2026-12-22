@@ -485,7 +485,14 @@ export function planner(doc,contract,language,{check=true}={}) {
       items.push(rest.slice(0,at));rest=rest.slice(at+1);
     }
   }
+  // A long list of exceptions would otherwise be read again from every
+  // "unless" in it, twice as often for each further item.
   function parse(s,scope,order,path=[]) {
+    const id=['parse',order,path.join('.'),scope.map(v=>v.id).join(),s].join('|');
+    if(!cache.has(id))cache.set(id,readings(s,scope,order,path));
+    return cache.get(id);
+  }
+  function readings(s,scope,order,path) {
     const found=[...look(s,scope,order).full];
     const product=(xs,op)=>xs.reduce((acc,ys)=>acc===null?ys:acc.flatMap(l=>ys.map(r=>[op,l,r])),null)??[];
     for(const [lead,op,negative] of [[g.all,'and'],[g.any,'or'],[g.none,'or',1],[g.notall,'and',1]]) {

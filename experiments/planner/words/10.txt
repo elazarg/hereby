@@ -3,12 +3,13 @@ noun החלטה | he ההחלטה; החלטה; החלטה; f | en the decision; 
 noun רשות | he הרשות; רשות; רשות; f | en the authority; an authority; authority
 role שירות_מוגדר 1 | he השירות; שירות; שירות; m | en the service; a service; service
 role שירות_מוגדר 2 | he הרשות המקומית; רשות מקומית; רשות; f | en the local authority; a local authority; authority
-say תקנות_רווחה | power | subject 0 | he (by שר הרווחה והשירותים החברתיים) להתקין תקנות לגבי {1} | en (by the Minister of Welfare and Social Services) make regulations on {1} | quote רשאי להתקין תקנות בכל הנוגע לביצועו
-say לביצוע | state | subject 1 | he נוגעת לביצוע החוק; אינה נוגעת לביצוע החוק | en concerns the implementation of the Law; does not concern the implementation of the Law
-say סדרי_דין | state | subject 1 | he עוסקת בסדרי דין; אינה עוסקת בסדרי דין | en concerns rules of procedure; does not concern rules of procedure
+say תקנות_רווחה | power | subject 0 | he (by שר הרווחה והשירותים החברתיים) להתקין תקנות ב־{1} | en (by the Minister of Welfare and Social Services) make regulations on {1} | quote רשאי להתקין תקנות בכל הנוגע לביצועו
+say לביצוע | state | subject 1 | he נוגע לביצוע החוק; אינו נוגע לביצוע החוק | en concerns the implementation of the Law; does not concern the implementation of the Law
+say סדרי_דין | state | subject 1 | he עוסק בסדרי דין; אינו עוסק בסדרי דין | en concerns rules of procedure; does not concern rules of procedure
 say ערעור_מחוזי | state | subject 1 | he ניתנת לערעור לפני בית משפט מחוזי; אינה ניתנת לערעור לפני בית משפט מחוזי | en is open to appeal before a District Court; is not open to appeal before a District Court
 say החלטה_אזרחית | state | subject 1 | he ניתנה על ידי בית משפט לפי החוק, שלא לפי סעיפים 19א עד 19ט; לא ניתנה על ידי בית משפט לפי החוק, שלא לפי סעיפים 19א עד 19ט | en was given by a court under the Law, other than under sections 19A to 19I; was not given by a court under the Law, other than under sections 19A to 19I
 say צו_שירותי_רווחה | power | subject 0 | he (by שר הרווחה והשירותים החברתיים) לחייב בצו את {2} לקיים את {1} | en (by the Minister of Welfare and Social Services) require {2} by order to provide {1} | quote רשאי בצו לחייב רשות מקומית לקיים שירותים
 say התייעצות_אוצר_ופנים | event | subject 0 | he התקיימה התייעצות עם שרי האוצר והפנים בעניין {1}; לא התקיימה התייעצות עם שרי האוצר והפנים בעניין {1} | en the Ministers of Finance and of the Interior were consulted on {1}; the Ministers of Finance and of the Interior were not consulted on {1} | defect bundled tests - two ministers
-say שירות_מוגדר | state | subject 1 | he מוגדר בצו כדבר ש־{2} תקיים; אינו מוגדר בצו כדבר ש־{2} תקיים | en is defined in the order as something {2} is to provide; is not defined in the order as something {2} is to provide
+say שירות_מוגדר | state | subject 1 | he מוגדר בצו כשירות ש־{2} תקיים; אינו מוגדר בצו כשירות ש־{2} תקיים | en is defined in the order as a service {2} is to provide; is not defined in the order as a service {2} is to provide
 say חינוך_חובה | state | subject 1 | he הוא מתן חינוך במסגרת חוק לימוד חובה; אינו מתן חינוך במסגרת חוק לימוד חובה | en is the provision of education under the Compulsory Education Law; is not the provision of education under the Compulsory Education Law
+role לביצוע 1 | he העניין; עניין; עניין; m | en the matter; a matter; matter

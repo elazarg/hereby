@@ -29,7 +29,7 @@ export function html(planner,p,rule) {
 }
 
 const say={
-  en:{item:'Item ',end:' End of list',top:' under the opening words. ',name:['the condition named ',', end of name,']},
+  en:{item:'Item ',end:' End of list',top:' under the opening words. ',name:['',', end of name,']},
   he:{item:'פריט ',end:' סוף הרשימה',top:' שבפתיחה. ',name:['',', סוף השם,']},
   de:{item:'Punkt ',end:' Ende der Liste',top:' nach den Eingangsworten. ',name:['',', Ende des Namens,']}};
 // A listener has no indentation, so each list is closed aloud.
@@ -53,5 +53,5 @@ export function speech(planner,p) {
     out.push(line.replace(/ {2,}/g,' ').replace(/\. ?\.$/,'.').trim());
   }
   // Quotation marks are silent.
-  return out.join('\n').replace(/[“״„]([^”״“]*)[”״“]/gu,(_,n)=>n+s.name[1]);
+  return out.join('\n').replace(/[“״„]([^”״“]*)[”״“]/gu,(_,n)=>n+s.name[1]).replace(/,([;.,])/g,'$1');
 }

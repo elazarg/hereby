@@ -10,6 +10,7 @@ stand for a duty, a deadline or a finding. The section decides.
 ```text
 role מועסק_אצל 1 | he העובד; עובד; עובד; m | en the employee; an employee; employee
 noun אדם | he האדם; אדם; אדם; m | en the person; a person; person
+noun עניין in ביטול_מינוי | he המינוי; מינוי; מינוי; m | en the appointment; an appointment; appointment
 noun מסמך | he הדוח; דוח; דוח; m | en the report; a report; report
 unit ימים | he ימים | en days
 date יום
@@ -21,8 +22,12 @@ say נעילה | prohibition | he (subject 0) להעביר את {1} | en be tran
 ```
 
 * `noun SORT` gives definite; indefinite; bare; gender (Hebrew m or f).
-  Choose a word that fits **every** use of the sort in these rules. If
-  nothing better fits a sort like מקרה, use "המקרה" / "the case".
+  Choose a word that fits **every** use of the sort in these rules.
+* `noun SORT in RULE` gives a better noun in one rule. **Vague sorts
+  (עניין, פריט, אירוע, פעולה, מסמך, מקרה) need one in each rule**, taken
+  from a word in the cited section. If the section offers no word, keep
+  the vague noun and record `hidden participant`. This was the most
+  common mistake in the first trial.
 * `role DECLARATION FIELD` gives a better noun for whoever holds that
   field, such as "the employee" for field 1 of מועסק_אצל. The program
   uses it only in rules that require that declaration, so the noun never
@@ -31,11 +36,14 @@ say נעילה | prohibition | he (subject 0) להעביר את {1} | en be tran
   20170427. `value SORT VALUE` names a constant that occurs.
 * `{1}`, `{2}` are the declared fields in order. `subject N` says which
   field is the grammatical subject. **Every field is mentioned once**,
-  as the subject or in braces. `subject 0` means there is none.
+  as the subject or in braces. Avoid ב־ before המקרה (it reads as "by chance"). `subject 0` means there is none.
 * In Hebrew write a one-letter prefix with a maqaf, `ב־{2}`, `ל־{2}`. The
   program joins it. Agree verbs with the gender of the subject noun.
 * For `event`, `state`, `condition`, `validity`, `applicability` and
   `breach` give the positive; the negative. Start after the subject.
+  Leave the negative out if it is hard to say. The program then writes
+  "it is not the case that". "Most members are not X" is **not** the
+  denial of "most members are X".
 * For `obligation`, `prohibition`, `permission`, `power`, `entitlement`
   give only what comes after "must", "may", "has power to", "is entitled
   to" (Hebrew an infinitive with ל). For `classification` give what
@@ -62,6 +70,17 @@ need `quote` with a few consecutive words copied exactly from the section.
 minister whom no field mentions, but the statute fixes who it is, name
 the minister with `(by …)`, followed by f if feminine in Hebrew. If the person varies and no field holds them,
 do not invent one. Record a defect at the end of the line.
+
+**Do not summarize a defined term.** Write "is a fallen soldier as
+defined in section 1", not a paraphrase that loses its limits. If the
+rule tests only part of the definition, say which part. Do not write
+"the average" or "the rate" without saying which. Say whose age it is.
+
+**An exemption is a permission.** Without an actor, use Hebrew
+`(subject 0) שלא להקים מקלט ב־{1}` and English `(subject 1) be left without a shelter`.
+
+`quantity in head` means that the conclusion carries a number (an age, a
+period) that the rule only bounds, as in "within the number of days".
 
 `| defect hidden participant - whose consent?` or `bundled tests` (an "or"
 or "and" inside one input), `bundled assertions`, `quantity in head`,

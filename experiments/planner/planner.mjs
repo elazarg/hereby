@@ -64,7 +64,7 @@ export function planner(doc,contract,language,{check=true}={}) {
       x.slice(1).forEach((y,i)=>walk(y,path+'.'+i));
     })(clause?.body,'b');
     for(const v of list) {
-      v.noun=book.binders[v.name+':'+v.sort]?.[language]??nounEntry(v.sort);
+      v.noun=book.binders[v.name+':'+v.sort]?.[language]??book.local[rule.name]?.[v.sort]?.[language]??nounEntry(v.sort);
       for(const [key,role] of Object.entries(book.roles)) {
         const at=key.lastIndexOf(' '),name=key.slice(0,at),field=Number(key.slice(at+1))-1;
         const assigned=body=>flatten('and',body).some(t=>t[0]==='call'&&t[1]===name&&t[2][field]?.[0]==='role'&&t[2][field][1]===v.name);

@@ -25,7 +25,12 @@ export function compile(lines,doc) {
         const cases=s=>s.includes('/')?Object.fromEntries(s.split('/').map((x,j)=>[['nom','acc','dat','gen'][j],x.trim()])):s;
         entry[l]={the:cases(the),a:cases(a),bare,...(g?{g}:{})};
       }
-      if(verb==='noun'){out.nouns[name]=entry;return}
+      if(verb==='noun') {
+        const [sort,rule]=name.split(/ in /u);
+        if(rule===undefined){out.nouns[name]=entry;return}
+        if(!doc.relations.some(r=>r.name===rule))return bad('no rule '+rule);
+        ((out.local??={})[rule]??={})[sort]=entry;return;
+      }
       const m=name.match(/^(.*) (\d)$/u);
       if(!m||!known.has(m[1])||Number(m[2])>known.get(m[1]).roles.length||m[2]==='0')return bad('role needs a declaration and one of its fields');
       return void((out.roles??={})[name]=entry);

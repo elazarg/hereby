@@ -73,7 +73,7 @@ export function resolve(doc,contract={}) {
     }
   }
   for(const name of Object.keys(entries))if(!rows.has(name))notes.push({name,status:'disabled',why:'no such declaration'});
-  return {rows,notes,nouns:contract.nouns??{},binders:contract.binders??{},roles:contract.roles??{},values:contract.values??{},units:contract.units??{},dates:new Set(contract.dates??[])};
+  return {rows,notes,nouns:contract.nouns??{},binders:contract.binders??{},roles:contract.roles??{},local:contract.local??{},values:contract.values??{},units:contract.units??{},dates:new Set(contract.dates??[])};
 }
 
 // Editorial checks that need the enacted text.

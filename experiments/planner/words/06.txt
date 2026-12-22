@@ -1,5 +1,5 @@
 noun אדם | he האדם; אדם; אדם; m | en the person; a person; person
-noun חפץ | he החומר; חומר; חומר; m | en the material; a material; material
+noun חפץ | he החומר המסוכן; חומר מסוכן; חומר; m | en the hazardous material; a hazardous material; material
 noun פעולה | he המעשה; מעשה; מעשה; m | en the act; an act; act
 noun שטח | he האזור; אזור; אזור; m | en the area; an area; area
 noun מספר | he המספר; מספר; מספר; m | en the number; a number; number
@@ -8,13 +8,13 @@ unit מספר | he חודשים | en months
 role צו_מניעה_ניתן 1 | he הנשפט; נשפט; נשפט; m | en the defendant; a defendant; defendant
 role עבירה_כללית 1 | he העבריין; עבריין; עבריין; m | en the offender; an offender; offender
 role מתקן_צבאי 1 | he המתקן; מתקן; מתקן; m | en the installation; an installation; installation
-say אכיפה_שיפוטית | power | subject 0 | he (by בית המשפט) לצוות על ביצוע הצו לגבי {2} במקומו של {1} ועל חשבונו | en (by the court) order that the order concerning {2} be carried out in place of {1} and at their expense | quote לצוות על ביצועו של הצו במקומו של הנשפט
+say אכיפה_שיפוטית | power | subject 0 | he (by בית המשפט) לצוות כי הצו שניתן ל־{1} יבוצע במקומו ועל חשבונו, או כי {2} יימכר | en (by the court) order that the order given to {1} be carried out in their place and at their expense, or that {2} be sold | quote לצוות על ביצועו של הצו במקומו של הנשפט | defect bundled assertions - carrying out at the defendant's expense or sale; closing the plant is left out, and the rule does not test that the person is on trial for not complying
 say צו_מניעה_ניתן | event | subject 0 | he ניתן ל־{1} צו לפי סעיף 22ב(א)(2) לגבי {2}; לא ניתן ל־{1} צו לפי סעיף 22ב(א)(2) לגבי {2} | en an order under section 22B(a)(2) concerning {2} was given to {1}; no order under section 22B(a)(2) concerning {2} was given to {1}
 say בוצע_במלואו_במועד | event | subject 1 | he ביצע את הצו לגבי {2} במלואו ובמועד; לא ביצע את הצו לגבי {2} במלואו ובמועד | en carried out the order concerning {2} in full and on time; did not carry out the order concerning {2} in full and on time | defect bundled tests - in full and on time
-say חודשי_מאסר_או_קנס | state | subject 4 | he הוא מספר חודשי המאסר ש־{1} צפוי לו, לחלופין לקנס, בשל {2} ב־{3}; אינו מספר חודשי המאסר ש־{1} צפוי לו, לחלופין לקנס, בשל {2} ב־{3} | en is the number of months of imprisonment, as an alternative to a fine, to which {1} is liable for {2} in {3}; is not the number of months of imprisonment, as an alternative to a fine, to which {1} is liable for {2} in {3}
+say חודשי_מאסר_או_קנס | state | subject 4 | he הוא מספר חודשי המאסר ש־{1} צפוי לו, או לקנס, בשל {2} ב־{3}; אינו מספר חודשי המאסר ש־{1} צפוי לו, או לקנס, בשל {2} ב־{3} | en is the number of months of imprisonment to which, or to a fine, {1} is liable for {2} in {3}; is not the number of months of imprisonment to which, or to a fine, {1} is liable for {2} in {3} | defect missing condition - the one-year penalty needs the offence to be committed during the special situation; the rule tests the area and no time
 say עבירה_כללית | breach | subject 1 | he עשה ב־{3} את {2} באופן המהווה עבירה לפי סעיף 24(ב); לא עשה ב־{3} את {2} באופן המהווה עבירה לפי סעיף 24(ב) | en did {2} in {3} in a way that is an offence under section 24(b); did not do {2} in {3} in a way that is an offence under section 24(b) | quote מי שעשה אחת מאלה | defect bundled tests - three kinds of conduct
-say הכרזה_תקפה | state | subject 1 | he נתון במצב מיוחד בעורף; אינו נתון במצב מיוחד בעורף | en is under a special situation in the home front; is not under a special situation in the home front
-say פטור_מבצעי | state | subject 1 | he פטור מהקמת מקלט; אינו פטור מהקמת מקלט | en is exempt from building a shelter; is not exempt from building a shelter
+say הכרזה_תקפה | state | subject 1 | he נתון במצב מיוחד בעורף; אינו נתון במצב מיוחד בעורף | en is under a special situation on the home front; is not under a special situation on the home front
+say פטור_מבצעי | permission | he (subject 0) שלא להקים מקלט ב־{1} | en be left without a shelter | quote יהיו פטורים מהקמת מקלטים
 say מתקן_צבאי | state | subject 1 | he מוחזק בידי צבא הגנה לישראל; אינו מוחזק בידי צבא הגנה לישראל | en is held by the Israel Defence Forces; is not held by the Israel Defence Forces
-say צורך_מבצעי | state | subject 1 | he נדרש לגביו פטור משיקולים של צורך מבצעי; לא נדרש לגביו פטור משיקולים של צורך מבצעי | en calls for an exemption on grounds of operational need; does not call for an exemption on grounds of operational need
+say צורך_מבצעי | state | subject 0 | he קיימים לגבי {1} שיקולים של צורך מבצעי; לא קיימים לגבי {1} שיקולים של צורך מבצעי | en there are considerations of operational need regarding {1}; there are no considerations of operational need regarding {1}
 say הוראת_פטור_שר | event | subject 0 | he שר הביטחון הורה כי {1} יהיה פטור מהקמת מקלט; שר הביטחון לא הורה כי {1} יהיה פטור מהקמת מקלט | en the Minister of Defence directed that {1} be exempt from building a shelter; the Minister of Defence did not direct that {1} be exempt from building a shelter

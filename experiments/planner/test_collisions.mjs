@@ -83,11 +83,11 @@ const force=(body,{assumptions=[once],op='≥',n=20081206,language='en'}={})=>{
   assert.deepEqual(errors,[]);const P=planner(doc,record,language);return P.print(P.provision(doc.relations[1]));
 };
 const inForce=call('in force',role('m'));
-assert.equal(force(inForce),'A duty exists if the date is 6 December 2008 or later.');
-assert.equal(force(not(inForce)),'A duty exists if the date is before 6 December 2008.');
+assert.equal(force(inForce),'A duty exists if the Law applies (the date is 6 December 2008 or later).');
+assert.equal(force(not(inForce)),'A duty exists if the Law does not apply (the date is before 6 December 2008).');
 assert.equal(force(inForce,{assumptions:[]}),'A duty exists if the Law applies.');
 assert.notEqual(force(inForce,{op:'>'}),force(inForce));assert.notEqual(force(inForce,{n:20081207}),force(inForce));
-console.log('ok  "the Law applies" gives its date, if there can be only one');
+console.log('ok  "the Law applies" adds its date, if there can be only one');
 const seller={inputs:{p:'M',q:'M'},heading:{x:'M'},words:noun('M','matter')+'say p|state|context 1|subject 0|en (about the seller) is a dealer; is not a dealer\nsay q|state|context 1|subject 0|en (about the seller) sells cars; does not sell cars'};
 assert.match(say(and(call('p',x),call('q',x)),seller).text,/if the seller is a dealer and sells cars\.$/);
 console.log('ok  a subject inside the words is said once');

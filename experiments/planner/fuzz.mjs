@@ -55,13 +55,25 @@ function special(depth,env) {
 const opposite={'≥':'<','≤':'>','>':'≤','<':'≥'};
 const direct=x=>!Array.isArray(x)?x:x[0]==='not'&&x[1][0]==='compare'&&opposite[x[1][1]]?['compare',opposite[x[1][1]],...x[1].slice(2).map(direct)]:x.map(direct);
 const total=Number(process.argv[2]??1500),counts={};
-for(const language of ['en','he','de']) {
+// In the second vocabulary, being old or open lends a person and a house
+// one noun. A rule about houses must still differ from one about persons.
+const lent={en:{the:'the member',a:'a member',bare:'member'},he:{the:'החבר',a:'חבר',bare:'חבר',g:'m'},de:{the:'das Mitglied',a:'ein Mitglied',bare:'Mitglied',g:'n'}};
+const shared={...contract,roles:{'old 1':lent,'open 1':lent},declarations:{...contract.declarations,open:{...contract.declarations.old,signature:sig('open',['House'])}}};
+// Small rules, so that near twins turn up often.
+function small() {
+  const s=['Person','House'][rnd(2)],name='x'+(++fresh),env=[[name,s]],own=s==='House'?'open':'old',war=['call','war',[]];
+  const c=['call',own,[v(s,env)]],b=[c,['and',c,rnd(2)?war:['not',war]],['and',c,['call','owns',[s==='House'?['role','p']:v(s,env),s==='House'?v(s,env):['role','h']]]]][rnd(3)];
+  const y=[['some',name,s,b],['compare',['≥','<'][rnd(2)],['count',name,s,b],['value',String(2+rnd(2))]],['every',name,s,b]][rnd(3)];
+  return rnd(3)?y:['not',y];
+}
+for(const [set,language] of [['','en'],['','he'],['','de'],['shared ','en'],['shared ','he'],['shared ','de']]) {
   const seen=new Map();let printed=0,declined=0,refused=0;
   const doc={inputs,relations:[{name:'result',roles,clauses:[]},{name:'other',roles:[],clauses:['Main','Second'].map(label=>({label,witnesses:[],body:['call','war',[]]}))}],types:{}};
-  const P=planner(doc,contract,language);
-  for(let i=0;i<total;i++) {
+  // The rule itself is never in the book, so its reader cannot consult it.
+  const P=planner(doc,set?shared:contract,language);
+  for(let i=0;i<(set?total/5:total);i++) {
     fresh=0;wide=i%2===1;
-    const body=tree(3,roles),rule={name:'result',roles,clauses:[{label:'a',witnesses:[],body}]};
+    const body=set?small():tree(3,roles),rule={name:'result',roles,clauses:[{label:'a',witnesses:[],body}]};
     const p=P.provision(rule),t=P.print(p);
     if(!t){declined++;if(process.argv[4])console.log(p.declined,JSON.stringify(body));continue}
     printed++;
@@ -71,7 +83,7 @@ for(const language of ['en','he','de']) {
     if(seen.has(flat))assert.equal(seen.get(flat),shape,language+'\n'+t);
     seen.set(flat,shape);
   }
-  counts[language]={printed,declined,distinct:seen.size};
+  counts[set+language]={printed,declined,distinct:seen.size};
 }
 console.log("ok "+JSON.stringify(counts));
 // The check is what separates these two. One has "and" inside a name.

@@ -1,14 +1,30 @@
 #!/usr/bin/env node
 // Compile an annotator's lines into the record kept beside a book.
 //   words.mjs LINES STRUCTURE.json [--text ENACTED.txt] [--out RECORD.json] [--print he|en|de]
-import {readFileSync,writeFileSync} from 'node:fs';
+//             [--lock | --accept NAME[,NAME] | --accept all]
+// NAME.lock.json beside NAME.txt says which definition each line was written
+// for. Compiling never renews it: --lock adds new and edited lines, and
+// --accept NAME says that somebody checked an old line against a new rule.
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {signature,fingerprint,audit,modal} from './contract.mjs';
+import {signature,fingerprint,declared,digest,audit,modal} from './contract.mjs';
 import {planner} from './planner.mjs';
 
 const field=s=>s.split(';').map(x=>x.trim());
-export function compile(lines,doc) {
-  const out={nouns:{},values:{},units:{},dates:[],declarations:{}},errors=[];
+export function compile(lines,doc,lock,accepted=[]) {
+  const pins={},unlocked=[];
+  // An unedited line keeps the definition it was written for.
+  const pin=(key,row,now)=>{
+    const old=lock?.lines[key],words=digest(row.split('|').map(s=>s.trim()));
+    if(lock&&old?.[0]!==words)unlocked.push(key);
+    const kept=old?.[0]===words&&!accepted.includes('all')&&!accepted.includes(key.replace(/^\S+ /u,''));
+    return (pins[key]=[words,kept?old[1]:now])[1];
+  };
+  const typed=(key,row,sort)=>{
+    const now=declared(doc,sort),old=pin(key,row,now);
+    if(!Object.hasOwn(out.types,sort)||JSON.stringify(old)!==JSON.stringify(now))out.types[sort]=old;
+  };
+  const out={nouns:{},values:{},units:{},dates:[],types:{},declarations:{}},errors=[];
   const known=new Map([...doc.inputs,...doc.relations].map(d=>[d.name,d]));
   lines.split('\n').forEach((line,i)=>{
     const row=line.replace(/^\s*#.*/,'').trim();
@@ -16,7 +32,8 @@ export function compile(lines,doc) {
     const [head,...cells]=row.split('|').map(s=>s.trim()),[verb,...rest]=head.split(/\s+/u),name=rest.join(' ');
     const by=Object.fromEntries(cells.filter(c=>/^(he|en|de|quote|defect|subject|context|bearer|section|role)\b/.test(c)).map(c=>{const [,k,v]=c.match(/^(\S+?):?\s+(.*)$/u)??[c,c,''];return [k,v]}));
     const bad=why=>errors.push('line '+(i+1)+' · '+why);
-    if(verb==='date')return void out.dates.push(name);
+    const key=verb+' '+name;
+    if(verb==='date'){typed(key,row,name);return void out.dates.push(name)}
     if(verb==='noun'||verb==='role') {
       const entry={};
       for(const l of ['he','en','de'])if(by[l]) {
@@ -41,15 +58,14 @@ export function compile(lines,doc) {
       for(const l of ['he','en','de'])if(by[l]){const [the,g]=field(by[l]);entry[l]={the,...(g?{g}:{})}}
       return void((out.names??={})[name]=entry);
     }
-    if(verb==='unit'){out.units[name]={he:by.he,en:by.en,de:by.de};return}
-    if(verb==='value'){const [sort,v]=rest;(out.values[sort]??={})[v]={he:by.he,en:by.en,de:by.de?.includes('/')?Object.fromEntries(by.de.split('/').map((x,j)=>[['nom','acc','dat','gen'][j],x.trim()])):by.de};return}
+    if(verb==='unit'){typed(key,row,name);out.units[name]={he:by.he,en:by.en,de:by.de};return}
+    if(verb==='value'){const [sort,v]=rest;typed(key,row,sort);(out.values[sort]??={})[v]={he:by.he,en:by.en,de:by.de?.includes('/')?Object.fromEntries(by.de.split('/').map((x,j)=>[['nom','acc','dat','gen'][j],x.trim()])):by.de};return}
     if(verb!=='say')return bad('expected noun, role, names, value, unit, date or say');
     const d=known.get(name);
     if(!d)return bad('no declaration '+name);
     if(out.declarations[name])return bad('second entry for '+name);
-    const kind=cells[0],entry={signature:signature(d),kind,subject:Number(by.subject??(d.roles.length&&by.context!=='1'?1:0))};
+    const kind=cells[0],[signed,made]=pin(key,row,[signature(d),fingerprint(d,doc)??null]),entry={signature:signed,fingerprint:made,kind,subject:Number(by.subject??(d.roles.length&&by.context!=='1'?1:0))};
     if(by.context)entry.context=Number(by.context);
-    if(fingerprint(d))entry.fingerprint=fingerprint(d);
     for(const k of ['quote','bearer','section'])if(by[k])entry[k]=by[k];
     const wrongs=cells.filter(c=>c.startsWith('defect')).map(c=>c.replace(/^defect:?\s*/u,'').split(/\s*[-–—]\s+/u));
     if(wrongs.length)entry.defects=wrongs.map(([type,...note])=>({type,note:note.join(' - ')}));
@@ -67,15 +83,20 @@ export function compile(lines,doc) {
     }
     out.declarations[name]=entry;
   });
-  return {record:out,errors};
+  return {record:out,errors,lock:{format:'hereby.words-lock/1',lines:pins},unlocked};
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const args=process.argv.slice(2),option=n=>{const i=args.indexOf(n);return i<0?undefined:args.splice(i,2)[1]};
-  const text=option('--text'),target=option('--out'),show=option('--print'),book=option('--book');
+  const text=option('--text'),target=option('--out'),show=option('--print'),book=option('--book'),accept=option('--accept')?.split(',');
+  const renew=args.includes('--lock')||!!accept,beside=args[0].replace(/\.txt$/u,'')+'.lock.json';
   let doc=JSON.parse(readFileSync(args[1],'utf8'));
   if(book!==undefined)doc=sampled(doc[Number(book)-1]);
-  const {record,errors}=compile(readFileSync(args[0],'utf8'),doc);
+  // A sample leaves most definitions out, so its lines are not compared.
+  const lock=book===undefined&&existsSync(beside)?JSON.parse(readFileSync(beside,'utf8')):undefined;
+  const {record,errors,lock:next,unlocked}=compile(readFileSync(args[0],'utf8'),doc,lock,accept);
+  if(renew&&book===undefined&&!errors.length)writeFileSync(beside,'{"format":'+JSON.stringify(next.format)+',"lines":{\n'+Object.entries(next.lines).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'\n}}\n');
+  else if(unlocked.length)console.error('not in the lock yet: '+unlocked.join(', '));
   const notes=audit(doc,record,text&&readFileSync(text,'utf8'));
   for(const e of errors)console.error(e);
   for(const n of notes)console.error(n.name+' · '+n.status+' · '+n.why);

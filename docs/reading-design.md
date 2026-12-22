@@ -406,10 +406,15 @@ Compare the recovered structure with the indexed original.
 
 Recovering the plan says nothing about two plans that print alike. So
 **parse the printed words and accept them only if they have exactly one
-reading, the rule itself.** The parser gets the vocabulary of the whole
-book and is never told what the rule says. A first version took its
-candidate names and numbers from the rule, and a reviewer found seven
-pairs of rules it could not tell apart. An input
+reading, the rule itself.** The parser gets the printed text and the
+vocabulary of the whole book, and nothing else. It took three versions
+to make that true. The first took its candidate names and numbers from
+the rule, and a reviewer found seven pairs of rules it could not tell
+apart. The second still took the list of participants from the rule.
+Board members and council members were both called “the member”, and a
+rule about either printed the same words. The parser now considers every
+participant that the book could call by the printed noun. A test reads
+each sentence with a planner whose own copy of the rule is different. An input
 named “old and tall” would print the same words as two inputs joined by
 “and”. The parser finds both readings and the planner falls back to
 “the condition ‘old and tall’ is met”, or to a numbered list.
@@ -478,7 +483,8 @@ from the register on 22 December 2026.
 | Question | Result |
 | --- | --- |
 | Can any book be printed with no words of its own? | In the register, 102,003 of 102,014 provisions, with the declared names in quotation marks. The 11 refusals are formulas, mostly for rounding. In the United States lawbook, all 404. |
-| Can two rules print the same words? | None of 7,500 random rules did, each printed in three languages. Half of them may use totals or compare versions of the facts. The pairs from the review are now tests. |
+| Can two rules print the same words? | None of 4,000 random rules did, each printed in three languages, nor 800 small rules about two kinds that share a noun. Earlier random rules missed that second trap, which a reviewer found by hand. All pairs from the reviews are now tests. |
+| Is each sentence read back without help? | All 3,828 rules of the 18 annotated laws print in Hebrew and English. A second planner, whose book has a different body for every rule, recovered 7,636 of these 7,656 sentences. The other 20 quote a commencement date, which the second book had changed too. |
 | Do the words say what the statute says? | A language model compared each entry with the enacted text. In the first ten laws it accepted 62 of 110 entries, and 31 said something else or hid a condition. The guide for annotators was corrected. In eight unseen laws it accepted 100 of 110, with 4 such errors, and in one whole law 65 of 67, with 1. The laws changed along with the guide, so the guide may not deserve all the credit. |
 | Can a reader apply the printed rule? | Two rules one edit apart, with facts that separate them. A small language model answered both correctly in 27 to 29 of 35 Hebrew pairs and 34 or 35 of 35 English ones. With the item numbers removed it managed 14 or 15 and 21 or 22. With only the conclusion shown, 1 to 4. |
 | Does it transfer? | Unseen laws and an archery game needed no new grammar in Hebrew or English. German needed its own word order in subordinate clauses, and case forms for numbers and ordinals. |
@@ -493,8 +499,19 @@ What this changed in the design:
   lists in Hebrew, so offer both.
 * **A condition must be one the reader can check.** The first page said
   “this Law, except section 6, applies” where the rule tests a date. The
-  sentence now gives the date. Other defined conditions link to their
+  date now follows in brackets. Other defined conditions link to their
   definition.
+* **A shorter sentence can lose a dependency.** For a while the date
+  replaced “this Law applies”. That read well, and hid that the date
+  comes from the commencement section. Withdraw or amend that section
+  and the rule changes, but the sentence gave no hint. Keep the provision
+  in the words, and keep a link from each printed test to its place in
+  the rule.
+* **Compiling is not reviewing.** The words were compiled again for each
+  edition, and their fingerprints with them, so a changed unit or a
+  permission turned prohibition went unnoticed. A lock beside the words
+  now records what each line was written for. Only a person or an
+  explicit command renews it.
 * **The model's own furniture must not show.** A book that hangs every
   fact on one “case” made each passage open with “as regards the matter”.
   The case is now named only if there are two.
@@ -519,6 +536,12 @@ Still open:
 * No person has been tested. Model readers show whether the logic can be
   recovered from the page. They do not show whether it is pleasant,
   or clear to someone who is not a lawyer.
+* Words can say more than the declaration holds. A sentence may name a
+  garage, a vehicle and some information where the rule has one field,
+  “the case”. All 175 annotated inputs have fields without names. The
+  parser cannot see this, because the extra precision is in the
+  vocabulary. The remedy is in the books: named fields for those who
+  take part.
 * The reviewer and the annotators are models from one company. Their
   agreement could share a mistake.
 * Totals and comparisons across versions of the facts can be printed, but

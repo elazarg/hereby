@@ -52,7 +52,7 @@ console.log('ok  custody at a time cannot borrow the words for an item');
 const changed=structuredClone(lost);changed.inputs.find(d=>d.name==='handover').roles.reverse();
 assert.match(why(changed,a),/disabled interface changed/);
 const drive=structure('examples/reading/drive.law'),wider=structure('examples/reading/wider.law');
-const rule=drive.relations[0],words={signature:signature(rule),fingerprint:fingerprint(rule),kind:'permission',subject:1,quote:'Use',en:{to:'drive {2}'},he:{to:'לנהוג ב־{2}'}};
+const rule=drive.relations[0],words={signature:signature(rule),fingerprint:fingerprint(rule,drive),kind:'permission',subject:1,quote:'Use',en:{to:'drive {2}'},he:{to:'לנהוג ב־{2}'}};
 assert.equal(why(drive,{declarations:{may_drive:words}}),'');
 assert.match(why(wider,{declarations:{may_drive:words}}),/review the definition changed/);
 console.log('ok  a renamed field disables an entry, a changed rule asks for review');

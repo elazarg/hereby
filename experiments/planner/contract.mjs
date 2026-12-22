@@ -1,6 +1,7 @@
 // What a declaration asserts, who is involved and how to say it. The
-// record stays beside the book. A changed interface disables an entry.
-// A changed definition keeps the words and asks for a review.
+// record stays beside the book. A changed interface, unit or category
+// disables an entry. A changed definition keeps the words and asks for a
+// review.
 import {createHash} from 'node:crypto';
 
 export const direct=new Set(['condition','event','state','validity','applicability','breach']);
@@ -9,9 +10,19 @@ export const modal=new Set(['obligation','prohibition','permission','power','ent
 export const quoted=new Set([...modal,'validity','breach']);
 export const defects=new Set(['hidden participant','bundled tests','bundled assertions','quantity in head','unanchored noun','missing condition','extra condition']);
 
-const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0,12);
+export const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0,12);
 export const signature=d=>('mode' in d?'input':'define')+'('+d.roles.map(([n,s])=>n?n+':'+s:s).join(',')+')';
-export const fingerprint=d=>'mode' in d?undefined:digest([d.coverage,d.clauses.map(c=>[c.witnesses,c.body])]);
+export const declared=(doc,sort)=>doc?.types?.sorts?.find(r=>r[0]===sort)?.[1]??null;
+export const category=(doc,name)=>doc?.types?.categories?.find(r=>r[0]===name)?.[1]??null;
+// What the words were chosen for: the definition, the declared category and
+// the unit of each field that has one.
+export const fingerprint=(d,doc)=>{
+  const units=d.roles.map(([,s])=>declared(doc,s)).map(r=>r?.[0]==='unit'?r:null),kind=category(doc,d.name);
+  const own='mode' in d?null:[d.coverage,d.clauses.map(c=>[c.witnesses,c.body])],more=units.some(Boolean)||kind?[units,kind]:null;
+  return own||more?digest([...(own??[]),...(more?[more]:[])]):undefined;
+};
+// A book that calls something a duty cannot have words for a permission.
+const contradicts=(kind,declared)=>{const c=declared?.toLowerCase();return (direct.has(c)||modal.has(c))&&c!==kind&&(modal.has(c)||modal.has(kind))};
 const slots=text=>[...text.matchAll(/\{(\d+)(?::\w+)?\}/gu)].map(m=>Number(m[1]));
 
 // A line break or a list number inside a phrase would forge the layout.
@@ -66,8 +77,9 @@ export function resolve(doc,contract={}) {
     if(e.signature!==row.signature){reject('interface changed from '+e.signature);continue}
     if(e.sense){const {entry,why}=borrow(e,contract.senses,d.roles);if(why){reject(why);continue}e=entry}
     if(!direct.has(e.kind)&&!modal.has(e.kind)){reject('unknown kind '+e.kind);continue}
+    if(contradicts(e.kind,category(doc,d.name))){reject('the words are for '+e.kind+', the book declares '+category(doc,d.name));continue}
     if(quoted.has(e.kind)&&!e.quote){reject(e.kind+' without a quotation');continue}
-    if(e.fingerprint&&e.fingerprint!==fingerprint(d))
+    if(e.fingerprint!==undefined&&(e.fingerprint??undefined)!==fingerprint(d,doc))
       notes.push({name:d.name,status:'review',why:'the definition changed after these words were chosen'});
     row.entry=e;
     for(const language of ['he','en','de']) {
@@ -85,8 +97,17 @@ export function resolve(doc,contract={}) {
     for(const [k,v] of Object.entries(contract[part]??{}))
       if(forges(v))notes.push({name:k,status:'disabled',why:'a line break or a list number inside the words'});else plain[part][k]=v;
   }
+  // "Days" may now be counted in months. The number is then printed with
+  // the name of its sort, never with the old unit.
+  const lapsed=new Set();
+  for(const [sort,row] of Object.entries(contract.types??{})) {
+    if(JSON.stringify(row)===JSON.stringify(declared(doc,sort)))continue;
+    const said=plain.units[sort]||plain.values[sort];
+    if(said){lapsed.add(sort);delete plain.units[sort];delete plain.values[sort]}
+    notes.push({name:sort,status:said?'disabled':'review',why:'the declaration of this sort changed after its words were chosen'});
+  }
   for(const name of Object.keys(entries))if(!rows.has(name))notes.push({name,status:'disabled',why:'no such declaration'});
-  return {rows,notes,...plain,dates:new Set(contract.dates??[])};
+  return {rows,notes,lapsed,...plain,dates:new Set(contract.dates??[])};
 }
 
 // Editorial checks that need the enacted text.

@@ -54,7 +54,7 @@ say נעילה | prohibition | he (subject 0) להעביר את {1} | en be tran
   words after it, the date and its limit become two separate items.
 * An `applicability` phrase such as "this Law applies" tells the reader
   nothing they can check. If its rule is one test of a named value, the
-  program prints the test in its place.
+  program adds the test in brackets.
 * In Hebrew write a one-letter prefix with a maqaf, `ב־{2}`, `ל־{2}`. The
   program joins it. Agree verbs with the gender of the subject noun.
 * For `event`, `state`, `condition`, `validity`, `applicability` and
@@ -105,6 +105,9 @@ period) that the rule only bounds, as in "within the number of days".
 `| defect hidden participant - whose consent?` or `bundled tests` (an "or"
 or "and" inside one input), `bundled assertions`, `quantity in head`,
 `missing condition`, `extra condition` (the rule and the section differ).
+
+If the book declares a category for the rule, such as `Permission`, the
+kind must agree with it.
 
 Check with the command you were given until it prints no complaints. Then
 read the sentences it prints against the section once and correct them.

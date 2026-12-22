@@ -9,6 +9,7 @@ const date=(language,middle)=>v=>/^\d{8}$/.test(v)&&Number(v.slice(4,6))<=12&&Nu
 const same=x=>[x,x];
 const by=(g,m,f,n=m)=>g==='f'?f:g==='n'?n:m;
 
+const nth=i=>['first','second','third','fourth','fifth','sixth','seventh','eighth'][i]??(i+1)+(['th','st','nd','rd'][Math.floor((i+1)%100/10)===1?0:(i+1)%10]??'th');
 export const english={
   which:', which ',
   range:{'≥':'at least {b}','≤':'at most {b}','>':'more than {b}','<':'less than {b}'},
@@ -36,8 +37,8 @@ export const english={
   some:'there is {a} such that ',no:'there is no {bare} such that ',every:'for every {bare} it holds that ',notevery:'it is not true for every {bare} that ',everychoice:'for every choice of {a} it holds that ',noteverychoice:'it is not true for every choice of {a} that ',single:'there is {test} {bare} such that ',many:'{test} different cases of {bare} are such that ',
   numbers:{'≥':'at least {n}','≤':'at most {n}','>':'more than {n}','<':'fewer than {n}','=':'exactly {n}'},
   quotes:['“','”'],if:' if ',cases:' in any of these cases:',fallback:['the condition “{n}” is met','the condition “{n}” is not met',' for '],
-  label:(noun,i)=>'the '+['first','second','third','fourth','fifth','sixth','seventh','eighth'][i]+' '+noun.bare,
-  introduce:(noun,i)=>'a '+['first','second','third','fourth','fifth','sixth','seventh','eighth'][i]+' '+noun.bare,
+  label:(noun,i)=>'the '+nth(i)+' '+noun.bare,
+  introduce:(noun,i)=>'a '+nth(i)+' '+noun.bare,
   noun:sort=>({the:'the “'+sort+'”',a:'a “'+sort+'”',bare:'“'+sort+'”'}),
   join:s=>s,start:s=>s[0].toUpperCase()+s.slice(1),order:s=>s
 };
@@ -67,8 +68,8 @@ export const hebrew={
   about:{m:'שלגביו',f:'שלגביה'},some:'יש {a} {about} מתקיים: ',no:'אין {bare} {about} מתקיים: ',every:'לגבי כל {bare} מתקיים: ',notevery:'לא לגבי כל {bare} מתקיים: ',everychoice:'לכל בחירה של {a} מתקיים: ',noteverychoice:'לא לכל בחירה של {a} מתקיים: ',single:'יש {test} {bare} {about} מתקיים: ',many:'יש {test} מקרים שונים של {bare} שלגביהם מתקיים: ',
   numbers:{'≥':'לפחות {n}','≤':'לכל היותר {n}','>':'יותר מ־{n}','<':'פחות מ־{n}','=':'בדיוק {n}'},
   quotes:['״','״'],if:' אם ',cases:' בכל אחד מהמקרים האלה:',fallback:['מתקיים התנאי ״{n}״','לא מתקיים התנאי ״{n}״',' לגבי '],
-  label:(noun,i)=>noun.the+' '+(noun.g?ordinals[i][noun.g==='f'?1:0]:'('+(i+1)+')'),
-  introduce:(noun,i)=>noun.bare+' '+(noun.g?ordinals[i][noun.g==='f'?1:0].slice(1):'('+(i+1)+')'),
+  label:(noun,i)=>noun.the+' '+(noun.g&&ordinals[i]?ordinals[i][noun.g==='f'?1:0]:'('+(i+1)+')'),
+  introduce:(noun,i)=>noun.bare+' '+(noun.g&&ordinals[i]?ordinals[i][noun.g==='f'?1:0].slice(1):'('+(i+1)+')'),
   // Without an entry the gender is unknown. Number such nouns instead.
   noun:sort=>/^[א-ת]+$/u.test(sort)?{the:'ה'+sort,a:sort,bare:sort}:{the:'״'+sort+'״',a:'״'+sort+'״',bare:'״'+sort+'״'},
   // A definite noun gives up its article after ב, ל and כ. The mark ⟨
@@ -107,12 +108,12 @@ export const deutsch={
   numbers:{'≥':'mindestens {n}','≤':'höchstens {n}','>':'mehr als {n}','<':'weniger als {n}','=':'genau {n}'},
   quotes:['„','“'],if:', wenn ',cases:' in jedem dieser Fälle:',fallback:[german('die Bedingung „{n}“ ist erfüllt','die Bedingung „{n}“ erfüllt ist'),german('die Bedingung „{n}“ ist nicht erfüllt','die Bedingung „{n}“ nicht erfüllt ist'),' für '],
   label:(noun,i)=>{
-    const o=['erste','zweite','dritte','vierte','fünfte','sechste'][i],h=noun.head??noun.bare;
+    const o=['erste','zweite','dritte','vierte','fünfte','sechste','siebte','achte','neunte','zehnte','elfte','zwölfte'][i],h=noun.head??noun.bare;
     return {nom:by(noun.g,'der ','die ','das ')+o+' '+h,acc:by(noun.g,'den ','die ','das ')+o+by(noun.g,'n','','')+' '+h,
       dat:by(noun.g,'dem ','der ','dem ')+o+'n '+(noun.dative??inflected(noun,'dat')??h),gen:by(noun.g,'des ','der ','des ')+o+'n '+(noun.genitive??inflected(noun,'gen')??h)};
   },
   introduce:(noun,i)=>{
-    const o=['erste','zweite','dritte','vierte','fünfte','sechste'][i];
+    const o=['erste','zweite','dritte','vierte','fünfte','sechste','siebte','achte','neunte','zehnte','elfte','zwölfte'][i];
     return {nom:by(noun.g,'ein '+o+'r','eine '+o,'ein '+o+'s')+' '+noun.bare,acc:by(noun.g,'einen '+o+'n','eine '+o,'ein '+o+'s')+' '+noun.bare,
       dat:by(noun.g,'einem ','einer ','einem ')+o+'n '+noun.bare,gen:by(noun.g,'eines ','einer ','eines ')+o+'n '+noun.bare};
   },

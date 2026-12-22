@@ -1,8 +1,9 @@
 # One planner for every reader
 
 A Hereby rule becomes a sentence only if the sentence can be read back.
-The planner composes a candidate, parses the printed words, and accepts
-the candidate if they have exactly one reading and it is the rule. If a
+The planner composes a candidate and gives the printed text to a parser
+that knows the book's vocabulary but not the rule. It accepts the
+candidate if there is exactly one reading and it is the rule. If a
 wording has two readings, that phrase falls back to an explicit form. If
 nothing works, the planner declines and says so.
 
@@ -15,13 +16,15 @@ record to work. Without one it prints the declared name as a condition.
 | --- | --- |
 | `planner.mjs` | Composes and reads back. |
 | `languages.mjs` | English, Hebrew and German constructions. |
-| `contract.mjs` | Matches a record to a book. A changed signature disables an entry. A changed definition asks for review. |
+| `contract.mjs` | Matches a record to a book. A changed signature or unit, or a category that contradicts the words, disables an entry. A changed definition asks for review. |
 | `outputs.mjs` | The same provision as a page and as speech. |
 | `words.mjs`, `ANNOTATING.md` | The one-line-per-declaration format an annotator writes. `check-words.sh` validates a file and prints it back. |
+| `words*/NN.lock.json` | Which definition each line was written for. See [below](#when-a-book-changes). |
 | `words/`, `words-transfer/`, `words-whole/`, `words-game/` | Records for ten sampled laws, eight unseen laws, one whole law and an archery game. |
 | `terms.mjs`, `examples.mjs` | Read the existing bilingual vocabularies in `views/` as records. |
 | [`GAPS.md`](GAPS.md) | Places where a rule seemed to differ from its statute, and what checking them showed. |
 | `fuzz.mjs`, `test_*.mjs` | Random rules over misleading words, and pairs that once printed alike. `check.sh` runs everything. |
+| `reread.mjs` | Prints the annotated laws and has each rule recovered by a planner that holds a different one. |
 | `coverage.mjs`, `folder.mjs` | How much of a journal prints with no records, or a folder with its own vocabulary. |
 | `site.mjs`, `site/page.html` | Build the [public page](https://elazarg.github.io/hereby/sentences/) of examples and comparisons: `node site.mjs JOURNAL OUT_DIR`. |
 | `prepare.mjs`, `quiz.mjs`, `ask.py`, `score.mjs` | The comprehension test: write the sheets, put them to a model, score pairs. |
@@ -33,6 +36,22 @@ node examples.mjs en
 node coverage.mjs JOURNAL 120 20
 ./check.sh
 ```
+
+## When a book changes
+
+`words.mjs` compiles the words against the current book. The lock file
+beside them says what each line was written for, and compiling does not
+renew it. After an amendment the changed entries are reported as
+`disabled` or `review`.
+
+```sh
+node words.mjs words/03.txt STRUCTURE.json --lock          # add new and edited lines
+node words.mjs words/03.txt STRUCTURE.json --accept NAME   # an old line was checked and still fits
+```
+
+The definitions behind the first locks are those of the register on
+22 December 2026. All 70 sampled definitions that the words were written
+from were unchanged by then.
 
 ## Results
 
@@ -55,14 +74,15 @@ summary and what it changed. Details that matter for rerunning:
   earlier Hebrew runs prompted. The English runs came before it. Those gave 27 and 29, 30 and 28, 15 and 15.
   All runs came before dates and amounts were joined to their tests. One
   altered rule then split a date from its limit, so it was not a fair item.
+  They also came before “this Law applies” returned to the sentence.
   The reader must be allowed a line of working. Asked for bare
   answers it did no better than chance on the fluent form.
 - **Wording.** Claude Fable compared every entry with the enacted text.
   Its corrections are in the files, so the files are better than the
   counts in the design.
-- **Speed.** Most rules take a few milliseconds. The slowest three are
-  tables in the budget and customs laws, at 9 to 12 seconds. The whole
-  register takes about three minutes with five jobs. A page can pass `limit` to decline such a rule.
+- **Speed.** Most rules take a few milliseconds. The slowest are
+  tables in the budget and customs laws, at 9 to 23 seconds. The whole
+  register takes about five minutes with four jobs. A page can pass `limit` to decline such a rule.
 - **Totals.** A total gets a letter and the list after the comparison
   defines it: “2 × [A] is more than [B], where: 1) [A] is the number of …”.
   A comparison across versions of the facts lists what may change, what

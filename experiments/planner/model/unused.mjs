@@ -9,13 +9,13 @@ import {existsSync,readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {root,structure} from './solve.mjs';
 import {answer,load,members} from './run-cases.mjs';
-import {evaluate} from '../identities.mjs';
+import {tables} from './tables.mjs';
 const model=root+'experiments/planner/model/';
 // The same answers as the engine, for one record, without starting it.
 export const quick=doc=>(facts,question)=>{
   const {sorts}=members(doc,facts,question),domain=Object.fromEntries([...sorts].map(([s,m])=>[s,[...m]])),open=facts.filter(f=>f[0]==='?').map(f=>f.slice(1)),known=facts.filter(f=>f[0]!=='?'),seen=new Set();
   for(let bits=0;bits<1<<open.length;bits++) {
-    const e=evaluate(doc,new Set([...known,...open.filter((_,i)=>bits>>i&1)]),domain);
+    const e=tables(doc,[...known,...open.filter((_,i)=>bits>>i&1)],domain);
     if(e.allowed())seen.add(question.split(' or ').some(q=>{const [,n,a]=q.match(/^([^(]+)\((.*)\)$/u);return e.ask(n,...a.split(','))}));
   }
   return !seen.size?'refused: no such record':seen.size>1?'undecided':seen.has(true)?'yes':'no';

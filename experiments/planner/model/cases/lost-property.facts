@@ -1,0 +1,372 @@
+# the value is stated without a date; the day of the find is used
+# nothing said about how the cabin looked to a finder, so nothing is written on what the circumstances suggest
+p01
+ask חייב_להשיב(F,cabin,O,20200301)
+both בעלים_מקורי(O,cabin) זכאי_להחזיק(O,cabin) אבד(cabin,O) שווי(40000,cabin,20200301) מצא(F,cabin,20200301) נטל(F,cabin)
+first מיטלטלין(cabin)
+
+# the value is stated without a date; the day of the find is used
+# in both records the coffee and the handbag suggest that the owner is close by, so it is not written that the ring seems to have left control
+p02
+ask חייב_להשיב(F,ring,O,20200301)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) זכאי_להחזיק(O,ring) שווי(3000,ring,20200301) מצא(F,ring,20200301) נטל(F,ring)
+first אבד(ring,O)
+
+# the value is stated without a date; the day of the find is used
+# O knew where the suitcase was, so it is not written as lost
+p03
+ask חייב_להשיב(F,suitcase,O,20200301)
+both מיטלטלין(suitcase) בעלים_מקורי(O,suitcase) זכאי_להחזיק(O,suitcase) שווי(3000,suitcase,20200301) מצא(F,suitcase,20200301) נטל(F,suitcase)
+first נראה_שיצא_משליטה(suitcase,O)
+
+# the value is stated without a date; the day of the find is used
+# R lost the bicycle and O too does not know where it is, so it is written as lost to both
+# a bicycle on a street may be parked, so nothing is written on what the circumstances suggest
+p04
+ask חייב_להשיב(F,bicycle,O,20200320)
+both מיטלטלין(bicycle) בעלים_מקורי(O,bicycle) אבד(bicycle,O) שווי(3000,bicycle,20200301) אבד(bicycle,R) מצא(F,bicycle,20200301) נטל(F,bicycle) מסר(F,bicycle,R,20200303)
+first זכאי_להחזיק(R,bicycle)
+then זכאי_להחזיק(O,bicycle)
+
+# the value is stated without a date; the day of the find is used
+p05
+ask חייב_להשיב(F,watch,O,20200301)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) מצא(G,watch,20200301)
+first נטל(G,watch)
+then נטל(F,watch)
+
+# the value is stated without a date; the day of the find is used
+p06
+ask חייב_להשיב(F,watch,O,20200320)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch)
+first מסר(F,watch,X,20200303)
+then מסר(F,watch,O,20200303)
+lacks that X told F that the watch was X's, and that F gave it to X for that reason
+
+# the value is stated without a date; the day of the find is used
+p07
+ask חייב_להשיב(F,watch,O,20200320)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch)
+first הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+lacks that F told a local newspaper about the watch on 2 March 2020 (second record)
+
+# the value is stated without a date; the day of the find is used
+p08
+ask חייב_להשיב(F,ring,O,20200320)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) זכאי_להחזיק(O,ring) אבד(ring,O) נראה_שיצא_משליטה(ring,O) שווי(3000,ring,20200301) מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,ring,20200301) נטל(F,ring) מצא(F,watch,20200301) נטל(F,watch)
+first הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+then הודיע_למשטרה(F,ring,20200302) בהקדם(F,ring,20200302) נודע_למשטרה(ring,20200302)
+
+# the value is stated without a date; the day of the find is used
+p09
+ask חייב_להשיב(F,silver-watch,O,20200320)
+both מיטלטלין(silver-watch) בעלים_מקורי(O,silver-watch) זכאי_להחזיק(O,silver-watch) אבד(silver-watch,O) נראה_שיצא_משליטה(silver-watch,O) שווי(3000,silver-watch,20200301) מיטלטלין(gold-watch) בעלים_מקורי(O,gold-watch) זכאי_להחזיק(O,gold-watch) אבד(gold-watch,O) נראה_שיצא_משליטה(gold-watch,O) שווי(3000,gold-watch,20200301) מצא(F,silver-watch,20200301) נטל(F,silver-watch) מצא(G,gold-watch,20200301) נטל(G,gold-watch)
+first הודיע_למשטרה(G,gold-watch,20200302) בהקדם(G,gold-watch,20200302) נודע_למשטרה(gold-watch,20200302)
+then הודיע_למשטרה(F,silver-watch,20200302) בהקדם(F,silver-watch,20200302) נודע_למשטרה(silver-watch,20200302)
+
+# the value is stated without a date; the day of the find is used
+p10
+ask קיים_את_סעיף_2(F,watch)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch)
+first הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+then הודיע_למשטרה(F,watch,20210110) נודע_למשטרה(watch,20210110)
+lacks the question: did F notify the police of the watch within the time the statute requires; the nearest one, on complying with section 2 as a whole, may take in other duties too
+
+# the value is stated without a date; the day of the find is used; sums are in agorot, so that half a shekel is a whole number
+p11
+ask חייב_להשיב(F,pencil,O,20200301)
+both מיטלטלין(pencil) בעלים_מקורי(O,pencil) זכאי_להחזיק(O,pencil) אבד(pencil,O) נראה_שיצא_משליטה(pencil,O) מצא(F,pencil,20200301) נטל(F,pencil)
+first שווי(50,pencil,20200301) נראה_שהתייאש(O,pencil)
+then שווי(300000,pencil,20200301)
+
+# the value is stated without a date; the day of the find is used; sums are in agorot, so that half a shekel is a whole number
+# in the second record the notice of O asks for this pencil back, so the circumstances no longer suggest that O gave it up
+p12
+ask חייב_להשיב(F,pencil,O,20200301)
+both מיטלטלין(pencil) בעלים_מקורי(O,pencil) זכאי_להחזיק(O,pencil) אבד(pencil,O) נראה_שיצא_משליטה(pencil,O) שווי(50,pencil,20200301) מצא(F,pencil,20200301) נטל(F,pencil)
+first נראה_שהתייאש(O,pencil)
+
+# the value is stated without a date; the day of the find is used
+p13
+ask חייב_להשיב(F,ring,O,20200301)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) זכאי_להחזיק(O,ring) אבד(ring,O) נראה_שיצא_משליטה(ring,O) שווי(3000,ring,20200301) מצא(F,ring,20200301) נטל(F,ring)
+lacks that O gave up the ring for a reason other than small value (O thought the sea had carried it away), and that F knew this (second record); the only word for giving up is tied to small value
+
+# the value is stated without a date; the day of the find is used; sums are in agorot, so that half a shekel is a whole number
+p14
+ask חייב_להשיב(F,pen,O,20200301)
+both מיטלטלין(pen) בעלים_מקורי(O,pen) זכאי_להחזיק(O,pen) אבד(pen,O) נראה_שיצא_משליטה(pen,O) מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) מצא(F,pen,20200301) נטל(F,pen) מצא(F,watch,20200301) נטל(F,watch)
+first שווי(50,pen,20200301) נראה_שהתייאש(O,pen) שווי(300000,watch,20200301)
+then שווי(300000,pen,20200301) שווי(50,watch,20200301) נראה_שהתייאש(O,watch)
+
+# the value is stated without a date; the day of the find is used
+p15
+ask חייב_למסור_למשטרה(F,watch,20200312)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+then דרש(המשטרה,watch,F,20200310)
+
+# the value is stated without a date; the day of the find is used
+p16
+ask חייב_למסור_למשטרה(F,watch,20200312)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מיטלטלין(ring) בעלים_מקורי(O,ring) זכאי_להחזיק(O,ring) אבד(ring,O) נראה_שיצא_משליטה(ring,O) שווי(3000,ring,20200301) מצא(F,watch,20200301) נטל(F,watch) מצא(F,ring,20200301) נטל(F,ring) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) הודיע_למשטרה(F,ring,20200302) בהקדם(F,ring,20200302) נודע_למשטרה(ring,20200302)
+first דרש(המשטרה,ring,F,20200310)
+then דרש(המשטרה,watch,F,20200310)
+
+# the value is stated without a date; the day of the find is used
+p17
+ask חייב_למסור_למשטרה(F,silver-watch,20200312)
+both מיטלטלין(silver-watch) בעלים_מקורי(O,silver-watch) זכאי_להחזיק(O,silver-watch) אבד(silver-watch,O) נראה_שיצא_משליטה(silver-watch,O) שווי(3000,silver-watch,20200301) מיטלטלין(gold-watch) בעלים_מקורי(O,gold-watch) זכאי_להחזיק(O,gold-watch) אבד(gold-watch,O) נראה_שיצא_משליטה(gold-watch,O) שווי(3000,gold-watch,20200301) מצא(F,silver-watch,20200301) נטל(F,silver-watch) מצא(G,gold-watch,20200301) נטל(G,gold-watch) הודיע_למשטרה(F,silver-watch,20200302) בהקדם(F,silver-watch,20200302) נודע_למשטרה(silver-watch,20200302) הודיע_למשטרה(G,gold-watch,20200302) בהקדם(G,gold-watch,20200302) נודע_למשטרה(gold-watch,20200302)
+first דרש(המשטרה,gold-watch,G,20200310)
+then דרש(המשטרה,silver-watch,F,20200310)
+lacks the question: may F keep the silver watch rather than hand it over to the police; what is asked here is the opposite, whether F must hand it over, so the answer is to be turned around
+
+# the value is stated without a date; the day of the find is used
+p18
+ask רשאי_למסור_למשטרה(F,watch,20200305)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מיטלטלין(ring) בעלים_מקורי(O,ring) זכאי_להחזיק(O,ring) אבד(ring,O) נראה_שיצא_משליטה(ring,O) שווי(3000,ring,20200301) מצא(F,watch,20200301) נטל(F,watch) מצא(F,ring,20200301) נטל(F,ring)
+first הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+then הודיע_למשטרה(F,ring,20200302) בהקדם(F,ring,20200302) נודע_למשטרה(ring,20200302)
+
+# the value is stated without a date; the day of the find is used
+p19
+ask חייב_למסור_למשטרה(F,watch,20200312)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) נודע_למשטרה(watch,20200302) דרש(המשטרה,watch,F,20200310)
+first הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302)
+then הודיע_למשטרה(G,watch,20200302) בהקדם(G,watch,20200302)
+
+# the value is stated without a date; the day of the find is used
+p20
+ask חייב_להודיע_לבעל_הרשות(F,watch,P)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) בעל_המוסד(P,shop) מבקרים(shop)
+first מצא_ברשות(F,watch,P)
+
+# the value is stated without a date; the day of the find is used
+p21
+ask חייב_להודיע_לבעל_הרשות(F,watch,Q)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) בעל_המוסד(P,bakery) מבקרים(bakery) בעל_המוסד(Q,pharmacy) מבקרים(pharmacy)
+first מצא_ברשות(F,watch,P)
+then מצא_ברשות(F,watch,Q)
+
+# the value is stated without a date; the day of the find is used
+p22
+ask חייב_למסור_לבעל_הרשות(F,watch,P,20200304)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) בעל_המוסד(P,bakery) מבקרים(bakery) בעל_המוסד(Q,pharmacy) מבקרים(pharmacy) מצא_ברשות(F,watch,P)
+first דרש(Q,watch,F,20200302)
+then דרש(P,watch,F,20200302)
+lacks that F told P, on whose premises the watch was found, about it on 1 March 2020 (there is no word for notifying the holder of the premises)
+
+# the value is stated without a date; the day of the find is used
+p23
+ask חייב_להשיב(P,watch,O,20200303)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) בעל_המוסד(P,shop) מבקרים(shop) מצא_ברשות(F,watch,P)
+then מסר(F,watch,P,20200302)
+lacks that F told P, on whose premises the watch was found, about it on 1 March 2020 (there is no word for notifying the holder of the premises)
+
+# the value is stated without a date; the day of the find is used
+p24
+ask חייב_להשיב(Q,ring,O,20200303)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מיטלטלין(ring) בעלים_מקורי(O,ring) זכאי_להחזיק(O,ring) אבד(ring,O) נראה_שיצא_משליטה(ring,O) שווי(3000,ring,20200301) בעל_המוסד(P,bakery) מבקרים(bakery) בעל_המוסד(Q,pharmacy) מבקרים(pharmacy) מצא(F,watch,20200301) נטל(F,watch) מצא_ברשות(F,watch,P) מצא(F,ring,20200301) נטל(F,ring) מצא_ברשות(F,ring,Q)
+first מסר(F,watch,P,20200302)
+then מסר(F,ring,Q,20200302)
+lacks that F told P about the watch and Q about the ring on 1 March 2020 (there is no word for notifying the holder of the premises)
+
+# the value is stated without a date; the day of the find is used
+p25
+ask חייב_להשיב(F,watch,O,20200301)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) בעל_המוסד(P,shop) מבקרים(shop)
+then מצא_ברשות(F,watch,P)
+
+# the value is stated without a date; the day of the find is used; sums are in agorot, so that half a shekel is a whole number
+p26
+ask חייב_להודיע_לבעל_הרשות(F,pencil,P)
+both מיטלטלין(pencil) בעלים_מקורי(O,pencil) זכאי_להחזיק(O,pencil) אבד(pencil,O) נראה_שיצא_משליטה(pencil,O) בעל_המוסד(P,shop) מבקרים(shop) מצא(F,pencil,20200301) נטל(F,pencil) מצא_ברשות(F,pencil,P)
+first שווי(300000,pencil,20200301)
+then שווי(50,pencil,20200301) נראה_שהתייאש(O,pencil)
+
+# the value is stated without a date; the day of the find is used
+p27
+ask חייב_להודיע_לבעל_הרשות(F,watch,L)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch)
+first מצא_ברשות(F,watch,P) בעל_המוסד(P,shop) מבקרים(shop)
+then מצא_ברשות(F,watch,L) בעל_המוסד(L,shop)
+lacks the difference between owning the building (L, in both records) and holding the shop under a lease (P, in the first); the model has only "on the premises of", and here that is written for whoever holds the shop at the time of the find
+
+# the value is stated without a date; the day of the find is used
+p28
+ask חייב_להודיע_לבעל_הרשות(F,watch,P)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) בעל_המוסד(P,shop) מבקרים(shop) מצא_ברשות(F,watch,P)
+then נטל(F,watch)
+
+# the value is stated without a date; the day of the find is used
+p29
+ask חייב_להשיב(F,watch,O,20200320)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) בעל_המוסד(P,shop) מבקרים(shop) מצא_ברשות(F,watch,P)
+first מסר(F,watch,P,20200302)
+lacks that F told P, on whose premises the watch was found, about it on 1 March 2020 (there is no word for notifying the holder of the premises)
+
+# the value is stated without a date; the day of the loss is used
+p30
+ask בעלים_לפי_4(F,watch,20200801)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200228) נטל(F,watch)
+first מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+then מצא(F,watch,20200602) הודיע_למשטרה(F,watch,20200602) בהקדם(F,watch,20200602) נודע_למשטרה(watch,20200602)
+
+# the value is stated without a date; the day of the find is used
+# F had no telephone and told the police as soon as F got back, so the notice of 10 March is written as prompt
+p31
+ask בעלים_לפי_4(F,watch,20200705)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch)
+first הודיע_למשטרה(F,watch,20200310) בהקדם(F,watch,20200310) נודע_למשטרה(watch,20200310)
+then הודיע_למשטרה(F,watch,20200301) בהקדם(F,watch,20200301) נודע_למשטרה(watch,20200301)
+
+# the value is stated without a date; the day of the loss is used; sums are in agorot, so that half a shekel is a whole number
+p32
+ask בעלים_לפי_4(F,pencil,20200801)
+both מיטלטלין(pencil) בעלים_מקורי(O,pencil) זכאי_להחזיק(O,pencil) אבד(pencil,O) נראה_שיצא_משליטה(pencil,O) שווי(50,pencil,20200228) נראה_שהתייאש(O,pencil) נטל(F,pencil)
+first מצא(F,pencil,20200301)
+then מצא(F,pencil,20200601)
+
+# the value is stated without a date; the day of the find is used
+p33
+ask בעלים_לפי_4(F,watch,20200901)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+first נתגלה(O,watch,20200810)
+then נתגלה(O,watch,20200510)
+
+# the value is stated without a date; the day of the find is used
+p34
+ask בעלים_לפי_4(F,watch,20200901)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+then נתגלה(O,watch,20200510)
+lacks that X falsely claimed before the police on 10 May 2020 that the watch was X's, and was sent away (first record); X is simply not written as discovered to be the owner
+
+# the value is stated without a date; the day of the find is used
+p35
+ask בעלים_לפי_4(F,watch,20200901)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מיטלטלין(ring) בעלים_מקורי(W,ring) זכאי_להחזיק(W,ring) אבד(ring,W) נראה_שיצא_משליטה(ring,W) שווי(3000,ring,20200301) מצא(F,watch,20200301) נטל(F,watch) מצא(F,ring,20200301) נטל(F,ring) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) הודיע_למשטרה(F,ring,20200302) בהקדם(F,ring,20200302) נודע_למשטרה(ring,20200302)
+first נתגלה(W,ring,20200510)
+then נתגלה(O,watch,20200510)
+
+# the value is stated without a date; the day of the find is used
+# the refusal is written by leaving out any handing over
+p36
+ask בעלים_לפי_4(F,watch,20200901)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+then דרש(המשטרה,watch,F,20200310)
+
+# the value is stated without a date; the day of the find is used
+p37
+ask בעלים_לפי_4(F,watch,20210801)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch)
+first הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+then הודיע_למשטרה(F,watch,20210110) נודע_למשטרה(watch,20210110)
+
+# the value is stated without a date; the day of the find is used
+p38
+ask בעלים_לפי_4(F,watch,20200901)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) בעל_המוסד(P,shop) מבקרים(shop)
+then מצא_ברשות(F,watch,P)
+
+# the value is stated without a date; the day of the find is used
+# the police learned of the find from F on 2 March; the later notice of P is written as a notice only
+# P told the police three days after F told P; that is written as prompt in both records, though in the second P never held the watch
+p39
+ask בעלים_לפי_4(P,watch,20200901)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) בעל_המוסד(P,shop) מבקרים(shop) מצא_ברשות(F,watch,P) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) הודיע_למשטרה(P,watch,20200304) בהקדם(P,watch,20200304)
+first מסר(F,watch,P,20200303)
+lacks that F told P, on whose premises the watch was found, about it on 1 March 2020 (there is no word for notifying the holder of the premises)
+
+# the value is stated without a date; the day of the find is used
+# the police learned of the find from F on 2 March; the later notice of P is written as a notice only
+# P told the police on the day P received the watch, so the notice of P is written as prompt in both records
+p40
+ask בעלים_לפי_4(P,watch,20200710)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) בעל_המוסד(P,shop) מבקרים(shop) מצא_ברשות(F,watch,P) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+first מסר(F,watch,P,20200320) הודיע_למשטרה(P,watch,20200320) בהקדם(P,watch,20200320)
+then מסר(F,watch,P,20200304) הודיע_למשטרה(P,watch,20200304) בהקדם(P,watch,20200304)
+lacks that F told P, on whose premises the watch was found, about it on 1 March 2020 (there is no word for notifying the holder of the premises)
+
+# the value is stated without a date; the day of the find is used
+# no date is given for reading the name; 2 March 2020, when it was passed on to the police, is used
+p41
+ask בעלים_לפי_4(F,wallet,20200901)
+both מיטלטלין(wallet) בעלים_מקורי(O,wallet) זכאי_להחזיק(O,wallet) אבד(wallet,O) נראה_שיצא_משליטה(wallet,O) שווי(3000,wallet,20200301) מצא(F,wallet,20200301) נטל(F,wallet) הודיע_למשטרה(F,wallet,20200302) בהקדם(F,wallet,20200302) נודע_למשטרה(wallet,20200302)
+first נתגלה(O,wallet,20200302)
+lacks the difference between the identity of the owner being known from a name and address in the wallet, with nobody contacting O and O not coming forward, and the owner being discovered; it is written here as a discovery of the owner
+
+# the value is stated without a date; the day of the find is used
+p42
+ask בעלים_לפי_4(F,watch,20200901)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+first ?נתגלה(O,watch,20200510)
+
+# the value is stated without a date; the day of the find is used
+# nothing in the record says whether the notice of G was prompt, so that is not written
+p43
+ask בעלים_לפי_4(המדינה,watch,20200801)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch)
+first הודיע_למשטרה(G,watch,20200310) נודע_למשטרה(watch,20200310)
+
+# the value is stated without a date; the day of the find is used
+# nothing in the record says whether the notice of G was prompt, so that is not written
+p44
+ask בעלים_לפי_4(המדינה,watch,20200801)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch)
+first הודיע_למשטרה(G,watch,20200310) נודע_למשטרה(watch,20200310)
+then הודיע_למשטרה(G,watch,20200610) נודע_למשטרה(watch,20200610)
+
+# the value is stated without a date; the day of the find is used
+# nothing in the record says whether the notice of G was prompt, so that is not written
+p45
+ask בעלים_לפי_4(המדינה,watch,20200801)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(G,watch,20200310) נודע_למשטרה(watch,20200310)
+then נתגלה(O,watch,20200510)
+
+# the value is stated without a date; the day of the find is used
+# nothing in the record says whether the notice of G was prompt, so that is not written
+p46
+ask בעלים_לפי_4(המדינה,watch,20200801)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מיטלטלין(ring) בעלים_מקורי(O,ring) זכאי_להחזיק(O,ring) אבד(ring,O) נראה_שיצא_משליטה(ring,O) שווי(3000,ring,20200301) מצא(F,watch,20200301) נטל(F,watch) מצא(H,ring,20200301) נטל(H,ring)
+first הודיע_למשטרה(G,ring,20200310) נודע_למשטרה(ring,20200310)
+then הודיע_למשטרה(G,watch,20200310) נודע_למשטרה(watch,20200310)
+
+# the value is stated without a date; the day of the find is used
+# the refusal is written by leaving out any handing over
+p47
+ask בעלים_לפי_4(המדינה,watch,20200801)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) דרש(המשטרה,watch,F,20200310)
+then מסר(F,watch,המשטרה,20200310)
+
+# the value is stated without a date; the day of the find is used
+p48
+ask בעלים_לפי_4(המדינה,watch,20201001)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+first מסר(F,watch,המשטרה,20200303)
+
+# the value is stated without a date; the day of the find is used
+p49
+ask בעלים_לפי_4(המדינה,watch,20201001)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) מסר(F,watch,המשטרה,20200303)
+first דרש(F,watch,המשטרה,20200920)
+then דרש(F,watch,המשטרה,20200810)
+
+# the value is stated without a date; the day of the find is used
+p50
+ask בעלים_לפי_4(המדינה,watch,20201001)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מיטלטלין(ring) בעלים_מקורי(O,ring) זכאי_להחזיק(O,ring) אבד(ring,O) נראה_שיצא_משליטה(ring,O) שווי(3000,ring,20200301) מצא(F,watch,20200301) נטל(F,watch) מצא(F,ring,20200301) נטל(F,ring) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) הודיע_למשטרה(F,ring,20200302) בהקדם(F,ring,20200302) נודע_למשטרה(ring,20200302) מסר(F,watch,המשטרה,20200303) מסר(F,ring,המשטרה,20200303)
+first דרש(F,ring,המשטרה,20200810)
+then דרש(F,watch,המשטרה,20200810)
+
+# the value is stated without a date; the day of the find is used
+p51
+ask בעלים_לפי_4(המדינה,watch,20201001)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) מסר(F,watch,המשטרה,20200303) דרש(F,watch,המשטרה,20200610)
+then דרש(F,watch,המשטרה,20200810)
+lacks that the request of 10 June 2020 was made in advance, for F to be given the watch only once the waiting period was over; it is written as a plain demand on 10 June
+
+# the value is stated without a date; the day of the find is used
+p52
+ask בעלים_לפי_4(המדינה,watch,20201001)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) מסר(F,watch,המשטרה,20200303)
+first ?דרש(F,watch,המשטרה,20200810)
+then דרש(F,watch,המשטרה,20200810)

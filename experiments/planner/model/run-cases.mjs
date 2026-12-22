@@ -11,6 +11,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {root,structure} from './solve.mjs';
+import {calendar,tables} from './tables.mjs';
 const run=promisify(execFile),model=root+'experiments/planner/model/';
 const split=s=>s.match(/\??[^\s(]+\([^)]*\)/gu)??[],parsed=f=>{const [,name,args]=f.match(/^\??([^(]+)\(([^)]*)\)$/u);return {name,args:args.split(',')}};
 export function records(text) {
@@ -18,8 +19,9 @@ export function records(text) {
   for(const line of text.split('\n')) {
     if(!line.trim()||line.startsWith('#'))continue;
     const [verb,...rest]=line.split(' ');
+    if(verb==='lacks'&&row?.lacks){row.lacks+='. '+rest.join(' ');continue}
     if(!rest.length){assert(!out.has(verb),'twice '+verb);out.set(verb,row={});continue}
-    assert(['ask','later','both','first','then','same','takes','misses'].includes(verb)&&!row[verb],line);row[verb]=rest.join(' ');
+    assert(['ask','later','both','first','then','same','takes','misses','lacks'].includes(verb)&&!row[verb],line);row[verb]=rest.join(' ');
   }
   return out;
 }
@@ -38,13 +40,21 @@ export function load(book) {
     return {...c,sides,same:f.same,misses:f.misses,takes,expected:c.readings?.length?c.readings.map(r=>[r.answer,r.afterChange]):[[c.expect,c.expectAfter]]};
   });
 }
+// The dates that the periods of a book bring into a record, and the facts of
+// the calendar about them.
+export function dated(doc,facts,question) {
+  if(!doc.inputs.some(d=>d.name===calendar))return facts;
+  const {sorts}=members(doc,facts,question),ends=new Set(),open=facts.filter(f=>f[0]==='?').map(f=>f.slice(1)),known=facts.filter(f=>f[0]!=='?'),domain=Object.fromEntries([...sorts].map(([s,m])=>[s,[...m]]));
+  for(let bits=0;bits<1<<open.length;bits++){const t=tables(doc,[...known,...open.filter((_,i)=>bits>>i&1)],domain);for(const q of question.split(' or '))t.table(q.match(/^[^(]+/u)[0]);for(const [k,e] of t.ends)ends.add(calendar+'('+k+','+e+')')}
+  return [...facts,...ends];
+}
 // Everybody and everything in a record, by kind.
 export function members(doc,facts,question) {
   const sorts=new Map(),roles=new Map([...doc.inputs,...doc.relations].map(d=>[d.name,d.roles.map(r=>r[1])]));
   for(const d of [...doc.inputs,...doc.relations])for(const [,s] of d.roles)sorts.set(s,new Set());
   for(const f of [...facts,...split(question)]){const {name,args}=parsed(f);assert(roles.has(name),'no '+name);assert.equal(args.length,roles.get(name).length,f);args.forEach((a,i)=>sorts.get(roles.get(name)[i]).add(a))}
   // A rule can name a value, such as seven years.
-  let env;const named=x=>{if(!Array.isArray(x))return;if(x[0]==='some'||x[0]==='every')env.set(x[1],x[2]);if(x[0]==='equal'&&x[1][0]==='role'&&x[2][0]==='value')sorts.get(env.get(x[1][1])).add(x[2][1]);x.forEach(named)};
+  let env;const named=x=>{if(!Array.isArray(x))return;if(x[0]==='call')x[2].forEach((a,i)=>a[0]==='value'&&sorts.get(roles.get(x[1])[i]).add(a[1]));if(x[0]==='some'||x[0]==='every')env.set(x[1],x[2]);if(x[0]==='equal'&&x[1][0]==='role'&&x[2][0]==='value')sorts.get(env.get(x[1][1])).add(x[2][1]);x.forEach(named)};
   for(const r of doc.relations)for(const c of r.clauses){env=new Map([...r.roles,...c.witnesses]);named(c.body)}
   for(const s of sorts.values())if(!s.size)s.add('nobody');
   const known=new Set(facts.map(f=>f.replace(/^\?/u,'')));assert.equal(known.size,facts.length,'a fact is given twice: '+facts);
@@ -67,7 +77,8 @@ export async function answer(ask,facts,question) {
 }
 let made=0;
 // One record on the engine.
-export const engine=(book,doc,tmp)=>async(facts,question)=>{
+export const engine=(book,doc,tmp)=>async(given,question)=>{
+  const facts=dated(doc,given,question);
   const {sorts,roles,known}=members(doc,facts,question),lines=[...sorts].map(([s,m])=>'type '+s+' = '+[...m].join(', '));
   facts.forEach((f,i)=>lines.push(f[0]==='?'?'vary '+f.slice(1)+' = unknown'+i:'yes '+f));
   // What the case does not mention is known not to hold.

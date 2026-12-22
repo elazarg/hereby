@@ -1,0 +1,372 @@
+# the value is stated without a date; it is put on the date of the question
+q01
+ask זכאי_לפדות(A,watch,F,20210810)
+both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) נטל(F,watch) שווי(1000,watch,20210810) נתגלה(A,watch,20210810) דרש(A,watch,F,20210810)
+first מצא(F,watch,20200602) הודיע_למשטרה(F,watch,20200602) בהקדם(F,watch,20200602) נודע_למשטרה(watch,20200602)
+then מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+
+# the value is stated without a date; it is put on the date of the question
+# the record does not say to whom A makes the offer, so no demand is written
+q02
+ask זכאי_לפדות(A,watch,המדינה,20201220)
+both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) מצא(F,watch,20200302) נטל(F,watch) שווי(1000,watch,20201220) נתגלה(A,watch,20201220)
+first הודיע_למשטרה(W,watch,20200410) נודע_למשטרה(watch,20200410)
+then הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+
+# the value is stated without a date; it is put on the date of the question
+q03
+ask זכאי_לפדות(A,watch,המדינה,20210810)
+both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) נטל(F,watch) שווי(1000,watch,20210810) נתגלה(A,watch,20210810) דרש(A,watch,המשטרה,20210810)
+first מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) מסר(F,watch,המשטרה,20200303)
+then מצא(F,watch,20191202) הודיע_למשטרה(F,watch,20191202) בהקדם(F,watch,20191202) נודע_למשטרה(watch,20191202) מסר(F,watch,המשטרה,20191203)
+
+# the value is stated without a date; it is put on the date of the question
+# the record does not say in what way the sale of 1 August 2020 was made, so it is not written as made in a reasonable way
+q04
+ask זכאי_לפדות(A,watch,B,20201220)
+both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) מיטלטלין(ring) בעלים_מקורי(A,ring) אבד(ring,A) נראה_שיצא_משליטה(ring,A) מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) מצא(F,ring,20200302) הודיע_למשטרה(F,ring,20200302) בהקדם(F,ring,20200302) נודע_למשטרה(ring,20200302) נטל(F,watch) נטל(F,ring) שווי(1000,watch,20201220) שווי(1000,ring,20201220) רכש_מאת(B,watch,F,20200801) רכש_מאת(B,ring,F,20200801) נתגלה(A,watch,20201220) דרש(A,watch,B,20201220) מכר(F,sale1,20200801) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(1000,money1,20200801)
+first נתן_תמורה(B,watch,F) מכירה_של(sale1,watch)
+then נתן_תמורה(B,ring,F) מכירה_של(sale1,ring)
+
+# the value is stated without a date; it is put on the date of the question
+# the record does not say in what way the sale of 1 August 2020 was made, so it is not written as made in a reasonable way
+q05
+ask זכאי_לפדות(A,watch,C,20201220)
+both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) נטל(F,watch) שווי(1000,watch,20201220) רכש_מאת(B,watch,F,20200801) רכש_מאת(C,watch,B,20200901) נתגלה(A,watch,20201220) דרש(A,watch,C,20201220)
+then נתן_תמורה(B,watch,F) מכירה_של(sale1,watch) מכר(F,sale1,20200801) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(1000,money1,20200801)
+
+# the value of 1000 held until 1 October 2020; it is written for two days in that time, 2 March and 2 July 2020
+q06
+ask מחיר_הפדיון(1000,watch,20201220)
+later מחיר_הפדיון(1500,watch,20201220)
+both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) נטל(F,watch) שווי(1000,watch,20200302) שווי(1000,watch,20200702) שווי(1500,watch,20201220) נתגלה(A,watch,20201220) דרש(A,watch,F,20201220)
+lacks the question: whether F must hand the watch over for the sum that A offers; there is no word for an offer of a sum, so the question put is whether the sum offered is the price of redemption on that day
+
+# the value at the time of the loss is put on the date of the find
+q07
+ask מחיר_הפדיון(600,watch,20201220)
+both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) נטל(F,watch) שווי(1000,watch,20200302) שווי(600,watch,20201220) נתגלה(A,watch,20201220) דרש(A,watch,F,20201220)
+first שווי(1000,watch,20200702)
+then שווי(2000,watch,20200702)
+lacks the question: whether F must hand the watch over for the sum that A offers; there is no word for an offer of a sum, so the question put is whether the sum offered is the price of redemption on that day
+
+# the value is stated without a date; it is put on the date of the find
+q08
+ask זכאי_לפדות(A,a-ring,F,20201220)
+both מיטלטלין(a-ring) בעלים_מקורי(A,a-ring) אבד(a-ring,A) נראה_שיצא_משליטה(a-ring,A) מיטלטלין(c-ring) בעלים_מקורי(C,c-ring) אבד(c-ring,C) נראה_שיצא_משליטה(c-ring,C) מצא(F,a-ring,20200302) הודיע_למשטרה(F,a-ring,20200302) בהקדם(F,a-ring,20200302) נודע_למשטרה(a-ring,20200302) מצא(F,c-ring,20200302) הודיע_למשטרה(F,c-ring,20200302) בהקדם(F,c-ring,20200302) נודע_למשטרה(c-ring,20200302) נטל(F,a-ring) נטל(F,c-ring) שווי(1000,a-ring,20200302) שווי(1000,c-ring,20200302) נתגלה(A,a-ring,20201220) דרש(A,a-ring,F,20201220)
+first שינוי_של_ממש(c-ring,20200901)
+then שינוי_של_ממש(a-ring,20200901)
+
+# the value is stated without a date; it is put on the date of the find
+# the record gives no date for the possible making of the coat; 1 September 2020 is chosen
+q09
+ask זכאי_לפדות(A,cloth,F,20201220)
+both מיטלטלין(cloth) בעלים_מקורי(A,cloth) אבד(cloth,A) נראה_שיצא_משליטה(cloth,A) מצא(F,cloth,20200302) הודיע_למשטרה(F,cloth,20200302) בהקדם(F,cloth,20200302) נודע_למשטרה(cloth,20200302) נטל(F,cloth) שווי(1000,cloth,20200302) נתגלה(A,cloth,20201220) דרש(A,cloth,F,20201220)
+first ?שינוי_של_ממש(cloth,20200901)
+
+# the value is stated without a date; it is put on the date of the question
+q10
+ask זכאי_לפדות(A,watch,F,20210810)
+both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) מיטלטלין(ring) בעלים_מקורי(A,ring) אבד(ring,A) נראה_שיצא_משליטה(ring,A) נטל(F,watch) נטל(G,ring) שווי(1000,watch,20210810) שווי(1000,ring,20210810) נתגלה(A,watch,20210810) דרש(A,watch,F,20210810) נתגלה(A,ring,20210810) דרש(A,ring,G,20210810)
+first מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) מצא(G,ring,20200602) הודיע_למשטרה(G,ring,20200602) בהקדם(G,ring,20200602) נודע_למשטרה(ring,20200602)
+then מצא(F,watch,20200602) הודיע_למשטרה(F,watch,20200602) בהקדם(F,watch,20200602) נודע_למשטרה(watch,20200602) מצא(G,ring,20200302) הודיע_למשטרה(G,ring,20200302) בהקדם(G,ring,20200302) נודע_למשטרה(ring,20200302)
+
+# half-shekel is the name of the sum of half a shekel
+q11
+ask זכאי_לפדות(A,pen,F,20210510)
+both מיטלטלין(pen) בעלים_מקורי(A,pen) אבד(pen,A) נראה_שיצא_משליטה(pen,A) נראה_שהתייאש(A,pen) נטל(F,pen) שווי(half-shekel,pen,20210510) נתגלה(A,pen,20210510) דרש(A,pen,F,20210510)
+first מצא(F,pen,20200302)
+then מצא(F,pen,20191202)
+
+# the value is stated without a date; it is put on the date of the question
+# notice of two days is read as a reasonable time in advance in both records; the record itself does not judge it
+q12
+ask רשאי_למכור(F,sale1,20200304)
+both מיטלטלין(crate) בעלים_מקורי(A,crate) אבד(crate,A) נראה_שיצא_משליטה(crate,A) מצא(F,crate,20200302) הודיע_למשטרה(F,crate,20200302) בהקדם(F,crate,20200302) נודע_למשטרה(crate,20200302) נטל(F,crate) שווי(200,crate,20200304) מכירה_של(sale1,crate) בדרך_סבירה(sale1) הודיע_מראש(F,sale1)
+first עלול_להתקלקל(crate) עלול_לאבד_משוויו(crate)
+
+# the value is stated without a date; it is put on the date of the question
+q13
+ask רשאי_למכור(F,sale1,20200401)
+both מיטלטלין(box) בעלים_מקורי(A,box) אבד(box,A) נראה_שיצא_משליטה(box,A) מצא(F,box,20200302) הודיע_למשטרה(F,box,20200302) בהקדם(F,box,20200302) נודע_למשטרה(box,20200302) נטל(F,box) שווי(1000,box,20200401) מכירה_של(sale1,box) בדרך_סבירה(sale1) הודיע_מראש(F,sale1)
+first עלול_לאבד_משוויו(box)
+
+# the value is stated without a date; it is put on the date of the question
+q14
+ask רשאי_למכור(F,sale1,20200401)
+both מיטלטלין(piano) בעלים_מקורי(A,piano) אבד(piano,A) נראה_שיצא_משליטה(piano,A) מצא(F,piano,20200302) הודיע_למשטרה(F,piano,20200302) בהקדם(F,piano,20200302) נודע_למשטרה(piano,20200302) נטל(F,piano) שווי(1000,piano,20200401) מכירה_של(sale1,piano) בדרך_סבירה(sale1) הודיע_מראש(F,sale1)
+first שמירתו_יקרה(piano)
+
+# the value is stated without a date; it is put on the date of the question
+q15
+ask רשאי_למכור(F,sale1,20200401)
+both מיטלטלין(tortoise) בעלים_מקורי(A,tortoise) אבד(tortoise,A) נראה_שיצא_משליטה(tortoise,A) מצא(F,tortoise,20200302) הודיע_למשטרה(F,tortoise,20200302) בהקדם(F,tortoise,20200302) נודע_למשטרה(tortoise,20200302) נטל(F,tortoise) שווי(1000,tortoise,20200401) מכירה_של(sale1,tortoise) בדרך_סבירה(sale1) הודיע_מראש(F,sale1)
+first בעל_חיים(tortoise)
+
+# the value is stated without a date; it is put on the date of the question
+q16
+ask רשאי_למכור(המשטרה,sale1,20200304)
+both מיטלטלין(fish) בעלים_מקורי(A,fish) אבד(fish,A) נראה_שיצא_משליטה(fish,A) מצא(F,fish,20200302) הודיע_למשטרה(F,fish,20200302) בהקדם(F,fish,20200302) נודע_למשטרה(fish,20200302) נטל(F,fish) שווי(200,fish,20200304) עלול_להתקלקל(fish) עלול_לאבד_משוויו(fish) מיטלטלין(strawberries) בעלים_מקורי(A,strawberries) אבד(strawberries,A) נראה_שיצא_משליטה(strawberries,A) מצא(F,strawberries,20200302) הודיע_למשטרה(F,strawberries,20200302) בהקדם(F,strawberries,20200302) נודע_למשטרה(strawberries,20200302) נטל(F,strawberries) שווי(200,strawberries,20200304) עלול_להתקלקל(strawberries) עלול_לאבד_משוויו(strawberries) מכירה_של(sale1,fish) בדרך_סבירה(sale1)
+first מסר(F,strawberries,המשטרה,20200302)
+then מסר(F,fish,המשטרה,20200302)
+
+q17
+ask רשאי_למכור(F,sale1,20200401)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) נראה_שיצא_משליטה(goat,A) בעל_חיים(goat) מצא(F,goat,20200302) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) נטל(F,goat) שווי(1000,goat,20200401) מכירה_של(sale1,goat) הודיע_מראש(F,sale1) מכר(F,sale1,20200401) פדיון_המכירה(money1,sale1) מיטלטלין(money1)
+first בדרך_סבירה(sale1) רכש_מאת(bidder,goat,F,20200401) נתן_תמורה(bidder,goat,F) שווי(1000,money1,20200401)
+then רכש_מאת(B,goat,F,20200401) נתן_תמורה(B,goat,F) שווי(50,money1,20200401)
+
+# the value is stated without a date; it is put on the date of the question
+q18
+ask רשאי_למכור(F,sale1,20200401)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) נראה_שיצא_משליטה(goat,A) בעל_חיים(goat) מצא(F,goat,20200302) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) נטל(F,goat) שווי(1000,goat,20200401) מכירה_של(sale1,goat) בדרך_סבירה(sale1)
+then הודיע_מראש(F,sale1)
+
+# the value is stated without a date; it is put on the date of the question
+# notice of one hour, with nothing urgent, is read as not being a reasonable time in advance, so it is left out of the first record
+q19
+ask רשאי_למכור(F,sale1,20200401)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) נראה_שיצא_משליטה(goat,A) בעל_חיים(goat) מצא(F,goat,20200302) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) נטל(F,goat) שווי(1000,goat,20200401) מכירה_של(sale1,goat) בדרך_סבירה(sale1)
+then הודיע_מראש(F,sale1)
+
+# the value is stated without a date; it is put on the date of the question
+q20
+ask רשאי_למכור(F,sale1,20200401)
+both מיטלטלין(white-goat) בעלים_מקורי(A,white-goat) אבד(white-goat,A) נראה_שיצא_משליטה(white-goat,A) בעל_חיים(white-goat) מצא(F,white-goat,20200302) הודיע_למשטרה(F,white-goat,20200302) בהקדם(F,white-goat,20200302) נודע_למשטרה(white-goat,20200302) נטל(F,white-goat) שווי(1000,white-goat,20200401) מיטלטלין(brown-goat) בעלים_מקורי(A,brown-goat) אבד(brown-goat,A) נראה_שיצא_משליטה(brown-goat,A) בעל_חיים(brown-goat) מצא(F,brown-goat,20200302) הודיע_למשטרה(F,brown-goat,20200302) בהקדם(F,brown-goat,20200302) נודע_למשטרה(brown-goat,20200302) נטל(F,brown-goat) שווי(1000,brown-goat,20200401) מכירה_של(sale1,white-goat) מכירה_של(sale2,brown-goat) בדרך_סבירה(sale1) הודיע_מראש(F,sale1) הודיע_מראש(F,sale2)
+first דרש(המשטרה,brown-goat,F,20200320)
+then דרש(המשטרה,white-goat,F,20200320)
+
+# the value is stated without a date; it is put on the date of the question
+q21
+ask רשאי_למכור(F,sale1,20200810)
+both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) נטל(F,watch) שווי(1000,watch,20200810) מכירה_של(sale1,watch) בדרך_סבירה(sale1)
+first מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
+then מצא(F,watch,20200602) הודיע_למשטרה(F,watch,20200602) בהקדם(F,watch,20200602) נודע_למשטרה(watch,20200602)
+
+q22
+ask חייב_להשיב(F,money1,A,20200520)
+later חייב_להשיב(F,money1,A,20200920)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) נראה_שיצא_משליטה(goat,A) בעל_חיים(goat) מצא(F,goat,20200302) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) נטל(F,goat) שווי(1000,goat,20200401) מכירה_של(sale1,goat) בדרך_סבירה(sale1) מכר(F,sale1,20200401) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(1000,money1,20200401) רכש_מאת(B,goat,F,20200401) נתן_תמורה(B,goat,F) הודיע_מראש(F,sale1)
+first נתגלה(A,goat,20200520)
+then נתגלה(A,goat,20200920)
+lacks the question: whether F must hand the sale money over to A without payment; the nearest question is whether F must return it or promptly notify the police, and it does not mention payment
+
+q23
+ask חייב_להשיב(F,money1,A,20200520)
+both מיטלטלין(white-goat) בעלים_מקורי(A,white-goat) אבד(white-goat,A) נראה_שיצא_משליטה(white-goat,A) בעל_חיים(white-goat) מצא(F,white-goat,20200302) הודיע_למשטרה(F,white-goat,20200302) בהקדם(F,white-goat,20200302) נודע_למשטרה(white-goat,20200302) נטל(F,white-goat) שווי(1000,white-goat,20200401) מכירה_של(sale1,white-goat) הודיע_מראש(F,sale1) נתגלה(A,white-goat,20200520) מיטלטלין(brown-goat) בעלים_מקורי(C,brown-goat) אבד(brown-goat,C) נראה_שיצא_משליטה(brown-goat,C) בעל_חיים(brown-goat) מצא(F,brown-goat,20200302) הודיע_למשטרה(F,brown-goat,20200302) בהקדם(F,brown-goat,20200302) נודע_למשטרה(brown-goat,20200302) נטל(F,brown-goat) שווי(1000,brown-goat,20200401) מכירה_של(sale2,brown-goat) הודיע_מראש(F,sale2) נתגלה(C,brown-goat,20200520) מיטלטלין(money1) שווי(1000,money1,20200401)
+first בדרך_סבירה(sale1) מכר(F,sale1,20200401) פדיון_המכירה(money1,sale1) רכש_מאת(B,white-goat,F,20200401) נתן_תמורה(B,white-goat,F)
+then בדרך_סבירה(sale2) מכר(F,sale2,20200401) פדיון_המכירה(money1,sale2) רכש_מאת(B,brown-goat,F,20200401) נתן_תמורה(B,brown-goat,F)
+lacks the question: whether F must hand the sale money over to A; the nearest question is whether F must return it or promptly notify the police
+
+# the value is stated without a date; it is put on the date of the question
+# in the second record sale1 is only the sale of which F told the police; it was not carried out
+q24
+ask זכאי_לפדות(A,goat,B,20201220)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) נראה_שיצא_משליטה(goat,A) בעל_חיים(goat) מצא(F,goat,20200302) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) נטל(F,goat) שווי(1000,goat,20201220) מכירה_של(sale1,goat) הודיע_מראש(F,sale1) נתגלה(A,goat,20201220) דרש(A,goat,B,20201220)
+first בדרך_סבירה(sale1) מכר(F,sale1,20200401) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(1000,money1,20200401) רכש_מאת(B,goat,F,20200401) נתן_תמורה(B,goat,F)
+then רכש_מאת(B,goat,F,20200801)
+
+q25
+ask במקום(money1,goat,20200520)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) נראה_שיצא_משליטה(goat,A) בעל_חיים(goat) מצא(F,goat,20200302) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) נטל(F,goat) שווי(1000,goat,20200401) מכירה_של(sale1,goat) בדרך_סבירה(sale1) מכר(F,sale1,20200401) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(1000,money1,20200401) רכש_מאת(B,goat,F,20200401) נתן_תמורה(B,goat,F) נתגלה(A,goat,20200520)
+then הודיע_מראש(F,sale1)
+
+q26
+ask בעלים_לפי_4(F,money1,20201020)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) נראה_שיצא_משליטה(goat,A) בעל_חיים(goat) מצא(F,goat,20200302) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) נטל(F,goat) שווי(1000,goat,20200401) מסר(F,goat,המשטרה,20200303) מכירה_של(sale1,goat) בדרך_סבירה(sale1) מכר(המשטרה,sale1,20200401) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(1000,money1,20200401) רכש_מאת(buyer,goat,המשטרה,20200401) נתן_תמורה(buyer,goat,המשטרה)
+first דרש(F,money1,המשטרה,20200801)
+then דרש(F,money1,המשטרה,20201010)
+
+# the value is stated without a date; it is put on the date of the question
+q27
+ask חייב_להשיב(H,suitcase,A,20200610)
+both מיטלטלין(suitcase) בעלים_מקורי(A,suitcase) שווי(1000,suitcase,20200610) מתאכסנים(hotel) בעל_המוסד(H,hotel)
+first הושאר(suitcase,hotel,20200301)
+then הושאר(suitcase,hotel,20200420)
+
+# the value is stated without a date; it is put on the date of the question
+# the deposit is written only as a deposit, not also as leaving the thing in the hotel
+q28
+ask חייב_להשיב(H,suitcase,A,20200610)
+both מיטלטלין(suitcase) בעלים_מקורי(A,suitcase) שווי(1000,suitcase,20200610) מתאכסנים(hotel) בעל_המוסד(H,hotel)
+first הופקד_עד(suitcase,hotel,20200501)
+then הופקד_עד(suitcase,hotel,20200301)
+
+# the value is stated without a date; it is put on the date of the question
+# H knows who A is, without a date; A is written as discovered on the day on which the thing was left
+# in the second record H is written as the proprietor of the house in which H lives; one evening of A there is not read as a place that people visit
+q29
+ask חייב_להשיב(H,radio,A,20200610)
+both מיטלטלין(radio) בעלים_מקורי(A,radio) שווי(1000,radio,20200610) נתגלה(A,radio,20200301)
+first מאושפזים(hospital) בעל_המוסד(H,hospital) הושאר(radio,hospital,20200301)
+then בעל_המוסד(H,house) הושאר(radio,house,20200301)
+
+# the value is stated without a date; it is put on the date of the question
+# H knows who A is, without a date; A is written as discovered on the day on which the thing was left
+q30
+ask חייב_להשיב(H,easel,A,20200610)
+both מיטלטלין(easel) בעלים_מקורי(A,easel) שווי(1000,easel,20200610) נתגלה(A,easel,20200301) מבקרים(museum) בעל_המוסד(H,museum) בעל_המוסד(H,store)
+first הושאר(easel,museum,20200301)
+then הושאר(easel,store,20200301)
+
+# the value is stated without a date; it is put on the date of the question
+# H knows who A is, without a date; A is written as discovered on the day on which the thing was left
+# a camping ground where people sleep in their own tents is read as similar to a place where people lodge
+q31
+ask חייב_להשיב(H,tent,A,20200610)
+both מיטלטלין(tent) בעלים_מקורי(A,tent) שווי(1000,tent,20200610) נתגלה(A,tent,20200301)
+first מקום_כיוצא_באלה(campground) בעל_המוסד(H,campground) הושאר(tent,campground,20200301)
+then בעל_המוסד(H,field) הושאר(tent,field,20200301)
+lacks in the second record, that A stored the tent with H's leave
+
+# the value is stated without a date; it is put on the date of the question
+# treated as a lost thing that H has found is put as H being its finder as of that day
+q32
+ask מוצא(H,a-suitcase,20200610)
+both מיטלטלין(a-suitcase) בעלים_מקורי(A,a-suitcase) שווי(1000,a-suitcase,20200610) הושאר(a-suitcase,hotel,20200301) מיטלטלין(c-suitcase) בעלים_מקורי(C,c-suitcase) שווי(1000,c-suitcase,20200610) הושאר(c-suitcase,hotel,20200301) מתאכסנים(hotel) בעל_המוסד(H,hotel)
+first דרש(C,c-suitcase,H,20200401)
+then דרש(A,a-suitcase,H,20200401)
+
+# the value is stated without a date; it is put on the date of the question
+# 3 May 2020 is read as prompt, although the thing was left there earlier; the record itself does not judge it
+q33
+ask בעלים_לפי_4(H,suitcase,20201220)
+both מיטלטלין(suitcase) בעלים_מקורי(A,suitcase) שווי(1000,suitcase,20201220) מתאכסנים(hotel) הושאר(suitcase,hotel,20200301) הודיע_למשטרה(W,suitcase,20200503) בהקדם(W,suitcase,20200503) נודע_למשטרה(suitcase,20200503)
+first בעל_המוסד(H,hotel) הודיע_למשטרה(H,suitcase,20200503) בהקדם(H,suitcase,20200503)
+then בעל_המוסד(W,hotel)
+lacks acting on behalf of another: in the first record the notice that W gave for the owner is written as a notice by H too
+
+# the value is stated without a date; it is put on the date of the question
+# both 5 March and 3 May 2020 are read as prompt, although the thing was left there on 1 March; the record itself does not judge it
+q34
+ask בעלים_לפי_4(H,suitcase,20200820)
+both מיטלטלין(suitcase) בעלים_מקורי(A,suitcase) שווי(1000,suitcase,20200820) מתאכסנים(hotel) בעל_המוסד(H,hotel) הושאר(suitcase,hotel,20200301)
+first הודיע_למשטרה(H,suitcase,20200305) בהקדם(H,suitcase,20200305) נודע_למשטרה(suitcase,20200305)
+then הודיע_למשטרה(H,suitcase,20200503) בהקדם(H,suitcase,20200503) נודע_למשטרה(suitcase,20200503)
+
+# the value is stated without a date; it is put on the date of the question
+# the deposit is written only as a deposit, not also as leaving the thing in the hotel
+# 3 May 2020 is read as prompt, although the thing was left there earlier; the record itself does not judge it
+q35
+ask חייב_להשיב(H,a-suitcase,A,20201220)
+both מיטלטלין(a-suitcase) בעלים_מקורי(A,a-suitcase) שווי(1000,a-suitcase,20201220) הופקד_עד(a-suitcase,hotel,20200301) הודיע_למשטרה(H,a-suitcase,20200503) בהקדם(H,a-suitcase,20200503) נודע_למשטרה(a-suitcase,20200503) מיטלטלין(c-suitcase) בעלים_מקורי(C,c-suitcase) שווי(1000,c-suitcase,20201220) הופקד_עד(c-suitcase,hotel,20200301) הודיע_למשטרה(H,c-suitcase,20200503) בהקדם(H,c-suitcase,20200503) נודע_למשטרה(c-suitcase,20200503) מתאכסנים(hotel) בעל_המוסד(H,hotel) נתגלה(A,a-suitcase,20201220) דרש(A,a-suitcase,H,20201220)
+first תנאי_הפקדה_אחרים(c-suitcase)
+then תנאי_הפקדה_אחרים(a-suitcase)
+lacks what the other terms say (to keep the thing for two years and to return it free of charge), and a duty to return that rests on those terms
+lacks the question: whether H must hand A's suitcase over to A without payment; the nearest question is whether H must return it or promptly notify the police, and it does not mention payment
+
+# the value is stated without a date; it is put on the date of the question
+# the deposit is written only as a deposit, not also as leaving the thing in the hotel
+q36
+ask רשאי_למכור(H,sale1,20200410)
+both מיטלטלין(suitcase) בעלים_מקורי(A,suitcase) שווי(1000,suitcase,20200410) מתאכסנים(hotel) בעל_המוסד(H,hotel) הופקד_עד(suitcase,hotel,20200301) מכירה_של(sale1,suitcase) בדרך_סבירה(sale1)
+first תנאי_הפקדה_אחרים(suitcase)
+lacks what the other terms say: A agreed that the hotel may sell the suitcase two weeks after the period of deposit and hold the money for A
+
+# 3 May 2020 is read as prompt, although the thing was left there earlier; the record itself does not judge it
+q37
+ask חייב_להשיב(H,money1,A,20200710)
+later חייב_להשיב(H,money1,A,20201210)
+both מיטלטלין(dog) בעלים_מקורי(A,dog) בעל_חיים(dog) שווי(900,dog,20200601) מתאכסנים(hotel) בעל_המוסד(H,hotel) הושאר(dog,hotel,20200301) הודיע_למשטרה(H,dog,20200503) בהקדם(H,dog,20200503) נודע_למשטרה(dog,20200503) מכירה_של(sale1,dog) בדרך_סבירה(sale1) הודיע_מראש(H,sale1) מכר(H,sale1,20200601) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(900,money1,20200601) רכש_מאת(B,dog,H,20200601) נתן_תמורה(B,dog,H)
+first נתגלה(A,dog,20200710) דרש(A,dog,H,20200710)
+then נתגלה(A,dog,20201210) דרש(A,dog,H,20201210)
+lacks the question: whether H must hand the sale money over to A without payment; the nearest question is whether H must return it or promptly notify the police, and it does not mention payment
+
+# the value is stated without a date; it is put on the date of the question
+# 20 March 2020 is read as prompt in both records, although the thing was left there earlier; the record itself does not judge it
+q38
+ask רשאי_למכור(H,sale1,20200410)
+both מיטלטלין(dog) בעלים_מקורי(A,dog) בעל_חיים(dog) שווי(900,dog,20200410) מתאכסנים(hotel) בעל_המוסד(H,hotel) הודיע_למשטרה(H,dog,20200320) בהקדם(H,dog,20200320) נודע_למשטרה(dog,20200320) מכירה_של(sale1,dog) בדרך_סבירה(sale1) הודיע_מראש(H,sale1)
+first הושאר(dog,hotel,20200301)
+then הושאר(dog,hotel,20200101)
+
+# the value is stated without a date; it is put on the date of the question
+# the rented room is in the house of L and is written as premises of L
+# in the second record L knows M as the owner, without a date; it is put on the date of the find
+q39
+ask חייב_להשיב(L,trunk,M,20200410)
+both מיטלטלין(trunk) בעלים_מקורי(M,trunk) שווי(1000,trunk,20200410) מצא(L,trunk,20200302) נטל(L,trunk) מצא_ברשות(L,trunk,L) אפוטרופוס_כללי(AG) מוסמך_לקבל(AG,trunk)
+first נעלמו_עקבותיו(M)
+then נתגלה(M,trunk,20200302)
+lacks in the second record, that M asked L to keep the trunk for a year, so that L holds it by agreement
+lacks the question: whether L must tell the police; the nearest question is whether L must return the thing or promptly notify the police
+
+# the value is stated without a date; it is put on the date of the question
+# the rented room is in the house of L and is written as premises of L
+# in the second record L knows S as the heir, without a date; it is put on the date of the find
+q40
+ask חייב_להשיב(L,trunk,D,20200410)
+later חייב_להשיב(L,trunk,D,20200410) or חייב_להשיב(L,trunk,S,20200410)
+both מיטלטלין(trunk) בעלים_מקורי(D,trunk) שווי(1000,trunk,20200410) מצא(L,trunk,20200302) נטל(L,trunk) מצא_ברשות(L,trunk,L) נפטר(D) אפוטרופוס_כללי(AG) מוסמך_לקבל(AG,trunk)
+first יורשיו_אינם_ידועים(D)
+then זכאי_להחזיק(S,trunk) נתגלה(S,trunk,20200302)
+lacks in the second record, that S became the owner by inheritance; S is written as entitled to hold the trunk
+lacks in the second record, that S asked L to keep the trunk for a year, so that L holds it by agreement
+lacks the question: whether L must tell the police; the nearest question is whether L must return the thing or promptly notify the police
+
+# the value is stated without a date; it is put on the date of the question
+# the rented room is in the house of L and is written as premises of L
+q41
+ask חייב_להשיב(L,m-trunk,M,20200410)
+both מיטלטלין(m-trunk) בעלים_מקורי(M,m-trunk) שווי(1000,m-trunk,20200410) מצא(L,m-trunk,20200302) נטל(L,m-trunk) מצא_ברשות(L,m-trunk,L) מיטלטלין(d-trunk) בעלים_מקורי(D,d-trunk) שווי(1000,d-trunk,20200410) מצא(L,d-trunk,20200302) נטל(L,d-trunk) מצא_ברשות(L,d-trunk,L) נעלמו_עקבותיו(M) נפטר(D) יורשיו_אינם_ידועים(D) אפוטרופוס_כללי(AG) מוסמך_לקבל(AG,m-trunk) מוסמך_לקבל(AG,d-trunk)
+first קיבל_לידו(AG,d-trunk)
+then קיבל_לידו(AG,m-trunk)
+lacks the question: whether L must tell the police; the nearest question is whether L must return the thing or promptly notify the police
+
+# the value is stated without a date; it is put on the date of the question
+# the rented room is in the house of L and is written as premises of L
+q42
+ask חייב_להשיב(L,trunk,M,20200410)
+both מיטלטלין(trunk) בעלים_מקורי(M,trunk) שווי(1000,trunk,20200410) מצא(L,trunk,20200302) נטל(L,trunk) מצא_ברשות(L,trunk,L) נעלמו_עקבותיו(M) אפוטרופוס_כללי(AG)
+first מוסמך_לקבל(G,trunk) קיבל_לידו(G,trunk)
+lacks the question: whether L must tell the police; the nearest question is whether L must return the thing or promptly notify the police
+
+# the value is stated without a date; it is put on the date of the question
+# the rented room is in the house of L and is written as premises of L
+# L knows that the trunk is M's, without a date; it is put on the date of the find
+q43
+ask בעלים_לפי_4(L,trunk,20201220)
+both מיטלטלין(trunk) בעלים_מקורי(M,trunk) שווי(1000,trunk,20201220) נטל(L,trunk) מצא_ברשות(L,trunk,L) נעלמו_עקבותיו(M) אפוטרופוס_כללי(AG) מוסמך_לקבל(AG,trunk)
+first מצא(L,trunk,20201102) הודיע_למשטרה(L,trunk,20201102) בהקדם(L,trunk,20201102) נודע_למשטרה(trunk,20201102) נתגלה(M,trunk,20201102)
+then מצא(L,trunk,20191102) הודיע_למשטרה(L,trunk,20191102) בהקדם(L,trunk,20191102) נודע_למשטרה(trunk,20191102) נתגלה(M,trunk,20191102)
+lacks the difference between knowing whose the thing is and the owner being found: L knows that the trunk is M's, but M cannot be traced; it is written as M being discovered as the owner
+
+# the value is stated without a date; it is put on the date of the question
+# in the second record L knows M as the owner, without a date; it is put on the date of the find
+q44
+ask רשאי_למכור(L,sale1,20200410)
+both מיטלטלין(goat) בעלים_מקורי(M,goat) בעל_חיים(goat) שווי(1000,goat,20200410) מצא(L,goat,20200302) הודיע_למשטרה(L,goat,20200302) בהקדם(L,goat,20200302) נודע_למשטרה(goat,20200302) נטל(L,goat) מצא_ברשות(L,goat,M) מכירה_של(sale1,goat) בדרך_סבירה(sale1) הודיע_מראש(L,sale1) אפוטרופוס_כללי(AG) מוסמך_לקבל(AG,goat)
+first נעלמו_עקבותיו(M)
+then נתגלה(M,goat,20200302)
+lacks in the second record, that M asked L to look after the goat until M comes home, so that L holds it by agreement
+
+# the value is stated without a date; it is put on the date of the question
+# 3 May 2020 is read as prompt, although the thing was left there earlier; the record itself does not judge it
+q45
+ask בעלים_לפי_4(H,suitcase,20201220)
+both מיטלטלין(suitcase) בעלים_מקורי(M,suitcase) שווי(1000,suitcase,20201220) מתאכסנים(hotel) בעל_המוסד(H,hotel) הושאר(suitcase,hotel,20200301) הודיע_למשטרה(H,suitcase,20200503) בהקדם(H,suitcase,20200503) נודע_למשטרה(suitcase,20200503) אפוטרופוס_כללי(AG) מוסמך_לקבל(AG,suitcase)
+first נעלמו_עקבותיו(M)
+
+# the value is stated without a date; it is put on the date of the question
+# the rented room is in the house of L and is written as premises of L
+q46
+ask חייב_להשיב(L,trunk,M,20200410)
+both מיטלטלין(trunk) בעלים_מקורי(M,trunk) שווי(1000,trunk,20200410) מצא(L,trunk,20200302) נטל(L,trunk) מצא_ברשות(L,trunk,L) נעלמו_עקבותיו(M) אפוטרופוס_כללי(AG) מוסמך_לקבל(AG,trunk)
+first ?קיבל_לידו(AG,trunk)
+lacks the question: whether L must tell the police; the nearest question is whether L must return the thing or promptly notify the police
+
+# the value is stated without a date; it is put on the date of the question
+q47
+ask בעלים_לפי_4(F,dog,20201220)
+both מיטלטלין(dog) בעלים_מקורי(A,dog) אבד(dog,A) נראה_שיצא_משליטה(dog,A) בעל_חיים(dog) מצא(F,dog,20200302) הודיע_למשטרה(F,dog,20200302) בהקדם(F,dog,20200302) נודע_למשטרה(dog,20200302) נטל(F,dog) שווי(900,dog,20201220) מיטלטלין(calf) בעלים_מקורי(A,calf) אבד(calf,A) נראה_שיצא_משליטה(calf,A) בעל_חיים(calf) מצא(F,calf,20200302) הודיע_למשטרה(F,calf,20200302) בהקדם(F,calf,20200302) נודע_למשטרה(calf,20200302) נטל(F,calf) שווי(900,calf,20201220)
+first דין_מיוחד(dog,בעלות)
+then דין_מיוחד(calf,בעלות)
+
+# the value is stated without a date; it is put on the date of the question
+q48
+ask חייב_להשיב(F,dog,A,20200410)
+both מיטלטלין(dog) בעלים_מקורי(A,dog) אבד(dog,A) נראה_שיצא_משליטה(dog,A) בעל_חיים(dog) מצא(F,dog,20200302) נטל(F,dog) שווי(900,dog,20200410)
+first דין_מיוחד(dog,מכירה)
+then דין_מיוחד(dog,השבה)
+lacks a matter for the duty to report a find alone: the other statute of the second record replaces only the report to the police, and it is written as a special provision on return
+lacks the question: whether F must tell the police; the nearest question is whether F must return the thing or promptly notify the police

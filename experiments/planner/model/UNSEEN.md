@@ -22,3 +22,28 @@ annotator, sample or test of this experiment had used it.
 * The first score counts. It is recorded below before any repair, and
   each repair says what was wrong.
 * Cases are not edited to fit.
+
+## The first score
+
+The first draft gave the expected answers in 92 of 100 pairs. `p17` counts
+as right: its question could only be put the other way round. In all
+twelve disputed pairs the draft gave one of the two readings.
+
+| Pairs | What was wrong |
+| --- | --- |
+| `p07`, `p08`, `p09` | One mistake. The duty to return or notify never ended when the police were told. |
+| `q21` | A finder who has become the owner may sell. The rules knew only the sales that section 6 allows. |
+| `q26` | A demand for the money from a sale was not a demand for the thing it replaced. |
+| `q32` | “Is the finder as of a date” was meant as the day they became the finder. The translator took it for any later day. The words were at fault. |
+| `q35`, `q36` | They turn on what the parties to a deposit agreed. Section 7(b) leaves that alone, and the model only knows that they agreed on something else. |
+
+No miss was about two people, things or events taken for one another,
+although a third of the pairs try that.
+
+**The engine was too small for 22 records.** It lists all combinations of
+the members of a rule, and the draft had rules with four dates each. Of
+the first records of the 100 pairs it refused 22 as too large. The score
+therefore comes from `tables.mjs`, which joins the facts instead.
+
+**Printing:** all 27 definitions could be printed in Hebrew with the grammar as
+it was, and 26 in English. One pair of English duties had the same words.

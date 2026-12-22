@@ -513,6 +513,17 @@ What this changed in the design:
   no drafter would write. A whole law is now numbered, and the
   commencement rule lists the rules that depend on it. The check reads
   the numbered page as one text, so moving the condition loses nothing.
+* **A definition should look like one.** “The vehicle is a used vehicle
+  as defined in section 1 if …” states the rule and hides what it is for.
+  Its uses repeated “as defined in section 1”, which the statute never
+  does. Terms are now defined once in the statute's form and then used.
+  A list of conditions that another provision imposes is printed as that
+  list, not as “all the conditions were met if all of these hold”.
+* **Show which words the program did not write.** In the used-car law,
+  about 90% of the letters come from phrases written in advance. The
+  check covers what joins them. The page now shows each rule beside its
+  sentence with those phrases marked, so a phrase that says more than
+  its rule can be seen.
 * **Compiling is not reviewing.** The words were compiled again for each
   edition, and their fingerprints with them, so a changed unit or a
   permission turned prohibition went unnoticed. A lock beside the words

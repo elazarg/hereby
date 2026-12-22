@@ -53,6 +53,9 @@ function changed(a,b) {
   return [lines(a,paint(x)),lines(b,paint(y))];
 }
 
+// The declarations that a rule names.
+const called=x=>Array.isArray(x)?[...(x[0]==='call'?[x[1]]:[]),...x.flatMap(called)]:[];
+
 // --- 1. One rule at each stage ------------------------------------------
 const stage='שמירה_במוסך',source=car.law.split('\n'),at=source.findIndex(l=>l.startsWith('הגדרה '+stage+'('));
 const bare=language=>{const p=planner(car.doc,{},language);return p.print(p.provision(car.doc.relations.find(r=>r.name===stage)))};
@@ -60,7 +63,7 @@ const stages={
   law:quote(car,'(א) מוסך ישמור מידע על רכב שתוקן או טופל בו למשך שבע שנים מיום התיקון או הטיפול או מיום שהמידע הגיע לידיו.'),
   code:'<pre dir="rtl">'+esc(source.slice(at,at+2).join('\n'))+'</pre>',
   bare:both(lines(bare('he')),lines(bare('en'))),
-  words:both(...['he','en'].map(l=>{const p=planner(car.doc,car.record,l),r=car.doc.relations.find(r=>r.name===stage),needs=p.shared(car.doc.relations)(r);assert.equal(needs.length,1);return lines(p.print(p.provision(p.without(r,needs))))}))};
+  words:both(...['he','en'].map(l=>{const p=planner(car.doc,car.record,l),r=car.doc.relations.find(r=>r.name===stage),needs=p.shared(car.doc.relations)(r);assert.equal(needs.length,1);return lines(p.print(p.provision(p.without(r,needs))),x=>p.authored(x,[r.name,...called(r.clauses.map(c=>c.body))]).map(y=>y.own?'<span class="own">'+esc(y.t)+'</span>':esc(y.t)).join(''))}))};
 
 // --- 2. A whole law -----------------------------------------------------
 const marks=[...car.text.matchAll(/^(\d+)\. (.*)$/gmu)],english=['Definitions','Entitlement to information on a used vehicle','Duty to keep information','Proper disclosure','Penalties','Stating the kilometres on the vehicle licence','Implementation and regulations','Other laws preserved','Commencement'];
@@ -82,13 +85,22 @@ const linked=(r,l)=>{
     return target&&target!==String(n)?'<a href="#'+l+'-'+target+'">'+t+'</a>':t;
   });
 };
+// How each sentence was made: the rule, and the words somebody wrote for it.
+const letters=s=>(s.match(/\p{L}/gu)??[]).length,tally={he:[0,0],en:[0,0]};
+const shown=(p,names,l,count)=>t=>p.authored(t,names).map(x=>{if(count){tally[l][1]+=letters(x.t);if(x.own)tally[l][0]+=letters(x.t)}return x.own?'<span class="own">'+esc(x.t)+'</span>':esc(x.t)}).join('');
+const codeOf=r=>{const at=source.findIndex(l=>l.startsWith('הגדרה '+r.name+'('));assert(at>=0,r.name);let end=at+1;while(/^\s/.test(source[end]??''))end++;return source.slice(at,end).join('\n')};
+const how=(r,l)=>{
+  const p=planners[l],e=books[l].entries[ordered.indexOf(r)],names=[r.name,...called(r.clauses.map(c=>c.body))];
+  return '<details class="how"><summary>'+(l==='he'?'איך נוצר המשפט':'How this was made')+'</summary><h4>'+(l==='he'?'הכלל':'The rule')+'</h4><pre lang="he-x-code" dir="rtl">'+esc(codeOf(r))+'</pre><h4>'+
+    (l==='he'?'המשפט. המילים המסומנות נכתבו מראש לחוק הזה':'The sentence. Shaded words were written in advance for this law')+'</h4>'+lines(p.print(e.provision),shown(p,names,l,true))+'</details>';
+};
 const whole=marks.map((m,i)=>{
   const rules=ordered.filter(r=>section(r)===m[1]);
   const cite=(r,l)=>{
     const needs=books[l].entries[ordered.indexOf(r)].needs.map(n=>ordered.findIndex(o=>o.name===n)+1);
     return '<small>§ '+esc(r.clauses[0].label.split(' ')[0])+needs.map(n=>' · <a href="'+place(l,n)+'">'+(l==='he'?'בכפוף לכלל ':'subject to rule ')+n+'</a>').join('')+'</small>';
   };
-  const print=l=>rules.map(r=>'<div class="one" id="'+l+'-'+car.doc.relations.indexOf(r)+'">'+linked(r,l)+cite(r,l)+'</div>').join('')||(l==='he'?'<p class="none">הקנס שבסעיף זה מנוסח יחד עם סעיף 4.</p>':'<p class="none">The fine in this section is printed with section 4.</p>');
+  const print=l=>rules.map(r=>'<div class="one" id="'+l+'-'+car.doc.relations.indexOf(r)+'">'+linked(r,l)+cite(r,l)+how(r,l)+'</div>').join('')||(l==='he'?'<p class="none">הקנס שבסעיף זה מנוסח יחד עם סעיף 4.</p>':'<p class="none">The fine in this section is printed with section 4.</p>');
   return '<section class="pair"><h3>'+label(m[1]+'. '+esc(m[2]),m[1]+'. '+english[i])+'</h3><div>'+enacted(car.text.slice(m.index+m[0].length,marks[i+1]?.index))+'</div><div>'+both(print('he'),print('en'))+'</div></section>';
 }).join('');
 
@@ -173,7 +185,8 @@ const findings=[
   finding({he:'אזעקת שווא',en:'False alarm'},sign,'(2) ימסור הודעה, מיד כשנודע לו על פגיעה בשליטתו באמצעי החתימה, לכל מי שסביר שיסתמך על חתימתו האלקטרונית עקב קשרים שגרתיים ביניהם, ולכל מי שידוע לו כי קרוב לודאי שיסתמך על חתימתו האלקטרונית.','Our translation: “(2) shall give notice, immediately on learning that control of the signature device was compromised, to anyone likely to rely on the owner’s electronic signature because of their regular dealings, and to anyone the owner knows is almost certain to rely on it.”','פטור_בעל',
     {he:'נראה היה שהכלל דורש הודעה גם כשדבר לא קרה. הוא לא. כלל אחר בספר קובע למי צריך להודיע, ורק אחרי שנודע לבעלים על הפגיעה. לכן צריך לקרוא גם את הכללים שהמשפט נשען עליהם.',en:'The rule seemed to demand notice even when nothing had happened. It does not. Another rule in the book says who must be notified, and only once the owner has learned of the problem. So check the rules a sentence relies on as well.'})].join('');
 
-const fill={stages,whole,quiz,numbered:both('<div class="two">'+numbered('he').join('')+'</div>','<div class="two">'+numbered('en').join('')+'</div>'),plain:both(plain('he'),plain('en')),
+const share=Object.fromEntries(['he','en'].map(l=>[l,String(Math.round(100*tally[l][0]/tally[l][1]))]));console.log('written in advance, % of letters',share);
+const fill={share,stages,whole,quiz,numbered:both('<div class="two">'+numbered('he').join('')+'</div>','<div class="two">'+numbered('en').join('')+'</div>'),plain:both(plain('he'),plain('en')),
   collisions:collisions.map(x=>'<article class="finding"><h3>'+label(x.name.he,x.name.en)+'</h3>'+both('<p>'+x.note.he+'</p>'+x.rows.he,'<p>'+x.note.en+'</p>'+x.rows.en)+'</article>').join(''),archery,findings};
 mkdirSync(out,{recursive:true});
 const page=read(here+'site/page.html').replace(/\{\{([\w.]+)\}\}/g,(_,k)=>{const v=k.split('.').reduce((o,x)=>o?.[x],fill);assert(typeof v==='string',k);return v});

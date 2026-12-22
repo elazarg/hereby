@@ -42,6 +42,21 @@ say נעילה | prohibition | he (subject 0) להעביר את {1} | en be tran
   The program names the case only when a rule compares two. If every phrase would start with
   the same "in this case", use `context` in all of them, and the words then describe the facts:
   `say רכש | event | context 1 | he הקונה רכש את הרכב; הקונה לא רכש את הרכב`.
+* `definition`, `term` and `requirements` print a rule as a list of terms
+  prints it, not as “X is a Y if”. Use `definition` when the statute
+  defines the term (quote it) and `term` for a term these rules made up.
+  Write the term, what kind of thing it is, and who or what is tested
+  when that is not a field:
+  `say רכב_משומש | definition | en a used vehicle; a vehicle; the vehicle`
+  gives “used vehicle” means a vehicle that …, and “the vehicle is a used
+  vehicle” in other rules. Leave the kind empty if the conditions are
+  things themselves (`information`; ; the item concerned).
+  `requirements` is for a list of conditions that another provision
+  imposes: `en the conditions in section 4(a)`.
+* A third form after the words and their denial is the condition said of
+  a thing just named: `en a licence was issued for the vehicle; no licence
+  was issued for the vehicle; for which a licence was issued`. Definitions
+  use it. Without it the program writes “that …” when it can.
 * `(about הקונה)` before the words names a subject that is not a field:
   `he (about הקונה) רכש את הרכב; לא רכש את הרכב`. Two conditions in a row
   about the same person then name that person once.

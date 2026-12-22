@@ -11,6 +11,9 @@ const by=(g,m,f,n=m)=>g==='f'?f:g==='n'?n:m;
 
 const nth=i=>['first','second','third','fourth','fifth','sixth','seventh','eighth'][i]??(i+1)+(['th','st','nd','rd'][Math.floor((i+1)%100/10)===1?0:(i+1)%10]??'th');
 export const english={
+  // A term is written once. Its definition and its uses are built from it.
+  define:{statute:'“{t}” means ',ours:'in these rules, “{t}” means ',name:s=>s.replace(/^(?:an?|the) /u,''),rel:'that ',and:' and ',or:' or ',which:()=>' for which ',are:'{x} are:'},
+  isa:(t)=>['is '+t,'is not '+t],allmet:x=>[x+' are met',x+' are not all met'],
   // What one statement of a shared condition says about the rules it governs.
   govern:{to:' to ',and:' and ',then:['Only then does rule {n} apply.','Only then do rules {n} apply.'],when:['Rule {n} applies only if ','Rules {n} apply only if ']},
   which:', which ',
@@ -46,6 +49,8 @@ export const english={
 };
 const ordinals=[['הראשון','הראשונה'],['השני','השנייה'],['השלישי','השלישית'],['הרביעי','הרביעית'],['החמישי','החמישית'],['השישי','השישית'],['השביעי','השביעית'],['השמיני','השמינית']];
 export const hebrew={
+  define:{statute:'״{t}״ – ',ours:'בכללים אלה, ״{t}״ – ',name:s=>s,rel:'ש',and:' ו',or:' או ',which:g=>g==='f'?' שלגביה מתקיים: ':' שלגביו מתקיים: ',are:'{x} הם:'},
+  isa:(t,g)=>[by(g,'הוא ','היא ')+t,by(g,'אינו ','אינה ')+t],allmet:x=>[x+' התקיימו','לא כל '+x+' התקיימו'],
   govern:{to:' עד ',and:' ו־',then:['רק אז חל כלל {n}.','רק אז חלים כללים {n}.'],when:['כלל {n} חל רק אם ','כללים {n} חלים רק אם ']},
   which:', ש',
   range:{'≥':'לפחות {b}','≤':'לכל היותר {b}','>':'יותר מ־{b}','<':'פחות מ־{b}'},
@@ -86,6 +91,9 @@ const german=(main,sub)=>({main,sub});
 // The noun as it stands after its article in one case.
 const inflected=(noun,c)=>noun.the?.[c]?.replace(/^\S+ /u,'');
 export const deutsch={
+  define:{statute:'„{t}“ bedeutet: ',ours:'in diesen Regeln bedeutet „{t}“: ',name:s=>s.replace(/^(?:eine?|der|die|das) /u,''),gap:', ',form:'sub',rel:g=>by(g,'der ','die ','das '),and:' und ',or:' oder ',which:g=>', für '+by(g,'den','die','das')+' gilt: ',are:'{x} sind:'},
+  isa:t=>{const no=/^eine? /u.test(t)?'k'+t:'nicht '+t;return [['ist',t],['ist',no]]},
+  allmet:x=>[['sind','erfüllt'],['sind','nicht alle erfüllt'],x],
   govern:{to:' bis ',and:' und ',then:['Nur dann gilt Regel {n}.','Nur dann gelten die Regeln {n}.'],when:['Regel {n} gilt nur unter dieser Bedingung: ','Die Regeln {n} gelten nur unter dieser Bedingung: ']},
   letters:'ABCDEFGH',where:', wobei:',stands:' ist ',applies:['allein nach dem Grund „{n}“ stützt die Regel dies: ','allein nach dem Grund „{n}“ stützt die Regel dies nicht: '],
   total:{count:'die Zahl der verschiedenen Fälle von „{bare}“, für die gilt: ',size:'die Gesamtzahl der verschiedenen Fälle von „{bare}“',each:'die Summe aller verschiedenen Werte von „{bare}“, für die gilt: ',sum:'die Summe für {v}, einmal gezählt für jede verschiedene Kombination von ',over:', für die gilt: '},

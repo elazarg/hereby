@@ -968,6 +968,11 @@ export function planner(doc,contract,language,{check=true}={}) {
   // then the nouns of the vocabulary.
   function provision(source,options={}) {
     let why=null;
+    for(const p of definitions(source,options)) {
+      if(!check)return p;
+      const found=read(print(p));
+      if(found.length===1&&found[0]===meaning(source))return p;
+    }
     for(const [r,from,l] of [[true,0],[false,0],[true,1],[false,3],[false,0,true],[false,3,true]]) {
       ranges=r;literal=!!l;
       let p;
@@ -980,6 +985,85 @@ export function planner(doc,contract,language,{check=true}={}) {
       why=found.length?'the whole provision has another reading':'the whole provision cannot be read back';
     }
     return {declined:why};
+  }
+
+  // --- Definitions. A statute lists its terms: “used vehicle” means a
+  // vehicle that was registered. Later provisions use the term.
+  const defining=w=>w.genus===undefined?g.define.are.replace('{x}',w.term):g.define[w.kind==='definition'?'statute':'ours'].replace('{t}',g.define.name(w.term));
+  const defined1=w=>w?.about?['about',w.about]:w?.subject&&topicOrHead?['role',topicOrHead]:null;
+  let topicOrHead=null;
+  const form=g.define?.form??'main',gap=g.define?.gap??' ',relative=w=>w.rel??[g.define.rel].flat().map(r=>typeof r==='function'?r(w.g):r)[0];
+  // What follows "a vehicle": "that was registered", or words of its own.
+  function clause(x,w,scope) {
+    const own=x[0]==='call'&&book.rows.get(x[1])?.languages[language]?.that;
+    if(own)return own;
+    if(!w.genus||!same(subjectOf(x),defined1(w)))return null;
+    const t=atomText(x,scope,form,true);
+    return t===null?null:relative(w)+t;
+  }
+  function definitions(source,{fluent=true,limit=Infinity}={}) {
+    const w=book.rows.get(source.name)?.languages[language];
+    if(!w?.term||!g.define||source.coverage||source.clauses.length!==1||JSON.stringify(source.clauses).length>limit)return [];
+    const {witnesses,body:own,label}=spelledOut(source).clauses[0];
+    if(witnesses.length||own===null)return [];
+    all=people(source,source.clauses[0]);cache=new Map();lettered=0;current=source.name;
+    const scope=all.filter(v=>v.path[0]==='h'),head=scope[0]?.id??null;
+    topic=w.context?head:null;topicOrHead=head;
+    const body=rename(own,scope,'b'),out=[],H=defining(w);
+    const made=pieces=>out.push({name:source.name,head:H,lead:null,guard:null,linker:'',kind:w.kind,worded:true,grounds:[{label,pieces,skip:0,index:0}]});
+    if(w.genus===undefined) {
+      const ps=body[0]==='and'?compose(body,scope,'main',{fluent:false,share:false}):null;
+      if(ps?.[0].t===g.all)made([{...ps[0],t:''},...ps.slice(1)]);
+      return out;
+    }
+    const op=body[0]==='or'?'or':'and',parts=[];
+    (function walk(y,a){a=y.home??a;if(y[0]===op){walk(y[1],a+'.l');walk(y[2],a+'.r')}else parts.push([y,a])})(body,'');
+    const words=parts.map(([y])=>clause(y,w,scope));
+    if(fluent&&parts.length<4&&!words.includes(null))
+      made([...(w.genus?[piece(w.genus+gap,'')]:[]),...words.flatMap((t,i)=>[...(i?[piece(i===words.length-1?g.define[op]:g.comma,'')]:[]),piece(t,parts[i][1])])]);
+    if(w.genus) {
+      const ps=compose(body,scope,'main',{fluent,share:true}),which=g.define.which(w.g);
+      if(ps)made([piece(w.genus+(leadsList(ps[0].t)?clipped(which):which),''),...ps]);
+    }
+    return out;
+  }
+  // Which rule defines this term, in these words?
+  function definitionsRead(t,pool,local,found) {
+    if(!g.define||!t.endsWith('.'))return;
+    for(const d of doc.relations) {
+      const w=book.rows.get(d.name)?.languages[language],H=w?.term&&defining(w);
+      if(!H||!t.startsWith(g.start(H))||(book.local[d.name]?d.name:null)!==local)continue;
+      const rest=t.slice(H.length,-1);
+      for(const v of d.roles.length?[{...unnamed,sort:d.roles[0][1]},...pool.filter(v=>v.sort===d.roles[0][1])]:[null]) {
+        const scope=v?[v]:[],bodies=[];
+        current=d.name;all=pool.filter(u=>u.the!==v?.the);cache=new Map();topic=w.context?v?.id??null:null;topicOrHead=v?.id??null;
+        if(w.genus===undefined)bodies.push(...parse(g.all+rest,scope,'main').filter(x=>x[0]==='and'));
+        else if(!w.genus||rest.startsWith(w.genus)) {
+          const which=g.define.which(w.g),after=rest.slice(w.genus.length);
+          if(w.genus)for(const lead of new Set([which,clipped(which)]))if(after.startsWith(lead)&&(lead===which||leadsAt(after,lead.length)))bodies.push(...parse(after.slice(lead.length),scope,'main'));
+          const one=s=>{
+            const out=[],rel=relative(w);
+            for(const n of phrased)if(book.rows.get(n).languages[language].that===s&&book.rows.get(n).declaration.roles.length===scope.length)out.push(['call',n,scope.map(u=>['role',u.id])]);
+            if(w.genus&&s.startsWith(rel))out.push(...look(s.slice(rel.length),scope,form).gapped.filter(x=>clause(x,w,scope)===s));
+            return out;
+          };
+          const s=w.genus?after.slice(gap.length):after;
+          if(!w.genus||after.startsWith(gap)) {
+            bodies.push(...one(s));
+            for(const op of ['and','or'])(function step(rest,xs) {
+              for(let at=rest.indexOf(g.define[op]);at>=0;at=rest.indexOf(g.define[op],at+1))
+                for(const x of one(rest.slice(0,at)))for(const y of one(rest.slice(at+g.define[op].length)))bodies.push([...xs,x,y].reduce((l,r)=>[op,l,r]));
+              if(xs.length<2)for(let at=rest.indexOf(g.comma);at>=0;at=rest.indexOf(g.comma,at+1))for(const x of one(rest.slice(0,at)))step(rest.slice(at+g.comma.length),[...xs,x]);
+            })(s,[]);
+          }
+        }
+        for(const body of bodies) {
+          const rule={name:d.name,roles:scope.map(u=>[u.id,u.sort]),coverage:null,clauses:[{witnesses:[],body}]};
+          found.set(meaning(rule),rule);
+        }
+      }
+      current=local;
+    }
   }
 
   // --- An independent reading. `text` is all it knows about the rule.
@@ -1062,6 +1146,7 @@ export function planner(doc,contract,language,{check=true}={}) {
       if(at<0)return;
       scopeText=squeeze(rest.slice(g.guard[0].length,at));rest=rest.slice(at+g.guard[1].length+1);
     }
+    if(scopeText===null&&!matter)definitionsRead(squeeze(rest),pool,local,found);
     // No word of the vocabulary contains a line break.
     const lines=rest.split('\n'),heads=[];
     if(lines[0].endsWith(g.cases)&&lines[1]?.startsWith('(1) ')) {
@@ -1189,7 +1274,7 @@ export function planner(doc,contract,language,{check=true}={}) {
   function sections(p) {
     const lead={t:p.lead&&!p.guard?p.head:g.start(p.head),head:true},[first]=p.grounds;
     const out=[...(p.guard?[[{t:g.guard[0]},p.guard,{t:g.guard[1]}]]:[]),
-      ...(!first?[[lead,{t:g.never}]]:first.always?[[lead,{t:'.'}]]:p.grounds.length===1?[[lead,{t:g.if},first,{t:'.'}]]:
+      ...(!first?[[lead,{t:g.never}]]:first.always?[[lead,{t:'.'}]]:p.grounds.length===1?[[lead,{t:p.linker??g.if},first,{t:'.'}]]:
         [[lead,{t:g.cases}],...p.grounds.map((c,i)=>[{t:'('+(i+1)+') '},c,...(i===p.grounds.length-1?[{t:'.'}]:[])])])];
     if(p.lead)out[0].unshift({t:p.lead});
     return out;
@@ -1339,5 +1424,25 @@ export function planner(doc,contract,language,{check=true}={}) {
       tests:[...found].map(([key,x])=>({key,yes:atomText(x,all,'main'),
         no:isJoined(x)?atomText(['and',x[1],opposite[x[2][1]]?['compare',opposite[x[2][1]],x[2][2],x[2][3]]:['not',x[2]]],all,'main'):valued(x)?atomText(['some',x[1],x[2],['and',x[3][1],['compare',opposite[x[3][2][1]],x[3][2][2],x[3][2][3]]]],all,'main'):atomText(['not',x],all,'main')??(flip[x[1]]&&atomText(['compare',flip[x[1]],x[2],x[3]],all,'main'))}))};
   }
-  return {whole,readWhole,shared,without,provision,print,phrase,facts,sections,read,meaning,book,text,language};
+  // Which of these words did somebody write for this book? The rest comes
+  // from the grammar. `names` are the declarations that the text prints.
+  function authored(t,names) {
+    const own=new Set(),add=s=>{for(const x of [s].flat())if(typeof x==='string')for(const y of x.split(/\{[^}]*\}/u)){const z=y.trim().replace(/־$/u,'');if(z.length>1)own.add(z)}};
+    for(const n of names) {
+      const w=book.rows.get(n)?.languages[language];
+      if(w)for(const x of w.term?[w.term,g.define?.name(w.term),w.genus,w.about]:[w.yes,w.no,w.to,w.as,w.by?.text,w.about,w.that])add(x);
+    }
+    for(const part of [book.nouns,book.roles,...Object.values(book.local)])for(const n of Object.values(part))for(const x of [n[language]?.the,n[language]?.a])add(x);
+    for(const n of Object.values(book.names))add(n[language]?.the);
+    const mark=new Array(t.length).fill(false),low=t.toLowerCase();
+    // A sentence starts with a capital that the phrase does not have.
+    for(const f of [...own].map(f=>f.toLowerCase()).sort((a,b)=>b.length-a.length))for(let at=low.indexOf(f);at>=0;at=low.indexOf(f,at+1)) {
+      const edge=c=>c===undefined||!/\p{L}/u.test(c);
+      if(edge(t[at+f.length])&&(edge(t[at-1])||language==='he'&&/[בלכמשוה]/u.test(t[at-1])))mark.fill(true,at,at+f.length);
+    }
+    const out=[];
+    [...t].forEach((c,i)=>{const m=mark[i]||!!mark[i-1]&&!!mark[i+1]&&/\s/u.test(c);if(out.at(-1)?.own===m)out.at(-1).t+=c;else out.push({t:c,own:m})});
+    return out;
+  }
+  return {authored,whole,readWhole,shared,without,provision,print,phrase,facts,sections,read,meaning,book,text,language};
 }

@@ -116,6 +116,45 @@ test('a rule without its shared condition keeps the other addresses',()=>{
   for(const id of ['.l.l','.r'])assert(page.includes('data-node="r0.c0.body'+id+'"'),page);
 });
 
+// A term is defined once, in the form a statute uses, and then used.
+const vehicle={
+  used:'say used|definition|quote a used car|subject 1|en a used car; a car|he רכב משומש; רכב; ; m|de ein Gebrauchtwagen; ein Auto; ; n',
+  ours:'say used|term|subject 1|en a used car; a car|he רכב משומש; רכב; ; m|de ein Gebrauchtwagen; ein Auto; ; n',
+  met:'say used|requirements|quote if these are met|context 1|en the conditions in section 4|he תנאי סעיף 4|de die Bedingungen des § 4'};
+function defined(body,l='en',kind='used',other='sold') {
+  const doc={inputs:['driven','licensed','red'].map(n=>input(n,'C')),types:{},relations:[define('used',{c:'C'},body),define(other,{c:'C'},call('used',role('c'))),define('kept',{c:'C'},['not',call('used',role('c'))])]};
+  const words=['noun C|en the car; a car; car|he הרכב; רכב; רכב; m|de das Auto; ein Auto; Auto; n',vehicle[kind],
+    'say driven|state|subject 1|en was driven; was not driven|he נסע; לא נסע|de wurde / gefahren; wurde / nicht gefahren',
+    'say licensed|state|subject 1|en has a licence; has no licence; for which a licence was issued|he בעל רישיון; אינו בעל רישיון; שניתן עליו רישיון|de ist / angemeldet; ist / nicht angemeldet',
+    'say red|state|subject 1|en is red; is not red|he אדום; אינו אדום|de ist / rot; ist / nicht rot',
+    ...[other,'kept'].map(n=>'say '+n+'|state|subject 1|en may be '+n+'; may not be '+n+'|he '+(n==='kept'?'נשמר; לא נשמר':'נמכר; לא נמכר')+'|de wird / '+n+'; wird / nicht '+n)].join('\n');
+  const record=compiled(words,doc),P=planner(doc,record,l);
+  return Object.fromEntries(doc.relations.map(r=>{const p=P.provision(r),t=P.print(p);assert(t,l+' '+r.name);const back=P.read(t);assert.equal(back.length,1,t);assert.equal(back[0],P.meaning(r),t);return [r.name,t]}));
+}
+const driven=call('driven',role('c')),licensed=call('licensed',role('c')),red=call('red',role('c'));
+test('a definition is printed as a definition, and its term is used',()=>{
+  const x=defined(and(driven,licensed));
+  assert.equal(x.used,'“used car” means a car that was driven and for which a licence was issued.');
+  assert.match(x.sold,/is a used car\.$/);assert.match(x.kept,/is not a used car\.$/);
+  assert.equal(defined(and(driven,licensed),'de').used,'„Gebrauchtwagen“ bedeutet: ein Auto, das gefahren wurde und das angemeldet ist.');
+  assert.match(defined(driven,'de').kept,/kein Gebrauchtwagen ist/);
+  assert.match(defined(and(and(driven,licensed),red),'de','met').kept,/die Bedingungen des § 4 nicht alle erfüllt sind/);
+  assert.match(defined(driven,'en','ours').used,/^In these rules, “used car” means /);
+  assert.match(defined(and(and(driven,licensed),red),'en','met').used,/^The conditions in section 4 are:\n/);
+  assert.match(defined(and(and(driven,licensed),red),'en','met').kept,/not all met/);
+});
+test('two definitions never share their words',()=>{
+  const o=(a,b)=>['or',a,b],n=a=>['not',a];
+  const bodies=[driven,n(driven),and(driven,licensed),and(driven,n(licensed)),o(driven,licensed),and(and(driven,licensed),red),o(and(driven,licensed),red),and(driven,o(licensed,red)),and(o(driven,licensed),red),o(driven,and(licensed,red)),n(and(driven,licensed)),and(driven,n(o(licensed,red)))];
+  for(const l of languages)for(const k of ['used','ours','met']){const seen=bodies.map(b=>defined(b,l,k).used);if(k!=='met')assert(seen.every(t=>/“used car”|״רכב משומש״|„Gebrauchtwagen“/u.test(t)),l+' '+k+'\n'+seen.join('\n'));assert.equal(new Set(seen).size,bodies.length,l+' '+k+'\n'+seen.join('\n'))}
+});
+test('the words that somebody wrote can be told from the grammar',()=>{
+  const doc={inputs:[input('driven','C')],types:{},relations:[define('sold',{c:'C'},driven)]};
+  const P=planner(doc,compiled('noun C|en the car; a car; car\nsay driven|state|subject 1|en was driven; was not driven\nsay sold|permission|quote may be sold|subject 1|en be sold',doc),'en');
+  const parts=P.authored(P.print(P.provision(doc.relations[0])),['sold','driven']);
+  assert.deepEqual(parts.filter(x=>!x.own).map(x=>x.t.trim()),['may','if','.']);
+});
+
 const waits=(unit,category='Permission')=>({inputs:[input('waited','P','Days')],types:{sorts:[['Days',['unit',unit]]],domains:[],categories:[['may',category]]},
   relations:[define('may',{x:'P'},['some','n','Days',and(call('waited',role('x'),role('n')),['compare','≥',role('n'),value(5)])])]});
 const waitWords='noun P|en the person; a person; person\nnoun Days|en the period; a period; period\nunit Days|en days\nsay waited|event|subject 1|en waited {2}; did not wait {2}\nsay may|permission|subject 1|quote may|en leave';

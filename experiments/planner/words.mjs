@@ -9,6 +9,7 @@ import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {signature,fingerprint,declared,digest,audit,modal} from './contract.mjs';
 import {planner} from './planner.mjs';
+import {languages} from './languages.mjs';
 
 const field=s=>s.split(';').map(x=>x.trim());
 export function compile(lines,doc,lock,accepted=[]) {
@@ -78,8 +79,18 @@ export function compile(lines,doc,lock,accepted=[]) {
       if(fixed){own.by={text:fixed[1].includes('/')?Object.fromEntries(fixed[1].split('/').map((x,j)=>[['nom','acc','dat'][j],x.trim()])):fixed[1],g:fixed[2]??'m'};v=v.slice(fixed[0].length)}
       const about=v.match(/^\(about ([^)]*)\)\s*/u);
       if(about){own.about=about[1];v=v.slice(about[0].length)}
-      const [a,b]=field(v),split=s=>l==='de'&&s?.includes(' / ')?s.split(' / '):s;
-      entry[l]=modal.has(kind)?{...own,[kind==='classification'?'as':'to']:a,...(l==='de'&&b?{zu:b}:{})}:{...own,yes:split(a),no:split(b)};
+      // The words for using a term and for denying it follow from the term.
+      const G=languages[l];
+      if(['definition','term','requirements'].includes(kind)) {
+        if(!G.define)return bad(kind+' has no form in '+l);
+        const [term,genus,about,g,rel]=field(v);
+        if(!term||kind!=='requirements'&&genus===undefined)return bad(kind+' needs its term'+(kind==='requirements'?'':'; what kind of thing it is, or nothing; who or what is tested'));
+        if(d.roles.length>1)return bad(kind+' can be about one participant only');
+        const [yes,no,subject]=kind==='requirements'?G.allmet(term):G.isa(term,g);
+        entry[l]={...own,term,...(kind==='requirements'?subject?{about:subject}:{}:{genus,...(about?{about}:{}),...(g?{g}:{}),...(rel?{rel:rel+' '}:{})}),yes,no};continue;
+      }
+      const [a,b,that]=field(v),split=s=>l==='de'&&s?.includes(' / ')?s.split(' / '):s;
+      entry[l]=modal.has(kind)?{...own,[kind==='classification'?'as':'to']:a,...(l==='de'&&b?{zu:b}:{})}:{...own,yes:split(a),no:split(b)||undefined,...(that?{that}:{})};
     }
     out.declarations[name]=entry;
   });

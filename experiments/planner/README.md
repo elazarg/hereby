@@ -37,6 +37,20 @@ node coverage.mjs JOURNAL 120 20
 ./check.sh
 ```
 
+## Definitions
+
+A rule that defines a term is printed as a statute prints it:
+“used vehicle” means a vehicle that was registered … Other rules then
+say “the vehicle is a used vehicle”. The kinds `definition`, `term` and
+`requirements` in [ANNOTATING.md](ANNOTATING.md) do this. The reader
+recognizes a definition from its words, like any other sentence.
+
+`authored(text, names)` splits a sentence into words somebody wrote for
+this law and words from the grammar. About 90% of the letters in the
+used-car law were written in advance. The program supplies the order,
+grouping, grammar and check. It cannot catch a phrase that says more than
+its condition tests.
+
 ## A condition of the whole law
 
 “This Law applies” is a condition of many rules. `whole(rules)` numbers

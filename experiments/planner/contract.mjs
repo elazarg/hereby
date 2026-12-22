@@ -4,10 +4,10 @@
 // review.
 import {createHash} from 'node:crypto';
 
-export const direct=new Set(['condition','event','state','validity','applicability','breach']);
+export const direct=new Set(['condition','event','state','validity','applicability','breach','definition','term','requirements']);
 export const modal=new Set(['obligation','prohibition','permission','power','entitlement','classification']);
 // These say what follows from a rule. The source has to say it first.
-export const quoted=new Set([...modal,'validity','breach']);
+export const quoted=new Set([...modal,'validity','breach','definition','requirements']);
 export const defects=new Set(['hidden participant','bundled tests','bundled assertions','quantity in head','unanchored noun','missing condition','extra condition']);
 
 export const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0,12);

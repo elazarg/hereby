@@ -20,6 +20,7 @@ record to work. Without one it prints the declared name as a condition.
 | `words.mjs`, `ANNOTATING.md` | The one-line-per-declaration format an annotator writes. `check-words.sh` validates a file and prints it back. |
 | `words/`, `words-transfer/`, `words-whole/`, `words-game/` | Records for ten sampled laws, eight unseen laws, one whole law and an archery game. |
 | `terms.mjs`, `examples.mjs` | Read the existing bilingual vocabularies in `views/` as records. |
+| [`GAPS.md`](GAPS.md) | Places where a rule seemed to differ from its statute, and what checking them showed. |
 | `fuzz.mjs`, `test_*.mjs` | Random rules over misleading words, and pairs that once printed alike. `check.sh` runs everything. |
 | `coverage.mjs`, `folder.mjs` | How much of a journal prints with no records, or a folder with its own vocabulary. |
 | `site.mjs`, `site/page.html` | Build the [public page](https://elazarg.github.io/hereby/sentences/) of examples and comparisons: `node site.mjs JOURNAL OUT_DIR`. |
@@ -60,4 +61,9 @@ summary and what it changed. Details that matter for rerunning:
 - **Speed.** Most rules take a few milliseconds. The slowest three are
   tables in the budget and customs laws, at 9 to 12 seconds. The whole
   register takes about three minutes with five jobs. A page can pass `limit` to decline such a rule.
-- **Refusals.** `across`, `applies`, `sum` and `size` have no wording.
+- **Totals.** A total gets a letter and the list after the comparison
+  defines it: “2 × [A] is more than [B], where: 1) [A] is the number of …”.
+  A comparison across versions of the facts lists what may change, what
+  must match and what is claimed.
+- **Refusals.** Formulas for rounding, 11 in the register. A formula with
+  numbered participants would be ambiguous.

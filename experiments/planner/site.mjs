@@ -4,6 +4,7 @@
 //   site.mjs JOURNAL OUT_DIR
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {planner} from './planner.mjs';
@@ -154,5 +155,7 @@ const fill={stages,whole,quiz,numbered:both('<div class="two">'+numbered('he').j
   collisions:collisions.map(x=>'<article class="finding"><h3>'+label(x.name.he,x.name.en)+'</h3>'+both('<p>'+x.note.he+'</p>'+x.rows.he,'<p>'+x.note.en+'</p>'+x.rows.en)+'</article>').join(''),archery,findings};
 mkdirSync(out,{recursive:true});
 const page=read(here+'site/page.html').replace(/\{\{([\w.]+)\}\}/g,(_,k)=>{const v=k.split('.').reduce((o,x)=>o?.[x],fill);assert(typeof v==='string',k);return v});
-writeFileSync(out+'/index.html',page);
+const edition=createHash('sha256').update(quiz).digest('hex').slice(0,6);
+assert(page.includes('Quiz EDITION'));
+writeFileSync(out+'/index.html',page.replace('Quiz EDITION','Quiz '+edition));
 console.log('wrote',Math.round(page.length/1024)+' KB,',pick.length,'questions,',car.doc.relations.length,'rules of one law');

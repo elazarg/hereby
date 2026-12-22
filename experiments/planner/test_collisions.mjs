@@ -56,6 +56,24 @@ console.log('ok  a condition of a condition does not say "if if"');
   assert(say(items.reduce((l,r)=>['or',l,r]),{inputs:{p:'P'},heading:{x:'P',n:'Item'}}).text);
   assert(performance.now()-start<5000,'a list of exceptions takes too long'); }
 console.log('ok  a list of 29 exceptions is read in time');
+// Totals, versions of the facts and single grounds. Each pair is one edit apart.
+const p=call('p',x),q=call('q',x),seats={inputs:{p:'P',q:'P',r:'PN'},heading:head,words:noun('P','seat')},count=b=>['count','y','P',b],every=['across',true,null,p,[[q,q]]];
+const forms={
+  'a strict majority':[['compare','>',['mul',value(2),count(call('p',role('y')))],['size','P']],['compare','≥',['mul',value(2),count(call('p',role('y')))],['size','P']]],
+  'which total is doubled':[['compare','>',['mul',value(2),count(p)],['size','P']],['compare','>',count(p),['mul',value(2),['size','P']]]],
+  'equal amounts of two seats':[['sum',[['y','P']],['n','N'],call('r',role('y'),role('n'))],['sum',[],['n','N'],['some','y','P',call('r',role('y'),role('n'))]]].map(s=>['compare','>',s,value(8)]),
+  'every version or one':[every,['across',false,...every.slice(2)]],
+  'what may change':[every,['across',true,[q],p,[[q,q]]]],
+  'what must match':[every,['across',true,null,p,[]]],
+  'an exception inside or outside the versions':[['across',true,null,and(p,not(q)),[]],and(['across',true,null,p,[]],not(q))],
+  'a denial inside or outside a total':[['compare','>',count(and(p,not(q))),count(p)],and(['compare','>',count(p),count(p)],not(q))],
+  'which ground':['a','b'].map(l=>['applies',l,p])};
+for(const [name,pair] of Object.entries(forms))for(const language of ['en','he','de']) {
+  const [a,b]=pair.map(body=>say(body,{...seats,language,label:'a'}));
+  assert(a.text&&b.text,language+' '+name+' is refused');
+  for(const medium of ['text','spoken'])assert(a[medium]===null||a[medium]!==b[medium],name);
+}
+console.log('ok  totals, versions and grounds stay apart in three languages');
 const board={inputs:{p:'P',q:'P'},heading:head,words:noun('P','board')+'say p|permission|quote may|en meet\nsay q|state|en requires notice'};
 assert.match(say(and(not(call('p',x)),call('q',x)),board).text,/and the board requires notice/);
 console.log('ok  a denied permission does not lend its subject');

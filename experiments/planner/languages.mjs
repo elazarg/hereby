@@ -10,6 +10,10 @@ const same=x=>[x,x];
 const by=(g,m,f,n=m)=>g==='f'?f:g==='n'?n:m;
 
 export const english={
+  letters:'ABCDEFGH',where:', where:',stands:' is ',applies:['on the ground “{n}” alone, the rule supports this: ','on the ground “{n}” alone, the rule does not support this: '],
+  total:{count:'the number of different cases of {bare} such that ',size:'the total number of different cases of {bare}',each:'the sum of every different {bare} such that ',sum:'the sum of {v}, counted once for every different combination of ',over:' such that '},
+  across:{lead:['in every version of the facts allowed here, the last item holds:','not in every version of the facts allowed here does the last item hold:','in at least one version of the facts allowed here, the last item holds:','in no version of the facts allowed here does the last item hold:'],
+    open:'every answer that is still open may change',these:'only the answers to these may change:',match:'these answers must match:',here:'the answer here to this: ',there:' – equals the answer there to this: ',claim:'the claim is that '},
   bare:s=>s.replace(/^an? /u,''),
   date:date('en',' '),group:',',
   // Positive, then negative. "No duty" would claim more than a rule
@@ -36,6 +40,10 @@ export const english={
 };
 const ordinals=[['הראשון','הראשונה'],['השני','השנייה'],['השלישי','השלישית'],['הרביעי','הרביעית'],['החמישי','החמישית'],['השישי','השישית'],['השביעי','השביעית'],['השמיני','השמינית']];
 export const hebrew={
+  letters:'אבגדהוזח',where:', כאשר:',stands:' הוא ',applies:['על יסוד הנימוק ״{n}״ לבדו, הכלל תומך בכך: ','על יסוד הנימוק ״{n}״ לבדו, הכלל אינו תומך בכך: '],
+  total:{count:'מספר המקרים השונים של {bare} שלגביהם מתקיים: ',size:'המספר הכולל של המקרים השונים של {bare}',each:'סכום כל הערכים השונים של {bare} שלגביהם מתקיים: ',sum:'הסכום של {v}, שנספר פעם אחת לכל צירוף שונה של ',over:' שלגביו מתקיים: '},
+  across:{lead:['בכל גרסה של העובדות המותרת כאן, הפריט האחרון מתקיים:','לא בכל גרסה של העובדות המותרת כאן הפריט האחרון מתקיים:','לפחות בגרסה אחת של העובדות המותרת כאן, הפריט האחרון מתקיים:','באף גרסה של העובדות המותרת כאן הפריט האחרון אינו מתקיים:'],
+    open:'כל תשובה שעדיין פתוחה יכולה להשתנות',these:'רק התשובות לאלה יכולות להשתנות:',match:'התשובות האלה חייבות להתאים:',here:'התשובה כאן לכך: ',there:' – זהה לתשובה שם לכך: ',claim:'הטענה: '},
   date:date('he',' '),group:',',
   frames:{
     obligation:g=>['{S} '+by(g,'חייב','חייבת')+' {to}','לפי כלל זה לא מוטלת על {S} חובה {to}','יש {to}','כלל זה אינו מחייב {to}'],
@@ -68,6 +76,10 @@ const german=(main,sub)=>({main,sub});
 // The noun as it stands after its article in one case.
 const inflected=(noun,c)=>noun.the?.[c]?.replace(/^\S+ /u,'');
 export const deutsch={
+  letters:'ABCDEFGH',where:', wobei:',stands:' ist ',applies:['allein nach dem Grund „{n}“ stützt die Regel dies: ','allein nach dem Grund „{n}“ stützt die Regel dies nicht: '],
+  total:{count:'die Zahl der verschiedenen Fälle von „{bare}“, für die gilt: ',size:'die Gesamtzahl der verschiedenen Fälle von „{bare}“',each:'die Summe aller verschiedenen Werte von „{bare}“, für die gilt: ',sum:'die Summe für {v}, einmal gezählt für jede verschiedene Kombination von ',over:', für die gilt: '},
+  across:{lead:['in jeder hier zulässigen Fassung der Tatsachen gilt der letzte Punkt:','nicht in jeder hier zulässigen Fassung der Tatsachen gilt der letzte Punkt:','in mindestens einer hier zulässigen Fassung der Tatsachen gilt der letzte Punkt:','in keiner hier zulässigen Fassung der Tatsachen gilt der letzte Punkt:'],
+    open:'jede noch offene Antwort darf sich ändern',these:'nur die Antworten hierauf dürfen sich ändern:',match:'diese Antworten müssen übereinstimmen:',here:'die Antwort hier auf dies: ',there:' – ist gleich der Antwort dort auf dies: ',claim:'behauptet wird: '},
   bare:s=>s.replace(/^ein\w* /u,''),
   date:date('de','. '),group:'.',
   frames:{

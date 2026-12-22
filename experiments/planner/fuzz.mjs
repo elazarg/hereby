@@ -32,19 +32,32 @@ function tree(depth,env) {
   if(k===11&&fresh<2){const name='x'+(++fresh),s=['Person','House'][rnd(2)],t=['some',name,s,tree(depth-1,[...env,[name,s]])];return rnd(2)?t:['not',t]}
   if(k===9&&fresh<2){const name='x'+(++fresh),t=[['every',name,'Person'],['count',name,'House']][rnd(2)],b=tree(depth-1,[...env,[name,t[2]]]);
     const y=[...t,b];return t[0]==='count'?['compare',['≥','<','='][rnd(3)],y,['value',String(1+rnd(2))]]:rnd(2)?y:['not',y]}
+  if(wide&&k===8&&fresh<2)return special(depth,env);
   const op=k%2?'and':'or';const t=[op,tree(depth-1,env),tree(depth-1,env)];
   return k===10?['not',t]:t;
+}
+// Totals, versions of the facts and single grounds.
+let wide=false;
+function special(depth,env) {
+  const own=(s,f)=>{const n='x'+(++fresh);return f(n,[...env,[n,s]])},test=['≥','<','='][rnd(3)],k=rnd(5),flip=x=>rnd(3)?x:['not',x];
+  const calls=()=>Array.from({length:1+rnd(2)},()=>{let c;do c=tree(0,env);while(c[0]!=='call');return c});
+  const count=()=>own(['Person','House'][rnd(2)],(n,e)=>['count',n,e.at(-1)[1],tree(depth-1,e)]);
+  if(k===0){const c=count(),n=['size',['Person','House'][rnd(2)]];return flip(['compare',test,['mul',['value','2'],c],n])}
+  if(k===1)return flip(own('Days',(n,e)=>['compare',test,['sum',[],[n,'Days'],tree(depth-1,e)],v('Days',env)]));
+  if(k===2)return flip(own('House',(h,e)=>{const n='x'+(++fresh);return ['compare',test,['sum',[[h,'House']],[n,'Days'],tree(depth-1,[...e,[n,'Days']])],['value',String(3+rnd(2))]]}));
+  if(k===3)return flip(['applies',['Main','Second'][rnd(2)],calls()[0]]);
+  return flip(['across',!!rnd(2),rnd(2)?calls():null,tree(depth-1,env),rnd(2)?calls().map(a=>[a,rnd(2)?a:calls()[0]]):[]]);
 }
 const total=Number(process.argv[2]??1500),counts={};
 for(const language of ['en','he','de']) {
   const seen=new Map();let printed=0,declined=0,refused=0;
-  const doc={inputs,relations:[{name:'result',roles,clauses:[]}],types:{}};
+  const doc={inputs,relations:[{name:'result',roles,clauses:[]},{name:'other',roles:[],clauses:['Main','Second'].map(label=>({label,witnesses:[],body:['call','war',[]]}))}],types:{}};
   const P=planner(doc,contract,language);
   for(let i=0;i<total;i++) {
-    fresh=0;
+    fresh=0;wide=i%2===1;
     const body=tree(3,roles),rule={name:'result',roles,clauses:[{label:'a',witnesses:[],body}]};
     const p=P.provision(rule),t=P.print(p);
-    if(!t){declined++;continue}
+    if(!t){declined++;if(process.argv[4])console.log(p.declined,JSON.stringify(body));continue}
     printed++;
     // Local names are not visible, so compare up to renaming.
     const names=new Map(),shape=JSON.stringify(normal(body)).replace(/"x\d"/g,x=>names.get(x)??(names.set(x,'"y'+names.size+'"'),names.get(x)));

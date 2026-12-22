@@ -44,6 +44,7 @@ pre{white-space:pre-wrap;font:.9rem/1.6 ui-monospace,monospace;background:#eceee
 mark{background:none;color:inherit}.done mark{background:#fbe6b5}
 .verdict{font-weight:650}
 .score{position:sticky;bottom:0;background:#20584e;color:#fff;border-radius:.5rem .5rem 0 0;padding:.6rem 1.2rem;margin-top:1.2rem}
+textarea{font:inherit;width:100%;max-width:44rem;display:block;margin:.4rem 0 .9rem;padding:.5rem .7rem;border:1px solid #b9c4bd;border-radius:.4rem;background:#fff;color:inherit}
 table{border-collapse:collapse;background:#fff;width:100%;max-width:44rem}th,td{border:1px solid #ddded8;padding:.5rem .8rem;text-align:start}thead th{background:#eef2ec}
 footer{margin-top:4rem;border-top:1px solid #cfd3cc;padding-top:1rem;color:#54605a;font-size:.94rem;max-width:44rem}
 @media(max-width:760px){.pair,.two,.three{grid-template-columns:1fr}h1{font-size:1.85rem}.card,.question,.finding,.pair{padding:1rem}body{padding:0 .8rem 3rem}.rule .item{padding-inline-start:calc(var(--d)*1rem)}}
@@ -79,10 +80,18 @@ footer{margin-top:4rem;border-top:1px solid #cfd3cc;padding-top:1rem;color:#5460
 </section>
 
 <section id="quiz">
-<div lang="en"><h2>Try it yourself</h2><p>Answer from the rule as printed. Some of these rules were altered on purpose, so what you know about the law will not help. After you answer, you will see a second rule that differs in one place and gives the opposite answer. Nothing you choose leaves this page.</p></div>
-<div lang="he"><h2>נסו בעצמכם</h2><p>ענו לפי הכלל כפי שהוא מודפס. חלק מהכללים שונו בכוונה, ולכן ידע על החוק לא יעזור. אחרי התשובה יוצג כלל שני, ששונה במקום אחד ומוביל לתשובה ההפוכה. הבחירות שלכם אינן נשלחות לשום מקום.</p></div>
+<div lang="en"><h2>Try it yourself</h2><p>Answer from the rule as printed. Some of these rules were altered on purpose, so what you know about the law will not help. After you answer, you will see a second rule that differs in one place and gives the opposite answer. Your choices stay on this page unless you decide to share them.</p></div>
+<div lang="he"><h2>נסו בעצמכם</h2><p>ענו לפי הכלל כפי שהוא מודפס. חלק מהכללים שונו בכוונה, ולכן ידע על החוק לא יעזור. אחרי התשובה יוצג כלל שני, ששונה במקום אחד ומוביל לתשובה ההפוכה. הבחירות נשארות בדף הזה, אלא אם תחליטו לשתף אותן.</p></div>
 {{quiz}}
 <p class="score" role="status" aria-live="polite" hidden></p>
+<div class="card" id="share" hidden>
+<div lang="en"><h3>Would you share your answers?</h3><p>They would show us which sentences mislead people. The button opens a GitHub form with your answers filled in. You need a GitHub account, and the post will be public under your account name. Nothing is sent until you submit it.</p></div>
+<div lang="he"><h3>תרצו לשתף את התשובות?</h3><p>כך נדע אילו משפטים מטעים אנשים. הכפתור פותח טופס ב־<bdi>GitHub</bdi> עם התשובות שלכם. צריך חשבון ב־<bdi>GitHub</bdi>, והפרסום יהיה גלוי לכולם בשם החשבון. שום דבר לא נשלח עד שתאשרו.</p></div>
+<label for="note"><span lang="en">What was confusing? (optional)</span><span lang="he">מה היה מבלבל? (לא חובה)</span></label>
+<textarea id="note" rows="3"></textarea>
+<div class="answer"><button type="button" id="send"><span lang="en">Open the GitHub form</span><span lang="he">לפתיחת הטופס</span></button><button type="button" id="copy"><span lang="en">Copy my answers</span><span lang="he">העתקת התשובות</span></button></div>
+<p id="copied" role="status" aria-live="polite"></p>
+</div>
 </section>
 
 <section id="numbers">
@@ -107,8 +116,8 @@ footer{margin-top:4rem;border-top:1px solid #cfd3cc;padding-top:1rem;color:#5460
 </section>
 
 <section id="gaps">
-<div lang="en"><h2>Possible mistakes in our rules</h2><p>Putting a rule in plain words makes it easier to see what it leaves out. AI reviewers raised about twenty questions like these. We have compared nine with the full rules. Three were real gaps, three were false alarms and three could be argued either way. We have not corrected the rules yet.</p></div>
-<div lang="he"><h2>טעויות אפשריות בכללים שלנו</h2><p>כשכלל כתוב במילים פשוטות, קל יותר לראות מה חסר בו. בודקי בינה מלאכותית העלו כעשרים שאלות כאלה. את תשע מהן השווינו לכללים המלאים. שלוש היו חוסרים אמיתיים, שלוש אזעקות שווא, ובשלוש אפשר לטעון לכאן ולכאן. עוד לא תיקנו את הכללים.</p></div>
+<div lang="en"><h2>Possible mistakes in our rules</h2><p>Putting a rule in plain words makes it easier to see what it leaves out. AI reviewers noted 17 places where a condition seemed to be missing or added. We compared each one with the full rules and the statute. Four were real gaps, eight were false alarms and five could be argued either way. We have not corrected the rules yet.</p></div>
+<div lang="he"><h2>טעויות אפשריות בכללים שלנו</h2><p>כשכלל כתוב במילים פשוטות, קל יותר לראות מה חסר בו. בודקי בינה מלאכותית סימנו 17 מקומות שבהם נראה שתנאי חסר או נוסף. השווינו כל אחד מהם לכללים המלאים ולחוק. ארבעה היו חוסרים אמיתיים, שמונה אזעקות שווא, ובחמישה אפשר לטעון לכאן ולכאן. עוד לא תיקנו את הכללים.</p></div>
 {{findings}}
 </section>
 
@@ -117,12 +126,12 @@ footer{margin-top:4rem;border-top:1px solid #cfd3cc;padding-top:1rem;color:#5460
 <p>We gave 35 pairs of similar rules to a small AI model, with each rule of a pair on a separate sheet. It had to answer both correctly.</p>
 <table><thead><tr><th>What it read</th><th>Hebrew</th><th>English</th></tr></thead><tbody><tr><th>Sentences with numbers</th><td>27, 29 and 27 of 35</td><td>35 and 34 of 35</td></tr><tr><th>The same, numbers removed</th><td>15, 14 and 15</td><td>21 and 22</td></tr><tr><th>Only the opening statement</th><td>4 and 3</td><td>2 and 1</td></tr></tbody></table>
 <p>Each number is a separate run. <strong>No people have been tested yet</strong>, and an AI model is a poor judge of whether a sentence is pleasant to read. The phrases were written and reviewed by AI models too.</p>
-<p>The program can print 101,997 of the 102,014 rules in our collection of 1,088 Israeli laws. Only 18 of those laws have phrases so far, and just one is complete.</p></div>
+<p>The program can print 102,003 of the 102,014 rules in our collection of 1,088 Israeli laws. Only 18 of those laws have phrases so far, and just one is complete.</p></div>
 <div lang="he"><h2>התוצאות עד כה</h2>
 <p>נתנו למודל בינה מלאכותית קטן 35 זוגות של כללים דומים, כל כלל מהזוג בדף נפרד. היה עליו לענות נכון על שניהם.</p>
 <table><thead><tr><th>מה הוא קרא</th><th>עברית</th><th>אנגלית</th></tr></thead><tbody><tr><th>משפטים עם מספרים</th><td>27, 29 ו־27 מתוך 35</td><td>35 ו־34 מתוך 35</td></tr><tr><th>אותם משפטים בלי המספרים</th><td>15, 14 ו־15</td><td>21 ו־22</td></tr><tr><th>רק המשפט הפותח</th><td>4 ו־3</td><td>2 ו־1</td></tr></tbody></table>
 <p>כל מספר הוא הרצה נפרדת. <strong>עוד לא בדקנו עם אנשים</strong>, ומודל אינו שופט טוב של נוחות הקריאה. גם הביטויים נכתבו ונבדקו בידי מודלים.</p>
-<p>התוכנה מדפיסה 101,997 מתוך 102,014 הכללים באוסף שלנו, שיש בו 1,088 חוקים ישראליים. רק ל־18 מהם יש ביטויים, ורק אחד מהם מלא.</p></div>
+<p>התוכנה מדפיסה 102,003 מתוך 102,014 הכללים באוסף שלנו, שיש בו 1,088 חוקים ישראליים. רק ל־18 מהם יש ביטויים, ורק אחד מהם מלא.</p></div>
 </section>
 </main>
 <footer>
@@ -136,7 +145,7 @@ function show(l){root.lang=l;root.dir=l==='he'?'rtl':'ltr';button.textContent=l=
 const questions=[...document.querySelectorAll('.question')],score=document.querySelector('.score');
 function tally(){
   const done=questions.filter(q=>q.dataset.given),right=done.filter(q=>q.dataset.given===q.dataset.answer).length;
-  score.hidden=!done.length;
+  score.hidden=!done.length;document.getElementById('share').hidden=done.length<questions.length;
   score.textContent=root.lang==='he'?'עניתם נכון על '+right+' מתוך '+done.length+(done.length<questions.length?'. נשארו '+(questions.length-done.length)+'.':'.'):right+' of '+done.length+' right'+(done.length<questions.length?'. '+(questions.length-done.length)+' to go.':'.');
 }
 for(const q of questions)q.addEventListener('click',e=>{
@@ -147,6 +156,17 @@ for(const q of questions)q.addEventListener('click',e=>{
   for(const r of q.querySelectorAll('.reveal')){
     const v=document.createElement('p'),h=r.closest('[lang]').lang==='he';v.className='verdict';v.textContent=good?(h?'נכון.':'Right.'):(h?'לא נכון.':'Not quite.');r.prepend(v);r.hidden=false}
   tally();
+});
+// One line per person, for example "1Y+ 2N-": question, answer, right or wrong.
+function report(){
+  const line=questions.map((q,i)=>i+1+(q.dataset.given==='1'?'Y':'N')+(q.dataset.given===q.dataset.answer?'+':'-')).join(' '),note=document.getElementById('note').value.trim();
+  return 'Quiz EDITION, read in '+(root.lang==='he'?'Hebrew':'English')+'\n'+line+(note?'\n\n'+note:'');
+}
+document.getElementById('send').addEventListener('click',()=>open('https://github.com/elazarg/hereby/issues/new?title='+encodeURIComponent('Quiz answers')+'&body='+encodeURIComponent(report()),'_blank','noopener'));
+document.getElementById('copy').addEventListener('click',async()=>{
+  const said=document.getElementById('copied');
+  try{await navigator.clipboard.writeText(report());said.textContent=root.lang==='he'?'הועתק.':'Copied.'}
+  catch{said.textContent=report()}
 });
 button.addEventListener('click',()=>{const l=root.lang==='he'?'en':'he';show(l);query.set('lang',l);history.replaceState(null,'','?'+query+location.hash)});
 show(query.get('lang')==='he'||!query.has('lang')&&navigator.language.startsWith('he')?'he':'en');

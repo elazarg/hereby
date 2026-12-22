@@ -477,8 +477,8 @@ from the register on 22 December 2026.
 
 | Question | Result |
 | --- | --- |
-| Can any book be printed with no words of its own? | In the register, 101,997 of 102,014 provisions, with the declared names in quotation marks. Fifteen of the 17 refusals involve arithmetic. In the United States lawbook, 391 of 404. The refused rules there use sums, sizes or a comparison across records, which have no wording yet. |
-| Can two rules print the same words? | None of 4,500 random rules did, each printed in three languages. The pairs from the review are now tests. |
+| Can any book be printed with no words of its own? | In the register, 102,003 of 102,014 provisions, with the declared names in quotation marks. The 11 refusals are formulas, mostly for rounding. In the United States lawbook, all 404. |
+| Can two rules print the same words? | None of 4,500 random rules did, each printed in three languages. Half of them may use totals or compare versions of the facts. The pairs from the review are now tests. |
 | Do the words say what the statute says? | A language model compared each entry with the enacted text. In the first ten laws it accepted 62 of 110 entries, and 31 said something else or hid a condition. The guide for annotators was corrected. In eight unseen laws it accepted 100 of 110, with 4 such errors, and in one whole law 65 of 67, with 1. The laws changed along with the guide, so the guide may not deserve all the credit. |
 | Can a reader apply the printed rule? | Two rules one edit apart, with facts that separate them. A small language model answered both correctly in 27 to 29 of 35 Hebrew pairs and 34 or 35 of 35 English ones. With the item numbers removed it managed 14 or 15 and 21 or 22. With only the conclusion shown, 1 to 4. |
 | Does it transfer? | Unseen laws and an archery game needed no new grammar in Hebrew or English. German needed its own word order in subordinate clauses, and case forms for numbers and ordinals. |
@@ -494,12 +494,11 @@ What this changed in the design:
 * **Vague sorts caused half of the serious wording errors.** “The item”
   tempts an annotator to invent a noun. Ask for a noun in each rule.
 * **Writing the words raises good questions about the rules.** Annotators
-  and the reviewer reported about twenty conditions that a rule seems to
-  omit, merge or add. Nine were then compared with the whole book and the
-  statute. Three hold, three are false alarms because a neighbouring rule
-  or the rule's own title settles them, and three can be argued either
-  way. An annotator needs to see the definitions a rule calls. The books
-  were not changed.
+  and the reviewer noted 17 places where a condition seemed to be missing
+  or added. [Each was compared](../experiments/planner/GAPS.md) with the
+  whole book and the statute. Four hold, eight are false alarms and five
+  can be argued either way. An annotator needs to see the definitions a
+  rule calls. The books were not changed.
 
 Still open:
 
@@ -508,7 +507,8 @@ Still open:
   or clear to someone who is not a lawyer.
 * The reviewer and the annotators are models from one company. Their
   agreement could share a mistake.
-* Sums, sizes and comparisons across records need wording.
+* Totals and comparisons across versions of the facts can be printed, but
+  no reader has been tested on those forms, not even a model.
 * A passage can be unambiguous and still awkward. “If if the prisoner …”
   passed every automatic check and appeared only when readers failed.
 * A second participant is introduced as “possibly the same one” unless

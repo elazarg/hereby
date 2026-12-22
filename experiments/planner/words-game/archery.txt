@@ -4,8 +4,8 @@ noun Mark | he המטרה; מטרה; מטרה; f | en the target; a target; targ
 noun Stage | he השלב; שלב; שלב; m | en the stage; a stage; stage | de die Runde/die Runde/der Runde/der Runde; eine Runde/eine Runde/einer Runde/einer Runde; Runde; f
 noun Prize | he הפרס; פרס; פרס; m | en the prize; a prize; prize | de der Preis/den Preis/dem Preis/des Preises; ein Preis/einen Preis/einem Preis/eines Preises; Preis; m
 value Archer Alex | he אלכס | en Alex | de Alex
-value Shot first | he הירייה הראשונה | en the first shot | de der erste Schuss
-value Shot second | he הירייה השנייה | en the second shot | de der zweite Schuss
+value Shot first | he ירייה מספר 1 | en shot number 1 | de Schuss Nummer 1
+value Shot second | he ירייה מספר 2 | en shot number 2 | de Schuss Nummer 2
 value Mark circle | he העיגול | en the circle | de der Kreis
 value Mark square | he הריבוע | en the square | de das Quadrat
 value Stage heats | he שלב המוקדמות | en the heats | de die Vorrunde

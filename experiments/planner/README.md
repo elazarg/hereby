@@ -22,6 +22,7 @@ record to work. Without one it prints the declared name as a condition.
 | `terms.mjs`, `examples.mjs` | Read the existing bilingual vocabularies in `views/` as records. |
 | `fuzz.mjs`, `test_*.mjs` | Random rules over misleading words, and pairs that once printed alike. `check.sh` runs everything. |
 | `coverage.mjs`, `folder.mjs` | How much of a journal prints with no records, or a folder with its own vocabulary. |
+| `site.mjs`, `site/page.html` | Build the [public page](https://elazarg.github.io/hereby/sentences/) of examples and comparisons: `node site.mjs JOURNAL OUT_DIR`. |
 | `prepare.mjs`, `quiz.mjs`, `ask.py`, `score.mjs` | The comprehension test: write the sheets, put them to a model, score pairs. |
 | `sample.py`, `packets.py`, `sample.json`, `transfer.json`, `whole.json` | Which provisions were annotated, and the packets given to annotators. |
 

@@ -227,7 +227,7 @@ Choose a [reading style](views/README.md#reading-styles) independently for each 
 
 [From rules to readable law](docs/naturalization.md) explains which words an author needs to supply, how to [name the participants](views/README.md#name-the-participants) in a bilingual vocabulary and how to test whether a reader understood the rule.
 
-[One rule, several languages](docs/reading-design.md) shows how one [sentence planner](experiments/planner/README.md) prints rules in English, Hebrew and German, accepts a sentence only if it reads back as the rule, and lets two books share a phrase even when they define it differently.
+[One rule, several languages](docs/reading-design.md) shows how one [sentence planner](experiments/planner/README.md) prints rules in English, Hebrew and German, accepts a sentence only if it reads back as the rule, and lets two books share a phrase even when they define it differently. [Compare its sentences with a statute](https://elazarg.github.io/hereby/sentences/), then try to tell similar rules apart.
 
 Can we also write the law that way? The [drafting experiment](experiments/drafting/README.md) lets you change “that owner” to “another owner” in a controlled sentence, compile the result and find a case where the answers differ. Try the reverse direction by generating Hebrew clauses directly from the lost-property book.
 

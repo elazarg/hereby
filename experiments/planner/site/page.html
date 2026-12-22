@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read the rule, then check it · Hereby</title>
+<meta name="description" content="Legal rules printed as sentences by a program, beside the statutes they came from. Compare them, try to tell similar rules apart, and look for mistakes.">
+<style>
+*{box-sizing:border-box}
+:root{font:17px/1.55 system-ui,sans-serif;color:#232824;background:#f6f5f0;accent-color:#136354;scroll-behavior:smooth}
+html[lang=he] [lang=en],html[lang=en] [lang=he]{display:none}
+body{max-width:72rem;margin:0 auto;padding:0 1.3rem 4rem}
+header{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;border-bottom:1px solid #cfd3cc;padding:.8rem 0}
+header>a{font:650 1.35rem Georgia,serif;color:#20584e;text-decoration:none;letter-spacing:-.02em;margin-inline-end:auto}
+button{font:inherit;cursor:pointer;border:1px solid #b9c4bd;border-radius:.4rem;background:#fff;color:#185445;min-height:2.5rem;padding:.3rem 1.1rem}
+button:hover{border-color:#538676}button:focus-visible,a:focus-visible{outline:3px solid #7db8a4;outline-offset:2px}
+h1{font:600 2.35rem/1.2 Georgia,serif;letter-spacing:-.02em;margin:2.2rem 0 .7rem;max-width:44rem}
+html[lang=he] h1,html[lang=he] h2{letter-spacing:0;font-family:"Noto Serif Hebrew","David Libre","Times New Roman",serif}
+h2{font:600 1.65rem/1.3 Georgia,serif;margin:4rem 0 .4rem;padding-top:.6rem}
+h3{font-size:1.08rem;margin:0 0 .7rem;color:#20584e}
+h4{font-size:.86rem;font-weight:600;color:#54605a;margin:1rem 0 .3rem}
+p{margin:.4rem 0 .8rem}.lead,main>section>p{max-width:44rem}.lead{font-size:1.12rem}
+nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem .9rem;padding:0;margin:1.2rem 0 0}
+a{color:#136354}
+.rule{font-family:Georgia,"Noto Serif Hebrew","David Libre","Times New Roman",serif;font-size:1.08rem;line-height:1.55;margin:.3rem 0}
+.rule .item{padding-inline-start:calc(var(--d)*1.5rem);margin-top:.22rem}
+.rule b{font:600 .84em system-ui,sans-serif;color:#9a5a1c}
+blockquote{margin:0;font-family:"Noto Serif Hebrew","David Libre",Georgia,"Times New Roman",serif;font-size:1.05rem;color:#3b413d;border-inline-start:3px solid #c9d2cb;padding-inline-start:.9rem}
+blockquote p{margin:0 0 .5rem}
+pre{white-space:pre-wrap;font:.9rem/1.6 ui-monospace,monospace;background:#eceee8;padding:.8rem 1rem;border-radius:.4rem;margin:.3rem 0;overflow-wrap:anywhere}
+.card,.question,.finding,.pair{background:#fff;border:1px solid #ddded8;border-radius:.5rem;padding:1.2rem 1.4rem;margin:1.1rem 0}
+.steps{counter-reset:s;padding:0;list-style:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.2rem 2rem}.pair h3{grid-column:1/-1}
+.one+.one{border-top:1px solid #ecece6;margin-top:.9rem;padding-top:.7rem}.one small{color:#6b756f}
+.none{color:#6b756f}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem 2rem}.two>.rule{background:#f7f8f4;border-radius:.4rem;padding:.7rem 1rem}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem 1.6rem}.three .rule+.rule{margin-top:1rem}
+.status{font-weight:650;color:#9a5a1c;margin:0}.gloss{font-size:.92rem;color:#54605a}
+.from{color:#54605a;font-size:.92rem;margin:0}
+.question ul{margin:.2rem 0 .9rem;padding-inline-start:1.2rem}.ask{font-weight:600}
+.answer{display:flex;gap:.6rem}.answer button{min-width:6rem}
+.answer button[aria-pressed=true]{background:#20584e;color:#fff;border-color:#20584e}
+.answer button:disabled{cursor:default}
+.reveal{border-top:1px solid #ddded8;margin-top:1.1rem;padding-top:.8rem}
+mark{background:none;color:inherit}.done mark{background:#fbe6b5}
+.verdict{font-weight:650}
+.score{position:sticky;bottom:0;background:#20584e;color:#fff;border-radius:.5rem .5rem 0 0;padding:.6rem 1.2rem;margin-top:1.2rem}
+table{border-collapse:collapse;background:#fff;width:100%;max-width:44rem}th,td{border:1px solid #ddded8;padding:.5rem .8rem;text-align:start}thead th{background:#eef2ec}
+footer{margin-top:4rem;border-top:1px solid #cfd3cc;padding-top:1rem;color:#54605a;font-size:.94rem;max-width:44rem}
+@media(max-width:760px){.pair,.two,.three{grid-template-columns:1fr}h1{font-size:1.85rem}.card,.question,.finding,.pair{padding:1rem}body{padding:0 .8rem 3rem}.rule .item{padding-inline-start:calc(var(--d)*1rem)}}
+</style>
+<header><a href="../" dir="ltr">Hereby</a><button id="language" type="button">עברית</button></header>
+<main>
+<div lang="en">
+<h1>Read the rule, then check it</h1>
+<p class="lead">Hereby stores legal rules in a form a computer can apply. A program then prints each rule as a sentence. It accepts a sentence only if the words can be read in exactly one way, and that way is the rule.</p>
+<p class="lead">That leaves two questions a program cannot answer. Do people understand the sentences? Do the rules match the law? You need no legal training to help with either. Compare what you read here and say where it goes wrong.</p>
+<nav aria-label="On this page"><ul><li><a href="#stages">From statute to sentence</a></li><li><a href="#law">A whole law</a></li><li><a href="#quiz">Try it yourself</a></li><li><a href="#numbers">Why the numbers</a></li><li><a href="#check">What the check catches</a></li><li><a href="#game">Three languages</a></li><li><a href="#gaps">Possible mistakes</a></li><li><a href="#results">Results so far</a></li></ul></nav>
+</div>
+<div lang="he">
+<h1>קראו את הכלל ובדקו אותו</h1>
+<p class="lead">ב־<bdi>Hereby</bdi> כללים משפטיים נשמרים בצורה שמחשב יכול להפעיל. תוכנה מדפיסה כל כלל כמשפט. היא מקבלת משפט רק אם אפשר לקרוא אותו בדרך אחת בלבד, והדרך הזאת היא הכלל עצמו.</p>
+<p class="lead">נשארות שתי שאלות שתוכנה אינה יכולה לענות עליהן. האם אנשים מבינים את המשפטים? האם הכללים תואמים את החוק? לא צריך השכלה משפטית כדי לעזור. השוו בין הנוסחים וספרו לנו איפה טעינו.</p>
+<nav aria-label="בדף הזה"><ul><li><a href="#stages">מהחוק אל המשפט</a></li><li><a href="#law">חוק שלם</a></li><li><a href="#quiz">נסו בעצמכם</a></li><li><a href="#numbers">למה המספרים</a></li><li><a href="#check">מה הבדיקה תופסת</a></li><li><a href="#game">שלוש שפות</a></li><li><a href="#gaps">טעויות אפשריות</a></li><li><a href="#results">התוצאות עד כה</a></li></ul></nav>
+</div>
+
+<section id="stages">
+<div lang="en"><h2>From statute to sentence</h2><p>One duty from Israel’s Used Vehicle Sale Law, at each stage.</p></div>
+<div lang="he"><h2>מהחוק אל המשפט</h2><p>חובה אחת מחוק מכירת רכב משומש, בכל אחד מהשלבים.</p></div>
+<div class="card"><h3><span lang="en">1. The statute</span><span lang="he">1. לשון החוק</span></h3>{{stages.law}}</div>
+<div class="card"><h3><span lang="en">2. The rule, as the computer applies it</span><span lang="he">2. הכלל, כפי שהמחשב מפעיל אותו</span></h3>{{stages.code}}</div>
+<div class="card"><h3><span lang="en">3. Printed with no words supplied</span><span lang="he">3. הדפסה בלי שסופקו מילים</span></h3>{{stages.bare}}<p><span lang="en">Any law can be printed this way. The names in quotation marks come from the rule.</span><span lang="he">כך אפשר להדפיס כל חוק. השמות שבמירכאות לקוחים מהכלל.</span></p></div>
+<div class="card"><h3><span lang="en">4. Printed with words for each condition</span><span lang="he">4. הדפסה עם ניסוח לכל תנאי</span></h3>{{stages.words}}<p><span lang="en">Someone wrote a phrase for each condition once. The program built the sentence.</span><span lang="he">לכל תנאי נכתב ביטוי פעם אחת. את המשפט הרכיבה התוכנה.</span></p></div>
+</section>
+
+<section id="law">
+<div lang="en"><h2>A whole law beside its sentences</h2><p>The Hebrew text is the Used Vehicle Sale (Right to Information and Proper Disclosure) Law, 2008. The sentences are printed from our rules. Do they say the same thing?</p></div>
+<div lang="he"><h2>חוק שלם לצד המשפטים</h2><p>בצד אחד נוסח חוק מכירת רכב משומש (זכאות למידע וגילוי נאות), התשס״ח–2008. בצד השני המשפטים שהודפסו מהכללים שלנו. האם הם אומרים אותו דבר?</p></div>
+{{whole}}
+</section>
+
+<section id="quiz">
+<div lang="en"><h2>Try it yourself</h2><p>Answer from the rule as printed. Some of these rules were altered on purpose, so what you know about the law will not help. After you answer, you will see a second rule that differs in one place and gives the opposite answer. Nothing you choose leaves this page.</p></div>
+<div lang="he"><h2>נסו בעצמכם</h2><p>ענו לפי הכלל כפי שהוא מודפס. חלק מהכללים שונו בכוונה, ולכן ידע על החוק לא יעזור. אחרי התשובה יוצג כלל שני, ששונה במקום אחד ומוביל לתשובה ההפוכה. הבחירות שלכם אינן נשלחות לשום מקום.</p></div>
+{{quiz}}
+<p class="score" role="status" aria-live="polite" hidden></p>
+</section>
+
+<section id="numbers">
+<div lang="en"><h2>Why every item has a number</h2><p>Leila is an adult with a passport and no ticket. May she enter? Pasting a list into a message often drops its layout, and then these words are all you have.</p></div>
+<div lang="he"><h2>למה לכל פריט יש מספר</h2><p>לילה בגירה ויש לה דרכון, אבל אין לה כרטיס. האם היא רשאית להיכנס? כשמעתיקים רשימה להודעה, העימוד נעלם לא פעם, ואז נשארות רק המילים האלה.</p></div>
+<div class="card">{{plain}}</div>
+<div lang="en"><p>Two different rules lose their layout and become that same text. With numbers they stay apart. Under the first she needs a ticket. Under the second the passport is enough.</p></div>
+<div lang="he"><p>שני כללים שונים הופכים לאותו טקסט בדיוק. עם מספרים הם נשארים שונים. לפי הראשון היא צריכה כרטיס. לפי השני מספיק הדרכון.</p></div>
+<div class="card">{{numbered}}</div>
+</section>
+
+<section id="check">
+<div lang="en"><h2>What the check catches</h2><p>A sentence can sound fine and still fit two rules. Before the program accepts a sentence, it reads the printed words back without being told what the rule says. If it finds a second reading, it picks clearer words.</p></div>
+<div lang="he"><h2>מה הבדיקה תופסת</h2><p>משפט יכול להישמע תקין ובכל זאת להתאים לשני כללים. לפני שהתוכנה מקבלת משפט, היא קוראת את המילים המודפסות בלי שנאמר לה מהו הכלל. אם היא מוצאת קריאה שנייה, היא בוחרת ניסוח ברור יותר.</p></div>
+{{collisions}}
+</section>
+
+<section id="game">
+<div lang="en"><h2>One rule book, three languages</h2><p>These are the rules of a small archery game. Each language is printed directly from the rules, with no translation in between.</p></div>
+<div lang="he"><h2>ספר כללים אחד, שלוש שפות</h2><p>אלה כללים של משחק קשתות קטן. כל שפה מודפסת ישירות מהכללים, בלי תרגום ביניהן.</p></div>
+<div class="card three">{{archery}}</div>
+</section>
+
+<section id="gaps">
+<div lang="en"><h2>Possible mistakes in our rules</h2><p>Putting a rule in plain words makes it easier to see what it leaves out. AI reviewers raised about twenty questions like these. We have compared nine with the full rules. Three were real gaps, three were false alarms and three could be argued either way. We have not corrected the rules yet.</p></div>
+<div lang="he"><h2>טעויות אפשריות בכללים שלנו</h2><p>כשכלל כתוב במילים פשוטות, קל יותר לראות מה חסר בו. בודקי בינה מלאכותית העלו כעשרים שאלות כאלה. את תשע מהן השווינו לכללים המלאים. שלוש היו חוסרים אמיתיים, שלוש אזעקות שווא, ובשלוש אפשר לטעון לכאן ולכאן. עוד לא תיקנו את הכללים.</p></div>
+{{findings}}
+</section>
+
+<section id="results">
+<div lang="en"><h2>Results so far</h2>
+<p>We gave 35 pairs of similar rules to a small AI model, with each rule of a pair on a separate sheet. It had to answer both correctly.</p>
+<table><thead><tr><th>What it read</th><th>Hebrew</th><th>English</th></tr></thead><tbody><tr><th>Sentences with numbers</th><td>27, 29 and 27 of 35</td><td>35 and 34 of 35</td></tr><tr><th>The same, numbers removed</th><td>15, 14 and 15</td><td>21 and 22</td></tr><tr><th>Only the opening statement</th><td>4 and 3</td><td>2 and 1</td></tr></tbody></table>
+<p>Each number is a separate run. <strong>No people have been tested yet</strong>, and an AI model is a poor judge of whether a sentence is pleasant to read. The phrases were written and reviewed by AI models too.</p>
+<p>The program can print 101,997 of the 102,014 rules in our collection of 1,088 Israeli laws. Only 18 of those laws have phrases so far, and just one is complete.</p></div>
+<div lang="he"><h2>התוצאות עד כה</h2>
+<p>נתנו למודל בינה מלאכותית קטן 35 זוגות של כללים דומים, כל כלל מהזוג בדף נפרד. היה עליו לענות נכון על שניהם.</p>
+<table><thead><tr><th>מה הוא קרא</th><th>עברית</th><th>אנגלית</th></tr></thead><tbody><tr><th>משפטים עם מספרים</th><td>27, 29 ו־27 מתוך 35</td><td>35 ו־34 מתוך 35</td></tr><tr><th>אותם משפטים בלי המספרים</th><td>15, 14 ו־15</td><td>21 ו־22</td></tr><tr><th>רק המשפט הפותח</th><td>4 ו־3</td><td>2 ו־1</td></tr></tbody></table>
+<p>כל מספר הוא הרצה נפרדת. <strong>עוד לא בדקנו עם אנשים</strong>, ומודל אינו שופט טוב של נוחות הקריאה. גם הביטויים נכתבו ונבדקו בידי מודלים.</p>
+<p>התוכנה מדפיסה 101,997 מתוך 102,014 הכללים באוסף שלנו, שיש בו 1,088 חוקים ישראליים. רק ל־18 מהם יש ביטויים, ורק אחד מהם מלא.</p></div>
+</section>
+</main>
+<footer>
+<div lang="en"><p>Found a sentence that is unclear, or a rule that misses something? <a href="https://github.com/elazarg/hereby/issues/new">Tell us on GitHub</a>. You can also <a href="../">try other rules on your own facts</a>, <a href="../israel/">browse Israeli statutes</a> or read <a href="https://github.com/elazarg/hereby/blob/main/docs/reading-design.md">how this works</a>.</p><p>These rules are an experiment. They are not legal advice and may not match the law in force.</p></div>
+<div lang="he"><p>מצאתם משפט לא ברור, או כלל שחסר בו משהו? <a href="https://github.com/elazarg/hereby/issues/new">ספרו לנו ב־GitHub</a>. אפשר גם <a href="../">לנסות כללים אחרים על עובדות משלכם</a>, <a href="../israel/">לעיין בחוקים ישראליים</a> או לקרוא <a href="https://github.com/elazarg/hereby/blob/main/docs/reading-design.md">איך זה עובד</a> (באנגלית).</p><p>הכללים הם ניסוי. אין בהם ייעוץ משפטי, והם עשויים שלא להתאים לדין התקף.</p></div>
+</footer>
+<script>
+const root=document.documentElement,button=document.getElementById('language'),query=new URLSearchParams(location.search);
+const titles={en:'Read the rule, then check it · Hereby',he:'קראו את הכלל ובדקו אותו · Hereby'};
+function show(l){root.lang=l;root.dir=l==='he'?'rtl':'ltr';button.textContent=l==='he'?'English':'עברית';button.lang=l==='he'?'en-x-other':'he-x-other';document.title=titles[l];tally()}
+const questions=[...document.querySelectorAll('.question')],score=document.querySelector('.score');
+function tally(){
+  const done=questions.filter(q=>q.dataset.given),right=done.filter(q=>q.dataset.given===q.dataset.answer).length;
+  score.hidden=!done.length;
+  score.textContent=root.lang==='he'?'עניתם נכון על '+right+' מתוך '+done.length+(done.length<questions.length?'. נשארו '+(questions.length-done.length)+'.':'.'):right+' of '+done.length+' right'+(done.length<questions.length?'. '+(questions.length-done.length)+' to go.':'.');
+}
+for(const q of questions)q.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b||q.dataset.given)return;
+  q.dataset.given=b.dataset.a;q.classList.add('done');
+  for(const x of q.querySelectorAll('button[data-a]')){x.disabled=true;x.setAttribute('aria-pressed',x.dataset.a===b.dataset.a)}
+  const good=b.dataset.a===q.dataset.answer;
+  for(const r of q.querySelectorAll('.reveal')){
+    const v=document.createElement('p'),h=r.closest('[lang]').lang==='he';v.className='verdict';v.textContent=good?(h?'נכון.':'Right.'):(h?'לא נכון.':'Not quite.');r.prepend(v);r.hidden=false}
+  tally();
+});
+button.addEventListener('click',()=>{const l=root.lang==='he'?'en':'he';show(l);query.set('lang',l);history.replaceState(null,'','?'+query+location.hash)});
+show(query.get('lang')==='he'||!query.has('lang')&&navigator.language.startsWith('he')?'he':'en');
+</script>
+</html>

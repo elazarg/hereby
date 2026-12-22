@@ -2,7 +2,8 @@
 
 **Design with a working trial.** The [shared planner](../experiments/planner/README.md)
 carries out the steps below in English, Hebrew and German. Start with
-[what the trial found](#what-the-trial-found).
+[what the trial found](#what-the-trial-found), or see [examples and
+comparisons](https://elazarg.github.io/hereby/sentences/).
 
 Write the rule once. Name the participants in the
 rule, choose the intended sense of each unfamiliar predicate once, and
@@ -492,9 +493,13 @@ What this changed in the design:
   lists in Hebrew, so offer both.
 * **Vague sorts caused half of the serious wording errors.** “The item”
   tempts an annotator to invent a noun. Ask for a noun in each rule.
-* **Writing the words finds errors in the rules.** Annotators and the
-  reviewer reported about twenty conditions that a rule omits, merges or
-  adds. These need a person who knows the law. The books were not changed.
+* **Writing the words raises good questions about the rules.** Annotators
+  and the reviewer reported about twenty conditions that a rule seems to
+  omit, merge or add. Nine were then compared with the whole book and the
+  statute. Three hold, three are false alarms because a neighbouring rule
+  or the rule's own title settles them, and three can be argued either
+  way. An annotator needs to see the definitions a rule calls. The books
+  were not changed.
 
 Still open:
 

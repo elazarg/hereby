@@ -5,8 +5,8 @@
 //   quiz.mjs LANGUAGE OUT STRUCTURES_AND_RECORDS.json
 // The JSON file lists {book,doc,record,provisions:[name]}.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {planner} from './planner.mjs';
-const [language,out,source]=process.argv.slice(2);
 let seed=41;const rnd=n=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)%n};
 const logic=x=>x[0]==='and'||x[0]==='or';
 
@@ -37,12 +37,15 @@ function holds(x,facts) {
 }
 const usable=x=>!Array.isArray(x)||!['count','across','applies','sum','size'].includes(x[0])&&x.every(usable);
 
-const label={en:{rule:'Rule',case:'Facts',only:x=>'There is just one candidate for '+x+'.',ask:'Under this rule alone, does the opening statement hold?'},
+const labels={en:{rule:'Rule',case:'Facts',only:x=>'There is just one candidate for '+x+'.',ask:'Under this rule alone, does the opening statement hold?'},
   he:{rule:'כלל',case:'עובדות',only:x=>'יש רק מועמד אחד להיות '+x+'.',ask:'לפי הכלל הזה בלבד, האם המשפט הפותח מתקיים?'},
-  de:{rule:'Regel',case:'Tatsachen',only:x=>'Es gibt nur einen Kandidaten: '+x+'.',ask:'Gilt der Eingangssatz allein nach dieser Regel?'}}[language];
+  de:{rule:'Regel',case:'Tatsachen',only:x=>'Es gibt nur einen Kandidaten: '+x+'.',ask:'Gilt der Eingangssatz allein nach dieser Regel?'}};
+
+export function pairs(language,books) {
+const label=labels[language];seed=41;
 
 const items=[];
-for(const {book,doc,record,provisions} of JSON.parse(readFileSync(source,'utf8')))for(const name of provisions) {
+for(const {book,doc,record,provisions} of books)for(const name of provisions) {
   const original=doc.relations.find(r=>r.name===name);
   const clauses=original.clauses.filter(c=>usable(c.body)&&JSON.stringify(c.body).split('"call"').length>3);
   if(!clauses.length)continue;
@@ -73,10 +76,15 @@ for(const {book,doc,record,provisions} of JSON.parse(readFileSync(source,'utf8')
     if(made)items.push(made);
   }
 }
+return items;
+}
+// "flat" is what a copied page used to give: the words without the numbers.
+export const flat=s=>s.replace(/:\n\s*[\d.]+\) /g,': ').replace(/\n\s*[\d.]+\) /g,', ');
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
+const [language,out,source]=process.argv.slice(2),label=labels[language],items=pairs(language,JSON.parse(readFileSync(source,'utf8')));
 mkdirSync(out,{recursive:true});
 // Neither sheet shows both rules of a pair.
-// "flat" is what a copied page used to give: the words without the numbers.
-const flat=s=>s.replace(/:\n\s*[\d.]+\) /g,': ').replace(/\n\s*[\d.]+\) /g,', ');
 const styles=['fluent','lists','flat','heading'],key=[];
 for(const style of styles)for(const sheet of [0,1]) {
   const lines=items.map((it,i)=>{
@@ -88,3 +96,4 @@ for(const style of styles)for(const sheet of [0,1]) {
 }
 writeFileSync(out+'/key-'+language+'.json',JSON.stringify(key));
 console.log(language+' · '+items.length+' pairs · '+Object.keys(edits).map(e=>e+' '+items.filter(i=>i.edit===e).length).join(', '));
+}

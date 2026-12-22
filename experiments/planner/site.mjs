@@ -60,24 +60,35 @@ const stages={
   law:quote(car,'(א) מוסך ישמור מידע על רכב שתוקן או טופל בו למשך שבע שנים מיום התיקון או הטיפול או מיום שהמידע הגיע לידיו.'),
   code:'<pre dir="rtl">'+esc(source.slice(at,at+2).join('\n'))+'</pre>',
   bare:both(lines(bare('he')),lines(bare('en'))),
-  words:both(lines(say(car,stage,'he')),lines(say(car,stage,'en')))};
+  words:both(...['he','en'].map(l=>{const p=planner(car.doc,car.record,l),r=car.doc.relations.find(r=>r.name===stage),needs=p.shared(car.doc.relations)(r);assert.equal(needs.length,1);return lines(p.print(p.provision(p.without(r,needs))))}))};
 
 // --- 2. A whole law -----------------------------------------------------
 const marks=[...car.text.matchAll(/^(\d+)\. (.*)$/gmu)],english=['Definitions','Entitlement to information on a used vehicle','Duty to keep information','Proper disclosure','Penalties','Stating the kilometres on the vehicle licence','Implementation and regulations','Other laws preserved','Commencement'];
 assert.equal(marks.length,english.length);
 // A condition that another rule defines links to that rule.
 const index=readingIndex(car.doc),planners=Object.fromEntries(['he','en'].map(l=>[l,planner(car.doc,car.record,l)]));
+// The rules are numbered in the order of the statute. A condition that many
+// of them share is said once, where the statute says it.
+const section=r=>r.clauses[0].label.match(/^\d+/)[0],ordered=marks.flatMap(m=>car.doc.relations.filter(r=>section(r)===m[1]));
+assert.equal(ordered.length,car.doc.relations.length);
+const books=Object.fromEntries(['he','en'].map(l=>[l,planners[l].whole(ordered)]));
+for(const l of ['he','en'])assert(books[l].entries.some(e=>e.governs)&&!books[l].before.length);
+const place=(l,n)=>'#'+l+'-'+car.doc.relations.indexOf(ordered[n-1]);
 const linked=(r,l)=>{
-  const n=car.doc.relations.indexOf(r),p=planners[l];
-  return html(p,p.provision(r),'r'+n).replace(/<span data-node="([^"]+)">([^<]*)<\/span>/g,(_,id,t)=>{
+  const n=car.doc.relations.indexOf(r),p=planners[l],e=books[l].entries[ordered.indexOf(r)];
+  const then=e.then?'<div>'+esc(e.then).replace(/\d+/g,k=>'<a href="'+place(l,Number(k))+'">'+k+'</a>')+'</div>':'';
+  return html(p,e.provision,'r'+n).replace(/^<div class="provision"><div[^>]*>/,s=>s+'<b>'+e.number+'. </b>').replace(/<\/div>$/,then+'</div>').replace(/<span data-node="([^"]+)">([^<]*)<\/span>/g,(_,id,t)=>{
     const target=index.byId.get(id)?.target?.match(/^r(\d+)\.head$/)?.[1];
     return target&&target!==String(n)?'<a href="#'+l+'-'+target+'">'+t+'</a>':t;
   });
 };
 const whole=marks.map((m,i)=>{
-  const rules=car.doc.relations.filter(r=>r.clauses[0].label.match(/^\d+/)[0]===m[1]);
-  const cite=r=>'<small>§ '+esc(r.clauses[0].label.split(' ')[0])+'</small>';
-  const print=l=>rules.map(r=>'<div class="one" id="'+l+'-'+car.doc.relations.indexOf(r)+'">'+linked(r,l)+cite(r)+'</div>').join('')||(l==='he'?'<p class="none">הקנס שבסעיף זה מנוסח יחד עם סעיף 4.</p>':'<p class="none">The fine in this section is printed with section 4.</p>');
+  const rules=ordered.filter(r=>section(r)===m[1]);
+  const cite=(r,l)=>{
+    const needs=books[l].entries[ordered.indexOf(r)].needs.map(n=>ordered.findIndex(o=>o.name===n)+1);
+    return '<small>§ '+esc(r.clauses[0].label.split(' ')[0])+needs.map(n=>' · <a href="'+place(l,n)+'">'+(l==='he'?'בכפוף לכלל ':'subject to rule ')+n+'</a>').join('')+'</small>';
+  };
+  const print=l=>rules.map(r=>'<div class="one" id="'+l+'-'+car.doc.relations.indexOf(r)+'">'+linked(r,l)+cite(r,l)+'</div>').join('')||(l==='he'?'<p class="none">הקנס שבסעיף זה מנוסח יחד עם סעיף 4.</p>':'<p class="none">The fine in this section is printed with section 4.</p>');
   return '<section class="pair"><h3>'+label(m[1]+'. '+esc(m[2]),m[1]+'. '+english[i])+'</h3><div>'+enacted(car.text.slice(m.index+m[0].length,marks[i+1]?.index))+'</div><div>'+both(print('he'),print('en'))+'</div></section>';
 }).join('');
 

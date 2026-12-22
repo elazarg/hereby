@@ -37,6 +37,19 @@ node coverage.mjs JOURNAL 120 20
 ./check.sh
 ```
 
+## A condition of the whole law
+
+“This Law applies” is a condition of many rules. `whole(rules)` numbers
+the rules and says it once, as a statute does: “24. This Law, except
+section 6, applies if the date in question is 6 December 2008 or later.
+Only then do rules 6, 8 to 11 and 21 to 23 apply.” The other rules leave
+it out. `readWhole` gets the numbered text, puts the condition back and
+must find the original rules. Otherwise each rule keeps the condition.
+
+The test must be an `applicability` phrase, hold in every ground of at
+least two rules, and be about the only participant it could be about. A
+rule printed alone still has it in full.
+
 ## When a book changes
 
 `words.mjs` compiles the words against the current book. The lock file
@@ -74,7 +87,7 @@ summary and what it changed. Details that matter for rerunning:
   earlier Hebrew runs prompted. The English runs came before it. Those gave 27 and 29, 30 and 28, 15 and 15.
   All runs came before dates and amounts were joined to their tests. One
   altered rule then split a date from its limit, so it was not a fair item.
-  They also came before “this Law applies” returned to the sentence.
+  They also had the date of commencement in the rule and among the facts.
   The reader must be allowed a line of working. Asked for bare
   answers it did no better than chance on the fluent form.
 - **Wording.** Claude Fable compared every entry with the enacted text.

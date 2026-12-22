@@ -59,14 +59,17 @@ const labels={en:{rule:'Rule',case:'Facts',only:x=>'There is just one candidate 
 export function pairs(language,books) {
 const label=labels[language];seed=41;
 
+// The law is taken to be in force. That is a condition of the whole law
+// and would be the same line in every question about it.
 const items=[];
-for(const {book,doc,record,provisions} of books)for(const name of provisions) {
-  const original=doc.relations.find(r=>r.name===name);
-  const clauses=original.clauses.filter(c=>usable(c.body)&&JSON.stringify(c.body).split('"call"').length>3);
+for(const {book,doc,record,provisions} of books) {
+ const p=planner(doc,record,language),shared=p.shared(doc.relations);
+ for(const name of provisions) {
+  const given=doc.relations.find(r=>r.name===name),original=p.without(given,shared(given));
+  const clauses=original.clauses.filter(c=>c.body&&usable(c.body)&&JSON.stringify(c.body).split('"call"').length>3);
   if(!clauses.length)continue;
   const clause=clauses.toSorted((a,b)=>JSON.stringify(b.body).length-JSON.stringify(a.body).length)[0];
   const make=body=>({...original,coverage:null,clauses:[{...clause,body}]});
-  const p=planner(doc,record,language);
   for(const edit of Object.keys(edits)) {
     const choices=variants(clause.body,edit).filter(b=>sensible(clause.body,b));
     let made=null;
@@ -90,6 +93,7 @@ for(const {book,doc,record,provisions} of books)for(const name of provisions) {
     }
     if(made)items.push(made);
   }
+ }
 }
 return items;
 }

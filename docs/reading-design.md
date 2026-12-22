@@ -507,6 +507,12 @@ What this changed in the design:
   and the rule changes, but the sentence gave no hint. Keep the provision
   in the words, and keep a link from each printed test to its place in
   the rule.
+* **Some conditions belong to the law and not to the rule.** Ten of the 25
+  rules in the used-car law begin with its commencement. In a single
+  sentence that is exact. On a page it is the same line ten times, which
+  no drafter would write. A whole law is now numbered, and the
+  commencement rule lists the rules that depend on it. The check reads
+  the numbered page as one text, so moving the condition loses nothing.
 * **Compiling is not reviewing.** The words were compiled again for each
   edition, and their fingerprints with them, so a changed unit or a
   permission turned prohibition went unnoticed. A lock beside the words

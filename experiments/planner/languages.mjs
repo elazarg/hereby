@@ -11,6 +11,8 @@ const by=(g,m,f,n=m)=>g==='f'?f:g==='n'?n:m;
 
 const nth=i=>['first','second','third','fourth','fifth','sixth','seventh','eighth'][i]??(i+1)+(['th','st','nd','rd'][Math.floor((i+1)%100/10)===1?0:(i+1)%10]??'th');
 export const english={
+  // What one statement of a shared condition says about the rules it governs.
+  govern:{to:' to ',and:' and ',then:['Only then does rule {n} apply.','Only then do rules {n} apply.'],when:['Rule {n} applies only if ','Rules {n} apply only if ']},
   which:', which ',
   range:{'≥':'at least {b}','≤':'at most {b}','>':'more than {b}','<':'less than {b}'},
   when:{'≥':'{b} or later','≤':'{b} or earlier','>':'{a} after {b}','<':'{a} before {b}'},
@@ -44,6 +46,7 @@ export const english={
 };
 const ordinals=[['הראשון','הראשונה'],['השני','השנייה'],['השלישי','השלישית'],['הרביעי','הרביעית'],['החמישי','החמישית'],['השישי','השישית'],['השביעי','השביעית'],['השמיני','השמינית']];
 export const hebrew={
+  govern:{to:' עד ',and:' ו־',then:['רק אז חל כלל {n}.','רק אז חלים כללים {n}.'],when:['כלל {n} חל רק אם ','כללים {n} חלים רק אם ']},
   which:', ש',
   range:{'≥':'לפחות {b}','≤':'לכל היותר {b}','>':'יותר מ־{b}','<':'פחות מ־{b}'},
   when:{'≥':'{b} או מאוחר יותר','≤':'{b} או מוקדם יותר','>':'{a} שאחרי {b}','<':'{a} שלפני {b}'},
@@ -83,6 +86,7 @@ const german=(main,sub)=>({main,sub});
 // The noun as it stands after its article in one case.
 const inflected=(noun,c)=>noun.the?.[c]?.replace(/^\S+ /u,'');
 export const deutsch={
+  govern:{to:' bis ',and:' und ',then:['Nur dann gilt Regel {n}.','Nur dann gelten die Regeln {n}.'],when:['Regel {n} gilt nur unter dieser Bedingung: ','Die Regeln {n} gelten nur unter dieser Bedingung: ']},
   letters:'ABCDEFGH',where:', wobei:',stands:' ist ',applies:['allein nach dem Grund „{n}“ stützt die Regel dies: ','allein nach dem Grund „{n}“ stützt die Regel dies nicht: '],
   total:{count:'die Zahl der verschiedenen Fälle von „{bare}“, für die gilt: ',size:'die Gesamtzahl der verschiedenen Fälle von „{bare}“',each:'die Summe aller verschiedenen Werte von „{bare}“, für die gilt: ',sum:'die Summe für {v}, einmal gezählt für jede verschiedene Kombination von ',over:', für die gilt: '},
   across:{lead:['in jeder hier zulässigen Fassung der Tatsachen gilt der letzte Punkt:','nicht in jeder hier zulässigen Fassung der Tatsachen gilt der letzte Punkt:','in mindestens einer hier zulässigen Fassung der Tatsachen gilt der letzte Punkt:','in keiner hier zulässigen Fassung der Tatsachen gilt der letzte Punkt:'],

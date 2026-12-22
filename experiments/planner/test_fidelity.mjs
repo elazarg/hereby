@@ -74,6 +74,48 @@ test('every test keeps its own address in the page',()=>{
   has(page(['or',call('late',x),['some','t','T',and(call('late',x),pair)]],[],{x:'P'}).page,'.l','.r.r.l','.r.r.r.l','.r.r.r.r');
 });
 
+// A shared condition is said once, for the rules it governs.
+const m=role('m'),A=call('in force',m),not=x=>['not',x];
+function law(bodies,{main=later(),roles={m:'M'},language='en',input:asInput=false}={}) {
+  const names=['due','owed','paid'],states=['late','open'];
+  const doc={assumptions:[once],inputs:[input('dated','M','T'),...states.map(n=>input(n,'M')),...(asInput?[{...input('in force','M')}]:[])],types:{},
+    relations:[...bodies.map((b,i)=>({...define(names[i],roles,b),clauses:(Array.isArray(b[0])?b:[b]).map((body,j)=>({label:String(j),witnesses:[],body}))})),...(asInput?[]:[main])]};
+  const words=lines.replace(/\nsay R.*/u,'').replace('noun M|','noun M|he העניין; עניין; עניין; m|de die Sache; eine Sache; Sache; f|')
+    .replace('subject 0|en the date is','subject 0|he המועד הוא {2}; המועד אינו {2}|de das Datum ist {2}; das Datum ist nicht {2}|en the date is').replace('dated 2|','dated 2|he המועד; m|de das Datum; n|')
+    .replace('subject 0|en the Law','subject 0|he החוק חל; החוק אינו חל|de das Gesetz gilt; das Gesetz gilt nicht|en the Law')+
+    [...names,...states].map(n=>`\nsay ${n}|state|context 1|subject 0|en it is ${n}; it is not ${n}|he זה ${n}; זה לא ${n}|de es ist ${n}; es ist nicht ${n}`).join('');
+  const P=planner(doc,compiled(words,doc),language),w=P.whole();return {P,w,doc,text:w.text};
+}
+const late=call('late',m),open=call('open',m);
+test('a condition of several rules is said once',()=>{
+  assert.equal(law([and(A,late),A,open]).text,'1. It is due if it is late.\n2. It is owed.\n3. It is paid if it is open.\n4. The Law applies if the date is 6 December 2008 or later.\nOnly then do rules 1 and 2 apply.');
+  // Another list of rules is another book.
+  assert.notEqual(law([and(A,late),A,open]).text,law([and(A,late),A,and(A,open)]).text);
+  assert.match(law([and(A,late),A,and(open,A)]).text,/Only then do rules 1 to 3 apply\./);
+  for(const language of languages){const {P,w,text}=law([and(late,A),A,open],{language});
+    assert.equal(w.entries.filter(e=>e.needs.length).length,2,language);
+    // Put back by a reader that has only the text and the vocabulary.
+    const full=w.entries.map(e=>P.meaning({...e.rule,clauses:e.rule.clauses.map(c=>({...c,body:e.needs.length&&c.body!==A?and(A,late):c.body}))}));
+    assert.deepEqual(P.readWhole(text),full);
+    assert.notDeepEqual(P.readWhole(text.replace(/2(?=\D*$)/u,'3')),full)}
+  assert.match(law([and(A,late),A,open],{main:{...later(),clauses:[]}}).text,/Only then do rules 1 and 2 apply/);
+  assert.match(law([and(A,late),A,open],{input:true}).text,/^Rules 1 and 2 apply only if the Law applies\.\n1\. It is due if it is late\./);
+});
+test('a condition stays where it is not shared by every ground',()=>{
+  const kept=bodies=>assert.doesNotMatch(law(bodies).text,/Only then/);
+  kept([and(A,late),open,late]);                  // one rule
+  kept([['or',A,late],['or',A,open],open]);       // an alternative
+  kept([not(A),not(A),open]);                     // a denial
+  kept([[and(A,late),open],[and(A,open),late],open]); // one ground of two
+  assert.match(law([[and(A,late),and(A,open)],A,open]).text,/Only then do rules 1 and 2 apply/);
+  // Two participants could be the one that the Law applies to.
+  assert.doesNotMatch(law([and(A,late),A,open],{roles:{m:'M',n:'M'}}).text,/Only then/);
+});
+test('a rule without its shared condition keeps the other addresses',()=>{
+  const {P,w,doc}=law([and(and(late,A),open),A,open]),page=html(P,w.entries[0].provision,'r0');
+  for(const id of ['.l.l','.r'])assert(page.includes('data-node="r0.c0.body'+id+'"'),page);
+});
+
 const waits=(unit,category='Permission')=>({inputs:[input('waited','P','Days')],types:{sorts:[['Days',['unit',unit]]],domains:[],categories:[['may',category]]},
   relations:[define('may',{x:'P'},['some','n','Days',and(call('waited',role('x'),role('n')),['compare','≥',role('n'),value(5)])])]});
 const waitWords='noun P|en the person; a person; person\nnoun Days|en the period; a period; period\nunit Days|en days\nsay waited|event|subject 1|en waited {2}; did not wait {2}\nsay may|permission|subject 1|quote may|en leave';

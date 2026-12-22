@@ -54,7 +54,9 @@ say נעילה | prohibition | he (subject 0) להעביר את {1} | en be tran
   words after it, the date and its limit become two separate items.
 * An `applicability` phrase such as "this Law applies" tells the reader
   nothing they can check. If its rule is one test of a named value, the
-  program adds the test in brackets.
+  program adds the test in brackets. In a whole law it says the test once
+  and lists the rules that depend on it, so use this kind for every
+  condition about when a law or a part of it applies.
 * In Hebrew write a one-letter prefix with a maqaf, `ב־{2}`, `ל־{2}`. The
   program joins it. Agree verbs with the gender of the subject noun.
 * For `event`, `state`, `condition`, `validity`, `applicability` and

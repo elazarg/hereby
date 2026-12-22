@@ -241,7 +241,7 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 #relationships .relBinding{display:flex;gap:6px;align-items:baseline;justify-content:space-between;width:100%;border:0;margin:2px 0;overflow-wrap:anywhere}
 #relationships .relBinding :is(.relSlot,[dir=ltr]),#relationships .textAction{font:12px/1.45 ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
 #relationships ol{margin:0;padding-inline-start:1.4em}
-#relationships li bdi{display:block;color:var(--muted);font-size:12px}
+#relationships li>bdi{display:block;color:var(--muted);font-size:12px}
 #relationships .textAction{text-align:left;max-width:100%;padding:2px 0}
 #relationships .relNote{color:var(--muted);font-size:13px;margin-top:5px}
 #popup.preview #relationships :is(select,.relTools),#popup.preview #provenanceDetails:not(.plain){display:none}

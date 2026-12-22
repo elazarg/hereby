@@ -543,7 +543,7 @@ async function run(browser){
   assert.equal(await page.innerText('#code'),'returned_to_owner(finder, i)');
   assert.deepEqual(await page.locator('.relPhrase .relSlot').allTextContents(),['המוסר','האבידה','המקבל']);
   await click('.relTools [aria-expanded]');
-  assert.deepEqual(await page.locator('.relBinding bdi:last-child').allTextContents(),['finder:Person','i:Item','p:Person']);
+  assert.deepEqual(await page.locator('.relBinding > bdi:last-child').allTextContents(),['finder:Person','i:Item','p:Person']);
   assert.deepEqual(await page.locator('.relRoute li button').allTextContents(),
     ['returned_to_any(finder, i)','returned_to(sender, i, p)']);
   await click('.relBinding');
@@ -554,7 +554,7 @@ async function run(browser){
   await page.selectOption(related+' select',{label:'handover'});
   assert.equal(await page.getAttribute(returnItem,'data-linked-slot'),'1');
   await click('.relTools [aria-expanded]');
-  assert.deepEqual(await page.locator('.relBinding bdi:last-child').allTextContents(),['i:Item','finder:Person','p:Person']);
+  assert.deepEqual(await page.locator('.relBinding > bdi:last-child').allTextContents(),['i:Item','finder:Person','p:Person']);
   await click('.relTools button:nth-child(2)');
   assert.equal(await page.locator('#supplement [lang=he] .jump').first().evaluate(el=>el.word.part.code),'handover(i, sender, recipient)');
   await click('#back');
@@ -969,6 +969,16 @@ async function run(browser){
   await click('#readModel');
   await conduct.locator('[lang=he] .word').filter({hasText:'התנהג בצורה'}).click();
   assert.equal(await page.innerText('#code'),'התנהגות_מחפירה(donor, donee, ה, מ)');
+  // Inspect the visual order, since DOM text also passed with the last
+  // two Hebrew argument names displayed in reverse order.
+  const argumentOrder=async(selector,expected)=>{
+    const order=await page.locator(selector).evaluateAll(list=>
+      list.map(w=>[w.textContent,w.getBoundingClientRect().left,w.getBoundingClientRect().top]));
+    assert.deepEqual(order.map(([s])=>s),expected);
+    const [,x,y]=order.at(-2),[,u,v]=order.at(-1);
+    assert(y<v || y===v && x<u);
+  };
+  await argumentOrder('#code > bdi',['התנהגות_מחפירה','donor','donee','ה','מ']);
   assert.equal(await page.locator('#slots >div').count(),4);
   assert.match(await page.innerText('#slots'),/מ:מעשה/);
   assert.match(await page.innerText('#wording'),/views\/gift.forms.json/);
@@ -976,6 +986,11 @@ async function run(browser){
   await conduct.locator('[lang=he] .word').filter({hasText:'התנהגות זו'}).click();
   assert.equal(await page.innerText('#code'),'מ:מעשה');
   assert.match(await page.innerText('#wording button'),/התנהג בצורה מחפירה/);
+  await page.keyboard.press('Escape');
+  await ordinary.locator('[data-kind=rule]').filter({hasText:'ויתר'}).click();
+  await argumentOrder('#relationships code .relSlot',['donor','donee','ס','ה']);
+  await click('.relTools [aria-expanded]');
+  await argumentOrder('.relRoute li button > bdi',['כולל_ויתור','donor','donee','ס','ה']);
   await page.keyboard.press('Escape');
   for(const [word,code] of [['המקבל','donee:Person'],['הנותן','donor:Person'],['התחייבות זו','ה:הבטחה']]){
     await ordinary.locator('[data-kind=role]').filter({hasText:word}).click();

@@ -40,17 +40,8 @@ function makeQuery(box,e,jump){
     return queryAtom(r.name,r.roles.map(([name])=>name));
   }
   const call=questionText;
-  // Isolating a whole call is insufficient. Two RTL arguments separated
-  // by a neutral comma can still appear in the opposite order.
   function code(parent,text){
-    const outer=add(parent,'bdi','');
-    outer.dir='ltr';
-    for(const part of text.split(/([\s,()·]+)/u)){
-      if(!part)continue;
-      if(/^[\s,()·]+$/u.test(part))outer.append(part);
-      else add(outer,'bdi',part);
-    }
-    return outer;
+    return formalText(add(parent,'bdi',''),text);
   }
   function labelledQuestion(parent,r,row){
     const {lang}=view;

@@ -58,6 +58,18 @@ let origins = {}, signatures = {};
 const implicit=new Map();
 const shortRoleLanguages=new Set();
 const inherited=(id,lang)=>implicit.get(lang+'|'+id);
+// A left-to-right call can still display adjacent right-to-left values
+// in reverse order. Isolate each identifier and keep the exact copy text.
+function formalText(element,text){
+  element.dir='ltr';
+  element.replaceChildren();
+  for(const piece of (text??'').split(/([\s,():·]+)/u)){
+    if(!piece)continue;
+    if(/^[\s,():·]+$/u.test(piece))element.append(piece);
+    else add(element,'bdi',piece);
+  }
+  return element;
+}
 function owner(key){
   const where=origins[key]||origins[key.split('.')[0]]||'';
   return where.replaceAll('../','');
@@ -337,14 +349,14 @@ function showClaim(word){
   const partner=p.mention?outer:claim;
   setLanguage(panel,lang);
   add(panel,'small',t(p.mention?'claimMeaning':'mentioned',lang));
-  if(!p.mention && claim.part.target)add(panel,'code',claim.part.code).dir='ltr';
+  if(!p.mention && claim.part.target)formalText(add(panel,'code',''),claim.part.code);
   for(const language of view.parallel?Object.keys(styledEdition.styles):[lang]){
     const row=add(panel,'div',findWord(claim.part.node,language).part.mention.meaning);
     setLanguage(row,language);
   }
   if(p.mention){
     add(panel,'small',t(outer.part.node===outer.part.target?'conclusion':'tested',lang));
-    add(panel,'code',outer.part.code).dir='ltr';
+    formalText(add(panel,'code',''),outer.part.code);
   }
   other.textContent=t(p.mention?'openOuter':'openClaim',lang);
   other.onclick=()=>{
@@ -371,7 +383,7 @@ function showScope({part,lang,items}) {
     add(box,'small',t('fixedByRule',lang));
     const list=add(box,'dl','');
     add(list,'dt',role.text);
-    add(list,'dd',identity.code,'term').dir='ltr';
+    formalText(add(list,'dd','','term'),identity.code);
     const link=add(box,'button',t('conditionSource',lang),'textAction');
     link.onclick=()=>navigate(findWord(part.node,lang).el,null,guard.source.origin);
     return;
@@ -395,8 +407,7 @@ function showScope({part,lang,items}) {
     for(const test of [here,index.byId.get(here.peer)]){
       const piece=projection.words(test.id).find(p=>['rule','input'].includes(p.kind));
       add(list,'dt',t(test===here?'currentRecord':'otherRecord',lang));
-      const row=add(list,'dd',piece.code,'term');
-      row.dir='ltr';
+      const row=formalText(add(list,'dd','','term'),piece.code);
       row.dataset.occurrence=test.id;
     }
   }
@@ -406,8 +417,7 @@ function showScope({part,lang,items}) {
     const name=projection.words(count.binders[0].id).find(p=>p.kind==='role');
     const condition=projection.words(count.id+'.r')[0];
     add(list,'dt',name.text.replace(/[‹›]/g,''));
-    const row=add(list,'dd',condition.code,'term');
-    row.dir='ltr';
+    const row=formalText(add(list,'dd','','term'),condition.code);
     row.dataset.occurrence=count.id;
   }
 }
@@ -426,8 +436,7 @@ function showReferences(word){
     const group=add(box,'div','');
     add(group,'small',t('implicitRoles',lang));
     for(const {term,dest} of matches.values()){
-      const link=add(group,'button',(term.field||'$'+term.slot)+' · '+dest.part.code);
-      link.dir='ltr';
+      const link=formalText(add(group,'button',''),(term.field||'$'+term.slot)+' · '+dest.part.code);
       link.onclick=()=>navigate(word.el,dest);
     }
     box.hidden=false;
@@ -520,10 +529,6 @@ function describe(word){
   const summary=provenance.querySelector('summary');
   summary.textContent=t('originDetails',lang);
   setLanguage(summary,lang);
-  if(parent){
-    const field=signatures[parent.part.target]?.[p.slot-1]?.[0];
-    detail='Argument '+p.slot+(field?' ('+field+')':'')+' in '+parent.part.code+'. '+detail;
-  }
   if(p.kind==='input'||p.kind==='rule'){
     if(p.code.startsWith('not ')){
       title+=' · negated';
@@ -561,7 +566,7 @@ function describe(word){
     add(evidence,'small',table.policy+' input · whole table');
     add(evidence,'div',table.yes+' yes · '+table.no+' explicit no · '+table.varying+' varying · '+table.omitted+' unlisted');
     add(evidence,'div',policy[table.policy]);
-    if(table.omitted)add(evidence,'code','Example omission · '+table.examples[0]).dir='ltr';
+    if(table.omitted)formalText(add(evidence,'code',''),'Example omission · '+table.examples[0]);
   }
   if(['role','type','value'].includes(p.kind)){
     const sort=p.kind==='value'?p.target.slice(5):p.kind==='role'?p.code.split(':').at(-1):p.code;
@@ -602,8 +607,16 @@ function describe(word){
   byId('groundName').dir='auto';
   byId('owner').hidden=!location;
   byId('owner').textContent=location;
-  byId('code').textContent=p.code;
-  byId('explanation').textContent=detail;
+  formalText(byId('code'),p.code);
+  const explanation=byId('explanation');
+  explanation.replaceChildren();
+  if(parent&&!outer&&!p.mention&&p.node!==p.target){
+    const field=signatures[parent.part.target]?.[p.slot-1]?.[0];
+    explanation.append('Argument '+p.slot+(field?' ('+field+')':'')+' in ');
+    formalText(add(explanation,'bdi',''),parent.part.code);
+    explanation.append('. ');
+  }
+  explanation.append(detail);
   const separate=p.kind==='neg' && p.node.endsWith('.not');
   const opposite=view.parallel&&Object.keys(styledEdition.styles).find(l=>l!==lang);
   const folded=opposite && separate && findWord(parentOf(p.node),opposite)?.part;
@@ -673,18 +686,18 @@ function describe(word){
       const row=add(slots,'div','');
       if(index===p.slot)row.className='current';
       const field=fields?.[index-1]?.[0];
-      const label=add(row,'bdi','$'+index+(field?' · '+field:''));
+      const label=formalText(add(row,'bdi',''),'$'+index+(field?' · '+field:''));
       if(direct)label.dataset.linkedSlot=index;
       const full=arg.part.antecedent&&findWord(arg.part.antecedent,lang);
       add(row,'bdi',(full||arg).part.text);
       if(hidden&&arg.part.binds===hidden.target&&arg.part.node===patternId){
-        add(row,'bdi',hidden.code).dir='ltr';
+        formalText(add(row,'bdi',''),hidden.code);
       }else if(hidden){
         row.classList.add('inherited');
         const reason=arg.part.binding==='eventWitness'?'fromEvent':hidden.antecedent?'fromSubject':'fromHeading';
         const button=add(row,'button',t(reason,lang)+' ↗');
         button.onclick=()=>navigate(word.el,arg);
-      }else add(row,'bdi',arg.part.code).dir='ltr';
+      }else formalText(add(row,'bdi',''),arg.part.code);
     }
   }
   slots.hidden=!slots.childElementCount;

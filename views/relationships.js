@@ -112,12 +112,15 @@ function showRelationships(word,call){
       slot.dataset.linkedSlot=i+1;
       slot.title=typed[i];
       if(word.part.kind==='role'&&args[i].node===word.part.target)slot.classList.add('relMatch');
+      return slot;
     };
-    const code=add(body,'code',name+'(');
+    const code=add(body,'code','');
     code.dir='ltr';
+    add(code,'bdi',name);
+    code.append('(');
     fields.forEach(([field,sort],i)=>{
       if(i)code.append(', ');
-      part(code,field||sort,i);
+      formalText(part(code,'',i),field||sort);
     });
     code.append(')');
     // A definition has its own heading. An input has only call sites,
@@ -153,9 +156,9 @@ function showRelationships(word,call){
     add(route,'small',t('boundHere',lang));
     for(const [i,arg] of args.entries()){
       const link=add(route,'button','','relBinding');
-      part(link,typed[i],i);
+      formalText(part(link,'',i),typed[i]);
       add(link,'bdi',arg.text.replace(/[‹›]/g,''));
-      add(link,'bdi',arg.code).dir='ltr';
+      formalText(add(link,'bdi',''),arg.code);
       link.onclick=()=>go(arg);
     }
     add(route,'small',t('callPath',lang));
@@ -165,8 +168,7 @@ function showRelationships(word,call){
       const origin=p.node.split('.').slice(0,2).join('.');
       const ground=findWord(origin+'.label',lang);
       if(ground)add(item,'bdi',ground.part.code);
-      const link=add(item,'button',p.code,'textAction');
-      link.dir='ltr';
+      const link=formalText(add(item,'button','','textAction'),p.code);
       link.onclick=()=>go(p);
     }
     add(route,'div',t('structural',lang),'relNote');

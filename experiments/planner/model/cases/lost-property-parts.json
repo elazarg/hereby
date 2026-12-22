@@ -1,0 +1,2422 @@
+[
+ {
+  "id": "r01",
+  "title": "Asked for within two months by the owner, or by a stranger",
+  "people": [
+   "H",
+   "A",
+   "K"
+  ],
+  "things": [
+   "umbrella"
+  ],
+  "facts": [
+   "H is the proprietor of the hotel, where guests lodge",
+   "The umbrella is a movable thing and belongs to A",
+   "A, a guest, left the umbrella behind in the hotel when A checked out on 1 January 2020",
+   "The umbrella has been in the hotel ever since",
+   "A asked the hotel for the umbrella on 1 February 2020 but has not yet come to collect it",
+   "Nobody else asked for the umbrella before 1 June 2020"
+  ],
+  "unknown": [],
+  "question": "Is H treated as the finder of the umbrella on 1 June 2020?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "K, who has no right to the umbrella, asked the hotel for it on 1 February 2020 and was refused"
+   ],
+   "remove": [
+    "A asked the hotel for the umbrella on 1 February 2020 but has not yet come to collect it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "7(a)",
+  "why": "The thing is treated as lost if it 'was not asked for within two months from the day it was left'. The text does not say by whom. The owner's request counts on any reading; whether a stranger's does is open.",
+  "readings": [
+   {
+    "reading": "Only a request by someone entitled to the thing keeps it from being treated as lost",
+    "answer": "no",
+    "afterChange": "yes"
+   },
+   {
+    "reading": "Any request within the two months is enough, because the text says only 'was not asked for'",
+    "answer": "no",
+    "afterChange": "no"
+   }
+  ]
+ },
+ {
+  "id": "r02",
+  "title": "Two hotels, two proprietors",
+  "people": [
+   "P",
+   "R",
+   "A"
+  ],
+  "things": [
+   "umbrella",
+   "Palm hotel",
+   "Cedar hotel"
+  ],
+  "facts": [
+   "P is the proprietor of the Palm hotel, where guests lodge",
+   "R is the proprietor of the Cedar hotel, where guests lodge",
+   "The umbrella is a movable thing and belongs to A",
+   "A, a guest, left the umbrella behind in the Palm hotel on 1 January 2020, and it has been there ever since",
+   "Nobody asked for the umbrella between 1 January 2020 and 1 June 2020"
+  ],
+  "unknown": [],
+  "question": "Is R treated as the finder of the umbrella on 1 June 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "A, a guest, left the umbrella behind in the Cedar hotel on 1 January 2020, and it has been there ever since"
+   ],
+   "remove": [
+    "A, a guest, left the umbrella behind in the Palm hotel on 1 January 2020, and it has been there ever since"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "7(a)",
+  "why": "The one treated as finder is the proprietor of the institution or place in which the thing was left, not of another one."
+ },
+ {
+  "id": "r03",
+  "title": "Left there by the proprietor, whose own it is",
+  "people": [
+   "H",
+   "A"
+  ],
+  "things": [
+   "umbrella"
+  ],
+  "facts": [
+   "H is the proprietor of the hotel, where guests lodge",
+   "The umbrella is a movable thing",
+   "The umbrella belongs to H",
+   "The umbrella was left in the lobby of the hotel by its owner on 1 January 2020",
+   "H lives in the hotel and uses the lobby every day",
+   "The umbrella has been in the hotel ever since",
+   "Nobody asked for the umbrella between 1 January 2020 and 1 June 2020"
+  ],
+  "unknown": [],
+  "question": "Is H treated as the finder of the umbrella on 1 June 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "The umbrella belongs to A, a guest who checked out on 1 January 2020"
+   ],
+   "remove": [
+    "The umbrella belongs to H"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "7(a)",
+  "why": "Section 7 is about a thing 'deposited or left' in an institution by someone who could ask for it there. A proprietor's own thing in the proprietor's own hotel is in its owner's hands; there is nobody to ask and nobody to return it to. If it belongs to the guest A, the section applies."
+ },
+ {
+  "id": "r04",
+  "title": "Another statute on things left in such places",
+  "people": [
+   "H",
+   "A"
+  ],
+  "things": [
+   "umbrella"
+  ],
+  "facts": [
+   "H is the proprietor of the hotel, where guests lodge",
+   "The umbrella is a movable thing and belongs to A",
+   "A, a guest, left the umbrella behind in the hotel when A checked out on 1 January 2020",
+   "The umbrella has been in the hotel ever since",
+   "Nobody asked for the umbrella between 1 January 2020 and 1 June 2020"
+  ],
+  "unknown": [],
+  "question": "Is H treated as the finder of the umbrella on 1 June 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "Another statute has special provisions on things left behind in hotels, and on what the proprietor's position is"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "7(a), 12",
+  "why": "Not asked for within two months, so H is treated as finder; but the Act applies only 'when no other statute has special provisions on the matter in question'."
+ },
+ {
+  "id": "r05",
+  "title": "Deposit terms: never to be treated as abandoned",
+  "people": [
+   "H",
+   "A"
+  ],
+  "things": [
+   "suitcase"
+  ],
+  "facts": [
+   "H is the proprietor of the hotel, where guests lodge",
+   "The suitcase is a movable thing and belongs to A",
+   "A deposited the suitcase with the hotel on 1 January 2020 for one month, until 1 February 2020",
+   "The terms of the deposit say that the suitcase will never be treated as abandoned, however long it stays",
+   "The suitcase has been in the hotel ever since",
+   "Nobody asked for the suitcase between 1 January 2020 and 1 June 2020"
+  ],
+  "unknown": [],
+  "question": "Is H treated as the finder of the suitcase on 1 June 2020?",
+  "expect": "no",
+  "change": {
+   "add": [],
+   "remove": [
+    "The terms of the deposit say that the suitcase will never be treated as abandoned, however long it stays"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "7(b)",
+  "why": "Subsection (a) 'does not derogate from the terms of a deposit'. The terms exclude just what subsection (a) would do. Without them, two months have passed from the end of the deposit period."
+ },
+ {
+  "id": "r06",
+  "title": "Heirs unknown: owner dead, or alive",
+  "people": [
+   "D",
+   "N"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing worth 2,000 shekels",
+   "The watch was not lost: it lay in a drawer in the flat of D, where it was always kept",
+   "The watch belongs to D",
+   "The flat belongs to D",
+   "D died on 1 February 2020",
+   "Nobody knows who the heirs of D are",
+   "N took the watch from the drawer on 1 March 2020 and has it",
+   "N is a neighbour and has no authority from anyone to take charge of the watch",
+   "Neither the Administrator General nor anyone else authorised to do so has received the watch",
+   "N has not told the police of the watch and has not given it to anybody"
+  ],
+  "unknown": [],
+  "question": "Must N notify the police of the watch?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "D is alive and well, lives in the flat and knows where the watch was kept"
+   ],
+   "remove": [
+    "D died on 1 February 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "8",
+  "why": "Section 2 applies to movables of a person 'who has died and whose heirs are not known'. That nobody knows the heirs means nothing while the owner is alive and has not disappeared."
+ },
+ {
+  "id": "r07",
+  "title": "A hut fixed to the ground, or movable",
+  "people": [
+   "M",
+   "N"
+  ],
+  "things": [
+   "hut"
+  ],
+  "facts": [
+   "The hut belongs to M",
+   "The hut stands on land that belongs to M",
+   "The hut is fixed to the ground on a concrete foundation",
+   "The hut is worth 20,000 shekels",
+   "M disappeared on 1 January 2020 and has left no trace",
+   "N took charge of the hut on 1 March 2020 and holds its only key",
+   "N is a neighbour and has no authority from anyone to take charge of the hut",
+   "Neither the Administrator General nor anyone else authorised to do so has received the hut",
+   "N has not told the police of the hut and has not given it to anybody"
+  ],
+  "unknown": [],
+  "question": "Must N notify the police of the hut?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "The hut stands loose on runners and can be carried off on a truck"
+   ],
+   "remove": [
+    "The hut is fixed to the ground on a concrete foundation"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "8",
+  "why": "Section 8 speaks of the 'movables' of a missing person."
+ },
+ {
+  "id": "r08",
+  "title": "The missing person is the owner, or somebody else",
+  "people": [
+   "M",
+   "O",
+   "N"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing worth 2,000 shekels",
+   "The watch was not lost: it lay in a drawer in the flat of M, where it was always kept",
+   "The watch belongs to M",
+   "The flat belongs to M",
+   "M disappeared on 1 January 2020 and has left no trace",
+   "O is alive and well, lives in the same town and knows where the watch was kept",
+   "N took the watch from the drawer on 1 March 2020 and has it",
+   "N is a neighbour and has no authority from anyone to take charge of the watch",
+   "Neither the Administrator General nor anyone else authorised to do so has received the watch",
+   "N has not told the police of the watch and has not given it to anybody"
+  ],
+  "unknown": [],
+  "question": "Must N notify the police of the watch?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The watch belongs to O"
+   ],
+   "remove": [
+    "The watch belongs to M"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "8",
+  "why": "The section covers 'movables of a person whose traces have disappeared': the owner of the thing must be the one who is missing."
+ },
+ {
+  "id": "r09",
+  "title": "Taken by the Administrator General, or by a neighbour",
+  "people": [
+   "M",
+   "X"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing worth 2,000 shekels",
+   "The watch was not lost: it lay in a drawer in the flat of M, where it was always kept",
+   "The watch belongs to M",
+   "The flat belongs to M",
+   "M disappeared on 1 January 2020 and has left no trace",
+   "X took the watch from the drawer on 1 March 2020 and has it",
+   "X is the Administrator General and took the watch in that office",
+   "Nobody else has received the watch",
+   "X has not told the police of the watch and has not given it to anybody"
+  ],
+  "unknown": [],
+  "question": "Must X notify the police of the watch?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "X is a neighbour of M and has no authority from anyone to take charge of the watch"
+   ],
+   "remove": [
+    "X is the Administrator General and took the watch in that office"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "8",
+  "why": "Sections 2 and 6 apply only where 'the Administrator General or another person authorised to do so did not receive them'."
+ },
+ {
+  "id": "r10",
+  "title": "Found on another's premises, or on one's own",
+  "people": [
+   "F",
+   "S",
+   "A"
+  ],
+  "things": [
+   "wallet",
+   "yard"
+  ],
+  "facts": [
+   "The wallet is a movable thing worth 300 shekels",
+   "A, the owner of the wallet, lost it",
+   "F found the wallet in the yard on 1 March 2020, picked it up and still has it",
+   "The yard belongs to S",
+   "S lives next door to F"
+  ],
+  "unknown": [],
+  "question": "Must F notify S of the wallet?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The yard belongs to F"
+   ],
+   "remove": [
+    "The yard belongs to S"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3",
+  "why": "The duty lies on one who finds a lost thing 'on the premises of another person', and is owed to the owner of the premises."
+ },
+ {
+  "id": "r11",
+  "title": "Handed to the shopkeeper of that shop, or of another",
+  "people": [
+   "F",
+   "S",
+   "T",
+   "A"
+  ],
+  "things": [
+   "wallet"
+  ],
+  "facts": [
+   "The wallet is a movable thing worth 300 shekels",
+   "A, the owner of the wallet, lost it",
+   "F found the wallet in the shop of S on 1 March 2020 and picked it up",
+   "S and T each own and keep a shop in the same street",
+   "F handed the wallet to S on 2 March 2020 and S took it"
+  ],
+  "unknown": [],
+  "question": "Is S treated as the finder of the wallet on 5 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F found the wallet in the shop of T on 1 March 2020 and picked it up"
+   ],
+   "remove": [
+    "F found the wallet in the shop of S on 1 March 2020 and picked it up"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3",
+  "why": "'Once the owner of the premises has received the lost thing, he is regarded as finder': only the owner of the premises where it was found."
+ },
+ {
+  "id": "r12",
+  "title": "Lost on the premises, or put there: is the owner of the premises a finder?",
+  "people": [
+   "F",
+   "S",
+   "A"
+  ],
+  "things": [
+   "umbrella",
+   "shop"
+  ],
+  "facts": [
+   "The umbrella is a movable thing worth 300 shekels and belongs to A",
+   "The shop belongs to S",
+   "A lost the umbrella in the shop on 1 March 2020 and does not know where it is",
+   "F took the umbrella in the shop on 1 March 2020",
+   "F handed the umbrella to S on 1 March 2020 and S took it"
+  ],
+  "unknown": [],
+  "question": "Is S treated as the finder of the umbrella on 1 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A put the umbrella in the stand of the shop on 1 March 2020 while shopping there and knows where it is, and F and S both saw A do so"
+   ],
+   "remove": [
+    "A lost the umbrella in the shop on 1 March 2020 and does not know where it is"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3, 1",
+  "why": "Section 3 is about 'a lost thing'. Under section 1 that is a movable lost to its owner, or one that in the circumstances may be assumed to have left the owner's control. A thing its owner has just put in the stand is neither."
+ },
+ {
+  "id": "r13",
+  "title": "Lost on the premises, or put there: must the taker tell?",
+  "people": [
+   "F",
+   "S",
+   "A"
+  ],
+  "things": [
+   "umbrella",
+   "shop"
+  ],
+  "facts": [
+   "The umbrella is a movable thing worth 300 shekels and belongs to A",
+   "The shop belongs to S",
+   "A lost the umbrella in the shop on 1 March 2020 and does not know where it is",
+   "F took the umbrella in the shop on 1 March 2020 and still has it",
+   "F has not told S"
+  ],
+  "unknown": [],
+  "question": "Must F notify S of the umbrella under section 3?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A put the umbrella in the stand of the shop on 1 March 2020 while shopping there and knows where it is, and F and S both saw A do so"
+   ],
+   "remove": [
+    "A lost the umbrella in the shop on 1 March 2020 and does not know where it is"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3, 1",
+  "why": "The duty to notify the owner of the premises is on one who 'finds a lost thing' there. A thing whose owner has just put it in the stand is not lost."
+ },
+ {
+  "id": "r14",
+  "title": "Another statute on returning and reporting",
+  "people": [
+   "F",
+   "S",
+   "A"
+  ],
+  "things": [
+   "wallet"
+  ],
+  "facts": [
+   "The wallet is a movable thing worth 300 shekels",
+   "A, the owner of the wallet, lost it",
+   "F found the wallet in the shop of S on 1 March 2020, picked it up and still has it",
+   "The shop belongs to S"
+  ],
+  "unknown": [],
+  "question": "Must F notify S of the wallet under this Act?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "Another statute has special provisions on returning and reporting lost things of this kind"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3, 12",
+  "why": "The Act applies 'when no other statute has special provisions on the matter in question', and the matter here is reporting the find."
+ },
+ {
+  "id": "r15",
+  "title": "The owner of the premises asks before, or after",
+  "people": [
+   "F",
+   "S",
+   "A"
+  ],
+  "things": [
+   "wallet"
+  ],
+  "facts": [
+   "The wallet is a movable thing worth 300 shekels",
+   "A, the owner of the wallet, lost it",
+   "F found the wallet in the shop of S on 1 March 2020, picked it up and still has it",
+   "The shop belongs to S",
+   "F told S of the wallet on 1 March 2020",
+   "S asked F for the wallet on 5 March 2020"
+  ],
+  "unknown": [],
+  "question": "Must F hand the wallet to S on 10 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "S first asked F for the wallet on 15 March 2020"
+   ],
+   "remove": [
+    "S asked F for the wallet on 5 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3",
+  "why": "The finder must hand it to the owner of the premises 'on his demand'; before the demand there is no such duty."
+ },
+ {
+  "id": "r16",
+  "title": "Asked for by a shopkeeper, but found in the street",
+  "people": [
+   "F",
+   "S",
+   "A"
+  ],
+  "things": [
+   "wallet",
+   "shop"
+  ],
+  "facts": [
+   "The wallet is a movable thing worth 300 shekels",
+   "A, the owner of the wallet, lost it",
+   "The shop belongs to S",
+   "The street does not belong to S",
+   "F found the wallet in the public street outside the shop on 1 March 2020, picked it up and still has it",
+   "S asked F for the wallet on 5 March 2020, as owner of the shop"
+  ],
+  "unknown": [],
+  "question": "Must F hand the wallet to S on 10 March 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F found the wallet inside the shop on 1 March 2020, picked it up and still has it"
+   ],
+   "remove": [
+    "F found the wallet in the public street outside the shop on 1 March 2020, picked it up and still has it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3",
+  "why": "The right to demand belongs to the owner of the premises on which the thing was found."
+ },
+ {
+  "id": "r17",
+  "title": "One co-owner loses it, the other finds it",
+  "people": [
+   "A",
+   "B"
+  ],
+  "things": [
+   "bicycle"
+  ],
+  "facts": [
+   "The bicycle is a movable thing worth 1,000 shekels",
+   "A and B own the bicycle together in equal shares, and each may use it",
+   "A was using the bicycle and lost it on 28 February 2020",
+   "B found the bicycle in the street on 1 March 2020, picked it up and still has it",
+   "A did not know where the bicycle was",
+   "B has told nobody"
+  ],
+  "unknown": [],
+  "question": "Must B return the bicycle to A, or notify the police of it, under section 2(a)?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "A alone owns the bicycle, and B has no right in it"
+   ],
+   "remove": [
+    "A and B own the bicycle together in equal shares, and each may use it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "2(a), 1",
+  "why": "The finder must 'return it to its owner or notify the police'. B is both finder and one of the owners. The Act does not deal with co-owners.",
+  "readings": [
+   {
+    "reading": "The finder owes the duty to every other owner, so B must return it to A or notify the police",
+    "answer": "yes",
+    "afterChange": "yes"
+   },
+   {
+    "reading": "B is an owner entitled to hold the bicycle, so once B has it, it is back with 'its owner' and nothing is left to return or report",
+    "answer": "no",
+    "afterChange": "yes"
+   }
+  ]
+ },
+ {
+  "id": "r18",
+  "title": "Two days after the notice to the police",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 28 February 2020, picked it up and has kept it since",
+   "F has not returned the bag to A, and A has not come forward",
+   "F told the police of the bag on 5 March 2020"
+  ],
+  "unknown": [],
+  "question": "Is F still bound on 7 March 2020, under section 2(a), to return the bag or notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F first told the police of the bag on 12 March 2020"
+   ],
+   "remove": [
+    "F told the police of the bag on 5 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "The duty is to return the thing 'or to notify the police'. A notice given ends it from that day; a notice still to come does not."
+ },
+ {
+  "id": "r18b",
+  "title": "Two days before the notice to the police",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 28 February 2020, picked it up and has kept it since",
+   "F has not returned the bag to A, and A has not come forward",
+   "F told the police of the bag on 5 March 2020"
+  ],
+  "unknown": [],
+  "question": "Is F still bound on 3 March 2020, under section 2(a), to return the bag or notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F told the police of the bag on 1 March 2020"
+   ],
+   "remove": [
+    "F told the police of the bag on 5 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "On 3 March the notice of 5 March had not been given, so nothing had yet discharged the duty."
+ },
+ {
+  "id": "r19",
+  "title": "Notice after a year: still in breach the day after?",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020, picked it up and has kept it since",
+   "F has not returned the bag to A, and A has not come forward",
+   "F first told the police of the bag on 1 March 2021, and had no good reason for waiting"
+  ],
+  "unknown": [],
+  "question": "Is F, on 2 March 2021, still in breach of the duty in section 2(a) to return the bag or notify the police promptly?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "F told the police of the bag on 2 March 2020"
+   ],
+   "remove": [
+    "F first told the police of the bag on 1 March 2021, and had no good reason for waiting"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "2(a)",
+  "why": "The duty is to notify 'promptly'. The text does not say whether a late notice ends the breach or whether a duty to act promptly, once missed, stays unfulfilled.",
+  "readings": [
+   {
+    "reading": "The duty is to notify promptly. A notice a year late is not what was required, so the duty stays unfulfilled",
+    "answer": "yes",
+    "afterChange": "no"
+   },
+   {
+    "reading": "The breach lasted until the notice. From then on there is nothing more F has to do under section 2(a)",
+    "answer": "no",
+    "afterChange": "no"
+   }
+  ]
+ },
+ {
+  "id": "r19b",
+  "title": "Notice after a year: was the duty kept?",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020, picked it up and has kept it since",
+   "F has not returned the bag to A, and A has not come forward",
+   "F first told the police of the bag on 1 March 2021, and had no good reason for waiting"
+  ],
+  "unknown": [],
+  "question": "Did F keep the duty in section 2(a) to return the bag or notify the police promptly?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F told the police of the bag on 2 March 2020"
+   ],
+   "remove": [
+    "F first told the police of the bag on 1 March 2021, and had no good reason for waiting"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "The notice must be given 'promptly'. A year's delay for no good reason is not prompt, whatever its effect later."
+ },
+ {
+  "id": "r20",
+  "title": "Notice by someone who is not the finder",
+  "people": [
+   "F",
+   "X",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "X told the police of the bag on 3 March 2020",
+   "The bag is now at the home of X"
+  ],
+  "unknown": [],
+  "question": "May X hand the bag over to the police under section 2(b)?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "X found the bag in the street on 1 March 2020 and picked it up"
+   ],
+   "remove": [
+    "F found the bag in the street on 1 March 2020 and picked it up"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(b)",
+  "why": "'If the finder has notified the police, he may hand the lost thing over to them': the permission is the finder's."
+ },
+ {
+  "id": "r21",
+  "title": "Notice before, or after, the day of handing over",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020, picked it up and has kept it since",
+   "F told the police of the bag on 5 March 2020",
+   "The police have not asked for the bag"
+  ],
+  "unknown": [],
+  "question": "May F hand the bag over to the police under section 2(b) on 10 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F first told the police of the bag on 15 March 2020"
+   ],
+   "remove": [
+    "F told the police of the bag on 5 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(b)",
+  "why": "The permission to hand over arises once the finder 'has notified the police'."
+ },
+ {
+  "id": "r22",
+  "title": "The police ask before, or after, the day",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020, picked it up and has kept it since",
+   "F told the police of the bag on 2 March 2020",
+   "The police asked F to hand the bag over on 7 March 2020"
+  ],
+  "unknown": [],
+  "question": "Must F hand the bag over to the police on 10 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The police first asked F to hand the bag over on 15 March 2020"
+   ],
+   "remove": [
+    "The police asked F to hand the bag over on 7 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(b)",
+  "why": "The finder who has notified 'must do so if they demanded it of him'. Until the demand it is only permitted."
+ },
+ {
+  "id": "r23",
+  "title": "The police ask after the finder has become owner",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it on 28 February 2020",
+   "F found the bag in the street, picked it up and told the police of it, all on 1 March 2020",
+   "F still has the bag",
+   "A has not come forward",
+   "The police asked F for the bag for the first time on 10 July 2020"
+  ],
+  "unknown": [],
+  "question": "Must F hand the bag over to the police on 20 July 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F found the bag in the street, picked it up and told the police of it, all on 1 June 2020"
+   ],
+   "remove": [
+    "F found the bag in the street, picked it up and told the police of it, all on 1 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(b), 4(a)",
+  "why": "Four months after the notice of 1 March F became owner, so by 10 July the thing was no longer somebody else's lost property in a finder's hands. With a notice of 1 June the four months are still running and the demand binds."
+ },
+ {
+  "id": "r24",
+  "title": "Another statute on returning such things, and the police ask",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020, picked it up and has kept it since",
+   "F told the police of the bag on 2 March 2020",
+   "The police asked F to hand the bag over on 7 March 2020"
+  ],
+  "unknown": [],
+  "question": "Must F hand the bag over to the police under section 2(b) on 10 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "Another statute has special provisions on returning lost things of this kind, including into whose hands the finder must give them"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(b), 12",
+  "why": "The Act gives way where another statute has 'special provisions on the matter in question'; here, how such a thing is to be returned and into whose hands it goes."
+ },
+ {
+  "id": "r25",
+  "title": "Trifling thing, never reported, refused to the police",
+  "people": [
+   "F",
+   "A",
+   "K"
+  ],
+  "things": [
+   "pencil"
+  ],
+  "facts": [
+   "The pencil is a movable thing, half used, and worth a few agorot",
+   "A, the owner of the pencil, lost it in the street",
+   "F found the pencil in the street on 1 March 2020, picked it up and has kept it since",
+   "K told the police on 10 March 2020 that F had found the pencil",
+   "The police asked F for the pencil on 15 March 2020 and F refused",
+   "A has not come forward"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the pencil on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F told the police of the pencil on 2 March 2020"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a), 2",
+  "why": "Because of its small worth F did not have to notify the police (2(a)). The duty to hand over on demand is tied to the case where 'the finder has notified the police' (2(b)), so F broke no duty, and the four months run from the find. If F did notify, the refusal breaks section 2(b), and F does not become owner."
+ },
+ {
+  "id": "r26",
+  "title": "The owner has turned up by the day, or not yet",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020, picked it up and has kept it since",
+   "F told the police of the bag on 2 March 2020",
+   "A came to F on 5 April 2020 and showed that the bag is A's"
+  ],
+  "unknown": [],
+  "question": "Must F give the bag to A on 10 April 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A first came to F on 20 April 2020 and showed that the bag is A's"
+   ],
+   "remove": [
+    "A came to F on 5 April 2020 and showed that the bag is A's"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a), 4(a)",
+  "why": "Until section 4 makes the finder owner, the thing is A's and the finder holds it to be returned 'to its owner'. On a day when the owner has not yet turned up there is nobody to give it to, and the notice to the police is enough."
+ },
+ {
+  "id": "r27",
+  "title": "The one asked found it, or only saw it",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020, picked it up and has kept it since",
+   "F told the police of the bag on 2 March 2020",
+   "A came to F on 5 April 2020 and showed that the bag is A's"
+  ],
+  "unknown": [],
+  "question": "Must F give the bag to A on 10 April 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F saw the bag lying in the street on 1 March 2020 and left it there"
+   ],
+   "remove": [
+    "F found the bag in the street on 1 March 2020, picked it up and has kept it since"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "Until section 4 makes the finder owner, the thing is A's and the finder holds it to be returned 'to its owner'. 'Finder' is only one who 'finds a lost thing and takes it'."
+ },
+ {
+  "id": "r28",
+  "title": "Still with the finder, or already with the police",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "A came to F on 5 April 2020 and showed that the bag is A's",
+   "F still has the bag"
+  ],
+  "unknown": [],
+  "question": "Must F give the bag to A on 10 April 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F handed the bag over to the police on 5 March 2020, and they have it"
+   ],
+   "remove": [
+    "F still has the bag"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a), 2(b)",
+  "why": "Until section 4 makes the finder owner, the thing is A's and the finder holds it to be returned 'to its owner'. A finder who has notified the police 'may hand the lost thing over to them'; after that it is the police, not F, who hold it."
+ },
+ {
+  "id": "r29",
+  "title": "Two co-owners turn up, one has received it",
+  "people": [
+   "F",
+   "A",
+   "B"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A and B own the bag together, and each may hold it",
+   "A and B lost the bag",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "A and B came to F together on 5 April 2020 and showed that the bag is theirs",
+   "F gave the bag to A on 7 April 2020"
+  ],
+  "unknown": [],
+  "question": "Must F give the bag to B on 10 April 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F still has the bag"
+   ],
+   "remove": [
+    "F gave the bag to A on 7 April 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a), 1",
+  "why": "'Owner' includes anyone entitled to hold the thing, so giving it to A was returning it to its owner, and F has nothing left to give B. While F still has it, F owes its return to B as to any owner."
+ },
+ {
+  "id": "r30",
+  "title": "The owner turns up after the finder has become owner",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020, picked it up and has kept it since",
+   "F told the police of the bag on 2 March 2020",
+   "A first came to F on 10 July 2020 and showed that the bag had been A's",
+   "A has not offered to pay anything"
+  ],
+  "unknown": [],
+  "question": "Must F give the bag to A on 15 July 2020 without payment?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "A came to F on 10 June 2020 and showed that the bag is A's"
+   ],
+   "remove": [
+    "A first came to F on 10 July 2020 and showed that the bag had been A's"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(a), 5",
+  "why": "The owner was not discovered within four months of the notice of 2 March, so F became owner; A can then only redeem by paying the value (section 5). If A turned up on 10 June, F never became owner."
+ },
+ {
+  "id": "r31",
+  "title": "Given back already, or not",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "A came to F on 3 April 2020 and showed that the bag is A's",
+   "F gave the bag back to A on 5 April 2020"
+  ],
+  "unknown": [],
+  "question": "Must F give the bag to A on 10 April 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F still has the bag"
+   ],
+   "remove": [
+    "F gave the bag back to A on 5 April 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "Once the thing has been returned to its owner the duty has been carried out."
+ },
+ {
+  "id": "r32",
+  "title": "The finder told the police twice",
+  "people": [
+   "F",
+   "A",
+   "C"
+  ],
+  "things": [
+   "bag",
+   "umbrella"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "The umbrella is a movable thing worth 300 shekels",
+   "C, the owner of the umbrella, lost it",
+   "F found the bag and the umbrella in the street on 1 March 2020, picked them up and has kept them since",
+   "F told the police of the bag on 2 March 2020",
+   "F told the police of the bag on 2 May 2020",
+   "A has not come forward",
+   "C has not come forward"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the bag on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F told the police of the umbrella on 2 March 2020"
+   ],
+   "remove": [
+    "F told the police of the bag on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a)",
+  "why": "The period begins 'on the day he notified the police of the lost thing'. That day is 2 March, and repeating the notice does not start it again. If the notice of 2 March was about the umbrella, the bag was first reported on 2 May."
+ },
+ {
+  "id": "r33",
+  "title": "The police learned of it from two people",
+  "people": [
+   "F",
+   "A",
+   "C",
+   "K",
+   "L"
+  ],
+  "things": [
+   "bag",
+   "umbrella"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "The umbrella is a movable thing worth 300 shekels",
+   "C, the owner of the umbrella, lost it",
+   "F found the bag and the umbrella in the street on 1 March 2020, picked them up and has kept them since",
+   "F has told nobody of either thing and has not returned either",
+   "K told the police on 2 March 2020 that F had found the bag",
+   "L told the police on 2 May 2020 that F had found the bag",
+   "The police had no other information about F or the two things",
+   "A has not come forward",
+   "C has not come forward"
+  ],
+  "unknown": [],
+  "question": "Is the State the owner of the bag on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "K told the police on 2 March 2020 that F had found the umbrella"
+   ],
+   "remove": [
+    "K told the police on 2 March 2020 that F had found the bag"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(b)",
+  "why": "Where the finder broke section 2, the four months run from when 'it became known to the police that the lost thing was found', and that happened with the first report about the bag, whoever made it."
+ },
+ {
+  "id": "r34",
+  "title": "The owner of the other thing turns up, or of this one",
+  "people": [
+   "F",
+   "A",
+   "C"
+  ],
+  "things": [
+   "bag",
+   "umbrella"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "The umbrella is a movable thing worth 300 shekels",
+   "C, the owner of the umbrella, lost it",
+   "F found the bag and the umbrella in the street on 1 March 2020, picked them up and has kept them since",
+   "F told the police of the bag and of the umbrella on 2 March 2020",
+   "C came forward on 10 April 2020 and showed that the umbrella is C's, and A has not come forward"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the bag on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A came forward on 10 April 2020 and showed that the bag is A's, and C has not come forward"
+   ],
+   "remove": [
+    "C came forward on 10 April 2020 and showed that the umbrella is C's, and A has not come forward"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a)",
+  "why": "What stops the finder is that the owner 'of the lost thing' was discovered within four months: this thing, not another found with it."
+ },
+ {
+  "id": "r35",
+  "title": "Lost twice: the owner turned up the first time",
+  "people": [
+   "F",
+   "G",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "The bag belongs to A",
+   "A lost the bag on 28 February 2020",
+   "F found the bag in the street on 1 March 2020, picked it up and told the police of it on 2 March 2020",
+   "A came forward on 10 March 2020, and F gave the bag back to A that day",
+   "A lost the bag again on 28 February 2021",
+   "G found the bag in the street on 1 March 2021, picked it up and has kept it since",
+   "G told the police of the bag on 2 March 2021",
+   "After the loss of 28 February 2021 A did not come forward"
+  ],
+  "unknown": [],
+  "question": "Is G the owner of the bag on 1 August 2021?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "After the loss of 28 February 2021 A came forward on 10 April 2021 and showed that the bag is A's"
+   ],
+   "remove": [
+    "After the loss of 28 February 2021 A did not come forward"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a)",
+  "why": "The question is whether the owner was discovered within four months of G's own notice of this find. The earlier loss ended when the bag was returned."
+ },
+ {
+  "id": "r36",
+  "title": "Regulations exclude this kind, or another kind",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a gold wedding ring, a movable thing, worth 2,000 shekels",
+   "A, the owner of the ring, lost it",
+   "F found the ring in the street on 1 March 2020, picked it up and has kept it since",
+   "F told the police of the ring on 2 March 2020",
+   "A has not come forward",
+   "Regulations made under section 4(c) in 2019 say that section 4 does not apply to rings"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the ring on 1 August 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "Regulations made under section 4(c) in 2019 say that section 4 does not apply to paintings"
+   ],
+   "remove": [
+    "Regulations made under section 4(c) in 2019 say that section 4 does not apply to rings"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(c)",
+  "why": "The Minister may provide in regulations that 'the provisions of this section shall not apply' to kinds of lost things. For a kind they do not name, section 4(a) applies as it stands."
+ },
+ {
+  "id": "r37",
+  "title": "A missing person's thing and the State",
+  "people": [
+   "M",
+   "N"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable thing worth 2,000 shekels and belongs to M",
+   "M disappeared without trace on 1 January 2020, leaving the watch in a drawer in the flat of M, and N took it from there on 1 March 2020",
+   "N still has the watch and has told nobody",
+   "N has no authority from anyone to take charge of the watch",
+   "Neither the Administrator General nor anyone else authorised to do so has received the watch",
+   "The police heard on 10 March 2020 that N had the watch",
+   "M has not come forward"
+  ],
+  "unknown": [],
+  "question": "Is the State the owner of the watch on 1 August 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "M, who is alive and well and living at home, lost the watch in the street in January 2020, and N found it there and took it on 1 March 2020"
+   ],
+   "remove": [
+    "M disappeared without trace on 1 January 2020, leaving the watch in a drawer in the flat of M, and N took it from there on 1 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "8, 4(b)",
+  "why": "To the things of a missing person section 8 applies only 'sections 2 and 6', not section 4, so nobody becomes owner by the lapse of time. An ordinary lost thing that the finder did not report goes to the State four months after the police learned of it."
+ },
+ {
+  "id": "r38",
+  "title": "Given back after a week",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F gave the bag back to A on 8 March 2020"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the bag on 1 August 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F did not go to A but told the police of the bag on 2 March 2020, still has it, and A never came forward"
+   ],
+   "remove": [
+    "F gave the bag back to A on 8 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(a)",
+  "why": "A finder who returned the thing did keep section 2, but section 4(a) also requires that the owner 'was not discovered within four months', and an owner who got the thing back was."
+ },
+ {
+  "id": "r39",
+  "title": "The State became owner; a bystander did not",
+  "people": [
+   "F",
+   "A",
+   "K"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020, picked it up and has kept it since",
+   "F has told nobody and has not returned the bag",
+   "A has not come forward",
+   "The police learned on 10 March 2020, from a patrol, that F had found the bag",
+   "K is a passer-by who never held the bag and has no right in it"
+  ],
+  "unknown": [],
+  "question": "Is K the owner of the bag on 1 August 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "The police learned on 10 March 2020, from K, that F had found the bag"
+   ],
+   "remove": [
+    "The police learned on 10 March 2020, from a patrol, that F had found the bag"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(b)",
+  "why": "'The State shall be the owner of the lost thing', and nobody else. That the police learned of the find from K gives K nothing. The change must not flip the answer."
+ },
+ {
+  "id": "r40",
+  "title": "The finder-owner sells: is the finder still owner?",
+  "people": [
+   "F",
+   "A",
+   "B"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "A has not come forward",
+   "F sold the bag to B for 500 shekels and handed it over on 10 August 2020"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the bag on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F sold the bag to B for 500 shekels and handed it over on 20 July 2020"
+   ],
+   "remove": [
+    "F sold the bag to B for 500 shekels and handed it over on 10 August 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a), 5",
+  "why": "Four months after 2 March F became 'the owner of the lost thing', and an owner can pass it on (section 5 speaks of one who acquired it from the finder who became owner). After the sale it is no longer F's."
+ },
+ {
+  "id": "r40b",
+  "title": "The finder-owner sells: is the buyer owner?",
+  "people": [
+   "F",
+   "A",
+   "B"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A, the owner of the bag, lost it",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "A has not come forward",
+   "F sold the bag to B for 500 shekels and handed it over on 10 August 2020"
+  ],
+  "unknown": [],
+  "question": "Is B the owner of the bag on 1 August 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F sold the bag to B for 500 shekels and handed it over on 20 July 2020"
+   ],
+   "remove": [
+    "F sold the bag to B for 500 shekels and handed it over on 10 August 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(a), 5",
+  "why": "B gets the bag from F, who has been its owner since the beginning of July, on the day of the sale and not before."
+ },
+ {
+  "id": "r41",
+  "title": "Another statute on selling such things",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels",
+   "A, the owner of the goat, lost it",
+   "F found the goat in the street on 1 March 2020 and took it",
+   "F still has the goat",
+   "On 2 March 2020 F told the police of the find, and that F meant to sell the goat in the market on 10 March 2020",
+   "The police have not asked for the goat",
+   "F means to sell the goat in the livestock market at the going price"
+  ],
+  "unknown": [],
+  "question": "May F sell the goat under section 6 on 10 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "Another statute has special provisions on the sale of stray animals"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(a), 12",
+  "why": "A lost animal may be sold in a reasonable way after timely notice; but the Act applies only 'when no other statute has special provisions on the matter in question'."
+ },
+ {
+  "id": "r42",
+  "title": "It will rot, but costs nothing to keep and is worth little",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "box"
+  ],
+  "facts": [
+   "The box is a movable thing and is worth 10 shekels in all",
+   "The box holds fresh apples, which will rot within three weeks",
+   "Keeping the box costs nothing",
+   "A, the owner of the box, lost it",
+   "F found the box in the street on 1 March 2020, picked it up and still has it",
+   "On 2 March 2020 F told the police of the find, and that F meant to sell the box in the market on 10 March 2020",
+   "The police have not asked for the box",
+   "F means to sell the box in the market at the going price"
+  ],
+  "unknown": [],
+  "question": "May F sell the box under section 6 on 10 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The box holds wax apples, which do not rot and will be worth the same in a year"
+   ],
+   "remove": [
+    "The box holds fresh apples, which will rot within three weeks"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(a)",
+  "why": "The grounds are alternatives: 'liable to spoil, or to lose a considerable part of its value, or the cost of keeping it is unreasonable'. That it is liable to spoil is enough."
+ },
+ {
+  "id": "r43",
+  "title": "The police sell: a kind that section 6(a) names, or not",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "crate"
+  ],
+  "facts": [
+   "The crate is a movable thing",
+   "A, the owner of the crate, lost it",
+   "F found the crate in the street on 1 March 2020 and picked it up",
+   "F told the police of the crate on 2 March 2020",
+   "F handed the crate over to the police on 5 March 2020, and they have it",
+   "The crate holds cheese worth 400 shekels that will spoil by the end of April 2020",
+   "The police mean to sell the crate in the market at the going price"
+  ],
+  "unknown": [],
+  "question": "May the police sell the crate under section 6 on 10 April 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The crate holds steel tools worth 400 shekels that keep their value and cost next to nothing to store"
+   ],
+   "remove": [
+    "The crate holds cheese worth 400 shekels that will spoil by the end of April 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(a)",
+  "why": "'So may the police do' refers back to the same things: liable to spoil or lose value, unreasonable to keep, or an animal."
+ },
+ {
+  "id": "r44",
+  "title": "The police sell in a reasonable way, or not",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels",
+   "A, the owner of the goat, lost it",
+   "F found the goat in the street on 1 March 2020 and took it",
+   "F told the police of the goat on 2 March 2020",
+   "F handed the goat over to the police on 5 March 2020",
+   "The police mean to sell the goat in the livestock market at the going price"
+  ],
+  "unknown": [],
+  "question": "May the police sell the goat under section 6 on 10 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The police mean to sell the goat to the cousin of an officer for a tenth of the going price, without offering it to anyone else"
+   ],
+   "remove": [
+    "The police mean to sell the goat in the livestock market at the going price"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(a)",
+  "why": "The finder may sell 'in a reasonable way, and so may the police do': the way of selling binds the police too."
+ },
+ {
+  "id": "r45",
+  "title": "The police sell, and another statute deals with it",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels",
+   "A, the owner of the goat, lost it",
+   "F found the goat in the street on 1 March 2020 and took it",
+   "F told the police of the goat on 2 March 2020",
+   "F handed the goat over to the police on 5 March 2020",
+   "The police mean to sell the goat in the livestock market at the going price",
+   "Another statute has special provisions on the sale of stray animals"
+  ],
+  "unknown": [],
+  "question": "May the police sell the goat under section 6 on 10 March 2020?",
+  "expect": "no",
+  "change": {
+   "add": [],
+   "remove": [
+    "Another statute has special provisions on the sale of stray animals"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "6(a), 12",
+  "why": "The Act applies only 'when no other statute has special provisions on the matter in question'. This holds for a sale by the police as for one by the finder."
+ },
+ {
+  "id": "r46",
+  "title": "The police sell before, or after, it was handed to them",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels",
+   "A, the owner of the goat, lost it",
+   "F found the goat in the street on 1 March 2020 and took it",
+   "F told the police of the goat on 2 March 2020",
+   "F handed the goat over to the police on 5 March 2020",
+   "The police mean to sell the goat in the livestock market at the going price"
+  ],
+  "unknown": [],
+  "question": "May the police sell the goat under section 6 on 10 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F handed the goat over to the police on 15 March 2020"
+   ],
+   "remove": [
+    "F handed the goat over to the police on 5 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(a)",
+  "why": "The police may sell 'if the lost thing was handed over to them'; before that day they may not."
+ },
+ {
+  "id": "r47",
+  "title": "A third person wants to sell",
+  "people": [
+   "F",
+   "A",
+   "X"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels",
+   "A, the owner of the goat, lost it",
+   "F found the goat in the street on 1 March 2020 and took it",
+   "F told the police of the goat on 2 March 2020",
+   "F handed the goat over to the police on 5 March 2020",
+   "X is a neighbour of F who did not find the goat and has no right in it",
+   "X means to sell the goat in the livestock market at the going price"
+  ],
+  "unknown": [],
+  "question": "May X sell the goat under section 6 on 20 March 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "X told the police on 6 March 2020 that X meant to sell the goat on 20 March 2020"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(a), 6(b)",
+  "why": "Section 6(a) permits a sale by the finder and by the police, and by nobody else. Giving notice of a sale does not make X the finder. The change must not flip the answer."
+ },
+ {
+  "id": "r48",
+  "title": "Handed to the police by the finder, or by the owner for safekeeping",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels and belongs to A",
+   "A lost the goat, F found it in the street on 1 March 2020 and told the police, and F handed it over to the police on 5 March 2020",
+   "The police mean to sell the goat in the livestock market at the going price"
+  ],
+  "unknown": [],
+  "question": "May the police sell the goat under section 6 on 10 March 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A was never parted from the goat until A brought it to the police on 5 March 2020 to be kept safe for A for a month"
+   ],
+   "remove": [
+    "A lost the goat, F found it in the street on 1 March 2020 and told the police, and F handed it over to the police on 5 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(a), 1",
+  "why": "Section 6 permits the sale of 'a lost thing' handed over to the police. A thing its owner left with them for safekeeping was never lost."
+ },
+ {
+  "id": "r49",
+  "title": "The police ask before, or after, the day of the sale",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels",
+   "A, the owner of the goat, lost it",
+   "F found the goat in the street on 1 March 2020 and took it",
+   "F still has the goat",
+   "On 2 March 2020 F told the police of the find, and that F meant to sell the goat in the market on 10 March 2020",
+   "F means to sell the goat in the livestock market at the going price",
+   "The police asked F to hand the goat over on 6 March 2020"
+  ],
+  "unknown": [],
+  "question": "May F sell the goat under section 6 on 10 March 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "The police first asked F to hand the goat over on 15 March 2020"
+   ],
+   "remove": [
+    "The police asked F to hand the goat over on 6 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "6(b)",
+  "why": "The finder may sell only after timely notice 'and the police did not demand that the lost thing be handed over to them'. A demand that comes after the day of the sale does not count on that day."
+ },
+ {
+  "id": "r50",
+  "title": "After a lawful sale: is the thing the finder's?",
+  "people": [
+   "F",
+   "A",
+   "B"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels",
+   "A, the owner of the goat, lost it",
+   "F found the goat in the street on 1 March 2020 and took it",
+   "On 2 March 2020 F told the police of the find, and that F meant to sell the goat in the market on 10 March 2020",
+   "The police have not asked for the goat",
+   "A has not come forward",
+   "F sold the goat to B in the livestock market on 10 March 2020 for 400 shekels, the going price, and keeps the money apart"
+  ],
+  "unknown": [],
+  "question": "Is F the owner of the goat on 1 August 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F did not sell the goat and still has it"
+   ],
+   "remove": [
+    "F sold the goat to B in the livestock market on 10 March 2020 for 400 shekels, the going price, and keeps the money apart"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "6(c), 4(a)",
+  "why": "'Once the lost thing is sold, the proceeds take its place for the purposes of this Act': what section 4(a) gives F after four months is the money and not the goat, which was sold."
+ },
+ {
+  "id": "r50b",
+  "title": "After a lawful sale: is the money the finder's?",
+  "people": [
+   "F",
+   "A",
+   "B"
+  ],
+  "things": [
+   "goat",
+   "the 400 shekels"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels",
+   "A, the owner of the goat, lost it",
+   "F found the goat in the street on 1 March 2020 and took it",
+   "On 2 March 2020 F told the police of the find, and that F meant to sell the goat in the market on 10 March 2020",
+   "The police have not asked for the goat",
+   "A has not come forward",
+   "F sold the goat to B in the livestock market on 10 March 2020 for 400 shekels, the going price, and keeps the money apart"
+  ],
+  "unknown": [],
+  "question": "Is F the owner, on 1 August 2020, of the 400 shekels that B paid for the goat?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A came forward on 10 April 2020 and showed that the goat had been A's"
+   ],
+   "remove": [
+    "A has not come forward"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(c), 4(a)",
+  "why": "The proceeds take the place of the goat. F kept section 2 and the owner was not discovered within four months, so the money is F's; if the owner was discovered in time, it is not."
+ },
+ {
+  "id": "r51",
+  "title": "Two sales: which owner's turning up counts for which money",
+  "people": [
+   "F",
+   "A",
+   "C",
+   "B",
+   "E"
+  ],
+  "things": [
+   "goat",
+   "calf",
+   "the 400 shekels",
+   "the 900 shekels"
+  ],
+  "facts": [
+   "The goat is a live animal and a movable thing",
+   "The calf is a live animal and a movable thing",
+   "F found the goat and the calf in the street on 1 March 2020 and took them",
+   "On 2 March 2020 F told the police of both finds, and that F meant to sell both animals in the market on 10 March 2020",
+   "The police have not asked for either animal",
+   "F sold the goat to B in the livestock market on 10 March 2020 for 400 shekels, the going price",
+   "F sold the calf to E in the livestock market on 10 March 2020 for 900 shekels, the going price",
+   "F keeps the two sums in two separate envelopes",
+   "A is the owner who lost the goat, and C is the owner who lost the calf",
+   "A came forward on 10 April 2020 and showed that the goat had been A's, and C has not come forward"
+  ],
+  "unknown": [],
+  "question": "Is F the owner, on 1 August 2020, of the 900 shekels that E paid for the calf?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "C came forward on 10 April 2020 and showed that the calf had been C's, and A has not come forward"
+   ],
+   "remove": [
+    "A came forward on 10 April 2020 and showed that the goat had been A's, and C has not come forward"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(c), 4(a)",
+  "why": "The proceeds take the place of the thing that was sold for them: the 900 shekels stand for the calf. That the owner of the goat was discovered says nothing about them."
+ },
+ {
+  "id": "r51b",
+  "title": "Two sales: which money goes to which owner",
+  "people": [
+   "F",
+   "A",
+   "C",
+   "B",
+   "E"
+  ],
+  "things": [
+   "goat",
+   "calf",
+   "the 400 shekels",
+   "the 900 shekels"
+  ],
+  "facts": [
+   "The goat is a live animal and a movable thing",
+   "The calf is a live animal and a movable thing",
+   "F found the goat and the calf in the street on 1 March 2020 and took them",
+   "On 2 March 2020 F told the police of both finds, and that F meant to sell both animals in the market on 10 March 2020",
+   "The police have not asked for either animal",
+   "F sold the goat to B in the livestock market on 10 March 2020 for 400 shekels, the going price",
+   "F sold the calf to E in the livestock market on 10 March 2020 for 900 shekels, the going price",
+   "F keeps the two sums in two separate envelopes",
+   "A is the owner who lost the goat, and C is the owner who lost the calf",
+   "A came forward on 10 April 2020 and showed what A had lost, and C has not come forward"
+  ],
+  "unknown": [],
+  "question": "Must F give A the 900 shekels that E paid for the calf, on 15 April 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "C is the owner who lost the goat, and A is the owner who lost the calf"
+   ],
+   "remove": [
+    "A is the owner who lost the goat, and C is the owner who lost the calf"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "6(c), 2(a)",
+  "why": "What stands in the place of A's lost thing is the price paid for that thing. The 900 shekels go to A only if the calf was A's."
+ },
+ {
+  "id": "r52",
+  "title": "The sale comes after the day: the thing",
+  "people": [
+   "F",
+   "A",
+   "B"
+  ],
+  "things": [
+   "goat"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels",
+   "A, the owner of the goat, lost it",
+   "F found the goat in the street on 1 March 2020 and took it",
+   "F had the goat from 1 March 2020 until F sold it",
+   "F told the police of the goat on 2 March 2020",
+   "On 25 March 2020 F told the police that F meant to sell the goat in the market during April 2020",
+   "The police have not asked for the goat",
+   "A came to F on 8 April 2020 and showed that the goat is or had been A's",
+   "F sold the goat to B in the livestock market on 20 April 2020 for 400 shekels, the going price"
+  ],
+  "unknown": [],
+  "question": "Must F give the goat itself to A on 10 April 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F sold the goat to B in the livestock market on 1 April 2020 for 400 shekels, the going price"
+   ],
+   "remove": [
+    "F sold the goat to B in the livestock market on 20 April 2020 for 400 shekels, the going price"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "6(c), 2(a)",
+  "why": "The proceeds take the place of the thing only 'once the lost thing is sold'. Before the sale it is the goat that goes back to its owner, and after it the money."
+ },
+ {
+  "id": "r52b",
+  "title": "The sale comes after the day: the money",
+  "people": [
+   "F",
+   "A",
+   "B"
+  ],
+  "things": [
+   "goat",
+   "the 400 shekels"
+  ],
+  "facts": [
+   "The goat is a live animal, a movable thing, worth 400 shekels",
+   "A, the owner of the goat, lost it",
+   "F found the goat in the street on 1 March 2020 and took it",
+   "F had the goat from 1 March 2020 until F sold it",
+   "F told the police of the goat on 2 March 2020",
+   "On 25 March 2020 F told the police that F meant to sell the goat in the market during April 2020",
+   "The police have not asked for the goat",
+   "A came to F on 8 April 2020 and showed that the goat is or had been A's",
+   "F sold the goat to B in the livestock market on 20 April 2020 for 400 shekels, the going price"
+  ],
+  "unknown": [],
+  "question": "Must F give A the 400 shekels that B pays for the goat, on 10 April 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F sold the goat to B in the livestock market on 1 April 2020 for 400 shekels, the going price"
+   ],
+   "remove": [
+    "F sold the goat to B in the livestock market on 20 April 2020 for 400 shekels, the going price"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "6(c), 2(a)",
+  "why": "On a day before the sale there are no proceeds to take the thing's place; on a day after it they do."
+ },
+ {
+  "id": "r53",
+  "title": "Redeemed by the former owner, or by someone without a right",
+  "people": [
+   "F",
+   "R",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "R was the owner of the bag when it was lost",
+   "Nobody came forward as owner of the bag before 1 October 2020",
+   "F still has the bag",
+   "The bag has not changed since it was lost",
+   "R offers F, on 1 October 2020, the full value of the bag on that day"
+  ],
+  "unknown": [],
+  "question": "Is R entitled to redeem the bag from F on 1 October 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A was the owner of the bag when it was lost, and R never had any right in it"
+   ],
+   "remove": [
+    "R was the owner of the bag when it was lost"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "5",
+  "why": "It is 'its former owner' who is entitled to redeem, not anyone willing to pay."
+ },
+ {
+  "id": "r54",
+  "title": "Another statute on redeeming such things",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "A was the owner of the bag when it was lost",
+   "Nobody came forward as owner of the bag before 1 October 2020",
+   "The bag has not changed since it was lost",
+   "F still has the bag",
+   "A offers, on 1 October 2020, to pay the full value of the bag on that day"
+  ],
+  "unknown": [],
+  "question": "Is A entitled under section 5 to redeem the bag from F on 1 October 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "Another statute has special provisions on redeeming lost things of this kind"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "5, 12",
+  "why": "The former owner may redeem within a year, but the Act applies only 'when no other statute has special provisions on the matter in question'."
+ },
+ {
+  "id": "r55",
+  "title": "Present before, or after, the day: redeemed from the recipient",
+  "people": [
+   "F",
+   "A",
+   "G"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "A was the owner of the bag when it was lost",
+   "Nobody came forward as owner of the bag before 1 October 2020",
+   "The bag has not changed since it was lost",
+   "A offers, on 1 October 2020, to pay the full value of the bag on that day",
+   "F had the bag until F gave it to G as a present on 1 September 2020, and G has kept it since"
+  ],
+  "unknown": [],
+  "question": "Is A entitled to redeem the bag from G on 1 October 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F had the bag until F gave it to G as a present on 1 November 2020, and G has kept it since"
+   ],
+   "remove": [
+    "F had the bag until F gave it to G as a present on 1 September 2020, and G has kept it since"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "5",
+  "why": "It can be redeemed from the finder who became owner 'or from one who acquired it from him without consideration'. On a day before the present G had acquired nothing."
+ },
+ {
+  "id": "r55b",
+  "title": "Present before, or after, the day: redeemed from the finder",
+  "people": [
+   "F",
+   "A",
+   "G"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "A was the owner of the bag when it was lost",
+   "Nobody came forward as owner of the bag before 1 October 2020",
+   "The bag has not changed since it was lost",
+   "A offers, on 1 October 2020, to pay the full value of the bag on that day",
+   "F had the bag until F gave it to G as a present on 1 September 2020, and G has kept it since"
+  ],
+  "unknown": [],
+  "question": "Is A entitled to redeem the bag from F on 1 October 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F had the bag until F gave it to G as a present on 1 November 2020, and G has kept it since"
+   ],
+   "remove": [
+    "F had the bag until F gave it to G as a present on 1 September 2020, and G has kept it since"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "5",
+  "why": "Redemption is of the thing itself. After the present it is G who holds it and from whom it is redeemed; until the present it is F."
+ },
+ {
+  "id": "r56",
+  "title": "Present before, or after, the finder became owner",
+  "people": [
+   "F",
+   "A",
+   "G"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "A was the owner of the bag when it was lost",
+   "Nobody came forward as owner of the bag before 1 October 2020",
+   "The bag has not changed since it was lost",
+   "A offers, on 1 October 2020, to pay the full value of the bag on that day",
+   "F had the bag until F gave it to G as a present on 1 April 2020, and G has kept it since"
+  ],
+  "unknown": [],
+  "question": "Is A entitled to redeem the bag from G on 1 October 2020?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "F had the bag until F gave it to G as a present on 1 September 2020, and G has kept it since"
+   ],
+   "remove": [
+    "F had the bag until F gave it to G as a present on 1 April 2020, and G has kept it since"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "5, 4(a)",
+  "why": "Section 5 lets the former owner redeem from one 'who acquired it from the winner without consideration'. F became owner at the beginning of July. The text does not say what happens if F gave it away before that.",
+  "readings": [
+   {
+    "reading": "It is enough that G got the bag for nothing from the person who then became owner under section 4",
+    "answer": "yes",
+    "afterChange": "yes"
+   },
+   {
+    "reading": "In April F was not yet owner, so G did not acquire it from 'the winner', and section 5 gives no redemption from G",
+    "answer": "no",
+    "afterChange": "yes"
+   }
+  ]
+ },
+ {
+  "id": "r57",
+  "title": "Changed in substance after, or before, the day",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "cloth"
+  ],
+  "facts": [
+   "The cloth is a movable thing worth 500 shekels",
+   "A was the owner of the cloth when it was lost",
+   "F found the cloth in the street on 1 March 2020, picked it up and has kept it since",
+   "F told the police of the cloth on 2 March 2020",
+   "Nobody came forward as owner of the cloth before 1 October 2020",
+   "A offers, on 1 October 2020, to pay the full value of the cloth on that day",
+   "F cut up the cloth and sewed it into a dress on 1 November 2020"
+  ],
+  "unknown": [],
+  "question": "Is A entitled to redeem the cloth from F on 1 October 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F cut up the cloth and sewed it into a dress on 1 September 2020"
+   ],
+   "remove": [
+    "F cut up the cloth and sewed it into a dress on 1 November 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "5",
+  "why": "There is no redemption if 'a substantial change has occurred in it'. A change that comes only after the day in question had not occurred on that day."
+ },
+ {
+  "id": "r58",
+  "title": "Changed in substance before, or after, the finder became owner",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "cloth"
+  ],
+  "facts": [
+   "The cloth is a movable thing worth 500 shekels",
+   "A was the owner of the cloth when it was lost",
+   "F found the cloth in the street on 1 March 2020, picked it up and has kept it since",
+   "F told the police of the cloth on 2 March 2020",
+   "Nobody came forward as owner of the cloth before 1 October 2020",
+   "A offers, on 1 October 2020, to pay the full value of the cloth on that day",
+   "F cut up the cloth and sewed it into a dress on 1 June 2020"
+  ],
+  "unknown": [],
+  "question": "Is A entitled to redeem the cloth from F on 1 October 2020?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "F cut up the cloth and sewed it into a dress on 1 September 2020"
+   ],
+   "remove": [
+    "F cut up the cloth and sewed it into a dress on 1 June 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "5",
+  "why": "The exception reads 'unless a substantial change has occurred in it' and names no starting point. F became owner at the beginning of July. A change in September counts on any reading; whether one in June does is open.",
+  "readings": [
+   {
+    "reading": "Any substantial change before the redemption bars it, whenever it was made",
+    "answer": "no",
+    "afterChange": "no"
+   },
+   {
+    "reading": "Only a change made after the finder became owner bars it, because the right and its exception both concern the time after that",
+    "answer": "yes",
+    "afterChange": "no"
+   }
+  ]
+ },
+ {
+  "id": "r59",
+  "title": "Redemption asked for before, or after, the finder became owner",
+  "people": [
+   "F",
+   "A"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "A was the owner of the bag when it was lost, in December 2019",
+   "F found the bag in the street, picked it up and told the police of it, all on 2 March 2020",
+   "F still has the bag",
+   "The bag has not changed since it was lost",
+   "A first came forward on 1 June 2020 and offered F the full value of the bag on that day"
+  ],
+  "unknown": [],
+  "question": "Is A entitled to redeem the bag from F under section 5 on 1 June 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F found the bag in the street, picked it up and told the police of it, all on 2 January 2020"
+   ],
+   "remove": [
+    "F found the bag in the street, picked it up and told the police of it, all on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "5, 4(a)",
+  "why": "Redemption is for the case where 'the finder has won the lost thing under section 4', and is open for a year 'after the winning'. While the four months are running A is still owner and has nothing to redeem."
+ },
+ {
+  "id": "r60",
+  "title": "The finder-owner sold it for its price",
+  "people": [
+   "F",
+   "A",
+   "B"
+  ],
+  "things": [
+   "bag"
+  ],
+  "facts": [
+   "The bag is a movable thing worth 500 shekels",
+   "F found the bag in the street on 1 March 2020 and picked it up",
+   "F told the police of the bag on 2 March 2020",
+   "A was the owner of the bag when it was lost",
+   "Nobody came forward as owner of the bag before 1 October 2020",
+   "The bag has not changed since it was lost",
+   "A offers, on 1 October 2020, to pay the full value of the bag on that day",
+   "F had the bag until F sold it to B on 1 September 2020 for 500 shekels, its full price, and B has kept it since"
+  ],
+  "unknown": [],
+  "question": "Is A entitled to redeem the bag from F on 1 October 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F still has the bag"
+   ],
+   "remove": [
+    "F had the bag until F sold it to B on 1 September 2020 for 500 shekels, its full price, and B has kept it since"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "5",
+  "why": "The former owner may redeem the thing from the finder who became owner, or from one who got it from him for nothing. After a sale for its price F no longer has it, and the buyer is not one from whom it can be redeemed. If F still has it, A may redeem."
+ }
+]

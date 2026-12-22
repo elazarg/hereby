@@ -173,6 +173,98 @@ used an abbreviated or qualified name. The remaining 5,861 used other
 constructions. A shorter identifier still tells us very little about who
 did what to whom. Count those two improvements separately.
 
+### Ten random laws
+
+How much of the [Gift Law example](https://elazarg.github.io/hereby/#gift)
+transfers to an unprepared book? The register produced a checked layout
+for all **974 definitions** in a random sample. Only **six** had a sentence
+for the conclusion. The other 968 named it in quotation marks. A reader
+could often follow the tests yet still have to look up what follows from
+them.
+
+The register reads open fragments. The example reader uses a different
+path with a checked vocabulary and additional forms. For each book,
+`structure` reproduced the published tree. Trying `inspect` directly
+stopped at undeclared domains. Supplying small test rosters then exposed
+missing predicate wording in all ten. This measures what reached the
+register. The new constructions in the examples still need a transfer test
+with the necessary lexical information.
+
+The default text matched the shared Hebrew vocabulary alone in every
+definition. Removing that vocabulary too changed 304 definitions. Of
+3,036 predicate occurrences in conditions, 2,922 (96.2%) used the
+identifier for wording. The other 114 included 111 classifications, two
+negations and one verb. In the Citizenship book that verb produced
+“אדם ב׳ חתם על ההצהרה” (person B signed the declaration). The sentence
+identifies both the signer and the document using the shared vocabulary.
+These counts describe how words were chosen. A name can be understandable
+and a grammatical sentence can still be misleading.
+
+| Book | Definitions | Identifier calls / all calls | One question raised by the reading |
+| --- | ---: | ---: | --- |
+| Families of fallen soldiers | 106 | 305 / 306 | §32א. Whose written instruction matters, the survivor's or the deceased's? |
+| Deportation of family members | 9 | 24 / 24 | §2. Does the upper limit belong inside the citizen branch? |
+| Work grant | 79 | 155 / 156 | §§18א–18לח. Can a range open its 38 references on demand? |
+| Maintenance payments | 32 | 61 / 61 | §3. Which amount comes from the judgment and which from the regulations? |
+| Provident funds | 191 | 630 / 635 | §51. Is the fraction in the name used in a calculation? |
+| Citizenship | 95 | 406 / 441 | §4ב. Must the adopter and the person with the required status be the same person? |
+| Administrative offences | 69 | 190 / 192 | §§2, 8. Does אדם ותיק mean a person and a file, or a veteran? |
+| Cement Ordinance | 46 | 144 / 146 | §9. Does the owner face a fine or receive a payment? |
+| Animal protection | 88 | 304 / 315 | §§9–10. Does a refusal concern the same animal, requester and event? |
+| Police Ordinance | 259 | 703 / 760 | §21. Is the conclusion about a power, an exercise of it or its preservation? |
+
+**Where the distinction lives.** In the maintenance example the two
+branches compute a minimum. Swapping the amounts leaves every answer
+unchanged, so testing the arithmetic cannot recover their legal roles.
+In the adoption example the same person has to meet two conditions.
+Moving the status to someone else changes the answer. The separate
+finding about both adopters' consent has only the child as an argument.
+There is no way to recover two signers from that finding. And the cement
+example tests tonnage explicitly but leaves the direction of a monetary
+consequence to the reader of a label.
+
+None of the 1,919 inputs named its argument positions. In 219 inputs
+the same type appeared at least twice. Start by naming confusable fields
+and saying what the conclusion asserts. For existential phrasing, try
+quantities early. Of 114 local variables in the sample, 71 were ages or
+numbers. Each definition had a single ground. This draw gave no evidence
+about the multi-ground captions in the [writing example](https://elazarg.github.io/hereby/#writing).
+
+**What list structure carries.** Flip one conjunction or disjunction
+in the syntax tree and render again. In 129 of 2,615 edits, across 93
+definitions in all ten books, the displayed list changed but the words
+stayed identical. The comparison used the visible condition text in
+Chromium with spaces normalized and list numbering and indentation
+removed. All 384 swaps of distinct variables in same-type argument
+positions and all 393 changes between strict and inclusive limits changed
+the text. A change in wording alone says nothing about the answer.
+
+In one replay (`il2223847`, §2) a branch required citizen status, at least seven
+years and at most fifteen. In an experimental copy the last test became
+an alternative to the first two. On a citizen record meeting the common
+conditions, both versions accepted 15. At 16, `distinguish` returned
+false before and true after, with the same admissible inputs. The upper
+limit had moved up one list level. Test plain text and speech separately.
+A linear reading needs to mark where each group ends.
+
+**Reproduce the draw.** The register used journal `a2d6973`, host
+`ae1dab0`, reader `ffbf7c6` and Hereby `2466c2a`. Rank the 1,088 book IDs
+by the ascending SHA-256 digest of the seed text and ID, encoded as UTF-8
+with a zero byte between fields. Use seed `e47166715528773fa8b02af8bf6cdc25`.
+Take the first ten IDs and the last included edition of each. For close
+reading append a zero byte and the exact definition name to the same
+input, rank within each book and take the first three.
+
+For each of these 30 definitions, read the Hebrew first, then check the
+code and the linked transcription. Construct two small records to
+exercise a distinction. Keep the definition and its dependencies, supply
+the same finite rosters on both sides, set every input cell explicitly
+and compare the parsed clauses with the original trees. The 60 reference
+queries separated all 30 constructed pairs. The cases were chosen for
+that purpose. Human comprehension and the accuracy of the legal
+interpretations remain open. Keep these examples for regression tests
+and use a fresh draw to evaluate changes prompted by them.
+
 ### A trial with one construction
 
 We tried one construction in two languages, as in “The sender handed the

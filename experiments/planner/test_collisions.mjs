@@ -47,6 +47,11 @@ assert.match(say(and(formula,not(call('p',x))),{inputs:{p:'P'},heading:{x:'P',y:
 console.log('ok  a factor before a bracket is not a list number');
 assert.match(say(and(call('elsewhere',x),call('q',x)),{inputs:{q:'P',r:'M'},heading:{x:'P'},words:noun('P','person')+noun('M','member')+'say q|state|en signed'}).text,/“elsewhere” is met for/);
 console.log('ok  a test declared in another book is still said');
+for(const [language,twice] of [['en','if if '],['he','אם אם '],['de','wenn wenn ']]) {
+  const {text}=say(['or',not(call('p',x)),call('q',x)],{inputs:{p:'P',q:'P'},heading:head,language});
+  assert(text&&!text.toLowerCase().includes(twice),text);
+}
+console.log('ok  a condition of a condition does not say "if if"');
 const board={inputs:{p:'P',q:'P'},heading:head,words:noun('P','board')+'say p|permission|quote may|en meet\nsay q|state|en requires notice'};
 assert.match(say(and(not(call('p',x)),call('q',x)),board).text,/and the board requires notice/);
 console.log('ok  a denied permission does not lend its subject');

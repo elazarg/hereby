@@ -255,7 +255,8 @@ export function planner(doc,contract,language,{check=true}={}) {
             }
           }
         }
-        if(op==='or'&&g.then&&parts.length===2&&parts[0][0][0]==='not'&&parts[1][0][0]!=='not') {
+        // Right after the "if" of the rule this would read "if if".
+        if(op==='or'&&order!=='sub'&&g.then&&parts.length===2&&parts[0][0][0]==='not'&&parts[1][0][0]!=='not') {
           const a=atomText(parts[0][0][1],scope,order),b=a&&compose(parts[1][0],scope,order,options,parts[1][1]);
           const r=b&&fits([piece(g.then[0],at),piece(a,parts[0][1]+'.l'),piece(g.then[1],at),...b]);
           if(r)return r;

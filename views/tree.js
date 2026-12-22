@@ -118,7 +118,8 @@ const browseTree=(()=>{
       const link=add(item.links,'a','');
       link.href=linkTo(book,edition)+'?rule='+encodeURIComponent(name);
       link.dataset.rule=name;
-      add(link,'span',i+1);
+      const label=e.citations?ruleLocations(book,e,id,lang):i+1;
+      add(link,'span',label||'•').dir=locales[lang].dir;
       add(link,'span',phrase(e,lang,name));
     }
   }

@@ -2,6 +2,7 @@
 // projection of the same rules, never a translation of the quoted statute.
 const locales={
   en:{name:'English',dir:'ltr',library:'Library',source:'Source',model:'Rules',ask:'Ask',inspect:'Explain',
+    provision:(number,work)=>'Section '+number+' of the '+work,
     originDetails:'Source and explanation',moreRoles:'More roles in linked definitions',rolePath:'Trace roles',inputUse:'Find input test',
     boundHere:'Bindings along this path',callPath:'One path through the rules',
     matchAnswers:'Both answers must agree. Two negative answers also match.',
@@ -13,6 +14,10 @@ const locales={
     fieldMap:'Library and local fields',
     supporting:'Supporting definitions',
     witnessScope:'One choice of these values must satisfy the whole clause. Each matching choice can support it.',
+    classification:'The statement applies to each participant satisfying this description.',
+    caseCondition:'The caption fixes the value of a field in this alternative.',
+    eventWitness:'The verb introduces an occurrence. All conditions on that occurrence must hold together.',
+    fromEvent:'From the same event',
     someValues:'for at least one choice of',
     fixedByRule:'This rule fixes the participant by name.',conditionSource:'Show the condition ↗',
     currentRecord:'Current record',otherRecord:'Alternative record',
@@ -60,6 +65,11 @@ const locales={
     fieldMap:'שדות הספרייה ושדות הספר',
     supporting:'הגדרות עזר',
     witnessScope:'די בבחירה אחת של ערכים שמקיימים יחד את התנאי כולו. כל בחירה מתאימה יכולה לשמש נימוק נפרד.',
+    classification:'הכלל חל על כל מי או מה שמתאים לתיאור.',
+    caseCondition:'הכותרת מציינת את הערך הנדרש בשדה זה בחלופה זו.',
+    provision:(number,work)=>'סעיף '+number+' ל'+work,
+    eventWitness:'הפועל מציין אירוע. כל התנאים המתייחסים אליו צריכים להתקיים באותו אירוע.',
+    fromEvent:'מאותו אירוע',
     someValues:'עבור בחירה אחת לפחות של',
     fixedByRule:'הכלל קובע במפורש במי מדובר.',conditionSource:'לתנאי המלא ↗',
     currentRecord:'בתיעוד הנוכחי',otherRecord:'בתיעוד החלופי',
@@ -166,7 +176,7 @@ locales.he.gloss=p=>{
 // A frame licenses one slot, independently of the frame on the other side.
 // Leave "bare" out when another noun could attract the pronoun.
 locales.en.anaphora={
-  option:'Shorten repeated role names',link:'Refers back to',
+  option:'Shorten sentences and repeated names',link:'Refers back to',
   bareHeadings:new Set(['$2 is deemed to be the finder of $1']),
   nouns:new Map([
     ['the lost item',{pronoun:'it',named:'that item'}],
@@ -184,7 +194,7 @@ locales.en.anaphora={
   ]),
   resumes:new Map([
     ['$2 took possession of $1',{slot:1,bare:true}],
-    ['$1 was directed toward $2',{slot:1}],
+    ['$1 was directed at $2',{slot:1}],
     ['an admitted source disputes $1',{slot:1}],
     ['no admitted source disputes $1',{slot:1}],
     ['the carrier has no exemption for $1',{slot:1}],
@@ -192,7 +202,7 @@ locales.en.anaphora={
   ])
 };
 locales.he.anaphora={
-  option:'קיצור שמות חוזרים',link:'אזכור קודם של',
+  option:'קיצור משפטים ושמות חוזרים',link:'אזכור קודם של',
   bareHeadings:new Set(['רואים את $2 כמי שמצא את $1']),
   nouns:new Map([
     ['האבידה',{pronoun:'אותה',named:'אותה אבידה'}],

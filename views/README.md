@@ -22,7 +22,7 @@ The filer supplies the actor slot. Every mapping declared for that
 provider is listed, including multiple uses of one table. The numbered
 slots above it show the actual call in the selected clause.
 
-A plain book link opens the automatic projection of the rules in the book's own language. The fifteen examples with cited passages offer **Source** for comparison. The running title identifies the layer. Print uses the paper alone. The menu **…** includes size, the book list, definition lookup, checks on wording and the formal record.
+A plain book link opens the automatic projection of the rules in the book's own language. The sixteen examples with cited passages offer **Source** for comparison. The running title identifies the layer. Print uses the paper alone. The menu **…** includes size, the book list, definition lookup, checks on wording and the formal record.
 
 **Definitions** opens a side panel or a drawer on a small screen. The builder uses each rule's component of origin to separate the main book from shared definitions, interpretations and record assumptions. When an example consists of an imported rule and an implementation, the main document shows the results that other rules do not call. In **#council**, this keeps the voting rule on the page. Follow “the electorate” to see who counts.
 
@@ -57,7 +57,27 @@ Try **#responses**.
 
 The [passage catalogue](documents.py) selects existing excerpts and checks that every linked result exists in each edition. Section captions and grouping of judicial extracts are editorial aids. The [draft translations](translations/) cover the Gift Law, the quoted Penal Law fragments and section 184 of the Law of Property Act. The builder checks the source digest, section keys and number of paragraphs. These checks detect drift. Translation accuracy still needs human review.
 
+In books with source links the margin and contents use the source
+locations. In **#gift**, the first modeled provision is §2. The two
+grounds marked §5(c) explain different routes through one paragraph.
+Enable **Explain** and select either number to go to that paragraph.
+A rule without a citation gets no invented section number. In a
+comparison of statutes, the enactment can appear in the caption.
+
 ### What the reader can shorten
+
+In [the combined example](https://elazarg.github.io/hereby/#writing),
+the provision names the case and “התחייבות לתת מתנה בעתיד” supplies
+the subject. Select “טעונה” to inspect the result and all three fields.
+The source caption itself is the condition selecting this provision.
+Turn off shortening to see the field tests separately.
+
+In [the Gift Law](https://elazarg.github.io/hereby/#gift?rule=רשאי_לחזור_בו),
+select “התנהג בצורה מחפירה” to see which incident the verb introduces.
+“התנהגות זו” refers to that incident. Follow the family alternative to
+inspect the individual targeted and the relationship to the donor.
+The consent-and-time example fixes the parties in the vocabulary. There
+the predicate has no actor field and this shortening is unavailable.
 
 Open **#drive** and switch languages. Compare “a vehicle they own” with
 “רכב שבבעלותו”. Select the relative clause to see which two fields it uses.
@@ -70,7 +90,7 @@ explains what the grammar adds to an ordinary vocabulary.
 In **#lost?rule=may_hand_to_authority**, select “המשטרה” or “the police”.
 The authority remains a parameter. For this ground the rule itself
 requires it to equal the police. Follow **Show the condition** to see
-the equality. Switch off **Shorten repeated role names** to read the
+the equality. Switch off **Shorten sentences and repeated names** to read the
 requirement separately. A change to the recipient of a report can still
 change the answer. Try the same question about the municipality.
 
@@ -84,7 +104,7 @@ In **#writing**, a condition can also give a named result such as “a written d
 
 The [binding layout](bindings.js) handles a narrower case too. With an assumption `∀x. count y. R(x,y) = 1`, the phrase “the R of x” can stand for the unique y in `∃y. R(x,y) ∧ P(y)`. This needs an authored noun, the key from the heading and visible uses in the remaining test. The reader checks binder identities. It never infers uniqueness from a sample, an upper bound or a name. See **#responses?rule=נמסר** and **#survival?rule=actually_survived**. Explain shows the witnesses, the shortened sentence and links to the assumptions. The layout switches in **…** are independent of the checked styles. Layout and noun substitution are browser conveniences outside the Lean round trip.
 
-In **#lost?rule=occupier_is_finder**, the occupier “took possession of it” or “קיבל אותה לידיו”. Use **Explain** on “it” or “אותה” to follow the earlier mention of the item. Ctrl-click still goes to the role binding in the heading. Turn off **Shorten repeated role names** (קיצור שמות חוזרים) to keep the full names while retaining the other layout choices.
+In **#lost?rule=occupier_is_finder**, the occupier “took possession of it” or “קיבל אותה לידיו”. Use **Explain** on “it” or “אותה” to follow the earlier mention of the item. Ctrl-click still goes to the role binding in the heading. Turn off **Shorten sentences and repeated names** (קיצור משפטים ושמות חוזרים) to keep the full names while retaining the other layout choices.
 
 The [pronoun rule](phrasing.js) handles two calls joined by a single conjunction. Both must explicitly name the same bound role. A second role of the same type or spelling in the heading blocks the change. [Each language](locales.js) lists the noun forms and which argument slots can introduce and resume a reference. A bare pronoun requires explicit approval of both phrases and the heading. Both calls must use every heading role exactly once. The item can therefore recur alongside the same person. Otherwise the reader can use a named form such as “that flight” or “טיסה זו”, or repeat the name. This linguistic review matters because a phrase may mention a competing object even when it has only one formal argument. The option covers repeated roles. Fixed wording in a dictionary or a quantity phrase has its own rules.
 

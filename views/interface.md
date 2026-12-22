@@ -42,6 +42,18 @@ A collection contains the book IDs and edition routes, default language, checked
 
 The publisher checks [references and wording](inspection.py) against the model. The renderer checks the envelope, digest, model version and selected structural invariants such as edition routes and wording patch indices. It inserts JSON after assembling the templates and escapes literal less-than signs. Use trusted publications. The digest detects accidental changes. It cannot authenticate the publisher, prove the interpretation or validate arbitrary programs. A site release should separately record the producer, source and renderer revisions.
 
+### Optional source locations
+
+An edition can include `citations`, a map from primary heading or clause
+origins to lists of locations in the book's `document`. Each location
+has a zero-based `section` index. A more precise link has a zero-based
+`paragraph` and a `part` label per language. The visible number comes
+from the section. A collection of enactments can supply each section's
+`work` name in each language. The [publisher](documents.py) checks
+ground labels and paragraph alignment in the original and available
+translations. The renderer checks the target, bounds and original
+paragraph label. Older collections can omit this map.
+
 ### Optional forms for whole sentences
 
 An edition may carry a `forms` object keyed by language and a
@@ -110,6 +122,35 @@ site. Both the original role and the equality remain inspectable.
 The [filing example](../checks/fixtures/reading/filing.law) contrasts
 a fixed office, alternatives, separate grounds and a role appearing
 only in the equality. No choice depends on the current record.
+
+For [first mentions](introductions.mjs), a noun's optional `resume`
+sets the later wording, such as “that attempt”. A positive test can
+introduce a witness in the object position of the verb. An `events`
+entry gives the names of its event and actor fields and a verb for the
+actor. The event must be the declared subject in the original phrase.
+An `adjuncts` entry maps a reviewed predicate opening to a preposition,
+as in “was directed toward” and “toward”. The [gift forms](gift.forms.json)
+exercise both alternatives and the subsequent reference. The inspector
+connects the verb to the event binder and the original argument.
+
+The [writing forms](writing.forms.json) illustrate two ways to use
+named case fields.
+
+- `topics` maps a relation to the field that selects a branch. Each
+  ground must begin with a positive equality to a different constant.
+  The selected field cannot appear in the other tests.
+- `predications` declares the context, subject and object fields and
+  a title. Each ground needs two assignments and one positive unary
+  test from `classifiers`. The selected context's `frames` entry supplies
+  a verb and optionally a nominal prefix. The predicate supplies the
+  subject's class description. The object comes from the value assigned
+  by the rule. Mark a caption that already names the full source
+  `citation: true` to avoid printing the reference twice.
+
+Both layouts retain the selecting equality. The publisher's links
+to source passages have no effect on their eligibility. See
+`node checks/test-introductions.mjs` for a game with the same grammar,
+reordered fields, two possible shots and a duplicate key.
 
 ## Compatibility checks
 

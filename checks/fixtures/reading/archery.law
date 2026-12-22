@@ -1,0 +1,35 @@
+# Only the second shot was legal. Only the first was aimed at the circle.
+type Archer = Alex
+type Shot = first, second
+type Mark = circle, square
+type Stage = heats, final
+type Prize = ribbon, medal
+input ready(player:Archer) closed
+input fired(player:Archer, shot:Shot) closed
+input aimed(shot:Shot, mark:Mark) closed
+input legal(shot:Shot) closed
+input winner(player:Archer) closed
+yes ready(Alex)
+yes fired(Alex,first)
+yes fired(Alex,second)
+yes aimed(first,circle)
+yes legal(second)
+yes winner(Alex)
+
+define scores(p:Archer)
+  under "Same shot" for s:Shot if ready(p) and fired(p,s) and (aimed(s,@circle) or aimed(s,@square)) and legal(s)
+define point(p:Archer)
+  under "Local shot" if some s:Shot (fired(p,s) and (aimed(s,@circle) or aimed(s,@square)) and legal(s))
+define practice(p:Archer)
+  under "Different shots allowed" for s:Shot,t:Shot if fired(p,s) and aimed(s,@circle) and fired(p,t) and legal(t)
+define miss(p:Archer)
+  under "No target" for s:Shot if fired(p,s) and not aimed(s,@circle)
+define award(prize:Prize, round:Stage, player:Archer)
+  under "First stage" if prize = @ribbon and winner(player) and round = @heats
+  under "Second stage" if round = @final and prize = @medal and winner(player)
+define qualifies(player:Archer, round:Stage)
+  under "Heat" if round = @heats and ready(player)
+  under "Final" if round = @final and winner(player)
+define two_routes(player:Archer, round:Stage)
+  under "Readiness" if round = @heats and ready(player)
+  under "Prior win" if round = @heats and winner(player)

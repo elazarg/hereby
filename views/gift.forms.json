@@ -1,12 +1,22 @@
 {
-  "en": {"nouns": {
-    "the undertaking": {"introduce": "an undertaking", "demonstrative": true},
-    "the document": {"introduce": "a document", "relative": "that"},
-    "conduct": {"introduce": "an instance of conduct"}
-  }},
-  "he": {"nouns": {
-    "ההתחייבות": {"introduce": "התחייבות", "demonstrative": true},
-    "המסמך": {"introduce": "מסמך", "relative": "ש"},
-    "ההתנהגות": {"introduce": "התנהגות"}
-  }}
+  "en": {
+    "events": {"התנהגות_מחפירה": {"event": "מ", "actor": "donee", "verb": "behaved disgracefully"}},
+    "adjuncts": {"was directed toward": "toward"},
+    "nouns": {
+      "the undertaking": {"introduce": "an undertaking", "demonstrative": true},
+      "the document": {"introduce": "a document", "relative": "that"},
+      "conduct": {"introduce": "an instance of conduct", "resume": "that conduct"},
+      "the individual": {"introduce": "an individual", "resume": "that individual"}
+    }
+  },
+  "he": {
+    "events": {"התנהגות_מחפירה": {"event": "מ", "actor": "donee", "verb": "התנהג בצורה מחפירה"}},
+    "adjuncts": {"כלפי": "כלפי"},
+    "nouns": {
+      "ההתחייבות": {"introduce": "התחייבות", "demonstrative": true},
+      "המסמך": {"introduce": "מסמך", "relative": "ש"},
+      "ההתנהגות": {"introduce": "התנהגות", "resume": "התנהגות זו"},
+      "האדם הנוגע בדבר": {"introduce": "אדם", "resume": "אדם זה"}
+    }
+  }
 }

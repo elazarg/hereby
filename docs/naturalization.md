@@ -353,15 +353,56 @@ intermediate steps and puts the signer in a different field. The
 that encoding. Whether readers infer the intended dependency remains a
 separate test.
 
-**Other witnesses.** The actor who files a document can be the subject
-of a sentence. An attempt, a recipient or a deadline need not be. For
-one or two clause witnesses the [renderer](../views/realization.mjs)
-can introduce each by its indefinite noun and leave all later references
-in place. The [filing vocabulary](../views/filing.forms.json) supplies
-“a filing attempt” and “ניסיון הגשה”. A single choice has to satisfy
-both the event and the credit policy. When a noun is unavailable or two
-introductions coincide, the reader can still state the quantifier using
-the original role labels. Sharing a sort never requires different values.
+**Introducing an event with a verb.** In [§5(c)](https://elazarg.github.io/hereby/#gift?rule=רשאי_לחזור_בו)
+the condition is roughly
+
+```text
+∃e. written(promise) ∧ disgraceful(recipient, e, …)
+    ∧ (toward_donor(e, …) ∨ toward_family(e, …)) ∧ justifies(e, promise, …)
+```
+
+The writing test is independent of the incident. The first call that
+uses the incident supplies the actor. The [planner](../views/introductions.mjs)
+can introduce that incident in the verb and attach both directions to
+it. The final test still needs a way to refer to the incident.
+
+> המקבל התנהג בצורה מחפירה כלפי הנותן או כלפי בן משפחתו של הנותן, והתנהגות זו הצדיקה חזרה מההתחייבות.
+
+The [vocabulary](../views/gift.forms.json) supplies the change from
+“conduct was disgraceful” to “behaved disgracefully”. The rule supplies
+the actor, the disjunction, its two alternatives and the later use of
+the event. The recipient must have behaved disgracefully in the very
+incident that justifies withdrawal. A conjunction of separate existence
+claims could give a different answer. The [archery test](../checks/test-introductions.mjs)
+exhibits the difference with two shots. Only one was legal, and only the
+other was aimed at the circle. The player can satisfy the two tests
+separately, but cannot score under the rule requiring one shot.
+
+**Other witnesses.** The [filing vocabulary](../views/filing.forms.json)
+supplies “a filing attempt” and “that attempt”. A positive clause can
+introduce the attempt where it first fills an argument, even after a
+preposition. Both the act and its attribution still have to refer to
+that attempt. The same construction gives “הרשומה כוללת אמירה וכן
+אמירה זו מבטאת בכתב…” in the [writing example](https://elazarg.github.io/hereby/#writing?rule=form.records).
+Hebrew drops את before the indefinite object. Missing forms, competing
+introductions or an unsupported scope leave the binding explicit.
+Sharing a sort never requires different values.
+
+**A condition as a caption.** In the [combined example](https://elazarg.github.io/hereby/#writing)
+each ground restricts the provision, classifies a transaction and assigns
+a form. In effect, `requires(k,x,v)` follows from `k=K ∧ C(x) ∧ v=V`.
+The [reader](../views/classification.mjs) can put K in the caption and
+state the requirement for members of C. The result under Gift Law §5(a)
+is “התחייבות לתת מתנה בעתיד טעונה מסמך בכתב.” The waiver in §5(b)
+is a different grammatical subject. Its name comes from the vocabulary
+for that case. No rule asks the donor to waive a right.
+
+The same construction assigns different prizes under the headings for
+two rounds of a game. The eligibility of a construction depends on the
+roles and the entire set of grounds. No wording comes from the sample
+winner or from matching words in a quoted source. A source citation is
+an independent editorial link. Two grounds can cite the same paragraph
+even when neither contains a condition on a provision.
 
 An indefinite noun must introduce the role used by later definite
 references. The [lost-property vocabulary](../views/lost.forms.json)

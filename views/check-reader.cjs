@@ -400,7 +400,7 @@ async function run(browser){
   await click('#references .fieldMap summary');
   assert.deepEqual(await page.locator('#references .fieldMap div').evaluateAll(rows=>
     rows.map(r=>r.textContent)),['party→applicant','matter→file','actor→filer','detail→attempt']);
-  assert.match(await page.innerText('#supplement'),/there is a filing attempt such that/);
+  assert.match(await page.innerText('#supplement'),/on a filing attempt and .* on that attempt/);
   assert.match(await page.innerText('#text'),/the applicant is the filer/);
   assert(await page.evaluate(()=>{
     const e=view.e,b=e.en.find(x=>x.origin==='r0.c0');
@@ -730,7 +730,10 @@ async function run(browser){
   assert.match(paper,/נמוך ממחציתו/);
   assert.match(paper,/ייקבע כך/);
   assert.equal(await page.locator('#text .ruleGroup').count(),5);
-  assert.equal(await page.locator('#text [data-origin="r1.c0"]').getAttribute('data-number'),'א');
+  const citationMap=()=>page.locator('#text .locator').evaluateAll(list=>
+    list.map(el=>[el.parentElement.dataset.origin,el.textContent]));
+  assert.deepEqual(await citationMap(),[['r0','27'],['r1','32(3)'],['r2.c0','27'],['r2.c1','32(3)']]);
+  assert.equal(await page.locator('#text [data-number]').count(),0);
   assert(await page.evaluate(()=>{
     // Reusing the value in a guard or taking it from a different binding
     // must keep the output slot explicit in every branch of the rule.
@@ -822,6 +825,10 @@ async function run(browser){
   assert.match(await page.innerText('#text'),/more than two thirds/);
   await go('responses?rule=נמסר');
   assert(await visible('#text'));
+  // This edition fixes the parties in the vocabulary. The conduct
+  // relation has no actor field for an event sentence to recover.
+  assert.doesNotMatch(await page.innerText('#text'),/המקבל התנהג בצורה מחפירה/);
+  assert.match(await page.innerText('#text'),/ההתנהגות של המקבל/);
   const [handoverId,dueId,beforeId]=await page.evaluate(()=>
     ['נמסר','due','clock.before'].map(name=>headOf(view.e,'he',name).origin));
   assert.match(await page.innerText('#text'),/בהתחייבות זו הבטיח הנותן/);
@@ -945,12 +952,31 @@ async function run(browser){
   await page.keyboard.press('Escape');
   await go('gift');
   assert(await visible('#text'));
+  assert.deepEqual(await citationMap(),[['r2','2'],['r0','3'],['r3','5(א)'],['r7.c0','5(ב)'],
+    ['r7.c1','5(ג)'],['r7.c2','5(ג)'],['r1','6']]);
+  assert.equal(await page.locator('#text .locator button:enabled').count(),0);
   assert.match(await page.innerText('#text'),/הבעלות בדבר המתנה עוברת מהנותן למקבל/);
-  assert.match(await page.innerText('#text'),/כלפי הנותן או כלפי בן משפחתו של הנותן/);
+  assert.match(await page.innerText('#text'),/המקבל התנהג בצורה מחפירה כלפי הנותן או כלפי בן משפחתו של הנותן, והתנהגות זו הצדיקה חזרה מההתחייבות/);
   assert.match(await page.innerText('#text'),/בהסתמך על התחייבות זו וכן הנותן לא ויתר בכתב על רשותו לחזור בו מההתחייבות/);
   assert.match(await page.innerText('#text'),/הצדיקה חזרה מהתחייבות זו/);
   const ordinary=page.locator('#text .clause[lang=he]').filter({hasText:'בהסתמך'});
   await click('#insight');
+  const conduct=page.locator('#text [data-origin="r7.c1"]');
+  await conduct.locator('.locator button').click();
+  assert(await page.evaluate(()=>view.showText&&document.activeElement===
+    byId('passages').children[4].querySelectorAll('.body>p')[2]));
+  assert.match(await page.evaluate(()=>document.activeElement.innerText),/^\(ג\)/);
+  await click('#readModel');
+  await conduct.locator('[lang=he] .word').filter({hasText:'התנהג בצורה'}).click();
+  assert.equal(await page.innerText('#code'),'התנהגות_מחפירה(donor, donee, ה, מ)');
+  assert.equal(await page.locator('#slots >div').count(),4);
+  assert.match(await page.innerText('#slots'),/מ:מעשה/);
+  assert.match(await page.innerText('#wording'),/views\/gift.forms.json/);
+  await page.keyboard.press('Escape');
+  await conduct.locator('[lang=he] .word').filter({hasText:'התנהגות זו'}).click();
+  assert.equal(await page.innerText('#code'),'מ:מעשה');
+  assert.match(await page.innerText('#wording button'),/התנהג בצורה מחפירה/);
+  await page.keyboard.press('Escape');
   for(const [word,code] of [['המקבל','donee:Person'],['הנותן','donor:Person'],['התחייבות זו','ה:הבטחה']]){
     await ordinary.locator('[data-kind=role]').filter({hasText:word}).click();
     assert.equal(await page.innerText('#code'),code);
@@ -967,11 +993,14 @@ async function run(browser){
   await click('#shortRoles');
   await page.keyboard.press('Escape');
   assert.match(await ordinary.innerText(),/בהסתמך על ההתחייבות/);
+  assert.doesNotMatch(await conduct.innerText(),/התנהג בצורה מחפירה/);
   await click('#options');
   await click('#shortRoles');
   await page.keyboard.press('Escape');
   await page.selectOption('#language','en');
   assert.match(await page.innerText('#text'),/in reliance on that undertaking/);
+  assert.match(await conduct.innerText(),/the recipient behaved disgracefully toward the donor or toward a member of the donor’s family, and that conduct justified/);
+  assert.equal(await conduct.locator('.locator').innerText(),'5(c)');
   await page.selectOption('#language','he');
   const disjunction='#text [lang=he] [data-kind=or]';
   await click(disjunction);
@@ -979,10 +1008,18 @@ async function run(browser){
   const id=await page.getAttribute(disjunction,'data-node');
   await click('#text [lang=he] [data-node="'+id+'.r"]');
   assert.equal(await page.innerText('#code'),'כלפי_בן_משפחה(donor, donee, מ)');
-  assert.equal(await page.locator('#slots .inherited').count(),3);
-  assert.match(await page.innerText('#slots'),/מהנושא המשותף/);
+  assert.equal(await page.locator('#slots .inherited').count(),2);
+  assert.match(await page.innerText('#slots'),/מאותו אירוע/);
+  assert.match(await page.innerText('#slots'),/donor:Person/);
   await click('#jump');
-  assert.match(await page.innerText('#supplement'),/בן משפחתו/);
+  assert.match(await page.innerText('#supplement'),/כוונה כלפי אדם וכן אדם זה הוא בן משפחתו/);
+  const individual=page.locator('#supplement [lang=he] [data-kind=role]:visible').filter({hasText:'אדם זה'});
+  await individual.click();
+  assert.equal(await page.innerText('#code'),'relative:Person');
+  await click('#wording button');
+  assert.equal(await page.locator('#supplement [lang=he] .jump:visible').first().innerText(),'אדם');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await go('gift?rule=תועדה');
   await page.waitForFunction(()=>view.ref===headOf(view.e,'he','תועדה').origin);
@@ -1002,13 +1039,28 @@ async function run(browser){
   await page.keyboard.press('Escape');
   await go('writing');
   const forms=await page.innerText('#text');
-  assert.match(forms,/ייקבע כך —/);
-  assert.match(forms,/סעיף 5\(א\).* — מסמך בכתב/);
-  assert.match(forms,/סעיף 5\(ב\).* — אמירה בכתב/);
-  assert.match(forms,/סעיף 8 לחוק המקרקעין.* — מסמך בכתב/);
+  assert.doesNotMatch(forms,/אם הסעיף|ייקבע כך/);
+  assert.equal(forms.match(/5\(א\)/g)?.length,1);
+  assert.match(forms,/סעיף 5\(א\) לחוק המתנה\s+התחייבות לתת מתנה בעתיד טעונה מסמך בכתב\./);
+  assert.match(forms,/ויתור הנותן על רשותו לחזור בו מהתחייבות לתת מתנה בעתיד טעון כתב\./);
+  assert.match(forms,/סעיף 8 לחוק המקרקעין\s+התחייבות לעשות עסקה במקרקעין טעונה מסמך בכתב\./);
+  assert.match(forms,/סעיף 6 לחוק המתנה/);
   assert.deepEqual(await page.evaluate(()=>view.book.document.sections.map(s=>s.number)),['5','6','8']);
+  if(await page.getAttribute('#insight','aria-pressed')==='false')await click('#insight');
+  const terms=page.locator('#text [lang=he] .word');
+  await terms.filter({hasText:'טעונה'}).first().click();
+  assert.equal(await page.innerText('#code'),'requires(basis, matter, form)');
+  assert.match(await page.innerText('#slots'),/@gift[\s\S]*matter:עסקה[\s\S]*@written_document/);
+  assert.equal(await page.locator('#text [lang=he] .word[data-linked-slot]').count(),3);
+  assert.match(await page.innerText('#wording'),/הסעיף/);
+  await page.keyboard.press('Escape');
+  await terms.filter({hasText:'התחייבות לתת'}).first().click();
+  assert.equal(await page.innerText('#code'),'future_gift(matter)');
+  assert.match(await page.innerText('#slots'),/matter:עסקה/);
+  await page.keyboard.press('Escape');
+  await click('#insight');
   await page.selectOption('#language','en');
-  assert.match(await page.innerText('#text'),/section 5\(b\).* — a written statement/);
+  assert.match(await page.innerText('#text'),/A waiver of the donor’s right to withdraw from an undertaking to make a gift in the future must be in writing\./);
   assert(await page.evaluate(()=>{
     const e=view.e,id=headOf(e,'en','requires').origin;
     const projected=blocks=>valueClauses(blocks,'en',e).filter(b=>b.origin===id||b.origin.startsWith(id+'.'));
@@ -1016,6 +1068,17 @@ async function run(browser){
     const right=waiver.origin+'.body.r';
     if(!heading.valueHead||!waiver.parts.at(-2).covers?.includes(right)||
       !waiver.parts.at(-2).covers.includes(right+'.1'))return false;
+    for(const change of [f=>delete f.predications.requires.frames.waiver,
+        f=>f.predications.requires.subject='form',f=>f.classifiers.pop()]){
+      const el=structuredClone(e);
+      change(el.forms.en);
+      if(ruleWords.composeProvisions(aligned.en,el.en,el,'en',{shorten:true}).some(b=>b.attached))return false;
+    }
+    const wrong=structuredClone(displayed.en.blocks);
+    const assertion=wrong.find(b=>b.origin===waiver.origin).parts.find(p=>p.resultSlots);
+    assertion.resultSlots.reverse();
+    try{ruleWords.checkedLayout(aligned.en,wrong);return false}
+    catch(error){if(!error.message.startsWith('Invalid conclusion'))return false}
     // The named result must be assigned, have the right sort and be
     // unambiguous. Fall back on the whole definition if one case fails.
     for(const [suffix,patch] of [['l.l.2',{code:'@gift'}],['r',{kind:'different'}],
@@ -1028,9 +1091,18 @@ async function run(browser){
     return true;
   }));
   await page.selectOption('#language','he');
+  await go('writing?rule=expresses');
+  await page.waitForFunction(()=>view.ref===headOf(view.e,'he','expresses').origin);
+  assert.doesNotMatch(await page.innerText('#supplement'),/הסעיף הוא סעיף|עבור בחירה/);
+  assert.match(await page.innerText('#supplement'),/סעיף 5\(א\) לחוק המתנה\s+האמירה מפרטת/);
+  await page.keyboard.press('Escape');
+  await go('writing?rule=form.present');
+  await page.waitForFunction(()=>view.ref===headOf(view.e,'he','form.present').origin);
+  assert.match(await page.innerText('#supplement'),/מסמך בכתב\s+רשומה מתעדת/);
+  await page.keyboard.press('Escape');
   await go('writing?rule=form.records');
   await page.waitForFunction(()=>view.ref===headOf(view.e,'he','form.records').origin);
-  assert.match(await page.innerText('#supplement'),/הרשומה כוללת את האמירה וכן האמירה מבטאת בכתב/);
+  assert.match(await page.innerText('#supplement'),/הרשומה כוללת אמירה וכן אמירה זו מבטאת בכתב/);
   await page.keyboard.press('Escape');
   await go('writing?ask=form.met(gift,first,written_document)&ask=form.met(land,first,written_document)&ask=common_record(first)');
   await page.waitForSelector('.qJoint tbody button');
@@ -1051,9 +1123,9 @@ async function run(browser){
   assert(!await visible('#reference'));
   assert(await visible('#text'));
   await page.emulateMedia({media:'screen'});
-  for(const width of [320,390,661,720,885,1040,1150]){
+  for(const width of [320,390,415,661,720,885,1040,1150]){
     await page.setViewportSize({width,height:744});
-    for(const book of ['charges','gift','writing','sentencing','review']){
+    for(const book of ['charges','gift','writing','sentencing','survival','review']){
       await go(book);
       const overflow=await page.evaluate(()=>{
         const result=[];

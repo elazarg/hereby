@@ -31,15 +31,17 @@ subject כולל_ויתור | 3 | 3
 ויתר_בכתב(donor:Person, donee:Person, ה:הבטחה) | $(donor) waived in writing the right to withdraw from $(ה) to $(donee) | $(donor) ויתר בכתב על רשותו לחזור בו מ־$(ה) כלפי $(donee)
 !ויתר_בכתב(donor:Person, donee:Person, ה:הבטחה) | $(donor) has not waived in writing the right to withdraw from $(ה) to $(donee) | $(donor) לא ויתר בכתב על רשותו לחזור בו מ־$(ה) כלפי $(donee)
 role מ מעשה | conduct | ההתנהגות
-role relative Person | person C | האדם הנוגע בדבר
+role relative Person | the individual | האדם הנוגע בדבר
 התנהגות_מחפירה(donor:Person, donee:Person, ה:הבטחה, מ:מעשה) | $(מ) by $(donee) in connection with $(ה) by $(donor) was disgraceful | $(מ) של $(donee) בעניין $(ה) של $(donor) היתה מחפירה
 כלפי_הנותן(donor:Person, donee:Person, מ:מעשה) | $(מ) was directed by $(donee) toward $(donor) | $(מ) הופנתה בידי $(donee) כלפי $(donor)
 כלפי_בן_משפחה(donor:Person, donee:Person, מ:מעשה) | $(מ) was directed by $(donee) toward a member of $(donor)’s family | $(מ) הופנתה בידי $(donee) כלפי בן משפחתו של $(donor)
+subject התנהגות_מחפירה | 4 | 4
 subject כלפי_הנותן | 3 | 3
 subject כלפי_בן_משפחה | 3 | 3
+subject מצדיק_חזרה | 4 | 4
 מצדיק_חזרה(donor:Person, donee:Person, ה:הבטחה, מ:מעשה) | $(מ) justified withdrawal by $(donor) from $(ה) to $(donee) | $(מ) הצדיקה את חזרת $(donor) מ־$(ה) כלפי $(donee)
-acted | $1 engaged in $2 | $2 היא התנהגותו של $1
-directed | $1 was directed toward $2 | $1 כוונה כלפי $2
+acted(actor:Person, incident:מעשה) | $(actor) engaged in $(incident) | $(incident) היא התנהגותו של $(actor)
+directed(incident:מעשה, target:Person) | $(incident) was directed at $(target) | $(incident) כוונה כלפי $(target)
 family(member:Person, relativeOf:Person) | $(member) is a member of $(relativeOf)’s family | $(member) הוא בן משפחתו של $(relativeOf)
 הרעה_ניכרת(donor:Person, donee:Person, ה:הבטחה) | a substantial deterioration in the financial position of $(donor) justified withdrawal from $(ה) to $(donee) | הרעה ניכרת במצבו הכלכלי של $(donor) הצדיקה חזרה מ־$(ה) כלפי $(donee)
 הסכמה(donor:Person, donee:Person, ד:דבר) | $(donee) is presumed to consent to the gift of $(ד) from $(donor) | חזקה על $(donee) שהסכים לקבל מאת $(donor) את $(ד)

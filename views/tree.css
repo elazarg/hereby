@@ -36,7 +36,7 @@ body.docked[data-side=right]{padding-right:var(--tree-width)}
 #branches a[aria-current]{background:#dfebe6;font-weight:600}
 .treeRules{margin:2px 7px 8px;font:15px/1.38 var(--serif);border-inline-start:1px solid var(--line);color:#475354}
 .treeRules a{align-items:baseline;padding:6px 8px;overflow-wrap:anywhere}
-.treeRules a span:first-child{flex:none;min-width:1.35em;color:var(--teal);font:12px system-ui,sans-serif}
+.treeRules a span:first-child{flex:none;min-width:1.35em;max-width:4.5em;color:var(--teal);font:12px/1.5 system-ui,sans-serif}
 #treeShade{position:fixed;inset:0;z-index:6;background:#10272252}
 body:has(#treeShade:not([hidden])){overflow:hidden}
 @media(min-width:1121px) and (max-width:1430px){

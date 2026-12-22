@@ -123,9 +123,15 @@ def contexts : IO Unit := do
     let amended ← get (v.read edited)
     check (← get amended.build) "רשאי_לחזור(Ari,Noa,מלגה)" "never"
     let rhs := branch.parts.filter (·.node.startsWith (op.node ++ ".r"))
+    -- Both alternatives name the donor. Only the actor comes from the
+    -- heading and the incident from the other side of the disjunction.
+    for side in [".l", ".r"] do
+      expect (branch.parts.any fun p => p.node == op.node ++ side ++ ".1" &&
+        p.kind == "role" && p.code == "donor:Person" && p.target.endsWith ".head.1")
+        "a direction lost its explicit donor"
     expect (rhs.any (fun p => p.change.any fun e => e.rules == ["headings","coordination"]) &&
       rhs.any (fun p => p.slot == 3 && p.antecedent == op.node ++ ".l.3") &&
-      (rhs.filter (·.kind == "implicit")).map (·.slot) == [1,2,3]) "lost shared incident or parties"
+      (rhs.filter (·.kind == "implicit")).map (·.slot) == [2,3]) "lost shared incident or actor"
     let testBook ← get (Text.read "type Person = Ada, Bo
 type דבר = טבעת
 input delivered(sender:Person,receiver:Person,item:דבר) closed

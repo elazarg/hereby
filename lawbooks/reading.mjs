@@ -178,6 +178,19 @@ export function readingIndex(doc, provenance=doc) {
     occurrences:node=>byNode.get(node)??[]};
 }
 
+// Only flatten a positive conjunction. Keep the original occurrence of
+// every join, including in a right-nested formula, for reverse lookup.
+export function conjuncts(index,root) {
+  const steps=[];
+  function walk(node,join) {
+    if(node.op!=='and'){steps.push({node,join});return}
+    walk(index.byId.get(node.id+'.l'),join);
+    walk(index.byId.get(node.id+'.r'),node);
+  }
+  walk(root);
+  return steps;
+}
+
 // A fragment renderer can attach its own token objects. One occurrence
 // can be expressed by several words, a silent slot or a shared phrase.
 export function wordLinks(index) {

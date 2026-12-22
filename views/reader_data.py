@@ -45,6 +45,28 @@ def edition(value):
                         "wording changed paragraph origin")
 
 
+def citations(item, document):
+    if "citations" not in item:
+        return
+    require(isinstance(document, dict) and isinstance(item["citations"], dict), "invalid citation map")
+    visible = set(item["primary"])
+    origins = {b["origin"] for b in item["en"] if b["kind"] in ("heading", "clause")
+               and b["origin"].split(".")[0] in visible}
+    for key, places in item["citations"].items():
+        require(key in origins and isinstance(places, list) and places, "invalid citation origin")
+        name = item["references"][key.split(".")[0] + ".head"]["name"]
+        for place in places:
+            i = place["section"]
+            require(type(i) is int and 0 <= i < len(document["sections"]), "invalid citation section")
+            section = document["sections"][i]
+            require(name in section["links"], "citation points to an unrelated definition")
+            if "paragraph" in place or "part" in place:
+                j = place.get("paragraph")
+                require(type(j) is int and 0 <= j < len(section["paragraphs"]), "invalid citation paragraph")
+                label = place["part"][document["lang"]]
+                require(section["paragraphs"][j].startswith(f"({label})"), "wrong citation paragraph")
+
+
 def validate(kind, content):
     if kind == "explorer":
         require(isinstance(content["title"], str) and isinstance(content["source"], str),
@@ -66,6 +88,7 @@ def validate(kind, content):
                         f"invalid edition routes for {name}")
             for item in editions:
                 edition(item)
+                citations(item, book.get("document"))
     else:
         raise ValueError(f"unsupported reader kind {kind!r}")
 

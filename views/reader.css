@@ -53,7 +53,8 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 :is(#guidance[lang=he],#sheet[lang=he] .passageLinks){font-family:Arial,sans-serif;font-size:16px}
 #passages,:is(#text,#supplement){margin-top:2.1em}
 .passage{margin-block-end:1.55em;scroll-margin-top:calc(var(--bar) + 20px)}
-.passage p{margin:0 0 .54em;color:inherit;text-wrap:pretty}
+.passage p{margin:0 0 .54em;color:inherit;text-wrap:pretty;scroll-margin-top:calc(var(--bar) + 20px)}
+.passage p:focus{outline:2px solid var(--teal);outline-offset:4px}
 .passage h2{font:bold 1.09em/1.35 var(--book-font);margin:0 0 .5em;text-wrap:pretty;break-after:avoid}
 .passage .number{display:inline-block;margin-inline:0 .5em;unicode-bidi:isolate}
 #passages[dir=rtl] .passage{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:1em;margin-bottom:1.16em}
@@ -74,10 +75,13 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
 :is(#text,#supplement) .conditions li{margin-block:.15em;padding-inline-start:.12em}
 :is(#text,#supplement) .conditions li::marker{font-size:.85em;color:var(--teal)}
 :is(#text,#supplement) .pair .headline{font-weight:bold}
+:is(#text,#supplement) .caseTopic{display:block;font-size:.87em;font-weight:bold;margin-block:1.1em .2em}
+*[lang=en]>.caseTopic::first-letter{text-transform:uppercase}
 :is(#text,#supplement) .pair[data-kind=heading]{margin-top:1.6em}
-:is(#text,#supplement) .pair[data-number]::before{content:attr(data-number) ".";position:absolute;inset-inline-start:0;font-weight:bold}
+:is(#text,#supplement) .pair[data-number]::before{content:attr(data-number) ".";position:absolute;inset-inline-start:0;font-weight:bold;unicode-bidi:isolate}
 :is(#text,#supplement) .pair[data-kind=clause]{padding-inline-start:4.5em}
-:is(#text,#supplement) .pair[data-kind=clause]::before{content:"(" attr(data-number) ")";font-size:.88em;inset-inline-start:2.65em;top:.16em;font-weight:normal}
+:is(#text,#supplement) .pair[data-kind=clause][data-number]::before{content:"(" attr(data-number) ")";font-size:.88em;inset-inline-start:2.65em;top:.16em;font-weight:normal}
+:is(#text,#supplement).typeset .pair[data-number]:has(>[lang]:not([hidden]) .caseTopic)::before{content:none}
 :is(#text,#supplement) .pair[data-kind=assume]{font-size:.91em}
 :is(#text,#supplement) .pair[data-kind=assume]>div,:is(#text,#supplement) .pair[data-kind=scope]>div{font-size:.94em}
 :is(#text,#supplement) .reflow,:is(#text,#supplement).typeset .intro,:is(#text,#supplement).typeset .literal,:is(#text,#supplement).typeset .clause>br:not(.reflow),:is(#text,#supplement).typeset .label{display:none}
@@ -177,6 +181,32 @@ header:has(#bookNav:not([hidden])){padding:0 min(3.5vw,54px);height:var(--bar);b
   &>.pair,&>.pair>[lang]:not([hidden]){display:inline;padding:0;position:static;margin:0}
   &::first-letter{text-transform:uppercase}
 }
+/* Section references are independent of model positions. Keep a single
+   margin for headings and grounds, including repeated references. */
+#text.cited{--gutter:3.9em}
+#text.cited .ruleGroup>.pair,#text.cited.typeset .ruleGroup>.pair.only{padding-inline-start:var(--gutter)}
+#text.cited.typeset:not(.parallel) .ruleGroup:has(>.only):not(:has(.bind,.binding,[data-kind=scope])){
+  padding-inline-start:var(--gutter);
+  &>.pair{padding-inline-start:0}
+}
+#text.cited .locator{position:absolute;inset-inline-start:0;top:.18em;display:flex;gap:.2em;line-height:1.3}
+#text.cited .locator button{border:0;padding:0;min-height:0;background:none;color:var(--ink);font:600 .85em/1.45 var(--book-font);box-shadow:none}
+#text.cited .locator button:disabled{cursor:text;opacity:1;pointer-events:none}
+#text.cited .locator button:enabled{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+#text.cited .locator.multiple{flex-wrap:wrap;max-width:calc(var(--gutter) - .4em)}
+#text.cited .locator.multiple button{font-size:.7em}
+#text.cited .locator.multiple button:not(:last-child)::after{content:","}
+#text.cited .locator.named{display:block;position:static;grid-column:1/-1;margin-bottom:.2em}
+#text.cited .locator.named button{text-align:start}
+/* The controlled value can itself be the full citation. Expose the
+   source link on inspection without printing the same number twice. */
+#text.cited .pair:has(>[lang]:not([hidden]) .caseCitation) .locator:has(>button:only-child){
+  top:1em;position:absolute;
+  & span{display:none}
+  & button:enabled::after{content:"↗"}
+}
+@media(max-width:480px){#text.cited{--gutter:3.35em}}
+#text.cited .pair[data-kind=clause]:not(.only):not(:has(.locator))::before{content:"•";position:absolute;inset-inline-start:calc(var(--gutter) - 1em)}
 /*share:controls*/
 #popup .tools{margin:4px 0 12px}
 #popup #gloss{color:var(--ink);font-size:16px}
@@ -339,7 +369,7 @@ body:has(#reader.inspecting) #back{bottom:50px}
   #bookNav #definitions span{display:none}
   #guidance,#guidance[lang=he]{font-size:13px}
 }
-@media(max-width:410px){
+@media(max-width:440px){
   #bookNav #insight span,#bookNav #ask span{display:none}
   #bookNav #insight svg,#bookNav #ask svg{display:block}
   #bookNav #options,#bookNav button,#languages{padding:5px}

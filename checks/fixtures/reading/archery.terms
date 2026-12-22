@@ -1,0 +1,28 @@
+language | en | he
+role p Archer | the archer | הקשת
+role s Shot | the shot | הירייה
+role t Shot | shot B | ירייה ב
+role player Archer | the player | השחקן
+role round Stage | the round | השלב
+role prize Prize | the prize | הפרס
+value circle | the circle | העיגול
+value square | the square | הריבוע
+value heats | qualifying round | מוקדמות
+value final | final | גמר
+value ribbon | a ribbon | סרט
+value medal | a medal | מדליה
+subject fired | 2 | 2
+subject aimed | 1 | 1
+subject legal | 1 | 1
+ready(player:Archer) | $(player) is ready | $(player) מוכן
+fired(player:Archer, shot:Shot) | $(shot) was fired by $(player) | $(shot) נורתה בידי $(player)
+aimed(shot:Shot, mark:Mark) | $(shot) was aimed at $(mark) | $(shot) כוונה לעבר $(mark)
+legal(shot:Shot) | $(shot) was legal | $(shot) הייתה חוקית
+winner(player:Archer) | $(player) is a winner | $(player) הוא מנצח
+scores(p:Archer) | $(p) scores | $(p) צובר ניקוד
+point(p:Archer) | $(p) receives a point | $(p) מקבל נקודה
+practice(p:Archer) | $(p) qualifies | $(p) עולה שלב
+miss(p:Archer) | $(p) misses | $(p) מחטיא
+award(prize:Prize, round:Stage, player:Archer) | in $(round) the prize for $(player) is $(prize) | ב־$(round) הפרס של $(player) הוא $(prize)
+qualifies(player:Archer, round:Stage) | $(player) qualifies for $(round) | $(player) זכאי להשתתף ב־$(round)
+two_routes(player:Archer, round:Stage) | $(player) can enter $(round) | $(player) רשאי להירשם ל־$(round)

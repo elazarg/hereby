@@ -10,8 +10,8 @@ short כולל_ויתור | $(ס) contains a waiver by $(donor) of the right to 
 short !שינה_מצבו | $(donee) has not changed position in reliance on $(ה) | $(donee) לא שינה את מצבו בהסתמך על $(ה)
 short !ויתר_בכתב | $(donor) has not waived in writing the right to withdraw from $(ה) | $(donor) לא ויתר בכתב על רשותו לחזור בו מ־$(ה)
 short התנהגות_מחפירה | $(מ) by $(donee) was disgraceful | $(מ) של $(donee) היתה מחפירה
-short כלפי_הנותן donor donee | $1 was directed toward the donor | $1 כלפי הנותן
-short כלפי_בן_משפחה donor donee | $1 was directed toward a member of the donor’s family | $1 כלפי בן משפחתו של הנותן
+short כלפי_הנותן | $(מ) was directed toward $(donor) | $(מ) כלפי $(donor)
+short כלפי_בן_משפחה | $(מ) was directed toward a member of $(donor)’s family | $(מ) כלפי בן משפחתו של $(donor)
 short מצדיק_חזרה | $(מ) justified withdrawal from $(ה) | $(מ) הצדיקה חזרה מ־$(ה)
 short הרעה_ניכרת | a substantial deterioration in the financial position of $(donor) justified withdrawal from $(ה) | הרעה ניכרת במצבו הכלכלי של $(donor) הצדיקה חזרה מ־$(ה)
 short הסכמה donor donee | consent to the gift of $1 is presumed | קיימת חזקת הסכמה לקבלת $1

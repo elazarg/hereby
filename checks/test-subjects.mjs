@@ -178,8 +178,21 @@ for(const lang of ['en','he']){
     const style={dictionary:Object.fromEntries(doc.dictionary),subjects:Object.fromEntries(doc.subjects),versions:{'':[]}};
     const forms=JSON.parse(readFileSync('views/'+name+'.forms.json'));
     const edition={[lang]:doc.blocks,structure:doc.structure,forms,styles:{[lang]:style}};
-    const render=()=>checkedLayout(projection,composeProvisions(projection,doc.blocks,edition,lang,{shorten:true}));
-    const layout=render();
+    const render=(coordinate=true)=>checkedLayout(projection,
+      composeProvisions(projection,doc.blocks,edition,lang,{shorten:true,coordinate}));
+    if(name==='filing'){
+      const inline=render();
+      assert.equal(inline.restored.size,0);
+      const introduced=inline.blocks.filter(b=>b.introduction==='noun');
+      assert.equal(introduced.length,2);
+      for(const b of introduced){
+        const first=b.parts.find(p=>p.binds);
+        assert.equal(first.binds,index.byId.get(b.origin).witnesses[0].id);
+        const uses=index.uses(first.binds);
+        assert.equal(b.parts.filter(p=>p.antecedent===first.node&&p.target===first.target).length,uses.length-1);
+      }
+    }
+    const layout=render(name!=='filing');
     assert.equal(layout.restored.size,0);
     const bound=layout.blocks.filter(b=>b.witnessScope);
     assert.equal(bound.length,2,name+' '+lang);

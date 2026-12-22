@@ -61,6 +61,13 @@ function showRelationships(word,call){
     // puts the arguments in a different order from the signature.
     const fields=signatures[call.target];
     if(!call.mention&&fields?.length>1){
+      if(call.resultSlots){
+        for(const {el,part} of words){
+          const i=call.resultSlots.findIndex(id=>part.node===id||part.covers?.includes(id));
+          if(i>=0)el.dataset.linkedSlot=i+1;
+        }
+        return;
+      }
       const bindings=new Map();
       for(let i=1;i<=fields.length;i++){
         const id=call.node+'.'+i;

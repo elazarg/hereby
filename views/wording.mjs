@@ -3,6 +3,7 @@
 // reads the actual controlled text back. No matching by display strings.
 import {wordLinks} from './reading.mjs';
 import {fixedLinks} from './identity.mjs';
+import {classifiedFields} from './classification.mjs';
 
 function quoted(name) {
   const reserved=['some','every','across','applies','count','sum','size','not'];
@@ -183,6 +184,18 @@ export function linkProjection(index,blocks,mentions=[]) {
     at:path=>[...positions.get(path)??[]]};
 }
 
+// A conclusion repeated in a ground can draw its arguments from the
+// ground's own tests. Reconstruct the tuple in signature order without
+// relying on the translated order, vocabulary or position of a word.
+function checkResult(projection,block,p) {
+  const shape=classifiedFields(projection.index,projection.index.byId.get(block.origin));
+  if(!shape||p.kind!=='rule'||p.target!==shape.head.id||!shape.joins.includes(p.node)||
+     p.code!==projection.words(shape.head.id)[0].code||p.resultSlots.length!==shape.slots.length||
+     shape.slots.some((id,i)=>p.resultSlots[i]!==id))
+    throw Error('Invalid conclusion at '+p.node);
+  return shape.head;
+}
+
 // A layout can combine several controlled tokens into one word. Keep
 // silent contributions separate from visible phrases so an inspector
 // can always return to the full wording without guessing a location.
@@ -223,6 +236,17 @@ export function linkLayout(projection,blocks) {
         earlier.set(p.node,p);
       }
       if (!p.node || !p.text.trim()) continue;
+      if (p.resultSlots) links.attach(p,checkResult(projection,block,p));
+      if (p.binds) {
+        const binder=terms.get(p.binds);
+        const item=projection.index.byId.get(p.node);
+        const arg=item?.op==='role'?item:item?.args?.find(a=>a.target===p.binds);
+        if (!binder || binder.target!==binder.node || earlier.has(p.binds) ||
+            !p.covers?.includes(p.binds) || arg?.target!==p.binds ||
+            (arg!==item&&!p.covers.includes(arg.id)))
+          throw Error('Invalid introduction at '+p.node);
+        earlier.set(p.binds,binder);
+      }
       const more=fixed.get(p);
       if (more) {
         links.attach(p,...more);

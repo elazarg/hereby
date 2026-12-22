@@ -80,6 +80,7 @@ function syncInspection(){
   byId('guidance').textContent=t(view.showText?'explainText':'explainModel');
   for(const pane of panes)pane.classList.toggle('quiet',!enabled||!byId('colors').checked);
   byId('reader').classList.toggle('inspecting',enabled);
+  for(const el of reading.querySelectorAll('.locator button'))el.disabled=!enabled;
   setInspection(enabled);
 }
 function preview(enabled){

@@ -1,7 +1,7 @@
 """Reading order, questions and citations for the bilingual collection."""
 
 from pathlib import Path
-from documents import document
+from documents import cite_rules, document
 # Keep a short title for navigation. Each question points to a specific
 # comparison the reader can make. A missing source denotes a fictional book.
 # Region is independent of both the language and the source citation.
@@ -144,6 +144,8 @@ def catalogue(books):
                     if not main:
                         raise ValueError(f"no main text for {name}")
                 edition["primary"] = main
+                if source:
+                    cite_rules(source, book["document"], edition)
                 if book["language"] not in edition["styles"]:
                     raise ValueError(f"no original-language model for {name}")
             n = len(book["editions"])

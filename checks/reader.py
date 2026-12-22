@@ -104,6 +104,16 @@ def check(directory, collection, browser):
             sample = next(b for b in content if b["id"] == "responses")
             subprocess.run(["node", VIEWS / "check-host.cjs"], check=True, text=True,
                            input=payload_of(dict(assets=assets, book=sample)))
+        # A bad citation must not silently focus a neighbouring paragraph.
+        gift = next(b for b in content if b["id"] == "gift")
+        pins = gift["editions"][0]["citations"]
+        pin = next(p for places in pins.values() for p in places if p.get("paragraph") == 2)
+        for field, value, message in [("section", -1, "invalid citation section"),
+                                      ("paragraph", 1, "wrong citation paragraph")]:
+            old = pin[field]
+            pin[field] = value
+            reject(dict(data, sha256=digest(kind, content)), message)
+            pin[field] = old
         # Do not let a malformed patch silently select the last paragraph.
         edition = content[0]["editions"][0]
         edition["styles"]["he"]["versions"][""].append([-1, 0])

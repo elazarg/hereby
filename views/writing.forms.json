@@ -1,0 +1,55 @@
+{
+  "en": {
+    "topics": {"expresses": "basis", "form.present": "form"},
+    "classifiers": ["future_gift", "land_dealing"],
+    "predications": {
+      "requires": {
+        "subject": "matter",
+        "object": "form",
+        "context": "basis",
+        "title": "Form requirements",
+        "citation": true,
+        "frames": {
+          "gift": {"verb": "requires"},
+          "land": {"verb": "requires"},
+          "waiver": {
+            "verb": "must be in",
+            "prefix": "a waiver of the donor’s right to withdraw from "
+          }
+        }
+      }
+    },
+    "nouns": {
+      "the donor": {"introduce": "a donor"},
+      "the recipient": {"introduce": "a recipient"},
+      "the item": {"introduce": "an item"},
+      "the record": {"introduce": "a record", "resume": "that record"},
+      "the statement": {"introduce": "a statement", "resume": "that statement"}
+    }
+  },
+  "he": {
+    "topics": {"expresses": "basis", "form.present": "form"},
+    "classifiers": ["future_gift", "land_dealing"],
+    "predications": {
+      "requires": {
+        "subject": "matter",
+        "object": "form",
+        "context": "basis",
+        "title": "דרישות הצורה",
+        "citation": true,
+        "frames": {
+          "gift": {"verb": "טעונה"},
+          "land": {"verb": "טעונה"},
+          "waiver": {"verb": "טעון", "prefix": "ויתור הנותן על רשותו לחזור בו מ"}
+        }
+      }
+    },
+    "nouns": {
+      "הנותן": {"introduce": "נותן"},
+      "המקבל": {"introduce": "מקבל"},
+      "הנכס": {"introduce": "נכס"},
+      "הרשומה": {"introduce": "רשומה", "resume": "רשומה זו"},
+      "האמירה": {"introduce": "אמירה", "resume": "אמירה זו"}
+    }
+  }
+}

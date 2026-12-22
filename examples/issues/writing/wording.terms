@@ -20,9 +20,9 @@ noun role donor | singular definite | masculine singular definite
 noun role recipient | singular definite | masculine singular definite
 noun role item | singular definite | masculine singular definite
 value gift | section 5(a) of the Gift Law | סעיף 5(א) לחוק המתנה
-value waiver | section 5(b) of the Gift Law concerning waiver | סעיף 5(ב) לחוק המתנה לעניין הוויתור על הרשות לחזור מההתחייבות
+value waiver | section 5(b) of the Gift Law (waiver) | סעיף 5(ב) לחוק המתנה (ויתור)
 value land | section 8 of the Land Law | סעיף 8 לחוק המקרקעין
-value writing | a written statement | אמירה בכתב
+value writing | writing | כתב
 value written_document | a written document | מסמך בכתב
 
 parties(matter:עסקה, donor:אדם, recipient:אדם, item:Item) | $(matter) concerns a gift of $(item) by $(donor) to $(recipient) | $(matter) עניינה מתן $(item) מאת $(donor) ל־$(recipient)
@@ -42,7 +42,7 @@ expresses(basis:Basis, expression:Expression, matter:עסקה) | $(expression) c
 instrument(matter:עסקה) | an instrument of entitlement was delivered in $(matter) | ב־$(matter) נמסר מסמך המזכה בקבלת הנכס
 common_record(matter:עסקה) | one document meets both writing requirements for $(matter) | מסמך אחד מקיים את שתי דרישות הכתב לעניין $(matter)
 
-form.text(basis:Basis, expression:Expression, matter:עסקה) | $(expression) states in writing what $(basis) requires of $(matter) | $(expression) מבטאת בכתב את הנדרש לגבי $(matter) לפי $(basis)
+form.text(basis:Basis, expression:Expression, matter:עסקה) | $(expression) conveys in writing what $(basis) requires of $(matter) | $(expression) מבטאת בכתב את הנדרש לגבי $(matter) לפי $(basis)
 form.records(basis:Basis, record:Record, matter:עסקה) | $(record) documents $(matter) in accordance with $(basis) | $(record) מתעדת בכתב את $(matter) לפי $(basis)
 form.present(basis:Basis, matter:עסקה, form:form.Form) | the evidence for $(matter) under $(basis) takes $(form) | בעניין $(matter) קיים תיעוד התואם את $(form) לפי $(basis)
 form.met(basis:Basis, matter:עסקה, form:form.Form) | $(matter) meets the requirement of $(form) under $(basis) | בעניין $(matter) התקיימה דרישת $(basis) בדבר $(form)

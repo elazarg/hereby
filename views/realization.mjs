@@ -5,14 +5,18 @@ import {lexicalEntry,lexicalForm,provisionPlan} from './provision.mjs';
 import {distinctIntroductions,subjectPlan} from './subjects.mjs';
 import {declarations} from './declarations.mjs';
 import {adjacentMentions,nameParticipant} from './identity.mjs';
+import {eventSentence,nounSentence,captionedGrounds} from './introductions.mjs';
+import {classifiedSentences} from './classification.mjs';
 
 const englishProvision={
+  classNoun:phrase=>phrase.match(/^ is (an? .+)$/u)?.[1],
+  start:s=>s[0].toUpperCase()+s.slice(1),
   demonstrative:(name,plain,features,competes)=>{
     const noun=plain.replace(/^an? /,'');
     if (features==='Noun phrase · singular definite' && noun!==plain && name==='the '+noun && !competes(noun))
       return 'that '+noun;
   },
-  joinSubjects:' and ', relativeSubject:word=>' '+word+' ',
+  joinSubjects:' and ', relativeSubject:word=>' '+word+' ', eventJoin:', and ',
   witnesses:n=>n===1?'there is ':'there are ',
   exists:'there is ', such:' such that ', all:'all of the following hold —',
   opening:text=>text,
@@ -27,12 +31,14 @@ const englishProvision={
   }
 };
 const hebrewProvision={
+  classNoun:phrase=>phrase.match(/^ (?:היא|הוא) (.+)$/u)?.[1],
+  start:s=>s,
   demonstrative:(name,plain,features,competes)=>{
     if (name!=='ה'+plain || plain.includes(' ') || competes(plain) || competes(name)) return;
     if (features==='Noun phrase · feminine singular definite') return plain+' זו';
     if (features==='Noun phrase · masculine singular definite') return plain+' זה';
   },
-  joinSubjects:' ו', relativeSubject:word=>' '+word,
+  joinSubjects:' ו', relativeSubject:word=>' '+word, eventJoin:', ו',
   witnesses:()=> 'יש ',
   exists:'יש ', such:' כך ש', all:'מתקיימים כל התנאים הבאים —',
   // The object in the controlled wording is definite. An indefinite
@@ -291,13 +297,17 @@ export function composeProvisions(projection,blocks,edition,lang,options) {
   const styles=edition.styles[lang], replacements=new Map(styles.versions['']);
   const explicit=i=>replacements.has(i)?styles.blocks[replacements.get(i)]:edition[lang][i];
   const full=options.coordinate===false;
+  const context={projection,style:styles,forms,grammar,formSource:edition.formsSource,types,explicit};
   let rule;
   index.paragraphs.forEach((paragraph,i)=>{
     const {head}=paragraph;
     if (head) rule=head;
     if (paragraph.op==='clause') {
-      const sentence=realizeSubjects(projection,paragraph,projection.blocks[i],explicit(i),
-        styles,forms,grammar,edition.formsSource,types,full);
+      if(result[i].attached||result[i].introduction)return;
+      const sentence=(!full&&eventSentence(context,paragraph,i))||
+        realizeSubjects(projection,paragraph,projection.blocks[i],explicit(i),
+          styles,forms,grammar,edition.formsSource,types,full)||
+        (!full&&nounSentence(context,paragraph,i));
       if (sentence) {
         if (!full) options.available?.();
         if (full || options.shorten) result[i]=sentence;
@@ -317,6 +327,18 @@ export function composeProvisions(projection,blocks,edition,lang,options) {
       return;
     }
     if (!head || full) return;
+    const statements=classifiedSentences(context,head,i);
+    if(statements){
+      options.available?.();
+      if(options.shorten)statements.forEach((b,j)=>result[i+j]=b);
+      return;
+    }
+    const cases=captionedGrounds(context,head,i);
+    if(cases){
+      options.available?.();
+      if(options.shorten)cases.forEach((b,j)=>result[i+1+j]=b);
+      return;
+    }
     const fixed=nameParticipant(projection,head,projection.blocks[i],projection.blocks[i+1],styles.dictionary);
     if (fixed) {
       options.available?.();

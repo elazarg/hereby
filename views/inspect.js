@@ -64,7 +64,8 @@ function owner(key){
 }
 const parentOf = id => id.slice(0,id.lastIndexOf('.'));
 const category = k => ['input','rule','role','value','label','claim'].includes(k)? k : k==='type'?'value':'logic';
-const findWord = (id,lang) => words.find(w=>w.part.node===id && w.lang===lang);
+const findWord = (id,lang) => words.find(w=>w.lang===lang &&
+  (w.part.node===id || (id&&w.part.binds===id)));
 const sourceFor = key => lines.find(line=>line.dataset.origin===key);
 function displayedValue({part,lang,items}){
   if(part.kind==='value')return part;
@@ -137,6 +138,8 @@ function paragraph(pair,block,lang,other) {
         add(el,'span','›','delimiter');
       }
       if(p.change||p.antecedent)el.classList.add('rephrased');
+      if(p.topic)el.classList.add('caseTopic');
+      if(p.citation)el.classList.add('caseCitation');
       const word={el,part:p,lang,origin:block.origin,items:displayed[lang]?.meaning(p)??[]};
       if(p.kind==='label')el.dir='auto';
       el.word=word; words.push(word);
@@ -250,10 +253,10 @@ function showBook(book,edition) {
     pair.dataset.kind=block.kind;
     pair.dataset.origin=block.origin;
     if(block.kind==='heading'){
-      if(main)pair.dataset.number=++number;
+      if(main&&!edition.citations)pair.dataset.number=++number;
       clause=0;
     }
-    if(block.kind==='clause')pair.dataset.index=++clause;
+    if(block.kind==='clause'&&!(main&&edition.citations))pair.dataset.index=++clause;
     if(block.kind==='heading')count=structure.filter(b=>b.origin.startsWith(block.origin+'.c')).length;
     if(block.kind==='clause'&&count===1)pair.classList.add('only');
     for(const lang of Object.keys(shown)){
@@ -278,6 +281,9 @@ function showBook(book,edition) {
       }
     }
   }
+  // Source order can differ from dependency order. Keep every definition
+  // with its grounds and every occurrence at its original address.
+  if(edition.citations)for(const id of edition.primary)reading.append(groups.get(id));
   if(view?.decorate)Array.from(reading.children).forEach(view.decorate);
   byId('claimKey').hidden=byId('claimGuide').hidden=!words.some(w=>w.part.mention);
   edition.source.split('\n').slice(0,-1).forEach((text,i)=>{
@@ -308,7 +314,8 @@ function highlight(word){
     const hot=p && (p.node===q.node || covered || (split && direct(q) && scope===q.node) ||
       (direct(p) && q.node===scope+'.not'));
     const value=p?.kind==='value'&&displayedValue(w);
-    const related=carried.has(q.node)||!!(p?.target && !!p.mention===!!q.mention &&
+    const related=carried.has(q.node)||!!(p?.binds&&p.binds===q.target)||!!(q.binds&&q.binds===p?.target)||
+      !!(p?.target && !!p.mention===!!q.mention &&
       (p.kind==='value'?value?.code===p.code&&value.target===p.target:p.target===q.target));
     const operand=args?args.includes(q.node):p && p.kind!=='heading' &&
       (q.node.startsWith(scope+'.') || (split && q.node===scope));
@@ -649,11 +656,19 @@ function describe(word){
   slots.replaceChildren();
   if(!patterns.hidden){
     for(let index=1; ;index++){
-      const node=patternId+'.'+index;
+      const node=pattern?.resultSlots?.[index-1]??patternId+'.'+index;
       const hidden=inherited(node,lang);
       let source=hidden;
       while(source?.antecedent && inherited(source.antecedent,lang))source=inherited(source.antecedent,lang);
-      const arg=findWord(source?.antecedent||source?.target||node,lang);
+      let arg=findWord(source?.antecedent||source?.target||node,lang);
+      // A noun can realize the classification and its subject together.
+      // Keep the original argument code even when it has no separate span.
+      if(!arg&&displayed[lang]&&(pattern?.resultSlots||pattern?.covers?.includes(node))){
+        const {projection,words:realized}=displayed[lang];
+        const term=projection.words(node).find(p=>p.node===node&&p.kind==='role');
+        const phrase=realized(node).find(p=>p.covers?.includes(node)&&p.node!==patternId);
+        if(term)arg={part:phrase?{...term,text:phrase.text}:term};
+      }
       if(!arg)break;
       const row=add(slots,'div','');
       if(index===p.slot)row.className='current';
@@ -662,9 +677,12 @@ function describe(word){
       if(direct)label.dataset.linkedSlot=index;
       const full=arg.part.antecedent&&findWord(arg.part.antecedent,lang);
       add(row,'bdi',(full||arg).part.text);
-      if(hidden){
+      if(hidden&&arg.part.binds===hidden.target&&arg.part.node===patternId){
+        add(row,'bdi',hidden.code).dir='ltr';
+      }else if(hidden){
         row.classList.add('inherited');
-        const button=add(row,'button',t(hidden.antecedent?'fromSubject':'fromHeading',lang)+' ↗');
+        const reason=arg.part.binding==='eventWitness'?'fromEvent':hidden.antecedent?'fromSubject':'fromHeading';
+        const button=add(row,'button',t(reason,lang)+' ↗');
         button.onclick=()=>navigate(word.el,arg);
       }else add(row,'bdi',arg.part.code).dir='ltr';
     }

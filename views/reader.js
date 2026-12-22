@@ -74,6 +74,60 @@ function annotateLayout(block,cell,lang,count){
   }
 }
 /*/share:layout*/
+// A source location identifies the passage used to model this paragraph.
+// The order of rules, the order of alternatives and source numbers differ.
+function locationText(doc,place,lang){
+  const section=doc.sections[place.section];
+  const part=place.part?.[lang]??place.part?.[doc.lang];
+  return section.number+(part?'('+part+')':'');
+}
+function ruleLocations(book,e,id,lang){
+  const doc=book.document,pins=e.citations;
+  const places=pins[id]??Object.entries(pins).filter(([k])=>k.startsWith(id+'.c')).flatMap(([,v])=>v);
+  const texts=places.map(p=>locationText(doc,p,lang));
+  return [...new Set(texts.filter(Boolean))].join(', ');
+}
+function locateParagraphs(){
+  const {book,e,lang}=view;
+  reading.classList.toggle('cited',!!e.citations);
+  if(!e.citations)return;
+  const doc=book.document;
+  for(const row of reading.querySelectorAll('.pair:is([data-kind=heading],[data-kind=clause])')){
+    const places=e.citations[row.dataset.origin];
+    if(!places)continue;
+    let marker=row.querySelector('.locator');
+    if(!marker){
+      marker=add(row,'span','','locator');
+      row.prepend(marker);
+    }
+    if(marker.dataset.lang===lang)continue;
+    marker.dataset.lang=lang;
+    marker.replaceChildren();
+    marker.classList.remove('named');
+    for(const place of places){
+      const number=locationText(doc,place,lang);
+      if(!number)continue;
+      const work=doc.sections[place.section].work?.[lang];
+      const caption=work&&locales[lang].provision?.(number,work);
+      if(caption)marker.classList.add('named');
+      const link=add(marker,'button','');
+      add(link,'span',caption||number);
+      link.dir=caption||place.part?locales[lang].dir:'ltr';
+      link.title=(doc.translations[lang]??doc).sections[place.section].title;
+      link.setAttribute('aria-label',caption||number+' · '+link.title);
+      link.onclick=()=>{
+        if(!inspecting())return;
+        byId('readSource').click();
+        const section=byId('passages').children[place.section];
+        const destination=section.querySelectorAll('.body>p')[place.paragraph]??section;
+        destination.scrollIntoView({block:'start'});
+        destination.tabIndex=-1;
+        destination.focus({preventScroll:true});
+      };
+    }
+    if(marker.children.length>1)marker.classList.add('multiple');
+  }
+}
 function refreshSheet(){
   const {book:b,lang,parallel,showText,explain,which}=view;
   const doc=b.document,ui=locales[lang];
@@ -117,6 +171,7 @@ function refreshSheet(){
   byId('languageLabel').textContent=parallel?ui.parallel:ui.name;
   byId('passages').hidden=!showText;
   reading.hidden=showText;
+  locateParagraphs();
   for(const pane of panes){
     pane.classList.toggle('named',byId('nouns').checked&&!literal);
     pane.classList.toggle('parallel',parallel);

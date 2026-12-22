@@ -45,6 +45,8 @@ for(const [name,bodies,options] of cases) {
 const formula=['compare','≥',x,['sub',['mul',role('y'),value(100)],value(50)]];
 assert.match(say(and(formula,not(call('p',x))),{inputs:{p:'P'},heading:{x:'P',y:'P'}}).text,/× 100\) − 50/);
 console.log('ok  a factor before a bracket is not a list number');
+assert.match(say(and(call('elsewhere',x),call('q',x)),{inputs:{q:'P',r:'M'},heading:{x:'P'},words:noun('P','person')+noun('M','member')+'say q|state|en signed'}).text,/“elsewhere” is met for/);
+console.log('ok  a test declared in another book is still said');
 const board={inputs:{p:'P',q:'P'},heading:head,words:noun('P','board')+'say p|permission|quote may|en meet\nsay q|state|en requires notice'};
 assert.match(say(and(not(call('p',x)),call('q',x)),board).text,/and the board requires notice/);
 console.log('ok  a denied permission does not lend its subject');

@@ -331,7 +331,7 @@ export function planner(doc,contract,language,{check=true}={}) {
     if(x[0]==='measured')units.add(x[2]);
     x.forEach(walk);
   })(doc.relations.map(r=>[r.coverage,r.clauses.map(c=>c.body)]));
-  const nounSorts=new Set([...book.rows.values()].flatMap(r=>r.declaration.roles.map(x=>x[1])));
+  const nounSorts=new Set([...book.rows.values()].flatMap(r=>r.declaration.roles.map(x=>x[1])).filter(Boolean));
   // Two sorts can share a noun. Then the words fit either.
   const alias=new Map();
   const couldBe=(v,s)=>{

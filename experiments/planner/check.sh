@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run after `lake build law`. The checks do not depend on each other.
 cd "$(dirname "$0")"
+set -o pipefail
 pids=()
 node fuzz.mjs 1500 7 & pids+=($!)
 node test_contract.mjs & pids+=($!)
@@ -8,6 +9,7 @@ node test_outputs.mjs | tail -1 & pids+=($!)
 node test_scope.mjs & pids+=($!)
 node test_collisions.mjs & pids+=($!)
 node test_fidelity.mjs & pids+=($!)
+node test_names.mjs & pids+=($!)
 node model/compare.mjs & pids+=($!)
 node model/compare-bailees.mjs & pids+=($!)
 node model/addresses.mjs & pids+=($!)

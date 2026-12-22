@@ -106,6 +106,14 @@ export function resolve(doc,contract={}) {
     if(said){lapsed.add(sort);delete plain.units[sort];delete plain.values[sort]}
     notes.push({name:sort,status:said?'disabled':'review',why:'the declaration of this sort changed after its words were chosen'});
   }
+  // A noun for one field, such as "the sender", belongs to the fields that
+  // the declaration had then. It must not pass to whoever stands there now.
+  for(const [name,old] of Object.entries(contract.fields??{})) {
+    const now=rows.get(name)?.signature;
+    if(now===old)continue;
+    for(const part of ['roles','names'])for(const k of Object.keys(plain[part]))if(k.slice(0,k.lastIndexOf(' '))===name)delete plain[part][k];
+    notes.push({name,status:'disabled',why:'the names of its fields were chosen for '+old});
+  }
   for(const name of Object.keys(entries))if(!rows.has(name))notes.push({name,status:'disabled',why:'no such declaration'});
   return {rows,notes,lapsed,...plain,dates:new Set(contract.dates??[])};
 }

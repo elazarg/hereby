@@ -30,7 +30,7 @@ export function html(planner,p,rule) {
   // A list ends where its last item is not followed by another.
   // The full stop of the sentence stays with that item.
   const close=s=>s.replace(/<\/li>(?!<li>)/g,'</li></ol>').replace(/((?:<\/li><\/ol>)+)\.$/,'.$1');
-  const label=s=>{const g=s.find(x=>x.pieces&&x.index>=0);return g?.label?' data-label="'+escape(String(g.label))+'"':''};
+  const label=s=>{const g=s.find(x=>x.index>=0);return g?(g.label?' data-label="'+escape(String(g.label))+'"':'')+' data-ground="'+g.index+'"':''};
   return '<div class="provision">'+planner.sections(p).map(s=>'<div'+label(s)+'>'+close(paragraph(s))+'</div>').join('')+'</div>';
 }
 

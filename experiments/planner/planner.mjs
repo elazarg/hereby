@@ -198,7 +198,7 @@ export function planner(doc,contract,language,{check=true}={}) {
       v.unique=!many;
       // "A second examiner" sounds like another person. Unless the rule
       // says they differ, say that it can be the same one.
-      const apart=v.scopes.length&&v.scopes.every(b=>b&&flatten('and',b).some(t=>t[0]==='not'&&t[1][0]==='equal'&&t[1].slice(1).some(a=>a[1]===v.name)));
+      const apart=v.scopes.length&&peers.slice(0,i).every(w=>v.scopes.every(b=>b&&flatten('and',b).some(t=>t[0]==='not'&&t[1][0]==='equal'&&t[1].slice(1).every(a=>a[0]==='role')&&[w.name,v.name].every(n=>t[1].slice(1).some(a=>a[1]===n)))));
       v.again=i>0&&peers.length>1&&!apart;
     }
     return list;
@@ -1361,7 +1361,14 @@ export function planner(doc,contract,language,{check=true}={}) {
       }
       return plainUnits(y,typed());
     };
-    const numbered=(x,ids)=>JSON.stringify(x).replace(/"(u\d+)"/gu,(_,u)=>{if(!ids.has(u))ids.set(u,'b'+ids.size);return '"'+ids.get(u)+'"'});
+    // Only variables are renamed. A predicate, a value or a kind of thing
+    // may have a name that looks like one.
+    const numbered=(x,ids)=>{
+      const id=u=>{if(!ids.has(u))ids.set(u,'b'+ids.size);return ids.get(u)};
+      const walk=x=>!Array.isArray(x)||['value','measured','size'].includes(x[0])?x:x[0]==='role'?['role',sorts.has(x[1])?id(x[1]):x[1]]:x[0]==='call'?['call',x[1],x[2].map(walk)]:
+        ['some','every','count'].includes(x[0])?[x[0],id(x[1]),x[2],walk(x[3])]:x[0]==='sum'?['sum',x[1].map(([n,s])=>[id(n),s]),(([n,s])=>[id(n),s])(x[2]),walk(x[3])]:[x[0],...x.slice(1).map(walk)];
+      return JSON.stringify(walk(x));
+    };
     const env=fresh(new Map(),roles),heads=[...sorts.keys()];
     // What fixes a field of the conclusion stands after the other tests.
     const fixes=x=>x[0]==='equal'&&x[1][0]==='role'&&heads.includes(x[1][1])&&x[2][0]==='value',lastly=x=>x[0]==='and'?['and',...x.slice(1).filter(y=>!fixes(y)),...x.slice(1).filter(fixes).sort((a,b)=>heads.indexOf(a[1][1])-heads.indexOf(b[1][1]))]:x;

@@ -31,6 +31,8 @@ export function compile(lines,doc,lock,accepted=[]) {
     const row=line.replace(/^\s*#.*/,'').trim();
     if(!row)return;
     const [head,...cells]=row.split('|').map(s=>s.trim()),[verb,...rest]=head.split(/\s+/u),name=rest.join(' ');
+    // Words for one field of a declaration depend on its fields.
+    const fielded=rel=>{const now=signature(known.get(rel)),old=pin(key,row,now);if(((out.fields??={})[rel]??now)===now)out.fields[rel]=old};
     const by=Object.fromEntries(cells.filter(c=>/^(he|en|de|quote|defect|subject|context|bearer|section|role)\b/.test(c)).map(c=>{const [,k,v]=c.match(/^(\S+?):?\s+(.*)$/u)??[c,c,''];return [k,v]}));
     const bad=why=>errors.push('line '+(i+1)+' · '+why);
     const key=verb+' '+name;
@@ -51,13 +53,13 @@ export function compile(lines,doc,lock,accepted=[]) {
       }
       const m=name.match(/^(.*) (\d)$/u);
       if(!m||!known.has(m[1])||Number(m[2])>known.get(m[1]).roles.length||m[2]==='0')return bad('role needs a declaration and one of its fields');
-      return void((out.roles??={})[name]=entry);
+      fielded(m[1]);return void((out.roles??={})[name]=entry);
     }
     if(verb==='names') {
       const m=name.match(/^(.*) (\d)$/u),entry={};
       if(!m||!known.has(m[1])||!(Number(m[2])>=1&&Number(m[2])<=known.get(m[1]).roles.length))return bad('names needs a declaration and one of its fields');
       for(const l of ['he','en','de'])if(by[l]){const [the,g]=field(by[l]);entry[l]={the,...(g?{g}:{})}}
-      return void((out.names??={})[name]=entry);
+      fielded(m[1]);return void((out.names??={})[name]=entry);
     }
     if(verb==='unit'){typed(key,row,name);out.units[name]={he:by.he,en:by.en,de:by.de};return}
     if(verb==='value'){const [sort,v]=rest;typed(key,row,sort);(out.values[sort]??={})[v]={he:by.he,en:by.en,de:by.de?.includes('/')?Object.fromEntries(by.de.split('/').map((x,j)=>[['nom','acc','dat','gen'][j],x.trim()])):by.de};return}

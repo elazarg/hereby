@@ -6,6 +6,8 @@ import {planner} from './planner.mjs';
 import {compile} from './words.mjs';
 import {resolve} from './contract.mjs';
 import {html} from './outputs.mjs';
+import {readFileSync} from 'node:fs';
+import {root,structure} from './model/solve.mjs';
 const role=x=>['role',x],value=x=>['value',String(x)],call=(f,...u)=>['call',f,u],and=(a,b)=>['and',a,b];
 const input=(name,...s)=>({name,mode:'open',roles:s.map(t=>['',t])});
 const define=(name,roles,body,witnesses=[],label='a')=>({name,roles:Object.entries(roles),coverage:null,clauses:[{label,witnesses,body}]});
@@ -331,5 +333,31 @@ test('compiling again does not approve a changed book',()=>{
   // Two fields that change places make the old words false.
   const swap={...old,inputs:[input('waited','Days','P')]};
   assert.match(problems(swap,compiled(waitWords,swap,lock)),/waited disabled interface changed/);
+});
+const sent=['noun P|en the person; a person; person|he האדם; אדם; אדם; m','role transfer 1|en the sender; a sender; sender|he השולח; שולח; שולח; m','role transfer 2|en the recipient; a recipient; recipient|he הנמען; נמען; נמען; m',
+  'say transfer|event|en sent a message to {2}; did not send a message to {2}|he שלח הודעה אל {2}; לא שלח הודעה אל {2}','say duty|obligation|quote must notify|en notify {2}|he להודיע ל{2:dat}'].join('\n');
+test('the noun for a field expires with the order of the fields',()=>{
+  const doc=(...fields)=>({inputs:[{name:'transfer',mode:'closed',roles:fields.map(f=>[f,'P'])}],types:{},relations:[define('duty',{p:'P',q:'P'},call('transfer',role('p'),role('q')))]});
+  const old=doc('sender','recipient'),now=doc('recipient','sender');
+  for(const lines of [sent,sent.split('\n').filter(l=>!l.startsWith('say transfer')).join('\n')]) {
+    const {lock}=compile(lines,old);
+    assert.match(say(old,compiled(lines,old,lock),'duty').text,/^The sender must notify the recipient/);
+    for(const l of ['en','he'])assert.doesNotMatch(say(now,compiled(lines,now,lock),'duty',l).text??'',/sender must|השולח חייב/);
+    assert.match(problems(now,compiled(lines,now,lock)),/transfer disabled the names of its fields were chosen for/);
+  }
+});
+test('somebody who is not Ben can still be the first person again',()=>{
+  const lines='noun P|en the reviewer; a reviewer; reviewer\nsay signed|event|en signed; did not sign\nsay approved|event|en approved; did not approve\nsay ok|condition|en the condition is satisfied';
+  const text=(...more)=>{const doc={inputs:[input('signed','P'),input('approved','P')],types:{},relations:[define('ok',{},[call('signed',role('a')),call('approved',role('b')),...more].reduce(and),[['a','P'],['b','P']])]};return say(doc,compiled(lines,doc),'ok').text};
+  const not=x=>['not',['equal',role('b'),x]];
+  assert.match(text(),/possibly the same one/);assert.match(text(not(value('Ben'))),/possibly the same one/);assert.doesNotMatch(text(not(role('a'))),/possibly the same one/);
+});
+test('each paragraph says which ground it states',()=>{
+  const at=root+'experiments/planner/model/used-car',doc=structure(at+'.law'),record=compiled(readFileSync(at+'.txt','utf8'),doc);
+  for(const l of ['en','he'])for(const r of doc.relations.filter(r=>r.clauses.length>1)) {
+    const {page}=say(doc,record,r.name,l),paragraphs=page.split('<div').filter(x=>x.includes('data-ground'));
+    assert.equal(paragraphs.length,r.clauses.length);
+    paragraphs.forEach((x,i)=>{assert(x.includes('data-ground="'+i+'"'));for(const [,c] of x.matchAll(/data-node="r\d+\.c(\d+)/g))assert.equal(Number(c),i)});
+  }
 });
 process.exitCode=tried.length?1:0;

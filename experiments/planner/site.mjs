@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import {execFile,execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {planner} from './planner.mjs';
 import {compile} from './words.mjs';
@@ -18,10 +18,12 @@ const read=f=>readFileSync(f,'utf8'),json=f=>JSON.parse(read(here+f));
 const structure=(file,...args)=>JSON.parse(execFileSync(root+'.lake/build/bin/law',[...args,'structure',file],{encoding:'utf8',maxBuffer:1e9}));
 const he=['--lexicon',root+'lexicons/he.txt'],pad=n=>String(n).padStart(2,'0');
 const sample=(name,words)=>json(name).map((b,i)=>({book:b.book,provisions:b.provisions.map(p=>p.name),file:here+words+'/'+pad(i+1)+'.txt'}));
+// The lock says which definition each line was written for.
+const locked=f=>{const l=f.replace(/\.txt$/u,'.lock.json');return existsSync(l)?JSON.parse(read(l)):undefined};
 const cache=new Map();
 function load(b) {
   if(cache.has(b.file))return cache.get(b.file);
-  const doc=structure(journal+'/'+b.book+'/rules.law',...he),{record,errors}=compile(read(b.file),doc);
+  const doc=structure(journal+'/'+b.book+'/rules.law',...he),{record,errors}=compile(read(b.file),doc,locked(b.file));
   assert.deepEqual(errors,[]);
   const r={...b,doc,record,law:read(journal+'/'+b.book+'/rules.law'),text:read(journal+'/'+b.book+'/text.he.txt')};
   cache.set(b.file,r);return r;

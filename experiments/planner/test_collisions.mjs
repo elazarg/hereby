@@ -28,6 +28,7 @@ const cases=[
     {inputs:{p:'P',q:'M'},words:noun('M in R','member')+'role p 1|en the member; a member; member\nsay p|state|en signed\nsay q|state|en signed'}],
   ['the summands of a limit',['ac','bd'].map(([u,z])=>['compare','≥',['count','x','P',call('p',x)],['add',role(u),role(z)]]),
     {inputs:{p:'P'},heading:{a:'A',b:'B',c:'C',d:'D'},words:['staff','staff and students','students and visitors','visitors'].map((t,i)=>'noun '+'ABCD'[i]+'|en '+[t,t,t].join('; ')).join('\n')+'\nsay p|state|en signed'}],
+  ['a unit without words is named',[value(6150),['measured','6150','Pay']].map(n=>['compare','≤',x,['mul',n,role('r')]]),{heading:{x:'P',r:'Ratio'}}],
   ['quotation marks are heard on both sides',[call('a'),call('b')],
     {inputs:{a:'',b:''},words:'say a|event|en “Smith and Jones” signed\nsay b|event|en Smith and “Jones” signed'}],
 ];
@@ -41,6 +42,9 @@ for(const [name,bodies,options] of cases) {
   const one=say(call('z'),{inputs,words:{R:'x in any of these cases:\n(1) a\n(2) b',a:'a',b:'b if z',z:'z'}});
   assert.notEqual(one.text,two.text);console.log('ok  words cannot forge a list');
 }
+const formula=['compare','≥',x,['sub',['mul',role('y'),value(100)],value(50)]];
+assert.match(say(and(formula,not(call('p',x))),{inputs:{p:'P'},heading:{x:'P',y:'P'}}).text,/× 100\) − 50/);
+console.log('ok  a factor before a bracket is not a list number');
 const board={inputs:{p:'P',q:'P'},heading:head,words:noun('P','board')+'say p|permission|quote may|en meet\nsay q|state|en requires notice'};
 assert.match(say(and(not(call('p',x)),call('q',x)),board).text,/and the board requires notice/);
 console.log('ok  a denied permission does not lend its subject');

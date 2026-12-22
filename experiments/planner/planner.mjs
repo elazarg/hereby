@@ -128,7 +128,8 @@ export function planner(doc,contract,language,{check=true}={}) {
   function term(x,scope,c='nom',sort) {
     if(x[0]==='role'){const v=scope.find(v=>v.id===x[1]);return v?definite(kase(v.the,c)):null}
     if(x[0]==='value')return number(x[1],sort,c);
-    if(x[0]==='measured')return number(x[1],x[2]);
+    // A unit without words is still named.
+    if(x[0]==='measured')return number(x[1],x[2])+(book.units[x[2]]?.[language]||book.values[x[2]]?.[x[1]]||book.dates.has(x[2])?'':' ('+spell(x[2])+')');
     // A plain total reads as words. Anything else is a formula with every
     // inner operation in parentheses, so its grouping is visible.
     if(x[0]==='add'&&flatten('add',x).every(isTerm)){const parts=flatten('add',x).map(y=>term(y,scope,'dat',sort));return parts.includes(null)?null:g.sum+series(parts,g.and)}
@@ -172,13 +173,15 @@ export function planner(doc,contract,language,{check=true}={}) {
   // --- Planning. A phrase is text pieces plus what the checker needs.
   // Pieces keep the address of the test they print.
   const piece=(t,at)=>({t,at});
+  const aDate=(a,b,scope)=>isTerm(a)&&isTerm(b)&&[a,b].some(t=>book.dates.has(sortOf(t,scope)));
   const atomText=(x,scope,order,gap)=>{
     const [op]=x,y=op==='not'?x[1]:x;
     if(y[0]==='call')return call(y,op==='not',scope,order,gap);
+    if(y[0]==='equal'&&aDate(y[1],y[2],scope))return relation(g.dated[op==='not'?'≠':'='],y[1],[y[2]],scope,order,gap);
     if(y[0]==='equal')return relation(op==='not'?g.isnt:g.is,y[1],[y[2]],scope,order,gap);
     // Only "=" keeps a denial. The others were turned into their opposite.
     if(y[0]==='compare'&&(op!=='not'||y[1]==='=')&&isQuantity(y[2])&&isQuantity(y[3])) {
-      const dated=[y[2],y[3]].every(isTerm)&&[y[2],y[3]].some(t=>book.dates.has(sortOf(t,scope)));
+      const dated=aDate(y[2],y[3],scope);
       return relation((dated?g.dated:g.compare)[op==='not'?'≠':y[1]],y[2],[y[3]],scope,order,gap);
     }
     return null;
@@ -366,7 +369,7 @@ export function planner(doc,contract,language,{check=true}={}) {
     const end=s.slice(-1),out=[],is=x=>x!==null&&x.endsWith(end)&&g.join(pre+x)===s;
     for(const v of scope)if(cases.some(c=>is(term(['role',v.id],scope,c))))out.push(['role',v.id]);
     for(const v of literals(s,sort))if(cases.some(c=>is(number(v,sort,c))))out.push(['value',v]);
-    for(const u of units)if(u!==sort)for(const n of mentioned(s).numbers)if(is(number(n,u)))out.push(['measured',n,u]);
+    for(const u of units)for(const n of mentioned(s).numbers)if(is(term(['measured',n,u],scope)))out.push(['measured',n,u]);
     const sum=g.join(pre+g.sum);
     if(s.startsWith(sum))(function step(rest,xs) {
       for(let at=rest.indexOf(g.and);at>=0;at=rest.indexOf(g.and,at+1))
@@ -388,7 +391,8 @@ export function planner(doc,contract,language,{check=true}={}) {
   // The constant before a blank, without a prefix that merges into it.
   const stem=s=>{const m=language==='he'?s.match(/^([\s\S]*?)((?:^|(?<=[\s(]))[^\s(]*־)$/u):null;return m?[m[1],m[2]]:[s,'']};
   let cache=new Map();
-  const mark=/ \d+(?:\.\d+)*\) /u;
+  // "× 100) − 50" is a formula, not item 100.
+  const mark=/(?<![×+−]) \d+(?:\.\d+)*\) /u;
   function look(s,scope,order) {
     const id=order+scope.map(v=>v.id).join()+'|'+s;
     if(cache.has(id))return cache.get(id);
@@ -474,7 +478,8 @@ export function planner(doc,contract,language,{check=true}={}) {
       const mark=[...path,i].join('.')+') ',next=' '+[...path,i+1].join('.')+') ';
       if(!rest.startsWith(mark))return items.length?null:null;
       rest=rest.slice(mark.length);
-      const at=rest.indexOf(next);
+      let at=rest.indexOf(next);
+      while(at>0&&/[×+−]/u.test(rest[at-1]))at=rest.indexOf(next,at+1);
       if(at<0){items.push(rest);return items}
       items.push(rest.slice(0,at));rest=rest.slice(at+1);
     }
@@ -574,10 +579,11 @@ export function planner(doc,contract,language,{check=true}={}) {
   // spellings of the constant mean the same and print the same.
   function plainUnits(x) {
     if(x[0]!=='compare'&&x[0]!=='equal')return x;
-    const out=[...x];
-    for(const [i,j] of [[out.length-2,out.length-1],[out.length-1,out.length-2]])
-      if(out[i][0]==='measured'&&out[j][0]==='role'&&sortOf(out[j],all)===out[i][2])out[i]=['value',String(out[i][1])];
-    return out;
+    const [a,b]=x.slice(-2),sort=[a,b].map(function of(y){return y[0]==='role'?sortOf(y,all):y[0]==='add'||y[0]==='sub'?of(y[1])??of(y[2]):undefined}).find(Boolean);
+    const plain=y=>y[0]==='measured'&&y[2]===sort?['value',String(y[1])]:y[0]==='add'||y[0]==='sub'?[y[0],...y.slice(1).map(plain)]:y;
+    // "Is" and "equals" say the same of two dates.
+    if(x[1]==='='&&aDate(a,b,all))return ['equal',plain(a),plain(b)];
+    return [...x.slice(0,-2),plain(a),plain(b)];
   }
 
   const moved=(x,test)=>['compare',test,x[2],x[3]];

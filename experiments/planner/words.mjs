@@ -99,6 +99,17 @@ export function compile(lines,doc,lock,accepted=[]) {
   return {record:out,errors,lock:{format:'hereby.words-lock/1',lines:pins},unlocked};
 }
 
+// The words of a book, for a program that shows them. They must fit the
+// book as it is now: a line written for other fields would put somebody in
+// another's place, and nothing in the sentence would tell.
+export function vocabulary(file,doc) {
+  const beside=file.replace(/\.txt$/u,'')+'.lock.json';
+  if(!existsSync(beside))throw Error(file+' has no lock. Check its lines against the book and run words.mjs --lock');
+  const {record,errors,unlocked}=compile(readFileSync(file,'utf8'),doc,JSON.parse(readFileSync(beside,'utf8'))),bad=planner(doc,record,'en').book.notes.filter(n=>n.status==='disabled');
+  if(errors.length||unlocked.length||bad.length)throw Error([file,...errors,...unlocked.map(u=>'not in the lock: '+u),...bad.map(n=>n.name+' · '+n.why)].join('\n  '));
+  return record;
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const args=process.argv.slice(2),option=n=>{const i=args.indexOf(n);return i<0?undefined:args.splice(i,2)[1]};
   const text=option('--text'),target=option('--out'),show=option('--print'),book=option('--book'),accept=option('--accept')?.split(',');

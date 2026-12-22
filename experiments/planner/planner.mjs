@@ -1678,7 +1678,40 @@ export function planner(doc,contract,language,{check=true}={}) {
   };
   // `rules` come in the order in which they are printed. An entry has its
   // number, its provision, the rules it governs and what governs it.
+  // What a book assumes about the facts limits what its rules mean, and no
+  // rule says it. Each assumption is planned as the condition of a rule of
+  // its own, and is read back in the same way.
+  const calls=x=>!Array.isArray(x)?[]:x[0]==='call'?[x[1]]:x.flatMap(calls);
+  const assuming=new Map();
+  // One at a time, so that no two have the same heading.
+  function assumer(i) {
+    if(assuming.has(i))return assuming.get(i);
+    const name='\u0001assumption',[yes,no]=g.assume.holds,rule={name,roles:[],coverage:null,clauses:[{label:'assumption',witnesses:[],body:doc.assumptions[i]}]};
+    const inner=planner({...doc,assumptions:[],relations:[...doc.relations,rule]},{...contract,declarations:{...contract?.declarations,[name]:{signature:'define()',kind:'condition',subject:0,[language]:{yes,no}}}},language,{check});
+    assuming.set(i,{inner,rule,head:g.start(yes)+g.if});return assuming.get(i);
+  }
+  // Every assumption on whatever these rules rest on, through other rules.
+  function assumed(rules=doc.relations) {
+    if(!doc.assumptions?.length)return [];
+    const rests=new Set(),visit=n=>{if(rests.has(n))return;rests.add(n);const r=doc.relations.find(r=>r.name===n);if(r)[r.coverage,...r.clauses.map(c=>c.body)].flatMap(calls).forEach(visit)};
+    rules.forEach(r=>visit(r.name));
+    return doc.assumptions.flatMap((a,index)=>{
+      if(rules!==doc.relations&&!calls(a).some(n=>rests.has(n)))return [];
+      const {inner,rule,head}=assumer(index),t=inner.print(inner.provision(rule));
+      return [{index,text:t?.startsWith(head)&&!t.includes('\n')?g.assume.open+t.slice(head.length):g.assume.mute.replace('{n}',index+1),worded:!!t?.startsWith(head)&&!t.includes('\n')}];
+    });
+  }
+  function readAssumed(line) {
+    const i=doc.assumptions.findIndex((_,i)=>line===g.assume.mute.replace('{n}',i+1));
+    if(i>=0)return i;
+    const {inner,head}=assumer(0),found=inner.read(head+line.slice(g.assume.open.length));
+    return found.length===1?doc.assumptions.findIndex((_,i)=>inner.meaning(assumer(i).rule)===found[0]):-1;
+  }
   function whole(rules=doc.relations,options={}) {
+    const book=wholeRules(rules,options),assumptions=assumed(rules);
+    return {...book,assumptions,text:[...assumptions.map(a=>a.text),book.text].join('\n')};
+  }
+  function wholeRules(rules,options) {
     const names=shared(rules),number=new Map(rules.map((r,i)=>[r.name,i+1])),build=share=>{
       const entries=rules.map((rule,i)=>{
         const needs=share?names(rule):[];
@@ -1695,7 +1728,7 @@ export function planner(doc,contract,language,{check=true}={}) {
     const book=build(true);
     book.text=printed(book);
     if(!check)return book;
-    const found=readWhole(book.text);
+    const found=readRules(book.text);
     if(found&&book.entries.every((e,i)=>e.provision.declined||found[i]===meaning(fronted(e.rule,e.needs))))return book;
     const plainly=build(false);
     return {...plainly,text:printed(plainly)};
@@ -1713,6 +1746,15 @@ export function planner(doc,contract,language,{check=true}={}) {
   })}),rule);
   // Read a numbered book and put each shared condition back.
   function readWhole(t) {
+    // The assumptions come first. A reader who misses one, or finds
+    // another, has a different book.
+    const says=doc.assumptions?.length?t.split('\n').findIndex(l=>!l.startsWith(g.assume.open)&&!doc.assumptions.some((_,i)=>l===g.assume.mute.replace('{n}',i+1))):0;
+    const assumptions=says>0?t.split('\n').slice(0,says).map(readAssumed):[];
+    if(assumptions.includes(-1))return null;
+    const rules=readRules(says>0?t.split('\n').slice(says).join('\n'):t);
+    return rules&&Object.defineProperty(rules,'assumptions',{value:assumptions});
+  }
+  function readRules(t) {
     const top=[],parts=[];
     for(const l of t.split('\n'))if(l.startsWith((parts.length+1)+'. '))parts.push([l.slice(String(parts.length+1).length+2)]);else (parts.at(-1)??top).push(l);
     const needs=parts.map(()=>[]),give=(ns,name)=>ns.every(n=>needs[n-1]?.push(name));
@@ -1791,5 +1833,10 @@ export function planner(doc,contract,language,{check=true}={}) {
     [...t].forEach((c,i)=>{const m=mark[i]||!!mark[i-1]&&!!mark[i+1]&&/\s/u.test(c);if(out.at(-1)?.own===m)out.at(-1).t+=c;else out.push({t:c,own:m})});
     return out;
   }
-  return {authored,whole,readWhole,shared,without,provision,print,phrase,facts,sections,read,meaning,book,text,language};
+  // What each participant of a rule is called, before any numbering.
+  function called(rule,clause) {
+    const before=[current,literal];current=rule.name;literal=false;
+    try{return people(rule,clause).map(v=>({name:v.name,sort:v.sort,the:v.noun.the}))}finally{[current,literal]=before}
+  }
+  return {authored,called,assumed,whole,readWhole,shared,without,provision,print,phrase,facts,sections,read,meaning,book,text,language};
 }

@@ -36,11 +36,14 @@ if(journal) {
   // Wear and an old defect stand beside ordinary use, so they are tried
   // with fewer combinations.
   const also=[['בלאי_טבעי','מבלאי(loss,thing)'],['מום_בתחילה','ממום_קודם(loss,thing,keeper)']];
-  let n=0,yes=0;
+  // The copy assumes that whoever gave notice took steps to do so. The
+  // published rules do not, so these records are compared and counted apart.
+  let n=0,yes=0,refused=0;
   const compare=(flags,on,pairs)=>{
     const a=solver(old,new Set([...always,...flags.filter((_,i)=>on(i))].map(([f])=>f+'(m)').concat('תחילת_השמירה(m,19680101)')),{מקרה:['m'],תאריך:['19680101']});
     const b=solver(copy,new Set([...always.map(f=>f[1]),...harm.filter(f=>f[1][0]==='!'&&!flags.includes(f)).map(f=>f[1].slice(1)),...flags.flatMap(([,...fs],i)=>fs.flatMap(f=>f[0]==='!'?on(i)?[]:[f.slice(1)]:on(i)?[f]:[]))]),small);
-    for(const [x,y,...args] of pairs){n++;const v=a(x,'m');yes+=v;assert.equal(b(y,...args),v,y+' · '+flags.filter((_,i)=>on(i)).map(f=>f[0]))}
+    const state=f=>{const i=flags.findIndex(g=>g[0]===f);return i>=0&&on(i)},out=!state('איחר_להודיע')&&state('לא_נקט_אמצעים_סבירים_להודיע');
+    for(const [x,y,...args] of pairs){n++;refused+=out;const v=a(x,'m');yes+=v;assert.equal(b(y,...args),v,y+' · '+flags.filter((_,i)=>on(i)).map(f=>f[0]))}
   };
   const every=(flags,pairs,fixed=[])=>{for(let bits=0;bits<1<<flags.length;bits++)compare([...flags,...fixed],i=>i>=flags.length||!!(bits>>i&1),pairs)};
   every([...kinds,...costs],[...['שומר','שואל','שומר_שכר','שומר_חנם'].map(f=>[f,f,'keeper','thing']),['רשאי_לפעול','רשאי_לפעול','keeper','act','thing'],['חייב_בעלים_לשפות','חייב_לשפות','owner','keeper','cost'],['עכבון','עכבון','keeper','thing','debt']]);
@@ -50,5 +53,5 @@ if(journal) {
     every(harm,liability,kind);
     every([...also,harm[4],harm[7],harm[3],harm[13]],liability,kind);
   }
-  console.log('ok  the copy and the published rules agree on '+n+' answers, '+yes+' of them yes');
+  console.log('ok  the copy and the published rules agree on '+n+' answers, '+yes+' of them yes. '+refused+' are about records that the copy now refuses');
 }

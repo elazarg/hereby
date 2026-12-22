@@ -25,8 +25,8 @@ export function identities(doc) {
   let next=0;
   const open=(rule,k,args,parent,site)=>{
     const clause=rule.clauses[k],f={rule,k,parent,site,vars:new Map(),atoms:[],calls:[]};
-    rule.roles.forEach(([n,s],i)=>f.vars.set(n,args[i]??{id:next++,name:n,sort:s,frame:f}));
-    const bind=(n,s,env)=>new Map(env).set(n,{id:next++,name:n,sort:s,frame:f});
+    rule.roles.forEach(([n,s],i)=>f.vars.set(n,args[i]??{id:next++,name:n,sort:s,frame:f,ors:[]}));
+    const bind=(n,s,env,ors=[])=>new Map(env).set(n,{id:next++,name:n,sort:s,frame:f,ors});
     const at=(a,env)=>isRole(a)?env.get(a[1]):{value:String(a[1])};
     // `ands` is the path through "or": two branches of it never meet.
     const walk=(x,env,sign,ors)=>{
@@ -34,7 +34,7 @@ export function identities(doc) {
       const [op]=x;
       if(op==='call'){const as=x[2].map(a=>at(a,env));f.atoms.push({name:x[1],args:as,sign,ors});if(rules.has(x[1]))f.calls.push({name:x[1],args:as,sign,ors,x});return}
       if(op==='not')return walk(x[1],env,-sign,ors);
-      if(op==='some'||op==='every'||op==='count')return walk(x[3],bind(x[1],x[2],env),op==='count'?0:sign,ors);
+      if(op==='some'||op==='every'||op==='count')return walk(x[3],bind(x[1],x[2],env,ors),op==='count'?0:sign,ors);
       if(op==='sum'){let e=env;for(const [n,s] of [...x[1],x[2]])e=bind(n,s,e);return walk(x[3],e,0,ors)}
       const apart=sign<0?op==='and':op==='or',id=next++;
       x.slice(1).forEach((y,i)=>walk(y,env,sign,apart?[...ors,[id,i]]:ors));
@@ -56,6 +56,18 @@ export function identities(doc) {
   // Does the rule that brought somebody in say this of them, or deny it?
   // "Somebody who is not an owner" is no evidence of an owner.
   const said=(a,v)=>{let s=a.sign;for(let f=a.frame;f!==v.frame&&f.parent;f=f.parent)s*=f.site.sign;return s};
+
+  // Is this test part of every way in which that participant comes in? If it
+  // stands in one branch of "or", in one of several grounds, or in a rule
+  // whose answer may come from elsewhere, the others are left open.
+  const always=(a,v)=>{
+    let ors=a.ors;
+    for(let f=a.frame;f!==v.frame;f=f.parent) {
+      if(!f.parent||ors.length||f.rule.clauses.length>1||f.rule.coverage)return false;
+      ors=f.site.ors;
+    }
+    return ors.length<=v.ors.length;
+  };
 
   // --- What the book promises: "every loss is of at most one thing".
   const fixed=new Map();
@@ -83,7 +95,7 @@ export function identities(doc) {
         const [p,q]=v.id<w.id?[v,w]:[w,v],id=key(p,q);
         if(!pairs.has(id))pairs.set(id,{v:p,w:q,by:new Set(),one:false});
         const pair=pairs.get(id);pair.by.add(a.name+' '+(i+1));
-        if(a.args.every((_,j)=>j===i||shared.includes(j))&&fixed.has(a.name+' '+i)&&said(a,v)>0&&said(b,w)>0&&inputs.has(a.name))pair.one=true;
+        if(a.args.every((_,j)=>j===i||shared.includes(j))&&fixed.has(a.name+' '+i)&&said(a,v)>0&&said(b,w)>0&&always(a,v)&&always(b,w)&&inputs.has(a.name))pair.one=true;
       });
     // What an assumption makes one is one for everything else as well.
     for(const p of pairs.values())if(!p.one&&!(p.v.frame!==top&&p.w.frame!==top))links.push(p);

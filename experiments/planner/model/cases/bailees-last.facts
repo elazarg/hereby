@@ -1,0 +1,87 @@
+# The cases of bailees-last.json, translated by whoever keeps the model,
+# from the facts and before looking at the expected answers. Only "takes"
+# was added afterwards.
+b107
+ask שואל(K,bicycle)
+both מחזיק_כדין(K,bicycle) מחזיק_בשביל(K,bicycle,A) שימוש_בלי_תמורה(K,bicycle)
+then כוונה_אחרת(K,bicycle)
+b108
+ask שומר_שכר(K,trunk)
+both מחזיק_כדין(K,trunk) מחזיק_בשביל(K,trunk,A) תמורה(K,trunk)
+then כוונה_אחרת(K,trunk)
+b109
+ask אחראי(K,A,loss)
+both מחזיק_כדין(K,violin) מחזיק_בשביל(K,violin,A) לשמירה_אישית(K,violin) מסר(K,violin,C) אבדן_או_נזק(loss,violin) גם_מחזיק_שלא_כדין(loss,violin)
+then כוונה_אחרת(K,violin)
+b110
+ask אחראי(K,A,loss)
+both מחזיק_כדין(K,violin) מחזיק_בשביל(K,violin,A) לשמירה_אישית(K,violin) אבדן_או_נזק(loss,violin) גם_מחזיק_שלא_כדין(loss,violin)
+first מסר(K,violin,C)
+then מסר(K,violin,A)
+b111
+takes 1
+ask אחראי(K,A,loss)
+both מחזיק_כדין(K,violin) מחזיק_בשביל(K,violin,A) לשמירה_אישית(K,violin) מסר(K,violin,C) אבדן_או_נזק(loss,violin) ברשלנות(loss,K)
+first גם_מחזיק_שלא_כדין(loss,violin)
+b112
+takes 1
+ask אחראי(K,A,theft)
+both מחזיק_כדין(K,violin) מחזיק_בשביל(K,violin,A) תמורה(K,violin) לשמירה_אישית(K,violin) מסר(K,violin,C) אבדן_או_נזק(theft,violin) היה_עליו_לחזות(K,theft) יכול_היה_למנוע(K,theft)
+first גם_מחזיק_שלא_כדין(theft,violin)
+b113
+ask אחראי(K,A,loss)
+both מחזיק_כדין(K,boat) מחזיק_בשביל(K,boat,A) אבדן_או_נזק(loss,boat) נודע(K,loss) יכול_למנוע_אילו_ידע(A,loss)
+then כוונה_אחרת(K,boat)
+b114
+ask אחראי(K,A,loss)
+both מחזיק_כדין(K,piano) אבדן_או_נזק(loss,piano) נודע(K,loss) יכול_למנוע_אילו_ידע(A,loss) יכול_למנוע_אילו_ידע(T,loss)
+first מחזיק_בשביל(K,piano,A)
+then מחזיק_בשביל(K,piano,T)
+b115
+ask אחראי(K,A,rug_loss) or אחראי(K,A,sofa_loss)
+both מחזיק_כדין(K,rug) מחזיק_בשביל(K,rug,A) מחזיק_כדין(A,sofa) מכוח_בעלות(A,sofa) נודע(K,rug_loss) נודע(K,sofa_loss) יכול_למנוע_אילו_ידע(A,rug_loss) יכול_למנוע_אילו_ידע(A,sofa_loss)
+first אבדן_או_נזק(rug_loss,rug)
+then אבדן_או_נזק(sofa_loss,sofa)
+b116
+takes 1
+ask אחראי(K,A,damage)
+both מחזיק_כדין(K,machine) מחזיק_בשביל(K,machine,A) טובת_הנאה(K,machine) שמירה_טפלה(K,machine) אבדן_או_נזק(damage,machine) נודע(K,damage) יכול_למנוע_אילו_ידע(A,damage)
+first משימוש_רגיל(damage,machine,K)
+b117
+ask אחראי(K,A,loom_fire) or אחראי(K,A,lathe_fire)
+both מחזיק_כדין(K,loom) מחזיק_בשביל(K,loom,A) שימוש_בלי_תמורה(K,loom) מחזיק_כדין(A,lathe) מכוח_בעלות(A,lathe)
+first אבדן_או_נזק(loom_fire,loom) גם_מחזיק_שלא_כדין(loom_fire,loom)
+then אבדן_או_נזק(lathe_fire,lathe) גם_מחזיק_שלא_כדין(lathe_fire,lathe)
+b118
+ask אחראי(K,B,loss)
+both מחזיק_כדין(K,clock) מחזיק_כדין(K,mirror) מחזיק_בשביל(K,mirror,B) אבדן_או_נזק(loss,clock) ברשלנות(loss,K)
+first מחזיק_בשביל(K,clock,B)
+then מחזיק_בשביל(K,clock,A)
+b119
+ask רשאי_לתבוע(A,K,fire,indemnity)
+both מחזיק_כדין(K,statue) מחזיק_בשביל(K,statue,A) אבדן_או_נזק(fire,statue) זכות_כלפי(K,indemnity,I,fire)
+then כוונה_אחרת(K,statue)
+b120
+ask רשאי_לתבוע(A,K,fire,indemnity)
+both מחזיק_כדין(K,statue) אבדן_או_נזק(fire,statue) זכות_כלפי(K,indemnity,I,fire)
+first מחזיק_בשביל(K,statue,A)
+then מחזיק_בשביל(K,statue,T)
+b121
+ask רשאי_לתבוע(A,K,statue_fire,indemnity) or רשאי_לתבוע(A,K,vase_fire,indemnity)
+both מחזיק_כדין(K,statue) מחזיק_בשביל(K,statue,A) מחזיק_כדין(K,vase) מכוח_בעלות(K,vase)
+first אבדן_או_נזק(statue_fire,statue) זכות_כלפי(K,indemnity,I,statue_fire)
+then אבדן_או_נזק(vase_fire,vase) זכות_כלפי(K,indemnity,I,vase_fire)
+b122
+ask חייב_לשפות(A,K,food)
+both מחזיק_כדין(K,dog) הוצאה_עקב_שמירה(food,K,dog)
+first מחזיק_בשביל(K,dog,A)
+then מחזיק_בשביל(K,dog,T)
+b123
+ask חייב_לשפות(A,K,expense)
+both מחזיק_כדין(K,crate) מחזיק_בשביל(K,crate,A) תמורה(K,crate) דחופה(rescue) בלתי_צפויה(rescue) דרושה_למניעת_נזק(rescue,crate) הוצאה_עקב_שמירה(expense,K,crate) עקב_פעולה(expense,rescue)
+first ביצע(K,rescue)
+then ביצע(C,rescue)
+b124
+ask עכבון(K,car,debt)
+both מחזיק_כדין(K,car) מחזיק_בשביל(K,car,A) חייב_עקב_שמירה(A,K,debt,car)
+then כוונה_אחרת(K,car)

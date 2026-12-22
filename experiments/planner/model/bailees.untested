@@ -1,0 +1,13 @@
+# Parts of the rules that no case tests. Checked by unused.mjs, which also
+# complains when one of them is tested after all.
+#   PART | why
+#
+# These two change no final answer in 5,542 random records.
+אחראי_לאי_הודעה · alternative not נקט_אמצעים(ש,ב,ז) | The book assumes that whoever gave notice took steps to do so. Then whoever took no steps gave no notice either, and that is enough. The words are kept because the statute has them. See b08.
+פטור_לפי_4 · condition שומר(ש,נ) | Only a keeper is ever liable, so only a keeper needs the exemption.
+# These could be wrong without any case noticing.
+אחראי_כשואל (2) · condition not א = ש | Keeps the “other person” of the sentence from being the keeper. Nobody hands a thing over to themself.
+רשאי_לתבוע · condition not א = ש | Keeps the “third party” of the sentence from being the keeper. Nobody owes themself compensation.
+אחראי_לפי_2 (3) · condition אבדן_או_נזק(ז,נ) | Matters if a loss to one thing is set against an unlawful holder of another.
+פטור_לפי_4 · condition אבדן_או_נזק(ז,נ) | Matters if one thing is damaged by the wear of another, such as a vase by a worn shelf. The exemption is for wear of the thing itself.
+חייב_לשפות · condition שומר(ש,נ) | Matters for somebody who holds a pledge and is not a keeper. Whether section 8(a) covers them is open. See GAPS.md.

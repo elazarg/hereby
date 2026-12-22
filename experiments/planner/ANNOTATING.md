@@ -19,6 +19,13 @@ name. It is not a source of details to add.
 * Say for whom and for which thing. “May take the action” leaves out what
   the action protects. If a rule uses that result about a particular
   thing, `node identities.mjs BOOK.law` reports it.
+* A name must not claim more than the rule tests. “A third party” is
+  neither the keeper nor the owner, so the rule has to say so, or
+  somebody has to record why it need not. `node presumed.mjs BOOK.law
+  BOOK.txt` lists such pairs.
+* What the book assumes is printed as an assumption beside the sentences
+  that rest on it. It is a decision of whoever modelled the law, and a
+  reader must not take it for the law.
 * Do not name somebody after the relation they stand in: “the holder
   holds it”. Use the statute's word for one of the two. If the statute
   has no name for them, the rule may have merged people whom it lists

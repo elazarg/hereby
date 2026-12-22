@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {planner} from '../planner.mjs';
-import {compile} from '../words.mjs';
+import {vocabulary} from '../words.mjs';
 import {html} from '../outputs.mjs';
 import {readingIndex} from '../../../lawbooks/reading.mjs';
 import {root,structure} from './solve.mjs';
 for(const name of ['used-car','bailees']) {
-  const at=root+'experiments/planner/model/'+name,doc=structure(at+'.law'),{record,errors}=compile(readFileSync(at+'.txt','utf8'),doc),index=readingIndex(doc);
-  assert.deepEqual(errors,[]);let n=0;
+  const at=root+'experiments/planner/model/'+name,doc=structure(at+'.law'),record=vocabulary(at+'.txt',doc),index=readingIndex(doc);
+  let n=0;
   for(const l of ['en','he']) {
     const p=planner(doc,record,l);
     doc.relations.forEach((r,i)=>{

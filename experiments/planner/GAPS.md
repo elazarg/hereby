@@ -72,6 +72,30 @@ model has to give some answer, and nothing here says it is the right one.
 | `u11` | Does a purchase before commencement count? | Yes |
 | `u15` | Does another repair by the same garage start the seven years again for the record of the first? | Yes |
 | `u16` | A report arrives after the repair it is about. Which date counts? | Either |
+| `b54` | The owner already knew from somebody else. Must the keeper still warn them? | Yes |
+| `b78` | The insurer has already paid the keeper. Can the owner still claim out of it? | No, because nothing is due to the keeper any more |
+| `b111`, `b112` | A keeper handed the thing over and was also negligent. Does the limit on a borrower's liability help them? | Yes |
+| `b116` | The keeper knew that ordinary use would do damage and did not warn. Does section 4 excuse them? | Yes |
+| `u20` | The vehicle was registered only after the sale. Is it a used vehicle? | Yes |
+| `u32` | Is a report on condition, but not on working order, information? | No |
+| `u37` | Must an insurer hand over details of a claim that it refused? | No |
+| `u48` | Does a repair start the seven years for an unrelated item? | Yes |
+| `u49` | The garage writes its record years after the repair. Do the years start then? | No |
+| `u55` | An insurer's own item comes back to it. Do the years start again? | Yes |
+| `u60` | A repair before commencement. Must the record be kept? | Yes |
+
+Three cases the model gets wrong, because it has no words for them: an
+indemnity smaller than the loss (`b77`), a debt smaller than the lien
+claimed (`b103`), and another law on a different matter (`b105`).
+
+A charge for handing over information depends on the information being in
+the hands of the garage or insurer. The rules have no time for that, so
+after it is handed over somebody has to say that it still counts.
+
+What the models assume is not in the statutes. A loss is of one thing.
+Nobody holds a thing for themself. Whoever gave notice took reasonable
+steps to do so. Each assumption is printed with the sentences that rest
+on it.
 
 The copy differs from the published rules where those have no words for
 the case. Returning a thing to its owner is not handing it to another

@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {planner} from './planner.mjs';
-import {compile} from './words.mjs';
+import {compile,vocabulary} from './words.mjs';
 import {pairs,flat} from './quiz.mjs';
 import {html} from './outputs.mjs';
 import {screen} from './screen.mjs';
@@ -97,7 +97,8 @@ const how=(r,l)=>{
   return '<details class="how"><summary>'+(l==='he'?'איך נוצר המשפט':'How this was made')+'</summary><h4>'+(l==='he'?'הכלל':'The rule')+'</h4><pre lang="he-x-code" dir="rtl">'+esc(codeOf(r))+'</pre><h4>'+
     (l==='he'?'המשפט. המילים המסומנות נכתבו מראש לחוק הזה':'The sentence. Shaded words were written in advance for this law')+'</h4>'+lines(p.print(e.provision),shown(p,names,l,true))+'</details>';
 };
-const whole=marks.map((m,i)=>{
+const given=l=>books[l].assumptions.map(a=>'<p class="assumed">'+esc(a.text)+'</p>').join('');
+const whole=both(given('he'),given('en'))+marks.map((m,i)=>{
   const rules=ordered.filter(r=>section(r)===m[1]);
   const cite=(r,l)=>{
     const needs=books[l].entries[ordered.indexOf(r)].needs.map(n=>ordered.findIndex(o=>o.name===n)+1);
@@ -116,14 +117,16 @@ const searches=Promise.all(['he','en'].map(async l=>{const [car,unseen]=await Pr
 
 // --- 2b. The same sections with every participant in the rules ----------
 const remodelled=(file,car,said)=>{
-  const doc=structure(here+'model/'+file+'.law',...he),{record,errors}=compile(read(here+'model/'+file+'.txt'),doc);assert.deepEqual(errors,[]);
+  const doc=structure(here+'model/'+file+'.law',...he),record=vocabulary(here+'model/'+file+'.txt',doc);
   const code=read(here+'model/'+file+'.law').split('\n'),screened=screen(car.doc,car.record),mine=screen(doc,record);
   assert.deepEqual(mine.rows.filter(r=>r.why.length),[]);
   const pl=Object.fromEntries(['he','en'].map(l=>[l,planner(doc,record,l)])),bk=Object.fromEntries(['he','en'].map(l=>[l,pl[l].whole()]));
   const own=(name,l)=>{
     const e=bk[l].entries.find(e=>e.rule.name===name),p=pl[l],t=p.print(e.provision),names=[name,...called(e.rule.clauses.map(c=>c.body))];assert(t,name);
     const at=code.findIndex(x=>x.startsWith('הגדרה '+name+'('));let end=at+1;while(/^\s/.test(code[end]??''))end++;
-    return lines(t)+'<details class="how"><summary>'+(l==='he'?'איך נוצר המשפט':'How this was made')+'</summary><h4>'+(l==='he'?'הכלל':'The rule')+'</h4><pre lang="he-x-code" dir="rtl">'+esc(code.slice(at,end).join('\n'))+'</pre><h4>'+
+    // What the facts are assumed to be is no part of the law, and is said apart.
+    const given=pl[l].assumed([e.rule]).map(a=>'<p class="assumed">'+esc(a.text)+'</p>').join('');
+    return lines(t)+given+'<details class="how"><summary>'+(l==='he'?'איך נוצר המשפט':'How this was made')+'</summary><h4>'+(l==='he'?'הכלל':'The rule')+'</h4><pre lang="he-x-code" dir="rtl">'+esc(code.slice(at,end).join('\n'))+'</pre><h4>'+
       (l==='he'?'המשפט. המילים המסומנות נכתבו מראש לחוק הזה':'The sentence. Shaded words were written in advance for this law')+'</h4>'+lines(t,x=>p.authored(x,names).map(y=>y.own?'<span class="own">'+esc(y.t)+'</span>':esc(y.t)).join(''))+'</details>';
   };
   const was=(name,l)=>lines(said(name,l));

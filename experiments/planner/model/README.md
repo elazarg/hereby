@@ -44,6 +44,9 @@ No lawyer has checked them.
 | One owner's right depended on whether another owner was warned, and nothing said so | The same review. Which answer is right is open (`b05`). |
 | Two clauses had one label. The engine refused the book, and every check used a helper of ours that did not mind. | The same review |
 | The helper took an unknown fact for a false one | The same review. The cases run on the engine, with unknown facts. |
+| The “third party” in section 5(b) could be the keeper, and the “other person” in section 3 too. Nothing in the rule matched the word. | A third review by another model. `presumed.mjs` now lists such pairs. |
+| A keeper who warned the owner in time was held liable, because nobody had recorded that they “took reasonable steps” to do so. The book now assumes that whoever gave notice took steps. | A translator of the cases who had not seen the rules (`b52`, `b53`). Our own translations had always put in both facts. |
+| “All cases pass”, although half of the parts of the rules could be taken out without any case noticing | The same review tried it on one part. `unused.mjs` tries it on all of them. |
 | Facts left out of a comparison had opposite defaults in the two versions | The comparison itself |
 
 ## What to do
@@ -65,5 +68,12 @@ No lawyer has checked them.
    and receive a report about it on another.
 6. Run the cases on the engine (`run-cases.mjs`). Where the statute can be
    read in two ways, record which reading the rules take.
-7. Have somebody who has not seen your notes compare the rules with the
+7. Run `unused.mjs`. If a part of a rule can be taken out and no answer
+   changes, get a case for it, or say in `BOOK.untested` why there is none.
+8. Run `presumed.mjs`. If a sentence has two names for what could be one
+   person, make the rule tell them apart, or say in `BOOK.presumed` why
+   it need not.
+9. Write down what the book assumes with `assume`, and nowhere else. The
+   sentences then show it, and the engine refuses a record against it.
+10. Have somebody who has not seen your notes compare the rules with the
    statute.

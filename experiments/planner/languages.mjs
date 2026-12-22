@@ -17,6 +17,7 @@ export const english={
   dating:{on:' on {k}',which:()=>' on which '},
   isa:(t)=>['is '+t,'is not '+t],allmet:x=>[x+' are met',x+' are not all met'],
   // What one statement of a shared condition says about the rules it governs.
+  assume:{open:'Assumption of these rules: ',mute:'Assumption {n} of these rules has no words here.',holds:['the facts are possible','the facts are not possible']},
   govern:{to:' to ',and:' and ',then:['Only then does rule {n} apply.','Only then do rules {n} apply.'],when:['Rule {n} applies only if ','Rules {n} apply only if ']},
   which:', which ',
   range:{'≥':'at least {b}','≤':'at most {b}','>':'more than {b}','<':'less than {b}'},
@@ -57,6 +58,7 @@ export const hebrew={
   indefinite:(f,k,gender,sure)=>sure?f.replace(new RegExp('את (?=\\{'+k+'[:}])'),''):f.replace(new RegExp('את (?=\\{'+k+'[:}])'),'').replace(new RegExp('(?<=(?:^|\\s)[ו]?[בכל]־)(\\{'+k+'(?::\\w+)?\\})'),'$1 '+by(gender,'כלשהו','כלשהי')),
   dating:{on:' ב־{k}',which:g=>by(g,' שבו ',' שבה ')},
   isa:(t,g)=>[by(g,'הוא ','היא ')+t,by(g,'אינו ','אינה ')+t],allmet:x=>[x+' התקיימו','לא כל '+x+' התקיימו'],
+  assume:{open:'הנחה של הכללים: ',mute:'להנחה {n} של הכללים אין כאן ניסוח.',holds:['העובדות אפשריות','העובדות אינן אפשריות']},
   govern:{to:' עד ',and:' ו־',then:['רק אז חל כלל {n}.','רק אז חלים כללים {n}.'],when:['כלל {n} חל רק אם ','כללים {n} חלים רק אם ']},
   which:', ש',
   range:{'≥':'לפחות {b}','≤':'לכל היותר {b}','>':'יותר מ־{b}','<':'פחות מ־{b}'},
@@ -101,6 +103,7 @@ export const deutsch={
   define:{statute:'„{t}“ bedeutet: ',ours:'in diesen Regeln bedeutet „{t}“: ',name:s=>s.replace(/^(?:eine?|der|die|das) /u,''),gap:', ',form:'sub',rel:g=>by(g,'der ','die ','das '),and:' und ',or:' oder ',which:g=>', für '+by(g,'den','die','das')+' gilt: ',are:'{x} sind:'},
   isa:t=>{const no=/^eine? /u.test(t)?'k'+t:'nicht '+t;return [['ist',t],['ist',no]]},
   allmet:x=>[['sind','erfüllt'],['sind','nicht alle erfüllt'],x],
+  assume:{open:'Annahme dieser Regeln: ',mute:'Annahme {n} dieser Regeln hat hier keinen Wortlaut.',holds:['die Tatsachen sind möglich','die Tatsachen sind nicht möglich']},
   govern:{to:' bis ',and:' und ',then:['Nur dann gilt Regel {n}.','Nur dann gelten die Regeln {n}.'],when:['Regel {n} gilt nur unter dieser Bedingung: ','Die Regeln {n} gelten nur unter dieser Bedingung: ']},
   letters:'ABCDEFGH',where:', wobei:',stands:' ist ',applies:['allein nach dem Grund „{n}“ stützt die Regel dies: ','allein nach dem Grund „{n}“ stützt die Regel dies nicht: '],
   total:{count:'die Zahl der verschiedenen Fälle von „{bare}“, für die gilt: ',size:'die Gesamtzahl der verschiedenen Fälle von „{bare}“',each:'die Summe aller verschiedenen Werte von „{bare}“, für die gilt: ',sum:'die Summe für {v}, einmal gezählt für jede verschiedene Kombination von ',over:', für die gilt: '},

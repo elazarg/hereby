@@ -3,6 +3,8 @@
 #   both    facts of both records       then   facts after the change
 # A loss is of one thing. One fire that destroyed two things is two losses.
 #   first   facts before the change     ?fact  it is not known
+#   same    why the model has one record for both sides
+#   takes   which of the readings of a disputed case the model follows
 b01
 ask אחראי(K,A,theft)
 both מחזיק_כדין(K,bicycle) מחזיק_בשביל(K,bicycle,A) מחזיק_כדין(K,piano) מחזיק_בשביל(K,piano,B) אבדן_או_נזק(theft,bicycle) היה_עליו_לחזות(K,theft) יכול_היה_למנוע(K,theft)
@@ -13,6 +15,7 @@ ask שואל(K,car)
 both מחזיק_כדין(K,car) מחזיק_בשביל(K,car,A) מחזיק_כדין(K,van) מחזיק_בשביל(K,van,B) שימוש_בלי_תמורה(K,car)
 first שימוש_בלי_תמורה(K,van)
 b03
+same The model asks whether the keeper is paid for keeping the thing. It does not record who pays.
 ask שומר_חנם(K,suitcase)
 both מחזיק_כדין(K,suitcase) מחזיק_בשביל(K,suitcase,A) תמורה(K,suitcase)
 b04
@@ -21,6 +24,7 @@ both מחזיק_כדין(K,painting) מחזיק_בשביל(K,painting,A) מחז�
 first הודיע_בזמן(K,B,flooding) נקט_אמצעים(K,B,flooding)
 then הודיע_בזמן(K,A,flooding) נקט_אמצעים(K,A,flooding)
 b05
+takes 2
 ask זכאי_לפיצויים(B,K,flood)
 both מחזיק_כדין(K,piano) מחזיק_בשביל(K,piano,A) מחזיק_בשביל(K,piano,B) אבדן_או_נזק(flood,piano) נודע(K,flood) יכול_למנוע_אילו_ידע(A,flood) יכול_למנוע_אילו_ידע(B,flood) הודיע_בזמן(K,B,flood) נקט_אמצעים(K,B,flood)
 first הודיע_בזמן(K,A,flood) נקט_אמצעים(K,A,flood)
@@ -34,6 +38,7 @@ ask אחראי(K,A,fire)
 both מחזיק_כדין(K,tent) מחזיק_בשביל(K,tent,A) אבדן_או_נזק(fire,tent) יכול_למנוע_אילו_ידע(A,fire)
 then ?נודע(K,fire)
 b08
+takes 1
 ask אחראי(K,A,landslide)
 both מחזיק_כדין(K,sculpture) מחזיק_בשביל(K,sculpture,A) אבדן_או_נזק(landslide,sculpture) נודע(K,landslide) יכול_למנוע_אילו_ידע(A,landslide)
 then נקט_אמצעים(K,A,landslide)
@@ -104,6 +109,7 @@ both מחזיק_כדין(K,crate) מחזיק_בשביל(K,crate,B) תמורה(K,
 first דרושה_למניעת_נזק(act,piano)
 then דרושה_למניעת_נזק(act,crate)
 b23
+takes 2
 ask רשאי_לתבוע(B,K,destruction,indemnity)
 both מחזיק_כדין(K,statue) מחזיק_בשביל(K,statue,A) מחזיק_בשביל(K,statue,B) אבדן_או_נזק(destruction,statue) נודע(K,destruction) יכול_למנוע_אילו_ידע(A,destruction) יכול_למנוע_אילו_ידע(B,destruction) הודיע_בזמן(K,B,destruction) נקט_אמצעים(K,B,destruction) זכות_כלפי(K,indemnity,I,destruction)
 then הודיע_בזמן(K,A,destruction) נקט_אמצעים(K,A,destruction)

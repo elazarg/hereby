@@ -56,6 +56,18 @@ try {
     // A promise the other way round does not help.
     assert.deepEqual(keys(book(...loss,'assume every t:Thing (count l:Loss (harmed(l,t)) <= 1)')),['paid.t ~ liable.t']);
   });
+  // Found by an outside review. The promise is about the main thing only,
+  // and an emergency can concern another.
+  const main=(...l)=>find(book('input main(Person,Thing) closed','input urgent(Act,Thing) closed','input insured(Thing) closed','assume every k:Person (count t:Thing (main(k,t)) <= 1)',...l)).map(r=>r.key+(r.record?'':' (no record)'));
+  test('a promise about one alternative does not settle the others',()=>{
+    const owes='define owes(k:Person,c:Cost)\n  under "8" for t:Thing, a:Act if keeps(k,t) and (main(k,t) or insured(t)) and may(k,a) and cost(c,a,t)';
+    assert.deepEqual(main('define may(k:Person,a:Act)\n  under "6" for t:Thing if keeps(k,t) and (main(k,t) or urgent(a,t))',owes),['owes.t ~ may.t']);
+    // The same with a ground for each, and with the choice one rule away.
+    assert.deepEqual(main('define may(k:Person,a:Act)\n  under "6" for t:Thing if keeps(k,t) and main(k,t) and needed(a,t)\n  under "7" for t:Thing if keeps(k,t) and urgent(a,t)',owes),['owes.t ~ may.t']);
+    assert.deepEqual(main('define fit(k:Person,a:Act,t:Thing)\n  under "5" if main(k,t)\n  under "5a" if urgent(a,t)','define may(k:Person,a:Act)\n  under "6" for t:Thing if keeps(k,t) and fit(k,a,t)',owes),['owes.t ~ may.t']);
+    // If both rules always speak of the main thing, it is one thing.
+    assert.deepEqual(main('define may(k:Person,a:Act)\n  under "6" for t:Thing if keeps(k,t) and main(k,t) and (needed(a,t) or urgent(a,t))',owes.replace('(main(k,t) or insured(t))','main(k,t) and insured(t)')),[]);
+  });
   test('an exception that forgets for which thing it was made',()=>{
     const [r]=find(book('input excused(Person,Thing) closed','define exempt(k:Person)\n  under "4" for t:Thing if keeps(k,t) and excused(k,t)','define liable(k:Person,t:Thing)\n  under "2" if keeps(k,t) and not exempt(k)'));
     assert.equal(r.key,'liable.t ~ exempt.t');assert.equal(r.record.now,false);assert.equal(r.record.joined,true);

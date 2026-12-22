@@ -14,14 +14,33 @@ supports more than one answer, and `readings` gives them.
 the checker had found them (`b22`) or to try the repair. Their writer was
 given the facts and not what we expected.
 
+`*-parts.json` came later, when we saw that taking out about half of the
+parts of the rules changed no answer in any case. The same two writers
+then wrote a pair for each element of the statutes. `used-car-more.json`
+and `bailees-last.json` fill what was still missing. For those the
+writers were told the situation and not the answer. `bailees-parts.facts`
+and `used-car-parts.facts` were translated by agents that saw neither the
+answers nor the rules, and each file lists what we changed in it.
+
 `*.facts` has the same facts in the words of the model, and is written by
 whoever keeps the model. `node ../run-cases.mjs` puts them to the engine.
 When the Bailees model was repaired, three of these changed: one fire
 that destroyed two things is now two losses (`b10`, `b12`, `b14`). The
 questions also name the owner or the thing where the model now needs it.
 
+Three lines in these files are about the answers:
+
+* `takes N`: the statute has several readings, and the model follows
+  reading N. If it slips into another, the case fails.
+* `same WHY`: both sides have one record. The model cannot see the
+  difference, and the expected answer is the same anyway.
+* `misses WHY`: the model cannot express the difference and gives a wrong
+  answer. It is not counted as right. There are three: `b77` and `b103`
+  turn on an amount, and `b105` on what another law is about.
+
 **Not independent:** `b05`, one thing kept for two owners. Its writer had
 seen a note that described this situation and what the model then said.
-`b23` raises the same question.
+`b23` raises the same question. The writer of `b76` had read that the
+model accepted the keeper as the “third party”.
 Both writers also knew, in general terms, what the project is and that
 identities had been lost somewhere.

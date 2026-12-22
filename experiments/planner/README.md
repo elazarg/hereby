@@ -25,7 +25,9 @@ record to work. Without one it prints the declared name as a condition.
 | `terms.mjs`, `examples.mjs` | Read the existing bilingual vocabularies in `views/` as records. |
 | [`GAPS.md`](GAPS.md) | Places where a rule seemed to differ from its statute, and what checking them showed. |
 | `identities.mjs` | Participants that a rule loses sight of, with the smallest record found in which it matters. |
+| `presumed.mjs` | Participants that a sentence calls by different names, although one person could be both. |
 | `model/cases/`, `model/run-cases.mjs` | Cases written from the statutes alone, put to the actual engine. |
+| `model/unused.mjs` | Parts of the rules that no case tests: each is taken out in turn, and some answer has to change. |
 | `fuzz.mjs`, `test_*.mjs` | Random rules over misleading words, and pairs that once printed alike. `check.sh` runs everything. |
 | `reread.mjs` | Prints the annotated laws and has each rule recovered by a planner that holds a different one. |
 | `coverage.mjs`, `folder.mjs` | How much of a journal prints with no records, or a folder with its own vocabulary. |

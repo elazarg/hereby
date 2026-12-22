@@ -1,9 +1,10 @@
 // What the words must not lose: whose kind a noun hides, which provision a
 // date comes from, where each test stands, and what the words were
 // written for. Each case was found by an outside review.
+//   test_fidelity.mjs [K N]   only part K of N, to run the parts together
 import assert from 'node:assert/strict';
 import {planner} from './planner.mjs';
-import {compile} from './words.mjs';
+import {compile,vocabulary} from './words.mjs';
 import {resolve} from './contract.mjs';
 import {html} from './outputs.mjs';
 import {readFileSync} from 'node:fs';
@@ -14,7 +15,8 @@ const define=(name,roles,body,witnesses=[],label='a')=>({name,roles:Object.entri
 const compiled=(lines,doc,lock)=>{const {record,errors}=compile(lines,doc,lock);assert.deepEqual(errors,[]);return record};
 const languages=['en','he','de'];
 const say=(doc,record,name,l='en')=>{const P=planner(doc,record,l),p=P.provision(doc.relations.find(r=>r.name===name));return {text:P.print(p),page:html(P,p,'r'+doc.relations.findIndex(r=>r.name===name))}};
-const tried=[];const test=(name,f)=>{try{f();console.log('ok  '+name)}catch(e){tried.push(name);console.log('FAILED  '+name+'\n    '+String(e.message).split('\n').slice(0,6).join('\n    '))}};
+const [part,of]=(process.argv.length>2?process.argv.slice(2):[0,1]).map(Number);assert(part>=0&&part<of);let count=0;
+const tried=[];const test=(name,f)=>{if(count++%of!==part)return;try{f();console.log('ok  '+name)}catch(e){tried.push(name);console.log('FAILED  '+name+'\n    '+String(e.message).split('\n').slice(0,6).join('\n    '))}};
 
 const members=['board','council'].map((s,i)=>'role '+s+' approves 1|en the member; a member; member|he החבר; חבר; חבר; m|de das Mitglied; ein Mitglied; Mitglied; n\n'+
   'say '+s+' approves|event|subject 1|en approved; did not approve|he אישר; לא אישר|de hat zugestimmt; hat nicht zugestimmt').join('\n');
@@ -86,7 +88,7 @@ function law(bodies,{main=later(),roles={m:'M'},language='en',input:asInput=fals
     .replace('subject 0|en the date is','subject 0|he המועד הוא {2}; המועד אינו {2}|de das Datum ist {2}; das Datum ist nicht {2}|en the date is').replace('dated 2|','dated 2|he המועד; m|de das Datum; n|')
     .replace('subject 0|en the Law','subject 0|he החוק חל; החוק אינו חל|de das Gesetz gilt; das Gesetz gilt nicht|en the Law')+
     [...names,...states].map(n=>`\nsay ${n}|state|context 1|subject 0|en it is ${n}; it is not ${n}|he זה ${n}; זה לא ${n}|de es ist ${n}; es ist nicht ${n}`).join('');
-  const P=planner(doc,compiled(words,doc),language),w=P.whole();return {P,w,doc,text:w.text};
+  const P=planner(doc,compiled(words,doc),language),w=P.whole();return {P,w,doc,text:w.text.split('\n').slice(w.assumptions.length).join('\n')};
 }
 const late=call('late',m),open=call('open',m);
 test('a condition of several rules is said once',()=>{
@@ -358,6 +360,26 @@ test('each paragraph says which ground it states',()=>{
     const {page}=say(doc,record,r.name,l),paragraphs=page.split('<div').filter(x=>x.includes('data-ground'));
     assert.equal(paragraphs.length,r.clauses.length);
     paragraphs.forEach((x,i)=>{assert(x.includes('data-ground="'+i+'"'));for(const [,c] of x.matchAll(/data-node="r\d+\.c(\d+)/g))assert.equal(Number(c),i)});
+  }
+});
+const bailees=root+'experiments/planner/model/bailees',facts=()=>structure(bailees+'.law');
+test('words are refused when two people change places in a rule',()=>{
+  const doc=facts(),name='אחראי_לאי_הודעה';assert(vocabulary(bailees+'.txt',doc));
+  // Nobody outside notices: every rule that uses it changes with it.
+  const swap=xs=>[xs[1],xs[0],...xs.slice(2)],turn=x=>!Array.isArray(x)?x:x[0]==='call'&&x[1]===name?['call',name,swap(x[2])]:x.map(turn);
+  const other={...doc,relations:doc.relations.map(r=>({...r,roles:r.name===name?swap(r.roles):r.roles,clauses:r.clauses.map(c=>({...c,body:turn(c.body)}))}))};
+  assert.throws(()=>vocabulary(bailees+'.txt',other),/interface changed/);
+});
+test('what a book assumes is said, and is not taken for a rule',()=>{
+  const doc=facts(),record=vocabulary(bailees+'.txt',doc),none={...doc,assumptions:[]},one={...doc,assumptions:doc.assumptions.slice(1)},two={...doc,assumptions:doc.assumptions.map(a=>JSON.parse(JSON.stringify(a).replace('"value","1"','"value","2"')))};
+  assert.equal(doc.assumptions.length,3);
+  for(const l of ['en','he']) {
+    const [p,q,r,s]=[doc,none,one,two].map(d=>planner(d,record,l)),[x,y,z,w]=[p,q,r,s].map(p=>p.whole().text),said=p.whole().assumptions;
+    assert(said.every(a=>a.worded));assert.equal(x,[...said.map(a=>a.text),y].join('\n'));assert.equal(new Set([x,y,z,w]).size,4);
+    assert.deepEqual([x,y,z].map(t=>[...p.readWhole(t).assumptions]),[[0,1,2],[],[1,2]]);assert.equal(p.readWhole(w),null);
+    // It is shown with the rules that rest on it, and with no others.
+    const rests=n=>p.assumed([doc.relations.find(r=>r.name===n)]).length;
+    assert.equal(rests('אחראי'),3);assert.equal(rests('שומר'),0);
   }
 });
 process.exitCode=tried.length?1:0;

@@ -8,13 +8,15 @@ node test_contract.mjs & pids+=($!)
 node test_outputs.mjs | tail -1 & pids+=($!)
 node test_scope.mjs & pids+=($!)
 node test_collisions.mjs & pids+=($!)
-node test_fidelity.mjs & pids+=($!)
+for k in 0 1 2; do node test_fidelity.mjs $k 3 & pids+=($!); done
 node test_names.mjs & pids+=($!)
 node model/compare.mjs & pids+=($!)
 node model/compare-bailees.mjs & pids+=($!)
 node model/addresses.mjs & pids+=($!)
 node model/run-cases.mjs & pids+=($!)
 node test_identities.mjs & pids+=($!)
+node test_presumed.mjs & pids+=($!)
+node model/unused.mjs & pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
 exit $failed

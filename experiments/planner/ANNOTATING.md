@@ -40,8 +40,8 @@ say נעילה | prohibition | he (subject 0) להעביר את {1} | en be tran
 * `context N` marks a field that only says which case, transaction or
   piece of information is being discussed. Leave it out of the words.
   The program opens the passage with "לגבי העסקה:" and names the case
-  again only when a rule compares two. With a single field called מקרה
-  this is usually `context 1`, and the words then describe the facts:
+  again only when a rule compares two. If every phrase would start with
+  the same "in this case", use `context` in all of them, and the words then describe the facts:
   `say רכש | event | context 1 | he הקונה רכש את הרכב; הקונה לא רכש את הרכב`.
 * In Hebrew write a one-letter prefix with a maqaf, `ב־{2}`, `ל־{2}`. The
   program joins it. Agree verbs with the gender of the subject noun.
@@ -81,6 +81,8 @@ do not invent one. Record a defect at the end of the line.
 defined in section 1", not a paraphrase that loses its limits. If the
 rule tests only part of the definition, say which part. Do not write
 "the average" or "the rate" without saying which. Say whose age it is.
+A rule with many fields is often called by another. Repeat its wording
+there in full instead of shortening it.
 
 **An exemption is a permission.** Without an actor, use Hebrew
 `(subject 0) שלא להקים מקלט ב־{1}` and English `(subject 1) be left without a shelter`.

@@ -1,0 +1,55 @@
+// Pairs of different rules that once printed the same words, found by an
+// adversarial review. Each pair must now read differently, or be refused.
+import assert from 'node:assert/strict';
+import {planner} from './planner.mjs';
+import {compile} from './words.mjs';
+import {signature} from './contract.mjs';
+import {speech,html} from './outputs.mjs';
+const role=x=>['role',x],value=x=>['value',String(x)],call=(f,...u)=>['call',f,u];
+const not=b=>['not',b],and=(a,b)=>['and',a,b],x=role('x'),head={x:'P'};
+const noun=(sort,t)=>`noun ${sort}|en the ${t}; a ${t}; ${t}\n`;
+function say(body,{inputs={},words='',heading={},language='en',witnesses=[],label='a',coverage=null}) {
+  const doc={inputs:Object.entries(inputs).map(([name,s])=>({name,mode:'open',roles:[...s].map(t=>['',t])})),
+    relations:[{name:'R',roles:Object.entries(heading),coverage,clauses:(Array.isArray(body[0])?body:[body]).map(body=>({body,witnesses,label}))}]};
+  const record=typeof words==='string'?compile(words,doc).record:
+    {declarations:Object.fromEntries([...doc.inputs,...doc.relations].filter(d=>words[d.name]).map(d=>[d.name,{signature:signature(d),kind:'state',en:{yes:words[d.name]}}]))};
+  const P=planner(doc,record,language),p=P.provision(doc.relations[0]);
+  return {text:P.print(p),spoken:speech(P,p),page:html(P,p,'r0')};
+}
+const cases=[
+  ['a German duty names its amount in both forms',[20,30].map(n=>not(call('pay',x,value(n)))),
+    {inputs:{pay:'PE'},heading:head,language:'de',words:'say pay|obligation|quote zahlen|de bis 2030 {2} Euro zahlen; bis 2030 zu zahlen'}],
+  ['a constant is not a denial',[['equal',x,value('N')],not(['equal',x,value('G')])],
+    {heading:head,words:noun('P','verdict')+'value P N|en not guilty\nvalue P G|en guilty\nvalue P U|en pending'}],
+  ['a name cannot contain a connective outside its quotes',[call('כתב־יד״_וגם_מתקיים_התנאי_״ב'),and(call('כתביד'),call('ב'))],{language:'he'}],
+  ['an exception inside a phrase',[call('a',x,value(20250101)),and(call('b',x),not(call('c',x,value(3))))].map(b=>not(['some','x','P',b])),
+    {inputs:{a:'PD',b:'P',c:'PT'},words:noun('P','permit')+'date D\nunit T|en days\nsay a|state|en expires on {2}, unless the permit is extended by 3 days\nsay b|state|en expires on 1 January 2025\nsay c|state|en is extended by {2}'}],
+  ['two sorts under one noun',[['some','x','P',call('p',x)],['some','x','M',call('q',x)]],
+    {inputs:{p:'P',q:'M'},words:noun('M in R','member')+'role p 1|en the member; a member; member\nsay p|state|en signed\nsay q|state|en signed'}],
+  ['the summands of a limit',['ac','bd'].map(([u,z])=>['compare','≥',['count','x','P',call('p',x)],['add',role(u),role(z)]]),
+    {inputs:{p:'P'},heading:{a:'A',b:'B',c:'C',d:'D'},words:['staff','staff and students','students and visitors','visitors'].map((t,i)=>'noun '+'ABCD'[i]+'|en '+[t,t,t].join('; ')).join('\n')+'\nsay p|state|en signed'}],
+  ['quotation marks are heard on both sides',[call('a'),call('b')],
+    {inputs:{a:'',b:''},words:'say a|event|en “Smith and Jones” signed\nsay b|event|en Smith and “Jones” signed'}],
+];
+for(const [name,bodies,options] of cases) {
+  const [a,b]=bodies.map(body=>say(body,options));
+  for(const medium of ['text','spoken','page'])assert(a[medium]===null||b[medium]===null||a[medium]!==b[medium],name+' · '+medium+'\n'+a[medium]);
+  console.log('ok  '+name+(a.text&&b.text?'':', refused'));
+}
+{ // One ground whose words imitate two.
+  const inputs={a:'',b:'',z:''},two=say([call('a'),call('b')],{inputs,words:{R:'x',a:'a',b:'b if z',z:'z'}});
+  const one=say(call('z'),{inputs,words:{R:'x in any of these cases:\n(1) a\n(2) b',a:'a',b:'b if z',z:'z'}});
+  assert.notEqual(one.text,two.text);console.log('ok  words cannot forge a list');
+}
+const board={inputs:{p:'P',q:'P'},heading:head,words:noun('P','board')+'say p|permission|quote may|en meet\nsay q|state|en requires notice'};
+assert.match(say(and(not(call('p',x)),call('q',x)),board).text,/and the board requires notice/);
+console.log('ok  a denied permission does not lend its subject');
+const person={inputs:{p:'P',q:'P'},heading:head,words:noun('P','person')+'say p|event|en signed\nsay q|event|en filed'};
+assert.match(say(and(not(call('p',x)),call('q',x)),person).text,/1\) it is not the case that the person signed\n/);
+console.log('ok  a general denial ends with its list item');
+const employed={inputs:{p:'P',q:'P'},heading:head,coverage:call('q',x),words:'role p 1|en the employee; an employee; employee\nsay p|state|en is employed\nsay q|state|en lives here'};
+assert.doesNotMatch(say(call('p',x),employed).text.split('\n')[0],/employee/);
+console.log('ok  the scope sentence does not presume what the rule tests');
+const w={inputs:{p:'P'},witnesses:[['x','P']],words:noun('P','person')+'say p|event|en signed'},pages=['A','B'].map(label=>say(call('p',x),{...w,label}).page);
+assert.notEqual(pages[0],pages[1]);assert.match(pages[0],/data-node="r0\.c0\.w\.0">there is a person/);
+console.log('ok  a ground keeps its label and a witness its own link');

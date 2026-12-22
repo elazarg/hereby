@@ -9,7 +9,11 @@ export function html(planner,p,rule) {
   const paragraph=parts=>parts.map(part=>{
     if(!part.pieces)return part.head?span(rule+'.head',part.t):escape(part.t);
     const base=part.index<0?rule+'.scope.test':rule+'.c'+part.index+'.body';
-    const id=at=>base+at.replace(new RegExp('^(\\.r){0,'+part.skip+'}'),'');
+    // The words that introduce a witness link to the witness, not the test.
+    const id=at=>{
+      const outer=at.match(/^(?:\.r)*/)[0].length/2;
+      return outer<part.skip?rule+'.c'+part.index+'.w.'+outer:base+at.slice(2*part.skip);
+    };
     let out='',path=[],open=[];
     for(const x of part.pieces) {
       if(x.open) {
@@ -25,13 +29,14 @@ export function html(planner,p,rule) {
   }).join('');
   // A list ends where its last item is not followed by another.
   const close=s=>s.replace(/<\/li>(?!<li>)/g,'</li></ol>');
-  return '<div class="provision">'+planner.sections(p).map(s=>'<div>'+close(paragraph(s))+'</div>').join('')+'</div>';
+  const label=s=>{const g=s.find(x=>x.pieces&&x.index>=0);return g?.label?' data-ground="'+escape(String(g.label))+'"':''};
+  return '<div class="provision">'+planner.sections(p).map(s=>'<div'+label(s)+'>'+close(paragraph(s))+'</div>').join('')+'</div>';
 }
 
 const say={
-  en:{item:'Item ',end:' End of list',top:' under the opening words. ',name:['',', end of name,']},
-  he:{item:'פריט ',end:' סוף הרשימה',top:' שבפתיחה. ',name:['',', סוף השם,']},
-  de:{item:'Punkt ',end:' Ende der Liste',top:' nach den Eingangsworten. ',name:['',', Ende des Namens,']}};
+  en:{item:'Item ',end:' End of list',top:' under the opening words. ',name:['quote, ',', end quote,']},
+  he:{item:'פריט ',end:' סוף הרשימה',top:' שבפתיחה. ',name:['במירכאות, ',', סוף המירכאות,']},
+  de:{item:'Punkt ',end:' Ende der Liste',top:' nach den Eingangsworten. ',name:['Zitat, ',', Zitat Ende,']}};
 // A listener has no indentation, so each list is closed aloud.
 export function speech(planner,p) {
   if(p.declined)return null;
@@ -53,5 +58,5 @@ export function speech(planner,p) {
     out.push(line.replace(/ {2,}/g,' ').replace(/\. ?\.$/,'.').trim());
   }
   // Quotation marks are silent.
-  return out.join('\n').replace(/[“״„]([^”״“]*)[”״“]/gu,(_,n)=>n+s.name[1]).replace(/,([;.,])/g,'$1');
+  return out.join('\n').replace(/[“״„]([^”״“]*)[”״“]/gu,(_,n)=>s.name[0]+n+s.name[1]).replace(/,([;.,])/g,'$1');
 }

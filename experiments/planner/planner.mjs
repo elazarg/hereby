@@ -33,7 +33,8 @@ export function planner(doc,contract,language,{check=true}={}) {
       book.rows.set(x[1],{declaration:{name:x[1],roles:x[2].map(()=>['',undefined])},languages:{},external:true});
     x.forEach(walk);
   })([r.coverage,r.clauses.map(c=>c.body)]);
-  const spell=s=>s.replaceAll('_',' ');
+  // Marks that delimit a name cannot occur inside it.
+  const spell=s=>s.replaceAll('_',' ').replace(/[“”„״"]/gu,"'").replaceAll('־','-').replace(/\s+/gu,' ');
   const nounEntry=sort=>book.nouns[sort]?.[language]??g.noun(spell(sort));
   const kase=(x,c)=>typeof x==='string'?x:x[c]??x.nom;
   const oriented=(f,order)=>typeof f==='string'?f:f?.[order]??null;
@@ -55,7 +56,7 @@ export function planner(doc,contract,language,{check=true}={}) {
   function roster(rule,clause) {
     const list=[];
     const add=(name,sort,path,scopes)=>list.push({name,sort,path,scopes,id:'v'+list.length});
-    const all=rule.clauses.map(c=>c.body);
+    const all=[...rule.clauses.map(c=>c.body),...(rule.coverage?[rule.coverage]:[])];
     rule.roles.forEach(([n,s],i)=>add(n,s,'h'+i,all));
     clause?.witnesses.forEach(([n,s],i)=>add(n,s,'w'+i,[clause.body]));
     (function walk(x,path){
@@ -91,6 +92,7 @@ export function planner(doc,contract,language,{check=true}={}) {
   }
 
   const definite=s=>g.definite&&/^ה/u.test(s)?g.definite(s):s;
+  const bare=/^-?\d+$/;
   function number(v,sort,c='nom') {
     const named=(book.values[sort]?.[v]??book.values['*']?.[v])?.[language];
     if(named)return kase(named,c);
@@ -185,6 +187,11 @@ export function planner(doc,contract,language,{check=true}={}) {
     if(y[0]==='call'){const s=book.rows.get(y[1])?.languages[language]?.subject;return s?y[2][s-1]:null}
     return y[0]==='equal'?y[1]:y[0]==='compare'?y[2]:null;
   };
+  // A subject can be borrowed only from a phrase that begins with it.
+  // "This rule does not permit the board to meet" does not.
+  const lends=(x,scope,order)=>atomText(x,scope,order,true)!==null;
+  // "It is not the case that" would run on into whatever follows.
+  const runsOn=x=>x[0]==='not'&&x[1][0]==='call'&&!!book.rows.get(x[1][1])?.languages[language]&&!modal.has(book.rows.get(x[1][1]).languages[language].kind)&&book.rows.get(x[1][1]).languages[language].no===undefined;
   const same=(a,b)=>a&&b&&a[0]==='role'&&JSON.stringify(a)===JSON.stringify(b);
   const length=ps=>ps.reduce((n,p)=>n+(p.t?.length??0),0);
 
@@ -203,11 +210,11 @@ export function planner(doc,contract,language,{check=true}={}) {
       (function walk(y,a){if(y[0]===op){walk(y[1],a+'.l');walk(y[2],a+'.r')}else parts.push([y,a])})(x,at);
       const rebuild=ps=>ps.map(p=>p[0]).reduce((l,r)=>[op,l,r]);
       const inline=(ps,joiner,limit=3,form=order)=>{
-        if(ps.length>limit)return null;
+        if(ps.length>limit||ps.length>1&&ps.some(([y])=>runsOn(y)))return null;
         const out=[];
         for(const [i,[y,a]] of ps.entries()) {
           if(i)out.push(piece(i===ps.length-1?joiner:g.comma,at));
-          const shared=i&&options.share&&same(subjectOf(ps[i-1][0]),subjectOf(y));
+          const shared=i&&options.share&&lends(ps[i-1][0],scope,form)&&same(subjectOf(ps[i-1][0]),subjectOf(y));
           const t=shared&&atomText(y,scope,form,true)||atomText(y,scope,form);
           if(!t)return null;
           out.push(piece(t,a));
@@ -233,7 +240,7 @@ export function planner(doc,contract,language,{check=true}={}) {
         if(op==='and') {
           let k=parts.length;
           while(k>1&&parts[k-1][0][0]==='not'&&parts[k-1][0][1][0]==='call')k--;
-          if(k<parts.length&&k>0) {
+          if(k<parts.length&&k>0&&!(k===1&&runsOn(parts[0][0]))) {
             const out=parts.slice(k).map(([y,a])=>[y[1],a+'.l']);
             const exceptions=inline(out,g.or,2,'main');
             if(exceptions) {
@@ -278,15 +285,16 @@ export function planner(doc,contract,language,{check=true}={}) {
     return inner[0]===op&&(x[0]==='not')===negative?{id:inner[1],body:inner[3]}:null;
   }
   // "Such that it holds: all of these hold:" says it twice.
+  const leadsAt=(s,at)=>[g.all,g.any,g.none,g.notall].some(t=>s.startsWith(t,at));
   const leadsList=t=>[g.all,g.any,g.none,g.notall].includes(t);
   const clipped=s=>g.clip&&s.endsWith(g.clip)?s.slice(0,-g.clip.length):s;
-  function opening(lead,v,{test,limit}={},scope=[],order='main') {
-    const n=limit&&term(limit,scope),name=v.unique?v.noun.bare:g.bare?.(kase(v.a,'nom'))??kase(v.a,'nom'),single=limit?.[1]==='1';
-    const again=v.again&&!limit?' ('+(g.again[v.noun.g]??g.again.m)+')':'';
+  function opening(lead,v,{test,limit,words,one}={},scope=[],order='main') {
+    const n=words??(limit&&term(limit,scope)),counted=n!==undefined,name=v.unique?v.noun.bare:g.bare?.(kase(v.a,'nom'))??kase(v.a,'nom'),single=one??limit?.[1]==='1';
+    const again=v.again&&!counted?' ('+(g.again[v.noun.g]??g.again.m)+')':'';
     // "Every second person" would mean every other person.
     const frame=single?g.single:!v.unique&&g[lead+'choice']||g[lead];
     return g.join(oriented(frame,order).replace(/\{a(?::(\w+))?\}/u,(_,c)=>kase(v.a,c??'nom')+again).replace('{bare}',name+again).replace('{about}',g.about?.[v.noun.g]??g.about?.m??'')
-      .replace('{test}',limit?g.numbers[test].replace('{n}',n):''));
+      .replace('{test}',counted?g.numbers[test].replace('{n}',n):''));
   }
   let all=[],topic=null;
 
@@ -301,53 +309,148 @@ export function planner(doc,contract,language,{check=true}={}) {
     return out;
   }
 
-  // --- Reading. Everything below works on words.
-  const limitsOf=()=>[...new Set([...literals.values()].flatMap(s=>[...s]))].map(v=>['value',v]);
-  // Declarations with words of their own can be confused with one another
-  // even when the rule does not call them.
+  // --- Reading. Everything below works on the printed words and on the
+  // vocabulary of the whole book. It is never told what the rule says.
   const phrased=[...book.rows].filter(([,r])=>r.languages[language]).map(([n])=>n);
-  function lexicon(scope,order) {
-    // No reading can use a participant or a constant whose words are not
-    // in the text. A Hebrew prefix can absorb the first letter of a noun.
-    const there=t=>typeof t==='string'?current.includes(language==='he'?t.slice(1):t):Object.values(t).some(there);
-    const shown=scope.filter(v=>v.id===topic||there(v.the)),stated=(s,v)=>['nom','acc','dat','gen'].some(c=>current.includes(number(v,s,c)));
-    const live=[...literals].map(([s,vs])=>[s,[...vs].filter(v=>stated(s,v))]),usable=new Map(live);
-    const id=order+shown.map(v=>v.id).join()+JSON.stringify(live.filter(x=>x[1].length))+ranged;
+  const spelled=new Map(),constants=new Map(),units=new Set(Object.keys(book.units));
+  const index=(m,k,x)=>{if(!m.has(k))m.set(k,new Set());m.get(k).add(x)};
+  for(const n of book.rows.keys())index(spelled,spell(n),n);
+  (function walk(x) {
+    if(!Array.isArray(x))return;
+    if(x[0]==='value'&&typeof x[1]==='string')index(constants,spell(x[1]),x[1]);
+    if(x[0]==='measured')units.add(x[2]);
+    x.forEach(walk);
+  })(doc.relations.map(r=>[r.coverage,r.clauses.map(c=>c.body)]));
+  const nounSorts=new Set([...book.rows.values()].flatMap(r=>r.declaration.roles.map(x=>x[1])));
+  // Two sorts can share a noun. Then the words fit either.
+  const alias=new Map();
+  const couldBe=(v,s)=>{
+    if(compatible(v.sort,s))return true;
+    if(!alias.has(v.noun))alias.set(v.noun,new Set([...nounSorts].filter(s=>JSON.stringify((book.local[current]?.[s]?.[language]??nounEntry(s)).the)===JSON.stringify(v.noun.the))));
+    return alias.get(v.noun).has(s);
+  };
+  const between=(s,a,b)=>{const out=[];for(let i=s.indexOf(a);i>=0;i=s.indexOf(a,i+1)){const j=s.indexOf(b,i+a.length);if(j<0)break;out.push(s.slice(i+a.length,j))}return out};
+  // Every constant the words could be naming, by the sort of its place.
+  const seen=new Map();
+  function mentioned(s) {
+    if(seen.has(s))return seen.get(s);
+    const numbers=new Set(),dates=new Set(),names=new Set();
+    for(const [n] of s.matchAll(/-?\d+(?:[.,]\d{3})*/gu))numbers.add(n.includes(g.group)?n.replaceAll(g.group,''):n);
+    for(const [n] of s.matchAll(/-?\d+/gu))numbers.add(n);
+    for(const m of s.matchAll(/(\d{1,2})\D{1,16}(\d{4})/gu))
+      for(let k=1;k<13;k++){const v=m[2]+String(k).padStart(2,'0')+m[1].padStart(2,'0'),d=g.date(v);if(d&&s.includes(d))dates.add(v)}
+    for(const n of between(s,'“','”')){for(const v of constants.get(n)??[])names.add(v);if(!constants.has(n))names.add(n.replaceAll(' ','_'))}
+    const out={numbers:[...numbers],dates:[...dates],names:[...names]};
+    seen.set(s,out);return out;
+  }
+  function literals(s,sort) {
+    const m=mentioned(s);
+    return [...new Set([...Object.keys(book.values[sort]??{}),...Object.keys(book.values['*']??{}),...m.numbers,...m.names,...(book.dates.has(sort)?m.dates:[])])];
+  }
+  const cases=['nom','acc','dat','gen'];
+  // Which quantities can these words be? `pre` is a Hebrew prefix that has
+  // already merged with the first word.
+  function terms(s,scope,sort,pre='') {
+    const out=[],is=x=>x!==null&&g.join(pre+x)===s;
+    for(const v of scope)if(cases.some(c=>is(term(['role',v.id],scope,c))))out.push(['role',v.id]);
+    for(const v of literals(s,sort))if(cases.some(c=>is(number(v,sort,c))))out.push(['value',v]);
+    for(const u of units)if(u!==sort)for(const n of mentioned(s).numbers)if(is(number(n,u)))out.push(['measured',n,u]);
+    const sum=g.join(pre+g.sum);
+    if(s.startsWith(sum))(function step(rest,xs) {
+      for(let at=rest.indexOf(g.and);at>=0;at=rest.indexOf(g.and,at+1))
+        for(const a of terms(rest.slice(0,at),scope,sort).filter(isTerm))for(const b of terms(rest.slice(at+g.and.length),scope,sort).filter(isTerm))
+          out.push([...xs,a,b].reduce((l,r)=>['add',l,r]));
+      for(let at=rest.indexOf(g.comma);at>=0;at=rest.indexOf(g.comma,at+1))
+        for(const a of terms(rest.slice(0,at),scope,sort).filter(isTerm))step(rest.slice(at+g.comma.length),[...xs,a]);
+    })(s.slice(sum.length),[]);
+    for(const [op,sign] of Object.entries(signs))for(let at=s.indexOf(sign);at>=0;at=s.indexOf(sign,at+1)) {
+      const part=(w,before)=>{
+        const own=op==='mul'?undefined:sort,open=before+'(';
+        return [...terms(w,scope,own,before).filter(isTerm),...(w.startsWith(open)&&w.endsWith(')')?terms(w.slice(open.length,-1),scope,own).filter(isFormula):[])];
+      };
+      const left=part(s.slice(0,at),pre);
+      if(left.length)for(const b of part(s.slice(at+sign.length),''))for(const a of left)out.push([op,a,b]);
+    }
+    return out;
+  }
+  // The constant before a blank, without a prefix that merges into it.
+  const stem=s=>{const m=language==='he'?s.match(/^([\s\S]*?)((?:^|(?<=[\s(]))[^\s(]*־)$/u):null;return m?[m[1],m[2]]:[s,'']};
+  let cache=new Map();
+  function look(s,scope,order) {
+    const id=order+scope.map(v=>v.id).join()+'|'+s;
     if(cache.has(id))return cache.get(id);
-    scope=shown;
-    const full=new Map(),gapped=new Map(),put=(m,t,x)=>{if(t){if(!m.has(t))m.set(t,[]);m.get(t).push(x)}};
-    const constants=sort=>(usable.get(sort)??[]).map(v=>['value',v]);
-    for(const name of new Set([...relevant,...phrased])) {
-      const sorts=book.rows.get(name).declaration.roles.map(([,s])=>s);
-      let tuples=[[]];
-      for(const s of sorts) {
-        const choices=[...scope.filter(v=>compatible(v.sort,s)).map(v=>['role',v.id]),...constants(s)];
-        tuples=tuples.flatMap(t=>choices.map(c=>[...t,c]));
-        if(tuples.length>4000)return null;
+    const out={full:[],gapped:[]};cache.set(id,out);
+    const add=(gap,x)=>{const to=out[gap?'gapped':'full'],k=key(x);if(!to.some(y=>key(y)===k))to.push(x)};
+    // One declaration: fill its blanks from left to right.
+    const fill=(name,plain)=>{
+      const row=book.rows.get(name),sorts=row.declaration.roles.map(([,x])=>x),w=plain?undefined:row.languages[language];
+      const options=i=>[...scope.filter(v=>couldBe(v,sorts[i])).map(v=>['role',v.id]),...literals(s,sorts[i]).map(v=>['value',v])];
+      const start=w?.subject?options(w.subject-1):[null];
+      for(const negative of [false,true])for(const subject of start) {
+        const f=frames(name,negative,order,subject?nounOf(subject,scope):undefined,plain);
+        if(!f)continue;
+        for(const gap of w?.subject?[false,true]:[false])for(const silent of w?.context&&topic?[true,false]:[false]) {
+          let form=f.text;
+          if(w?.context&&!silent){if(gap)continue;form=g.regarding.replace('{x','{'+w.context)+form}
+          if(gap){if(!form.startsWith('{S} '))continue;form=form.slice(4)}
+          const parts=form.split(/(\{(?:S|\d+)(?::\w+)?\})/u),args=Array(sorts.length).fill(null);
+          if(subject)args[w.subject-1]=subject;
+          if(silent)args[w.context-1]=['role',topic];
+          (function step(i,text,args) {
+            const [firm]=stem(text+parts[i]);
+            if(!s.startsWith(g.join(firm)))return;
+            if(i===parts.length-1) {
+              const c=['call',name,args];
+              if(!args.includes(null)&&call(c,negative,scope,order,gap,plain)===s)add(gap,negative?['not',c]:c);
+              return;
+            }
+            const [,k,c]=parts[i+1].match(/\{(S|\d+)(?::(\w+))?\}/u),at=(k==='S'?f.subject:Number(k))-1;
+            for(const x of args[at]?[args[at]]:options(at)) {
+              const word=term(x,scope,c??'nom',sorts[at]);
+              if(word===null||!s.startsWith(g.join(text+parts[i]+word)))continue;
+              step(i+2,text+parts[i]+word,args.map((y,j)=>j===at?x:y));
+            }
+          })(0,'',args);
+        }
       }
-      for(const args of tuples)for(const negative of [false,true]) {
-        const c=['call',name,args],x=negative?['not',c]:c;
-        const worded=call(c,negative,scope,order),plain=call(c,negative,scope,order,false,true);
-        put(full,worded,x);if(plain!==worded)put(full,plain,x);
-        const s=book.rows.get(name).languages[language]?.subject;
-        if(s)put(gapped,call(c,negative,scope,order,true),x);
+    };
+    for(const name of phrased)fill(name,false);
+    const [open,close]=g.quotes;
+    if(s.includes(open))for(const n of new Set(between(s,open,close)))for(const name of spelled.get(n)??[])fill(name,true);
+    // Comparisons: a few frames with a quantity in each blank.
+    const sorts=[...new Set([undefined,...scope.map(v=>v.sort),...units])],copulas=[...new Map(['m','f',undefined].map(x=>[JSON.stringify(g.copula?.(x)),g.copula?.(x)??{}])).values()];
+    const frame=(form,build)=>{
+      const f=oriented(form,order);
+      if(!f)return;
+      for(const cop of copulas)for(const gap of [false,true]) {
+        let text=f.replace('{is}',cop.is).replace('{isnt}',cop.isnt);
+        if(gap){if(!text.startsWith('{a} '))continue;text=text.slice(4)}
+        const parts=text.split(/\{[abc]\}/u),holes=[...text.matchAll(/\{([abc])\}/gu)].map(m=>m[1]);
+        const cuts=[];
+        (function cut(i,at,spans) {
+          const [firm,pre]=i<holes.length?stem(parts[i]):[parts[i],''];
+          if(i===holes.length){if(s.endsWith(firm)&&s.length-firm.length>=at)cuts.push([...spans.slice(0,-1),{...spans.at(-1),end:s.length-firm.length}]);return}
+          for(let k=i?s.indexOf(firm,at):s.startsWith(firm)?0:-1;k>=0;k=i?s.indexOf(firm,k+1):-1) {
+            const next=spans.length?[...spans.slice(0,-1),{...spans.at(-1),end:k}]:spans;
+            cut(i+1,k+firm.length,[...next,{hole:holes[i],from:k+firm.length,pre}]);
+          }
+        })(0,0,[]);
+        for(const spans of cuts)for(const sort of sorts) {
+          const found=Object.fromEntries(spans.map(q=>[q.hole,terms(s.slice(q.from,q.end),scope,sort,q.pre)]));
+          if(gap)found.a=scope.map(v=>['role',v.id]);
+          for(const a of found.a)for(const b of found.b)for(const c of found.c??[null]) {
+            const kinds=[a,b,c].filter(x=>x?.[0]==='role').map(x=>scope.find(v=>v.id===x[1]));
+            if(kinds.some(v=>kinds.some(w=>!couldBe(v,w.sort)&&!couldBe(w,v.sort))))continue;
+            build(a,b,c,gap);
+          }
+        }
       }
-    }
-    // Comparisons share the same few frames. Try every pair of terms.
-    const visible=sums.filter(s=>every(s,t=>t[0]!=='role'||scope.some(v=>v.id===t[1])));
-    const terms=[...scope.map(v=>['role',v.id]),...visible];
-    for(const a of terms) {
-      const sort=sortOf(a,scope),others=[...terms.filter(b=>b!==a&&(b[0] in signs||a[0] in signs||compatible(sortOf(b,scope),sort))),...(a[0] in signs?limitsOf():constants(sort))];
-      for(const b of others)for(const x of [['equal',a,b],['not',['equal',a,b]],...['≥','≤','>','<','='].map(t=>['compare',t,a,b])]) {
-        if((b[0] in signs||a[0] in signs)&&x[0]!=='compare')continue;
-        put(full,atomText(x,scope,order),x);put(gapped,atomText(x,scope,order,true),x);
-      }
-      if(ranged&&a[0]==='role')for(const b of constants(sort))for(const c of constants(sort))
-        put(full,relation(g.between,a,[b,c],scope,order),['and',['compare','≥',a,b],['compare','≤',a,c]]);
-    }
-    const r={full,gapped};
-    cache.set(id,r);
-    return r;
+    };
+    const checked=x=>(a,b,c,gap)=>{const z=x(a,b),y=z[0]==='not'?['not',plainUnits(z[1])]:plainUnits(z);if((isTerm(a)&&isTerm(b)||y[0]==='compare')&&atomText(y,scope,order,gap)===s)add(gap,y)};
+    frame(g.is,checked((a,b)=>['equal',a,b]));frame(g.isnt,checked((a,b)=>['not',['equal',a,b]]));
+    for(const op of ['≥','≤','>','<','='])for(const forms of [g.compare,g.dated])frame(forms[op],checked((a,b)=>['compare',op,a,b]));
+    frame(g.between,(a,b,c,gap)=>{if(!gap&&isTerm(b)&&isTerm(c)&&relation(g.between,a,[b,c],scope,order)===s)add(false,['and',plainUnits(['compare','≥',a,b]),plainUnits(['compare','≤',a,c])])});
+    return out;
   }
   function split(s,path) {
     // Item numbers carry their full address, so nesting is in the words.
@@ -362,9 +465,7 @@ export function planner(doc,contract,language,{check=true}={}) {
     }
   }
   function parse(s,scope,order,path=[]) {
-    const lex=lexicon(scope,order);
-    if(!lex)return [];
-    const found=[...(lex.full.get(s)??[])];
+    const found=[...look(s,scope,order).full];
     const product=(xs,op)=>xs.reduce((acc,ys)=>acc===null?ys:acc.flatMap(l=>ys.map(r=>[op,l,r])),null)??[];
     for(const [lead,op,negative] of [[g.all,'and'],[g.any,'or'],[g.none,'or',1],[g.notall,'and',1]]) {
       if(!s.startsWith(lead+' '))continue;
@@ -377,19 +478,31 @@ export function planner(doc,contract,language,{check=true}={}) {
       const wrap={some:b=>['some',v.id,v.sort,b],no:b=>['not',['some',v.id,v.sort,b]],
         every:b=>['every',v.id,v.sort,b],notevery:b=>['not',['every',v.id,v.sort,b]]};
       const inside=(full,make)=>{for(const lead of new Set([full,clipped(full)]))if(s.startsWith(lead)&&
-          (lead===full||[g.all,g.any,g.none,g.notall].some(t=>s.startsWith(t,lead.length))))for(const b of parse(s.slice(lead.length),[...scope,v],'main',path))found.push(make(b))};
+          (lead===full||leadsAt(s,lead.length)))for(const b of parse(s.slice(lead.length),[...scope,v],'main',path))found.push(make(b))};
       for(const [name,make] of Object.entries(wrap))inside(opening(name,v,{},[],order),make);
-      for(const limit of limits)for(const test of ['≥','≤','>','<','='])
-        if(every(limit,t=>t[0]!=='role'||scope.some(w=>w.id===t[1])))
-          inside(opening('many',v,{test,limit},scope,order),b=>['compare',test,['count',v.id,v.sort,b],limit]);
+      // A count: find the number between the words around it.
+      for(const test of ['≥','≤','>','<','='])for(const one of [false,true]) {
+        const [before,after]=opening('many',v,{test,words:'\u0001',one},scope,order).split('\u0001'),[firm,pre]=stem(before);
+        if(!s.startsWith(firm))continue;
+        for(const tail of new Set([after,clipped(after)]))for(let at=s.indexOf(tail,firm.length);at>=0;at=s.indexOf(tail,at+1)) {
+          if(tail!==after&&!leadsAt(s,at+tail.length))continue;
+          for(const limit of terms(s.slice(firm.length,at),scope,undefined,pre))
+            if((limit[1]==='1')===one)for(const b of parse(s.slice(at+tail.length),[...scope,v],'main',path))
+              found.push(['compare',test,['count',v.id,v.sort,b],limit]);
+        }
+      }
     }
     const one=oriented(g.oneof,order);
     if(one)for(const v of scope) {
       const lead=relation(g.oneof,['role',v.id],[],scope,order);
       if(lead!==null&&s.startsWith(lead)) {
-        const names=new Map([...(literals.get(v.sort)??[])].map(c=>[number(c,v.sort),c]));
-        const vs=s.slice(lead.length).split(g.comma).map(t=>names.get(t));
-        if(vs.length>1&&!vs.includes(undefined))found.push(vs.map(c=>['equal',['role',v.id],['value',c]]).reduce((l,r)=>['or',l,r]));
+        (function step(rest,xs) {
+          for(const c of literals(rest,v.sort))if(number(c,v.sort)===rest&&xs.length)found.push([...xs,c].map(c=>['equal',['role',v.id],['value',c]]).reduce((l,r)=>['or',l,r]));
+          for(let at=rest.indexOf(g.comma);at>=0;at=rest.indexOf(g.comma,at+1)) {
+            const word=rest.slice(0,at);
+            for(const c of literals(word,v.sort))if(number(c,v.sort)===word)step(rest.slice(at+g.comma.length),[...xs,c]);
+          }
+        })(s.slice(lead.length),[]);
       }
     }
     const but=g.all.slice(0,-1)+g.unless;
@@ -402,22 +515,21 @@ export function planner(doc,contract,language,{check=true}={}) {
         for(const b of base)found.push(e.reduce((l,x)=>['and',l,['not',x]],b));
     }
     if(g.then&&s.startsWith(g.then[0]))for(let at=s.indexOf(g.then[1]);at>=0;at=s.indexOf(g.then[1],at+1))
-      for(const a of lex.full.get(s.slice(g.then[0].length,at))??[])
+      for(const a of look(s.slice(g.then[0].length,at),scope,order).full)
         for(const b of parse(s.slice(at+g.then[1].length),scope,order,path))found.push(['or',['not',a],b]);
     for(const op of ['and','or'])for(const xs of inlines(s,g[op],scope,order,path))found.push(xs.reduce((l,r)=>[op,l,r]));
     return once(found).slice(0,3);
   }
   // Exceptions: one test, or several joined by "or", each excluded.
   function alternatives(s,scope,order) {
-    const lex=lexicon(scope,order);
-    return [...(lex.full.get(s)??[]).map(x=>[x]),...inlines(s,g.or,scope,order)].filter(xs=>xs.every(x=>x[0]==='call'));
+    return [...look(s,scope,order).full.map(x=>[x]),...inlines(s,g.or,scope,order)].filter(xs=>xs.every(x=>x[0]==='call'));
   }
   // Every way to cut the words into joined items. An item without a
   // subject takes the subject of the item before it. The last item may
   // be longer than one test, which is how attachment becomes ambiguous.
   function inlines(s,joiner,scope,order,path=[]) {
-    const lex=lexicon(scope,order),out=[];
-    const read=(t,prev)=>[...(lex.full.get(t)??[]),...(prev?(lex.gapped.get(t)??[]).filter(x=>same(subjectOf(x),subjectOf(prev))):[])];
+    const out=[];
+    const read=(t,prev)=>{const r=look(t,scope,order);return [...r.full,...(prev&&lends(prev,scope,order)?r.gapped.filter(x=>same(subjectOf(x),subjectOf(prev))):[])]};
     (function step(rest,xs){
       for(let at=rest.indexOf(joiner);at>=0;at=rest.indexOf(joiner,at+1)) {
         const tail=rest.slice(at+joiner.length);
@@ -432,17 +544,24 @@ export function planner(doc,contract,language,{check=true}={}) {
     })(s,[]);
     return out;
   }
-  let cache=new Map(),literals=new Map(),relevant=new Set(),sums=[],limits=[],ranged=false,current='';
+  let current=null;
   const carriers=new Map((doc.types?.sorts??[]).filter(s=>Array.isArray(s)&&typeof s[1]==='string'));
   const compatible=(a,b)=>a===b||a===undefined||b===undefined||carriers.get(a)===b||carriers.get(b)===a;
   function decodes(t,x,scope,order) {
     if(t===null)return false;
-    const cue=oriented(g.between,order).split(/\{\w+\}/u)[2];
-    ranged||=t.includes(cue);
     if(!check)return true; // for testing what the check contributes
-    current=squeeze(t);
-    const found=parse(current,scope,order);
+    const found=parse(squeeze(t),scope,order);
     return found.length===1&&key(found[0])===key(x);
+  }
+
+  // "25 years" beside a number of years says the unit twice. Both
+  // spellings of the constant mean the same and print the same.
+  function plainUnits(x) {
+    if(x[0]!=='compare'&&x[0]!=='equal')return x;
+    const out=[...x];
+    for(const [i,j] of [[out.length-2,out.length-1],[out.length-1,out.length-2]])
+      if(out[i][0]==='measured'&&out[j][0]==='role'&&sortOf(out[j],all)===out[i][2])out[i]=['value',String(out[i][1])];
+    return out;
   }
 
   // Give each binder its own identity before planning.
@@ -452,28 +571,7 @@ export function planner(doc,contract,language,{check=true}={}) {
     if(x[0]==='call')return ['call',x[1],x[2].map(a=>rename(a,scope,path))];
     if(['some','count','every'].includes(x[0])){const v=all.find(v=>v.path===path);return [x[0],v.id,x[2],rename(x[3],[...scope,v],path+'.r')]}
     const out=x.map((y,i)=>Array.isArray(y)?rename(y,scope,path+'.'+(i-1)):y);
-    // "25 years" beside a number of years says the unit twice. Both
-    // spellings of the constant mean the same and print the same.
-    if(x[0]==='compare'||x[0]==='equal')for(const [i,j] of [[out.length-2,out.length-1],[out.length-1,out.length-2]])
-      if(out[i][0]==='measured'&&out[j][0]==='role'&&sortOf(out[j],all)===out[i][2])out[i]=['value',String(out[i][1])];
-    return out;
-  }
-  function collect(x,sorts=new Map()) {
-    // Which constants occur, by the sort of the position they fill.
-    if(!Array.isArray(x))return;
-    const note=(s,v)=>{if(!literals.has(s))literals.set(s,new Set());literals.get(s).add(v)};
-    if(x[0]==='call'&&typeof x[1]==='string') {
-      relevant.add(x[1]);
-      const roles=book.rows.get(x[1])?.declaration.roles;
-      x[2].forEach((a,i)=>a[0]==='value'&&roles&&note(roles[i][1],a[1]));
-    }
-    if(x[0]==='equal'||x[0]==='compare') {
-      const [a,b]=x.slice(-2);
-      for(const [p,q] of [[a,b],[b,a]])if(q?.[0]==='value'){const s=sortOf(p,all);if(s)note(s,q[1])}
-    }
-    if(x[0]==='compare'&&x[2][0]==='count'&&isQuantity(x[3]))limits.push(x[3]);
-    if(x[0] in signs){sums.push(x);return}
-    x.forEach(y=>collect(y));
+    return plainUnits(out);
   }
 
   function unsupported(x) {
@@ -507,11 +605,10 @@ export function planner(doc,contract,language,{check=true}={}) {
     const passages=[...(rule.coverage?[{label:'coverage',witnesses:[],body:rule.coverage,guard:true}]:[]),...rule.clauses];
     for(const clause of passages) {
       const i=clause.guard?'coverage':'ground '+(rule.clauses.indexOf(clause)+1);
-      all=people(rule,clause);cache=new Map();literals=new Map();relevant=new Set([rule.name]);topic=all.find(v=>v.path[0]==='h'&&v.name===matter)?.id??null;sums=[];limits=[];ranged=false;
+      all=people(rule,clause);cache=new Map();current=rule.name;topic=all.find(v=>v.path[0]==='h'&&v.name===matter)?.id??null;
       const outer=all.filter(v=>/^[hw]/.test(v.path));
       let body;
       try{body=rename(clause.body,outer,'b')}catch{return {declined:'unbound variable'+unsupported(clause.body)}}
-      collect(body);
       const witnesses=all.filter(v=>v.path[0]==='w'),scope=all.filter(v=>v.path[0]==='h');
       const whole=witnesses.reduceRight((b,v)=>['some',v.id,v.sort,b],body);
       const single=rule.clauses.length===1||clause.guard;
@@ -529,10 +626,13 @@ export function planner(doc,contract,language,{check=true}={}) {
       if(!ps)return {declined:'no unambiguous wording for '+i+unsupported(whole)};
       const h=call(['call',rule.name,scope.map(v=>['role',v.id])],false,scope,'main');
       if(h===null||head!==undefined&&h!==head)return {declined:'no single heading'};
-      // The conclusion too must identify one declaration and its fields.
-      current=h;
-      const same=lexicon(scope,'main')?.full.get(h);
-      if(same?.length!==1)return {declined:'the heading has another reading'};
+      // The conclusion too must identify one declaration and its fields,
+      // also when an "if" inside the words could end it earlier.
+      if(look(h,scope,'main').full.length!==1)return {declined:'the heading has another reading'};
+      const line=single&&!clause.guard?h+g.if+squeeze(text(ps)):h+g.cases;
+      for(let at=line.indexOf(g.if);at>=0;at=line.indexOf(g.if,at+1))
+        if(at!==h.length&&look(line.slice(0,at),scope,'main').full.length&&['main','sub'].some(o=>parse(line.slice(at+g.if.length),scope,o).length))
+          return {declined:'the heading and the condition can be divided elsewhere'};
       head=h;
       if(topic)lead=g.join(g.matter.replace(/\{x(?::(\w+))?\}/u,(_,c)=>term(['role',topic],scope,c??'nom')));
       const part={label:clause.label,pieces:ps,skip:witnesses.length,index:rule.clauses.indexOf(clause)};

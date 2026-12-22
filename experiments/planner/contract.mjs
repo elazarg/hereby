@@ -14,10 +14,16 @@ export const signature=d=>('mode' in d?'input':'define')+'('+d.roles.map(([n,s])
 export const fingerprint=d=>'mode' in d?undefined:digest([d.coverage,d.clauses.map(c=>[c.witnesses,c.body])]);
 const slots=text=>[...text.matchAll(/\{(\d+)(?::\w+)?\}/gu)].map(m=>Number(m[1]));
 
+// A line break or a list number inside a phrase would forge the layout.
+const forges=x=>typeof x==='string'?/[\n\r\u0001]|(?:^|\s)\(?\d+(?:\.\d+)*\)\s/u.test(x):!!x&&typeof x==='object'&&Object.values(x).some(forges);
+
 function words(entry,language,arity) {
   const w=entry[language];
   if(!w)return 'no words';
+  if(forges(w))return 'a line break or a list number inside the words';
   const need=modal.has(entry.kind)?[entry.kind==='classification'?'as':'to']:w.no===undefined?['yes']:['yes','no'];
+  // German says a duty in two forms, and each must name every field.
+  if(w.zu!==undefined)need.push('zu');
   const subject=w.by?0:w.subject===undefined?entry.subject:w.subject;
   for(const key of need) {
     if(typeof w[key]!=='string'&&!Array.isArray(w[key]))return 'missing form '+key;
@@ -72,8 +78,15 @@ export function resolve(doc,contract={}) {
         subject:e[language].by?0:e[language].subject===undefined?e.subject:e[language].subject};
     }
   }
+  // The shared vocabulary obeys the same rule as the phrases.
+  const plain={};
+  for(const part of ['nouns','binders','roles','local','values','units']) {
+    plain[part]={};
+    for(const [k,v] of Object.entries(contract[part]??{}))
+      if(forges(v))notes.push({name:k,status:'disabled',why:'a line break or a list number inside the words'});else plain[part][k]=v;
+  }
   for(const name of Object.keys(entries))if(!rows.has(name))notes.push({name,status:'disabled',why:'no such declaration'});
-  return {rows,notes,nouns:contract.nouns??{},binders:contract.binders??{},roles:contract.roles??{},local:contract.local??{},values:contract.values??{},units:contract.units??{},dates:new Set(contract.dates??[])};
+  return {rows,notes,...plain,dates:new Set(contract.dates??[])};
 }
 
 // Editorial checks that need the enacted text.

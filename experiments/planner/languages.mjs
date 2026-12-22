@@ -28,7 +28,7 @@ export const english={
   all:'all of these hold:',any:'at least one of these holds:',none:'none of these holds:',notall:'not all of these hold:',
   some:'there is {a} such that ',no:'there is no {bare} such that ',every:'for every {bare} it holds that ',notevery:'it is not true for every {bare} that ',everychoice:'for every choice of {a} it holds that ',noteverychoice:'it is not true for every choice of {a} that ',single:'there is {test} {bare} such that ',many:'{test} different cases of {bare} are such that ',
   numbers:{'≥':'at least {n}','≤':'at most {n}','>':'more than {n}','<':'fewer than {n}','=':'exactly {n}'},
-  if:' if ',cases:' in any of these cases:',fallback:['the condition “{n}” is met','the condition “{n}” is not met',' for '],
+  quotes:['“','”'],if:' if ',cases:' in any of these cases:',fallback:['the condition “{n}” is met','the condition “{n}” is not met',' for '],
   label:(noun,i)=>'the '+['first','second','third','fourth','fifth','sixth','seventh','eighth'][i]+' '+noun.bare,
   introduce:(noun,i)=>'a '+['first','second','third','fourth','fifth','sixth','seventh','eighth'][i]+' '+noun.bare,
   noun:sort=>({the:'the “'+sort+'”',a:'a “'+sort+'”',bare:'“'+sort+'”'}),
@@ -52,7 +52,7 @@ export const hebrew={
   all:'מתקיימים כל אלה:',any:'מתקיים לפחות אחד מאלה:',none:'לא מתקיים אף אחד מאלה:',notall:'לא כל אלה מתקיימים:',
   about:{m:'שלגביו',f:'שלגביה'},some:'יש {a} {about} מתקיים: ',no:'אין {bare} {about} מתקיים: ',every:'לגבי כל {bare} מתקיים: ',notevery:'לא לגבי כל {bare} מתקיים: ',everychoice:'לכל בחירה של {a} מתקיים: ',noteverychoice:'לא לכל בחירה של {a} מתקיים: ',single:'יש {test} {bare} {about} מתקיים: ',many:'יש {test} מקרים שונים של {bare} שלגביהם מתקיים: ',
   numbers:{'≥':'לפחות {n}','≤':'לכל היותר {n}','>':'יותר מ־{n}','<':'פחות מ־{n}','=':'בדיוק {n}'},
-  if:' אם ',cases:' בכל אחד מהמקרים האלה:',fallback:['מתקיים התנאי ״{n}״','לא מתקיים התנאי ״{n}״',' לגבי '],
+  quotes:['״','״'],if:' אם ',cases:' בכל אחד מהמקרים האלה:',fallback:['מתקיים התנאי ״{n}״','לא מתקיים התנאי ״{n}״',' לגבי '],
   label:(noun,i)=>noun.the+' '+(noun.g?ordinals[i][noun.g==='f'?1:0]:'('+(i+1)+')'),
   introduce:(noun,i)=>noun.bare+' '+(noun.g?ordinals[i][noun.g==='f'?1:0].slice(1):'('+(i+1)+')'),
   // Without an entry the gender is unknown. Number such nouns instead.
@@ -87,7 +87,7 @@ export const deutsch={
   all:'alles Folgende gilt:',any:'mindestens eines hiervon gilt:',none:'nichts hiervon gilt:',notall:'nicht alles hiervon gilt:',
   some:german('es gibt {a:acc}, wofür gilt: ','es {a:acc} gibt, wofür gilt: '),no:german('es gibt nichts der Art „{bare}“, wofür gilt: ','es nichts der Art „{bare}“ gibt, wofür gilt: '),every:'für jeden Fall von „{bare}“ gilt: ',notevery:'nicht für jeden Fall von „{bare}“ gilt: ',everychoice:'für jede Wahl von {a:dat} gilt: ',noteverychoice:'nicht für jede Wahl von {a:dat} gilt: ',single:german('es gibt {test} „{bare}“, wofür gilt: ','es {test} „{bare}“ gibt, wofür gilt: '),many:german('es gibt {test} verschiedene Fälle von „{bare}“, wofür gilt: ','es {test} verschiedene Fälle von „{bare}“ gibt, wofür gilt: '),
   numbers:{'≥':'mindestens {n}','≤':'höchstens {n}','>':'mehr als {n}','<':'weniger als {n}','=':'genau {n}'},
-  if:', wenn ',cases:' in jedem dieser Fälle:',fallback:[german('die Bedingung „{n}“ ist erfüllt','die Bedingung „{n}“ erfüllt ist'),german('die Bedingung „{n}“ ist nicht erfüllt','die Bedingung „{n}“ nicht erfüllt ist'),' für '],
+  quotes:['„','“'],if:', wenn ',cases:' in jedem dieser Fälle:',fallback:[german('die Bedingung „{n}“ ist erfüllt','die Bedingung „{n}“ erfüllt ist'),german('die Bedingung „{n}“ ist nicht erfüllt','die Bedingung „{n}“ nicht erfüllt ist'),' für '],
   label:(noun,i)=>{
     const o=['erste','zweite','dritte','vierte','fünfte','sechste'][i],h=noun.head??noun.bare;
     return {nom:by(noun.g,'der ','die ','das ')+o+' '+h,acc:by(noun.g,'den ','die ','das ')+o+by(noun.g,'n','','')+' '+h,

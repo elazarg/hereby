@@ -6,6 +6,7 @@ node fuzz.mjs 1500 7 & pids+=($!)
 node test_contract.mjs & pids+=($!)
 node test_outputs.mjs | tail -1 & pids+=($!)
 node test_scope.mjs & pids+=($!)
+node test_collisions.mjs & pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
 exit $failed

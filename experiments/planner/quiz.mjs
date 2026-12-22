@@ -75,10 +75,12 @@ for(const {book,doc,record,provisions} of JSON.parse(readFileSync(source,'utf8')
 }
 mkdirSync(out,{recursive:true});
 // Neither sheet shows both rules of a pair.
-const styles=['fluent','lists','heading'],key=[];
+// "flat" is what a copied page used to give: the words without the numbers.
+const flat=s=>s.replace(/:\n\s*[\d.]+\) /g,': ').replace(/\n\s*[\d.]+\) /g,', ');
+const styles=['fluent','lists','flat','heading'],key=[];
 for(const style of styles)for(const sheet of [0,1]) {
   const lines=items.map((it,i)=>{
-    const side=(i+sheet)%2,text=style==='heading'?it.texts[side][0].split(language==='he'?/ אם | בכל אחד/u:/ if |, wenn /u)[0]:it.texts[side][style==='fluent'?0:1];
+    const side=(i+sheet)%2,text=style==='heading'?it.texts[side][0].split(language==='he'?/ אם | בכל אחד/u:/ if |, wenn /u)[0]:style==='flat'?flat(it.texts[side][0]):it.texts[side][style==='fluent'?0:1];
     key.push({style,sheet,item:i+1,pair:i,side,edit:it.edit,answer:it.answers[side]?'yes':'no'});
     return '## '+(i+1)+'\n'+label.rule+': '+text+'\n\n'+label.case+':\n'+it.facts.join('\n')+'\n';
   });

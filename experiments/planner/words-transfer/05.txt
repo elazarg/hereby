@@ -19,3 +19,4 @@ say עדיפות_בעיצוב | state | subject 0 | he ל־{1} יש עדיפות
 say מסתמך_על_חתימת | event | subject 1 | he מבקש להסתמך על {4} של {2} על {3}; אינו מבקש להסתמך על {4} של {2} על {3} | en seeks to rely on {4} of {2} on {3}; does not seek to rely on {4} of {2} on {3}
 say חתום | state | subject 1 | he חתום ב־{2}; אינו חתום ב־{2} | en is signed with {2}; is not signed with {2}
 say מאושרת | state | subject 3 | he של {1} על {2}, באמצעות {4}, היא חתימה אלקטרונית מאושרת; של {1} על {2}, באמצעות {4}, אינה חתימה אלקטרונית מאושרת | en of {1} on {2}, made using {4}, is a certified electronic signature; of {1} on {2}, made using {4}, is not a certified electronic signature
+role בעל 1 | he בעל האמצעי; בעל אמצעי; בעל אמצעי; m | en the owner; an owner; owner

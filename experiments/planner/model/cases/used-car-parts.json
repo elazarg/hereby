@@ -1,0 +1,1643 @@
+[
+ {
+  "id": "u18",
+  "title": "Used vehicle: registered",
+  "people": [
+   "B",
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance.",
+   "A vehicle licence has been issued for C1.",
+   "G is a garage.",
+   "B purchased C1 on 1 May 2012.",
+   "G repaired C1 on 1 March 2011.",
+   "I is a report on the condition of C1's brakes, written by the inspector N, who gave G a copy on 1 April 2011.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "C1 was never registered under the Traffic Ordinance; the licence was issued for it by mistake."
+   ],
+   "remove": [
+    "C1 is registered under the Traffic Ordinance."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'used vehicle'; 2(a)",
+  "why": "A used vehicle is one 'registered under the Traffic Ordinance, and for which a vehicle licence was given'. Both parts are required."
+ },
+ {
+  "id": "u19",
+  "title": "Used vehicle: licence given",
+  "people": [
+   "B",
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance.",
+   "A vehicle licence has been issued for C1.",
+   "G is a garage.",
+   "B purchased C1 on 1 May 2012.",
+   "G repaired C1 on 1 March 2011.",
+   "I is a report on the condition of C1's brakes, written by the inspector N, who gave G a copy on 1 April 2011.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "No vehicle licence was ever issued for C1."
+   ],
+   "remove": [
+    "A vehicle licence has been issued for C1."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'used vehicle'; 2(a)",
+  "why": "Registration alone is not enough: the definition adds 'and a vehicle licence was given for it'."
+ },
+ {
+  "id": "u20",
+  "title": "Used vehicle: registered before or after the purchase",
+  "people": [
+   "B",
+   "M",
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "G is a garage.",
+   "C1 was registered under the Traffic Ordinance, and a vehicle licence was issued for it, on 1 June 2010.",
+   "G repaired C1 on 1 March 2012, while the importer M owned it.",
+   "B purchased C1 from M on 1 May 2012.",
+   "I is G's record of that repair.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "C1 was registered under the Traffic Ordinance, and a vehicle licence was issued for it, on 3 May 2012, for the first time."
+   ],
+   "remove": [
+    "C1 was registered under the Traffic Ordinance, and a vehicle licence was issued for it, on 1 June 2010."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "1 'used vehicle'; 2(a)",
+  "why": "The right belongs to 'whoever purchased a used vehicle'. The text does not say whether the vehicle must already have been registered and licensed when purchased.",
+  "readings": [
+   {
+    "answer": "yes",
+    "afterChange": "no",
+    "basis": "What was purchased must be 'a used vehicle' at the purchase; on 1 May 2012 C1 was neither registered nor licensed."
+   },
+   {
+    "answer": "yes",
+    "afterChange": "yes",
+    "basis": "The definition asks only whether the vehicle 'was registered' and a licence 'was given', with no reference to the purchase; on 1 June 2012 both are true."
+   }
+  ]
+ },
+ {
+  "id": "u21",
+  "title": "2(a): purchased",
+  "people": [
+   "B",
+   "A",
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "A owned C1 before 1 May 2012.",
+   "B purchased C1 from A on 1 May 2012.",
+   "G repaired C1 on 1 March 2011.",
+   "I is a report on the condition of C1's brakes, written by the inspector N, who gave G a copy on 1 April 2011.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "B hired C1 from A for one year from 1 May 2012; A remains its owner."
+   ],
+   "remove": [
+    "B purchased C1 from A on 1 May 2012."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "The right belongs to 'whoever purchased' the vehicle. Hiring is not purchasing."
+ },
+ {
+  "id": "u22",
+  "title": "2(a): garage",
+  "people": [
+   "B",
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "B purchased C1 on 1 May 2012.",
+   "G repaired C1 on 1 March 2011.",
+   "I is a report on the condition of C1's brakes, written by the inspector N, who gave G a copy on 1 April 2011.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "G is a neighbour who repairs cars at home as a hobby; G is not a garage and not an insurer."
+   ],
+   "remove": [
+    "G is a garage."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "The duty falls on a 'garage' (or an insurer). Someone who repaired the vehicle but is neither owes nothing under section 2(a)."
+ },
+ {
+  "id": "u23",
+  "title": "2(a): repaired in the garage",
+  "people": [
+   "B",
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "B purchased C1 on 1 May 2012.",
+   "G repaired C1 on 1 March 2011, and never treated it otherwise.",
+   "I is a report on the condition of C1's brakes, written by the inspector N, who gave G a copy on 1 April 2011.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "C1 was only parked at G's premises on 1 March 2011; G never repaired or treated it."
+   ],
+   "remove": [
+    "G repaired C1 on 1 March 2011, and never treated it otherwise."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "The garage must be one in which the vehicle 'was repaired or treated'. Here only 'repaired' is met, which is enough; parking the car there meets neither."
+ },
+ {
+  "id": "u24",
+  "title": "2(a): treated in the garage",
+  "people": [
+   "B",
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "B purchased C1 on 1 May 2012.",
+   "G carried out a routine service treatment of C1 on 1 March 2011, and never repaired it.",
+   "I is a report on the condition of C1's brakes, written by the inspector N, who gave G a copy on 1 April 2011.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "C1 was only parked at G's premises on 1 March 2011; G never repaired or treated it."
+   ],
+   "remove": [
+    "G carried out a routine service treatment of C1 on 1 March 2011, and never repaired it."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "The garage must be one in which the vehicle 'was repaired or treated'. Here only 'treated' is met, which is enough; parking the car there meets neither."
+ },
+ {
+  "id": "u25",
+  "title": "2(a): in the garage's hands",
+  "people": [
+   "B",
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "B purchased C1 on 1 May 2012.",
+   "G repaired C1 on 1 March 2011.",
+   "I is a report on the condition of C1's brakes, written by the inspector N, who gave G a copy on 1 April 2011.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "G destroyed its only copy of I on 1 April 2012."
+   ],
+   "remove": [
+    "G still holds I."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "What is owed is information 'that is in their hands'. (Whether G was allowed to destroy the item is a different question.)"
+ },
+ {
+  "id": "u26",
+  "title": "2(a): insurer",
+  "people": [
+   "B",
+   "V"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "B purchased C1 on 1 May 2012.",
+   "By contract V undertook to insure C1 against damage during 2011.",
+   "V paid for hail damage to C1 under that contract on 1 August 2011.",
+   "I states only the amount V paid for C1 on 1 August 2011.",
+   "V created I on 1 August 2011.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from V?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "V is a motorists' club that is not an insurer within the Insurance Supervision Law and is not a garage."
+   ],
+   "remove": [
+    "V is an insurer within the Insurance Supervision Law."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'insurer'; 2(a)",
+  "why": "'Insurer' has the meaning given in the Insurance Supervision Law. Someone outside that meaning, and not a garage, owes nothing under section 2(a)."
+ },
+ {
+  "id": "u27",
+  "title": "2(a): insured the vehicle",
+  "people": [
+   "B",
+   "V",
+   "V0"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "V0 is an insurer within the Insurance Supervision Law.",
+   "B purchased C1 on 1 May 2012.",
+   "V0 insured C1 during 2009.",
+   "V0 paid insurance benefits for collision damage to C1 on 1 October 2009.",
+   "I states the amount V0 paid for C1 and the kind of damage it was paid for.",
+   "V0 gave V a copy of I on 1 February 2011.",
+   "V insured C1 during 2011.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from V?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "V offered a price for insuring C1 in 2011, the offer was declined, and V never insured C1."
+   ],
+   "remove": [
+    "V insured C1 during 2011."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "The duty falls on an insurer 'that insured the vehicle'. Offering a price is not insuring."
+ },
+ {
+  "id": "u28",
+  "title": "2(a): in the insurer's hands",
+  "people": [
+   "B",
+   "V"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "B purchased C1 on 1 May 2012.",
+   "V insured C1 during 2011.",
+   "V paid insurance benefits for hail damage to C1 on 1 August 2011.",
+   "I states only the amount V paid for C1 on 1 August 2011.",
+   "V created I on 1 August 2011.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from V?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "V destroyed its only copy of I on 1 April 2012."
+   ],
+   "remove": [
+    "V still holds I."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "The words 'that is in their hands' apply to insurers as they do to garages."
+ },
+ {
+  "id": "u29",
+  "title": "Information: about repairs",
+  "people": [
+   "B",
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "B purchased C1 on 1 May 2012.",
+   "G repaired C1 on 1 March 2011.",
+   "G wrote I on 1 March 2011.",
+   "I is G's record that on 1 March 2011 it repaired C1's old radio, which was later removed; I cannot indicate C1's condition or soundness.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "I is a note of the radio station that C1's previous owner liked; it says nothing about any repair, treatment, condition or soundness of C1."
+   ],
+   "remove": [
+    "I is G's record that on 1 March 2011 it repaired C1's old radio, which was later removed; I cannot indicate C1's condition or soundness."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'information'; 2(a)",
+  "why": "'Information about repairs or treatments carried out on the vehicle' is enough by itself. A note about none of the listed subjects is not information."
+ },
+ {
+  "id": "u30",
+  "title": "Information: about treatments (asked of the duty to keep)",
+  "people": [
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G treated C1, by washing and polishing it, on 1 March 2014, and never repaired it.",
+   "G wrote I on 1 March 2014.",
+   "I is G's record that on 1 March 2014 it washed and polished C1; it mentions no repair and cannot indicate C1's condition or soundness.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(a) require G to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "I is a note of the radio station that C1's previous owner liked; it says nothing about any repair, treatment, condition or soundness of C1."
+   ],
+   "remove": [
+    "I is G's record that on 1 March 2014 it washed and polished C1; it mentions no repair and cannot indicate C1's condition or soundness."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'information'; 3(a)",
+  "why": "The definition covers 'treatments' next to repairs, and section 3(a) uses the same defined word. A note about none of the listed subjects need not be kept."
+ },
+ {
+  "id": "u31",
+  "title": "Information: any other indication of condition and soundness",
+  "people": [
+   "B",
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "B purchased C1 on 1 May 2012.",
+   "G repaired C1 on 1 March 2011.",
+   "N gave G a copy of I on 1 April 2011.",
+   "I is a report by the inspector N that C1's chassis is cracked and C1 is unsafe to drive; it mentions no repair or treatment.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "I is a note of the radio station that C1's previous owner liked; it says nothing about any repair, treatment, condition or soundness of C1."
+   ],
+   "remove": [
+    "I is a report by the inspector N that C1's chassis is cracked and C1 is unsafe to drive; it mentions no repair or treatment."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'information'; 2(a)",
+  "why": "'Any other information capable of indicating the vehicle's condition and soundness' is a separate alternative, met by the first item and not by the second."
+ },
+ {
+  "id": "u32",
+  "title": "Information: condition without soundness",
+  "people": [
+   "B",
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "B purchased C1 on 1 May 2012.",
+   "G repaired C1 on 1 March 2011.",
+   "N gave G a copy of I on 1 April 2011.",
+   "I is a report by the inspector N that C1's chassis is cracked and C1 is unsafe to drive; it mentions no repair or treatment.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from G?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "I is a report by the inspector N that C1's seat fabric is faded; it mentions no repair or treatment and says nothing about whether C1 is in working order."
+   ],
+   "remove": [
+    "I is a report by the inspector N that C1's chassis is cracked and C1 is unsafe to drive; it mentions no repair or treatment."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "1 'information'; 2(a)",
+  "why": "The words are 'the vehicle's condition and its soundness'. Whether an item must indicate both is not said.",
+  "readings": [
+   {
+    "answer": "yes",
+    "afterChange": "yes",
+    "basis": "'Any other information' is wide, and 'condition and soundness' names the field; an item about condition falls within it."
+   },
+   {
+    "answer": "yes",
+    "afterChange": "no",
+    "basis": "'Condition and soundness' is joined by 'and', so the item must be capable of indicating both; faded fabric indicates nothing about soundness."
+   }
+  ]
+ },
+ {
+  "id": "u33",
+  "title": "Insurer's information: the amount paid",
+  "people": [
+   "B",
+   "V"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "B purchased C1 on 1 May 2012.",
+   "V insured C1 during 2011.",
+   "V paid insurance benefits for hail damage to C1 on 1 August 2011.",
+   "V created I on 1 August 2011.",
+   "I states only the amount V paid for C1 on 1 August 2011.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from V?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "I states only the premium that the policyholder paid V for the policy."
+   ],
+   "remove": [
+    "I states only the amount V paid for C1 on 1 August 2011."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'information'; 2(a)",
+  "why": "For an insurer the definition names 'the amount of insurance benefits paid for the vehicle'. A premium is not a benefit and does not indicate the vehicle's condition."
+ },
+ {
+  "id": "u34",
+  "title": "Insurer's information: the kind of damage (asked of the duty to keep)",
+  "people": [
+   "V"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "V insured C1 during 2014.",
+   "V paid insurance benefits for hail damage to C1 on 1 March 2014.",
+   "V created I on 1 March 2014.",
+   "I states only the kind of damage for which V paid: dents from hail.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(b) require V to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "I states only the premium that the policyholder paid V for the policy."
+   ],
+   "remove": [
+    "I states only the kind of damage for which V paid: dents from hail."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'information'; 3(b)",
+  "why": "The definition names 'details of the kind of damage ... for which they were paid'. The premium is none of the listed matters."
+ },
+ {
+  "id": "u35",
+  "title": "Insurer's information: the loss of value",
+  "people": [
+   "B",
+   "V"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "B purchased C1 on 1 May 2012.",
+   "V insured C1 during 2011.",
+   "V paid insurance benefits on 1 August 2011 for C1's loss of value, and for nothing else.",
+   "V created I on 1 August 2011.",
+   "I states only the details of the loss of value for which V paid.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from V?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "I states only the premium that the policyholder paid V for the policy."
+   ],
+   "remove": [
+    "I states only the details of the loss of value for which V paid."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'information'; 2(a)",
+  "why": "'Or the loss of value for which they were paid' is an alternative to the kind of damage."
+ },
+ {
+  "id": "u36",
+  "title": "Insurer's information: paid for the vehicle",
+  "people": [
+   "B",
+   "V",
+   "F"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "B purchased C1 on 1 May 2012.",
+   "V insured C1 during 2011.",
+   "V paid insurance benefits under C1's policy on 1 August 2011.",
+   "The benefits were paid for hail damage to C1.",
+   "V created I on 1 August 2011.",
+   "I states only the amount of those benefits.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from V?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The benefits were paid to F for F's garden fence, which C1 had touched; C1 itself was not damaged."
+   ],
+   "remove": [
+    "The benefits were paid for hail damage to C1."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'information'; 2(a)",
+  "why": "The amount must be of benefits 'paid for the vehicle'. A bare amount paid for somebody else's fence is not that, and does not indicate C1's condition."
+ },
+ {
+  "id": "u37",
+  "title": "Insurer's information: benefits actually paid",
+  "people": [
+   "B",
+   "V"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "B purchased C1 on 1 May 2012.",
+   "V insured C1 during 2011.",
+   "Hail dented C1 on 1 July 2011, and a claim for the dents was made to V.",
+   "V paid insurance benefits for that damage on 1 August 2011.",
+   "V created I on 1 August 2011.",
+   "I states only the kind of damage claimed: dents from hail.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2012, is B entitled to receive I from V?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "V rejected the claim on 1 August 2011 and paid nothing."
+   ],
+   "remove": [
+    "V paid insurance benefits for that damage on 1 August 2011."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "1 'information'; 2(a)",
+  "why": "The insurer's limb covers damage 'for which they were paid'. If nothing was paid the item fits only the general limb, and the text does not say whether that limb applies to insurers.",
+  "readings": [
+   {
+    "answer": "yes",
+    "afterChange": "yes",
+    "basis": "The insurer's limb adds to the general one; dents are 'other information capable of indicating the vehicle's condition'."
+   },
+   {
+    "answer": "yes",
+    "afterChange": "no",
+    "basis": "'And in the matter of an insurer' gives insurers their own exhaustive meaning, limited to benefits paid and the damage for which they were paid."
+   }
+  ]
+ },
+ {
+  "id": "u38",
+  "title": "2(b): only the expenses, garage",
+  "people": [
+   "B",
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)",
+   "P (payment)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G repaired C1 on 1 March 2011.",
+   "I is G's record of that repair.",
+   "B purchased C1 on 1 May 2012.",
+   "G delivered I to B on 1 June 2012 at B's request, and demanded P for it.",
+   "P equals what it cost G to copy I and send it to B."
+  ],
+  "unknown": [],
+  "question": "Does section 2(b) permit G to collect the whole of P from B?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "P equals what it cost G to copy I and send it to B, plus 100 shekels of profit."
+   ],
+   "remove": [
+    "P equals what it cost G to copy I and send it to B."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(b)",
+  "why": "A garage and an insurer may each collect payment 'for the expenses involved in delivering information'. A profit is not an expense."
+ },
+ {
+  "id": "u39",
+  "title": "2(b): only the expenses, insurer",
+  "people": [
+   "B",
+   "V"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)",
+   "P (payment)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "V insured C1 during 2011.",
+   "V paid insurance benefits for hail damage to C1 on 1 August 2011.",
+   "I states only the amount V paid for C1 on 1 August 2011.",
+   "B purchased C1 on 1 May 2012.",
+   "V delivered I to B on 1 June 2012 at B's request, and demanded P for it.",
+   "P equals what it cost V to copy I and send it to B."
+  ],
+  "unknown": [],
+  "question": "Does section 2(b) permit V to collect the whole of P from B?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "P equals what it cost V to copy I and send it to B, plus 100 shekels of profit."
+   ],
+   "remove": [
+    "P equals what it cost V to copy I and send it to B."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(b)",
+  "why": "A garage and an insurer may each collect payment 'for the expenses involved in delivering information'. A profit is not an expense."
+ },
+ {
+  "id": "u40",
+  "title": "2(b): information as stated in (a), garage: the recipient purchased",
+  "people": [
+   "B",
+   "A",
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)",
+   "P (payment)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G repaired C1 on 1 March 2011.",
+   "I is G's record of that repair.",
+   "A owned C1 before 1 May 2012.",
+   "B purchased C1 from A on 1 May 2012.",
+   "G delivered I to B on 1 June 2012 at B's request, and demanded P for it.",
+   "P equals what it cost G to copy I and send it to B."
+  ],
+  "unknown": [],
+  "question": "Does section 2(b) permit G to collect P from B?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "B hired C1 from A for one year from 1 May 2012; A remains its owner."
+   ],
+   "remove": [
+    "B purchased C1 from A on 1 May 2012."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(b); 2(a)",
+  "why": "The permission is for delivering 'information as stated in subsection (a)', which is information due to a purchaser. For a delivery to a hirer section 2(b) gives no permission; other law is not asked about."
+ },
+ {
+  "id": "u41",
+  "title": "2(b): information as stated in (a), insurer: it insured the vehicle",
+  "people": [
+   "B",
+   "V",
+   "V0"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)",
+   "P (payment)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "V0 is an insurer within the Insurance Supervision Law.",
+   "B purchased C1 on 1 May 2012.",
+   "V0 insured C1 during 2009.",
+   "V0 paid insurance benefits for collision damage to C1 on 1 October 2009.",
+   "I states the amount V0 paid for C1 and the kind of damage it was paid for.",
+   "V0 gave V a copy of I on 1 February 2011.",
+   "V insured C1 during 2011.",
+   "V delivered I to B on 1 June 2012 at B's request, and demanded P for it.",
+   "P equals what it cost V to copy I and send it to B."
+  ],
+  "unknown": [],
+  "question": "Does section 2(b) permit V to collect P from B?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "V never insured C1."
+   ],
+   "remove": [
+    "V insured C1 during 2011."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(b); 2(a)",
+  "why": "Subsection (a) covers information from an insurer 'that insured the vehicle'. If V never insured C1, this was not a delivery 'as stated in subsection (a)'; other law is not asked about."
+ },
+ {
+  "id": "u42",
+  "title": "3(a): garage",
+  "people": [
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G repaired C1 once, on 1 March 2014.",
+   "I is G's record of that work, written by G on the same day; nobody else supplied it.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(a) require G to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "G is a neighbour who repairs cars at home as a hobby; G is not a garage and not an insurer."
+   ],
+   "remove": [
+    "G is a garage."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3(a)",
+  "why": "The duty is imposed on a 'garage'."
+ },
+ {
+  "id": "u43",
+  "title": "3(a): repaired in the garage",
+  "people": [
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G repaired C1 once, on 1 March 2013, and never treated it otherwise.",
+   "I is a report on the condition of C1's brakes, written by the inspector N.",
+   "I came into G's hands on 1 March 2014.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(a) require G to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "C1 was only parked at G's premises on 1 March 2013; G never repaired or treated it."
+   ],
+   "remove": [
+    "G repaired C1 once, on 1 March 2013, and never treated it otherwise."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3(a)",
+  "why": "The duty covers information about a vehicle 'repaired or treated in it'. 'Repaired' alone is enough, and both possible starting days are under seven years ago; with neither, a recent receipt does not create the duty."
+ },
+ {
+  "id": "u44",
+  "title": "3(a): treated in the garage",
+  "people": [
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G carried out a routine service treatment of C1 once, on 1 March 2013, and never repaired it.",
+   "I is a report on the condition of C1's brakes, written by the inspector N.",
+   "I came into G's hands on 1 March 2014.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(a) require G to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "C1 was only parked at G's premises on 1 March 2013; G never repaired or treated it."
+   ],
+   "remove": [
+    "G carried out a routine service treatment of C1 once, on 1 March 2013, and never repaired it."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3(a)",
+  "why": "The duty covers information about a vehicle 'repaired or treated in it'. 'Treated' alone is enough, and both possible starting days are under seven years ago; with neither, a recent receipt does not create the duty."
+ },
+ {
+  "id": "u45",
+  "title": "3(a): the vehicle need not be a used vehicle as defined",
+  "people": [
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G repaired C1 once, on 1 March 2014.",
+   "I is G's record of that work, written by G on the same day; nobody else supplied it.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(a) require G to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "C1 is a racing car that was never registered under the Traffic Ordinance and never licensed."
+   ],
+   "remove": [
+    "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3(a); 1 'used vehicle'",
+  "why": "Section 3(a) speaks of 'a vehicle repaired or treated in it', not of the defined term 'used vehicle', so registration and licence are not conditions of keeping."
+ },
+ {
+  "id": "u46",
+  "title": "3(a): starting day, the treatment",
+  "people": [
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G carried out a routine service treatment of C1 once, on 1 March 2014, and never repaired it.",
+   "I is G's record of that work, written by G on the same day; nobody else supplied it.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(a) require G to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "G carried out a routine service treatment of C1 once, on 1 March 2010, and never repaired it."
+   ],
+   "remove": [
+    "G carried out a routine service treatment of C1 once, on 1 March 2014, and never repaired it."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3(a)",
+  "why": "The seven years run 'from the day of the repair or treatment'. There was no repair and nothing arrived from outside, so only the treatment day counts."
+ },
+ {
+  "id": "u47",
+  "title": "3(a): starting day, the receipt",
+  "people": [
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G repaired C1 once, on 1 March 2010, and never treated it otherwise.",
+   "I is a report on the condition of C1's tyres, written by the inspector N on 1 February 2010; it is not about G's repair.",
+   "I came into G's hands on 1 March 2013.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(a) require G to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "I came into G's hands on 15 March 2010."
+   ],
+   "remove": [
+    "I came into G's hands on 1 March 2013."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3(a)",
+  "why": "'Or from the day the information came into its hands': the repair is over seven years ago, and I, which is not about that repair, arrived under seven years ago. After the change both days are over seven years ago."
+ },
+ {
+  "id": "u48",
+  "title": "3(a): a repair after an unrelated item was received",
+  "people": [
+   "G",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G repaired C1 once, on 1 March 2010, and never treated it otherwise.",
+   "I is a report on the condition of C1's tyres, written by the inspector N on 1 February 2010; it is not about G's repair.",
+   "I came into G's hands on 5 February 2010.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(a) require G to keep I?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "G repaired C1 once, on 1 March 2014, and never treated it otherwise."
+   ],
+   "remove": [
+    "G repaired C1 once, on 1 March 2010, and never treated it otherwise."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "3(a)",
+  "why": "Only the repair day could keep the duty running after the change, and the text does not say whether a repair starts time for items that are not about it.",
+  "readings": [
+   {
+    "answer": "no",
+    "afterChange": "no",
+    "basis": "'The day of the repair' serves information about that repair; an item from outside runs from 'the day the information came into its hands', here 2010."
+   },
+   {
+    "answer": "no",
+    "afterChange": "yes",
+    "basis": "The duty concerns 'information about a vehicle repaired in it', and runs from 'the day of the repair' of that vehicle, whatever the item is about."
+   }
+  ]
+ },
+ {
+  "id": "u49",
+  "title": "3(a): the garage writes its record years after the repair",
+  "people": [
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G repaired C1 once, on 1 March 2010, and never treated it otherwise.",
+   "I is G's own record of that repair; nobody else supplied it.",
+   "G wrote I on 1 March 2010.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(a) require G to keep I?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "G wrote I on 1 March 2013, from memory."
+   ],
+   "remove": [
+    "G wrote I on 1 March 2010."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "3(a)",
+  "why": "Section 3(a), unlike 3(b), has no starting day for information the garage created itself.",
+  "readings": [
+   {
+    "answer": "no",
+    "afterChange": "no",
+    "basis": "3(b) separates 'created by it' from 'came into its hands'; 3(a) has only the latter, so writing a record is not receipt and time runs from the repair."
+   },
+   {
+    "answer": "no",
+    "afterChange": "yes",
+    "basis": "Information not previously held in any record 'came into its hands' when the record came to exist, in 2013."
+   }
+  ]
+ },
+ {
+  "id": "u50",
+  "title": "3(a): the length of seven years",
+  "people": [
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G repaired C1 once, on 1 March 2012, and never treated it otherwise.",
+   "I is G's record of that work, written by G on the same day; nobody else supplied it.",
+   "G still holds I.",
+   "The day in question is 1 February 2019."
+  ],
+  "unknown": [],
+  "question": "On the day in question, does section 3(a) require G to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The day in question is 1 April 2019."
+   ],
+   "remove": [
+    "The day in question is 1 February 2019."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3(a)",
+  "why": "'For seven years from the day of the repair': they end around 1 March 2019, one month after the first day in question and one month before the second."
+ },
+ {
+  "id": "u51",
+  "title": "3(b): insurer",
+  "people": [
+   "V"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "By contract V undertook to insure C1 against damage during 2014.",
+   "V paid for hail damage to C1 under that contract on 1 March 2014.",
+   "I states the amount V paid for C1 and the kind of damage it was paid for.",
+   "V created I on 1 March 2014.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(b) require V to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "V is a motorists' club that is not an insurer within the Insurance Supervision Law and is not a garage."
+   ],
+   "remove": [
+    "V is an insurer within the Insurance Supervision Law."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1 'insurer'; 3(b)",
+  "why": "The duty is imposed on an 'insurer' as defined in the Insurance Supervision Law."
+ },
+ {
+  "id": "u52",
+  "title": "3(b): insured the vehicle",
+  "people": [
+   "V",
+   "V0"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "V0 is an insurer within the Insurance Supervision Law.",
+   "V0 insured C1 during 2009.",
+   "V0 paid insurance benefits for collision damage to C1 on 1 October 2009.",
+   "I states the amount V0 paid for C1 and the kind of damage it was paid for.",
+   "I came into V's hands on 1 March 2014.",
+   "V insured C1 during 2014.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(b) require V to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "V offered a price for insuring C1 in 2014, the offer was declined, and V never insured C1."
+   ],
+   "remove": [
+    "V insured C1 during 2014."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3(b)",
+  "why": "The duty covers information about a vehicle 'that it insured'. A recent receipt alone does not create it."
+ },
+ {
+  "id": "u53",
+  "title": "3(b): starting day, creation by the insurer",
+  "people": [
+   "V"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "V insured C1 during 2010.",
+   "V paid insurance benefits for hail damage to C1 on 1 February 2010.",
+   "I states the amount V paid for C1 and the kind of damage it was paid for.",
+   "I did not reach V from anyone else.",
+   "V created I on 1 March 2014.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(b) require V to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "V created I on 15 February 2010."
+   ],
+   "remove": [
+    "V created I on 1 March 2014."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3(b)",
+  "why": "'From the day the information was created by it': the policy and the payment are over seven years old and nothing was received, so only the creation day counts."
+ },
+ {
+  "id": "u54",
+  "title": "3(b): starting day, the receipt",
+  "people": [
+   "V",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "V insured C1 during 2010.",
+   "V paid insurance benefits for hail damage to C1 on 1 February 2010.",
+   "I states the amount V paid for C1 and the kind of damage it was paid for.",
+   "I was written by the independent assessor N on 5 February 2010, not by V.",
+   "I came into V's hands on 1 March 2014.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(b) require V to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "I came into V's hands on 10 February 2010."
+   ],
+   "remove": [
+    "I came into V's hands on 1 March 2014."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3(b)",
+  "why": "'Or from the day it came into its hands': V did not create I, and N's writing date is not a starting day."
+ },
+ {
+  "id": "u55",
+  "title": "3(b): the insurer's own item comes back to it",
+  "people": [
+   "V",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "V insured C1 during 2010.",
+   "V paid insurance benefits for hail damage to C1 on 1 February 2010.",
+   "I states the amount V paid for C1 and the kind of damage it was paid for.",
+   "V created I on 15 February 2010, sent the original to the assessor N, and kept a copy.",
+   "V still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2018, does section 3(b) require V to keep I?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "N returned the original of I to V on 1 March 2014."
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "3(b)",
+  "why": "After the change I was both created by V and later came into V's hands. The text joins the two days by 'or' and does not say which governs.",
+  "readings": [
+   {
+    "answer": "no",
+    "afterChange": "no",
+    "basis": "The days serve different items: what the insurer created runs from creation, what others created runs from receipt; V already had this information in 2010."
+   },
+   {
+    "answer": "no",
+    "afterChange": "yes",
+    "basis": "'Or from the day it came into its hands' is not limited to items made by others, and the original came into V's hands in 2014."
+   }
+  ]
+ },
+ {
+  "id": "u56",
+  "title": "3(b): the length of seven years",
+  "people": [
+   "V",
+   "N"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "V insured C1 during 2012.",
+   "V paid insurance benefits for hail damage to C1 on 1 February 2012.",
+   "I states the amount V paid for C1 and the kind of damage it was paid for.",
+   "I was written by the independent assessor N, not by V.",
+   "I came into V's hands on 1 March 2012.",
+   "V still holds I.",
+   "The day in question is 1 February 2019."
+  ],
+  "unknown": [],
+  "question": "On the day in question, does section 3(b) require V to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The day in question is 1 April 2019."
+   ],
+   "remove": [
+    "The day in question is 1 February 2019."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3(b)",
+  "why": "'For seven years' from receipt: they end around 1 March 2019, one month after the first day in question and one month before the second."
+ },
+ {
+  "id": "u57",
+  "title": "9(a) for the garage's duty to keep",
+  "people": [
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)",
+   "D (a day)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "In the morning of day D, G repaired C1 and wrote I, its record of that repair.",
+   "G holds I throughout the rest of day D.",
+   "Day D is 5 December 2008."
+  ],
+  "unknown": [],
+  "question": "In the evening of day D, does section 3(a) require G to keep I?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "Day D is 6 December 2008."
+   ],
+   "remove": [
+    "Day D is 5 December 2008."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "9(a); 3(a)",
+  "why": "Under section 9(a) the Law, except section 6, commences four months from publication, here 6 December 2008. All events fall on day D, so no question of earlier events arises."
+ },
+ {
+  "id": "u58",
+  "title": "9(a) for the insurer's duty to keep",
+  "people": [
+   "V"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)",
+   "D (a day)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "V is an insurer within the Insurance Supervision Law.",
+   "In the morning of day D, V insured C1.",
+   "At noon of day D, hail dented C1, and V paid insurance benefits for the dents.",
+   "V then created I, stating the amount paid and the kind of damage, and holds it for the rest of day D.",
+   "Day D is 5 December 2008."
+  ],
+  "unknown": [],
+  "question": "In the evening of day D, does section 3(b) require V to keep I?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "Day D is 6 December 2008."
+   ],
+   "remove": [
+    "Day D is 5 December 2008."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "9(a); 3(b)",
+  "why": "Under section 9(a) the Law, except section 6, commences four months from publication, here 6 December 2008. All events fall on day D, so no question of earlier events arises."
+ },
+ {
+  "id": "u59",
+  "title": "9(a) for the permission to charge",
+  "people": [
+   "B",
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)",
+   "P (payment)",
+   "D (a day)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "In the morning of day D, G repaired C1 and wrote I, its record of that repair.",
+   "At noon of day D, B purchased C1.",
+   "In the afternoon of day D, G delivered I to B at B's request and demanded P for it.",
+   "P equals what it cost G to copy I and send it to B.",
+   "Day D is 5 December 2008."
+  ],
+  "unknown": [],
+  "question": "In the evening of day D, does section 2(b) permit G to collect P from B?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "Day D is 6 December 2008."
+   ],
+   "remove": [
+    "Day D is 5 December 2008."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "9(a); 2(b)",
+  "why": "Under section 9(a) the Law, except section 6, commences four months from publication, here 6 December 2008. All events fall on day D, so no question of earlier events arises. The question is only about section 2(b), not other law."
+ },
+ {
+  "id": "u60",
+  "title": "9(a): a repair before commencement and the duty to keep",
+  "people": [
+   "G"
+  ],
+  "things": [
+   "C1 (car)",
+   "I (item of information)"
+  ],
+  "facts": [
+   "C1 is registered under the Traffic Ordinance and a vehicle licence has been issued for it.",
+   "G is a garage.",
+   "G repaired C1 once, on 10 January 2009.",
+   "I is G's record of that work, written by G on the same day; nobody else supplied it.",
+   "G still holds I."
+  ],
+  "unknown": [],
+  "question": "On 1 March 2009, does section 3(a) require G to keep I?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "G repaired C1 once, on 10 November 2008."
+   ],
+   "remove": [
+    "G repaired C1 once, on 10 January 2009."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "9(a); 3(a)",
+  "why": "Section 9(a) has no transitional rule for information about repairs made before commencement.",
+  "readings": [
+   {
+    "answer": "yes",
+    "afterChange": "yes",
+    "basis": "From commencement a garage 'shall keep information about a vehicle that was repaired in it'; a past repair and an item still held satisfy the words, and seven years have not passed."
+   },
+   {
+    "answer": "yes",
+    "afterChange": "no",
+    "basis": "The duty begins 'from the day of the repair'; on that day the Law had not commenced, so no duty began for that repair."
+   }
+  ]
+ }
+]

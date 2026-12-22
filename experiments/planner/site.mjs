@@ -3,7 +3,7 @@
 // is printed by the planner during the build.
 //   site.mjs JOURNAL OUT_DIR
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFile,execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -105,6 +105,13 @@ const whole=marks.map((m,i)=>{
   return '<section class="pair"><h3>'+label(m[1]+'. '+esc(m[2]),m[1]+'. '+english[i])+'</h3><div>'+enacted(car.text.slice(m.index+m[0].length,marks[i+1]?.index))+'</div><div>'+both(print('he'),print('en'))+'</div></section>';
 }).join('');
 
+// The four searches for pairs of rules are slow and need nothing from each
+// other, so each runs in a process of its own: --pairs LANGUAGE BOOKS.
+const [,,,,mode,...which]=process.argv,search=(l,from)=>pairs(l,from==='car'?[{...car,provisions:json('whole.json')[0].provisions.map(p=>p.name)}]:unseen.map(load));
+if(mode==='--pairs'){writeFileSync(1,JSON.stringify(search(...which)));process.exit()}
+const searched=(l,from)=>new Promise((done,fail)=>execFile(process.execPath,[fileURLToPath(import.meta.url),...process.argv.slice(2,4),'--pairs',l,from],{encoding:'utf8',maxBuffer:1e9},(e,out)=>e?fail(e):done(JSON.parse(out))));
+const searches=Promise.all(['he','en'].map(async l=>{const [car,unseen]=await Promise.all([searched(l,'car'),searched(l,'unseen')]);return [l,{car,unseen}]}));
+
 // --- 2b. The same sections with every participant in the rules ----------
 const remodelled=(file,car,said)=>{
   const doc=structure(here+'model/'+file+'.law',...he),{record,errors}=compile(read(here+'model/'+file+'.txt'),doc);assert.deepEqual(errors,[]);
@@ -141,7 +148,7 @@ const bailees=(()=>{
 // --- 3. Tell two rules apart --------------------------------------------
 // [collection, position of the pair, which of its rules to show]
 const pick=[['car',12,0],['car',9,1],['unseen',20,1],['car',13,0],['unseen',6,0],['car',3,1],['unseen',30,0],['car',26,1]];
-const made=Object.fromEntries(['he','en'].map(l=>[l,{car:pairs(l,[{...car,provisions:json('whole.json')[0].provisions.map(p=>p.name)}]),unseen:pairs(l,unseen.map(load))}]));
+const made=Object.fromEntries(await searches);
 const title=b=>b.replaceAll('-',' '),names={'חוק-מכירת-רכב-משומש-זכאות-למידע-וגילוי-נאות':'Used Vehicle Sale Law','חוק-חתימה-אלקטרונית':'Electronic Signature Law','חוק-השומרים':'Bailees Law','חוק-שחרור-על-תנאי-ממאסר':'Conditional Release from Prison Law','חוק-השימוש-בהיפנוזה':'Use of Hypnosis Law'};
 const yes={he:['כן','לא'],en:['Yes','No']};
 const quiz=pick.map(([from,i,side],n)=>{

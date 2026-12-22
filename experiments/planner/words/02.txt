@@ -1,0 +1,15 @@
+noun פעולה | he העניין; עניין; עניין; m | en the matter; a matter; matter
+noun תיק | he התיק; תיק; תיק; m | en the case; a case; case
+noun מסמך | he המסמך; מסמך; מסמך; m | en the document; a document; document
+noun אדם | he האדם; אדם; אדם; m | en the person; a person; person
+role החלטת_אתיקה 2 | he ההחלטה; החלטה; החלטה; f | en the decision; a decision; decision
+role שר 1 | he השר; שר; שר; m | en the Minister; a minister; minister
+say המועצה_קובעת_סדרים | power | subject 0 | he (by המועצה f) לקבוע בעצמה את {1} | en (by the Council) itself determine {1} | quote המועצה תקבע בעצמה את סדרי דיוניה
+say עניין_דיוני | state | subject 1 | he הוא מסדרי הדיונים של המועצה; אינו מסדרי הדיונים של המועצה | en is a matter of the Council's procedure; is not a matter of the Council's procedure
+say נקבע_בחוק_או_תקנות | state | subject 1 | he נקבע בחוק זה או בתקנות; לא נקבע בחוק זה או בתקנות | en is laid down in this Law or in regulations; is not laid down in this Law or in regulations | defect bundled tests - Law or regulations
+say פרסום_אנונימי_באתר | obligation | subject 0 | he (by ועדת האתיקה f) להעמיד לעיון הציבור באתר את {2} שב־{1} בלי פרטים מזהים | en (by the Ethics Committee) make {2} in {1} available to the public on the website without identifying details | quote תעמיד את החלטותיה לעיון הציבור
+say החלטת_אתיקה | state | subject 2 | he ניתנה על ידי ועדת האתיקה ב־{1}; לא ניתנה על ידי ועדת האתיקה ב־{1} | en was given by the Ethics Committee in {1}; was not given by the Ethics Committee in {1}
+say הוראה_לזיהוי | event | subject 0 | he ועדת האתיקה הורתה להציג את {2} שב־{1} בציון פרטים מזהים; ועדת האתיקה לא הורתה להציג את {2} שב־{1} בציון פרטים מזהים | en the Ethics Committee directed that {2} in {1} be shown with identifying details; the Ethics Committee did not direct that {2} in {1} be shown with identifying details
+say סמכות_תקנות | power | subject 1 | he להתקין תקנות בעניין {2} | en make regulations on the subject of {2} | quote והוא רשאי להתקין תקנות
+say שר | state | subject 1 | he ממונה על ביצוע החוק; אינו ממונה על ביצוע החוק | en is charged with implementing the Law; is not charged with implementing the Law
+say עניין_לביצוע_החוק | state | subject 1 | he נוגע לביצוע החוק; אינו נוגע לביצוע החוק | en concerns the implementation of the Law; does not concern the implementation of the Law

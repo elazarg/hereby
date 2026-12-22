@@ -1,0 +1,24 @@
+noun גורם | he הגורם; גורם; גורם; m | en the party concerned; a party concerned; party
+noun אירוע | he מערכת הבחירות; מערכת בחירות; מערכה; f | en the election; an election; election
+noun ימים | he מספר הימים; מספר ימים; מספר; m | en the number of days; a number of days; number
+noun תאריך | he התאריך; תאריך; תאריך; m | en the date; a date; date
+unit ימים | he ימים | en days
+date תאריך
+say חריג_מייסדים | permission | subject 1 | he לקבל תרומה מ־{2}, בקשר ל־{3}, בתוך {4} מיום הגשת רשימת המועמדים | en receive a donation from {2}, in connection with {3}, within {4} from submitting the candidate list | quote תהיה רשאית, בתוך 14 ימים מיום הגשת הרשימה
+say לא_מיוצגת_ביוצאת | state | subject 1 | he אינה מיוצגת על ידי סיעה בכנסת היוצאת; מיוצגת על ידי סיעה בכנסת היוצאת | en is not represented by a faction in the outgoing Knesset; is represented by a faction in the outgoing Knesset
+say ימים_מהגשת_רשימה | state | subject 0 | he מיום ש־{1} הגישה רשימת מועמדים, בקשר ל־{2}, עברו {3}; מיום ש־{1} הגישה רשימת מועמדים, בקשר ל־{2}, לא עברו {3} | en {3} have passed since {1} submitted a candidate list in connection with {2}; it is not the case that {3} have passed since {1} submitted a candidate list in connection with {2}
+say גוף_לפני_רישום | state | subject 1 | he היה קיים, כחבר בני אדם, לפני רישום {2}; לא היה קיים, כחבר בני אדם, לפני רישום {2} | en existed, as a body of persons, before {2} was registered; did not exist, as a body of persons, before {2} was registered
+say רוב_חברים_מייסדים | state | subject 1 | he מונה בקרב מייסדי {2} את מרבית חבריו; אינו מונה בקרב מייסדי {2} את מרבית חבריו | en has most of its members among the founders of {2}; does not have most of its members among the founders of {2}
+say מקור_בגבולות_תרומה | state | subject 1 | he תורם בקשר ל־{2} מכספים שקיבל בגבולות הקבועים בסעיף 8 לגבי סיעה; אינו תורם בקשר ל־{2} מכספים שקיבל בגבולות הקבועים בסעיף 8 לגבי סיעה | en gives, in connection with {2}, from money it received within the limits section 8 sets for a faction; does not give, in connection with {2}, from money it received within the limits section 8 sets for a faction
+say ניהול_מאז_ייסוד_או_שנה_כמאוחר | state | subject 1 | he ניהל מערכת חשבונות מיום היווסדו או במשך שנה לפני הגשת רשימת המועמדים בקשר ל־{2}, לפי המאוחר; לא ניהל מערכת חשבונות מיום היווסדו או במשך שנה לפני הגשת רשימת המועמדים בקשר ל־{2}, לפי המאוחר | en has kept accounts since its founding or for a year before the candidate list was submitted in connection with {2}, whichever is later; has not kept accounts since its founding or for a year before the candidate list was submitted in connection with {2}, whichever is later
+say עובד_בתוספת | classification | subject 1 | he כמי שהתוספת חלה עליו מטעם {2} | en covered by the Schedule through {2} | quote ישירות לעובדי הסיעה
+say משרה_מלאה_במשרדי_סיעה | state | subject 1 | he מועסק במשרה מלאה במשרדי {2}; אינו מועסק במשרה מלאה במשרדי {2} | en is employed full time in the offices of {2}; is not employed full time in the offices of {2}
+say עיקר_עיסוק_פרלמנטרי | state | subject 1 | he עוסק בעיקר בעבודה פרלמנטרית עבור {2}; אינו עוסק בעיקר בעבודה פרלמנטרית עבור {2} | en is mainly engaged in parliamentary work for {2}; is not mainly engaged in parliamentary work for {2}
+say אחריות_ביצוע | state | subject 1 | he ממונה על ביצוע החוק החל ב־{2}; אינו ממונה על ביצוע החוק החל ב־{2} | en is charged with implementing the Law as from {2}; is not charged with implementing the Law as from {2}
+say יושב_ראש_הכנסת | state | subject 1 | he מכהן כיושב ראש הכנסת; אינו מכהן כיושב ראש הכנסת | en holds office as Speaker of the Knesset; does not hold office as Speaker of the Knesset
+say תחילה | state | subject 1 | he הוא יום תחילתו של החוק; אינו יום תחילתו של החוק | en is the day the Law comes into force; is not the day the Law comes into force
+role לא_מיוצגת_ביוצאת 1 | he המפלגה; מפלגה; מפלגה; f | en the party; a party; party
+role גוף_לפני_רישום 1 | he הגוף; גוף; גוף; m | en the body; a body; body
+role משרה_מלאה_במשרדי_סיעה 1 | he העובד; עובד; עובד; m | en the employee; an employee; employee
+role משרה_מלאה_במשרדי_סיעה 2 | he הסיעה; סיעה; סיעה; f | en the faction; a faction; faction
+role יושב_ראש_הכנסת 1 | he בעל התפקיד; בעל תפקיד; בעל תפקיד; m | en the office-holder; an office-holder; office-holder

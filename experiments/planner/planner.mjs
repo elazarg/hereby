@@ -61,6 +61,10 @@ export function planner(doc,contract,language,{check=true}={}) {
       v.the=peers.length>1?g.label(v.noun,i):v.noun.the;
       v.a=peers.length>1?g.introduce(v.noun,i):v.noun.a;
       v.unique=peers.length===1;
+      // "A second examiner" sounds like another person. Unless the rule
+      // says they differ, say that it can be the same one.
+      const apart=v.scopes.length&&v.scopes.every(b=>flatten('and',b).some(t=>t[0]==='not'&&t[1][0]==='equal'&&t[1].slice(1).some(a=>a[1]===v.name)));
+      v.again=i>0&&peers.length>1&&!apart;
     }
     return list;
   }
@@ -246,7 +250,8 @@ export function planner(doc,contract,language,{check=true}={}) {
   }
   function opening(lead,v,{test,limit}={},scope=[]) {
     const n=limit&&term(limit,scope),name=v.unique?v.noun.bare:kase(v.a,'nom');
-    return g.join(g[lead].replace(/\{a(?::(\w+))?\}/u,(_,c)=>kase(v.a,c??'nom')).replace('{bare}',name).replace('{about}',g.about?.[v.noun.g]??g.about?.m??'')
+    const again=v.again?' ('+(g.again[v.noun.g]??g.again.m)+')':'';
+    return g.join(g[lead].replace(/\{a(?::(\w+))?\}/u,(_,c)=>kase(v.a,c??'nom')+again).replace('{bare}',name+again).replace('{about}',g.about?.[v.noun.g]??g.about?.m??'')
       .replace('{test}',limit?g.numbers[test].replace('{n}',n):''));
   }
   let all=[];
@@ -431,10 +436,18 @@ export function planner(doc,contract,language,{check=true}={}) {
     x.forEach(y=>collect(y));
   }
 
+  function unsupported(x) {
+    const found=new Set();
+    (function walk(y){if(Array.isArray(y)){if(typeof y[0]==='string'&&['across','applies','sum','size'].includes(y[0]))found.add(y[0]);y.forEach(walk)}})(x);
+    return found.size?' · '+[...found].join(', ')+' has no wording yet':'';
+  }
   function provision(rule,{fluent=true,share=true}={}) {
     const heads=[],grounds=[];
-    let head;
-    for(const [i,clause] of rule.clauses.entries()) {
+    let head,guard=null;
+    // A coverage test is one more passage. It limits what the rule decides.
+    const passages=[...(rule.coverage?[{label:'coverage',witnesses:[],body:rule.coverage,guard:true}]:[]),...rule.clauses];
+    for(const clause of passages) {
+      const i=clause.guard?'coverage':'ground '+(rule.clauses.indexOf(clause)+1);
       all=people(rule,clause);cache=new Map();literals=new Map();relevant=new Set([rule.name]);sums=[];limits=[];ranged=false;
       const outer=all.filter(v=>/^[hw]/.test(v.path));
       let body;
@@ -442,7 +455,7 @@ export function planner(doc,contract,language,{check=true}={}) {
       collect(body);
       const witnesses=all.filter(v=>v.path[0]==='w'),scope=all.filter(v=>v.path[0]==='h');
       const whole=witnesses.reduceRight((b,v)=>['some',v.id,v.sort,b],body);
-      const single=rule.clauses.length===1;
+      const single=rule.clauses.length===1||clause.guard;
       const order=single?'sub':'main';
       let ps=null;
       for(const o of [{fluent,share},{fluent,share:false},{fluent:false,share:false}]) {
@@ -450,22 +463,30 @@ export function planner(doc,contract,language,{check=true}={}) {
         ps=compose(whole,scope,order,o)??compose(whole,scope,'main',o);
         if(ps)break;
       }
-      if(!ps)return {declined:'no unambiguous wording for ground '+(i+1)};
+      if(!ps)return {declined:'no unambiguous wording for '+i+unsupported(whole)};
       const h=call(['call',rule.name,scope.map(v=>['role',v.id])],false,scope,'main');
       if(h===null||head!==undefined&&h!==head)return {declined:'no single heading'};
       // The conclusion too must identify one declaration and its fields.
       current=h;
       const same=lexicon(scope,'main')?.full.get(h);
       if(same?.length!==1)return {declined:'the heading has another reading'};
-      head=h;grounds.push({label:clause.label,pieces:ps});
+      head=h;
+      const part={label:clause.label,pieces:ps,skip:witnesses.length,index:rule.clauses.indexOf(clause)};
+      if(clause.guard)guard=part;else grounds.push(part);
     }
-    return {name:rule.name,head,grounds,kind:book.rows.get(rule.name).entry?.kind??'condition',
+    return {name:rule.name,head,guard,grounds,kind:book.rows.get(rule.name).entry?.kind??'condition',
       worded:!!book.rows.get(rule.name).languages[language]};
   }
   function print(p) {
     if(p.declined)return null;
-    if(p.grounds.length===1)return g.start(p.head)+g.if+text(p.grounds[0].pieces)+'.';
-    return g.start(p.head)+g.cases+p.grounds.map((c,i)=>'\n('+(i+1)+') '+text(c.pieces)).join('')+'.';
+    return sections(p).map(s=>s.map(x=>x.pieces?text(x.pieces):x.t).join('')).join('\n');
   }
-  return {provision,print,book,text};
+  // The same words for every medium: paragraphs of plain and planned text.
+  function sections(p) {
+    const lead={t:g.start(p.head),head:true},[first]=p.grounds;
+    return [...(p.guard?[[{t:g.guard[0]},p.guard,{t:g.guard[1]}]]:[]),
+      ...(!first?[[lead,{t:g.never}]]:p.grounds.length===1?[[lead,{t:g.if},first,{t:'.'}]]:
+        [[lead,{t:g.cases}],...p.grounds.map((c,i)=>[{t:'('+(i+1)+') '},c,...(i===p.grounds.length-1?[{t:'.'}]:[])])])];
+  }
+  return {provision,print,sections,book,text,language};
 }

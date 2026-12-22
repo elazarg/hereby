@@ -11,6 +11,11 @@ and their uses. The system builds the provisions, including new combinations
 neither person wrote. Open in the book's own language. Offer translations,
 a more explicit reading and the cited source separately.
 
+[One rule, several languages](reading-design.md) proposes how the example
+reader and the register can share this work. It follows the sender of an
+item through two books, explains which choices belong in the vocabulary
+and sets out the checks for adopting a new construction.
+
 Keep language-specific choices in a vocabulary that travels with the book.
 The same rules should run if we remove every translation, including the
 one in the book's original language.

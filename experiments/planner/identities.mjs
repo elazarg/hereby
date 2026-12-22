@@ -14,7 +14,8 @@
 //    if the two must be one.
 // 3. Should it matter? That is for a person to say. DECISIONS has a line
 //    for each: KEY | apart or open | case | why. A pair that must be one is
-//    repaired in the rules, and is then no longer listed.
+//    repaired in the rules, and is then no longer listed. A KEY that
+//    starts with * speaks of a forgotten participant in every rule.
 import {existsSync,readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
@@ -43,12 +44,15 @@ export function identities(doc) {
     walk(clause.body,env,1,[]);
     return f;
   };
-  const above=f=>f?[f,...above(f.parent)]:[];
+  const chains=new Map(),above=f=>{if(!f)return [];if(!chains.has(f))chains.set(f,[f,...above(f.parent)]);return chains.get(f)};
   const under=(f,out=[])=>{
     out.push(f);
     for(const c of f.calls)if(!above(f).some(g=>g.rule.name===c.name))rules.get(c.name).clauses.forEach((_,k)=>under(open(rules.get(c.name),k,c.args,f,c),out));
     return out;
   };
+  // Two tests inside one use of a result are the business of that result,
+  // and are reported there. Otherwise every rule above would repeat them.
+  const meet=(a,b)=>{const x=above(a).at(-2),y=above(b).at(-2);return !x||x!==y};
   // The path from the top: which use, which clause, which branch of "or".
   const branches=(f,ors)=>[...(f.parent?[...branches(f.parent,f.site.ors),[f.site,f.k]]:[]),...ors];
   const together=(a,b)=>!a.some(([id,i])=>b.some(([id2,j])=>id===id2&&i!==j));
@@ -85,10 +89,12 @@ export function identities(doc) {
     const atoms=frames.flatMap(f=>f.atoms.map(a=>({...a,frame:f,path:branches(f,a.ors)})));
     const links=[],key=(a,b)=>[a.id,b.id].sort((x,y)=>x-y).join();
     const pairs=new Map();
-    for(const a of atoms)for(const b of atoms)if(a.name===b.name&&a.frame!==b.frame&&(above(b.frame).includes(a.frame)||!above(a.frame).includes(b.frame)&&a.path.length<=b.path.length)&&together(a.path,b.path))
+    // Only what this rule has in hand itself is reported here.
+    const named=Map.groupBy(atoms,a=>a.name),mine=new Set(atoms.filter(a=>a.args.some(v=>v.frame===top)));
+    for(const a of atoms)for(const b of named.get(a.name))if((mine.has(a)||mine.has(b))&&a.frame!==b.frame&&meet(a.frame,b.frame)&&(above(b.frame).includes(a.frame)||!above(a.frame).includes(b.frame)&&a.path.length<=b.path.length)&&together(a.path,b.path))
       a.args.forEach((v,i)=>{
         const w=b.args[i];
-        if(v.id===undefined||w.id===undefined||v.id===w.id||v.frame===w.frame||said(a,v)<0||said(b,w)<0)return;
+        if(v.id===undefined||w.id===undefined||v.id===w.id||v.frame===w.frame||v.frame!==top&&w.frame!==top||said(a,v)<0||said(b,w)<0)return;
         const shared=a.args.flatMap((u,j)=>j!==i&&(u.id!==undefined?u.id===b.args[j].id:u.value===b.args[j].value)?[j]:[]);
         if(!shared.length)return;
         // One of the two must be beyond the reach of the other's rule.
@@ -99,16 +105,19 @@ export function identities(doc) {
       });
     // What an assumption makes one is one for everything else as well.
     for(const p of pairs.values())if(!p.one&&!(p.v.frame!==top&&p.w.frame!==top))links.push(p);
+    const near=new Map();
+    for(const p of pairs.values())if(!p.one)for(const [x,y] of [[p.v,p.w],[p.w,p.v]]){if(!near.has(x))near.set(x,[]);near.get(x).push(y)}
     for(const {v,w,by} of links) {
       const here=v.frame===top?v:w,there=here===v?w:v;
       // Already told by the result in between.
-      if(above(there.frame).some(g=>g!==top&&g!==there.frame&&[...pairs.values()].some(p=>!p.one&&[p.v,p.w].includes(there)&&[p.v,p.w].some(u=>u.frame===g&&pairs.has(key(u,here))))))continue;
+      if(above(there.frame).some(g=>g!==top&&g!==there.frame&&near.get(there).some(u=>u.frame===g&&pairs.has(key(u,here)))))continue;
       const name=rule.name+'.'+here.name+' ~ '+there.frame.rule.name+'.'+there.name;
       const row=found.get(name)??{key:name,rule,sort:here.sort,here:here.name,there:{rule:there.frame.rule.name,name:there.name,sort:there.sort},by:new Set(),spots:[],chain:above(there.frame).map(f=>f.rule.name).reverse()};
-      by.forEach(b=>row.by.add(b));row.spots.push({k,ks:there.frame.k,path:above(there.frame).reverse().slice(1).map(f=>[f.site.name,f.k])});found.set(name,row);
+      by.forEach(b=>row.by.add(b));row.spots.push({k,ks:there.frame.k,path:above(there.frame).toReversed().slice(1).map(f=>[f.site.name,f.k])});found.set(name,row);
     }
   });
-  return [...found.values()].map(r=>({...r,record:record(doc,rules,r)}));
+  // The record is looked for only if somebody asks.
+  return [...found.values()].map(r=>{let own;return {...r,get record(){return own===undefined?own=record(doc,rules,r):own}}});
 }
 
 // --- Answers in one small record. With `join`, a forgotten participant has
@@ -134,28 +143,51 @@ export function evaluate(doc,facts,domain,join) {
     }
     throw Error('not tried: '+op);
   };
+  // An answer is the same wherever it is used, except on the way to the
+  // participant that is being held to be somebody else.
+  const memo=new Map(),chain=join?.chain;
   const ask=(name,args,at)=>{
-    const r=rules.get(name);
-    if(!r)return facts.has(name+'('+args+')');
-    return r.clauses.some(cl=>{
-      const go=(bs,env)=>{
-        if(!bs.length)return cl.body===null||holds(cl.body,env,at);
-        const [[n,s],...rest]=bs;
-        return (domain[s]??[]).some(m=>(!forced(at,n)||m===at.held.value)&&go(rest,{...env,[n]:m}));
-      };
-      return go(cl.witnesses,Object.fromEntries(r.roles.map(([n],i)=>[n,args[i]])));
-    });
+    const r=rules.get(name),fact=name+'('+args+')';
+    if(!r)return facts.has(fact);
+    const k=(chain&&at.path.length<=chain.length&&at.path.every((p,i)=>p===chain[i])?at.path.join('>')+'|'+(at.held?.value??'')+'|':'')+fact;
+    if(!memo.has(k))memo.set(k,look(r,args,at));
+    return memo.get(k);
   };
+  // Each condition is tried as soon as everybody in it is known.
+  const plans=new Map(),plan=(r,cl)=>{
+    if(!plans.has(cl)){
+      const all=x=>x[0]==='and'?x.slice(1).flatMap(all):[x],free=(x,own)=>!Array.isArray(x)?[]:isRole(x)?own.includes(x[1])?[]:[x[1]]:['some','every','count'].includes(x[0])?free(x[3],[...own,x[1]]):x.flatMap(y=>free(y,own));
+      const steps=[[],...cl.witnesses.map(()=>[])];
+      for(const x of cl.body===null?[]:all(cl.body))steps[Math.max(0,...free(x,[]).map(v=>cl.witnesses.findIndex(w=>w[0]===v)+1))].push(x);
+      plans.set(cl,steps);
+    }
+    return plans.get(cl);
+  };
+  const look=(r,args,at)=>r.clauses.some(cl=>{
+    const steps=plan(r,cl);
+    const go=(i,env)=>{
+      if(!steps[i].every(x=>holds(x,env,at)))return false;
+      if(i===cl.witnesses.length)return true;
+      const [n,s]=cl.witnesses[i];
+      return (domain[s]??[]).some(m=>(!forced(at,n)||m===at.held.value)&&go(i+1,{...env,[n]:m}));
+    };
+    return go(0,Object.fromEntries(r.roles.map(([n],i)=>[n,args[i]])));
+  });
   return {ask:(name,...args)=>ask(name,args,{path:[name]}),allowed:()=>(doc.assumptions??[]).every(a=>holds(a,{},{path:[]}))};
 }
+
+// “The person is the State”: whom a ground names.
+export const named=(x,n)=>!Array.isArray(x)?undefined:x[0]==='and'?named(x[1],n)??named(x[2],n):x[0]==='equal'&&x[1][1]===n&&x[2][0]==='value'?x[2][1]:undefined;
 
 // The rule and the result are each made true by facts of their own, about
 // different participants. What is not needed for the difference is removed.
 function record(doc,rules,row) {
-  let n=0,tried=0,best=null,budget=6000;
+  // In a large book one trial is slow, and a person has to read the pair anyway.
+  let n=0,tried=0,best=null,budget=6000;const until=Date.now()+5000,late=()=>Date.now()>until;
   const LIMIT=400,member=(name,sort,more)=>{const m=/^(תאריך|יום_נבדק|Day|Date)/u.test(sort)?String(20200101+ ++n):name+(more?++n:'');return m};
   // Ways to make a condition true, as sets of facts.
   const ways=(x,env,made,deep)=>{
+    if(late())return [];
     const [op,a,b,c]=x,val=y=>isRole(y)?env[y[1]]:String(y[1]);
     if(op==='and')return x.slice(1).reduce((all,y)=>all.flatMap(w=>ways(y,env,made,deep).map(v=>[...w,...v])).slice(0,LIMIT),[[]]);
     if(op==='or')return x.slice(1).flatMap(y=>ways(y,env,made,deep)).slice(0,LIMIT);
@@ -171,12 +203,12 @@ function record(doc,rules,row) {
     return [[]];
   };
   const values=new Map();
-  const look=(x,env)=>{if(!Array.isArray(x))return;let e=env;if(['some','every','count'].includes(x[0]))e={...env,[x[1]]:x[2]};if(x[0]==='equal'||x[0]==='compare'){const [l,r]=x[0]==='equal'?[x[1],x[2]]:[x[2],x[3]];if(isRole(l)&&r?.[0]==='value'&&e[l[1]])values.set(e[l[1]],[...new Set([...(values.get(e[l[1]])??[]),String(r[1])])])}x.forEach(y=>look(y,e))};
+  const look=(x,env)=>{if(!Array.isArray(x))return;let e=env;if(['some','every','count'].includes(x[0]))e={...env,[x[1]]:x[2]};if(x[0]==='equal'||x[0]==='compare'){const [l,r]=x[0]==='equal'?[x[1],x[2]]:[x[2],x[3]];if(isRole(l)&&r?.[0]==='value'&&/^\d+$/u.test(r[1])&&e[l[1]])values.set(e[l[1]],[...new Set([...(values.get(e[l[1]])??[]),String(r[1])])])}x.forEach(y=>look(y,e))};
   for(const r of doc.relations)for(const cl of r.clauses)look(cl.body,Object.fromEntries([...r.roles,...cl.witnesses]));
   const {rule}=row;
   for(const k of new Set(row.spots.map(s=>s.k))) {
     const cl=rule.clauses[k],made=[],env={};
-    for(const [n,s] of [...rule.roles,...cl.witnesses]){const m=rule.roles.some(([r])=>r===n)&&values.has(s)?values.get(s)[0]:member(n,s,false);made.push([s,m]);env[n]=m}
+    for(const [n,s] of [...rule.roles,...cl.witnesses]){const m=named(cl.body,n)??(rule.roles.some(([r])=>r===n)&&values.has(s)?values.get(s)[0]:member(n,s,false));made.push([s,m]);env[n]=m}
     const options=ways(cl.body,env,made,0),domain={};
     for(const [s,m] of made)(domain[s]??=[]).includes(m)||domain[s].push(m);
     for(const [s,vs] of values)for(const v of vs)(domain[s]??=[]).includes(v)||domain[s].push(v);
@@ -185,10 +217,10 @@ function record(doc,rules,row) {
     const extra=doc.inputs.flatMap(i=>i.roles.reduce((ts,[,s])=>ts.flatMap(t=>own(s).map(m=>[...t,m])),[[]]).map(t=>i.name+'('+t+')'));
     const differ=facts=>{const s=new Set(facts),a=evaluate(doc,s,domain);if(!a.allowed())return null;const x=a.ask(rule.name,...args),y=evaluate(doc,s,domain,row).ask(rule.name,...args);return x===y?null:[x,y]};
     for(const o of options.sort((a,b)=>a.length-b.length)) {
-      if(tried++>LIMIT||best&&o.length>=best.facts.length+3)break;
+      if(late()||tried++>LIMIT||best&&o.length>=best.facts.length+3)break;
       let facts=[...new Set(o)],d=differ(facts);
       // Another ground may give the same answer. One more fact can rule it out.
-      if(!d&&!best&&budget>0)for(const f of extra){if(budget--<=0)break;if(!facts.includes(f)&&(d=differ([...facts,f]))){facts=[...facts,f];break}}
+      if(!d&&!best&&budget>0)for(const f of extra){if(budget--<=0||late())break;if(!facts.includes(f)&&(d=differ([...facts,f]))){facts=[...facts,f];break}}
       if(!d)continue;
       for(const f of [...facts]){const less=facts.filter(g=>g!==f),e=differ(less);if(e){facts=less;d=e}}
       if(!best||facts.length<best.facts.length)best={facts,question:rule.name+'('+args+')',now:d[0],joined:d[1],domain};
@@ -204,15 +236,15 @@ export function decisions(text) {
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const {structure}=await import('./model/solve.mjs'),[file,decided]=process.argv.slice(2);
   const rows=identities(structure(file)),known=decided&&existsSync(decided)?decisions(readFileSync(decided,'utf8')):new Map();
-  let bad=0;
+  let bad=0,settled=0;const told=new Set();
   for(const r of rows) {
-    const d=known.get(r.key);
-    if(d&&['apart','open'].includes(d.verdict)){console.log('  '+d.verdict+'  '+r.key+' · '+d.cases.join(', ')+' · '+d.why);continue}
+    const all='*'+r.key.slice(r.key.indexOf(' ~ ')),d=known.get(r.key)??known.get(all);
+    if(d&&['apart','open'].includes(d.verdict)){settled++;if(d===known.get(all)&&told.has(all))continue;told.add(all);console.log('  '+d.verdict+'  '+r.key+' · '+d.cases.join(', ')+' · '+d.why);continue}
     bad++;
     console.log('LOST  '+r.key+'   ('+r.sort+')\n    through '+r.chain.join(' → ')+' · both stand in '+[...r.by].join(', '));
-    console.log(r.record?'    matters in '+r.record.facts.join('  ')+'\n    '+r.record.question+' is '+(r.record.now?'yes':'no')+'. If they must be one, '+(r.record.joined?'yes':'no')+'.':'    no record found in which it matters');
+    console.log(r.record?'    matters in '+r.record.facts.join('  ')+'\n    '+r.record.question+' is '+(r.record.now?'yes':'no')+'. If they must be one, '+(r.record.joined?'yes':'no')+'.':'    no record found in which it matters, in five seconds at most');
   }
-  for(const k of known.keys())if(!rows.some(r=>r.key===k)){bad++;console.log('STALE  '+k+' is decided but no longer found')}
-  console.log((bad?'FAILED  ':'ok  ')+rows.length+' participants out of sight, '+(rows.length-rows.filter(r=>!known.has(r.key)).length)+' of them decided');
+  for(const k of known.keys())if(!rows.some(r=>r.key===k||k[0]==='*'&&r.key.endsWith(k.slice(1)))){bad++;console.log('STALE  '+k+' is decided but no longer found')}
+  console.log((bad?'FAILED  ':'ok  ')+rows.length+' participants out of sight, '+settled+' of them decided');
   process.exitCode=bad?1:0;
 }

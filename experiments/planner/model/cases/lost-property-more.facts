@@ -1,3 +1,11 @@
+# The cases of lost-property-more.json, translated by an agent that saw
+# neither the expected answers nor the rules. Changed afterwards, by hand:
+#   takes     which reading the model follows
+#   q22, q23, q35, q37  the question. The first draft had no duty to give the
+#   thing to an owner who has been found, and the translator said so.
+#   q32       the day from which the hotel counts as the finder. The words
+#   “is the finder as of” had misled the translator.
+#   misses    what the model cannot tell apart, and so gets wrong
 # the value is stated without a date; it is put on the date of the question
 q01
 ask זכאי_לפדות(A,watch,F,20210810)
@@ -19,6 +27,7 @@ ask זכאי_לפדות(A,watch,המדינה,20210810)
 both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) נטל(F,watch) שווי(1000,watch,20210810) נתגלה(A,watch,20210810) דרש(A,watch,המשטרה,20210810)
 first מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) מסר(F,watch,המשטרה,20200303)
 then מצא(F,watch,20191202) הודיע_למשטרה(F,watch,20191202) בהקדם(F,watch,20191202) נודע_למשטרה(watch,20191202) מסר(F,watch,המשטרה,20191203)
+takes 1
 
 # the value is stated without a date; it is put on the date of the question
 # the record does not say in what way the sale of 1 August 2020 was made, so it is not written as made in a reasonable way
@@ -34,6 +43,7 @@ q05
 ask זכאי_לפדות(A,watch,C,20201220)
 both מיטלטלין(watch) בעלים_מקורי(A,watch) אבד(watch,A) נראה_שיצא_משליטה(watch,A) מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) נטל(F,watch) שווי(1000,watch,20201220) רכש_מאת(B,watch,F,20200801) רכש_מאת(C,watch,B,20200901) נתגלה(A,watch,20201220) דרש(A,watch,C,20201220)
 then נתן_תמורה(B,watch,F) מכירה_של(sale1,watch) מכר(F,sale1,20200801) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(1000,money1,20200801)
+takes 1
 
 # the value of 1000 held until 1 October 2020; it is written for two days in that time, 2 March and 2 July 2020
 q06
@@ -144,15 +154,15 @@ first מצא(F,watch,20200302) הודיע_למשטרה(F,watch,20200302) בהק�
 then מצא(F,watch,20200602) הודיע_למשטרה(F,watch,20200602) בהקדם(F,watch,20200602) נודע_למשטרה(watch,20200602)
 
 q22
-ask חייב_להשיב(F,money1,A,20200520)
-later חייב_להשיב(F,money1,A,20200920)
+ask חייב_להחזיר_לבעלים(F,money1,A,20200520)
+later חייב_להחזיר_לבעלים(F,money1,A,20200920)
 both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) נראה_שיצא_משליטה(goat,A) בעל_חיים(goat) מצא(F,goat,20200302) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) נטל(F,goat) שווי(1000,goat,20200401) מכירה_של(sale1,goat) בדרך_סבירה(sale1) מכר(F,sale1,20200401) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(1000,money1,20200401) רכש_מאת(B,goat,F,20200401) נתן_תמורה(B,goat,F) הודיע_מראש(F,sale1)
 first נתגלה(A,goat,20200520)
 then נתגלה(A,goat,20200920)
 lacks the question: whether F must hand the sale money over to A without payment; the nearest question is whether F must return it or promptly notify the police, and it does not mention payment
 
 q23
-ask חייב_להשיב(F,money1,A,20200520)
+ask חייב_להחזיר_לבעלים(F,money1,A,20200520)
 both מיטלטלין(white-goat) בעלים_מקורי(A,white-goat) אבד(white-goat,A) נראה_שיצא_משליטה(white-goat,A) בעל_חיים(white-goat) מצא(F,white-goat,20200302) הודיע_למשטרה(F,white-goat,20200302) בהקדם(F,white-goat,20200302) נודע_למשטרה(white-goat,20200302) נטל(F,white-goat) שווי(1000,white-goat,20200401) מכירה_של(sale1,white-goat) הודיע_מראש(F,sale1) נתגלה(A,white-goat,20200520) מיטלטלין(brown-goat) בעלים_מקורי(C,brown-goat) אבד(brown-goat,C) נראה_שיצא_משליטה(brown-goat,C) בעל_חיים(brown-goat) מצא(F,brown-goat,20200302) הודיע_למשטרה(F,brown-goat,20200302) בהקדם(F,brown-goat,20200302) נודע_למשטרה(brown-goat,20200302) נטל(F,brown-goat) שווי(1000,brown-goat,20200401) מכירה_של(sale2,brown-goat) הודיע_מראש(F,sale2) נתגלה(C,brown-goat,20200520) מיטלטלין(money1) שווי(1000,money1,20200401)
 first בדרך_סבירה(sale1) מכר(F,sale1,20200401) פדיון_המכירה(money1,sale1) רכש_מאת(B,white-goat,F,20200401) נתן_תמורה(B,white-goat,F)
 then בדרך_סבירה(sale2) מכר(F,sale2,20200401) פדיון_המכירה(money1,sale2) רכש_מאת(B,brown-goat,F,20200401) נתן_תמורה(B,brown-goat,F)
@@ -170,6 +180,7 @@ q25
 ask במקום(money1,goat,20200520)
 both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) נראה_שיצא_משליטה(goat,A) בעל_חיים(goat) מצא(F,goat,20200302) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) נטל(F,goat) שווי(1000,goat,20200401) מכירה_של(sale1,goat) בדרך_סבירה(sale1) מכר(F,sale1,20200401) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(1000,money1,20200401) רכש_מאת(B,goat,F,20200401) נתן_תמורה(B,goat,F) נתגלה(A,goat,20200520)
 then הודיע_מראש(F,sale1)
+takes 2
 
 q26
 ask בעלים_לפי_4(F,money1,20201020)
@@ -222,7 +233,7 @@ lacks in the second record, that A stored the tent with H's leave
 # the value is stated without a date; it is put on the date of the question
 # treated as a lost thing that H has found is put as H being its finder as of that day
 q32
-ask מוצא(H,a-suitcase,20200610)
+ask מוצא(H,a-suitcase,20200501)
 both מיטלטלין(a-suitcase) בעלים_מקורי(A,a-suitcase) שווי(1000,a-suitcase,20200610) הושאר(a-suitcase,hotel,20200301) מיטלטלין(c-suitcase) בעלים_מקורי(C,c-suitcase) שווי(1000,c-suitcase,20200610) הושאר(c-suitcase,hotel,20200301) מתאכסנים(hotel) בעל_המוסד(H,hotel)
 first דרש(C,c-suitcase,H,20200401)
 then דרש(A,a-suitcase,H,20200401)
@@ -243,17 +254,19 @@ ask בעלים_לפי_4(H,suitcase,20200820)
 both מיטלטלין(suitcase) בעלים_מקורי(A,suitcase) שווי(1000,suitcase,20200820) מתאכסנים(hotel) בעל_המוסד(H,hotel) הושאר(suitcase,hotel,20200301)
 first הודיע_למשטרה(H,suitcase,20200305) בהקדם(H,suitcase,20200305) נודע_למשטרה(suitcase,20200305)
 then הודיע_למשטרה(H,suitcase,20200503) בהקדם(H,suitcase,20200503) נודע_למשטרה(suitcase,20200503)
+takes 1
 
 # the value is stated without a date; it is put on the date of the question
 # the deposit is written only as a deposit, not also as leaving the thing in the hotel
 # 3 May 2020 is read as prompt, although the thing was left there earlier; the record itself does not judge it
 q35
-ask חייב_להשיב(H,a-suitcase,A,20201220)
+ask חייב_להחזיר_לבעלים(H,a-suitcase,A,20201220)
 both מיטלטלין(a-suitcase) בעלים_מקורי(A,a-suitcase) שווי(1000,a-suitcase,20201220) הופקד_עד(a-suitcase,hotel,20200301) הודיע_למשטרה(H,a-suitcase,20200503) בהקדם(H,a-suitcase,20200503) נודע_למשטרה(a-suitcase,20200503) מיטלטלין(c-suitcase) בעלים_מקורי(C,c-suitcase) שווי(1000,c-suitcase,20201220) הופקד_עד(c-suitcase,hotel,20200301) הודיע_למשטרה(H,c-suitcase,20200503) בהקדם(H,c-suitcase,20200503) נודע_למשטרה(c-suitcase,20200503) מתאכסנים(hotel) בעל_המוסד(H,hotel) נתגלה(A,a-suitcase,20201220) דרש(A,a-suitcase,H,20201220)
 first תנאי_הפקדה_אחרים(c-suitcase)
 then תנאי_הפקדה_אחרים(a-suitcase)
 lacks what the other terms say (to keep the thing for two years and to return it free of charge), and a duty to return that rests on those terms
 lacks the question: whether H must hand A's suitcase over to A without payment; the nearest question is whether H must return it or promptly notify the police, and it does not mention payment
+misses The duty to give the thing back rests on what the parties agreed, and not on this law
 
 # the value is stated without a date; it is put on the date of the question
 # the deposit is written only as a deposit, not also as leaving the thing in the hotel
@@ -262,11 +275,12 @@ ask רשאי_למכור(H,sale1,20200410)
 both מיטלטלין(suitcase) בעלים_מקורי(A,suitcase) שווי(1000,suitcase,20200410) מתאכסנים(hotel) בעל_המוסד(H,hotel) הופקד_עד(suitcase,hotel,20200301) מכירה_של(sale1,suitcase) בדרך_סבירה(sale1)
 first תנאי_הפקדה_אחרים(suitcase)
 lacks what the other terms say: A agreed that the hotel may sell the suitcase two weeks after the period of deposit and hold the money for A
+misses The right to sell rests on what the parties agreed, and not on this law
 
 # 3 May 2020 is read as prompt, although the thing was left there earlier; the record itself does not judge it
 q37
-ask חייב_להשיב(H,money1,A,20200710)
-later חייב_להשיב(H,money1,A,20201210)
+ask חייב_להחזיר_לבעלים(H,money1,A,20200710)
+later חייב_להחזיר_לבעלים(H,money1,A,20201210)
 both מיטלטלין(dog) בעלים_מקורי(A,dog) בעל_חיים(dog) שווי(900,dog,20200601) מתאכסנים(hotel) בעל_המוסד(H,hotel) הושאר(dog,hotel,20200301) הודיע_למשטרה(H,dog,20200503) בהקדם(H,dog,20200503) נודע_למשטרה(dog,20200503) מכירה_של(sale1,dog) בדרך_סבירה(sale1) הודיע_מראש(H,sale1) מכר(H,sale1,20200601) פדיון_המכירה(money1,sale1) מיטלטלין(money1) שווי(900,money1,20200601) רכש_מאת(B,dog,H,20200601) נתן_תמורה(B,dog,H)
 first נתגלה(A,dog,20200710) דרש(A,dog,H,20200710)
 then נתגלה(A,dog,20201210) דרש(A,dog,H,20201210)
@@ -346,6 +360,7 @@ q45
 ask בעלים_לפי_4(H,suitcase,20201220)
 both מיטלטלין(suitcase) בעלים_מקורי(M,suitcase) שווי(1000,suitcase,20201220) מתאכסנים(hotel) בעל_המוסד(H,hotel) הושאר(suitcase,hotel,20200301) הודיע_למשטרה(H,suitcase,20200503) בהקדם(H,suitcase,20200503) נודע_למשטרה(suitcase,20200503) אפוטרופוס_כללי(AG) מוסמך_לקבל(AG,suitcase)
 first נעלמו_עקבותיו(M)
+takes 1
 
 # the value is stated without a date; it is put on the date of the question
 # the rented room is in the house of L and is written as premises of L

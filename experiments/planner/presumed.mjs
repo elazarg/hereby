@@ -8,7 +8,7 @@
 // is left so: KEY | why.
 import {existsSync,readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {evaluate} from './identities.mjs';
+import {evaluate,named} from './identities.mjs';
 import {planner} from './planner.mjs';
 import {structure} from './model/solve.mjs';
 import {vocabulary} from './words.mjs';
@@ -19,7 +19,7 @@ export function presumed(doc,record,language='en') {
     if(!Array.isArray(x))return;
     let e=env;if(['some','every','count'].includes(x[0]))e={...env,[x[1]]:x[2]};
     const [l,r]=x[0]==='equal'?[x[1],x[2]]:x[0]==='compare'?[x[2],x[3]]:[];
-    if(l?.[0]==='role'&&r?.[0]==='value'&&e[l[1]])values.set(e[l[1]],String(r[1]));
+    if(l?.[0]==='role'&&r?.[0]==='value'&&/^\d+$/u.test(r[1])&&e[l[1]])values.set(e[l[1]],String(r[1]));
     x.forEach(y=>look(y,e));
   };
   for(const r of doc.relations)for(const c of r.clauses)look(c.body,Object.fromEntries([...r.roles,...c.witnesses]));
@@ -41,7 +41,7 @@ export function presumed(doc,record,language='en') {
     const alone={...doc,relations:doc.relations.map(r=>r===rule?{...r,clauses:[cl]}:r)};
     for(const [i,[v,s]] of own.entries())for(const [w,t] of own.slice(i+1)) {
       if(s!==t||!said.get(v)||!said.get(w)||said.get(v)===said.get(w))continue;
-      const domain={},put=(n,s,deep)=>{const m=values.get(s)??(deep?n+deep:n===w?v:n);(domain[s]??=[]).includes(m)||domain[s].push(m);return m};
+      const domain={},put=(n,s,deep)=>{const m=(deep?undefined:named(cl.body,n))??values.get(s)??(deep?n+deep:n===w?v:n);(domain[s]??=[]).includes(m)||domain[s].push(m);return m};
       const env=Object.fromEntries([...rule.roles,...cl.witnesses].map(([n,s])=>[n,put(n,s,0)])),options=ways(cl.body,env,0,put);
       for(const i of doc.inputs)for(const [,s] of i.roles)domain[s]??=['nobody'];
       // The ground must hold with these two as one, and not through others.

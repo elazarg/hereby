@@ -1,3 +1,7 @@
+# The cases of lost-property.json, translated by an agent that saw neither
+# the expected answers nor the rules. Changed afterwards, by hand:
+#   takes     which reading the model follows
+#   p17       the question, which was put the other way round
 # the value is stated without a date; the day of the find is used
 # nothing said about how the cabin looked to a finder, so nothing is written on what the circumstances suggest
 p01
@@ -88,6 +92,7 @@ first נראה_שהתייאש(O,pencil)
 
 # the value is stated without a date; the day of the find is used
 p13
+same Giving up counts only if it is because of small value, so the model has nothing to record in the second case.
 ask חייב_להשיב(F,ring,O,20200301)
 both מיטלטלין(ring) בעלים_מקורי(O,ring) זכאי_להחזיק(O,ring) אבד(ring,O) נראה_שיצא_משליטה(ring,O) שווי(3000,ring,20200301) מצא(F,ring,20200301) נטל(F,ring)
 lacks that O gave up the ring for a reason other than small value (O thought the sea had carried it away), and that F knew this (second record); the only word for giving up is tied to small value
@@ -114,7 +119,7 @@ then דרש(המשטרה,watch,F,20200310)
 
 # the value is stated without a date; the day of the find is used
 p17
-ask חייב_למסור_למשטרה(F,silver-watch,20200312)
+ask not חייב_למסור_למשטרה(F,silver-watch,20200312)
 both מיטלטלין(silver-watch) בעלים_מקורי(O,silver-watch) זכאי_להחזיק(O,silver-watch) אבד(silver-watch,O) נראה_שיצא_משליטה(silver-watch,O) שווי(3000,silver-watch,20200301) מיטלטלין(gold-watch) בעלים_מקורי(O,gold-watch) זכאי_להחזיק(O,gold-watch) אבד(gold-watch,O) נראה_שיצא_משליטה(gold-watch,O) שווי(3000,gold-watch,20200301) מצא(F,silver-watch,20200301) נטל(F,silver-watch) מצא(G,gold-watch,20200301) נטל(G,gold-watch) הודיע_למשטרה(F,silver-watch,20200302) בהקדם(F,silver-watch,20200302) נודע_למשטרה(silver-watch,20200302) הודיע_למשטרה(G,gold-watch,20200302) בהקדם(G,gold-watch,20200302) נודע_למשטרה(gold-watch,20200302)
 first דרש(המשטרה,gold-watch,G,20200310)
 then דרש(המשטרה,silver-watch,F,20200310)
@@ -126,6 +131,7 @@ ask רשאי_למסור_למשטרה(F,watch,20200305)
 both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מיטלטלין(ring) בעלים_מקורי(O,ring) זכאי_להחזיק(O,ring) אבד(ring,O) נראה_שיצא_משליטה(ring,O) שווי(3000,ring,20200301) מצא(F,watch,20200301) נטל(F,watch) מצא(F,ring,20200301) נטל(F,ring)
 first הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302)
 then הודיע_למשטרה(F,ring,20200302) בהקדם(F,ring,20200302) נודע_למשטרה(ring,20200302)
+takes 1
 
 # the value is stated without a date; the day of the find is used
 p19
@@ -133,6 +139,7 @@ ask חייב_למסור_למשטרה(F,watch,20200312)
 both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) נודע_למשטרה(watch,20200302) דרש(המשטרה,watch,F,20200310)
 first הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302)
 then הודיע_למשטרה(G,watch,20200302) בהקדם(G,watch,20200302)
+takes 1
 
 # the value is stated without a date; the day of the find is used
 p20
@@ -190,12 +197,14 @@ both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזי�
 first מצא_ברשות(F,watch,P) בעל_המוסד(P,shop) מבקרים(shop)
 then מצא_ברשות(F,watch,L) בעל_המוסד(L,shop)
 lacks the difference between owning the building (L, in both records) and holding the shop under a lease (P, in the first); the model has only "on the premises of", and here that is written for whoever holds the shop at the time of the find
+takes 2
 
 # the value is stated without a date; the day of the find is used
 p28
 ask חייב_להודיע_לבעל_הרשות(F,watch,P)
 both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) בעל_המוסד(P,shop) מבקרים(shop) מצא_ברשות(F,watch,P)
 then נטל(F,watch)
+takes 2
 
 # the value is stated without a date; the day of the find is used
 p29
@@ -203,6 +212,7 @@ ask חייב_להשיב(F,watch,O,20200320)
 both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) בעל_המוסד(P,shop) מבקרים(shop) מצא_ברשות(F,watch,P)
 first מסר(F,watch,P,20200302)
 lacks that F told P, on whose premises the watch was found, about it on 1 March 2020 (there is no word for notifying the holder of the premises)
+takes 1
 
 # the value is stated without a date; the day of the loss is used
 p30
@@ -293,6 +303,7 @@ ask בעלים_לפי_4(F,wallet,20200901)
 both מיטלטלין(wallet) בעלים_מקורי(O,wallet) זכאי_להחזיק(O,wallet) אבד(wallet,O) נראה_שיצא_משליטה(wallet,O) שווי(3000,wallet,20200301) מצא(F,wallet,20200301) נטל(F,wallet) הודיע_למשטרה(F,wallet,20200302) בהקדם(F,wallet,20200302) נודע_למשטרה(wallet,20200302)
 first נתגלה(O,wallet,20200302)
 lacks the difference between the identity of the owner being known from a name and address in the wallet, with nobody contacting O and O not coming forward, and the owner being discovered; it is written here as a discovery of the owner
+takes 1
 
 # the value is stated without a date; the day of the find is used
 p42
@@ -363,6 +374,7 @@ ask בעלים_לפי_4(המדינה,watch,20201001)
 both מיטלטלין(watch) בעלים_מקורי(O,watch) זכאי_להחזיק(O,watch) אבד(watch,O) נראה_שיצא_משליטה(watch,O) שווי(3000,watch,20200301) מצא(F,watch,20200301) נטל(F,watch) הודיע_למשטרה(F,watch,20200302) בהקדם(F,watch,20200302) נודע_למשטרה(watch,20200302) מסר(F,watch,המשטרה,20200303) דרש(F,watch,המשטרה,20200610)
 then דרש(F,watch,המשטרה,20200810)
 lacks that the request of 10 June 2020 was made in advance, for F to be given the watch only once the waiting period was over; it is written as a plain demand on 10 June
+takes 1
 
 # the value is stated without a date; the day of the find is used
 p52

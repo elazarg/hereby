@@ -15,16 +15,16 @@ value עניין בעלות | he הבעלות | en ownership
 value עניין מכירה | he המכירה | en sale
 value עניין פדיון | he הפדיון | en redemption
 value עניין הזנחה | he ההזנחה | en abandonment
-role בעל 1 | he הבעלים; בעלים; בעלים; m | en the owner; an owner; owner
-role מוצא 1 | he המוצא; מוצא; מוצא; m | en the finder; a finder; finder
 role עליו_להשיב 1 | he המוצא; מוצא; מוצא; m | en the finder; a finder; finder
 role עליו_להשיב 3 | he הבעלים; בעלים; בעלים; m | en the owner; an owner; owner
-role המוצא_זכה 1 | he המוצא; מוצא; מוצא; m | en the finder; a finder; finder
 role הוזנח 2 | he בעל המקום; בעל מקום; בעל מקום; m | en the proprietor; a proprietor; proprietor
 role בעל_המוסד 1 | he בעל המקום; בעל מקום; בעל מקום; m | en the proprietor; a proprietor; proprietor
 role מצא_ברשות 3 | he בעל הרשות; בעל רשות; בעל רשות; m | en the occupier; an occupier; occupier
 role זכה 1 | he הזוכה; זוכה; זוכה; m | en the acquirer; an acquirer; acquirer
-role זכאי_לפדות 1 | he הבעלים; בעלים; בעלים; m | en the owner; an owner; owner
+role זכאי_לפדות 1 | he הבעלים הקודם; בעלים קודם; בעלים קודם; m | en the former owner; a former owner; former owner
+role מכירה_לפי_6 2 | he המוכר; מוכר; מוכר; m | en the seller; a seller; seller
+role חייב_להחזיר_לבעלים 3 | he הבעלים; בעלים; בעלים; m | en the owner; an owner; owner
+role חייב_להשיב 3 | he הבעלים; בעלים; בעלים; m | en the owner; an owner; owner
 say מיטלטלין | state | subject 1 | he הוא מיטלטלין; אינו מיטלטלין | en is movable; is not movable
 say בעלים_מקורי | state | subject 1 | he הוא הבעלים המקורי של {2}; אינו הבעלים המקורי של {2} | en is the original owner of {2}; is not the original owner of {2}
 say זכאי_להחזיק | state | subject 1 | he זכאי להחזיק ב־{2}; אינו זכאי להחזיק ב־{2} | en is entitled to hold {2}; is not entitled to hold {2}
@@ -60,7 +60,7 @@ say מתאכסנים | state | subject 0 | he אנשים מתאכסנים ב־{1
 say מאושפזים | state | subject 0 | he אנשים מאושפזים ב־{1}; אנשים אינם מאושפזים ב־{1} | en people are hospitalized in {1}; people are not hospitalized in {1}
 say מבקרים | state | subject 0 | he אנשים מבקרים ב־{1}; אנשים אינם מבקרים ב־{1} | en people visit {1}; people do not visit {1}
 say מקום_כיוצא_באלה | state | subject 1 | he דומה למקום שבו מתאכסנים, מאושפזים או מבקרים אנשים; אינו דומה למקום שבו מתאכסנים, מאושפזים או מבקרים אנשים | en is similar to a place where people lodge, are hospitalized or visit; is not similar to a place where people lodge, are hospitalized or visit
-say בעל_המוסד | state | subject 1 | he הוא הבעלים של {2}; אינו הבעלים של {2} | en is the proprietor of {2}; is not the proprietor of {2}
+say בעל_המוסד | state | subject 1 | he הוא הבעלים של {2}; אינו הבעלים של {2} | en owns {2}; does not own {2}
 say הושאר | event | subject 1 | he הושאר ב־{2} ב־{3}; לא הושאר ב־{2} ב־{3} | en was left in {2} on {3}; was not left in {2} on {3}
 say הופקד_עד | event | subject 1 | he הופקד ב־{2} לתקופה שהסתיימה ב־{3}; לא הופקד ב־{2} לתקופה שהסתיימה ב־{3} | en was deposited in {2} for a period that ended on {3}; was not deposited in {2} for a period that ended on {3}
 say תנאי_הפקדה_אחרים | state | subject 0 | he תנאי ההפקדה של {1} קובעים אחרת; תנאי ההפקדה של {1} אינם קובעים אחרת | en the terms on which {1} was deposited provide otherwise; the terms on which {1} was deposited do not provide otherwise
@@ -72,10 +72,10 @@ say מוסמך_לקבל | state | subject 1 | he מוסמך לקבל לידיו 
 say קיבל_לידו | event | subject 1 | he קיבל לידיו את {2}; לא קיבל לידיו את {2} | en took charge of {2}; did not take charge of {2}
 say בעל | definition | subject 1 | he בעל של {2}; אדם; ; m | en an owner of {2}; a person | quote לרבות מי שזכאי להחזיק בה
 say מוסד_לביקור | term | subject 1 | he מוסד לפי סעיף 7(א); מקום; ; m | en an institution under section 7(a); a place
-say הוזנח | state | subject 1 | he נחשב לנכס שהוזנח אצל {2} מ{3}; אינו נחשב לנכס שהוזנח אצל {2} מ{3} | en is abandoned with {2} as of {3}; is not abandoned with {2} as of {3}
+say הוזנח | event | subject 1 | he נעשה לנכס שהוזנח אצל {2} ב־{3}; לא נעשה לנכס שהוזנח אצל {2} ב־{3} | en became abandoned with {2} on {3}; did not become abandoned with {2} on {3}
 say אבידה | definition | subject 1 | he אבידה; נכס; ; f | en lost property; property | quote מיטלטלין שאבדו לבעליהם
 say נכס_של_נעדר | term | subject 1 | he נכס של נעדר; נכס; ; m | en the property of an absent person; property
-say מוצא | state | subject 1 | he הוא המוצא של {2} מ{3}; אינו המוצא של {2} מ{3} | en is the finder of {2} as of {3}; is not the finder of {2} as of {3}
+say מוצא | event | subject 1 | he נחשב למי שמצא את {2} ב־{3}; אינו נחשב למי שמצא את {2} ב־{3} | en counts as having found {2} on {3}; does not count as having found {2} on {3}
 say עליו_להשיב | state | subject 1 | he חייב כלפי {3} לפי סעיף 2(א) בשל {2}; אינו חייב כלפי {3} לפי סעיף 2(א) בשל {2} | en is bound to {3} by section 2(a) in respect of {2}; is not bound to {3} by section 2(a) in respect of {2}
 say לא_נענה_למשטרה | state | subject 1 | he לא נענה לדרישת המשטרה למסור לה את {2}; נענה לכל דרישה של המשטרה למסור לה את {2} | en failed to meet a demand by the police for {2}; did not fail to meet a demand by the police for {2}
 say קיים_את_סעיף_2 | state | subject 1 | he קיים את הוראות סעיף 2 לגבי {2}; לא קיים את הוראות סעיף 2 לגבי {2} | en complied with section 2 in respect of {2}; did not comply with section 2 in respect of {2}
@@ -90,10 +90,23 @@ say רשאי_למכור | permission | context 3 | subject 1 | he לבצע את 
 say נמכר | state | subject 1 | he נמכר לפי סעיף 6 ב{2} ב־{3}; לא נמכר לפי סעיף 6 ב{2} ב־{3} | en was sold under section 6 through {2} on {3}; was not sold under section 6 through {2} on {3}
 say במקום | state | subject 1 | he עומד במקומו של {2} ב־{3}; אינו עומד במקומו של {2} ב־{3} | en stands for {2} on {3}; does not stand for {2} on {3}
 say חייב_להשיב | obligation | context 4 | subject 1 | he להשיב את {2} ל־{3} או להודיע עליו בהקדם למשטרה | en return {2} to {3} or promptly notify the police of it | quote חייב להשיבה לבעלה או להודיע עליה בהקדם למשטרה
-say רשאי_למסור_למשטרה | permission | context 3 | subject 1 | he למסור את {2} למשטרה | en hand {2} over to the police | quote רשאי הוא למסור לה את האבידה
-say חייב_למסור_למשטרה | obligation | context 3 | subject 1 | he למסור את {2} למשטרה | en hand {2} over to the police | quote חייב לעשות כן אם היא דרשה זאת ממנו
+say רשאי_למסור_למשטרה | permission | context 3 | subject 1 | he למסור את {2} למשטרה | en hand {2} in to the police | quote רשאי הוא למסור לה את האבידה
+say חייב_למסור_למשטרה | obligation | context 3 | subject 1 | he למסור את {2} למשטרה | en hand {2} in to the police | quote חייב לעשות כן אם היא דרשה זאת ממנו
 say חייב_להודיע_לבעל_הרשות | obligation | subject 1 | he להודיע ל־{3} על {2} | en notify {3} of {2} | quote חייב להודיע עליה לבעל הרשות
 say חייב_למסור_לבעל_הרשות | obligation | context 4 | subject 1 | he למסור את {2} ל־{3} | en hand {2} over to {3} | quote ולמסרה לו לפי דרישתו
 say בעלים_לפי_4 | state | context 3 | subject 0 | he {2} שייך ל־{1} לפי סעיף 4; {2} אינו שייך ל־{1} לפי סעיף 4 | en {2} belongs to {1} under section 4; {2} does not belong to {1} under section 4
 say זכאי_לפדות | entitlement | context 4 | subject 1 | he לפדות את {2} מאת {3} תמורת שוויו בזמן הפדיון | en redeem {2} from {3} for its value at the time of redemption | quote זכאי בעלה הקודם, תוך שנה לאחר הזכיה, לפדותה מהזוכה
 say מחיר_הפדיון | state | subject 1 | he הוא מחיר הפדיון של {2} ב־{3}; אינו מחיר הפדיון של {2} ב־{3} | en is the price of redeeming {2} on {3}; is not the price of redeeming {2} on {3}
+say הודיע_בזמן | event | context 3 | subject 1 | he כבר הודיע למשטרה בהקדם על {2}; עדיין לא הודיע למשטרה בהקדם על {2} | en has already promptly notified the police of {2}; has not yet promptly notified the police of {2}
+say מכירה_לפי_6 | state | context 3 | subject 1 | he מותרת ל־{2} לפי סעיף 6; אינה מותרת ל־{2} לפי סעיף 6 | en is allowed to {2} by section 6; is not allowed to {2} by section 6
+say האבידה_נדרשה | event | subject 1 | he נדרש, הוא או הפדיון שלו, מ{3} בידי {2} ב־{4}; לא נדרש, לא הוא ולא הפדיון שלו, מ{3} בידי {2} ב־{4} | en was demanded, itself or its proceeds, from {3} by {2} on {4}; was not demanded, neither itself nor its proceeds, from {3} by {2} on {4}
+say האבידה_נמסרה | event | subject 1 | he נמסר, הוא או הפדיון שלו, בידי {2} ל־{3} ב־{4}; לא נמסר, לא הוא ולא הפדיון שלו, בידי {2} ל־{3} ב־{4} | en was handed over, itself or its proceeds, by {2} to {3} on {4}; was not handed over, neither itself nor its proceeds, by {2} to {3} on {4}
+say נודע_לראשונה | state | subject 1 | he הוא המועד שבו נודע למשטרה לראשונה על מציאת {2}; אינו המועד שבו נודע למשטרה לראשונה על מציאת {2} | en is the date on which the police first knew of the finding of {2}; is not the date on which the police first knew of the finding of {2}
+say סעיף_4_חל | applicability | subject 0 | he סעיף 4 חל על {1}; סעיף 4 אינו חל על {1} | en section 4 applies to {1}; section 4 does not apply to {1}
+say כבר_עבר | event | context 2 | subject 1 | he כבר עבר לבעלים חדש לפי סעיף 4; עדיין לא עבר לבעלים חדש לפי סעיף 4 | en has already passed to a new owner under section 4; has not yet passed to a new owner under section 4
+say הושב | event | context 2 | subject 1 | he כבר הושב לבעלים; עדיין לא הושב לבעלים | en has already been returned to an owner; has not yet been returned to an owner
+say חייב_להחזיר_לבעלים | obligation | context 4 | subject 1 | he למסור את {2} לבעליו, {3} | en give {2} back to {3} | quote חייב להשיבה לבעלה
+say זכה_עד | event | context 3 | subject 0 | he {2} כבר עבר ל־{1} לפי סעיף 4; {2} עדיין לא עבר ל־{1} לפי סעיף 4 | en {2} has already passed to {1} under section 4; {2} has not yet passed to {1} under section 4
+say נתון_לפדיון | state | context 4 | subject 2 | he נמצא בידי {1} מכוח הזכייה של {3}; אינו נמצא בידי {1} מכוח הזכייה של {3} | en is with {1} through the acquisition by {3}; is not with {1} through the acquisition by {3}
+say שנת_הפדיון | state | context 4 | subject 0 | he {1} עבר ל־{2} לפי סעיף 4 ב־{3} ועדיין לא עברה שנה; אין זה נכון ש{1} עבר ל־{2} לפי סעיף 4 ב־{3} ועדיין לא עברה שנה | en {1} passed to {2} under section 4 on {3}, less than a year ago; it is not the case that {1} passed to {2} under section 4 on {3}, less than a year ago
+say השתנה_מאז | event | context 3 | subject 0 | he חל ב־{1} שינוי של ממש מאז {2}; לא חל ב־{1} שינוי של ממש מאז {2} | en a substantial change has occurred in {1} since {2}; no substantial change has occurred in {1} since {2}

@@ -1,0 +1,45 @@
+# Participants that a rule loses sight of, and whether they must be one.
+#   KEY | apart or open | cases | why
+# Checked by identities.mjs. A line that starts with * is about whom a
+# result forgets, in every rule that uses it. The 180 pairs of this law
+# were read in these groups and not one by one.
+#
+# People
+* ~ אבידה.ב | apart | p04 | A thing is lost to one person, and another may be entitled to it as well.
+* ~ נכס_של_נעדר.ב | open | - | A thing of two owners, one of them missing. Section 8 does not say what the other is owed.
+* ~ אבידה.ג | apart | q27 | The proprietor of the place where the thing was left. Somebody else may find it later.
+* ~ מוצא.א | apart | p39 | Whoever handed the thing to the owner of the premises, who takes their place.
+* ~ מכירה_לפי_6.א | apart | q16 | The finder who handed the thing to the police, who then sell it.
+* ~ המשטרה_ידעה.א | apart | p43 | The police can learn of the find from anybody.
+* ~ תחילת_התקופה.ב | apart | p32 | If the finder owes the duty to any owner, the period starts with the notice.
+* ~ נתגלה_לפני.ב | open | - | A thing of two owners. If one turns up in time, the finder gets nothing, and the other is safe too. The statute speaks of one owner.
+* ~ נתגלה_לפני.מ | apart | - | Whoever gave the thing to an owner, finder or not.
+* ~ הושב.ש | open | - | A thing of two owners. Giving it to one ends the duty to both. The statute speaks of one owner.
+* ~ המדינה_זכתה.א | apart | p46 | The State becomes owner only if no finder complied, whoever that was.
+* ~ המדינה_זכתה.מ | apart | p48 | The finder through whom the State became owner.
+* ~ כבר_עבר.ז | apart | p39 | Once anybody has become owner, nobody owes the thing any more.
+# Things
+* ~ האבידה_נדרשה.ק | apart | q26 | What was asked for is the thing or its proceeds.
+* ~ האבידה_נמסרה.ק | apart | q26 | The same for what was handed over.
+* ~ זכה_עד.נ | apart | q24 | The proceeds of one sale belong to one thing.
+* ~ רשאי_למסור_למשטרה.נ | apart | q26 | The same.
+# Dates. Each is a day of its own, and the rules compare them where the statute does.
+* ~ אבידה.ת | apart | q27 | The day on which the thing counts as abandoned.
+* ~ הוזנח.ה | apart | q27 | The day on which it was left.
+* ~ הושב.י | apart | p06 | The day on which it was given back.
+* ~ מכירה_לפי_6.ה | apart | q12 | The day on which the seller found it.
+* ~ מכירה_לפי_6.י | apart | q16 | The day on which the police got it or asked for it.
+* ~ לא_נענה_למשטרה.ד | apart | p36 | The day of the demand.
+* ~ לא_נענה_למשטרה.י | apart | p36 | The day of the notice.
+* ~ עליו_להשיב.ת | apart | p31 | The day of the find.
+* ~ קיים_את_סעיף_2.ת | apart | p31 | The same.
+* ~ קיים_את_סעיף_2.י | open | - | The prompt notice need not be the first one. An earlier notice that was not prompt would be odd.
+* ~ המוצא_זכה.ה | apart | p31 | The day on which the four months start.
+* ~ המוצא_זכה.ת | apart | p31 | The day of the find.
+* ~ המדינה_זכתה.ה | apart | p44 | The day on which the police learned of it.
+* ~ המדינה_זכתה.ת | apart | p44 | The day of the find.
+* ~ המדינה_זכתה.י | apart | p48 | The day on which the police got the thing.
+* ~ כבר_עבר.ס | apart | p39 | The day on which somebody became owner.
+* ~ זכה_עד.ס | apart | q10 | The same.
+* ~ נתגלה_לפני.י | apart | p33 | The day on which an owner turned up.
+* ~ נתון_לפדיון.י | apart | q04 | The day of the present.

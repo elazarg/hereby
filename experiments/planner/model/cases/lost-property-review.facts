@@ -1,7 +1,10 @@
 # Not independent. A reader compared the finished rules with the statute and
 # listed what they get wrong. Each point became a pair here, and the keeper of
 # the model wrote both the pair and these facts. v17 to v23 came after the
-# repair, for conditions that it had added.
+# repair, for conditions that it had
+# added, v24 to v29 from a second reader,
+# v30 to v36 for conditions of the second repair, and v37 and v38 from
+# the second reader again. Those two still fail.
 
 v01
 ask חייב_להשיב(H,bicycle,O,20200120)
@@ -129,3 +132,89 @@ v23
 ask חייב_למסור_לבעל_הרשות(F,goat,R,20200120)
 both מיטלטלין(goat) בעלים_מקורי(O,goat) אבד(goat,O) מצא(F,goat,20200101) נטל(F,goat) בעל_חיים(goat) מצא_ברשות(F,goat,R) הודיע_למשטרה(F,goat,20200102) בהקדם(F,goat,20200102) נודע_למשטרה(goat,20200102) דרש(R,goat,F,20200105)
 first מכירה_של(sale,goat) הודיע_מראש(F,sale) בדרך_סבירה(sale) מכר(F,sale,20200110) פדיון_המכירה(money,sale) מיטלטלין(money)
+
+v24
+ask מוצא(H,suitcase,20200830)
+both מיטלטלין(suitcase) בעלים_מקורי(O,suitcase) בעל_המוסד(H,hotel) מתאכסנים(hotel) הופקד_עד(suitcase,hotel,20200630)
+first מסר(H,suitcase,O,20200615)
+
+v25
+ask המדינה_זכתה(watch,20200702)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) אבד(watch,O) מצא(F,watch,20200101) נטל(F,watch) הודיע_למשטרה(F,watch,20200102) בהקדם(F,watch,20200102) נודע_למשטרה(watch,20200102) מסר(F,watch,המשטרה,20200105)
+first מסר(המשטרה,watch,F,20200201)
+
+v26
+ask חייב_להחזיר_לבעלים(F,watch,O,20200305)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) אבד(watch,O) מצא(F,watch,20200101) נטל(F,watch) הודיע_למשטרה(F,watch,20200102) בהקדם(F,watch,20200102) נודע_למשטרה(watch,20200102) מסר(F,watch,המשטרה,20200105) נתגלה(O,watch,20200301)
+first מסר(המשטרה,watch,F,20200201)
+
+v27
+ask חייב_למסור_לבעל_הרשות(F,watch,R,20200520)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) אבד(watch,O) מצא(F,watch,20200101) נטל(F,watch) מצא_ברשות(F,watch,R) הודיע_למשטרה(F,watch,20200102) בהקדם(F,watch,20200102) נודע_למשטרה(watch,20200102)
+first דרש(R,watch,F,20200510)
+then דרש(R,watch,F,20200210) נתגלה(O,watch,20200301)
+
+v28
+ask המוצא_זכה(H,umbrella,20200502)
+both מיטלטלין(umbrella) בעלים_מקורי(O,umbrella) בעל_המוסד(H,hotel) מתאכסנים(hotel) הושאר(umbrella,hotel,20200101) הודיע_למשטרה(H,umbrella,20200102) בהקדם(H,umbrella,20200102) נודע_למשטרה(umbrella,20200102)
+first נתגלה(O,umbrella,20200201)
+
+v29
+ask חייב_למסור_לבעל_הרשות(O,ring,R,20200110)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O)
+first מצא(O,ring,20200105) נטל(O,ring) מצא_ברשות(O,ring,R) דרש(R,ring,O,20200106)
+then מצא(F,ring,20200105) נטל(F,ring) מצא_ברשות(F,ring,R) דרש(R,ring,F,20200106)
+later חייב_למסור_לבעל_הרשות(F,ring,R,20200110)
+
+v30
+ask חייב_למסור_לבעל_הרשות(F,watch,R,20200110)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) אבד(watch,O) מצא(F,watch,20200101) נטל(F,watch) מצא_ברשות(F,watch,R) הודיע_למשטרה(F,watch,20200102) בהקדם(F,watch,20200102) נודע_למשטרה(watch,20200102) דרש(R,watch,F,20200106)
+first מסר(F,watch,המשטרה,20200103)
+
+v31
+ask חייב_למסור_לבעל_הרשות(F,money,R,20200120)
+both מיטלטלין(goat) בעלים_מקורי(O,goat) אבד(goat,O) מצא(F,goat,20200101) נטל(F,goat) בעל_חיים(goat) מצא_ברשות(F,goat,R) הודיע_למשטרה(F,goat,20200102) בהקדם(F,goat,20200102) נודע_למשטרה(goat,20200102) מכירה_של(sale,goat) הודיע_מראש(F,sale) בדרך_סבירה(sale) מכר(F,sale,20200110) פדיון_המכירה(money,sale) מיטלטלין(money) דרש(R,money,F,20200115)
+first מסר(F,money,R,20200117)
+
+v32
+ask המדינה_זכתה(watch,20200702)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) אבד(watch,O) מצא(F,watch,20200101) נטל(F,watch) הודיע_למשטרה(F,watch,20200102) בהקדם(F,watch,20200102) נודע_למשטרה(watch,20200102)
+first מסר(F,watch,המשטרה,20200601)
+then מסר(F,watch,המשטרה,20200105)
+
+v33
+ask המדינה_זכתה(watch,20200702)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) אבד(watch,O) מצא(F,watch,20200101) נטל(F,watch) הודיע_למשטרה(F,watch,20200102) בהקדם(F,watch,20200102) נודע_למשטרה(watch,20200102) מסר(F,watch,המשטרה,20200105)
+first מסר(המשטרה,watch,F,20200601)
+then מסר(המשטרה,watch,F,20200901)
+
+v34
+ask חייב_להחזיר_לבעלים(F,watch,O,20200305)
+both מיטלטלין(watch) בעלים_מקורי(O,watch) אבד(watch,O) מצא(F,watch,20200101) נטל(F,watch) הודיע_למשטרה(F,watch,20200102) בהקדם(F,watch,20200102) נודע_למשטרה(watch,20200102) מסר(F,watch,המשטרה,20200105) נתגלה(O,watch,20200301)
+first מסר(המשטרה,watch,F,20200401)
+then מסר(המשטרה,watch,F,20200201)
+
+v35
+ask מוצא(H,umbrella,20200301)
+both מיטלטלין(umbrella) בעלים_מקורי(O,umbrella) בעל_המוסד(H,hotel) מתאכסנים(hotel) הושאר(umbrella,hotel,20200101)
+first מסר(H,umbrella,O,20190601)
+then מסר(H,umbrella,O,20200108)
+
+v36
+ask חייב_להודיע_לבעל_הרשות(O,ring,R)
+both מיטלטלין(ring) בעלים_מקורי(O,ring) אבד(ring,O)
+first מצא(O,ring,20200105) נטל(O,ring) מצא_ברשות(O,ring,R)
+then מצא(F,ring,20200105) נטל(F,ring) מצא_ברשות(F,ring,R)
+later חייב_להודיע_לבעל_הרשות(F,ring,R)
+
+v37
+ask מכירה_לפי_6(sale,F,20200620)
+misses Known and not repaired: section 6 does not ask whether the State has become the owner
+both מיטלטלין(goat) בעלים_מקורי(O,goat) אבד(goat,O) מצא(F,goat,20200101) נטל(F,goat) בעל_חיים(goat) הודיע_למשטרה(F,goat,20200201) נודע_למשטרה(goat,20200201) מכירה_של(sale,goat) הודיע_מראש(F,sale) בדרך_סבירה(sale)
+later מכירה_לפי_6(sale,F,20200310)
+
+v38
+ask בעלים_לפי_4(F,money,20200505)
+misses Known and not repaired: handing over the proceeds does not make the occupier a finder
+both מיטלטלין(goat) בעלים_מקורי(O,goat) אבד(goat,O) מצא(F,goat,20200101) נטל(F,goat) בעל_חיים(goat) מצא_ברשות(F,goat,R) הודיע_למשטרה(F,goat,20200102) בהקדם(F,goat,20200102) נודע_למשטרה(goat,20200102) מכירה_של(sale,goat) הודיע_מראש(F,sale) בדרך_סבירה(sale) מכר(F,sale,20200110) פדיון_המכירה(money,sale) מיטלטלין(money) דרש(R,money,F,20200115)
+first מסר(F,money,R,20200117)

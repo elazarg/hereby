@@ -47,3 +47,8 @@
 לא_נענה_למשטרה · condition י ≤ ת | A demand before any notice.
 קיים_את_סעיף_2 · condition ה ≤ ת | A notice cannot come before the find.
 חייב_למסור_לבעל_הרשות · condition מצא(מ,נ,ה) | Only the day of the find is taken from it.
+המדינה_זכתה (1) · condition נמצא_לראשונה(מ,נ,ת,ד) | Without a find there is nothing that the police could have learned of.
+המדינה_זכתה (1) · condition not נתגלה_לפני(נ,ד,ס) | An owner who turns up is within both periods in every case. The two differ only if the police learned of the find on another day.
+המדינה_זכתה (1) · condition not נתגלה_לפני(נ,ה,ס) | The same.
+נמצא_לראשונה (1) · condition ד = ת | Another day would only let an owner who turned up earlier count, and no case has one.
+נמצא_אצל_המשטרה · condition ח ≥ י | The police give a thing back before they get it. Matters if it had been with them before.

@@ -56,6 +56,7 @@ No lawyer has checked them.
 | A duty to return or notify that never ended, even after prompt notice | The cases from the statute (`p07` to `p09`) |
 | Another statute's rules on returning things ended the duty to hand a thing to the police, and not the permission it rests on | The comparison with the published rules. No case asked, and `unused.mjs` can only take out a condition that is there. |
 | A hotel could be the finder of its own suitcase, and a finder who had given the thing back could become its owner | `presumed.mjs` |
+| A dozen duties that never ended, and events that counted although they came too early or too late | A reader who compared the rules with the statute. 187 pairs of cases had not shown one of them. |
 | “3,000 random records” were about 300, over and over, because the random numbers repeated | One seed gave 55 differences that were all alike |
 | A share of the parts that does not exist was reported as fully tested | Adding up the shares |
 
@@ -89,4 +90,9 @@ No lawyer has checked them.
 9. Write down what the book assumes with `assume`, and nowhere else. The
    sentences then show it, and the engine refuses a record against it.
 10. Have somebody who has not seen your notes compare the rules with the
-   statute.
+   statute, clause by clause, and again after a repair. Do not leave it to
+   the end: in the third law this found more than all the cases. Turn each
+   point into a pair of cases before repairing it.
+11. For every duty, ask what ends it. For every event, ask whether it still
+   counts if it comes before the find, after the return, or after the day
+   in question.

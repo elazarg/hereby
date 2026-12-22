@@ -87,9 +87,10 @@ to the police and kept the permission. No case had asked.
 ## What a reader found
 
 Then an agent that had seen neither the cases nor our notes compared the rules
-with the statute, clause by clause. It listed 21 points, 15 of them as clear.
-We wrote a pair of cases for 16 of the points (`cases/lost-property-review.json`)
-and ran them. **The rules got none of the 16 right.**
+with the statute, clause by clause. It listed 22 points, 16 of them as clear.
+We wrote 16 pairs for 15 of the clear ones (`v01` to `v16` in
+`cases/lost-property-review.json`) and ran them. **The rules got none of the 16
+right.**
 
 At that moment they gave the expected answers in 183 of 187 pairs, and agreed
 with the published rules on 99,000 answers.
@@ -105,3 +106,50 @@ Nearly all of the 16 are about the order of events:
 The writers of the cases changed one fact at a time and kept the order of events
 natural. Two people and two things were in their brief. Two orders of the same
 events were not.
+
+**The repair.** A finder is now a finder from one day and can stop being one, and
+compliance with section 2 is judged as of a day. All 16 pairs then came out
+right, and no other answer changed except the reading of `r17`.
+
+**A second reader**, who was not told of the first, compared the repaired rules
+with the statute. It had 12 points: six clear, three clear but far-fetched,
+and three arguable. We repaired five of them (`v24` to `v29`, all wrong before). A
+third reader would probably find something too. The finds were fewer and
+rarer the second time, and that is all we can say.
+
+**What is still wrong.** In the first two, whether a sale is lawful depends on
+who owns the thing, and who owns the proceeds depends on whether the sale was
+lawful. That is no circle, because each looks only at earlier days, and the
+engine accepts the first repair. `tables.mjs`, which also works out the
+calendar for the cases, finds all days before it compares them, and takes it
+for a circle. So these two wait (`v37`, `v38`).
+
+* A finder may still sell the thing under section 6 after the State has become
+  its owner.
+* The owner of the premises who is handed the proceeds, and not the thing, does
+  not take the finder's place.
+* That the Administrator General took charge of an absent person's property has
+  no date.
+* If the police first ask for the thing in the few days between the end of the
+  two periods, and the finder refuses, nobody becomes its owner.
+
+## What the experiment says
+
+* **The grammar carried over.** Every rule could be printed in both languages without
+  a new construction. Many of the sentences are hard to read, because
+  the rule that money from a sale stands for the thing appears in each of them.
+* **The way of modelling carried over in part.** No rule confused two people or two
+  things. The order of events was wrong in about a dozen places.
+* **Cases from the statute were not enough.** 187 pairs, 100 of them written
+  before there were any rules, left 15 clear faults standing. A case tests what its writer thought of. Agreement with older rules
+  shows nothing where those rules cannot tell the situations apart.
+* **Reading the rules against the text found the most.** It also took less work
+  than one round of writing and translating cases. It should come before the cases are counted, and again after each repair.
+* **The tools did not scale at first.** The search for lost participants, the
+  engine and our own evaluator all had to be changed or helped for a law with
+  46 definitions. The engine is still too small for a few records, and those are named
+  when the cases are run.
+
+At the end: 219 of 225 pairs, with 38 of the pairs written after reading the
+rules. 274 of the 311 parts are tested. Nobody with legal training has checked
+any of this.

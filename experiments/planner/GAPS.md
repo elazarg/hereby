@@ -128,3 +128,13 @@ The Restoration of Lost Property Law (`model/UNSEEN.md`) raised these.
 One duty in that model is an inference. An owner who turns up may have the
 thing back even if the police were told in time. The section says only
 “return it or notify the police”.
+
+Its readers also raised these, and the rules were left as they are.
+
+* Somebody who got the thing as a gift and passed it on can still be made to
+  give it up for its value.
+* For an owner of premises who had no duty to notify, the four months start when
+  they got the thing, and not when it was first found.
+* A late notice followed by handing the thing to the police does not end the
+  duty to return or notify.
+* `model/UNSEEN.md` lists four points in which the rules are still wrong.

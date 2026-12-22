@@ -35,16 +35,22 @@ Three lines in these files are about the answers:
 * `same WHY`: both sides have one record. The model cannot see the
   difference, and the expected answer is the same anyway.
 * `misses WHY`: the model cannot express the difference and gives a wrong
-  answer. It is not counted as right. There are seven. `b77` and `b103`
+  answer. It is not counted as right. There are nine. `b77` and `b103`
   turn on an amount, and `b105` on what another law is about. `q35` and
   `q36` turn on a contract, `r40b` on the law of sale, and `s14` on the thing
-  for which some money stands.
+  for which some money stands. `v37` and `v38` are mistakes that we know of
+  and have not repaired.
 
 `lost-property*.json` belong to the [unseen law](../UNSEEN.md). The first two
 files were written before its rules, `-parts` and `-last` after them, from a
 list of situations. Every `.facts` file was translated by an agent that saw
 neither the rules nor the expected answers, and was scored before anything
 was changed.
+
+`lost-property-review.json` is different. Its pairs were written by whoever
+keeps the model, from the reports of two readers who had seen the rules. They
+keep repaired mistakes from coming back, and are no evidence that the rules
+are right.
 
 Two more words can stand in these files. `lacks WHAT` is the translator's note
 on something in the record that the model has no word for. `ask not …` turns the

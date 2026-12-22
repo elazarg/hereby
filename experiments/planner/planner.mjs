@@ -270,6 +270,11 @@ export function planner(doc,contract,language,{check=true}={}) {
     if(gap){const own=f.own??'{S} ';if(!text.startsWith(own))return null;text=text.slice(own.length)}
     const fresh=x.intro;
     if(fresh){if(plain||!row)return null;text=unmarked(text,f,fresh.i,scope.find(v=>v.id===fresh.id))}
+    if(dated) {
+      const i=dateField(name);
+      if(negative||plain||i<0||args[i][1]!==dated||args[i][0]!=='role'||!text.endsWith(onDate(i+1)))return null;
+      text=text.slice(0,-onDate(i+1).length);
+    }
     if(typed)args.forEach((a,i)=>{if(a[0]==='role'&&typed.has(a[1]))text=unmarked(text,f,i,scope.find(v=>v.id===a[1]),true)});
     let bad=false;
     text=text.replace(/\{(S|\d+)(?::(\w+))?\}/gu,(_,k,c)=>{
@@ -286,6 +291,13 @@ export function planner(doc,contract,language,{check=true}={}) {
   let typed=null;
   const kind1=n=>{const w=book.rows.get(n)?.languages[language];return w?.term&&w.genus&&w.subject===1&&!w.context?w:null};
   const kinds1=[...book.rows.keys()].filter(kind1);
+  const concludes=w=>!!w?.subject&&!['definition','term','requirements','applicability'].includes(w.kind);
+  // The term with everybody else in it: "a keeper of the property".
+  function termed(w,args,scope) {
+    let bad=false;
+    const t=w.term.replace(/\{(\d+)(?::(\w+))?\}/gu,(_,k,c)=>{const s=term(args[k-1],scope,c??'nom');if(s===null)bad=true;return s});
+    return bad?null:g.join(t);
+  }
   const carries=(w,v)=>v.unique&&!v.again&&!!v.noun.bare&&alone(w.term.replace(/\{[^}]*\}/gu,' '),v.noun.bare);
   const onlyFirst=(w,c)=>form==='sub'&&c!=='nom'&&!(c==='acc'&&(w.g==='f'||w.g==='n'));
   // The conclusion with these terms in it, and where each term stands.
@@ -293,16 +305,19 @@ export function planner(doc,contract,language,{check=true}={}) {
   function announce(name,args,tests,scope) {
     const by=new Map(tests.map(t=>[t[2][0][1],t])),known=new Set(args.filter(a=>a[0]==='role').map(a=>a[1]));
     if(by.size<tests.length||args.filter(a=>by.has(a[1])).length<by.size)return null;
+    const place=i=>'\u0004'+i+'\u0005',fields=args.map((a,i)=>[a[1],i]).filter(([id],i)=>args[i][0]==='role'&&id!==topic);
     const render=words=>{typed=words;try{return call(['call',name,args],false,scope,'main')}finally{typed=null}};
-    const marks=[...by.keys()],draft=render(new Map(marks.map((id,i)=>[id,()=>'\u0004'+i+'\u0005'])));
+    const marks=[...by.keys()],draft=render(new Map(fields.map(([id,i])=>[id,()=>place(i)])));
     if(!draft)return null;
-    const at=id=>draft.indexOf('\u0004'+marks.indexOf(id)+'\u0005'),words=new Map(),spans=[];
+    const at=id=>draft.indexOf(place(fields.find(f=>f[0]===id)[1])),words=new Map(),spans=[],first=new Set();
     for(const id of marks.toSorted((a,b)=>at(a)-at(b))) {
       const [,n,own]=by.get(id),w=kind1(n);
       let bad=false;
       const t=w.term.replace(/\{(\d+)(?::(\w+))?\}/gu,(_,k,c)=>{
         const a=own[k-1],v=a[0]==='role'?scope.find(v=>v.id===a[1]):null;
         if(a[0]==='role'&&(!v||by.has(v.id))){bad=true;return ''}
+        // A field that comes later is first mentioned here.
+        if(v&&known.has(v.id)&&!first.has(v.id)&&v.id!==topic&&v.unique&&!v.again&&args.some(a=>a[1]===v.id)&&at(v.id)>at(id)){first.add(v.id);return kase(v.a,c??'nom')}
         if(v&&!known.has(v.id)){if(!v.unique||v.again)bad=true;known.add(v.id);return kase(v.a,c??'nom')}
         const s=term(a,scope,c??'nom');if(s===null)bad=true;return s;
       });
@@ -314,7 +329,7 @@ export function planner(doc,contract,language,{check=true}={}) {
   }
   // Which conclusions do these words announce, with terms in them?
   function announced(t,pool,local) {
-    const out=[],low=t.toLowerCase(),shown=(v,x)=>Object.values(typeof x==='string'?[x]:x).some(f=>{const s=(language==='he'?f.slice(1):f).toLowerCase();return low.includes(s)});
+    const out=[],low=t.toLowerCase(),shown=(v,x)=>Object.values(typeof x==='string'?[x]:x).some(f=>seen1(f,low));
     const guesses=[];
     for(const n of kinds1) {
       const w=kind1(n),sorts=book.rows.get(n).declaration.roles.map(r=>r[1]);
@@ -324,13 +339,13 @@ export function planner(doc,contract,language,{check=true}={}) {
     }
     if(guesses.length)for(const d of doc.relations) {
       const w=book.rows.get(d.name)?.languages[language];
-      if(!modal.has(w?.kind)||!w.subject||(book.local[d.name]?d.name:null)!==local)continue;
+      if(!concludes(w)||(book.local[d.name]?d.name:null)!==local)continue;
       const fields=d.roles.map(([,s],i)=>i===w.context-1?[{a:['role',unnamed.id]}]:[...guesses.filter(q=>pool.find(v=>v.id===q[2][0][1]).sort===s).map(q=>({a:q[2][0],q})),
-        ...(i===w.subject-1?[]:[...pool.filter(v=>v.sort===s&&shown(v,v.the)).map(v=>({a:['role',v.id]})),...literals(t,s).map(v=>({a:['value',v]}))])]);
+        ...pool.filter(v=>v.sort===s&&shown(v,v.the)).map(v=>({a:['role',v.id]})),...literals(t,s).map(v=>({a:['value',v]}))]);
       for(const xs of fields.reduce((acc,ys)=>acc.flatMap(l=>ys.filter(y=>!l.some(z=>z.a[0]==='role'&&z.a[1]===y.a[1])).map(y=>[...l,y])),[[]])) {
         const tests=xs.map(x=>x.q).filter(Boolean),args=xs.map(x=>x.a);
         topic=w.context?unnamed.id:null;
-        if(announce(d.name,args,tests,[...pool,unnamed])?.text!==t)continue;
+        if(!tests.length||announce(d.name,args,tests,[...pool,unnamed])?.text!==t)continue;
         const own=args.map((a,i)=>i===w.context-1?[{...unnamed,sort:d.roles[i][1]},...pool.filter(v=>v.sort===d.roles[i][1])]:[a[0]==='value'?{...unnamed,id:'~is'+i,sort:d.roles[i][1],the:'\u0003'+i,a:'\u0003'+i}:pool.find(v=>v.id===a[1])]);
         const news=[...new Set(tests.flatMap(q=>q[2].slice(1)).filter(a=>a[0]==='role'&&!args.some(b=>b[1]===a[1])).map(a=>a[1]))].map(id=>pool.find(v=>v.id===id));
         for(const scope of own.reduce((acc,vs)=>acc.flatMap(l=>vs.map(v=>[...l,v])),[[]])) {
@@ -342,6 +357,18 @@ export function planner(doc,contract,language,{check=true}={}) {
     }
     return out;
   }
+
+  // --- When. A conclusion that ends with a date can go on to say what
+  // happened on it: "from the date on which the buyer received it". Inside
+  // those words no test repeats the date.
+  let dated=null;
+  const onDate=k=>g.dating.on.replace('{k}','{'+k+'}');
+  // The field that the words of this test end with, if it is a date.
+  const dateField=n=>{const r=book.rows.get(n),w=r?.languages[language];if(!g.dating||!w||modal.has(w.kind)||typeof w.yes!=='string')return -1;return r.declaration.roles.findIndex(([,s],i)=>book.dates.has(s)&&w.yes.endsWith(onDate(i+1)))};
+  const happens=(x,id)=>x[0]==='and'||x[0]==='or'?x.slice(1).every(y=>happens(y,id)):x[0]==='some'?happens(x[3],id):
+    x[0]==='call'&&(i=>i>=0&&x[2][i][1]===id&&x[2][i][0]==='role'&&x[2].filter(a=>a[0]==='role'&&a[1]===id).length===1)(dateField(x[1]));
+  const atEnd=(t,v)=>v.unique&&!v.again&&book.dates.has(v.sort)&&!!v.noun.bare&&t.endsWith(v.noun.bare);
+  function during(v,f){const before=[dated,cache];dated=v.id;cache=new Map();try{return f()}finally{[dated,cache]=before}}
 
   // --- First mention. "There is a vehicle such that the buyer bought the
   // vehicle and the vehicle is a used vehicle" says no more than "the buyer
@@ -794,7 +821,10 @@ export function planner(doc,contract,language,{check=true}={}) {
           if(w?.context&&!silent){if(gap)continue;form=g.regarding.replace('{x','{'+w.context)+form}
           if(gap){const own=f.own??'{S} ';if(!form.startsWith(own))continue;form=form.slice(own.length)}
           if(fresh){if(w.context===fresh.i+1)continue;form=unmarked(form,f,fresh.i,scope.find(v=>v.id===fresh.id))}
+          const day=dated?dateField(name):-1;
+          if(dated){if(day<0||negative||plain||!form.endsWith(onDate(day+1)))continue;form=form.slice(0,-onDate(day+1).length)}
           const parts=form.split(/(\{(?:S|\d+)(?::\w+)?\})/u),args=Array(sorts.length).fill(null);
+          if(dated)args[day]=['role',dated];
           if(subject)args[w.subject-1]=subject;
           if(silent){const v=scope.find(v=>v.id===topic);if(v&&!couldBe(v,sorts[w.context-1]))continue;args[w.context-1]=['role',topic]}
           (function step(i,text,args) {
@@ -1075,7 +1105,7 @@ export function planner(doc,contract,language,{check=true}={}) {
   function decodes(t,x,scope,order) {
     if(t===null)return false;
     if(!check)return true; // for testing what the check contributes
-    const found=once(opened(squeeze(t),scope,order).map(tight));
+    const found=once(opened(squeeze(t),scope,order).filter(y=>!dated||happens(y,dated)).map(tight));
     return found.length===1&&key(found[0])===key(tight(x));
   }
 
@@ -1170,13 +1200,14 @@ export function planner(doc,contract,language,{check=true}={}) {
   // Each ground as a statement of its own, about whoever it is about.
   function acting(source,options) {
     const w=book.rows.get(source.name)?.languages[language];
-    if(!modal.has(w?.kind)||!w.subject||source.coverage||!source.clauses.length||source.clauses.some(c=>c.body===null))return null;
+    if(!concludes(w)||source.coverage||!source.clauses.length||source.clauses.some(c=>c.body===null))return null;
     const parts=[];
     for(const [i,c] of source.clauses.entries()) {
       const p=planned({...source,clauses:[c]},options,0,true);
       if(p.declined||p.lead)return null;
       p.grounds[0].index=i;parts.push(p);
     }
+    if(!parts.some(p=>p.acts))return null;
     return parts.length===1?parts[0]:{...parts[0],head:null,parts,grounds:parts.flatMap(p=>p.grounds)};
   }
 
@@ -1190,9 +1221,26 @@ export function planner(doc,contract,language,{check=true}={}) {
   function clause(x,w,scope) {
     const own=x[0]==='call'&&book.rows.get(x[1])?.languages[language]?.that;
     if(own)return own;
+    if(w.genus&&x[0]==='or') {
+      const ts=flatten('or',x).map(y=>y[0]!=='or'&&y[0]!=='and'&&same(subjectOf(y),defined1(w))?atomText(y,scope,form,true):null);
+      return form==='sub'||ts.length>3||ts.includes(null)?null:relative(w)+ts.join(g.or);
+    }
     if(!w.genus||!same(subjectOf(x),defined1(w)))return null;
     const t=atomText(x,scope,form,true);
     return t===null?null:relative(w)+t;
+  }
+  // The same words, cut so that each test has its own address.
+  function clauses(x,w,scope,a) {
+    const t=clause(x,w,scope);
+    if(t===null)return [null];
+    if(x[0]==='or') {
+      const ps=[];
+      (function walk(y,b){b=y.home??b;if(y[0]==='or'){walk(y[1],b+'.l');walk(y[2],b+'.r')}else ps.push([y,b])})(x,a);
+      const out=ps.flatMap(([y,b],i)=>[...(i?[piece(g.or,a)]:[]),piece((i?'':relative(w))+atomText(y,scope,form,true),b)]);
+      return text(out)===t?out:[piece(t,a)];
+    }
+    while(x[0]==='some'&&!ranged(x)&&!valued(x)){a+='.r';x=x[3];a=x.home??a}
+    return [piece(t,a)];
   }
   function definitions(source,{fluent=true,limit=Infinity}={}) {
     const w=book.rows.get(source.name)?.languages[language];
@@ -1213,15 +1261,19 @@ export function planner(doc,contract,language,{check=true}={}) {
     const op=body[0]==='or'?'or':'and',parts=[];
     (function walk(y,a){a=y.home??a;if(y[0]===op){walk(y[1],a+'.l');walk(y[2],a+'.r')}else parts.push([y,a])})(body,'');
     // "A person that is a garage and that repaired it" is a garage that did.
-    const own1=op==='and'&&w.genus&&parts.length>1&&same(subjectOf(parts[0][0]),defined1(w))&&parts[0][0][0]==='call'?naming1(parts[0][0][1]):null;
-    if(own1) {
-      const n={...own1,genus:own1.term},more=parts.slice(1),ws=more.map(([y])=>clause(y,n,scope));
+    const own1=op==='and'&&w.genus&&parts.length>1&&same(subjectOf(parts[0][0]),defined1(w))&&parts[0][0][0]==='call'?kind1(parts[0][0][1]):null,as1=own1&&termed(own1,parts[0][0][2],scope);
+    if(as1) {
+      const n={...own1,genus:as1},more=parts.slice(1),ws=more.map(([y])=>clause(y,n,scope));
       if(fluent&&!onlyFirst(n,'nom')&&more.length<4&&!ws.includes(null))
-        made([piece(n.genus,parts[0][1]),...ws.flatMap((t,i)=>[piece(i?i===ws.length-1?g.define.and:g.comma:gap,''),piece(t,more[i][1])])]);
+        made([piece(n.genus,parts[0][1]),...ws.flatMap((_,i)=>[piece(i?i===ws.length-1?g.define.and:g.comma:gap,''),...clauses(more[i][0],n,scope,more[i][1])])]);
+    }
+    if(as1&&parts.length>2) {
+      const n={...own1,genus:as1},rest=home(parts.slice(1).map(([y,a])=>home(y,a)).reduce((l,r)=>['and',l,r]),''),ps=compose(rest,scope,'main',{fluent,share:true}),which=g.define.which(n.g);
+      if(ps)made([piece(n.genus,parts[0][1]),piece(leadsList(ps[0].t)?clipped(which):which,''),...ps]);
     }
     const words=parts.map(([y])=>clause(y,w,scope));
     if(fluent&&parts.length<4&&!words.includes(null))
-      made([...(w.genus?[piece(w.genus+gap,'')]:[]),...words.flatMap((t,i)=>[...(i?[piece(i===words.length-1?g.define[op]:g.comma,'')]:[]),piece(t,parts[i][1])])]);
+      made([...(w.genus?[piece(w.genus+gap,'')]:[]),...words.flatMap((_,i)=>[...(i?[piece(i===words.length-1?g.define[op]:g.comma,'')]:[]),...clauses(parts[i][0],w,scope,parts[i][1])])]);
     if(w.genus) {
       const ps=compose(body,scope,'main',{fluent,share:true}),which=g.define.which(w.g);
       if(ps)made([piece(w.genus+(leadsList(ps[0].t)?clipped(which):which),''),...ps]);
@@ -1240,7 +1292,8 @@ export function planner(doc,contract,language,{check=true}={}) {
         if(!t.startsWith(g.start(H))||new Set(scope.map(u=>u.the)).size<scope.length)continue;
         const rest=t.slice(H.length,-1);
         current=d.name;all=pool.filter(u=>!scope.some(v=>JSON.stringify(v.the)===JSON.stringify(u.the)));cache=new Map();topic=w.context?v?.id??null:null;topicOrHead=v?.id??null;
-        const all1=bodies,kindsOf=[[w,null],...(w.genus&&w.subject===1?terms1.filter(n=>n!==d.name&&couldBe(v,book.rows.get(n).declaration.roles[0][1])).map(n=>[{...naming1(n),genus:naming1(n).term},['call',n,[['role',v.id]]]]):[])];
+        const all1=bodies,kindsOf=[[w,null],...(w.genus&&w.subject===1?kinds1.filter(n=>n!==d.name&&couldBe(v,book.rows.get(n).declaration.roles[0][1])).flatMap(n=>
+          book.rows.get(n).declaration.roles.slice(1).reduce((acc,[,s])=>acc.flatMap(l=>more.filter(u=>couldBe(u,s)).map(u=>[...l,['role',u.id]])),[[['role',v.id]]]).map(args=>[{...kind1(n),genus:termed(kind1(n),args,scope)},['call',n,args]])).filter(([w])=>w.genus):[])];
         if(w.genus===undefined)all1.push(...parse(g.all+rest,scope,'main').filter(x=>x[0]==='and'));
         else for(const [w,test] of kindsOf)if(!w.genus||rest.startsWith(w.genus)) {
           const bodies={push:(...xs)=>all1.push(...xs.map(x=>test?['and',test,x]:x))};
@@ -1249,7 +1302,16 @@ export function planner(doc,contract,language,{check=true}={}) {
           const one=s=>{
             const out=[],rel=relative(w);
             for(const n of phrased)if(book.rows.get(n).languages[language].that===s&&book.rows.get(n).declaration.roles.length===scope.length)out.push(['call',n,scope.map(u=>['role',u.id])]);
-            if(w.genus&&s.startsWith(rel))out.push(...openedGaps(s.slice(rel.length),scope,form).filter(x=>clause(x,w,scope)===s));
+            if(w.genus&&s.startsWith(rel)) {
+              const t=s.slice(rel.length);
+              out.push(...openedGaps(t,scope,form).filter(x=>clause(x,w,scope)===s));
+              (function step(rest,xs) {
+                for(let at=rest.indexOf(g.or);at>=0;at=rest.indexOf(g.or,at+1))for(const x of openedGaps(rest.slice(0,at),scope,form)) {
+                  for(const y of openedGaps(rest.slice(at+g.or.length),scope,form)){const z=[...xs,x,y].reduce((l,r)=>['or',l,r]);if(clause(z,w,scope)===s)out.push(z)}
+                  if(!xs.length)step(rest.slice(at+g.or.length),[x]);
+                }
+              })(t,[]);
+            }
             return out;
           };
           const s=w.genus?after.slice(gap.length):after;
@@ -1304,7 +1366,7 @@ export function planner(doc,contract,language,{check=true}={}) {
     // What fixes a field of the conclusion stands after the other tests.
     const fixes=x=>x[0]==='equal'&&x[1][0]==='role'&&heads.includes(x[1][1])&&x[2][0]==='value',lastly=x=>x[0]==='and'?['and',...x.slice(1).filter(y=>!fixes(y)),...x.slice(1).filter(fixes).sort((a,b)=>heads.indexOf(a[1][1])-heads.indexOf(b[1][1]))]:x;
     // What says who a field is stands before them.
-    const rank=x=>x[0]==='call'&&kind1(x[1])&&x[2][0][0]==='role'&&heads.includes(x[2][0][1])?heads.indexOf(x[2][0][1]):x[0]==='some'?rank(x[3]):x[0]==='and'?Math.min(...x.slice(1).map(rank)):Infinity;
+    const rank=x=>x[0]==='call'&&kind1(x[1])&&x[2][0][0]==='role'&&heads.includes(x[2][0][1])?heads.indexOf(x[2][0][1]):heads.some(u=>book.dates.has(sorts.get(u))&&happens(x,u))?1e3+heads.findIndex(u=>book.dates.has(sorts.get(u))&&happens(x,u)):x[0]==='some'?rank(x[3]):x[0]==='and'?Math.min(...x.slice(1).map(rank)):Infinity;
     const firstly=x=>x[0]==='some'?[...x.slice(0,3),firstly(x[3])]:x[0]==='and'?['and',...x.slice(1).map(firstly).map((y,i)=>[rank(y),i,y]).sort((a,b)=>a[0]===b[0]?a[1]-b[1]:a[0]<b[0]?-1:1).map(y=>y[2])]:x;
     const say=(body,witnesses)=>body===null?'always':numbered(lastly(firstly(ordered(settled(unique(witnesses.reduceRight((b,w)=>['some',...w,b],body),env))))),new Map(heads.map((u,i)=>[u,'h'+i])));
     return JSON.stringify([name,coverage?say(coverage,[]):null,clauses.map(c=>say(c.body,c.witnesses))]);
@@ -1316,10 +1378,12 @@ export function planner(doc,contract,language,{check=true}={}) {
   const everySort=new Set([...nounSorts,...sizes]);
   (function walk(x){if(!Array.isArray(x))return;if(['some','every','count'].includes(x[0]))everySort.add(x[2]);if(x[0]==='sum')for(const [,s] of [...x[1],x[2]])everySort.add(s);x.forEach(walk)})(doc.relations.map(r=>[r.coverage,r.clauses.map(c=>c.body)]));
   for(const r of doc.relations)for(const [,s] of [...r.roles,...r.clauses.flatMap(c=>c.witnesses)])everySort.add(s);
+  // A Hebrew prefix can take the place of an article, also after "or".
+  const seen1=(f,low)=>language!=='he'?low.includes(f.toLowerCase()):[f.slice(1),...(f.includes(' או ה')?['ב','ל','כ'].map(p=>f.slice(1).replaceAll(' או ה',' או '+p)):[])].some(x=>low.includes(x.toLowerCase()));
   function possible(t) {
     const out=new Map(),forms=x=>typeof x==='string'?[x]:Object.values(x??{}),low=t.toLowerCase();
     // A Hebrew prefix can replace the first letter of a noun.
-    const shown=x=>forms(x).some(f=>low.includes((language==='he'?f.slice(1):f).toLowerCase()));
+    const shown=x=>forms(x).some(f=>seen1(f,low));
     const add=(sort,noun,the,a,unique,again)=>{const id='~'+sort+'|'+JSON.stringify(the),key=id+JSON.stringify([a,noun.bare,noun.g,again]);if(!out.has(key))out.set(key,{id,key,sort,noun,the,a,unique,again,group:JSON.stringify(noun.the)})};
     for(const sort of everySort)if(sort!==undefined)for(const noun of nounsOf(sort)) {
       // "A used car" can bring in what is called a vehicle elsewhere.
@@ -1383,8 +1447,15 @@ export function planner(doc,contract,language,{check=true}={}) {
     if(lines.length===1&&flat.endsWith('.'))heads.push([flat.slice(0,-1),[null],[]]);
     if(flat.endsWith('.'))for(let at=flat.indexOf(g.if);at>=0;at=flat.indexOf(g.if,at+1))
       heads.push([flat.slice(0,at),[flat.slice(at+g.if.length,-1)],['main','sub']]);
-    for(const [h,grounds,orders] of heads)for(const {name,scope,given,cases,tests=[],news=[]} of [...headings(h,matter,pool,local),...(scopeText===null&&!matter&&grounds.length===1?[...new Set([h,h[0].toLowerCase()+h.slice(1)])].filter(t=>t===h||g.start(t)===h).flatMap(t=>announced(t,pool,local)):[])]) {
-      if(given.length&&(!grounds.length||grounds.includes(null)&&!tests.length||scopeText!==null))continue;
+    const plain=(h,one)=>[...headings(h,matter,pool,local),...(one?[...new Set([h,h[0].toLowerCase()+h.slice(1)])].filter(t=>t===h||g.start(t)===h).flatMap(t=>announced(t,pool,local)):[])];
+    const conclusions=(h,one)=>{
+      const out=plain(h,one);
+      if(one&&g.dating)for(const which of new Set(['m','f'].map(g.dating.which)))for(let at=h.indexOf(which);at>0;at=h.indexOf(which,at+1))
+        for(const r of plain(h.slice(0,at),one))for(const v of r.scope)if(v.noun.bare&&g.dating.which(v.noun.g)===which&&atEnd(h.slice(0,at),v))out.push({...r,when:{v,words:h.slice(at+which.length)}});
+      return out;
+    };
+    for(const [h,grounds,orders] of heads)for(const {name,scope,given,cases,tests=[],news=[],when=null} of conclusions(h,scopeText===null&&!matter&&grounds.length===1)) {
+      if(given.length&&(!grounds.length||grounds.includes(null)&&!tests.length&&!when||scopeText!==null))continue;
       current=name;
       for(const c of cases) {
         // Nobody else can carry the same label.
@@ -1392,10 +1463,10 @@ export function planner(doc,contract,language,{check=true}={}) {
         all=pool.filter(v=>!taken.has(JSON.stringify(v.the)));topic=c?.id??null;cache=new Map();
         const parsed=(t,os)=>t===null?[null]:[...new Map(os.flatMap(o=>opened(t,known,o)).map(x=>[key(x),x])).values()];
         const bodies=grounds.map(t=>parsed(t,orders)),covers=scopeText===null?[null]:parsed(scopeText,['main','sub']);
-        const roles=scope.map(v=>[v.id,v.sort]);
-        for(const coverage of covers)for(const bs of bodies.reduce((acc,ys)=>acc.flatMap(l=>ys.map(y=>[...l,y])),[[]]))
+        const roles=scope.map(v=>[v.id,v.sort]),events=when?during(when.v,()=>opened(when.words,known,'main').filter(x=>happens(x,when.v.id))):[null];
+        for(const event of events)for(const coverage of covers)for(const bs of bodies.reduce((acc,ys)=>acc.flatMap(l=>ys.map(y=>[...l,y])),[[]]))
 {
-          const rule={name,roles,coverage,clauses:bs.map(body=>({witnesses:news.map(v=>[v.id,v.sort]),body:given.reduce((l,[id,v])=>['and',l,['equal',['role',id],v]],tests.length?[...tests,...(body?[body]:[])].reduce((l,r)=>['and',l,r]):body)}))};
+          const rule={name,roles,coverage,clauses:bs.map(body=>({witnesses:news.map(v=>[v.id,v.sort]),body:given.reduce((l,[id,v])=>['and',l,['equal',['role',id],v]],tests.length||event?[...tests,...(event?[event]:[]),...(body?[body]:[])].reduce((l,r)=>['and',l,r]):body)}))};
           found.set(meaning(rule),rule);
         }
       }
@@ -1442,7 +1513,7 @@ export function planner(doc,contract,language,{check=true}={}) {
       rule.clauses=rule.clauses.map((c,i)=>({...c,body:own[i].filter(([y])=>!is(y)).map(([y,a])=>home(y,a)).reduce((l,r)=>['and',l,r])}));
     }
     const heads=[],grounds=[];
-    let head,guard=null,lead=null;
+    let head,guard=null,lead=null,acted=false;
     const matter=subjectMatter(rule);
     // A coverage test is one more passage. It limits what the rule decides.
     const passages=[...(rule.coverage?[{label:'coverage',witnesses:[],body:rule.coverage,guard:true}]:[]),...rule.clauses];
@@ -1454,6 +1525,7 @@ export function planner(doc,contract,language,{check=true}={}) {
       let always=clause.body===null;
       try{body=rename(clause.body??['value','0'],outer,'b')}catch{return {declined:'unbound variable'}}
       const witnesses=all.filter(v=>v.path[0]==='w'),heading=all.filter(v=>v.path[0]==='h'),scope=heading.filter(v=>!fixed.has(v.name));
+      let acts=false;
       let whole=witnesses.reduceRight((b,v)=>['some',v.id,v.sort,b],body),said=null;
       if(act) {
         const inner='.r'.repeat(witnesses.length),ps=conjuncts(body,inner),w=book.rows.get(rule.name).languages[language],tests=[],rest=[];
@@ -1463,15 +1535,22 @@ export function planner(doc,contract,language,{check=true}={}) {
           if(v&&v.id!==topic&&carries(kind1(y[1]),v)&&!tests.some(([q])=>q[2][0][1]===v.id))tests.push([y,a]);else rest.push([y,a]);
         }
         const args=heading.map(v=>fixed.has(v.name)?['value',fixed.get(v.name)]:['role',v.id]);
-        if(!tests.some(([q])=>q[2][0][1]===args[w.subject-1][1]))return {declined:'nobody is named by a term'};
         said=announce(rule.name,args,tests.map(([q])=>q),[...scope,...witnesses]);
         if(!said)return {declined:'no single heading'};
         // Whoever the conclusion mentions is known from there on.
-        const news=witnesses.filter(v=>tests.some(([q])=>within(q,v.id)));
+        const news=witnesses.filter(v=>tests.some(([q])=>within(q,v.id))),done=[...news];
         scope.push(...news);
+        for(const v of heading)if(g.dating&&!said.when&&!fixed.has(v.name)&&v.id!==topic&&atEnd(said.text,v))for(const [i,[y,a]] of rest.entries()) {
+          const own=witnesses.filter(u=>!news.includes(u)&&within(y,u.id));
+          if(said.when||!happens(y,v.id)||own.some(u=>rest.some(([z],j)=>j!==i&&within(z,u.id))))continue;
+          const x=own.reduceRight((b,u)=>['some',u.id,u.sort,b],y);
+          const words=during(v,()=>[{fluent,share},{fluent,share:false},{fluent,share:false,strict:true}].map(o=>compose(x,scope,'main',o,a)).find(ps=>ps&&!ps.some(p=>p.open)&&decodes(text(ps),x,scope,'main')));
+          if(words){done.push(...own);said.when=[{t:g.dating.which(v.noun.g)},...words];rest.splice(i,1);break}
+        }
+        acts=!!said.when||!!tests.length;
         said.at=new Map(tests.map(([q,a])=>[q[2][0][1],a]));
         always=!rest.length;
-        whole=rest.length?witnesses.reduceRight((b,v,i)=>news.includes(v)?b:home(['some',v.id,v.sort,b],'.r'.repeat(i)),rest.length>1?home(rest.map(([y,a])=>home(y,a)).reduce((l,r)=>['and',l,r]),inner):home(...rest[0])):null;
+        whole=rest.length?witnesses.reduceRight((b,v,i)=>done.includes(v)?b:home(['some',v.id,v.sort,b],'.r'.repeat(i)),rest.length>1?home(rest.map(([y,a])=>home(y,a)).reduce((l,r)=>['and',l,r]),inner):home(...rest[0])):null;
       }
       const single=rule.clauses.length===1||clause.guard;
       const order=single?'sub':'main';
@@ -1493,8 +1572,8 @@ export function planner(doc,contract,language,{check=true}={}) {
           const at=t.toLowerCase().indexOf(x.toLowerCase());if(at<0)return {declined:'no single heading'};
           if(at)cut.push({t:t.slice(0,at)});cut.push({t:t.slice(at,at+x.length),at:said.at.get(id)});t=t.slice(at+x.length);
         }
-        head=said.text;lead=null;
-        grounds.push({always,label:clause.label,pieces:ps,skip:witnesses.length,index:0,head:[...cut,...(t?[{t}]:[])]});
+        head=said.text;lead=null;acted=acts;
+        grounds.push({always,label:clause.label,pieces:ps,skip:witnesses.length,index:0,head:[...cut,...(t?[{t}]:[]),...(said.when??[])]});
         continue;
       }
       const h=call(['call',rule.name,heading.map(v=>fixed.has(v.name)?['value',fixed.get(v.name)]:['role',v.id])],false,scope,'main');
@@ -1523,7 +1602,7 @@ export function planner(doc,contract,language,{check=true}={}) {
       if(head===null||look(head,all,'main').full.length!==1)return {declined:'the heading has another reading'};
       if(topic&&!all.find(v=>v.id===topic).unique)lead=g.join(g.matter.replace(/\{x(?::(\w+))?\}/u,(_,c)=>term(['role',topic],all,c??'nom')));
     }
-    return {name:rule.name,head,lead,guard,grounds,kind:book.rows.get(rule.name).entry?.kind??'condition',
+    return {name:rule.name,...(acted?{acts:true}:{}),head,lead,guard,grounds,kind:book.rows.get(rule.name).entry?.kind??'condition',
       worded:!!book.rows.get(rule.name).languages[language]};
   }
   function print(p) {

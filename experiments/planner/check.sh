@@ -9,6 +9,8 @@ node test_scope.mjs & pids+=($!)
 node test_collisions.mjs & pids+=($!)
 node test_fidelity.mjs & pids+=($!)
 node model/compare.mjs & pids+=($!)
+node model/compare-bailees.mjs & pids+=($!)
+node model/addresses.mjs & pids+=($!)
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
 exit $failed

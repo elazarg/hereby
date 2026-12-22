@@ -12,7 +12,9 @@ const by=(g,m,f,n=m)=>g==='f'?f:g==='n'?n:m;
 const nth=i=>['first','second','third','fourth','fifth','sixth','seventh','eighth'][i]??(i+1)+(['th','st','nd','rd'][Math.floor((i+1)%100/10)===1?0:(i+1)%10]??'th');
 export const english={
   // A term is written once. Its definition and its uses are built from it.
-  define:{statute:'“{t}” means ',ours:'in these rules, “{t}” means ',name:s=>s.replace(/^(?:an?|the) /u,''),rel:'that ',and:' and ',or:' or ',which:()=>' for which ',are:'{x} are:'},
+  define:{statute:'“{t}” means ',ours:'in these rules, “{t}” means ',name:s=>s.replace(/^(?:an?|the) /u,''),rel:g=>g==='p'?'who ':'that ',and:' and ',or:' or ',which:g=>g==='p'?' for whom ':' for which ',are:'{x} are:'},
+  // "From the date if he bought it on the date": the date on which he did.
+  dating:{on:' on {k}',which:()=>' on which '},
   isa:(t)=>['is '+t,'is not '+t],allmet:x=>[x+' are met',x+' are not all met'],
   // What one statement of a shared condition says about the rules it governs.
   govern:{to:' to ',and:' and ',then:['Only then does rule {n} apply.','Only then do rules {n} apply.'],when:['Rule {n} applies only if ','Rules {n} apply only if ']},
@@ -53,6 +55,7 @@ export const hebrew={
   // The object marker stands only before something definite. After a
   // prefix that swallows the article, "in a" and "in the" look alike.
   indefinite:(f,k,gender,sure)=>sure?f.replace(new RegExp('את (?=\\{'+k+'[:}])'),''):f.replace(new RegExp('את (?=\\{'+k+'[:}])'),'').replace(new RegExp('(?<=(?:^|\\s)[ו]?[בכל]־)(\\{'+k+'(?::\\w+)?\\})'),'$1 '+by(gender,'כלשהו','כלשהי')),
+  dating:{on:' ב־{k}',which:g=>by(g,' שבו ',' שבה ')},
   isa:(t,g)=>[by(g,'הוא ','היא ')+t,by(g,'אינו ','אינה ')+t],allmet:x=>[x+' התקיימו','לא כל '+x+' התקיימו'],
   govern:{to:' עד ',and:' ו־',then:['רק אז חל כלל {n}.','רק אז חלים כללים {n}.'],when:['כלל {n} חל רק אם ','כללים {n} חלים רק אם ']},
   which:', ש',
@@ -85,8 +88,9 @@ export const hebrew={
   noun:sort=>/^[א-ת]+$/u.test(sort)?{the:'ה'+sort,a:sort,bare:sort}:{the:'״'+sort+'״',a:'״'+sort+'״',bare:'״'+sort+'״'},
   // A definite noun gives up its article after ב, ל and כ. The mark ⟨
   // comes only from a noun known to be definite, never from its spelling.
-  definite:s=>'⟨'+s,
-  join:s=>!s.includes('־')&&!s.includes('⟨')?s:s.replace(/([בלכ])־⟨ה/gu,'$1').replace(/([בלכמשו])־(?=⟨?[א-ת])/gu,'$1').replaceAll('⟨',''),
+  // In "the loss or the damage" the prefix is said twice: ⟪ marks the place.
+  definite:s=>'⟨'+s.replace(/ או ה/gu,' או ⟪ה'),
+  join:s=>!s.includes('־')&&!s.includes('⟨')?s:s.replace(/([בלכ])־⟨ה([א-ת]+ או )⟪ה/gu,'$1$2$1').replaceAll('⟪','').replace(/([בלכ])־⟨ה/gu,'$1').replace(/([בלכמשו])־(?=⟨?[א-ת])/gu,'$1').replaceAll('⟨',''),
   start:s=>s,order:s=>s
 };
 // Subordinate clauses put the finite verb last. Entries mark it with |.

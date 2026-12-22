@@ -1,0 +1,66 @@
+noun אדם | he האדם; אדם; אדם; m | en the person; a person; person
+noun נכס | he הנכס; נכס; נכס; m | en the property; property; property
+noun נזק | he האבדן או הנזק; אבדן או נזק; אבדן או נזק; m | en the loss or damage; loss or damage; loss or damage
+noun פעולה | he הפעולה; פעולה; פעולה; f | en the action; an action; action
+noun פיצוי | he הפיצוי או השיפוי; פיצוי או שיפוי; פיצוי או שיפוי; m | en the compensation or indemnity; compensation or indemnity; compensation or indemnity
+noun הוצאה | he ההוצאה או ההתחייבות; הוצאה או התחייבות; הוצאה או התחייבות; f | en the expense or liability; an expense or liability; expense or liability
+noun חוב | he החוב; חוב; חוב; m | en the debt; a debt; debt
+noun אדם in אחראי | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+role שואל 1 | he השואל; שואל; שואל; m | en the borrower; a borrower; borrower
+role מסר 3 | he האדם האחר; אדם אחר; אדם אחר; m | en the other person; another person; other person
+role שומר 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+role שומר_חנם 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+role שומר_שכר 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+role אחראי_כשואל 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+role מחזיק_בשביל 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+role מחזיק_בשביל 3 | he הבעלים; בעלים; בעלים; m | en the owner; an owner; owner
+role זכות_כלפי 3 | he הצד השלישי; צד שלישי; צד שלישי; m | en the third party; a third party; third party
+role אחראי_לפי_2 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+role פטור_לפי_4 1 | he השומר; שומר; שומר; m | en the keeper; a keeper; keeper
+say מחזיק_כדין | state | subject 1 | he מחזיק ב־{2} כדין; אינו מחזיק ב־{2} כדין | en lawfully holds {2}; does not lawfully hold {2}
+say מכוח_בעלות | state | subject 1 | he מחזיק ב־{2} מכוח בעלות; אינו מחזיק ב־{2} מכוח בעלות | en holds {2} by virtue of ownership; does not hold {2} by virtue of ownership
+say דין_מיוחד | state | subject 0 | he בדין אחר יש הוראות מיוחדות להחזקה של {1} ב־{2}; בדין אחר אין הוראות מיוחדות להחזקה של {1} ב־{2} | en another law has special provisions on the holding of {2} by {1}; no other law has special provisions on the holding of {2} by {1}
+say כוונה_אחרת | state | subject 1 | he מחזיק ב־{2} לפי הסכם שמשתמעת ממנו כוונה אחרת; אינו מחזיק ב־{2} לפי הסכם שמשתמעת ממנו כוונה אחרת | en holds {2} under an agreement that implies a different intention; does not hold {2} under an agreement that implies a different intention
+say מחזיק_בשביל | state | subject 1 | he מחזיק ב־{2} בשביל {3}; אינו מחזיק ב־{2} בשביל {3} | en holds {2} for {3}; does not hold {2} for {3}
+say שימוש_בלי_תמורה | state | subject 1 | he מחזיק ב־{2} כדי להשתמש בו או ליהנות ממנו בלי לתת תמורה; אינו מחזיק ב־{2} כדי להשתמש בו או ליהנות ממנו בלי לתת תמורה | en holds {2} to use or enjoy it without giving consideration; does not hold {2} to use or enjoy it without giving consideration
+say תמורה | state | subject 1 | he מקבל תמורה בעד השמירה על {2}; אינו מקבל תמורה בעד השמירה על {2} | en receives consideration for keeping {2}; does not receive consideration for keeping {2}
+say טובת_הנאה | state | subject 1 | he מפיק טובת הנאה אחרת מהשמירה על {2}; אינו מפיק טובת הנאה אחרת מהשמירה על {2} | en has some other benefit from keeping {2}; has no other benefit from keeping {2}
+say שמירה_טפלה | state | subject 1 | he מחזיק ב־{2} למטרה עיקרית שהשמירה טפלה לה; אינו מחזיק ב־{2} למטרה עיקרית שהשמירה טפלה לה | en holds {2} for a main purpose to which the keeping is incidental; does not hold {2} for a main purpose to which the keeping is incidental
+say לשמירה_אישית | event | subject 1 | he קיבל את {2} כדי לשמור עליו אישית; לא קיבל את {2} כדי לשמור עליו אישית | en received {2} to keep it personally; did not receive {2} to keep it personally
+say מסר | event | subject 1 | he מסר את {2} ל־{3}; לא מסר את {2} ל־{3} | en handed {2} over to {3}; did not hand {2} over to {3}
+say הורשה_למסור | event | subject 1 | he הורשה, במפורש או מכללא, למסור את {2} ל־{3}; לא הורשה, במפורש או מכללא, למסור את {2} ל־{3} | en was permitted, expressly or by implication, to hand {2} over to {3}; was not permitted, expressly or by implication, to hand {2} over to {3}
+say אבדן_או_נזק | term | subject 1 | he אבדן או נזק ל־{2}; אבדן או נזק; ; m | en loss or damage to {2}; loss or damage
+say ברשלנות | event | subject 1 | he נגרם ברשלנותו של {2}; לא נגרם ברשלנותו של {2} | en was caused by the negligence of {2}; was not caused by the negligence of {2}
+say היה_עליו_לחזות | state | subject 1 | he היה צריך לחזות מראש את הנסיבות שגרמו את {2}; לא היה צריך לחזות מראש את הנסיבות שגרמו את {2} | en should have foreseen the circumstances that caused {2}; could not be expected to foresee the circumstances that caused {2}
+say יכול_היה_למנוע | state | subject 1 | he היה יכול למנוע את {2}; לא היה יכול למנוע את {2} | en could have prevented {2}; could not have prevented {2}
+say גם_מחזיק_שלא_כדין | state | subject 0 | he אף מי שמחזיק ב־{2} שלא כדין היה אחראי ל־{1}; מי שמחזיק ב־{2} שלא כדין לא היה אחראי ל־{1} | en even an unlawful holder of {2} would be liable for {1}; an unlawful holder of {2} would not be liable for {1}
+say נודע | event | subject 1 | he ידע מראש שעלול להיגרם {2}; לא ידע מראש שעלול להיגרם {2} | en learned beforehand of the danger of {2}; did not learn beforehand of the danger of {2}
+say הודיע_בזמן | event | subject 1 | he הודיע ל־{2} תוך זמן סביר על הסכנה של {3}; לא הודיע ל־{2} תוך זמן סביר על הסכנה של {3} | en notified {2} of the danger of {3} within a reasonable time; did not notify {2} of the danger of {3} within a reasonable time
+say נקט_אמצעים | event | subject 1 | he נקט אמצעים סבירים להודיע ל־{2} על הסכנה של {3}; לא נקט אמצעים סבירים להודיע ל־{2} על הסכנה של {3} | en took reasonable steps to notify {2} of the danger of {3}; did not take reasonable steps to notify {2} of the danger of {3}
+say יכול_למנוע_אילו_ידע | state | subject 1 | he היה יכול למנוע את {2} אילו קיבל הודעה; לא היה יכול למנוע את {2} גם אילו קיבל הודעה | en could have prevented {2} if notified; could not have prevented {2} even if notified
+say משימוש_רגיל | event | subject 1 | he נגרם עקב שימוש רגיל ב־{2} לפי התנאים שבהם {3} מחזיק בו; לא נגרם עקב שימוש רגיל ב־{2} לפי התנאים שבהם {3} מחזיק בו | en was caused by ordinary use of {2} on the terms on which {3} holds it; was not caused by ordinary use of {2} on the terms on which {3} holds it
+say מבלאי | event | subject 1 | he נגרם עקב בלאי טבעי של {2}; לא נגרם עקב בלאי טבעי של {2} | en was caused by natural wear of {2}; was not caused by natural wear of {2}
+say ממום_קודם | event | subject 1 | he נגרם עקב מום שהיה ב־{2} כאשר {3} התחיל להחזיק בו; לא נגרם עקב מום שהיה ב־{2} כאשר {3} התחיל להחזיק בו | en was caused by a defect that {2} had when {3} began to hold it; was not caused by a defect that {2} had when {3} began to hold it
+say זכות_כלפי | state | subject 1 | he זכאי לקבל את {2} מאת {3} בשל {4}; אינו זכאי לקבל את {2} מאת {3} בשל {4} | en has a right to {2} from {3} for {4}; has no right to {2} from {3} for {4}
+say דחופה | state | subject 1 | he היא דחופה; אינה דחופה | en is urgent; is not urgent
+say בלתי_צפויה | state | subject 1 | he היא בלתי צפויה מראש; אינה בלתי צפויה מראש | en is unforeseen; is not unforeseen
+say דרושה_למניעת_נזק | state | subject 1 | he דרושה באופן סביר למניעת נזק העלול להיגרם ל־{2}; אינה דרושה באופן סביר למניעת נזק העלול להיגרם ל־{2} | en is reasonably needed to prevent harm to {2}; is not reasonably needed to prevent harm to {2}
+say הוצאה_עקב_שמירה | event | subject 1 | he נגרמה ל־{2} באופן סביר עקב השמירה על {3}; לא נגרמה ל־{2} באופן סביר עקב השמירה על {3} | en was reasonably incurred by {2} because of keeping {3}; was not reasonably incurred by {2} because of keeping {3}
+say מחזיק_כבטוחה | state | subject 1 | he מחזיק ב־{2} כמשכון או כבטוחה אחרת; אינו מחזיק ב־{2} כמשכון או כבטוחה אחרת | en holds {2} as a pledge or other security; does not hold {2} as a pledge or other security
+say ביצע | event | subject 1 | he ביצע את {2}; לא ביצע את {2} | en took {2}; did not take {2}
+say עקב_פעולה | event | subject 1 | he נגרמה עקב {2}; לא נגרמה עקב {2} | en was a result of {2}; was not a result of {2}
+say חייב_עקב_שמירה | state | subject 1 | he חייב ל־{2} את {3} עקב השמירה על {4}; אינו חייב ל־{2} את {3} עקב השמירה על {4} | en owes {2} {3} because of the keeping of {4}; does not owe {2} {3} because of the keeping of {4}
+say שומר | term | subject 1 | he שומר של {2}; אדם; ; m | en a keeper of {2}; a person; ; p
+say שואל | definition | subject 1 | he שואל של {2}; אדם; ; m | en a borrower of {2}; a person; ; p | quote השומר נכס כדי להשתמש בו או ליהנות ממנו בלי ליתן תמורה, הוא שואל
+say שומר_שכר | definition | subject 1 | he שומר שכר של {2}; אדם; ; m | en a paid keeper of {2}; a person; ; p | quote הוא שומר שכר
+say שומר_חנם | definition | subject 1 | he שומר חנם של {2}; אדם; ; m | en an unpaid keeper of {2}; a person; ; p | quote הוא שומר חנם
+say אחראי_כשואל | state | subject 1 | he נושא באחריות של שואל כלפי {2}; אינו נושא באחריות של שואל כלפי {2} | en bears a borrower's liability for {2}; does not bear a borrower's liability for {2}
+say אחראי_לפי_2 | state | subject 1 | he אחראי לפי סעיף 2(א) עד (ג) ל־{2}; אינו אחראי לפי סעיף 2(א) עד (ג) ל־{2} | en is liable under section 2(a) to (c) for {2}; is not liable under section 2(a) to (c) for {2}
+say אחראי_לאי_הודעה | state | subject 1 | he אחראי לפי סעיף 2(ד) ל־{2}; אינו אחראי לפי סעיף 2(ד) ל־{2} | en is liable under section 2(d) for {2}; is not liable under section 2(d) for {2}
+say פטור_לפי_4 | state | subject 1 | he פטור לפי סעיף 4 מאחריות ל־{2}; אינו פטור לפי סעיף 4 מאחריות ל־{2} | en is exempt under section 4 from liability for {2}; is not exempt under section 4 from liability for {2}
+say אחראי | state | subject 1 | he אחראי ל־{2}; אינו אחראי ל־{2} | en is liable for {2}; is not liable for {2}
+say זכאי_לפיצויים | entitlement | subject 1 | he לקבל מאת {2} פיצויים כמו על הפרת חוזה בשל {3} | en receive damages from {2}, as for breach of contract, for {3} | quote זכאי בעל הנכס לפיצויים
+say רשאי_לתבוע | permission | subject 1 | he להיפרע מ{2} בשל {3} מתוך {4} | en recover from {2} for {3} out of {4} | quote רשאי בעל הנכס לתבוע מן השומר
+say רשאי_לפעול | permission | subject 1 | he לבצע את {2} | en take {2} | quote שומר רשאי לעשות כל פעולה דחופה
+say חייב_לשפות | obligation | subject 1 | he לשפות את {2} על {3} | en indemnify {2} for {3} | quote בעל הנכס חייב לשפות
+say עכבון | entitlement | subject 1 | he לעיכבון על {2} להבטחת {3} | en a lien on {2} for {3} | quote לשומר תהא זכות עכבון על הנכס

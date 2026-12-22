@@ -535,6 +535,13 @@ What this changed in the design:
   buyer is entitled to receive the information from the holder if the
   buyer bought a used vehicle …”. No phrase says so. The text also shows
   what the rule leaves open, such as which repair starts the seven years.
+* **The grammar carried over to a second law.** The Bailees Law was
+  modelled the same way. It needed two more general constructions, and no
+  phrase says “A keeper of property is liable for loss or damage to the
+  property if …”. Equal answers were not enough: a second model that read
+  only the rules and the statute found errors which both versions shared.
+  [The two laws, what changed and why](../experiments/planner/model/README.md)
+  are kept as pairs that could teach a model how to model.
 * **Compiling is not reviewing.** The words were compiled again for each
   edition, and their fingerprints with them, so a changed unit or a
   permission turned prohibition went unnoticed. A lock beside the words

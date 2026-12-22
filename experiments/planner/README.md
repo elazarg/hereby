@@ -49,21 +49,24 @@ knows none of that. So there are two steps.
    or a condition of their own. On the annotated laws it flags 97
    of 287 phrases, 56 of them in the used-car law, and 38 of 70 rules.
    About a quarter of the flags outside the used-car law are false alarms.
-   It also misses things: a reader without our notes found a test that
+   It also misses things: a second model without our notes found a test that
    had moved into a phrase of the copy below.
 2. **Improve the text** with constructions that serve every law. The
    independent reader has a counterpart for each: bring somebody in at
    first mention (“bought a vehicle … the vehicle”), use a defined term as
    a noun (“bought a used vehicle”), put a fixed amount in the conclusion
    (“for 7 years”), define a relation (“information on a vehicle”), and name
-   whoever a duty is about (“A garage that worked on a vehicle must keep
-   …”), with each ground as a statement of its own.
+   whoever a conclusion is about (“A garage that worked on a vehicle must
+   keep …”), with each ground as a statement of its own, and say what
+   happened on a date (“from the date on which the garage repaired …”).
 
-`model/` tries this on sections 1 to 3 of the used-car law. People,
+`model/` tries this on sections 1 to 3 of the used-car law and on most
+of the Bailees Law. [`model/README.md`](model/README.md) records what
+changed, why, and which check found each mistake. People,
 vehicles, items, payments and dates are things in the rules.
 `model/compare.mjs JOURNAL` finds that the copy and the published rules
 agree on all 196,608 answers both can give, and that the copy separates
-what a garage and an insurer owe when both are involved. About 86% of the
+what a garage and an insurer owe when both are involved. About 85% of the
 English letters still come from phrases, so that share is no measure of
 faithfulness. What changed is what a phrase may say.
 

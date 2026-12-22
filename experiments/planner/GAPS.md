@@ -47,3 +47,21 @@ published rules, where one “case” hid them. We have not settled them.
   bought.
 * The meaning of “information” for an insurer replaces the general one.
   The statute could also be read as adding to it.
+
+The same was done for the Bailees Law. Open in both versions:
+
+* Section 14 gives way to other law “on the matter”. The rules drop the
+  whole Law if any special provision or different agreement exists.
+* Section 4 (wear, an earlier defect, ordinary use) also cancels
+  liability under section 2(d) for not warning the owner. The section can
+  be read that way, but then 2(d) loses much of its use.
+* Section 2(d) makes the keeper liable only as far as notice would have
+  helped. In the copy the loss can be the part that notice would have
+  prevented. Nothing forces whoever states the facts to split it.
+* Section 8(a) names a holder of a pledge beside an unpaid keeper. The
+  rules require the holder to be a keeper under this Law.
+
+The copy differs from the published rules where those have no words for
+the case. Returning a thing to its owner is not handing it to another
+person (section 3). The owner pays for an action only if the keeper took
+it (section 8(b)). A lien secures a debt (section 9).

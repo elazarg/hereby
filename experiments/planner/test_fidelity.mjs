@@ -135,7 +135,7 @@ const driven=call('driven',role('c')),licensed=call('licensed',role('c')),red=ca
 test('a definition is printed as a definition, and its term is used',()=>{
   const x=defined(and(driven,licensed));
   assert.equal(x.used,'“used car” means a car that was driven and for which a licence was issued.');
-  assert.match(x.sold,/is a used car\.$/);assert.match(x.kept,/is not a used car\.$/);
+  assert.match(x.sold,/^A used car may be sold\.$/);assert.match(x.kept,/is not a used car\.$/);
   assert.equal(defined(and(driven,licensed),'de').used,'„Gebrauchtwagen“ bedeutet: ein Auto, das gefahren wurde und das angemeldet ist.');
   assert.match(defined(driven,'de').kept,/kein Gebrauchtwagen ist/);
   assert.match(defined(and(and(driven,licensed),red),'de','met').kept,/die Bedingungen des § 4 nicht alle erfüllt sind/);
@@ -239,8 +239,8 @@ test('a duty names whoever it is about',()=>{
   assert.equal(String(duty([all3(mechanic,record,years(7))])),'A garage that worked on a vehicle must keep a record on the vehicle for 7 years.');
   // An alternative or a denial does not say who the person is.
   for(const b of [all3(or(mechanic,call('sold',p,v)),got,years(7)),all3(neg(mechanic),call('sold',p,v),years(7))])assert.match(String(duty([b])),/^The person must/);
-  // If one ground does not say it, the conclusion is about any person.
-  assert.match(String(duty([all3(mechanic,got,years(7)),all3(lateP,years(7))])),/^The person must/);
+  // A ground that does not say it is about any person.
+  assert.match(String(duty([all3(mechanic,got,years(7)),all3(lateP,years(7))])),/^\(1\) A garage that .*\n\(2\) The person must/);
 });
 test('duties of different people never share their words',()=>{
   const x=b=>['some','v','V',b],y=years(7),one=[all3(mechanic,record,got,y),all3(mechanic,record,y),all3(mechanic,got,y),all3(record,got,y),all3(x(mechanic),x(record),got,y),all3(mechanic,record,neg(got),y),
@@ -253,6 +253,56 @@ test('a term in the conclusion keeps the address of its test',()=>{
   const {page}=duty([all3(mechanic,record,got,years(7)),all3(call('garage',p),mechanic,lateP,years(5))]);
   assert.deepEqual([...page.matchAll(/data-node="r2\.(c\d[^"]*)">([^<]*)/gu)].map(m=>m[1]+' '+m[2]),['c0.body.l.l.l A garage that worked on a vehicle','c0.body.l.l.r a record on the vehicle','c0.body.l.r the garage received the record',
     'c1.body.l.l.l A garage','c1.body.l.l.r the garage is a garage that worked on a vehicle','c1.w.0  and ','c1.body.l.r is late']);
+});
+
+// A duty that counts from a date d. The rest is over the person p.
+function counts(grounds,language='en',roles=[['p','P'],['n','Y'],['d','D']],end='from {3}|he לשלם במשך {2} מ{3}') {
+  const doc={inputs:[input('got','P','V','D'),input('lost','P','V','D'),input('moved','P','D'),input('late','P'),input('red','V')],types:{},
+    relations:[{name:'owes',roles,coverage:null,clauses:grounds.map((body,k)=>({label:'g'+k,witnesses:JSON.stringify(body).includes('["role","v"]')?[['v','V']]:[],body}))}]};
+  const words=['noun V|en the letter; a letter; letter|he המכתב; מכתב; מכתב; m','noun P|en the person; a person; person|he האדם; אדם; אדם; m','noun D|en the date; a date; date|he המועד; מועד; מועד; m','date D','unit Y|en years|he שנים',
+    'say got|event|subject 1|en received {2} on {3}; did not receive {2} on {3}|he קיבל את {2} ב־{3}; לא קיבל את {2} ב־{3}','say lost|event|subject 1|en lost {2} on {3}; did not lose {2} on {3}|he איבד את {2} ב־{3}; לא איבד את {2} ב־{3}',
+    'say moved|event|subject 1|en moved on {2}; did not move on {2}|he עבר ב־{2}; לא עבר ב־{2}','say late|state|subject 1|en is late; is not late|he מאחר; אינו מאחר','say red|state|subject 1|en is red; is not red|he אדום; אינו אדום',
+    'say owes|obligation|quote shall|subject 1|en pay for {2} '+end].join('\n');
+  const P=planner(doc,compiled(words,doc),language),r=doc.relations[0],q=P.provision(r),t=P.print(q);assert(t,language+' refused: '+q.declined);
+  const back=P.read(t);assert.equal(back.length,1,t+back.join('\n'));assert.equal(back[0],P.meaning(r));return Object.assign(new String(t),{page:html(P,q,'r0')});
+}
+{
+  const d=role('d'),e=role('e'),y=years(7),v=role('v'),gotIt=call('got',p,v,d),lostIt=call('lost',p,v,d),moved=call('moved',p,d),red=call('red',v),day=b=>['some','e','D',b],mail=b=>['some','v','V',b];
+  test('a date says what happened on it',()=>{
+    assert.equal(String(counts([all3(moved,y)])),'The person must pay for 7 years from the date on which the person moved.');
+    assert.equal(String(counts([all3(lateP,gotIt,y)])),'The person must pay for 7 years from the date on which the person received a letter if the person is late.');
+    // Whoever the other tests mention too is not brought in on the side.
+    assert.doesNotMatch(String(counts([all3(gotIt,red,y)])),/on which/);
+    assert.doesNotMatch(String(counts([all3(neg(moved),y)])),/on which/);
+    assert.doesNotMatch(String(counts([all3(or(moved,lateP),y)])),/on which/);
+    // The words that follow a date in the middle would belong to the wrong thing.
+    assert.doesNotMatch(String(counts([all3(moved,y)],'en',undefined,'from {3} in full')),/on which/);
+    assert.match(counts([all3(lateP,moved,y)]).page,/data-node="r0\.c0\.body\.l\.r">the person moved<.*data-node="r0\.c0\.body\.l\.l">the person is late</);
+  });
+  test('rules that count from different events never share their words',()=>{
+    const sets=[[all3(moved,y)],[all3(day(call('moved',p,e)),y)],[all3(moved,lateP,y)],[all3(or(moved,lateP),y)],[all3(gotIt,y)],[all3(or(gotIt,lostIt),y)],[all3(or(mail(gotIt),mail(lostIt)),y)],[all3(gotIt,lostIt,y)],[all3(mail(gotIt),mail(lostIt),y)],
+      [all3(gotIt,red,y)],[all3(gotIt,day(call('lost',p,v,e)),y)],[all3(mail(gotIt),day(mail(call('lost',p,v,e))),y)],[all3(mail(gotIt),mail(red),y)],[all3(moved,neg(lateP),y)],[all3(neg(moved),lateP,y)],[all3(moved,mail(gotIt),y)],[all3(or(moved,mail(gotIt)),y)],
+      [all3(moved,y),all3(gotIt,y)],[all3(gotIt,y),all3(moved,y)],[all3(moved,y),all3(lateP,y)],[all3(moved,years(5))]];
+    for(const l of ['en','he']){const seen=sets.map(s=>String(counts(s,l))),twice=seen.filter((t,i)=>seen.indexOf(t)!==i);assert.deepEqual(twice,[],l)}
+  });
+}
+
+// Terms that build on each other: a paid keeper is a keeper who is paid.
+test('definitions that build on a relation never share their words',()=>{
+  const k=role('k'),x=role('x'),keeps=call('keeper',k,x),paid=call('paid',k,x),gains=call('gains',k,x),uses=call('uses',k,x),lends=call('borrower',k,x);
+  const bodies=[and(keeps,paid),and(keeps,or(paid,gains)),or(and(keeps,paid),gains),and(keeps,and(neg(lends),or(paid,gains))),and(keeps,or(neg(lends),or(paid,gains))),and(keeps,and(paid,gains)),or(keeps,paid),and(paid,gains),and(neg(keeps),paid),
+    and(keeps,and(or(paid,gains),or(uses,paid))),and(keeps,neg(or(paid,gains))),and(lends,paid),and(keeps,or(and(paid,gains),uses)),and(keeps,call('late',k))];
+  const words=['noun P|en the person; a person; person|he האדם; אדם; אדם; m|de die Person; eine Person; Person; f','noun V|en the vehicle; a vehicle; vehicle|he הרכב; רכב; רכב; m|de das Auto; ein Auto; Auto; n',
+    'say keeper|term|subject 1|en a keeper of {2}; a person; ; p|he שומר של {2}; אדם; ; m|de eine Verwahrerin für {2:acc}; eine Person; ; f','say borrower|term|subject 1|en a borrower of {2}; a person; ; p|he שואל של {2}; אדם; ; m|de eine Entleiherin für {2:acc}; eine Person; ; f',
+    'say target|term|subject 1|en a trustee of {2}; a person; ; p|he נאמן של {2}; אדם; ; m|de eine Treuhänderin für {2:acc}; eine Person; ; f','say holds|state|subject 1|en holds {2}; does not hold {2}|he מחזיק ב־{2}; אינו מחזיק ב־{2}|de hat / {2:acc} inne; hat / {2:acc} nicht inne',
+    'say paid|state|subject 1|en is paid for {2}; is not paid for {2}|he מקבל תשלום על {2}; אינו מקבל תשלום על {2}|de wird / für {2:acc} bezahlt; wird / nicht für {2:acc} bezahlt','say gains|state|subject 1|en gains from {2}; does not gain from {2}|he נהנה מ{2}; אינו נהנה מ{2}|de hat / Nutzen durch {2:acc}; hat / keinen Nutzen durch {2:acc}',
+    'say uses|state|subject 1|en uses {2}; does not use {2}|he משתמש ב־{2}; אינו משתמש ב־{2}|de benutzt / {2:acc}; benutzt / {2:acc} nicht','say late|state|subject 1|en is late; is not late|he מאחר; אינו מאחר|de ist / spät; ist / nicht spät'].join('\n');
+  for(const l of languages) {
+    const seen=bodies.map(b=>{const doc={inputs:['holds','paid','gains','uses'].map(n=>input(n,'P','V')).concat(input('late','P')),types:{},relations:[define('keeper',{k:'P',x:'V'},call('holds',k,x)),define('borrower',{k:'P',x:'V'},and(keeps,uses)),define('target',{k:'P',x:'V'},b)]};
+      const P=planner(doc,compiled(words,doc),l),r=doc.relations[2],q=P.provision(r),t=P.print(q);assert(t,l+' refused '+JSON.stringify(b)+q.declined);assert.deepEqual(P.read(t),[P.meaning(r)],t);return t});
+    const twice=seen.filter((t,i)=>seen.indexOf(t)!==i);assert.deepEqual(twice,[],l);
+    if(l==='en')assert.deepEqual(seen.slice(0,2).concat(seen[3]),['keeper of the vehicle who is paid for the vehicle.','keeper of the vehicle who is paid for the vehicle or gains from the vehicle.','keeper of the vehicle who is not a borrower of the vehicle and who is paid for the vehicle or gains from the vehicle.'].map(x=>'In these rules, “trustee of a vehicle” means a '+x));
+  }
 });
 
 const waits=(unit,category='Permission')=>({inputs:[input('waited','P','Days')],types:{sorts:[['Days',['unit',unit]]],domains:[],categories:[['may',category]]},

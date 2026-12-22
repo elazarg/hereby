@@ -106,9 +106,9 @@ const whole=marks.map((m,i)=>{
 }).join('');
 
 // --- 2b. The same sections with every participant in the rules ----------
-const copy=(()=>{
-  const doc=structure(here+'model/used-car.law',...he),{record,errors}=compile(read(here+'model/used-car.txt'),doc);assert.deepEqual(errors,[]);
-  const code=read(here+'model/used-car.law').split('\n'),screened=screen(car.doc,car.record),mine=screen(doc,record);
+const remodelled=(file,car,said)=>{
+  const doc=structure(here+'model/'+file+'.law',...he),{record,errors}=compile(read(here+'model/'+file+'.txt'),doc);assert.deepEqual(errors,[]);
+  const code=read(here+'model/'+file+'.law').split('\n'),screened=screen(car.doc,car.record),mine=screen(doc,record);
   assert.deepEqual(mine.rows.filter(r=>r.why.length),[]);
   const pl=Object.fromEntries(['he','en'].map(l=>[l,planner(doc,record,l)])),bk=Object.fromEntries(['he','en'].map(l=>[l,pl[l].whole()]));
   const own=(name,l)=>{
@@ -117,13 +117,25 @@ const copy=(()=>{
     return lines(t)+'<details class="how"><summary>'+(l==='he'?'איך נוצר המשפט':'How this was made')+'</summary><h4>'+(l==='he'?'הכלל':'The rule')+'</h4><pre lang="he-x-code" dir="rtl">'+esc(code.slice(at,end).join('\n'))+'</pre><h4>'+
       (l==='he'?'המשפט. המילים המסומנות נכתבו מראש לחוק הזה':'The sentence. Shaded words were written in advance for this law')+'</h4>'+lines(t,x=>p.authored(x,names).map(y=>y.own?'<span class="own">'+esc(y.t)+'</span>':esc(y.t)).join(''))+'</details>';
   };
-  const was=(name,l)=>{const p=planners[l],e=books[l].entries.find(e=>e.rule.name===name);return lines(p.print(e.provision))};
+  const was=(name,l)=>lines(said(name,l));
   const card=(title,law,old,now)=>'<article class="finding"><h3>'+label(...title)+'</h3>'+quote(car,law)+both(...['he','en'].map(l=>'<div class="two"><div><h4>'+(l==='he'?'הכללים שפורסמו':'The published rules')+'</h4>'+old.map(n=>was(n,l)).join('')+'</div><div><h4>'+(l==='he'?'העותק הניסיוני':'The experimental copy')+'</h4>'+now.map(n=>own(n,l)).join('')+'</div></div>'))+'</article>';
-  return {flagged:String(screened.rows.filter(r=>r.why.length).length),phrases:String(screened.rows.length),cards:[
+  return {card,whole:l=>lines(bk[l].text),flagged:String(screened.rows.filter(r=>r.why.length).length),phrases:String(screened.rows.length)};
+};
+const copy=(()=>{
+  const {card,...counts}=remodelled('used-car',car,(name,l)=>planners[l].print(books[l].entries.find(e=>e.rule.name===name).provision));
+  return {...counts,cards:[
     card(['מי זכאי למידע','Who is entitled to information'],'(א) מי שרכש רכב משומש זכאי לקבל מכל מוסך שבו תוקן או טופל הרכב ומכל מבטח שביטח את הרכב, כל מידע שיש בידיהם על הרכב.',['זכאי_למידע'],['זכאי_לקבל']),
     card(['מי רשאי לגבות תשלום','Who may charge'],'(ב) מוסך ומבטח רשאים לגבות תשלום בעד ההוצאות הכרוכות במסירת מידע כאמור בסעיף קטן (א).',['גביית_הוצאות_מותרת'],['רשאי_לגבות']),
     card(['מי שומר מידע, וכמה זמן','Who keeps information, and for how long'],'(א) מוסך ישמור מידע על רכב שתוקן או טופל בו למשך שבע שנים מיום התיקון או הטיפול או מיום שהמידע הגיע לידיו.\n\n(ב) מבטח ישמור מידע על רכב שביטח למשך שבע שנים מיום שהמידע נוצר על ידו או מיום שהגיע לידיו.',['שמירה_במוסך','שמירה_אצל_מבטח'],['חייב_לשמור']),
     card(['מהו מידע','What counts as information'],'"מידע" – מידע על תיקונים או טיפולים שבוצעו ברכב או כל מידע אחר שיש בו כדי להעיד על מצב הרכב ותקינותו',['מידע_מוסך','מבטח_הרכב'],['מידע_על_רכב','מוסך_הרכב','מבטח_הרכב'])].join('')};
+})();
+const bailees=(()=>{
+  const b=unseen.map(load).find(b=>b.book==='חוק-השומרים'),pl=Object.fromEntries(['he','en'].map(l=>[l,planner(b.doc,b.record,l)]));
+  const {card,whole,...counts}=remodelled('bailees',b,(name,l)=>pl[l].print(pl[l].provision(b.doc.relations.find(r=>r.name===name))));
+  return {...counts,cards:[
+    card(['מיהו שומר שכר','Who is a paid keeper'],'(ג) השומר נכס המקבל תמורה בעד השמירה או שיש לו בשמירתו טובת הנאה אחרת לעצמו, ואיננו שואל, הוא שומר שכר.',['שומר_שכר'],['שומר_שכר']),
+    card(['שומר שידע על סכנה','A keeper who knew of a danger'],'(ד) שומר שנודע לו כי עלול להיגרם לנכס נזק שהוא אינו אחראי לו לפי סעיפים קטנים (א) עד (ג), ולא הודיע על כך לבעל הנכס תוך זמן סביר או לא נקט אמצעים סבירים להודיע לו, יהא אחראי לאותו נזק במידה שההודעה היתה מאפשרת לבעל הנכס למנוע את הנזק.',['אחריות_לאי_הודעה'],['אחראי_לאי_הודעה'])].join(''),
+    whole:both('<details class="how"><summary>כל העותק הניסיוני של חוק השומרים</summary>'+whole('he')+'</details>','<details class="how"><summary>The whole experimental copy of the Bailees Law</summary>'+whole('en')+'</details>')};
 })();
 
 // --- 3. Tell two rules apart --------------------------------------------
@@ -208,7 +220,7 @@ const findings=[
     {he:'נראה היה שהכלל דורש הודעה גם כשדבר לא קרה. הוא לא. כלל אחר בספר קובע למי צריך להודיע, ורק אחרי שנודע לבעלים על הפגיעה. לכן צריך לקרוא גם את הכללים שהמשפט נשען עליהם.',en:'The rule seemed to demand notice even when nothing had happened. It does not. Another rule in the book says who must be notified, and only once the owner has learned of the problem. So check the rules a sentence relies on as well.'})].join('');
 
 const share=Object.fromEntries(['he','en'].map(l=>[l,String(Math.round(100*tally[l][0]/tally[l][1]))]));console.log('written in advance, % of letters',share);
-const fill={share,copy,stages,whole,quiz,numbered:both('<div class="two">'+numbered('he').join('')+'</div>','<div class="two">'+numbered('en').join('')+'</div>'),plain:both(plain('he'),plain('en')),
+const fill={share,copy,bailees,stages,whole,quiz,numbered:both('<div class="two">'+numbered('he').join('')+'</div>','<div class="two">'+numbered('en').join('')+'</div>'),plain:both(plain('he'),plain('en')),
   collisions:collisions.map(x=>'<article class="finding"><h3>'+label(x.name.he,x.name.en)+'</h3>'+both('<p>'+x.note.he+'</p>'+x.rows.he,'<p>'+x.note.en+'</p>'+x.rows.en)+'</article>').join(''),archery,findings};
 mkdirSync(out,{recursive:true});
 const page=read(here+'site/page.html').replace(/\{\{([\w.]+)\}\}/g,(_,k)=>{const v=k.split('.').reduce((o,x)=>o?.[x],fill);assert(typeof v==='string',k);return v});

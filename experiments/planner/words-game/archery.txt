@@ -1,0 +1,26 @@
+noun Archer | he הקשת; קשת; קשת; m | en the archer; an archer; archer | de der Schütze/den Schützen/dem Schützen/des Schützen; ein Schütze/einen Schützen/einem Schützen/eines Schützen; Schütze; m
+noun Shot | he הירייה; ירייה; ירייה; f | en the shot; a shot; shot | de der Schuss/den Schuss/dem Schuss/des Schusses; ein Schuss/einen Schuss/einem Schuss/eines Schusses; Schuss; m
+noun Mark | he המטרה; מטרה; מטרה; f | en the target; a target; target | de das Ziel/das Ziel/dem Ziel/des Ziels; ein Ziel/ein Ziel/einem Ziel/eines Ziels; Ziel; n
+noun Stage | he השלב; שלב; שלב; m | en the stage; a stage; stage | de die Runde/die Runde/der Runde/der Runde; eine Runde/eine Runde/einer Runde/einer Runde; Runde; f
+noun Prize | he הפרס; פרס; פרס; m | en the prize; a prize; prize | de der Preis/den Preis/dem Preis/des Preises; ein Preis/einen Preis/einem Preis/eines Preises; Preis; m
+value Archer Alex | he אלכס | en Alex | de Alex
+value Shot first | he הירייה הראשונה | en the first shot | de der erste Schuss
+value Shot second | he הירייה השנייה | en the second shot | de der zweite Schuss
+value Mark circle | he העיגול | en the circle | de der Kreis
+value Mark square | he הריבוע | en the square | de das Quadrat
+value Stage heats | he שלב המוקדמות | en the heats | de die Vorrunde
+value Stage final | he שלב הגמר | en the final | de das Finale
+value Prize ribbon | he סרט | en a ribbon | de ein Band
+value Prize medal | he מדליה | en a medal | de eine Medaille
+say ready | state | subject 1 | he מוכן; אינו מוכן | en is ready; is not ready | de ist / bereit; ist / nicht bereit
+say fired | event | subject 1 | he ירה את {2}; לא ירה את {2} | en fired {2}; did not fire {2} | de hat / {2:acc} abgegeben; hat / {2:acc} nicht abgegeben
+say aimed | event | subject 1 | he כוונה אל {2}; לא כוונה אל {2} | en was aimed at {2}; was not aimed at {2} | de (subject 0) das Ziel {1:gen} / war {2}; das Ziel {1:gen} / war nicht {2}
+say legal | state | subject 1 | he חוקית; אינה חוקית | en is legal; is not legal | de ist / regelgerecht; ist / nicht regelgerecht
+say winner | state | subject 1 | he מנצח; אינו מנצח | en is a winner; is not a winner | de ist / Sieger; ist / kein Sieger
+say scores | state | subject 1 | he קולע; אינו קולע | en scores; does not score | de erzielt / einen Treffer; erzielt / keinen Treffer
+say point | state | subject 1 | he מקבל נקודה; אינו מקבל נקודה | en gets a point; does not get a point | de erhält / einen Punkt; erhält / keinen Punkt
+say practice | state | subject 1 | he צובר אימון; אינו צובר אימון | en is credited with practice; is not credited with practice | de bekommt / ein Training angerechnet; bekommt / kein Training angerechnet
+say miss | state | subject 1 | he מחטיא; אינו מחטיא | en misses; does not miss | de verfehlt / das Ziel; verfehlt / das Ziel nicht
+say award | state | subject 3 | he זוכה ב־{1} ב־{2}; אינו זוכה ב־{1} ב־{2} | en wins {1} in {2}; does not win {1} in {2} | de gewinnt / {1:acc} in {2:dat}; gewinnt / {1:acc} in {2:dat} nicht
+say qualifies | state | subject 1 | he מעפיל ב־{2}; אינו מעפיל ב־{2} | en qualifies in {2}; does not qualify in {2} | de qualifiziert / sich in {2:dat}; qualifiziert / sich in {2:dat} nicht
+say two_routes | state | subject 1 | he עומד בתנאי הכניסה ל־{2}; אינו עומד בתנאי הכניסה ל־{2} | en meets the entry requirement for {2}; does not meet the entry requirement for {2} | de erfüllt / die Zulassungsbedingung für {2:acc}; erfüllt / die Zulassungsbedingung für {2:acc} nicht

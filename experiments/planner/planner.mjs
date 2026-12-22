@@ -91,9 +91,9 @@ export function planner(doc,contract,language,{check=true}={}) {
   }
 
   const definite=s=>g.definite&&/^ה/u.test(s)?g.definite(s):s;
-  function number(v,sort) {
+  function number(v,sort,c='nom') {
     const named=(book.values[sort]?.[v]??book.values['*']?.[v])?.[language];
-    if(named)return named;
+    if(named)return kase(named,c);
     if(book.dates.has(sort))return g.date(v)??v;
     const digits=/^-?\d{4,}$/.test(v)&&book.units[sort]?v.replace(/\B(?=(\d{3})+(?!\d))/g,g.group):v;
     const unit=book.units[sort]?.[language];
@@ -125,7 +125,7 @@ export function planner(doc,contract,language,{check=true}={}) {
   const nounOf=(x,scope)=>x[0]==='role'?scope.find(v=>v.id===x[1])?.noun:undefined;
   function term(x,scope,c='nom',sort) {
     if(x[0]==='role'){const v=scope.find(v=>v.id===x[1]);return v?definite(kase(v.the,c)):null}
-    if(x[0]==='value')return number(x[1],sort);
+    if(x[0]==='value')return number(x[1],sort,c);
     if(x[0]==='measured')return number(x[1],x[2]);
     // A plain total reads as words. Anything else is a formula with every
     // inner operation in parentheses, so its grouping is visible.
@@ -202,13 +202,13 @@ export function planner(doc,contract,language,{check=true}={}) {
       const parts=[];
       (function walk(y,a){if(y[0]===op){walk(y[1],a+'.l');walk(y[2],a+'.r')}else parts.push([y,a])})(x,at);
       const rebuild=ps=>ps.map(p=>p[0]).reduce((l,r)=>[op,l,r]);
-      const inline=(ps,joiner,limit=3)=>{
+      const inline=(ps,joiner,limit=3,form=order)=>{
         if(ps.length>limit)return null;
         const out=[];
         for(const [i,[y,a]] of ps.entries()) {
           if(i)out.push(piece(i===ps.length-1?joiner:g.comma,at));
           const shared=i&&options.share&&same(subjectOf(ps[i-1][0]),subjectOf(y));
-          const t=shared&&atomText(y,scope,order,true)||atomText(y,scope,order);
+          const t=shared&&atomText(y,scope,form,true)||atomText(y,scope,form);
           if(!t)return null;
           out.push(piece(t,a));
         }
@@ -235,11 +235,11 @@ export function planner(doc,contract,language,{check=true}={}) {
           while(k>1&&parts[k-1][0][0]==='not'&&parts[k-1][0][1][0]==='call')k--;
           if(k<parts.length&&k>0) {
             const out=parts.slice(k).map(([y,a])=>[y[1],a+'.l']);
-            const exceptions=inline(out,g.or,2);
+            const exceptions=inline(out,g.or,2,'main');
             if(exceptions) {
               const base=k===1?compose(parts[0][0],scope,order,options,parts[0][1]):inline(parts.slice(0,k),g.and);
               const r=(base&&fits([...base,piece(g.unless,at),...exceptions]))??
-                (k>1&&fits(list(parts.slice(0,k),':',[piece(g.all.slice(0,-1)+g.unless,at),...inline(out,g.or,2)])));
+                (k>1&&fits(list(parts.slice(0,k),':',[piece(g.all.slice(0,-1)+g.unless,at),...exceptions])));
               if(r)return r;
             }
           }
@@ -265,7 +265,8 @@ export function planner(doc,contract,language,{check=true}={}) {
       const b=match(shape,x);
       if(!b)continue;
       const v=all.find(v=>v.id===b.id),body=compose(b.body,[...scope,v],'main',options,at+suffix);
-      return body&&later([piece(opening(lead,v,b,scope),at),...body]);
+            const words=opening(lead,v,b,scope,order);
+      return body&&later([piece(leadsList(body[0]?.t)?clipped(words):words,at),...body]);
     }
     return null;
   }
@@ -276,10 +277,15 @@ export function planner(doc,contract,language,{check=true}={}) {
     const op=shape==='some'||shape==='none'?'some':'every',negative=shape==='none'||shape==='notevery';
     return inner[0]===op&&(x[0]==='not')===negative?{id:inner[1],body:inner[3]}:null;
   }
-  function opening(lead,v,{test,limit}={},scope=[]) {
-    const n=limit&&term(limit,scope),name=v.unique?v.noun.bare:kase(v.a,'nom'),single=limit?.[1]==='1';
+  // "Such that it holds: all of these hold:" says it twice.
+  const leadsList=t=>[g.all,g.any,g.none,g.notall].includes(t);
+  const clipped=s=>g.clip&&s.endsWith(g.clip)?s.slice(0,-g.clip.length):s;
+  function opening(lead,v,{test,limit}={},scope=[],order='main') {
+    const n=limit&&term(limit,scope),name=v.unique?v.noun.bare:g.bare?.(kase(v.a,'nom'))??kase(v.a,'nom'),single=limit?.[1]==='1';
     const again=v.again&&!limit?' ('+(g.again[v.noun.g]??g.again.m)+')':'';
-    return g.join((single?g.single:g[lead]).replace(/\{a(?::(\w+))?\}/u,(_,c)=>kase(v.a,c??'nom')+again).replace('{bare}',name+again).replace('{about}',g.about?.[v.noun.g]??g.about?.m??'')
+    // "Every second person" would mean every other person.
+    const frame=single?g.single:!v.unique&&g[lead+'choice']||g[lead];
+    return g.join(oriented(frame,order).replace(/\{a(?::(\w+))?\}/u,(_,c)=>kase(v.a,c??'nom')+again).replace('{bare}',name+again).replace('{about}',g.about?.[v.noun.g]??g.about?.m??'')
       .replace('{test}',limit?g.numbers[test].replace('{n}',n):''));
   }
   let all=[],topic=null;
@@ -304,7 +310,7 @@ export function planner(doc,contract,language,{check=true}={}) {
     // No reading can use a participant or a constant whose words are not
     // in the text. A Hebrew prefix can absorb the first letter of a noun.
     const there=t=>typeof t==='string'?current.includes(language==='he'?t.slice(1):t):Object.values(t).some(there);
-    const shown=scope.filter(v=>v.id===topic||there(v.the)),stated=(s,v)=>{const t=number(v,s);return current.includes(t)};
+    const shown=scope.filter(v=>v.id===topic||there(v.the)),stated=(s,v)=>['nom','acc','dat','gen'].some(c=>current.includes(number(v,s,c)));
     const live=[...literals].map(([s,vs])=>[s,[...vs].filter(v=>stated(s,v))]),usable=new Map(live);
     const id=order+shown.map(v=>v.id).join()+JSON.stringify(live.filter(x=>x[1].length))+ranged;
     if(cache.has(id))return cache.get(id);
@@ -370,11 +376,12 @@ export function planner(doc,contract,language,{check=true}={}) {
     for(const v of all)if(!scope.includes(v)) {
       const wrap={some:b=>['some',v.id,v.sort,b],no:b=>['not',['some',v.id,v.sort,b]],
         every:b=>['every',v.id,v.sort,b],notevery:b=>['not',['every',v.id,v.sort,b]]};
-      const inside=(lead,make)=>{if(s.startsWith(lead))for(const b of parse(s.slice(lead.length),[...scope,v],'main',path))found.push(make(b))};
-      for(const [name,make] of Object.entries(wrap))inside(opening(name,v),make);
+      const inside=(full,make)=>{for(const lead of new Set([full,clipped(full)]))if(s.startsWith(lead)&&
+          (lead===full||[g.all,g.any,g.none,g.notall].some(t=>s.startsWith(t,lead.length))))for(const b of parse(s.slice(lead.length),[...scope,v],'main',path))found.push(make(b))};
+      for(const [name,make] of Object.entries(wrap))inside(opening(name,v,{},[],order),make);
       for(const limit of limits)for(const test of ['≥','≤','>','<','='])
         if(every(limit,t=>t[0]!=='role'||scope.some(w=>w.id===t[1])))
-          inside(opening('many',v,{test,limit},scope),b=>['compare',test,['count',v.id,v.sort,b],limit]);
+          inside(opening('many',v,{test,limit},scope,order),b=>['compare',test,['count',v.id,v.sort,b],limit]);
     }
     const one=oriented(g.oneof,order);
     if(one)for(const v of scope) {
@@ -387,11 +394,11 @@ export function planner(doc,contract,language,{check=true}={}) {
     }
     const but=g.all.slice(0,-1)+g.unless;
     if(s.startsWith(but))for(let at=s.indexOf(': ');at>=0;at=s.indexOf(': ',at+1))
-      for(const e of alternatives(s.slice(but.length,at),scope,order))
+      for(const e of alternatives(s.slice(but.length,at),scope,'main'))
         for(const b of parse(g.all+s.slice(at+1),scope,order,path))found.push(e.reduce((l,x)=>['and',l,['not',x]],b));
     for(let at=s.indexOf(g.unless);at>=0;at=s.indexOf(g.unless,at+1)) {
       const base=parse(s.slice(0,at),scope,order,path);
-      if(base.length)for(const e of alternatives(s.slice(at+g.unless.length),scope,order))
+      if(base.length)for(const e of alternatives(s.slice(at+g.unless.length),scope,'main'))
         for(const b of base)found.push(e.reduce((l,x)=>['and',l,['not',x]],b));
     }
     if(g.then&&s.startsWith(g.then[0]))for(let at=s.indexOf(g.then[1]);at>=0;at=s.indexOf(g.then[1],at+1))
@@ -416,7 +423,7 @@ export function planner(doc,contract,language,{check=true}={}) {
         const tail=rest.slice(at+joiner.length);
         for(const x of read(rest.slice(0,at),xs.at(-1))) {
           for(const y of read(tail,x))out.push([...xs,x,y]);
-          if([g.some,g.no,g.every,g.notevery,g.many,...(g.then?[g.then[0]]:[])].some(f=>tail.startsWith(f.split('{')[0])))
+          if([g.some,g.no,g.every,g.notevery,g.everychoice,g.noteverychoice,g.single,g.many,...(g.then?[g.then[0]]:[])].some(f=>tail.startsWith(oriented(f,order).split('{')[0])))
             for(const y of parse(tail,scope,order,path))out.push([...xs,x,y]);
         }
       }

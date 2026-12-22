@@ -36,7 +36,7 @@ export function compile(lines,doc) {
       return void((out.roles??={})[name]=entry);
     }
     if(verb==='unit'){out.units[name]={he:by.he,en:by.en,de:by.de};return}
-    if(verb==='value'){const [sort,v]=rest;(out.values[sort]??={})[v]={he:by.he,en:by.en,de:by.de};return}
+    if(verb==='value'){const [sort,v]=rest;(out.values[sort]??={})[v]={he:by.he,en:by.en,de:by.de?.includes('/')?Object.fromEntries(by.de.split('/').map((x,j)=>[['nom','acc','dat','gen'][j],x.trim()])):by.de};return}
     if(verb!=='say')return bad('expected noun, value, unit, date or say');
     const d=known.get(name);
     if(!d)return bad('no declaration '+name);

@@ -239,6 +239,12 @@ removed. All 384 swaps of distinct variables in same-type argument
 positions and all 393 changes between strict and inclusive limits changed
 the text. A change in wording alone says nothing about the answer.
 
+Copying these 129 pairs into a plain text field in Chromium 159 lost
+the distinction every time. Within each pair the pasted conditions
+matched exactly, even with line breaks preserved. The nested list items
+differed in both the clipboard's HTML and the browser's accessibility
+tree. What a screen reader actually announces still needs testing.
+
 In one replay (`il2223847`, §2) a branch required citizen status, at least seven
 years and at most fifteen. In an experimental copy the last test became
 an alternative to the first two. On a citizen record meeting the common

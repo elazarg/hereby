@@ -1,0 +1,504 @@
+# Written by somebody who saw neither the rules nor the expected answers.
+# Added by hand afterwards:
+#   takes     which reading the model follows (r01, r17, r19, r56, r58)
+#   misses    what the model cannot tell apart, and so gets wrong (r40b)
+
+# The question is about 1 June 2020; it is put about 20200301, the day on which the two months after the leaving ended.
+r01
+ask מוצא(H,umbrella,20200301)
+takes 1
+both בעל_המוסד(H,hotel) מתאכסנים(hotel) מיטלטלין(umbrella) בעלים_מקורי(A,umbrella) הושאר(umbrella,hotel,20200101)
+first דרש(A,umbrella,H,20200201)
+then דרש(K,umbrella,H,20200201)
+
+# The question is about 1 June 2020; it is put about 20200301, the day on which the two months after the leaving ended.
+r02
+ask מוצא(R,umbrella,20200301)
+both בעל_המוסד(P,palm-hotel) מתאכסנים(palm-hotel) בעל_המוסד(R,cedar-hotel) מתאכסנים(cedar-hotel) מיטלטלין(umbrella) בעלים_מקורי(A,umbrella)
+first הושאר(umbrella,palm-hotel,20200101)
+then הושאר(umbrella,cedar-hotel,20200101)
+
+# The question is about 1 June 2020; it is put about 20200301, the day on which the two months after the leaving ended.
+r03
+ask מוצא(H,umbrella,20200301)
+both בעל_המוסד(H,hotel) מתאכסנים(hotel) מיטלטלין(umbrella) הושאר(umbrella,hotel,20200101)
+first בעלים_מקורי(H,umbrella)
+then בעלים_מקורי(A,umbrella)
+lacks that H lives in the hotel and uses the lobby every day, so that a thing H leaves there stays at hand for H
+lacks who left the umbrella in the hotel (the record says its owner did)
+
+# The question is about 1 June 2020; it is put about 20200301, the day on which the two months after the leaving ended.
+r04
+ask מוצא(H,umbrella,20200301)
+both בעל_המוסד(H,hotel) מתאכסנים(hotel) מיטלטלין(umbrella) בעלים_מקורי(A,umbrella) הושאר(umbrella,hotel,20200101)
+then דין_מיוחד(umbrella,הזנחה)
+
+# The question is about 1 June 2020; it is put about 20200401, the day on which the two months after the end of the deposit ended.
+r05
+ask מוצא(H,suitcase,20200401)
+both בעל_המוסד(H,hotel) מתאכסנים(hotel) מיטלטלין(suitcase) בעלים_מקורי(A,suitcase) הופקד_עד(suitcase,hotel,20200201)
+first תנאי_הפקדה_אחרים(suitcase)
+
+# The question gives no date; 20200310 is chosen. The duty to notify the police is asked as the duty to return or notify.
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r06
+ask חייב_להשיב(N,watch,D,20200310)
+both מיטלטלין(watch) בעלים_מקורי(D,watch) שווי(2000,watch,20200310) מצא(N,watch,20200301) נטל(N,watch) מצא_ברשות(N,watch,D) קיבל_לידו(N,watch) יורשיו_אינם_ידועים(D)
+first נפטר(D)
+lacks the day on which somebody who did not come upon a lost thing took it: the only dated word is the one for finding, so the taking of 1 March 2020 is written as a find on that day
+
+# The question gives no date; 20200310 is chosen. The duty to notify the police is asked as the duty to return or notify.
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+# Taking charge of the hut and holding its only key is written both as taking it and as taking charge of it.
+r07
+ask חייב_להשיב(N,hut,M,20200310)
+both בעלים_מקורי(M,hut) נעלמו_עקבותיו(M) שווי(20000,hut,20200310) מצא(N,hut,20200301) נטל(N,hut) מצא_ברשות(N,hut,M) קיבל_לידו(N,hut)
+then מיטלטלין(hut)
+lacks the day on which somebody who did not come upon a lost thing took it: the only dated word is the one for finding, so the taking of 1 March 2020 is written as a find on that day
+
+# The question gives no date; 20200310 is chosen. The duty to notify the police is asked as the duty to return or notify.
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r08
+ask חייב_להשיב(N,watch,M,20200310)
+later חייב_להשיב(N,watch,O,20200310)
+both מיטלטלין(watch) נעלמו_עקבותיו(M) שווי(2000,watch,20200310) מצא(N,watch,20200301) נטל(N,watch) מצא_ברשות(N,watch,M) קיבל_לידו(N,watch)
+first בעלים_מקורי(M,watch)
+then בעלים_מקורי(O,watch)
+lacks the day on which somebody who did not come upon a lost thing took it: the only dated word is the one for finding, so the taking of 1 March 2020 is written as a find on that day
+
+# The question gives no date; 20200310 is chosen. The duty to notify the police is asked as the duty to return or notify.
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r09
+ask חייב_להשיב(X,watch,M,20200310)
+both מיטלטלין(watch) בעלים_מקורי(M,watch) נעלמו_עקבותיו(M) שווי(2000,watch,20200310) מצא(X,watch,20200301) נטל(X,watch) מצא_ברשות(X,watch,M) קיבל_לידו(X,watch)
+first אפוטרופוס_כללי(X)
+lacks the day on which somebody who did not come upon a lost thing took it: the only dated word is the one for finding, so the taking of 1 March 2020 is written as a find on that day
+
+# The record gives the value without a date; 20200301 is chosen as a day on which it holds.
+r10
+ask חייב_להודיע_לבעל_הרשות(F,wallet,S)
+both מיטלטלין(wallet) בעלים_מקורי(A,wallet) אבד(wallet,A) מצא(F,wallet,20200301) נטל(F,wallet) שווי(300,wallet,20200301)
+first מצא_ברשות(F,wallet,S)
+then מצא_ברשות(F,wallet,F)
+
+# The question is about 5 March 2020; it is put about 20200302, the day on which S got the wallet.
+# The record gives the value without a date; 20200302 is chosen as a day on which it holds.
+r11
+ask מוצא(S,wallet,20200302)
+both מיטלטלין(wallet) בעלים_מקורי(A,wallet) אבד(wallet,A) מצא(F,wallet,20200301) נטל(F,wallet) שווי(300,wallet,20200302) מסר(F,wallet,S,20200302) נטל(S,wallet)
+first מצא_ברשות(F,wallet,S)
+then מצא_ברשות(F,wallet,T)
+
+# The record gives the value without a date; 20200301 is chosen as a day on which it holds.
+r12
+ask מוצא(S,umbrella,20200301)
+both מיטלטלין(umbrella) בעלים_מקורי(A,umbrella) שווי(300,umbrella,20200301) מצא(F,umbrella,20200301) נטל(F,umbrella) מצא_ברשות(F,umbrella,S) מסר(F,umbrella,S,20200301) נטל(S,umbrella)
+first אבד(umbrella,A)
+lacks the day and place of a taking that is not a find: in the second record F saw A put the umbrella down, and F taking it in the shop on 1 March 2020 is still written as a find there on that day
+
+# The record gives the value without a date; 20200301 is chosen as a day on which it holds.
+r13
+ask חייב_להודיע_לבעל_הרשות(F,umbrella,S)
+both מיטלטלין(umbrella) בעלים_מקורי(A,umbrella) שווי(300,umbrella,20200301) מצא(F,umbrella,20200301) נטל(F,umbrella) מצא_ברשות(F,umbrella,S)
+first אבד(umbrella,A)
+lacks the day and place of a taking that is not a find: in the second record F saw A put the umbrella down, and F taking it in the shop on 1 March 2020 is still written as a find there on that day
+
+# The record gives the value without a date; 20200301 is chosen as a day on which it holds.
+r14
+ask חייב_להודיע_לבעל_הרשות(F,wallet,S)
+both מיטלטלין(wallet) בעלים_מקורי(A,wallet) אבד(wallet,A) מצא(F,wallet,20200301) נטל(F,wallet) שווי(300,wallet,20200301) מצא_ברשות(F,wallet,S)
+then דין_מיוחד(wallet,השבה)
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r15
+ask חייב_למסור_לבעל_הרשות(F,wallet,S,20200310)
+both מיטלטלין(wallet) בעלים_מקורי(A,wallet) אבד(wallet,A) מצא(F,wallet,20200301) נטל(F,wallet) שווי(300,wallet,20200310) מצא_ברשות(F,wallet,S)
+first דרש(S,wallet,F,20200305)
+then דרש(S,wallet,F,20200315)
+lacks that F told S, the owner of the premises, of the wallet on 1 March 2020
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r16
+ask חייב_למסור_לבעל_הרשות(F,wallet,S,20200310)
+both מיטלטלין(wallet) בעלים_מקורי(A,wallet) אבד(wallet,A) מצא(F,wallet,20200301) נטל(F,wallet) שווי(300,wallet,20200310) דרש(S,wallet,F,20200305)
+then מצא_ברשות(F,wallet,S)
+
+# The question gives no date; 20200310 is chosen.
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r17
+ask חייב_להשיב(B,bicycle,A,20200310)
+takes 1
+both מיטלטלין(bicycle) בעלים_מקורי(A,bicycle) אבד(bicycle,A) שווי(1000,bicycle,20200310) מצא(B,bicycle,20200301) נטל(B,bicycle)
+first בעלים_מקורי(B,bicycle) זכאי_להחזיק(A,bicycle) זכאי_להחזיק(B,bicycle)
+
+# The record gives the value without a date; 20200307 is chosen as a day on which it holds.
+# The record does not say whether 5 March, 6 days after the find, is prompt; it is written as prompt.
+# The record does not say whether 12 March, 13 days after the find, is prompt; it is not written as prompt.
+r18
+ask חייב_להשיב(F,bag,A,20200307)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200307) מצא(F,bag,20200228) נטל(F,bag)
+first הודיע_למשטרה(F,bag,20200305) בהקדם(F,bag,20200305) נודע_למשטרה(bag,20200305)
+then הודיע_למשטרה(F,bag,20200312) נודע_למשטרה(bag,20200312)
+
+# The record gives the value without a date; 20200303 is chosen as a day on which it holds.
+# The record does not say whether 5 March, 6 days after the find, is prompt; it is written as prompt.
+r18b
+ask חייב_להשיב(F,bag,A,20200303)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200303) מצא(F,bag,20200228) נטל(F,bag)
+first הודיע_למשטרה(F,bag,20200305) בהקדם(F,bag,20200305) נודע_למשטרה(bag,20200305)
+then הודיע_למשטרה(F,bag,20200301) בהקדם(F,bag,20200301) נודע_למשטרה(bag,20200301)
+
+# The record gives the value without a date; 20210302 is chosen as a day on which it holds.
+r19
+ask חייב_להשיב(F,bag,A,20210302)
+takes 1
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20210302) מצא(F,bag,20200301) נטל(F,bag)
+first הודיע_למשטרה(F,bag,20210301) נודע_למשטרה(bag,20210301)
+then הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302)
+lacks the question: whether F is still in breach on a given day of the duty to act promptly; asked instead is whether F is still bound on that day to return the bag or notify
+
+# The record gives the value without a date; 20210301 is chosen as a day on which it holds.
+r19b
+ask קיים_את_סעיף_2(F,bag)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20210301) מצא(F,bag,20200301) נטל(F,bag)
+first הודיע_למשטרה(F,bag,20210301) נודע_למשטרה(bag,20210301)
+then הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302)
+
+# The question gives no date; 20200304 is chosen.
+# The record gives the value without a date; 20200304 is chosen as a day on which it holds.
+r20
+ask רשאי_למסור_למשטרה(X,bag,20200304)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200304) הודיע_למשטרה(X,bag,20200303) בהקדם(X,bag,20200303) נודע_למשטרה(bag,20200303)
+first מצא(F,bag,20200301) נטל(F,bag)
+then מצא(X,bag,20200301) נטל(X,bag)
+lacks that the bag is now at the home of X (who holds the thing at present), and in the first record nothing says how it came there from F
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+# The record does not say whether 5 March, 4 days after the find, is prompt; it is written as prompt.
+# The record does not say whether 15 March, 14 days after the find, is prompt; it is not written as prompt.
+r21
+ask רשאי_למסור_למשטרה(F,bag,20200310)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200310) מצא(F,bag,20200301) נטל(F,bag)
+first הודיע_למשטרה(F,bag,20200305) בהקדם(F,bag,20200305) נודע_למשטרה(bag,20200305)
+then הודיע_למשטרה(F,bag,20200315) נודע_למשטרה(bag,20200315)
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r22
+ask חייב_למסור_למשטרה(F,bag,20200310)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200310) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302)
+first דרש(המשטרה,bag,F,20200307)
+then דרש(המשטרה,bag,F,20200315)
+
+# The record gives the value without a date; 20200720 is chosen as a day on which it holds.
+r23
+ask חייב_למסור_למשטרה(F,bag,20200720)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200720) נטל(F,bag) דרש(המשטרה,bag,F,20200710)
+first מצא(F,bag,20200301) הודיע_למשטרה(F,bag,20200301) בהקדם(F,bag,20200301) נודע_למשטרה(bag,20200301)
+then מצא(F,bag,20200601) הודיע_למשטרה(F,bag,20200601) בהקדם(F,bag,20200601) נודע_למשטרה(bag,20200601)
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r24
+ask חייב_למסור_למשטרה(F,bag,20200310)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200310) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) דרש(המשטרה,bag,F,20200307)
+then דין_מיוחד(bag,השבה)
+
+# The pencil is half used and worth a few agorot; this is written as circumstances suggesting that A gave it up. No sum is given, so no value is written.
+r25
+ask בעלים_לפי_4(F,pencil,20200801)
+both מיטלטלין(pencil) בעלים_מקורי(A,pencil) אבד(pencil,A) נראה_שהתייאש(A,pencil) מצא(F,pencil,20200301) נטל(F,pencil) הודיע_למשטרה(K,pencil,20200310) נודע_למשטרה(pencil,20200310) דרש(המשטרה,pencil,F,20200315)
+then הודיע_למשטרה(F,pencil,20200302) בהקדם(F,pencil,20200302) נודע_למשטרה(pencil,20200302)
+
+# The record gives the value without a date; 20200410 is chosen as a day on which it holds.
+r26
+ask חייב_להחזיר_לבעלים(F,bag,A,20200410)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200410) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302)
+first נתגלה(A,bag,20200405)
+then נתגלה(A,bag,20200420)
+
+# The record gives the value without a date; 20200410 is chosen as a day on which it holds.
+# Seeing the bag in the street and leaving it there is written as finding it without taking it.
+r27
+ask חייב_להחזיר_לבעלים(F,bag,A,20200410)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200410) מצא(F,bag,20200301) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) נתגלה(A,bag,20200405)
+first נטל(F,bag)
+
+# The record gives the value without a date; 20200410 is chosen as a day on which it holds.
+r28
+ask חייב_להחזיר_לבעלים(F,bag,A,20200410)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200410) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) נתגלה(A,bag,20200405)
+then מסר(F,bag,המשטרה,20200305)
+
+# The record gives the value without a date; 20200410 is chosen as a day on which it holds.
+r29
+ask חייב_להחזיר_לבעלים(F,bag,B,20200410)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200410) מצא(F,bag,20200301) נטל(F,bag) בעלים_מקורי(B,bag) אבד(bag,B) זכאי_להחזיק(A,bag) זכאי_להחזיק(B,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) נתגלה(A,bag,20200405) נתגלה(B,bag,20200405)
+first מסר(F,bag,A,20200407)
+
+# The record gives the value without a date; 20200715 is chosen as a day on which it holds.
+r30
+ask חייב_להחזיר_לבעלים(F,bag,A,20200715)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200715) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302)
+first נתגלה(A,bag,20200710)
+then נתגלה(A,bag,20200610)
+
+# The record gives the value without a date; 20200410 is chosen as a day on which it holds.
+r31
+ask חייב_להחזיר_לבעלים(F,bag,A,20200410)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200410) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) נתגלה(A,bag,20200403)
+first מסר(F,bag,A,20200405)
+
+# The record gives the value without a date; 20200801 is chosen as a day on which it holds.
+# Notice on 2 May, two months after the find, is not written as prompt.
+r32
+ask בעלים_לפי_4(F,bag,20200801)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200801) מצא(F,bag,20200301) נטל(F,bag) מיטלטלין(umbrella) בעלים_מקורי(C,umbrella) אבד(umbrella,C) שווי(300,umbrella,20200801) מצא(F,umbrella,20200301) נטל(F,umbrella) הודיע_למשטרה(F,bag,20200502) נודע_למשטרה(bag,20200502)
+first הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302)
+then הודיע_למשטרה(F,umbrella,20200302) בהקדם(F,umbrella,20200302) נודע_למשטרה(umbrella,20200302)
+
+# The record gives the value without a date; 20200801 is chosen as a day on which it holds.
+r33
+ask בעלים_לפי_4(המדינה,bag,20200801)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200801) מצא(F,bag,20200301) נטל(F,bag) מיטלטלין(umbrella) בעלים_מקורי(C,umbrella) אבד(umbrella,C) שווי(300,umbrella,20200801) מצא(F,umbrella,20200301) נטל(F,umbrella) הודיע_למשטרה(L,bag,20200502) נודע_למשטרה(bag,20200502)
+first הודיע_למשטרה(K,bag,20200302) נודע_למשטרה(bag,20200302)
+then הודיע_למשטרה(K,umbrella,20200302) נודע_למשטרה(umbrella,20200302)
+
+# The record gives the value without a date; 20200801 is chosen as a day on which it holds.
+r34
+ask בעלים_לפי_4(F,bag,20200801)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200801) מצא(F,bag,20200301) נטל(F,bag) מיטלטלין(umbrella) בעלים_מקורי(C,umbrella) אבד(umbrella,C) שווי(300,umbrella,20200801) מצא(F,umbrella,20200301) נטל(F,umbrella) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) הודיע_למשטרה(F,umbrella,20200302) בהקדם(F,umbrella,20200302) נודע_למשטרה(umbrella,20200302)
+first נתגלה(C,umbrella,20200410)
+then נתגלה(A,bag,20200410)
+
+# The record gives the value without a date; 20210801 is chosen as a day on which it holds.
+r35
+ask בעלים_לפי_4(G,bag,20210801)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20210801) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) נתגלה(A,bag,20200310) מסר(F,bag,A,20200310) מצא(G,bag,20210301) נטל(G,bag) הודיע_למשטרה(G,bag,20210302) בהקדם(G,bag,20210302) נודע_למשטרה(bag,20210302)
+then נתגלה(A,bag,20210410)
+lacks that the bag was lost twice (28 February 2020 and 28 February 2021): the word for losing has no date, so nothing ties a loss, or the coming forward of A, to one find and not the other
+
+# The record gives the value without a date; 20200801 is chosen as a day on which it holds.
+# Regulations that exclude paintings say nothing about the ring, so the second record has no fact of its own.
+r36
+ask בעלים_לפי_4(F,ring,20200801)
+both מיטלטלין(ring) בעלים_מקורי(A,ring) אבד(ring,A) שווי(2000,ring,20200801) מצא(F,ring,20200301) נטל(F,ring) הודיע_למשטרה(F,ring,20200302) בהקדם(F,ring,20200302) נודע_למשטרה(ring,20200302)
+first הוצא_מסעיף_4(ring)
+
+# The record gives the value without a date; 20200801 is chosen as a day on which it holds.
+# The police hearing that N had the watch is written as the police learning of the finding.
+r37
+ask בעלים_לפי_4(המדינה,watch,20200801)
+both מיטלטלין(watch) בעלים_מקורי(M,watch) שווי(2000,watch,20200801) מצא(N,watch,20200301) נטל(N,watch) נודע_למשטרה(watch,20200310)
+first נעלמו_עקבותיו(M) מצא_ברשות(N,watch,M) קיבל_לידו(N,watch)
+then אבד(watch,M)
+lacks in the first record, the day on which somebody who did not come upon a lost thing took it: the only dated word is the one for finding, so the taking of 1 March 2020 is written as a find on that day
+
+# The record gives the value without a date; 20200801 is chosen as a day on which it holds.
+# F gave the bag back to A on 8 March 2020, so A was known as its owner by then; that day is chosen as the day on which A was discovered.
+r38
+ask בעלים_לפי_4(F,bag,20200801)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200801) מצא(F,bag,20200301) נטל(F,bag)
+first מסר(F,bag,A,20200308) נתגלה(A,bag,20200308)
+then הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302)
+
+# The record gives the value without a date; 20200801 is chosen as a day on which it holds.
+r39
+ask בעלים_לפי_4(K,bag,20200801)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200801) מצא(F,bag,20200301) נטל(F,bag) נודע_למשטרה(bag,20200310)
+then הודיע_למשטרה(K,bag,20200310)
+
+# The record gives the value without a date; 20200801 is chosen as a day on which it holds.
+r40
+ask בעלים_לפי_4(F,bag,20200801)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200801) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) מכירה_של(sale1,bag) נתן_תמורה(B,bag,F) פדיון_המכירה(money1,sale1) מיטלטלין(money1)
+first מכר(F,sale1,20200810) רכש_מאת(B,bag,F,20200810) מסר(F,bag,B,20200810) שווי(500,money1,20200810)
+then מכר(F,sale1,20200720) רכש_מאת(B,bag,F,20200720) מסר(F,bag,B,20200720) שווי(500,money1,20200720)
+
+# The record gives the value without a date; 20200801 is chosen as a day on which it holds.
+r40b
+ask בעלים_לפי_4(B,bag,20200801)
+misses Who owns a thing that its new owner sold is a matter of the law of sale, and not of this law
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200801) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) מכירה_של(sale1,bag) נתן_תמורה(B,bag,F) פדיון_המכירה(money1,sale1) מיטלטלין(money1)
+first מכר(F,sale1,20200810) רכש_מאת(B,bag,F,20200810) מסר(F,bag,B,20200810) שווי(500,money1,20200810)
+then מכר(F,sale1,20200720) רכש_מאת(B,bag,F,20200720) מסר(F,bag,B,20200720) שווי(500,money1,20200720)
+lacks the question: whether B is the owner on a given day by purchase from F; asked instead is whether the bag belongs to B under section 4 on that day
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+# Notice on 2 March of a sale on 10 March is written as a reasonable time in advance.
+r41
+ask מכירה_לפי_6(sale1,F,20200310)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) בעל_חיים(goat) שווי(400,goat,20200310) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) מכירה_של(sale1,goat) הודיע_מראש(F,sale1) בדרך_סבירה(sale1)
+then דין_מיוחד(goat,מכירה)
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+# Notice on 2 March of a sale on 10 March is written as a reasonable time in advance.
+# Apples that will rot are written both as liable to spoil and as liable to lose their value.
+r42
+ask מכירה_לפי_6(sale1,F,20200310)
+both מיטלטלין(box) בעלים_מקורי(A,box) אבד(box,A) שווי(10,box,20200310) מצא(F,box,20200301) נטל(F,box) הודיע_למשטרה(F,box,20200302) בהקדם(F,box,20200302) נודע_למשטרה(box,20200302) מכירה_של(sale1,box) הודיע_מראש(F,sale1) בדרך_סבירה(sale1)
+first עלול_להתקלקל(box) עלול_לאבד_משוויו(box)
+
+# The record gives the value without a date; 20200410 is chosen as a day on which it holds.
+# Cheese that will spoil is written both as liable to spoil and as liable to lose its value.
+r43
+ask מכירה_לפי_6(sale1,המשטרה,20200410)
+both מיטלטלין(crate) בעלים_מקורי(A,crate) אבד(crate,A) שווי(400,crate,20200410) מצא(F,crate,20200301) נטל(F,crate) הודיע_למשטרה(F,crate,20200302) בהקדם(F,crate,20200302) נודע_למשטרה(crate,20200302) מסר(F,crate,המשטרה,20200305) מכירה_של(sale1,crate) בדרך_סבירה(sale1)
+first עלול_להתקלקל(crate) עלול_לאבד_משוויו(crate)
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r44
+ask מכירה_לפי_6(sale1,המשטרה,20200310)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) בעל_חיים(goat) שווי(400,goat,20200310) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) מסר(F,goat,המשטרה,20200305) מכירה_של(sale1,goat)
+first בדרך_סבירה(sale1)
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r45
+ask מכירה_לפי_6(sale1,המשטרה,20200310)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) בעל_חיים(goat) שווי(400,goat,20200310) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) מסר(F,goat,המשטרה,20200305) מכירה_של(sale1,goat) בדרך_סבירה(sale1)
+first דין_מיוחד(goat,מכירה)
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+r46
+ask מכירה_לפי_6(sale1,המשטרה,20200310)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) בעל_חיים(goat) שווי(400,goat,20200310) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) מכירה_של(sale1,goat) בדרך_סבירה(sale1)
+first מסר(F,goat,המשטרה,20200305)
+then מסר(F,goat,המשטרה,20200315)
+
+# The record gives the value without a date; 20200320 is chosen as a day on which it holds.
+# Notice on 6 March of a sale on 20 March is written as a reasonable time in advance.
+r47
+ask מכירה_לפי_6(sale1,X,20200320)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) בעל_חיים(goat) שווי(400,goat,20200320) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) מסר(F,goat,המשטרה,20200305) מכירה_של(sale1,goat) בדרך_סבירה(sale1)
+then הודיע_מראש(X,sale1)
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+# The record gives no date for F telling the police; the day of the find is chosen.
+r48
+ask מכירה_לפי_6(sale1,המשטרה,20200310)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) בעל_חיים(goat) שווי(400,goat,20200310) מכירה_של(sale1,goat) בדרך_סבירה(sale1)
+first אבד(goat,A) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200301) בהקדם(F,goat,20200301) נודע_למשטרה(goat,20200301) מסר(F,goat,המשטרה,20200305)
+then מסר(A,goat,המשטרה,20200305)
+lacks that A gave the goat to the police for safe keeping for A for a month (the words for a deposit are only about a place such as a hotel)
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+# Notice on 2 March of a sale on 10 March is written as a reasonable time in advance.
+r49
+ask מכירה_לפי_6(sale1,F,20200310)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) בעל_חיים(goat) שווי(400,goat,20200310) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) מכירה_של(sale1,goat) הודיע_מראש(F,sale1) בדרך_סבירה(sale1)
+first דרש(המשטרה,goat,F,20200306)
+then דרש(המשטרה,goat,F,20200315)
+
+# The record gives the value without a date; 20200801 is chosen as a day on which it holds.
+# Notice on 2 March of a sale on 10 March is written as a reasonable time in advance.
+# In the second record sale1 is the sale that F announced and did not carry out.
+r50
+ask בעלים_לפי_4(F,goat,20200801)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) בעל_חיים(goat) שווי(400,goat,20200801) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) מכירה_של(sale1,goat) הודיע_מראש(F,sale1)
+first נתן_תמורה(B,goat,F) פדיון_המכירה(money1,sale1) מיטלטלין(money1) בדרך_סבירה(sale1) מכר(F,sale1,20200310) רכש_מאת(B,goat,F,20200310) מסר(F,goat,B,20200310) שווי(400,money1,20200310)
+
+# The record gives the value without a date; 20200310 is chosen as a day on which it holds.
+# Notice on 2 March of a sale on 10 March is written as a reasonable time in advance.
+r50b
+ask בעלים_לפי_4(F,money1,20200801)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) בעל_חיים(goat) שווי(400,goat,20200310) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) מכירה_של(sale1,goat) הודיע_מראש(F,sale1) נתן_תמורה(B,goat,F) פדיון_המכירה(money1,sale1) מיטלטלין(money1) בדרך_סבירה(sale1) מכר(F,sale1,20200310) רכש_מאת(B,goat,F,20200310) מסר(F,goat,B,20200310) שווי(400,money1,20200310)
+then נתגלה(A,goat,20200410)
+
+# Notice on 2 March of a sale on 10 March is written as a reasonable time in advance.
+r51
+ask בעלים_לפי_4(F,money2,20200801)
+both מיטלטלין(goat) מיטלטלין(calf) בעל_חיים(goat) בעל_חיים(calf) מצא(F,goat,20200301) נטל(F,goat) מצא(F,calf,20200301) נטל(F,calf) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) הודיע_למשטרה(F,calf,20200302) בהקדם(F,calf,20200302) נודע_למשטרה(calf,20200302) מכירה_של(sale1,goat) נתן_תמורה(B,goat,F) פדיון_המכירה(money1,sale1) מיטלטלין(money1) בדרך_סבירה(sale1) מכר(F,sale1,20200310) רכש_מאת(B,goat,F,20200310) מסר(F,goat,B,20200310) שווי(400,money1,20200310) הודיע_מראש(F,sale1) מכירה_של(sale2,calf) נתן_תמורה(E,calf,F) פדיון_המכירה(money2,sale2) מיטלטלין(money2) בדרך_סבירה(sale2) מכר(F,sale2,20200310) רכש_מאת(E,calf,F,20200310) מסר(F,calf,E,20200310) שווי(900,money2,20200310) הודיע_מראש(F,sale2) בעלים_מקורי(A,goat) אבד(goat,A) בעלים_מקורי(C,calf) אבד(calf,C)
+first נתגלה(A,goat,20200410)
+then נתגלה(C,calf,20200410)
+
+# Notice on 2 March of a sale on 10 March is written as a reasonable time in advance.
+r51b
+ask חייב_להחזיר_לבעלים(F,money2,A,20200415)
+both מיטלטלין(goat) מיטלטלין(calf) בעל_חיים(goat) בעל_חיים(calf) מצא(F,goat,20200301) נטל(F,goat) מצא(F,calf,20200301) נטל(F,calf) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) הודיע_למשטרה(F,calf,20200302) בהקדם(F,calf,20200302) נודע_למשטרה(calf,20200302) מכירה_של(sale1,goat) נתן_תמורה(B,goat,F) פדיון_המכירה(money1,sale1) מיטלטלין(money1) בדרך_סבירה(sale1) מכר(F,sale1,20200310) רכש_מאת(B,goat,F,20200310) מסר(F,goat,B,20200310) שווי(400,money1,20200310) הודיע_מראש(F,sale1) מכירה_של(sale2,calf) נתן_תמורה(E,calf,F) פדיון_המכירה(money2,sale2) מיטלטלין(money2) בדרך_סבירה(sale2) מכר(F,sale2,20200310) רכש_מאת(E,calf,F,20200310) מסר(F,calf,E,20200310) שווי(900,money2,20200310) הודיע_מראש(F,sale2)
+first בעלים_מקורי(A,goat) אבד(goat,A) בעלים_מקורי(C,calf) אבד(calf,C) נתגלה(A,goat,20200410)
+then בעלים_מקורי(C,goat) אבד(goat,C) בעלים_מקורי(A,calf) אבד(calf,A) נתגלה(A,calf,20200410)
+
+# The record gives the value without a date; 20200325 is chosen as a day on which it holds.
+# Notice on 25 March of a sale during April is written as a reasonable time in advance, also for a sale on 1 April.
+r52
+ask חייב_להחזיר_לבעלים(F,goat,A,20200410)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) בעל_חיים(goat) שווי(400,goat,20200325) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) מכירה_של(sale1,goat) הודיע_מראש(F,sale1) נתן_תמורה(B,goat,F) פדיון_המכירה(money1,sale1) מיטלטלין(money1) בדרך_סבירה(sale1) נתגלה(A,goat,20200408)
+first מכר(F,sale1,20200420) רכש_מאת(B,goat,F,20200420) מסר(F,goat,B,20200420) שווי(400,money1,20200420)
+then מכר(F,sale1,20200401) רכש_מאת(B,goat,F,20200401) מסר(F,goat,B,20200401) שווי(400,money1,20200401)
+
+# The record gives the value without a date; 20200325 is chosen as a day on which it holds.
+# Notice on 25 March of a sale during April is written as a reasonable time in advance, also for a sale on 1 April.
+r52b
+ask חייב_להחזיר_לבעלים(F,money1,A,20200410)
+both מיטלטלין(goat) בעלים_מקורי(A,goat) אבד(goat,A) בעל_חיים(goat) שווי(400,goat,20200325) מצא(F,goat,20200301) נטל(F,goat) הודיע_למשטרה(F,goat,20200302) בהקדם(F,goat,20200302) נודע_למשטרה(goat,20200302) מכירה_של(sale1,goat) הודיע_מראש(F,sale1) נתן_תמורה(B,goat,F) פדיון_המכירה(money1,sale1) מיטלטלין(money1) בדרך_סבירה(sale1) נתגלה(A,goat,20200408)
+first מכר(F,sale1,20200420) רכש_מאת(B,goat,F,20200420) מסר(F,goat,B,20200420) שווי(400,money1,20200420)
+then מכר(F,sale1,20200401) רכש_מאת(B,goat,F,20200401) מסר(F,goat,B,20200401) שווי(400,money1,20200401)
+
+# The record gives the value without a date; 20201001 is chosen as a day on which it holds.
+# R offers to redeem on 1 October 2020 and nobody came forward before, so R is written as discovered as owner on that day. Not in the second record, where R is not the owner.
+r53
+ask זכאי_לפדות(R,bag,F,20201001)
+both מיטלטלין(bag) שווי(500,bag,20201001) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302)
+first בעלים_מקורי(R,bag) אבד(bag,R) נתגלה(R,bag,20201001)
+then בעלים_מקורי(A,bag) אבד(bag,A)
+
+# The record gives the value without a date; 20201001 is chosen as a day on which it holds.
+# A offers to redeem on 1 October 2020 and nobody came forward before, so A is written as discovered as owner on that day.
+r54
+ask זכאי_לפדות(A,bag,F,20201001)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20201001) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) נתגלה(A,bag,20201001)
+then דין_מיוחד(bag,פדיון)
+
+# The record gives the value without a date; 20201001 is chosen as a day on which it holds.
+# A offers to redeem on 1 October 2020 and nobody came forward before, so A is written as discovered as owner on that day.
+r55
+ask זכאי_לפדות(A,bag,G,20201001)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20201001) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) נתגלה(A,bag,20201001)
+first רכש_מאת(G,bag,F,20200901) מסר(F,bag,G,20200901)
+then רכש_מאת(G,bag,F,20201101) מסר(F,bag,G,20201101)
+
+# The record gives the value without a date; 20201001 is chosen as a day on which it holds.
+# A offers to redeem on 1 October 2020 and nobody came forward before, so A is written as discovered as owner on that day.
+r55b
+ask זכאי_לפדות(A,bag,F,20201001)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20201001) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) נתגלה(A,bag,20201001)
+first רכש_מאת(G,bag,F,20200901) מסר(F,bag,G,20200901)
+then רכש_מאת(G,bag,F,20201101) מסר(F,bag,G,20201101)
+
+# The record gives the value without a date; 20201001 is chosen as a day on which it holds.
+# A offers to redeem on 1 October 2020 and nobody came forward before, so A is written as discovered as owner on that day.
+r56
+ask זכאי_לפדות(A,bag,G,20201001)
+takes 2
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20201001) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) נתגלה(A,bag,20201001)
+first רכש_מאת(G,bag,F,20200401) מסר(F,bag,G,20200401)
+then רכש_מאת(G,bag,F,20200901) מסר(F,bag,G,20200901)
+
+# The record gives the value without a date; 20200301 is chosen as a day on which it holds.
+# A offers to redeem on 1 October 2020 and nobody came forward before, so A is written as discovered as owner on that day.
+r57
+ask זכאי_לפדות(A,cloth,F,20201001)
+both מיטלטלין(cloth) בעלים_מקורי(A,cloth) אבד(cloth,A) שווי(500,cloth,20200301) מצא(F,cloth,20200301) נטל(F,cloth) הודיע_למשטרה(F,cloth,20200302) בהקדם(F,cloth,20200302) נודע_למשטרה(cloth,20200302) נתגלה(A,cloth,20201001)
+first שינוי_של_ממש(cloth,20201101)
+then שינוי_של_ממש(cloth,20200901)
+
+# The record gives the value without a date; 20200301 is chosen as a day on which it holds.
+# A offers to redeem on 1 October 2020 and nobody came forward before, so A is written as discovered as owner on that day.
+r58
+ask זכאי_לפדות(A,cloth,F,20201001)
+takes 2
+both מיטלטלין(cloth) בעלים_מקורי(A,cloth) אבד(cloth,A) שווי(500,cloth,20200301) מצא(F,cloth,20200301) נטל(F,cloth) הודיע_למשטרה(F,cloth,20200302) בהקדם(F,cloth,20200302) נודע_למשטרה(cloth,20200302) נתגלה(A,cloth,20201001)
+first שינוי_של_ממש(cloth,20200601)
+then שינוי_של_ממש(cloth,20200901)
+
+# The record gives the value without a date; 20200601 is chosen as a day on which it holds.
+r59
+ask זכאי_לפדות(A,bag,F,20200601)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20200601) נטל(F,bag) נתגלה(A,bag,20200601)
+first מצא(F,bag,20200302) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302)
+then מצא(F,bag,20200102) הודיע_למשטרה(F,bag,20200102) בהקדם(F,bag,20200102) נודע_למשטרה(bag,20200102)
+
+# The record gives the value without a date; 20201001 is chosen as a day on which it holds.
+# A offers to redeem on 1 October 2020 and nobody came forward before, so A is written as discovered as owner on that day.
+r60
+ask זכאי_לפדות(A,bag,F,20201001)
+both מיטלטלין(bag) בעלים_מקורי(A,bag) אבד(bag,A) שווי(500,bag,20201001) מצא(F,bag,20200301) נטל(F,bag) הודיע_למשטרה(F,bag,20200302) בהקדם(F,bag,20200302) נודע_למשטרה(bag,20200302) נתגלה(A,bag,20201001)
+first מכירה_של(sale1,bag) נתן_תמורה(B,bag,F) פדיון_המכירה(money1,sale1) מיטלטלין(money1) מכר(F,sale1,20200901) רכש_מאת(B,bag,F,20200901) מסר(F,bag,B,20200901) שווי(500,money1,20200901)

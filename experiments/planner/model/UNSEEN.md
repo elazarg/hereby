@@ -47,3 +47,19 @@ therefore comes from `tables.mjs`, which joins the facts instead.
 
 **Printing:** all 27 definitions could be printed in Hebrew with the grammar as
 it was, and 26 in English. One pair of English duties had the same words.
+
+## A second score, on cases for what was still untested
+
+After the repair, 84 of the 254 parts of the rules could be left out
+without changing the answer to any case. A third writer saw the statute
+and a list of situations that those parts are about, and wrote 67 more pairs
+(`cases/lost-property-parts.json`). They were translated blind and scored
+before anything was changed: **66 of 67**. In all five disputed pairs the
+rules gave one of the readings.
+
+The miss is `r40b`. It asks whether somebody who bought the thing from its
+new owner owns it. That is the law of sale, and the model has no word for it.
+
+This score says less than the first one. The rules had been repaired by
+then, and the situations were chosen by looking at the rules, though the
+answers were not.

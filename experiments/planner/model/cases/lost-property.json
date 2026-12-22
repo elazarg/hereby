@@ -1,0 +1,2096 @@
+[
+ {
+  "id": "p01",
+  "title": "Lost thing must be movable",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "cabin"
+  ],
+  "facts": [
+   "The cabin stands on wheels and is not attached to the ground",
+   "The cabin belongs to O",
+   "O lost track of the cabin in 2018 and does not know where it is",
+   "The cabin is worth 40,000 shekels",
+   "F found the cabin on open public land on 1 March 2020",
+   "F took the cabin into F's own hands on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F return the cabin to its owner or else notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The cabin is built into concrete foundations in the ground"
+   ],
+   "remove": [
+    "The cabin stands on wheels and is not attached to the ground"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1; 2(a)",
+  "why": "Section 1 defines a lost thing as movables. A cabin built into the ground is not a movable, so section 2(a) does not reach it."
+ },
+ {
+  "id": "p02",
+  "title": "Actually lost, though it looks as if someone just put it down",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable object",
+   "The ring belongs to O",
+   "O lost the ring in the park on 28 February 2020 and does not know where it is",
+   "The ring is worth 3,000 shekels",
+   "F found the ring on a picnic table in a public park on 1 March 2020",
+   "The ring lay next to a full cup of hot coffee and an open handbag, as if its owner had stepped away for a moment",
+   "F picked up the ring on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F return the ring to its owner or else notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "O put the ring on the table a minute earlier and was standing at the water tap three metres away, watching it"
+   ],
+   "remove": [
+    "O lost the ring in the park on 28 February 2020 and does not know where it is"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1; 2(a)",
+  "why": "The first alternative in section 1 is movables 'that were lost to their owner'; actual loss is enough. After the change the ring was neither lost nor apparently out of its owner's control."
+ },
+ {
+  "id": "p03",
+  "title": "Apparently out of the owner's control, though not lost",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "suitcase"
+  ],
+  "facts": [
+   "The suitcase is a movable object",
+   "The suitcase belongs to O",
+   "O put the suitcase where it was on purpose, knew exactly where it was and meant to fetch it",
+   "The suitcase and its contents are worth 3,000 shekels",
+   "The suitcase lay open in a ditch beside a highway, soaked by days of rain, with nobody near it",
+   "F found the suitcase on 1 March 2020",
+   "F picked up the suitcase on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F return the suitcase to its owner or else notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The suitcase stood beside the open boot of O's car while O was loading the car"
+   ],
+   "remove": [
+    "The suitcase lay open in a ditch beside a highway, soaked by days of rain, with nobody near it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "1; 2(a)",
+  "why": "The second alternative in section 1 is movables that 'in the circumstances one should assume left their control'. It looks at the circumstances, not at what the owner knew."
+ },
+ {
+  "id": "p04",
+  "title": "Return to the person entitled to possess",
+  "people": [
+   "F",
+   "O",
+   "R"
+  ],
+  "things": [
+   "bicycle"
+  ],
+  "facts": [
+   "The bicycle is a movable object",
+   "The bicycle belongs to O",
+   "R rented the bicycle from O for the whole of 2020",
+   "R lost the bicycle on 28 February 2020, and neither R nor O knows where it is",
+   "The bicycle is worth 3,000 shekels",
+   "F found the bicycle on a public street on 1 March 2020",
+   "F picked up the bicycle on 1 March 2020",
+   "F gave the bicycle to R on 3 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 20 March 2020, is F still bound to return the bicycle to its owner or notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "R rented the bicycle from O for January 2020 only, and had to give it back to O on 31 January 2020"
+   ],
+   "remove": [
+    "R rented the bicycle from O for the whole of 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "1; 2(a)",
+  "why": "'Owner' of a lost thing includes 'one who is entitled to possess it', so return to a current renter is return to the owner. After the change R had no right to possess, and F has neither returned the bicycle to its owner nor told the police."
+ },
+ {
+  "id": "p05",
+  "title": "One person sees it, another takes it",
+  "people": [
+   "F",
+   "G",
+   "O"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "G found the watch on the same street on 1 March 2020, a minute after F",
+   "F left the watch where it lay",
+   "G picked up the watch on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F return the watch to its owner or else notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F picked up the watch on 1 March 2020",
+    "G left the watch where it lay"
+   ],
+   "remove": [
+    "F left the watch where it lay",
+    "G picked up the watch on 1 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "The duty is on one 'who finds a lost thing and takes it'. The taker is G in the first version and F in the second."
+ },
+ {
+  "id": "p06",
+  "title": "Return to the owner, or to someone else",
+  "people": [
+   "F",
+   "O",
+   "X"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F gave the watch to X on 3 March 2020 because X said it was X's"
+  ],
+  "unknown": [],
+  "question": "On 20 March 2020, is F still bound to return the watch to its owner or notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F gave the watch to O on 3 March 2020"
+   ],
+   "remove": [
+    "F gave the watch to X on 3 March 2020 because X said it was X's"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "The finder must return it 'to its owner'. X is not the owner and has no right to possess; O is the owner."
+ },
+ {
+  "id": "p07",
+  "title": "Notice to the police, or to a newspaper",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 20 March 2020, is F still bound to return the watch to its owner or notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F told a local newspaper about the watch on 2 March 2020"
+   ],
+   "remove": [
+    "F told the police about the watch on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "Prompt notice satisfies the second alternative only if given 'to the police'."
+ },
+ {
+  "id": "p08",
+  "title": "Two lost things, notice of one",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "ring",
+   "watch"
+  ],
+  "facts": [
+   "The ring is a movable object",
+   "The ring belongs to O",
+   "O lost the ring on 28 February 2020 and does not know where it is",
+   "The ring is worth 3,000 shekels",
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the ring on a public street on 1 March 2020",
+   "F picked up the ring on 1 March 2020",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 20 March 2020, is F still bound to return the ring to its owner or notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F told the police about the ring on 2 March 2020"
+   ],
+   "remove": [
+    "F told the police about the watch on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "The finder must notify 'of it', that is, of each lost thing. Notice of the watch is not notice of the ring."
+ },
+ {
+  "id": "p09",
+  "title": "Two finders, notice by one",
+  "people": [
+   "F",
+   "G",
+   "O",
+   "police"
+  ],
+  "things": [
+   "silver watch",
+   "gold watch"
+  ],
+  "facts": [
+   "The silver watch is a movable object",
+   "The silver watch belongs to O",
+   "O lost the silver watch on 28 February 2020 and does not know where it is",
+   "The silver watch is worth 3,000 shekels",
+   "The gold watch is a movable object",
+   "The gold watch belongs to O",
+   "O lost the gold watch on 28 February 2020 and does not know where it is",
+   "The gold watch is worth 3,000 shekels",
+   "F found the silver watch on a public street on 1 March 2020",
+   "F picked up the silver watch on 1 March 2020",
+   "G found the gold watch on a public street on 1 March 2020",
+   "G picked up the gold watch on 1 March 2020",
+   "G told the police about the gold watch on 2 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 20 March 2020, is F still bound to return the silver watch to its owner or notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F told the police about the silver watch on 2 March 2020"
+   ],
+   "remove": [
+    "G told the police about the gold watch on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "Each finder must return or notify of what that finder took. G's notice of the gold watch does nothing for F."
+ },
+ {
+  "id": "p10",
+  "title": "Prompt or late notice",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020"
+  ],
+  "unknown": [],
+  "question": "Did F notify the police of the watch within the time the statute requires?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F told the police about the watch on 10 January 2021"
+   ],
+   "remove": [
+    "F told the police about the watch on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(a)",
+  "why": "Notice must be given 'promptly'. The next day is prompt; more than ten months later, with no reason for the delay, is not."
+ },
+ {
+  "id": "p11",
+  "title": "Owner presumed to have given up because of small value",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "pencil"
+  ],
+  "facts": [
+   "The pencil is a movable object",
+   "The pencil belongs to O",
+   "O lost the pencil on 28 February 2020 and does not know where it is",
+   "The pencil is worth half a shekel, and people who lose such a pencil do not look for it because it is worth so little",
+   "F found the pencil on a public street on 1 March 2020",
+   "F picked up the pencil on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F return the pencil to its owner or else notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "The pencil is made of gold and is worth 3,000 shekels"
+   ],
+   "remove": [
+    "The pencil is worth half a shekel, and people who lose such a pencil do not look for it because it is worth so little"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "No duty exists where 'in the circumstances one should assume that the owner despaired of it because of its small value'. That assumption is gone once the pencil is valuable."
+ },
+ {
+  "id": "p12",
+  "title": "Small value, but the owner is visibly looking for it",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "pencil"
+  ],
+  "facts": [
+   "The pencil is a movable object",
+   "The pencil belongs to O",
+   "O lost the pencil on 28 February 2020 and does not know where it is",
+   "The pencil is worth half a shekel, and people who lose such a pencil do not look for it because it is worth so little",
+   "F found the pencil on a public street on 1 March 2020",
+   "F picked up the pencil on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F return the pencil to its owner or else notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "Before picking up the pencil F read a fresh notice by O on the nearest lamp post, asking for this pencil back because it was a gift from O's late father"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "Small value alone is not enough: the circumstances must support the assumption that the owner despaired. The notice shows the opposite."
+ },
+ {
+  "id": "p13",
+  "title": "Owner gave up, but not because of small value",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "ring"
+  ],
+  "facts": [
+   "The ring is a movable object",
+   "The ring belongs to O",
+   "O lost the ring on 28 February 2020 and does not know where it is",
+   "The ring is worth 3,000 shekels",
+   "F found the ring on a public beach on 1 March 2020",
+   "F picked up the ring on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F return the ring to its owner or else notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F knew that O had stopped looking for the ring because O thought the sea had carried it away"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "The exception requires despair 'because of its small value'. Giving up a valuable ring for another reason does not release the finder."
+ },
+ {
+  "id": "p14",
+  "title": "Two lost things, one of them worthless",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "pen",
+   "watch"
+  ],
+  "facts": [
+   "The pen is a movable object",
+   "The pen belongs to O",
+   "O lost the pen on 28 February 2020 and does not know where it is",
+   "The pen is worth half a shekel, and people who lose such a pen do not look for it because it is worth so little",
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the pen on a public street on 1 March 2020",
+   "F picked up the pen on 1 March 2020",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F return the pen to its owner or else notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "The pen is worth 3,000 shekels",
+    "The watch is a broken toy worth half a shekel, and people who lose such a toy do not look for it because it is worth so little"
+   ],
+   "remove": [
+    "The pen is worth half a shekel, and people who lose such a pen do not look for it because it is worth so little",
+    "The watch is worth 3,000 shekels"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a)",
+  "why": "The exception depends on the small value of the very thing in question. The change moves the small value from the pen to the watch."
+ },
+ {
+  "id": "p15",
+  "title": "Police demand the thing",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 12 March 2020, must F hand over the watch to the police?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "On 10 March 2020 the police demanded that F hand over the watch to them"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(b)",
+  "why": "After notice the finder 'may' hand the thing to the police and 'must do so if they demanded it of him'."
+ },
+ {
+  "id": "p16",
+  "title": "Two lost things, demand for one",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch",
+   "ring"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "The ring is a movable object",
+   "The ring belongs to O",
+   "O lost the ring on 28 February 2020 and does not know where it is",
+   "The ring is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F found the ring on a public street on 1 March 2020",
+   "F picked up the ring on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "F told the police about the ring on 2 March 2020",
+   "On 10 March 2020 the police demanded that F hand over the ring to them"
+  ],
+  "unknown": [],
+  "question": "On 12 March 2020, must F hand over the watch to the police?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "On 10 March 2020 the police demanded that F hand over the watch to them"
+   ],
+   "remove": [
+    "On 10 March 2020 the police demanded that F hand over the ring to them"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(b)",
+  "why": "The duty to hand over follows the demand. A demand for the ring does not oblige F to hand over the watch."
+ },
+ {
+  "id": "p17",
+  "title": "Two finders, demand from one",
+  "people": [
+   "F",
+   "G",
+   "O",
+   "police"
+  ],
+  "things": [
+   "silver watch",
+   "gold watch"
+  ],
+  "facts": [
+   "The silver watch is a movable object",
+   "The silver watch belongs to O",
+   "O lost the silver watch on 28 February 2020 and does not know where it is",
+   "The silver watch is worth 3,000 shekels",
+   "The gold watch is a movable object",
+   "The gold watch belongs to O",
+   "O lost the gold watch on 28 February 2020 and does not know where it is",
+   "The gold watch is worth 3,000 shekels",
+   "F found the silver watch on a public street on 1 March 2020",
+   "F picked up the silver watch on 1 March 2020",
+   "G found the gold watch on a public street on 1 March 2020",
+   "G picked up the gold watch on 1 March 2020",
+   "F told the police about the silver watch on 2 March 2020",
+   "G told the police about the gold watch on 2 March 2020",
+   "On 10 March 2020 the police demanded that G hand over the gold watch to them"
+  ],
+  "unknown": [],
+  "question": "On 12 March 2020, may F keep the silver watch rather than hand it over to the police?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "On 10 March 2020 the police demanded that F hand over the silver watch to them"
+   ],
+   "remove": [
+    "On 10 March 2020 the police demanded that G hand over the gold watch to them"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "2(b)",
+  "why": "Handing over is optional ('may') until the police 'demanded it of him'. At first the demand was made of G and for G's find."
+ },
+ {
+  "id": "p18",
+  "title": "Handing over to the police without earlier notice",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch",
+   "ring"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "The ring is a movable object",
+   "The ring belongs to O",
+   "O lost the ring on 28 February 2020 and does not know where it is",
+   "The ring is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F found the ring on a public street on 1 March 2020",
+   "F picked up the ring on 1 March 2020",
+   "F told the police about the watch on 2 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 5 March 2020, is F entitled under section 2(b) to hand over the watch to the police for keeping?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "F told the police about the ring on 2 March 2020"
+   ],
+   "remove": [
+    "F told the police about the watch on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "2(b)",
+  "why": "The permission opens with 'if the finder notified the police'. After the change the notice was of the ring only.",
+  "readings": [
+   {
+    "reading": "Earlier notice of this very thing is a condition of the permission",
+    "answer": "yes",
+    "afterChange": "no"
+   },
+   {
+    "reading": "Bringing the thing to the police is itself notice, so the permission is always available",
+    "answer": "yes",
+    "afterChange": "yes"
+   }
+  ]
+ },
+ {
+  "id": "p19",
+  "title": "Police demand from a finder who never notified",
+  "people": [
+   "F",
+   "G",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "On 10 March 2020 the police demanded that F hand over the watch to them"
+  ],
+  "unknown": [],
+  "question": "On 12 March 2020, must F hand over the watch to the police under section 2(b)?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "G, who saw F pick up the watch, told the police about it on 2 March 2020"
+   ],
+   "remove": [
+    "F told the police about the watch on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "2(b)",
+  "why": "The words 'if the finder notified the police, he may hand it to them, and he must do so if they demanded it' may or may not make F's own notice a condition of the duty.",
+  "readings": [
+   {
+    "reading": "The duty to obey the demand arises only for a finder who notified",
+    "answer": "yes",
+    "afterChange": "no"
+   },
+   {
+    "reading": "The demand binds every finder; notice matters only to the permission",
+    "answer": "yes",
+    "afterChange": "yes"
+   }
+  ]
+ },
+ {
+  "id": "p20",
+  "title": "Found on another person's premises",
+  "people": [
+   "F",
+   "O",
+   "P"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "P owns and runs the shop",
+   "F found the watch on the floor of P's shop on 1 March 2020",
+   "F picked up the watch on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F notify P of the watch?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F found the watch on a public street on 1 March 2020"
+   ],
+   "remove": [
+    "F found the watch on the floor of P's shop on 1 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3",
+  "why": "The duty to notify the owner of the premises applies to one who finds a lost thing 'on premises of another person'."
+ },
+ {
+  "id": "p21",
+  "title": "Two shops",
+  "people": [
+   "F",
+   "O",
+   "P",
+   "Q"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "P owns and runs the bakery",
+   "Q owns and runs the pharmacy next door",
+   "F found the watch on the floor of the bakery on 1 March 2020",
+   "F picked up the watch on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F notify Q of the watch?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F found the watch on the floor of the pharmacy on 1 March 2020"
+   ],
+   "remove": [
+    "F found the watch on the floor of the bakery on 1 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3",
+  "why": "Notice is owed to 'the owner of the premises' where the thing was found, not to a neighbour."
+ },
+ {
+  "id": "p22",
+  "title": "The wrong shopkeeper demands the thing",
+  "people": [
+   "F",
+   "O",
+   "P",
+   "Q"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "P owns and runs the bakery",
+   "Q owns and runs the pharmacy next door",
+   "F found the watch on the floor of the bakery on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told P about the watch on 1 March 2020",
+   "On 2 March 2020 Q demanded that F hand over the watch to Q"
+  ],
+  "unknown": [],
+  "question": "On 4 March 2020, must F hand over the watch to P?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "On 2 March 2020 P demanded that F hand over the watch to P"
+   ],
+   "remove": [
+    "On 2 March 2020 Q demanded that F hand over the watch to Q"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3",
+  "why": "The finder must hand it to the owner of the premises 'on his demand'. At first the only demand came from Q, whose premises these are not."
+ },
+ {
+  "id": "p23",
+  "title": "The owner of the premises takes the thing",
+  "people": [
+   "F",
+   "O",
+   "P"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "P owns and runs the shop",
+   "F found the watch on the floor of P's shop on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told P about the watch on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 3 March 2020, must P return the watch to its owner or else notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "P received the watch from F on 2 March 2020"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3; 2(a)",
+  "why": "'If the owner of the premises received the lost thing into his hands, he is regarded as a finder.' Before that, P has no duty of a finder."
+ },
+ {
+  "id": "p24",
+  "title": "Two shops, two things, one handed over",
+  "people": [
+   "F",
+   "O",
+   "P",
+   "Q"
+  ],
+  "things": [
+   "watch",
+   "ring"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "The ring is a movable object",
+   "The ring belongs to O",
+   "O lost the ring on 28 February 2020 and does not know where it is",
+   "The ring is worth 3,000 shekels",
+   "P owns and runs the bakery",
+   "Q owns and runs the pharmacy next door",
+   "F found the watch on the floor of the bakery on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F found the ring on the floor of the pharmacy on 1 March 2020",
+   "F picked up the ring on 1 March 2020",
+   "F told P about the watch on 1 March 2020",
+   "F told Q about the ring on 1 March 2020",
+   "P received the watch from F on 2 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 3 March 2020, must Q return the ring to its owner or else notify the police of it?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "Q received the ring from F on 2 March 2020"
+   ],
+   "remove": [
+    "P received the watch from F on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3; 2(a)",
+  "why": "Only the owner of the premises who 'received the lost thing' is regarded as its finder. At first that was P, for the watch."
+ },
+ {
+  "id": "p25",
+  "title": "The general duty also applies on another's premises",
+  "people": [
+   "F",
+   "O",
+   "P"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "P owns and runs the shop",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F return the watch to its owner or else notify the police of it?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F found the watch on the floor of P's shop on 1 March 2020"
+   ],
+   "remove": [
+    "F found the watch on a public street on 1 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "2(a); 3",
+  "why": "Section 3 adds duties towards the owner of the premises. Nothing in it releases a finder who still holds the thing from section 2(a), which does not depend on the place."
+ },
+ {
+  "id": "p26",
+  "title": "No small-value exception for notice to the owner of the premises",
+  "people": [
+   "F",
+   "O",
+   "P"
+  ],
+  "things": [
+   "pencil"
+  ],
+  "facts": [
+   "The pencil is a movable object",
+   "The pencil belongs to O",
+   "O lost the pencil on 28 February 2020 and does not know where it is",
+   "The pencil is made of gold and is worth 3,000 shekels",
+   "P owns and runs the shop",
+   "F found the pencil on the floor of P's shop on 1 March 2020",
+   "F picked up the pencil on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F notify P of the pencil?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The pencil is worth half a shekel, and people who lose such a pencil do not look for it because it is worth so little"
+   ],
+   "remove": [
+    "The pencil is made of gold and is worth 3,000 shekels"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3",
+  "why": "The exception for despair because of small value is written in section 2(a) only. Section 3 obliges anyone who finds a lost thing on another's premises, without exception."
+ },
+ {
+  "id": "p27",
+  "title": "Landlord and tenant of the premises",
+  "people": [
+   "F",
+   "L",
+   "O",
+   "P"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "L owns the building in which the shop is",
+   "P rents the shop from L for the whole of 2020 and runs it",
+   "F found the watch on the floor of the shop on 1 March 2020",
+   "F picked up the watch on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F notify L of the watch?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "P's lease ended on 31 January 2020, P left, and L has held the empty shop since then"
+   ],
+   "remove": [
+    "P rents the shop from L for the whole of 2020 and runs it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "3",
+  "why": "Section 3 speaks of 'the owner of the premises' without defining it. The wide definition of 'owner' in section 1 concerns a lost thing only.",
+  "readings": [
+   {
+    "reading": "The one who owns the property",
+    "answer": "yes",
+    "afterChange": "yes"
+   },
+   {
+    "reading": "The one who holds and controls the place",
+    "answer": "no",
+    "afterChange": "yes"
+   }
+  ]
+ },
+ {
+  "id": "p28",
+  "title": "Sees it on another's premises without taking it",
+  "people": [
+   "F",
+   "O",
+   "P"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "P owns and runs the shop",
+   "F found the watch on the floor of P's shop on 1 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 1 March 2020, must F notify P of the watch?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "F picked up the watch on 1 March 2020"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "3",
+  "why": "Section 2(a) defines 'the finder' as one who finds and takes. Section 3 says only 'one who finds a lost thing on premises of another'.",
+  "readings": [
+   {
+    "reading": "Section 3 uses the finder of section 2(a), who also took the thing",
+    "answer": "no",
+    "afterChange": "yes"
+   },
+   {
+    "reading": "Section 3 requires only finding; taking matters to the duty to hand over",
+    "answer": "yes",
+    "afterChange": "yes"
+   }
+  ]
+ },
+ {
+  "id": "p29",
+  "title": "Is the first finder released when the owner of the premises takes the thing?",
+  "people": [
+   "F",
+   "O",
+   "P"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "P owns and runs the shop",
+   "F found the watch on the floor of P's shop on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told P about the watch on 1 March 2020",
+   "P received the watch from F on 2 March 2020"
+  ],
+  "unknown": [],
+  "question": "On 20 March 2020, is F still bound to return the watch to its owner or notify the police of it?",
+  "expect": "disputed",
+  "change": {
+   "add": [],
+   "remove": [
+    "P received the watch from F on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "3; 2(a)",
+  "why": "The owner of the premises who received it 'is regarded as a finder'. The section does not say whether in place of the first finder or in addition.",
+  "readings": [
+   {
+    "reading": "P takes F's place",
+    "answer": "no",
+    "afterChange": "yes"
+   },
+   {
+    "reading": "P is a finder in addition to F, who has not returned it or told the police",
+    "answer": "yes",
+    "afterChange": "yes"
+   }
+  ]
+ },
+ {
+  "id": "p30",
+  "title": "Four months after notice",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found and picked up the watch on a public street, and told the police about it, all on 2 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does F own the watch on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F found and picked up the watch on a public street, and told the police about it, all on 2 June 2020"
+   ],
+   "remove": [
+    "F found and picked up the watch on a public street, and told the police about it, all on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a)",
+  "why": "A finder who kept section 2 becomes owner when the owner was not discovered 'within four months' from the notice. By 1 August the period has passed in the first version and not in the second."
+ },
+ {
+  "id": "p31",
+  "title": "The period runs from the notice, not from the finding",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F was on a desert hike without a telephone, and told the police about the watch as soon as F got back, on 10 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does F own the watch on 5 July 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "F told the police about the watch by telephone on 1 March 2020"
+   ],
+   "remove": [
+    "F was on a desert hike without a telephone, and told the police about the watch as soon as F got back, on 10 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(a)",
+  "why": "The period 'begins on the day he notified the police'. On 5 July more than four months have passed since the finding, but not since a notice on 10 March."
+ },
+ {
+  "id": "p32",
+  "title": "No duty to notify: the period runs from the finding",
+  "people": [
+   "F",
+   "O"
+  ],
+  "things": [
+   "pencil"
+  ],
+  "facts": [
+   "The pencil is a movable object",
+   "The pencil belongs to O",
+   "O lost the pencil on 28 February 2020 and does not know where it is",
+   "The pencil is worth half a shekel, and people who lose such a pencil do not look for it because it is worth so little",
+   "F found and picked up the pencil on a public street on 1 March 2020",
+   "Nobody learned who the owner of the pencil was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does F own the pencil on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F found and picked up the pencil on a public street on 1 June 2020"
+   ],
+   "remove": [
+    "F found and picked up the pencil on a public street on 1 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a); 2(a)",
+  "why": "'If he did not have to notify as stated in section 2(a) – from the day of its finding.' No notice is needed."
+ },
+ {
+  "id": "p33",
+  "title": "Owner discovered after or within the four months",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "O came to the police on 10 August 2020 and proved that the watch belongs to O"
+  ],
+  "unknown": [],
+  "question": "Does F own the watch on 1 September 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "O came to the police on 10 May 2020 and proved that the watch belongs to O"
+   ],
+   "remove": [
+    "O came to the police on 10 August 2020 and proved that the watch belongs to O"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a)",
+  "why": "The finder becomes owner if the owner was not discovered 'within four months'. The period ended early in July."
+ },
+ {
+  "id": "p34",
+  "title": "The wrong person claims the thing",
+  "people": [
+   "F",
+   "O",
+   "X",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "X came to the police on 10 May 2020 and said that the watch was X's, which was untrue, and the police sent X away"
+  ],
+  "unknown": [],
+  "question": "Does F own the watch on 1 September 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "O came to the police on 10 May 2020 and proved that the watch belongs to O"
+   ],
+   "remove": [
+    "X came to the police on 10 May 2020 and said that the watch was X's, which was untrue, and the police sent X away"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a)",
+  "why": "Only the discovery of 'the owner of the lost thing' stops the finder from becoming owner. X is not the owner."
+ },
+ {
+  "id": "p35",
+  "title": "Two things, two owners, one discovered",
+  "people": [
+   "F",
+   "O",
+   "W",
+   "police"
+  ],
+  "things": [
+   "watch",
+   "ring"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "The ring is a movable object",
+   "The ring belongs to W",
+   "W lost the ring on 28 February 2020 and does not know where it is",
+   "The ring is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F found the ring on a public street on 1 March 2020",
+   "F picked up the ring on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "F told the police about the ring on 2 March 2020",
+   "W came to the police on 10 May 2020 and proved that the ring belongs to W"
+  ],
+  "unknown": [],
+  "question": "Does F own the watch on 1 September 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "O came to the police on 10 May 2020 and proved that the watch belongs to O"
+   ],
+   "remove": [
+    "W came to the police on 10 May 2020 and proved that the ring belongs to W"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a)",
+  "why": "The owner who must be discovered is the owner of the same lost thing. W's appearance concerns the ring."
+ },
+ {
+  "id": "p36",
+  "title": "Finder refuses the demand of the police",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does F own the watch on 1 September 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "On 10 March 2020 the police demanded that F hand over the watch to them, and F refused and kept it"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a); 2(b)",
+  "why": "The finder becomes owner if he 'fulfilled the provisions of section 2'. That includes section 2(b), which obliges him to hand over on demand."
+ },
+ {
+  "id": "p37",
+  "title": "Late notice by the finder",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2021"
+  ],
+  "unknown": [],
+  "question": "Does F own the watch on 1 August 2021?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F told the police about the watch on 10 January 2021"
+   ],
+   "remove": [
+    "F told the police about the watch on 2 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(a); 2(a)",
+  "why": "Section 2(a) requires prompt notice. A finder who waited ten months without reason did not fulfil section 2, although more than four months have passed since the notice."
+ },
+ {
+  "id": "p38",
+  "title": "Finder failed to tell the owner of the premises",
+  "people": [
+   "F",
+   "O",
+   "P",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "P owns and runs the shop",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does F own the watch on 1 September 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F found the watch on the floor of P's shop on 1 March 2020"
+   ],
+   "remove": [
+    "F found the watch on a public street on 1 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(a); 3",
+  "why": "Section 4(a) requires only that the finder 'fulfilled the provisions of section 2'. Breach of the duty in section 3 is not mentioned there, and P never received the watch."
+ },
+ {
+  "id": "p39",
+  "title": "Finder or owner of the premises becomes owner",
+  "people": [
+   "F",
+   "O",
+   "P",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "P owns and runs the shop",
+   "F found the watch on the floor of P's shop on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told P about the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "P received the watch from F on 3 March 2020",
+   "P told the police about the watch on 4 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does P own the watch on 1 September 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F kept the watch at home, and P never asked for it"
+   ],
+   "remove": [
+    "P received the watch from F on 3 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "3; 4(a)",
+  "why": "The owner of the premises is regarded as a finder, and so can become owner, only if he 'received the lost thing into his hands'. His notice alone is not enough."
+ },
+ {
+  "id": "p40",
+  "title": "Two notices, by the first finder and by the owner of the premises",
+  "people": [
+   "F",
+   "O",
+   "P",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "P owns and runs the shop",
+   "F found the watch on the floor of P's shop on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told P about the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "P received the watch from F on 20 March 2020 and told the police about it the same day",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does P own the watch on 10 July 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "P received the watch from F on 4 March 2020 and told the police about it the same day"
+   ],
+   "remove": [
+    "P received the watch from F on 20 March 2020 and told the police about it the same day"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "3; 4(a)",
+  "why": "P is regarded as the finder, and the period begins 'on the day he notified the police', so P's notice counts and not F's notice of 2 March."
+ },
+ {
+  "id": "p41",
+  "title": "The owner is known but never comes",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "wallet"
+  ],
+  "facts": [
+   "The wallet is a movable object",
+   "The wallet belongs to O",
+   "O lost the wallet on 28 February 2020 and does not know where it is",
+   "The wallet is worth 3,000 shekels",
+   "F found the wallet on a public street on 1 March 2020",
+   "F picked up the wallet on 1 March 2020",
+   "F told the police about the wallet on 2 March 2020",
+   "O's full name and address were written inside the wallet, and F read them and passed them on to the police with the notice",
+   "Nobody contacted O, and O did not come forward before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does F own the wallet on 1 September 2020?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "Nothing in or on the wallet showed whose it was, and nobody learned it before 1 September 2020"
+   ],
+   "remove": [
+    "O's full name and address were written inside the wallet, and F read them and passed them on to the police with the notice"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "4(a); 2(a)",
+  "why": "Section 2(a) lets the finder choose notice to the police over return. Section 4(a) then asks whether the owner 'was discovered' within four months, and does not say what that means.",
+  "readings": [
+   {
+    "reading": "The owner is discovered once his identity is known",
+    "answer": "no",
+    "afterChange": "yes"
+   },
+   {
+    "reading": "The owner is discovered only when he is reached or comes forward",
+    "answer": "yes",
+    "afterChange": "yes"
+   }
+  ]
+ },
+ {
+  "id": "p42",
+  "title": "Not known whether the owner was discovered",
+  "people": [
+   "F",
+   "O",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020"
+  ],
+  "unknown": [
+   "O came to the police on 10 May 2020 and proved that the watch belongs to O"
+  ],
+  "question": "Does F own the watch on 1 September 2020?",
+  "expect": "undecided",
+  "change": {
+   "add": [
+    "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+   ],
+   "remove": [
+    "O came to the police on 10 May 2020 and proved that the watch belongs to O"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(a)",
+  "why": "Whether F became owner turns on whether the owner was discovered within four months."
+ },
+ {
+  "id": "p43",
+  "title": "Police learn of the find from someone else",
+  "people": [
+   "F",
+   "G",
+   "O",
+   "State",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told nobody about the watch and kept it at home",
+   "G, who saw F pick up the watch, told the police about it on 10 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does the State own the watch on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [],
+   "remove": [
+    "G, who saw F pick up the watch, told the police about it on 10 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(b)",
+  "why": "If the finder did not fulfil section 2, the State becomes owner four months 'after the police learned of the finding', from whatever source. Without G's report the period never began."
+ },
+ {
+  "id": "p44",
+  "title": "Four months after the police learned",
+  "people": [
+   "F",
+   "G",
+   "O",
+   "State",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told nobody about the watch and kept it at home",
+   "G, who saw F pick up the watch, told the police about it on 10 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does the State own the watch on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "G, who saw F pick up the watch, told the police about it on 10 June 2020"
+   ],
+   "remove": [
+    "G, who saw F pick up the watch, told the police about it on 10 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(b)",
+  "why": "The period is four months from the day the police learned of the finding, not from the finding on 1 March."
+ },
+ {
+  "id": "p45",
+  "title": "Owner discovered within the four months, finder in breach",
+  "people": [
+   "F",
+   "G",
+   "O",
+   "State",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told nobody about the watch and kept it at home",
+   "G, who saw F pick up the watch, told the police about it on 10 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does the State own the watch on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "O came to the police on 10 May 2020 and proved that the watch belongs to O"
+   ],
+   "remove": [
+    "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(b)",
+  "why": "The State becomes owner only if 'the owner was not discovered within four months'."
+ },
+ {
+  "id": "p46",
+  "title": "Two finders in breach, police learn of one",
+  "people": [
+   "F",
+   "G",
+   "H",
+   "O",
+   "State",
+   "police"
+  ],
+  "things": [
+   "watch",
+   "ring"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "The ring is a movable object",
+   "The ring belongs to O",
+   "O lost the ring on 28 February 2020 and does not know where it is",
+   "The ring is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "H found the ring on a public street on 1 March 2020",
+   "H picked up the ring on 1 March 2020",
+   "F told nobody about the watch and kept it at home",
+   "H told nobody about the ring and kept it at home",
+   "G told the police on 10 March 2020 that H had picked up the ring",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020",
+   "Nobody learned who the owner of the ring was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does the State own the watch on 1 August 2020?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "G told the police on 10 March 2020 that F had picked up the watch"
+   ],
+   "remove": [
+    "G told the police on 10 March 2020 that H had picked up the ring"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "section": "4(b)",
+  "why": "The police must have learned of the finding of this lost thing. At first they knew only of the ring that H took."
+ },
+ {
+  "id": "p47",
+  "title": "Finder notified but refused to hand over",
+  "people": [
+   "F",
+   "O",
+   "State",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "On 10 March 2020 the police demanded that F hand over the watch to them, and F refused and kept it",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does the State own the watch on 1 August 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "On 10 March 2020 the police demanded that F hand over the watch to them, and F handed it over the same day"
+   ],
+   "remove": [
+    "On 10 March 2020 the police demanded that F hand over the watch to them, and F refused and kept it"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(b); 2(b)",
+  "why": "Refusing the demand is a failure to fulfil section 2, so the State takes after four months. If F obeyed, F became owner early in July and still had two months to demand the watch."
+ },
+ {
+  "id": "p48",
+  "title": "Unclaimed by the finder: handed to the police or kept",
+  "people": [
+   "F",
+   "O",
+   "State",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "F handed over the watch to the police on 3 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 October 2020"
+  ],
+  "unknown": [],
+  "question": "Does the State own the watch on 1 October 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F kept the watch at home"
+   ],
+   "remove": [
+    "F handed over the watch to the police on 3 March 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(b)",
+  "why": "The second half of section 4(b) applies if the finder 'handed the lost thing to the police', became owner and did not demand it within two months. A finder who kept it has nothing to demand."
+ },
+ {
+  "id": "p49",
+  "title": "Finder demands it too late or in time",
+  "people": [
+   "F",
+   "O",
+   "State",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "F handed over the watch to the police on 3 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 October 2020",
+   "F asked the police to give F the watch on 20 September 2020"
+  ],
+  "unknown": [],
+  "question": "Does the State own the watch on 1 October 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F asked the police to give F the watch on 10 August 2020"
+   ],
+   "remove": [
+    "F asked the police to give F the watch on 20 September 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(b)",
+  "why": "The finder must demand it 'within two months after he became owner'. F became owner early in July, so the period ended early in September."
+ },
+ {
+  "id": "p50",
+  "title": "Two things with the police, one demanded",
+  "people": [
+   "F",
+   "O",
+   "State",
+   "police"
+  ],
+  "things": [
+   "watch",
+   "ring"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "The ring is a movable object",
+   "The ring belongs to O",
+   "O lost the ring on 28 February 2020 and does not know where it is",
+   "The ring is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F found the ring on a public street on 1 March 2020",
+   "F picked up the ring on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "F told the police about the ring on 2 March 2020",
+   "F handed over the watch to the police on 3 March 2020",
+   "F handed over the ring to the police on 3 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 October 2020",
+   "Nobody learned who the owner of the ring was, and no owner came forward, before 1 October 2020",
+   "F asked the police to give F the ring on 10 August 2020"
+  ],
+  "unknown": [],
+  "question": "Does the State own the watch on 1 October 2020?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "F asked the police to give F the watch on 10 August 2020"
+   ],
+   "remove": [
+    "F asked the police to give F the ring on 10 August 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(b)",
+  "why": "The question is whether the finder demanded 'it', the same lost thing. A demand for the ring does not save the watch."
+ },
+ {
+  "id": "p51",
+  "title": "Finder demanded only before becoming owner",
+  "people": [
+   "F",
+   "O",
+   "State",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "F handed over the watch to the police on 3 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 October 2020",
+   "F asked the police on 10 June 2020 to give F the watch once the waiting period was over"
+  ],
+  "unknown": [],
+  "question": "Does the State own the watch on 1 October 2020?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "F asked the police to give F the watch on 10 August 2020"
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "disputed",
+  "section": "4(b)",
+  "why": "The State becomes owner if the finder 'did not demand it within two months after he became owner'. The text does not say what an earlier demand is worth.",
+  "readings": [
+   {
+    "reading": "The demand must be made in the two months themselves",
+    "answer": "yes",
+    "afterChange": "no"
+   },
+   {
+    "reading": "The two months are only the last date, and an earlier demand is enough",
+    "answer": "no",
+    "afterChange": "no"
+   }
+  ]
+ },
+ {
+  "id": "p52",
+  "title": "Not known whether the finder demanded it",
+  "people": [
+   "F",
+   "O",
+   "State",
+   "police"
+  ],
+  "things": [
+   "watch"
+  ],
+  "facts": [
+   "The watch is a movable object",
+   "The watch belongs to O",
+   "O lost the watch on 28 February 2020 and does not know where it is",
+   "The watch is worth 3,000 shekels",
+   "F found the watch on a public street on 1 March 2020",
+   "F picked up the watch on 1 March 2020",
+   "F told the police about the watch on 2 March 2020",
+   "F handed over the watch to the police on 3 March 2020",
+   "Nobody learned who the owner of the watch was, and no owner came forward, before 1 October 2020"
+  ],
+  "unknown": [
+   "F asked the police to give F the watch on 10 August 2020"
+  ],
+  "question": "Does the State own the watch on 1 October 2020?",
+  "expect": "undecided",
+  "change": {
+   "add": [
+    "F asked the police to give F the watch on 10 August 2020"
+   ],
+   "remove": [
+    "F asked the police to give F the watch on 10 August 2020"
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "section": "4(b)",
+  "why": "Whether the State became owner turns on whether F demanded the watch within two months of becoming its owner."
+ }
+]

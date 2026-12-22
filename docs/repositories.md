@@ -61,11 +61,19 @@ The current coordination directory is not a repository. Never import it wholesal
 - A backfill can change all later commit IDs. Retain the old tip under an immutable release reference before replacement. Pair it with the companion commit and engine revision. A text hash alone cannot reconstruct the commit chain. Run `python3 -B tools/history.py check` from the companion against a clean independent checkout and require identical tip IDs.
 - Preserve the verification of the previous tip and the explicit lease in `tools/publish_checked.sh`. Test organization rules against a disposable replay first. Restrict any permission to replace legislative history to the publication process. Ordinary development repositories need no such exception.
 
-Keep `formal-law/` as a plain local parent. Use one directory per repository. Today `tools/history.py` expects a nested `lawbook-israel`, the staging scripts use the same relative name, and `tools/upstream.py` reaches a sibling called `law`. The US checks depend on their current depth too. Pass explicit engine, library, reader and legislative paths through the build entry points before relocating checkouts. Keep staging paths relative to each isolated replay. Exercise a differently named temporary layout and ensure archive copies contain real Git directories. A symlink to the live book can turn an archive into a pointer to changing data.
+## One working checkout per repository
+
+Keep `formal-law/` as a plain local parent. Hereby's working directory is `formal-law/hereby/`. Move the original directory with its Git history, local branches, remotes and untracked work. A second checkout can silently fall behind while a reader continues building from it.
+
+Test callers that depend on directory depth. The original lawbook tools look for a nested `lawbook-israel` in `tools/history.py` and a sibling `law` in `tools/upstream.py`. Pass explicit paths to the engine, library, reader and legislative history where possible. Keep staging paths relative to each isolated replay.
+
+A compatibility symlink can keep an old working path usable. Verify that `git rev-parse --absolute-git-dir` returns the same directory through both paths, then run the clients from the new location. Local moves and GitHub ownership transfers are separate decisions.
+
+Pin releases by revision. Keep historical archives and legislative replays independent of the working checkout. A symlink to a live book would make a frozen archive change with the next publication.
 
 ## Testing the split
 
-Use independent repositories with no publication remotes for a rehearsal. Build Hereby from the public branch. Export the renderer from its declared assets and compare the repacked archive byte for byte. Run the US checks and both readers with the sibling engine, standard library and renderer. Check library references inside manifests too. A passing build can accidentally use an older checkout at the former relative path.
+Run rehearsals in a temporary directory without publication remotes. Build Hereby at the intended public revision. Export the renderer from its declared assets and compare the repacked archive byte for byte. Run the US checks and both readers with the sibling engine, standard library and renderer. Check library references inside manifests too. Retain the release artifacts and discard the temporary checkouts after verification.
 
 For the Israeli companion, freeze the journal before comparing the inventory and replay. Validate each interactive question against the same edition. A newer fixture can refer to a predicate absent from the released law, and a valid question can exceed the export budget. Preserve the prior static release until its replacement passes the reader checks. Never use the register count as a proxy for interactive coverage.
 
@@ -78,4 +86,4 @@ Each route records its own producer commit, book revision, Hereby and reader ver
 1. Inventory public branches, tags, default branches, rules, workflow permissions and Pages settings. Compare remote tips with the intended public trees. Preserve local research branches and separate article checkouts privately.
 2. Prepare the site and test the old routes before transferring the repository serving them. [GitHub redirects repository URLs but excludes Pages](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository). Where the former account site is available, serve a compatibility page there preserving path, query and fragment. Avoid recreating the old repository name, which destroys repository redirects.
 3. Transfer the existing repositories in place. Verify refs before any new commits. Update remotes, source URLs, Lake configuration and manifests without changing the pinned theory revision. Run replay and the [integration checks](roadmap.md#0--reproduce-the-baseline) against the transferred clients. Keep legislative publishing paused until the checked tip, remote destination and release permissions agree.
-4. Release from pinned sources. Test fresh clones and old citations, including a backfilled edition. Move local directories only after the path tests pass. Keep the old working layout available until then.
+4. Release from pinned sources. Test fresh clones and old citations, including a backfilled edition.

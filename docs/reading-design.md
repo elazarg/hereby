@@ -1,6 +1,10 @@
 # One rule, several languages
 
-**Proposed design.** Write the rule once. Name the participants in the
+**Design with a working trial.** The [shared planner](../experiments/planner/README.md)
+carries out the steps below in English, Hebrew and German. This document
+says what it settled, what changed on the way and what is still open.
+
+Write the rule once. Name the participants in the
 rule, choose the intended sense of each unfamiliar predicate once, and
 let each language compose the provision. The reader should be able to
 follow even an omitted subject back to its place in the rule.
@@ -100,12 +104,19 @@ taking anything.
 Before choosing words, give each declaration a small contract that
 belongs to no language or legal system.
 
-* **What it asserts.** Record an obligation, prohibition, permission,
-  breach, event, status or assessment in its `category`. Leave it out
-  when the source is unclear and show that gap to the reader.
+* **What it asserts.** An event, a state, a classification (“counts
+  as”), an obligation, prohibition, permission, power or entitlement, a
+  breach, or whether an act is valid or a provision applies. The default
+  is a plain *condition*, which claims none of these. **Every kind with
+  a legal effect quotes the words of the source that support it.** The
+  denial of a permission says “this rule does not permit”. It never
+  says that the act is forbidden.
 * **Who and what is involved.** Name every field. A participant hidden
   in a “case” or in the predicate's name cannot become a subject. If the
   source does not say who bears a duty, record that too.
+* **Names for participants.** A noun such as “the employee” appears
+  only in a rule that requires the employment. Otherwise the reader sees
+  “the person”. A vague sort such as “item” gets a noun in each rule.
 * **One question per input.** Split conditions that can be tested
   separately. An “or” inside a name is one answer to two questions.
 
@@ -390,10 +401,18 @@ Compare the recovered structure with the indexed original.
   referent into its sibling. Recheck surrounding references after any
   fallback. If a local repair fails, restore the entire definition.
 
-Recovering the plan says nothing about two plans that print alike. Edit
-the rule by one connective, limit, negation or participant and reject the
-wording if the text stays the same. The [trial](../experiments/assertions/test_say.py)
-does this on plain text, where the list failures appeared.
+Recovering the plan says nothing about two plans that print alike. So
+**parse the printed words and accept them only if they have exactly one
+reading, the rule itself.** The parser knows every way the planner can
+phrase something, including declarations the rule never calls. An input
+named “old and tall” would print the same words as two inputs joined by
+“and”. The parser finds both readings and the planner falls back to
+“the condition ‘old and tall’ is met”, or to a numbered list.
+
+An earlier version edited the rule once and checked that the text
+changed. That [test](../experiments/assertions/test_say.py) never moved a
+grouping boundary and never exchanged two participants at once. Parsing
+covers both. Keep random edits as a test of the parser.
 
 Test the checks themselves. Remove the last visible mention of a
 participant without accounting for the omission. The [layout check](../views/wording.mjs)

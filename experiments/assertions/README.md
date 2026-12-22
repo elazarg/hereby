@@ -77,8 +77,10 @@ a Hebrew agreement for feminine nouns and no other construction.
 a connective, a limit, a negation or a participant. Across the two
 languages, none of the 318 edited rules shares its words with another. Groups are numbered in the
 text itself, so this also holds after copying as plain text. It covers
-single edits in this one style. It cannot show that a person reads the
-sentence correctly.
+single edits in this one style. It never regroups “A and (B or C)” or
+exchanges two participants at once, so the [planner](../planner/README.md)
+that followed parses its own output instead. Neither shows that a person
+reads the sentence correctly.
 
 Our own words went wrong once. "The earlier turn" was the name for a turn
 that the rule on equal positions never requires to be earlier. The

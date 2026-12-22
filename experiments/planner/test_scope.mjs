@@ -34,4 +34,18 @@ for(const language of ['en','he','de'])for(const [name,bodies] of Object.entries
   });
   for(let i=0;i<3;i++){assert.notEqual(all[0][i],all[1][i],language+' '+name);n++}
 }
+// A silent case is named at the top. A second case is named each time.
+const cases=[['a','Case'],['b','Case'],['p','Person']],facts=[['sold','Case'],['licensed','Case'],['bought','Case','Person']].map(([name,...s])=>({name,mode:'open',roles:s.map((x,i)=>['f'+i,x])}));
+const record={declarations:{
+  sold:{signature:'input(f0:Case)',kind:'state',context:1,subject:0,en:{yes:'the car was sold',no:'the car was not sold'},he:{yes:'הרכב נמכר',no:'הרכב לא נמכר'},de:{yes:['wurde','das Auto verkauft'],no:['wurde','das Auto nicht verkauft']}},
+  licensed:{signature:'input(f0:Case)',kind:'state',context:1,subject:0,en:{yes:'the car has a licence',no:'the car has no licence'},he:{yes:'לרכב יש רישיון',no:'לרכב אין רישיון'},de:{yes:['hat','das Auto eine Zulassung'],no:['hat','das Auto keine Zulassung']}},
+  bought:{signature:'input(f0:Case,f1:Person)',kind:'event',context:1,subject:2,en:{yes:'bought the car',no:'did not buy the car'},he:{yes:'קנה את הרכב',no:'לא קנה את הרכב'},de:{yes:['kaufte','das Auto'],no:['kaufte','das Auto nicht']}}}};
+for(const language of ['en','he','de']) {
+  const bodies=[and(c('sold','a'),c('licensed','a')),and(c('sold','b'),c('licensed','b')),and(c('sold','a'),c('licensed','b')),and(c('sold','b'),c('licensed','a')),
+    and(c('sold','a'),c('bought','a','p')),and(c('sold','a'),c('bought','b','p')),some('x','Case',c('sold','x')),and(c('sold','a'),some('x','Case',c('sold','x')))];
+  const texts=bodies.map(body=>{const rule={name:'result',roles:cases,clauses:[{label:'a',witnesses:[],body}]};
+    const p=planner({inputs:facts,relations:[rule],types:{}},record,language),t=p.print(p.provision(rule));assert(t,language+JSON.stringify(body));return t});
+  assert.equal(new Set(texts).size,texts.length);n+=texts.length;
+  if(language==='en')console.log('    '+texts[0]+'\n    '+texts[2]);
+}
 console.log('ok  '+Object.keys(pairs).length+' pairs stay apart in three languages, '+n+' comparisons');

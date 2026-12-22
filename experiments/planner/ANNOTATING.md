@@ -37,6 +37,12 @@ say נעילה | prohibition | he (subject 0) להעביר את {1} | en be tran
 * `{1}`, `{2}` are the declared fields in order. `subject N` says which
   field is the grammatical subject. **Every field is mentioned once**,
   as the subject or in braces. Avoid ב־ before המקרה (it reads as "by chance"). `subject 0` means there is none.
+* `context N` marks a field that only says which case, transaction or
+  piece of information is being discussed. Leave it out of the words.
+  The program opens the passage with "לגבי העסקה:" and names the case
+  again only when a rule compares two. With a single field called מקרה
+  this is usually `context 1`, and the words then describe the facts:
+  `say רכש | event | context 1 | he הקונה רכש את הרכב; הקונה לא רכש את הרכב`.
 * In Hebrew write a one-letter prefix with a maqaf, `ב־{2}`, `ל־{2}`. The
   program joins it. Agree verbs with the gender of the subject noun.
 * For `event`, `state`, `condition`, `validity`, `applicability` and

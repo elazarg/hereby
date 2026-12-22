@@ -14,7 +14,7 @@ export function compile(lines,doc) {
     const row=line.replace(/^\s*#.*/,'').trim();
     if(!row)return;
     const [head,...cells]=row.split('|').map(s=>s.trim()),[verb,...rest]=head.split(/\s+/u),name=rest.join(' ');
-    const by=Object.fromEntries(cells.filter(c=>/^(he|en|de|quote|defect|subject|bearer|section|role)\b/.test(c)).map(c=>{const [,k,v]=c.match(/^(\S+?):?\s+(.*)$/u)??[c,c,''];return [k,v]}));
+    const by=Object.fromEntries(cells.filter(c=>/^(he|en|de|quote|defect|subject|context|bearer|section|role)\b/.test(c)).map(c=>{const [,k,v]=c.match(/^(\S+?):?\s+(.*)$/u)??[c,c,''];return [k,v]}));
     const bad=why=>errors.push('line '+(i+1)+' · '+why);
     if(verb==='date')return void out.dates.push(name);
     if(verb==='noun'||verb==='role') {
@@ -41,7 +41,8 @@ export function compile(lines,doc) {
     const d=known.get(name);
     if(!d)return bad('no declaration '+name);
     if(out.declarations[name])return bad('second entry for '+name);
-    const kind=cells[0],entry={signature:signature(d),kind,subject:Number(by.subject??(d.roles.length?1:0))};
+    const kind=cells[0],entry={signature:signature(d),kind,subject:Number(by.subject??(d.roles.length&&by.context!=='1'?1:0))};
+    if(by.context)entry.context=Number(by.context);
     if(fingerprint(d))entry.fingerprint=fingerprint(d);
     for(const k of ['quote','bearer','section'])if(by[k])entry[k]=by[k];
     const wrongs=cells.filter(c=>c.startsWith('defect')).map(c=>c.replace(/^defect:?\s*/u,'').split(/\s*[-–—]\s+/u));

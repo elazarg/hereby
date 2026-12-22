@@ -22,7 +22,7 @@ function words(entry,language,arity) {
   for(const key of need) {
     if(typeof w[key]!=='string'&&!Array.isArray(w[key]))return 'missing form '+key;
     // An omitted participant would be invisible to the reader.
-    const used=slots([w[key]].flat().join(' ')).concat(subject?[subject]:[]).toSorted((a,b)=>a-b);
+    const used=slots([w[key]].flat().join(' ')).concat(subject?[subject]:[],entry.context?[entry.context]:[]).toSorted((a,b)=>a-b);
     if(used.length!==arity||used.some((n,i)=>n!==i+1))return key+' must mention each field once';
   }
 }
@@ -68,7 +68,7 @@ export function resolve(doc,contract={}) {
       if(!e[language])continue;
       const why=words(e,language,d.roles.length);
       if(why)reject(language+' · '+why);
-      else row.languages[language]={...e[language],kind:e.kind,
+      else row.languages[language]={...e[language],kind:e.kind,context:e.context,
         subject:e[language].by?0:e[language].subject===undefined?e.subject:e[language].subject};
     }
   }

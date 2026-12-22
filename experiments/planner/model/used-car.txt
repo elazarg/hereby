@@ -8,7 +8,6 @@ date תאריך
 date יום_נבדק
 unit שנים | he שנים | en years
 role רכש 1 | he הרוכש; רוכש; רוכש; m | en the buyer; a buyer; buyer
-role מחזיק 1 | he המחזיק; מחזיק; מחזיק; m | en the holder; a holder; holder
 role מוסך_הרכב 1 | he המוסך; מוסך; מוסך; m | en the garage; a garage; garage
 role מבטח_הרכב 1 | he המבטח; מבטח; מבטח; m | en the insurer; an insurer; insurer
 role זכאי_לקבל 1 | he הרוכש; רוכש; רוכש; m | en the buyer; a buyer; buyer
@@ -24,7 +23,7 @@ say על_תיקון_או_טיפול | state | subject 1 | he עוסק בתיקו
 say מעיד_על_מצב | state | subject 1 | he יכול להעיד על מצבו ותקינותו של {2}; אינו יכול להעיד על מצבו ותקינותו של {2} | en can indicate the condition and working order of {2}; cannot indicate the condition and working order of {2}
 say סכום_תגמולים | state | subject 1 | he הוא סכום תגמולי הביטוח ששולמו בעד {2}; אינו סכום תגמולי הביטוח ששולמו בעד {2} | en is the amount of insurance benefits paid for {2}; is not the amount of insurance benefits paid for {2}
 say פירוט_נזק_או_ירידת_ערך | state | subject 1 | he מפרט את סוג הנזק או ירידת הערך שבשלם שולמו תגמולי ביטוח בעד {2}; אינו מפרט את סוג הנזק או ירידת הערך שבשלם שולמו תגמולי ביטוח בעד {2} | en describes the kind of damage or loss of value for which insurance benefits were paid for {2}; does not describe the kind of damage or loss of value for which insurance benefits were paid for {2}
-say מחזיק | state | subject 1 | he מחזיק ב־{2}; אינו מחזיק ב־{2} | en holds {2}; does not hold {2}
+say מחזיק | state | subject 2 | he נמצא בידי {1}; אינו נמצא בידי {1} | en is in the hands of {1}; is not in the hands of {1}
 say נוצר | event | subject 2 | he יצר את {1} ב־{3}; לא יצר את {1} ב־{3} | en created {1} on {3}; did not create {1} on {3}
 say הגיע | event | subject 2 | he קיבל את {1} ב־{3}; לא קיבל את {1} ב־{3} | en received {1} on {3}; did not receive {1} on {3}
 say רכב_משומש | definition | subject 1 | he רכב משומש; רכב; ; m | en a used vehicle; a vehicle | quote "רכב משומש" – רכב שנרשם לפי פקודת התעבורה

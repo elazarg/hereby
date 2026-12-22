@@ -16,6 +16,10 @@ name. It is not a source of details to add.
 * A thing that two phrases mention must be a field. “The vehicle” in two
   phrases is one vehicle to the reader, and the rule does not know that.
 * A conclusion has no amount or condition of its own.
+* Do not name somebody after the relation they stand in: “the holder
+  holds it”. Use the statute's word for one of the two. If the statute
+  has no name for them, the rule may have merged people whom it lists
+  separately.
 * An input is a question for somebody outside. It may be long if the
   question really is: “indicates the condition and working order of {2}”.
   Split it only if this law, or a rule that uses it, depends on a part.

@@ -35,6 +35,7 @@ No lawyer has checked them.
 | “The person is a garage that …” | The owner of the project. The kind of a field is not its name. |
 | Handing a thing back to its owner counted as giving it to another person | A second model without the notes |
 | The owner paid for an action that nobody checked the keeper had taken | The same model. The published rules put both in one fact. |
+| “The holder holds the information”: in Hebrew the noun and the verb are one word. Both words were ours. The statute says “in their hands”, and lists garages and insurers separately. Following it removed the holder from that rule. | The owner of the project |
 | Facts left out of a comparison had opposite defaults in the two versions | The comparison itself |
 
 ## What to do

@@ -53,7 +53,7 @@ knows none of that. So there are two steps.
    had moved into a phrase of the copy below.
 2. **Improve the text** with constructions that serve every law. The
    independent reader has a counterpart for each: bring somebody in at
-   first mention (“bought a vehicle … the vehicle”), use a defined term as
+   first mention (“received a letter … the letter”), use a defined term as
    a noun (“bought a used vehicle”), put a fixed amount in the conclusion
    (“for 7 years”), define a relation (“information on a vehicle”), and name
    whoever a conclusion is about (“A garage that worked on a vehicle must

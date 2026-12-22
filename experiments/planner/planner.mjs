@@ -176,9 +176,10 @@ export function planner(doc,contract,language,{check=true}={}) {
     const [op]=x,y=op==='not'?x[1]:x;
     if(y[0]==='call')return call(y,op==='not',scope,order,gap);
     if(y[0]==='equal')return relation(op==='not'?g.isnt:g.is,y[1],[y[2]],scope,order,gap);
-    if(op==='compare'&&isQuantity(x[2])&&isQuantity(x[3])) {
-      const dated=[x[2],x[3]].every(isTerm)&&[x[2],x[3]].some(t=>book.dates.has(sortOf(t,scope)));
-      return relation((dated?g.dated:g.compare)[x[1]],x[2],[x[3]],scope,order,gap);
+    // Only "=" keeps a denial. The others were turned into their opposite.
+    if(y[0]==='compare'&&(op!=='not'||y[1]==='=')&&isQuantity(y[2])&&isQuantity(y[3])) {
+      const dated=[y[2],y[3]].every(isTerm)&&[y[2],y[3]].some(t=>book.dates.has(sortOf(t,scope)));
+      return relation((dated?g.dated:g.compare)[op==='not'?'≠':y[1]],y[2],[y[3]],scope,order,gap);
     }
     return null;
   };
@@ -351,7 +352,12 @@ export function planner(doc,contract,language,{check=true}={}) {
   // Which quantities can these words be? `pre` is a Hebrew prefix that has
   // already merged with the first word.
   function terms(s,scope,sort,pre='') {
-    const out=[],is=x=>x!==null&&g.join(pre+x)===s;
+    const id='terms'+scope.map(v=>v.id).join()+'|'+sort+'|'+pre+'|'+s;
+    if(!cache.has(id))cache.set(id,quantities(s,scope,sort,pre));
+    return cache.get(id);
+  }
+  function quantities(s,scope,sort,pre) {
+    const end=s.slice(-1),out=[],is=x=>x!==null&&x.endsWith(end)&&g.join(pre+x)===s;
     for(const v of scope)if(cases.some(c=>is(term(['role',v.id],scope,c))))out.push(['role',v.id]);
     for(const v of literals(s,sort))if(cases.some(c=>is(number(v,sort,c))))out.push(['value',v]);
     for(const u of units)if(u!==sort)for(const n of mentioned(s).numbers)if(is(number(n,u)))out.push(['measured',n,u]);
@@ -436,8 +442,8 @@ export function planner(doc,contract,language,{check=true}={}) {
           }
         })(0,0,[]);
         for(const spans of cuts)for(const sort of sorts) {
-          const found=Object.fromEntries(spans.map(q=>[q.hole,terms(s.slice(q.from,q.end),scope,sort,q.pre)]));
-          if(gap)found.a=scope.map(v=>['role',v.id]);
+          const found=gap?{a:scope.map(v=>['role',v.id])}:{};
+          if(!spans.every(q=>(found[q.hole]=terms(s.slice(q.from,q.end),scope,sort,q.pre)).length))continue;
           for(const a of found.a)for(const b of found.b)for(const c of found.c??[null]) {
             const kinds=[a,b,c].filter(x=>x?.[0]==='role').map(x=>scope.find(v=>v.id===x[1]));
             if(kinds.some(v=>kinds.some(w=>!couldBe(v,w.sort)&&!couldBe(w,v.sort))))continue;
@@ -446,9 +452,10 @@ export function planner(doc,contract,language,{check=true}={}) {
         }
       }
     };
-    const checked=x=>(a,b,c,gap)=>{const z=x(a,b),y=z[0]==='not'?['not',plainUnits(z[1])]:plainUnits(z);if((isTerm(a)&&isTerm(b)||y[0]==='compare')&&atomText(y,scope,order,gap)===s)add(gap,y)};
+    const checked=x=>(a,b,c,gap)=>{const z=x(a,b),y=z[0]==='not'?['not',plainUnits(z[1])]:plainUnits(z);if((isTerm(a)&&isTerm(b)||z[0]==='compare'||z[1]?.[0]==='compare')&&atomText(y,scope,order,gap)===s)add(gap,y)};
     frame(g.is,checked((a,b)=>['equal',a,b]));frame(g.isnt,checked((a,b)=>['not',['equal',a,b]]));
     for(const op of ['≥','≤','>','<','='])for(const forms of [g.compare,g.dated])frame(forms[op],checked((a,b)=>['compare',op,a,b]));
+    for(const forms of [g.compare,g.dated])frame(forms['≠'],checked((a,b)=>['not',['compare','=',a,b]]));
     frame(g.between,(a,b,c,gap)=>{if(!gap&&isTerm(b)&&isTerm(c)&&relation(g.between,a,[b,c],scope,order)===s)add(false,['and',plainUnits(['compare','≥',a,b]),plainUnits(['compare','≤',a,c])])});
     return out;
   }
@@ -564,11 +571,16 @@ export function planner(doc,contract,language,{check=true}={}) {
     return out;
   }
 
+  const moved=(x,test)=>['compare',test,x[2],x[3]];
+
   // Give each binder its own identity before planning.
   function rename(x,scope,path) {
     if(x[0]==='role'){const v=scope.findLast(v=>v.name===x[1]);if(!v)throw Error('unbound '+x[1]);return ['role',v.id]}
     if(x[0]==='value'||x[0]==='measured'||x[0]==='size')return x;
     if(x[0]==='call')return ['call',x[1],x[2].map(a=>rename(a,scope,path))];
+    // Quantities are ordered, so "not at least" is "less than".
+    const opposite={'≥':'<','≤':'>','>':'≤','<':'≥'};
+    if(x[0]==='not'&&x[1][0]==='compare'&&opposite[x[1][1]])return moved(rename(x[1],scope,path+'.0'),opposite[x[1][1]]);
     if(['some','count','every'].includes(x[0])){const v=all.find(v=>v.path===path);return [x[0],v.id,x[2],rename(x[3],[...scope,v],path+'.r')]}
     const out=x.map((y,i)=>Array.isArray(y)?rename(y,scope,path+'.'+(i-1)):y);
     return plainUnits(out);

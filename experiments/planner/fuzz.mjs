@@ -28,7 +28,7 @@ let fresh=0;
 function tree(depth,env) {
   const k=depth?rnd(12):rnd(5);
   if(k<4){const [name,s]=[inputs[rnd(inputs.length)]].map(d=>[d.name,d.roles.map(r=>r[1])])[0];const c=['call',name,s.map(x=>v(x,env))];return rnd(3)?c:['not',c]}
-  if(k===4)return ['compare',['≥','≤'][rnd(2)],v('Days',env),['value',String(3+rnd(2))]];
+  if(k===4){const op=['≥','≤','='][rnd(3)],c=['compare',op,v('Days',env),['value',String(3+rnd(2))]];return op==='='&&rnd(2)?['not',c]:c}
   if(k===11&&fresh<2){const name='x'+(++fresh),s=['Person','House'][rnd(2)],t=['some',name,s,tree(depth-1,[...env,[name,s]])];return rnd(2)?t:['not',t]}
   if(k===9&&fresh<2){const name='x'+(++fresh),t=[['every',name,'Person'],['count',name,'House']][rnd(2)],b=tree(depth-1,[...env,[name,t[2]]]);
     const y=[...t,b];return t[0]==='count'?['compare',['≥','<','='][rnd(3)],y,['value',String(1+rnd(2))]]:rnd(2)?y:['not',y]}

@@ -21,8 +21,8 @@ export const english={
     power:()=>['{S} has power to {to}','{S} has no power under this rule to {to}'],
     entitlement:()=>['{S} is entitled to {to}','{S} is not entitled under this rule to {to}'],
     classification:()=>['{S} counts as {as}','{S} does not count as {as}']},
-  compare:{'≥':'{a} is at least {b}','≤':'{a} is at most {b}','>':'{a} is more than {b}','<':'{a} is less than {b}','=':'{a} equals {b}'},
-  dated:{'≥':'{a} is {b} or later','≤':'{a} is {b} or earlier','>':'{a} is after {b}','<':'{a} is before {b}','=':'{a} is {b}'},
+  compare:{'≥':'{a} is at least {b}','≤':'{a} is at most {b}','>':'{a} is more than {b}','<':'{a} is less than {b}','=':'{a} equals {b}','≠':'{a} does not equal {b}'},
+  dated:{'≥':'{a} is {b} or later','≤':'{a} is {b} or earlier','>':'{a} is after {b}','<':'{a} is before {b}','=':'{a} is {b}','≠':'{a} is not {b}'},
   between:'{a} is between {b} and {c} inclusive',is:'{a} is {b}',isnt:'{a} is not {b}',oneof:'{a} is one of these: {b}',clip:'',regarding:'as regards {x}, ',matter:'As regards {x}: ',again:{m:'possibly the same one'},guard:['This rule decides only cases in which ','. Any other case needs an answer from elsewhere.'],never:' in no case under this rule.',sum:'the sum of ',false:'it is not the case that ',
   and:' and ',or:' or ',comma:', ',unless:', unless ',then:['if ',', then '],
   all:'all of these hold:',any:'at least one of these holds:',none:'none of these holds:',notall:'not all of these hold:',
@@ -44,8 +44,8 @@ export const hebrew={
     power:g=>['{S} '+by(g,'מוסמך','מוסמכת')+' {to}','{S} '+by(g,'אינו מוסמך','אינה מוסמכת')+' לפי כלל זה {to}','יש סמכות {to}','אין לפי כלל זה סמכות {to}'],
     entitlement:g=>['{S} '+by(g,'זכאי','זכאית')+' {to}','{S} '+by(g,'אינו זכאי','אינה זכאית')+' לפי כלל זה {to}','יש זכות {to}','אין לפי כלל זה זכות {to}'],
     classification:g=>['{S} '+by(g,'נחשב','נחשבת')+' {as}','{S} '+by(g,'אינו נחשב','אינה נחשבת')+' {as}']},
-  compare:{'≥':'{a} {is} לפחות {b}','≤':'{a} {is} לכל היותר {b}','>':'{a} {is} יותר מ־{b}','<':'{a} {is} פחות מ־{b}','=':'{a} שווה ל־{b}'},
-  dated:{'≥':'{a} {is} {b} או מאוחר יותר','≤':'{a} {is} {b} או מוקדם יותר','>':'{a} {is} אחרי {b}','<':'{a} {is} לפני {b}','=':'{a} {is} {b}'},
+  compare:{'≥':'{a} {is} לפחות {b}','≤':'{a} {is} לכל היותר {b}','>':'{a} {is} יותר מ־{b}','<':'{a} {is} פחות מ־{b}','=':'{a} שווה ל־{b}','≠':'{a} {isnt} שווה ל־{b}'},
+  dated:{'≥':'{a} {is} {b} או מאוחר יותר','≤':'{a} {is} {b} או מוקדם יותר','>':'{a} {is} אחרי {b}','<':'{a} {is} לפני {b}','=':'{a} {is} {b}','≠':'{a} {isnt} {b}'},
   between:'{a} {is} בין {b} לבין {c}, כולל שני הקצוות',is:'{a} {is} {b}',isnt:'{a} {isnt} {b}',oneof:'{a} {is} אחד מאלה: {b}',clip:'מתקיים: ',regarding:'לגבי {x}, ',matter:'לגבי {x}: ',again:{m:'אולי אותו אחד',f:'אולי אותה אחת'},guard:['כלל זה מכריע רק במקרים שבהם ','. בכל מקרה אחר נדרשת תשובה ממקור אחר.'],never:' – לפי כלל זה, באף מקרה לא.',sum:'סכום של ',false:'לא נכון ש־',
   copula:g=>({is:by(g,'הוא','היא'),isnt:by(g,'אינו','אינה')}),
   and:' וגם ',or:' או ',comma:', ',unless:', אלא אם ',then:['אם ',', אזי '],
@@ -60,7 +60,7 @@ export const hebrew={
   // A definite noun gives up its article after ב, ל and כ. The mark ⟨
   // comes only from a noun known to be definite, never from its spelling.
   definite:s=>'⟨'+s,
-  join:s=>s.replace(/([בלכ])־⟨ה/gu,'$1').replace(/([בלכמשו])־(?=⟨?[א-ת])/gu,'$1').replaceAll('⟨',''),
+  join:s=>!s.includes('־')&&!s.includes('⟨')?s:s.replace(/([בלכ])־⟨ה/gu,'$1').replace(/([בלכמשו])־(?=⟨?[א-ת])/gu,'$1').replaceAll('⟨',''),
   start:s=>s,order:s=>s
 };
 // Subordinate clauses put the finite verb last. Entries mark it with |.
@@ -78,9 +78,9 @@ export const deutsch={
     entitlement:()=>[german('{S} hat Anspruch auf {to}','{S} Anspruch auf {to} hat'),german('{S} hat nach dieser Regel keinen Anspruch auf {to}','{S} nach dieser Regel keinen Anspruch auf {to} hat')],
     classification:()=>[german('{S} gilt als {as}','{S} als {as} gilt'),german('{S} gilt nicht als {as}','{S} nicht als {as} gilt')]},
   compare:{'≥':german('{a} beträgt mindestens {b}','{a} mindestens {b} beträgt'),'≤':german('{a} beträgt höchstens {b}','{a} höchstens {b} beträgt'),
-    '>':german('{a} beträgt mehr als {b}','{a} mehr als {b} beträgt'),'<':german('{a} beträgt weniger als {b}','{a} weniger als {b} beträgt'),'=':german('{a} beträgt {b}','{a} {b} beträgt')},
+    '>':german('{a} beträgt mehr als {b}','{a} mehr als {b} beträgt'),'<':german('{a} beträgt weniger als {b}','{a} weniger als {b} beträgt'),'=':german('{a} beträgt {b}','{a} {b} beträgt'),'≠':german('{a} beträgt nicht {b}','{a} nicht {b} beträgt')},
   dated:{'≥':german('{a} ist der {b} oder später','{a} der {b} oder später ist'),'≤':german('{a} ist der {b} oder früher','{a} der {b} oder früher ist'),
-    '>':german('{a} liegt nach dem {b}','{a} nach dem {b} liegt'),'<':german('{a} liegt vor dem {b}','{a} vor dem {b} liegt'),'=':german('{a} ist der {b}','{a} der {b} ist')},
+    '>':german('{a} liegt nach dem {b}','{a} nach dem {b} liegt'),'<':german('{a} liegt vor dem {b}','{a} vor dem {b} liegt'),'=':german('{a} ist der {b}','{a} der {b} ist'),'≠':german('{a} ist nicht der {b}','{a} nicht der {b} ist')},
   between:german('{a} liegt zwischen {b} und {c} einschließlich','{a} zwischen {b} und {c} einschließlich liegt'),
   is:german('{a} ist {b}','{a} {b} ist'),isnt:german('{a} ist nicht {b}','{a} nicht {b} ist'),oneof:german('{a} ist eines von diesen: {b}',null),clip:'gilt: ',regarding:'was {x:acc} betrifft, ',matter:'Für {x:acc} gilt: ',again:{m:'möglicherweise derselbe Fall'},guard:['Diese Regel entscheidet nur Fälle, für die gilt: ','. Jeder andere Fall braucht eine Antwort von anderer Stelle.'],never:' – nach dieser Regel in keinem Fall.',sum:'die Summe von ',false:'es trifft nicht zu: ',
   and:' und ',or:' oder ',comma:', ',unless:', es sei denn, ',then:null,

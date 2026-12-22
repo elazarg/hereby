@@ -478,7 +478,7 @@ from the register on 22 December 2026.
 | Question | Result |
 | --- | --- |
 | Can any book be printed with no words of its own? | In the register, 102,003 of 102,014 provisions, with the declared names in quotation marks. The 11 refusals are formulas, mostly for rounding. In the United States lawbook, all 404. |
-| Can two rules print the same words? | None of 4,500 random rules did, each printed in three languages. Half of them may use totals or compare versions of the facts. The pairs from the review are now tests. |
+| Can two rules print the same words? | None of 7,500 random rules did, each printed in three languages. Half of them may use totals or compare versions of the facts. The pairs from the review are now tests. |
 | Do the words say what the statute says? | A language model compared each entry with the enacted text. In the first ten laws it accepted 62 of 110 entries, and 31 said something else or hid a condition. The guide for annotators was corrected. In eight unseen laws it accepted 100 of 110, with 4 such errors, and in one whole law 65 of 67, with 1. The laws changed along with the guide, so the guide may not deserve all the credit. |
 | Can a reader apply the printed rule? | Two rules one edit apart, with facts that separate them. A small language model answered both correctly in 27 to 29 of 35 Hebrew pairs and 34 or 35 of 35 English ones. With the item numbers removed it managed 14 or 15 and 21 or 22. With only the conclusion shown, 1 to 4. |
 | Does it transfer? | Unseen laws and an archery game needed no new grammar in Hebrew or English. German needed its own word order in subordinate clauses, and case forms for numbers and ordinals. |

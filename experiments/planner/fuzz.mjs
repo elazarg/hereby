@@ -48,6 +48,9 @@ function special(depth,env) {
   if(k===3)return flip(['applies',['Main','Second'][rnd(2)],calls()[0]]);
   return flip(['across',!!rnd(2),rnd(2)?calls():null,tree(depth-1,env),rnd(2)?calls().map(a=>[a,rnd(2)?a:calls()[0]]):[]]);
 }
+// "Not less than" is "at least". The planner says both the same way.
+const opposite={'≥':'<','≤':'>','>':'≤','<':'≥'};
+const direct=x=>!Array.isArray(x)?x:x[0]==='not'&&x[1][0]==='compare'&&opposite[x[1][1]]?['compare',opposite[x[1][1]],...x[1].slice(2).map(direct)]:x.map(direct);
 const total=Number(process.argv[2]??1500),counts={};
 for(const language of ['en','he','de']) {
   const seen=new Map();let printed=0,declined=0,refused=0;
@@ -60,7 +63,7 @@ for(const language of ['en','he','de']) {
     if(!t){declined++;if(process.argv[4])console.log(p.declined,JSON.stringify(body));continue}
     printed++;
     // Local names are not visible, so compare up to renaming.
-    const names=new Map(),shape=JSON.stringify(normal(body)).replace(/"x\d"/g,x=>names.get(x)??(names.set(x,'"y'+names.size+'"'),names.get(x)));
+    const names=new Map(),shape=JSON.stringify(normal(direct(body))).replace(/"x\d"/g,x=>names.get(x)??(names.set(x,'"y'+names.size+'"'),names.get(x)));
     const flat=t.replace(/\s+/g,' ');
     if(seen.has(flat))assert.equal(seen.get(flat),shape,language+'\n'+t);
     seen.set(flat,shape);

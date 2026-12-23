@@ -283,6 +283,7 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 ## Where to look
 
 - [Writing books and running queries](docs/books.md) covers evidence, witnesses, recursion, aggregates, coverage and the command line.
+- [How to model a law](docs/modelling.md) is for somebody who has the enacted text and has not seen this project.
 - [What the language cannot do, or does silently](docs/limits.md) lists the current limits, each with a small example.
 - [Meaning and verification](docs/kernel.md) gives the proof boundary, the comparison with the first generation and the limits of this implementation.
 - [Interaction](experiments/interaction/README.md) follows knowledge through private and public moves. Its assembly votes on a replacement for its own voting rule.

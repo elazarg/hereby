@@ -23,7 +23,7 @@ The first two were repaired step by step, and the method came out of
 that. The third was the test of the method. [`UNSEEN.md`](UNSEEN.md) has what
 was decided beforehand, the scores before any repair, and what went wrong.
 
-[`commercial-agency/`](commercial-agency/README.md) tests the [guide](GUIDE.md): two models
+[`commercial-agency/`](commercial-agency/README.md) tests the [guide](../../../docs/modelling.md): two models
 of a fourth law, one written with it and one without.
 
 Equal answers cover only the cases that the older rules can describe.
@@ -102,7 +102,7 @@ round in a circle.
 
 ## What to do
 
-[GUIDE.md](GUIDE.md) says how to write the rules, for somebody new. This is the
+[The modelling guide](../../../docs/modelling.md) says how to write the rules, for somebody new. This is the
 work around them.
 
 0. Have somebody write cases from the statute before there are rules:

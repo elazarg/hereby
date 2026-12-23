@@ -1,10 +1,10 @@
 # How to model a law
 
 For somebody who has the enacted text and has not seen this project. The
-language is described in [Writing a book](../../../docs/books.md) and
-[types](../../../docs/types.md). This page is about what to write in it. Each rule is
+language is described in [Writing a book](books.md) and
+[types](types.md). This page is about what to write in it. Each rule is
 here because a model once broke it, and most of those models had passed
-all their tests. [README.md](README.md) has the history.
+all their tests. [README.md](../experiments/planner/model/README.md) has the history.
 
 The aim is a book that answers as the statute does, about any situation
 the statute speaks of. Ask of each rule **which situation would make it
@@ -39,7 +39,7 @@ give a wrong answer**.
 ## Missing facts
 
 Whoever fills in the record will forget something. In
-[a test](commercial-agency/README.md) one forgotten fact turned half of the answers
+[a test](../experiments/planner/model/commercial-agency/README.md) one forgotten fact turned half of the answers
 into a plain and wrong “no”. For each input, ask what the
 answer should be if nobody mentions it.
 
@@ -59,6 +59,14 @@ answer should be if nobody mentions it.
   row is missing, and cover every row that a rule reads.
 * A sum over no rows is 0. If no profit was recorded, the
   compensation is unknown, not nothing.
+
+Examples here use the English keywords. With `lexicons/he.txt` the same words are Hebrew:
+
+| English | `input` | `closed` | `open` | `assume` | `define` | `under` | `for` | `if` | `some` | `every` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hebrew | נתון | סגור | פתוח | הנחה | הגדרה | לפי | עבור | אם | קיים | כל |
+
+A keyword cannot name a fact. In Hebrew this includes common words such as חל, סוג and מספר.
 
 ## Two of everything
 
@@ -137,8 +145,9 @@ what happens on the last day, and say so.
 
 The engine counts combinations over whole types, so days, persons and amounts multiply.
 Two authors had to rewrite a law of nine sections for this reason. Give a definition only
-the fields it needs, and run `law estimate` early.
-[What the language cannot do](../../../docs/limits.md) lists other surprises.
+the fields it needs, and run `law estimate` early. If a rule has several “for some” of days, give
+part of it a definition of its own. Split a test into records of one or two situations each.
+[What the language cannot do](limits.md) lists other surprises.
 
 ## Check your own work
 

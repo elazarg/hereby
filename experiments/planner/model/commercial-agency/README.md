@@ -1,7 +1,7 @@
 # Does the guide help?
 
 Two language models each modelled the Commercial Agency Contract Law of
-2012, which was new to the project. One had [the guide](../GUIDE.md) and the
+2012, which was new to the project. One had [the guide](../../../../docs/modelling.md) and the
 language manual, the other only the manual. Neither saw the cases. This is
 one law and one try of each, so it shows what can go wrong, and not
 how much the guide is worth.

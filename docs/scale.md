@@ -96,6 +96,22 @@ The market has 17 input tuples, eight heads and 13 clause positions. Witness cho
 
 The [tests](../Tests/Estimate.lean) compare counts against grounded programs and exercise each boundary. `CheckedBook.estimate` gives counts. `CheckedBook.preflight` checks them with a configurable `Estimate.Budget`. Both accept an optional quantity after `CheckedBook.measure` checks it. A focused request counts the definitions that it has to ground, so it can fit when `estimate` says that the book does not. An evidence audit only needs the products of the selected input tables.
 
+### A request that is still too large
+
+A clause with witnesses `a` and `b` and conditions `p(a) and q(b)` has one application for each pair. They matter if somebody asks for the grounds of that definition. If the request only reads its answer, each witness can be bound around the conditions that mention it, which grounds two short lists in place of their product.
+
+If a focused request is over one of the limits above, [Estimate.factor](../Law/Estimate.lean) rebinds the witnesses in the definitions that were not requested. The new book is checked from the start. If it is also too large, the request reports the first count. A clause that asks a private question or reads an incomplete required input stays as it is.
+
+| | Preserved? |
+| --- | --- |
+| A request within the limits | Never rewritten |
+| Grounds of the requested results | Yes, each with its witnesses |
+| Provision switches | Yes, a rewritten clause keeps its label |
+| Answers | Yes |
+| The list of open inputs that an answer could depend on | It can be shorter. If one witness makes a supporting condition true in every record, the inputs of the others are no longer listed. |
+
+[clause_correct](../Law/Factor.lean) proves that a rewritten clause holds exactly when some application of the original does. It assumes a reading of formulas in which domains are nonempty, `and` and `some` have their usual meaning, and only the roles named in a formula matter. That the grounder is such a reading is tested, by comparing complete explanations of both forms.
+
 ### Which bodies can be skipped?
 
 The [dated amendments test](../checks/test-backends.py) has 14 sections, 18 date labels and two years. A table maps a section, old date, replacement and year to a decision. Each of its 22 clauses fixes three arguments, for example `effective(y) and s = @S0 and x = @D0 and z = @D1`. Of 199,584 applications in that table, only 44 require expanding the body. The test checks both years in one book and inspects all 22 grounds of one decision.

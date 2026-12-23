@@ -1,6 +1,6 @@
 import Law.Types
 import Law.Failure
-import Law.Instantiate
+import Law.Factor
 import Lean.Util.SCC
 
 /-!
@@ -263,6 +263,21 @@ def focus (checked : CheckedBook) (roots : List String) : Evaluation (Std.HashSe
     if component.any needed.contains then
       needed := needed.insertMany (component ++ component.flatMap reads)
   return needed
+
+/-- Rebind the witnesses of definitions that a request reads but does not
+    ask for. A private question belongs to one application, and a missing
+    required cell must be reported there, so leave those clauses alone. -/
+def factor (checked : CheckedBook) (roots : List String) : Evaluation Book := do
+  let b := checked.source
+  let counts ← (sizes b).withCoverage checked
+  let relations ← b.relations.mapM fun r => do
+    if roots.contains r.name then return r
+    let clauses ← r.clauses.mapM fun c => do
+      let shape ← formula counts c.body
+      if c.witnesses.isEmpty || shape.required || shape.questions != 0 then return c
+      return Factor.clause (counts.domains.getD · 1) c
+    return {r with clauses}
+  return {b with relations}
 
 private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Option Budget)
     (keep : String → Bool := fun _ => true) : Evaluation Plan := do

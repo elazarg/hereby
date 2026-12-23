@@ -380,8 +380,14 @@ define disputed(d:District)
     invoke("estimate", book, code=1, contains="131073 clause applications")
     assert invoke("ask", book, "disputed(D2)").strip() == "never"
     assert json.loads(invoke("why", book, "disputed(D1)", "--json"))["grounds"] == answer["grounds"]
-    reject(districts + "define extra()\n  under Another if disputed(@D1)\n",
-           "extra()", "clause applications", 131073, 131072)
+    # If the question only reads the pairs, each condition is grounded alone.
+    # If it asks for them, every pair is a ground and the count stands.
+    book.write_text(districts + "  under Another if d = @D3\n"
+                    "define extra(d:District)\n  under Reads if disputed(d)\n")
+    for district, reply in [("D1", "?challenge"), ("D2", "never"), ("D3", "always")]:
+        assert invoke("ask", book, f"extra({district})").strip() == reply
+    reject(districts + "  under Another if 1 = 1\n",
+           "disputed(D1)", "clause applications", 131104, 131072)
     # Four witnesses use the full binding allowance in only 65,536 applications.
     places = roster("Place", "P", 16) + """type Only = here
 define enough()

@@ -249,14 +249,28 @@ def Request.reference (r : Request) := Evaluation.text r.referenceChecked
 def Request.evaluate (r : Request) : Evaluation Model := do
   (← r.referenceChecked).expandChecked
 
+/-- Try the book as it is written. If that is over a limit and the request
+    names its results, rebind the witnesses of the other definitions and
+    check the new book from the start. So a request within the limits is
+    never changed, and one that remains too large reports the first count. -/
+private def planFor (checked : CheckedBook) (quantity : Option Quantity)
+    (roots : Option (List String)) (keep : String → Bool) :
+    Evaluation (CheckedBook × Estimate.Plan) :=
+  match checked.groundPlan quantity (keep := keep), roots with
+  | .ok plan, _ => return (checked,plan)
+  | .error e, none => throw e
+  | .error e, some roots => (do
+      let other ← Evaluation.validate .validation (← Estimate.factor checked roots).elaborate
+      return (other,← other.groundPlan quantity (keep := keep))).mapError fun _ => e
+
 private def requestWith (checked : CheckedBook) (query : Grounding α)
     (select : List Table → Option (List Atom)) (dependencies : α → List Atom := fun _ => [])
     (quantity : Option Quantity := none) (roots : Option (List String) := none) :
     Evaluation (Request × α) := do
-  let b := checked.source
   let needed ← roots.mapM (Estimate.focus checked)
   let keep := fun name => needed.all (·.contains name)
-  let plan ← checked.groundPlan quantity (keep := keep)
+  let (checked,plan) ← planFor checked quantity roots keep
+  let b := checked.source
   let inputs ← Evaluation.validate .grounding b.complete
   let (tables,questions) ← Evaluation.validate .grounding (((b.relations.filter (keep ·.name)).mapM (b.table plan)).run #[])
   let domain ← (Evaluation.validate .admission (b.domainCondition inputs)).mapError (Failure.under "assumptions")

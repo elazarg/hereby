@@ -1,0 +1,403 @@
+# Agency Contract (Commercial Agent and Supplier) Law, 2012.
+# Rules only. The record beside this book supplies the types Person, Item,
+# Contract, Customer, Notice, Term, Day and Amount, and all facts.
+# Days are numbers yyyymmdd. A year later is the number plus 10000. Every
+# other stretch of time is counted by the input `after`.
+# "Ends on day E" always means: E is the first day the contract is not in force.
+
+# ---------- Fixed vocabulary of the law ----------
+type Side = supplier, agent
+# Stretches of time. The names other_a, other_b and other_c are free: the record gives
+# them a meaning in `length_of`, such as eight months or 45 days.
+type Period = no_notice, two_weeks, one_month, two_months, three_months, four_months, five_months, six_months, sixty_days, other_a, other_b, other_c
+type Measure = day, week, month
+# Full years that matter for the length of notice
+type FullYears = 1, 2, 3, 4, 5
+unit FullYears = 1
+type Count = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 21, 28, 30, 45, 60, 90, 120, 180
+unit Count = 1
+# The age of the contract when notice is given: section 4(a)(1)-(7) in order.
+# `any_age` is used only for agreed periods that do not depend on age.
+type Age = any_age, first_half_year, second_half_year, second_year, third_year, fourth_year, fifth_year, sixth_year_on
+# Years that can count towards compensation: the ceiling of section 5(b).
+type YearNo = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+unit YearNo = 1
+# Stretches of time over which profits are averaged.
+type Window = last_half_year, second_half_of_term, last_three_years, whole_term
+
+# ---------- Inputs: calendar ----------
+input after(from:Day, period:Period, to:Day) closed
+input length_of(period:Period, measure:Measure, number:Count) closed
+input published(on:Day) closed
+
+# ---------- Inputs: things and people (sections 1 and 2) ----------
+input tangible(thing:Item) closed
+input land(thing:Item) closed
+input manufactures(supplier:Person, thing:Item) closed
+input may_use_goodwill(supplier:Person, thing:Item) closed
+input may_use_registered_mark(supplier:Person, thing:Item) closed
+input may_use_unregistered_mark(supplier:Person, thing:Item) closed
+input markets(supplier:Person, thing:Item) closed
+input locates_customers(agent:Person, supplier:Person, thing:Item) closed
+input promotes_sales(agent:Person, supplier:Person, thing:Item) closed
+input made(contract:Contract, supplier:Person, agent:Person) closed
+input covers(contract:Contract, thing:Item) closed
+input for_consideration(contract:Contract) closed
+input continuing_authority(contract:Contract) closed
+input to_find_new_customers(contract:Contract) closed
+input to_deal_again_with_existing(contract:Contract) closed
+input employs(employer:Person, employee:Person) closed
+input partners(one:Person, other:Person) closed
+
+# ---------- Inputs: life of the contract ----------
+input starts(contract:Contract, on:Day) closed
+# A contract has one first day.
+assume every c:Contract (count b:Day (starts(c,b)) <= 1)
+input fixed_term(contract:Contract, end:Day) closed
+input extended_to(contract:Contract, old_end:Day, new_end:Day) closed
+input extended_without_end(contract:Contract, old_end:Day) closed
+input ended_otherwise(contract:Contract, by:Person, on:Day) closed
+input cancelled_for_breach(contract:Contract, by:Person, on:Day) closed
+input lawful_cancellation(contract:Contract, by:Person) open
+input ended_by_no_party(contract:Contract, on:Day) closed
+input acted_disloyally(by:Person, contract:Contract, on:Day) closed
+
+# ---------- Inputs: notice ----------
+input notice(notice:Notice, contract:Contract, by:Person, to:Person) closed
+input given_on(notice:Notice, on:Day) closed
+input in_writing(notice:Notice) closed
+input states_end(notice:Notice, end:Day) closed
+input reasonable_time(notice:Notice) open
+input agreed_notice(contract:Contract, by:Side, age:Age, period:Period) closed
+input stop_order(contract:Contract, by:Person, on:Day) closed
+input average_profit(contract:Contract, over:Window, per:Measure, amount:Amount) closed
+input special_reasons_found(contract:Contract) closed
+input different_notice_pay_just(contract:Contract) closed
+input court_notice_pay_sum(contract:Contract, amount:Amount) closed
+input court_notice_pay_day(contract:Contract, on:Day) closed
+
+# ---------- Inputs: compensation ----------
+input new_customer(contract:Contract, customer:Customer) closed
+input existing_customer(contract:Contract, customer:Customer) closed
+input significant_growth(contract:Contract, customer:Customer) open
+input effective_cause(contract:Contract, customer:Customer) open
+input fruits_after_end(contract:Contract, customer:Customer) open
+input excess_profit(contract:Contract, customer:Customer, over:Window, amount:Amount) closed
+input reduction_just(contract:Contract) closed
+input court_compensation_sum(contract:Contract, amount:Amount) closed
+input court_compensation_day(contract:Contract, on:Day) closed
+
+# ---------- Inputs: terms ----------
+input term_of(term:Term, contract:Contract) closed
+input departs_from_law(term:Term) closed
+input favours_agent(term:Term) open
+
+# ========== Section 9: commencement ==========
+# "sixty days from its publication"
+define commencement(on:Day)
+  under "9 Sixty days from publication" for p:Day if published(p) and after(p,@sixty_days,on)
+# The law governs an act or an ending on day d. No publication on record: always.
+define law_applies(d:Day)
+  under "9 From commencement on" if not some p:Day (published(p)) or some x:Day (commencement(x) and x <= d)
+
+# ========== Section 1: definitions ==========
+# "goods" - a tangible asset that is not land
+define goods(i:Item)
+  under "1 Goods" if tangible(i) and not land(i)
+# "trade mark" - whether registered or not
+define may_use_trademark(s:Person, i:Item)
+  under "1 Registered mark" if may_use_registered_mark(s,i)
+  under "1 Unregistered mark" if may_use_unregistered_mark(s,i)
+# "supplier" - maker of goods, or holder of a right to use the goodwill and
+# trade marks connected with goods, who markets those goods
+define supplier_of(s:Person, i:Item)
+  under "1 Maker who markets" if goods(i) and manufactures(s,i) and markets(s,i)
+  under "1 Holder of goodwill and marks who markets" if goods(i) and may_use_goodwill(s,i) and may_use_trademark(s,i) and markets(s,i)
+# "commercial agent" - one occupied in finding customers, or in activity, aimed at
+# bringing about contracts between customer and supplier to buy goods the supplier markets
+define commercial_agent(a:Person)
+  under "1 Finds customers" for s:Person, i:Item if locates_customers(a,s,i) and supplier_of(s,i)
+  under "1 Other activity towards sales" for s:Person, i:Item if promotes_sales(a,s,i) and supplier_of(s,i)
+
+# ========== Section 2: what an agency contract is ==========
+# "without employer-employee relations or partnership between the parties"
+define excluded_tie(x:Person, y:Person)
+  under "2 Employment" if employs(x,y) or employs(y,x)
+  under "2 Partnership" if partners(x,y) or partners(y,x)
+# "authority ... to find new customers or to contract further with existing customers"
+define authority(c:Contract)
+  under "2 New customers" if continuing_authority(c) and to_find_new_customers(c)
+  under "2 Existing customers" if continuing_authority(c) and to_deal_again_with_existing(c)
+define sells_goods(c:Contract, s:Person)
+  under "2 Goods the supplier markets" for i:Item if covers(c,i) and supplier_of(s,i)
+define agency_contract(c:Contract, s:Person, a:Person)
+  under "2 Agency contract" if made(c,s,a) and for_consideration(c) and authority(c) and sells_goods(c,s) and commercial_agent(a) and not excluded_tie(s,a)
+# x and y are the two sides of agency contract c, in either order
+define parties(c:Contract, x:Person, y:Person)
+  under "2 Supplier facing agent" if agency_contract(c,x,y)
+  under "2 Agent facing supplier" if agency_contract(c,y,x)
+define supplier_in(c:Contract, s:Person)
+  under "2 Supplier of the contract" if some a:Person (agency_contract(c,s,a))
+define agent_in(c:Contract, a:Person)
+  under "2 Agent of the contract" if some s:Person (agency_contract(c,s,a))
+define party(c:Contract, p:Person)
+  under "2 Either side" if supplier_in(c,p) or agent_in(c,p)
+define is_agency(c:Contract)
+  under "2 Some supplier" if some s:Person (supplier_in(c,s))
+
+# ========== Lengths of the named periods ==========
+define length(q:Period, u:Measure, k:Count)
+  under "4 Length of two_weeks" if q = @two_weeks and u = @week and k = @2
+  under "4 Length of one_month" if q = @one_month and u = @month and k = @1
+  under "4 Length of two_months" if q = @two_months and u = @month and k = @2
+  under "4 Length of three_months" if q = @three_months and u = @month and k = @3
+  under "4 Length of four_months" if q = @four_months and u = @month and k = @4
+  under "4 Length of five_months" if q = @five_months and u = @month and k = @5
+  under "4 Length of six_months" if q = @six_months and u = @month and k = @6
+  under "4 Length of sixty_days" if q = @sixty_days and u = @day and k = @60
+  under "4 Length of no_notice" if q = @no_notice and u = @day and k = @0
+  under "4 Length given by the record" if length_of(q,u,k)
+# Period q is certainly shorter than period r. A month has 28 to 31 days.
+define shorter(q:Period, r:Period)
+  under "4 Same measure" for u:Measure if some k:Count (length(q,u,k)) and some k:Count (length(r,u,k)) and sum k:Count (length(q,u,k)) < sum k:Count (length(r,u,k))
+  under "4 In days" if some u:Measure (some k:Count (length(r,u,k))) and sum k:Count (length(q,@day,k)) + 7 * sum k:Count (length(q,@week,k)) + 31 * sum k:Count (length(q,@month,k)) < sum k:Count (length(r,@day,k)) + 7 * sum k:Count (length(r,@week,k)) + 28 * sum k:Count (length(r,@month,k))
+
+# ========== Age of the contract, sections 4(a) and 4(d) ==========
+define started(c:Contract, d:Day)
+  under "4 Begun" if some b:Day (starts(c,b) and b <= d)
+define has_term(c:Contract)
+  under "4 Fixed term" if some e:Day (fixed_term(c,e))
+# "a contract for a fixed period that ended and was extended without setting an end
+# is treated for this section as a contract for an unlimited period"
+define unlimited(c:Contract, d:Day)
+  under "4(a) No end was set" if started(c,d) and not has_term(c)
+  under "4(d) Extended with no end set" if started(c,d) and some e:Day (extended_without_end(c,e) and e <= d)
+# The contract has run k full years by day d. Always counted from its first
+# day - section 4(d), last words, and section 5(a)(1).
+define full_years(c:Contract, k:FullYears, d:Day)
+  under "4(d) Counted from the beginning" if started(c,d) and sum b:Day (starts(c,b)) + k * 10000:Day <= d
+# The first day of the seventh month
+define seventh_month_from(c:Contract, x:Day)
+  under "4(a)(2) Six months from the beginning" if some b:Day (starts(c,b) and after(b,@six_months,x))
+# Which paragraph of 4(a) a notice given on day d falls under
+define age_on(c:Contract, d:Day, g:Age)
+  under "4(a)(1) First six months" if g = @first_half_year and started(c,d) and not full_years(c,@1,d) and some x:Day (seventh_month_from(c,x) and d < x)
+  under "4(a)(2) Rest of the first year" if g = @second_half_year and not full_years(c,@1,d) and some x:Day (seventh_month_from(c,x) and x <= d)
+  under "4(a)(3) Second year" if g = @second_year and full_years(c,@1,d) and not full_years(c,@2,d)
+  under "4(a)(4) Third year" if g = @third_year and full_years(c,@2,d) and not full_years(c,@3,d)
+  under "4(a)(5) Fourth year" if g = @fourth_year and full_years(c,@3,d) and not full_years(c,@4,d)
+  under "4(a)(6) Fifth year" if g = @fifth_year and full_years(c,@4,d) and not full_years(c,@5,d)
+  under "4(a)(7) Sixth year and later" if g = @sixth_year_on and full_years(c,@5,d)
+
+# ========== Section 4(a): least period by law ==========
+define period_by_law(g:Age, q:Period)
+  under "4(a)(1) Two weeks" if g = @first_half_year and q = @two_weeks
+  under "4(a)(2) A month" if g = @second_half_year and q = @one_month
+  under "4(a)(3) Two months" if g = @second_year and q = @two_months
+  under "4(a)(4) Three months" if g = @third_year and q = @three_months
+  under "4(a)(5) Four months" if g = @fourth_year and q = @four_months
+  under "4(a)(6) Five months" if g = @fifth_year and q = @five_months
+  under "4(a)(7) Six months" if g = @sixth_year_on and q = @six_months
+define statutory_notice(c:Contract, d:Day, q:Period)
+  under "4(a) Period for the age of the contract" if is_agency(c) and unlimited(c,d) and some g:Age (age_on(c,d,g) and period_by_law(g,q))
+
+# ========== Section 4(b), with section 6: agreed periods ==========
+define agreed(c:Contract, z:Side, g:Age, q:Period)
+  under "4(b) Agreed for this age" if agreed_notice(c,z,g,q) and not g = @any_age
+  under "4(b) Agreed for every age" if agreed_notice(c,z,@any_age,q) and not g = @any_age and not some r:Period (agreed_notice(c,z,g,r))
+# Notice by the agent: the agreed period. A longer one is allowed by 4(b), a
+# shorter one favours the agent and is allowed by 6. Otherwise the period of 4(a).
+define agent_period(c:Contract, g:Age, q:Period)
+  under "4(b) Agreed for the agent" if agreed(c,@agent,g,q)
+  under "4(a) Nothing agreed for the agent" if period_by_law(g,q) and not some r:Period (agreed(c,@agent,g,r))
+# Periods that a notice from side z must each reach
+define must_reach(c:Contract, z:Side, g:Age, q:Period)
+  under "4(b) Period for the agent" if z = @agent and agent_period(c,g,q)
+  under "4(a) Statutory period for the supplier" if z = @supplier and period_by_law(g,q)
+  under "4(b) Agreed for the supplier" if z = @supplier and agreed(c,z,g,q)
+  under "4(b) Supplier not below agent" if z = @supplier and agent_period(c,g,q)
+define least_period(c:Contract, z:Side, g:Age, q:Period)
+  under "4(b) The longest of them" if must_reach(c,z,g,q) and not some r:Period (must_reach(c,z,g,r) and shorter(q,r))
+# The least notice that side z may give on day d
+define minimum_notice(c:Contract, z:Side, d:Day, q:Period)
+  under "4 Least notice" if is_agency(c) and unlimited(c,d) and some g:Age (age_on(c,d,g) and least_period(c,z,g,q))
+# The earliest day on which a notice given by side z on day d can end the contract
+define earliest_end(c:Contract, z:Side, d:Day, e:Day)
+  under "4 End of the least period" if some q:Period (minimum_notice(c,z,d,q) and not q = @no_notice and after(d,q,e))
+  under "4 No notice needed" if minimum_notice(c,z,d,@no_notice) and e = d
+# Check on the record: the least period is not known, or its end is not in `after`.
+define calendar_missing(c:Contract, z:Side, d:Day)
+  under "4 Row missing in after" if is_agency(c) and unlimited(c,d) and not some e:Day (earliest_end(c,z,d,e))
+
+# ========== Section 4(a): the notice itself ==========
+# Written notice from side z of an agency contract to the other side
+define notice_from(n:Notice, c:Contract, z:Side)
+  under "4(a) By the supplier" for p:Person, q:Person if z = @supplier and notice(n,c,p,q) and agency_contract(c,p,q) and in_writing(n)
+  under "4(a) By the agent" for p:Person, q:Person if z = @agent and notice(n,c,p,q) and agency_contract(c,q,p) and in_writing(n)
+# ... given while the contract is for an unlimited period, at age g
+define notice_age(n:Notice, c:Contract, g:Age)
+  under "4(a) Unlimited contract of this age" for d:Day if some z:Side (notice_from(n,c,z)) and given_on(n,d) and unlimited(c,d) and law_applies(d) and age_on(c,d,g)
+define notice_least_period(n:Notice, q:Period)
+  under "4 Least period for this notice" for c:Contract, z:Side if notice_from(n,c,z) and some g:Age (notice_age(n,c,g) and least_period(c,z,g,q))
+define notice_least_end(n:Notice, e:Day)
+  under "4 End of the least period of the notice" for d:Day if given_on(n,d) and some q:Period (notice_least_period(n,q) and not q = @no_notice and after(d,q,e))
+  under "4 No notice needed from this side" if notice_least_period(n,@no_notice) and given_on(n,e)
+# The day on which the period of notice n runs out. A notice that names no day, or
+# too early a day, is counted to the earliest day the law allows.
+define notice_until(n:Notice, e:Day)
+  under "4(a) Day named" if states_end(n,e) and some m:Day (notice_least_end(n,m)) and every m:Day (not notice_least_end(n,m) or m <= e)
+  under "4(a) Least period" if notice_least_end(n,e) and not some m:Day (notice_least_end(n,m) and e < m) and not some x:Day (states_end(n,x) and e <= x)
+define too_short(n:Notice)
+  under "4(a) Below the least period" for x:Day, e:Day if states_end(n,x) and notice_until(n,e) and x < e
+define given_by(n:Notice, c:Contract, p:Person)
+  under "4(a) Giver of the notice" if some q:Person (notice(n,c,p,q))
+# "in reasonable time ahead and in writing, provided the period is not less than"
+define sufficient_notice(n:Notice, e:Day)
+  under "4(a) Reasonable, written and long enough" if notice_until(n,e) and reasonable_time(n) and not too_short(n)
+
+# ========== When and by whom the contract ends ==========
+define extended_from(c:Contract, e:Day)
+  under "4(d) New end set" if some x:Day (extended_to(c,e,x))
+  under "4(d) No end set" if extended_without_end(c,e)
+define term_end(c:Contract, e:Day)
+  under "4 First term" if fixed_term(c,e)
+  under "4 Later term" if some x:Day (extended_to(c,x,e))
+# Events that would end the contract, by the act of p
+define party_ending(c:Contract, p:Person, e:Day)
+  under "4(a) By sufficient notice" for n:Notice if given_by(n,c,p) and sufficient_notice(n,e)
+  under "5(a) By other act of a party" if ended_otherwise(c,p,e)
+  under "5(c) By cancellation for breach" if cancelled_for_breach(c,p,e)
+define any_ending(c:Contract, e:Day)
+  under "5 By a party" if some p:Person (party_ending(c,p,e))
+  under "5 Term ran out" if term_end(c,e) and not extended_from(c,e)
+  under "5 By no single party" if ended_by_no_party(c,e)
+# The first such event is the one that counts.
+define ends(c:Contract, e:Day)
+  under "5 First ending" if any_ending(c,e) and not some x:Day (any_ending(c,x) and x < e)
+define ended_by(c:Contract, p:Person, e:Day)
+  under "5(a) Ended by one of the parties" if ends(c,e) and party_ending(c,p,e) and party(c,p)
+define in_force(c:Contract, d:Day)
+  under "4 Begun and not ended" if started(c,d) and not some e:Day (ends(c,e) and e <= d)
+# As in_force, but the day of the ending itself still counts.
+define standing(c:Contract, d:Day)
+  under "4 Not ended before this day" if started(c,d) and not some e:Day (ends(c,e) and e < d)
+# "a party may end it by notice"
+define may_end_by_notice(p:Person, c:Contract, d:Day)
+  under "4(a) Right to end by notice" if party(c,p) and unlimited(c,d) and in_force(c,d) and law_applies(d)
+# The notice is a lawful one, given while the contract was in force.
+define can_end(n:Notice)
+  under "4(a) Sufficient for some day" if some e:Day (sufficient_notice(n,e))
+define lawful_notice(n:Notice)
+  under "4(a) Lawful notice" for c:Contract, d:Day if some z:Side (notice_from(n,c,z)) and given_on(n,d) and in_force(c,d) and can_end(n)
+
+# ========== Section 3: loyalty ==========
+define owes_loyalty(x:Person, y:Person, c:Contract, d:Day)
+  under "3 Mutual loyalty" if parties(c,x,y) and in_force(c,d) and law_applies(d)
+# x acted disloyally towards the other side of contract c.
+define breach_of_loyalty(x:Person, c:Contract, d:Day)
+  under "3 Disloyal act" if party(c,x) and in_force(c,d) and law_applies(d) and acted_disloyally(x,c,d)
+
+# ========== Section 4(c)(1): stopping the agent at once ==========
+# The day the notice period on contract c runs out (the first, if several notices)
+define notice_end_of(c:Contract, e:Day)
+  under "4(c)(1) Period of a notice" for n:Notice if some z:Side (notice_from(n,c,z)) and notice_until(n,e)
+define notice_runs_out(c:Contract, e:Day)
+  under "4(c)(1) First to run out" if notice_end_of(c,e) and not some x:Day (notice_end_of(c,x) and x < e)
+define notice_day(c:Contract, g:Day)
+  under "4(c)(1) A notice was given" for n:Notice if some z:Side (notice_from(n,c,z)) and given_on(n,g)
+define before_runs_out(c:Contract, d:Day)
+  under "4(c)(1) Period not over" if some e:Day (notice_runs_out(c,e) and d < e)
+# On day d a notice has been given and its period is still running.
+define notice_running(c:Contract, d:Day)
+  under "4(c)(1) Notice given and not run out" if some g:Day (notice_day(c,g) and g <= d) and before_runs_out(c,d) and standing(c,d)
+# "once either party gave notice, the supplier may order the agent to stop at once"
+define may_order_stop(s:Person, c:Contract, d:Day)
+  under "4(c)(1) Order to stop" if supplier_in(c,s) and notice_running(c,d)
+define valid_stop(c:Contract, o:Day)
+  under "4(c)(1) Order by the supplier" for s:Person if stop_order(c,s,o) and supplier_in(c,s) and notice_running(c,o)
+define stopped(c:Contract, o:Day)
+  under "4(c)(1) First order" if valid_stop(c,o) and not some x:Day (valid_stop(c,x) and x < o)
+define stopped_by(c:Contract, d:Day)
+  under "4(c)(1) Ordered by now" if some o:Day (stopped(c,o) and o <= d)
+# The agent is to do nothing more as agent on day d.
+define must_stop(a:Person, c:Contract, d:Day)
+  under "4(c)(1) Until the notice runs out" if agent_in(c,a) and stopped_by(c,d) and before_runs_out(c,d)
+
+# ========== Section 4(c)(2): notice pay ==========
+# Supplier s owes the agent of contract c notice pay, whatever its amount.
+define owes_notice_pay(s:Person, c:Contract, d:Day)
+  under "4(c)(1) Pay for the time stopped" if supplier_in(c,s) and stopped_by(c,d)
+# "the half year before the end, or the second half of the contract, the shorter"
+define notice_pay_window(c:Contract, w:Window)
+  under "4(c)(2) Half a year" for e:Day if notice_runs_out(c,e) and full_years(c,@1,e) and w = @last_half_year
+  under "4(c)(2) Second half of the contract" for e:Day if notice_runs_out(c,e) and not full_years(c,@1,e) and w = @second_half_of_term
+# The period paid for: from the order to stop until the notice runs out
+define paid_period(c:Contract, q:Period)
+  under "4(c)(1) From the order to the end" for o:Day if stopped(c,o) and some e:Day (notice_runs_out(c,e) and after(o,q,e))
+define paid_length(c:Contract, u:Measure, k:Count)
+  under "4(c)(2) Length of the period paid for" for q:Period if paid_period(c,q) and length(q,u,k)
+define pay_rate(c:Contract, u:Measure, m:Amount)
+  under "4(c)(2) Average profit" for w:Window if notice_pay_window(c,w) and average_profit(c,w,u,m)
+define notice_pay_by_law(c:Contract, x:Amount)
+  under "4(c)(2) Period times average" for u:Measure if some k:Count (paid_length(c,u,k)) and some m:Amount (pay_rate(c,u,m)) and x = sum k:Count (paid_length(c,u,k)) * sum m:Amount (pay_rate(c,u,m))
+# "the court may, for special reasons, set a different sum if just, considering
+# changes in market conditions or in the agent's branch"
+define court_may_change_notice_pay(c:Contract)
+  under "4(c)(2) Special reasons" if some o:Day (stopped(c,o)) and special_reasons_found(c) and different_notice_pay_just(c)
+define court_changed_notice_pay(c:Contract, d:Day)
+  under "4(c)(2) Decided by now" if court_may_change_notice_pay(c) and some x:Amount (court_notice_pay_sum(c,x)) and stopped_by(c,d) and some r:Day (court_notice_pay_day(c,r) and r <= d)
+define notice_pay(c:Contract, x:Amount, d:Day)
+  under "4(c)(2) By the court" if court_changed_notice_pay(c,d) and court_notice_pay_sum(c,x)
+  under "4(c)(2) By the formula" if notice_pay_by_law(c,x) and stopped_by(c,d) and not court_changed_notice_pay(c,d)
+
+# ========== Section 5: compensation when the contract ends ==========
+# New customer, or significant growth with an existing one
+define gain(c:Contract, u:Customer)
+  under "5(a) New customer" if new_customer(c,u)
+  under "5(a) Significant growth" if existing_customer(c,u) and significant_growth(c,u)
+# ... of which the agent was the effective cause (5(a)(2), and "excess profit" in 5(b))
+define agent_gain(c:Contract, u:Customer)
+  under "5(a)(2) Agent the effective cause" if gain(c,u) and effective_cause(c,u)
+# ... and which still bears fruit for the supplier afterwards
+define lasting_gain(c:Contract, u:Customer)
+  under "5(a)(3) Fruits after the end" if agent_gain(c,u) and fruits_after_end(c,u)
+# "the supplier is not liable if he lawfully cancelled because the agent broke the contract"
+define compensation_barred(c:Contract)
+  under "5(c) Lawful cancellation for the agent's breach" for s:Person if supplier_in(c,s) and some e:Day (ends(c,e) and cancelled_for_breach(c,s,e)) and lawful_cancellation(c,s)
+# Contract c, ending on e, gives a right to compensation.
+define compensation_from(c:Contract, e:Day)
+  under "5(a) Conditions met" if ends(c,e) and some p:Person (ended_by(c,p,e)) and law_applies(e) and full_years(c,@1,e) and some u:Customer (lasting_gain(c,u)) and not compensation_barred(c)
+define compensation_open(c:Contract, d:Day)
+  under "5(a) From the end on" if some e:Day (compensation_from(c,e) and e <= d)
+# On day d agent a has a right to compensation from the supplier of c (before any
+# use by the court of its power under 5(d)).
+define compensation_right(a:Person, c:Contract, d:Day)
+  under "5(a) Agent against supplier" if agent_in(c,a) and compensation_open(c,d)
+# One month of average profit for each full year, twelve at most
+define compensated_year(c:Contract, k:YearNo)
+  under "5(b) Year in force" if some e:Day (compensation_from(c,e) and sum b:Day (starts(c,b)) + k * 10000:Day <= e)
+# "the three years before the end, or the time in force, the shorter"
+define compensation_window(c:Contract, w:Window)
+  under "5(b) Three years" if compensated_year(c,@3) and w = @last_three_years
+  under "5(b) Whole contract" if compensated_year(c,@1) and not compensated_year(c,@3) and w = @whole_term
+define counted_profit(c:Contract, u:Customer, m:Amount)
+  under "5(b) Excess profit" for w:Window if agent_gain(c,u) and compensation_window(c,w) and excess_profit(c,u,w,m)
+define compensation_by_law(c:Contract, x:Amount)
+  under "5(b) Average times years" if compensated_year(c,@1) and x = count k:YearNo (compensated_year(c,k)) * sum u:Customer, m:Amount (counted_profit(c,u,m))
+# "the court may reduce the compensation or rule that none be given, if just"
+define reduction_valid(c:Contract)
+  under "5(d) Not above the formula" if reduction_just(c) and compensated_year(c,@1) and sum y:Amount (court_compensation_sum(c,y)) <= count k:YearNo (compensated_year(c,k)) * sum u:Customer, m:Amount (counted_profit(c,u,m))
+define court_reduction(c:Contract, x:Amount)
+  under "5(d) Reduced or refused" if reduction_valid(c) and court_compensation_sum(c,x)
+define court_reduced(c:Contract, d:Day)
+  under "5(d) Decided by now" if some x:Amount (court_reduction(c,x)) and compensation_open(c,d) and some r:Day (court_compensation_day(c,r) and r <= d)
+define compensation(c:Contract, x:Amount, d:Day)
+  under "5(d) By the court" if court_reduced(c,d) and court_reduction(c,x)
+  under "5(b) By the formula" if compensation_by_law(c,x) and compensation_open(c,d) and not court_reduced(c,d)
+
+# ========== Section 6: contracting out ==========
+# "no stipulation against this Law except in favour of the commercial agent"
+define term_void(t:Term)
+  under "6 Against the agent" for c:Contract if term_of(t,c) and is_agency(c) and departs_from_law(t) and not favours_agent(t)
+define term_stands(t:Term)
+  under "6 In the agent's favour" for c:Contract if term_of(t,c) and is_agency(c) and departs_from_law(t) and favours_agent(t)

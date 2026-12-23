@@ -1,0 +1,1120 @@
+[
+ {
+  "id": "c01",
+  "section": "2",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S manufactures garden tools and sells them to customers.",
+   "Under a written contract of 1 February 2023, S authorizes A, with no end date, to find new customers for S's garden tools, and pays A a 5% commission on each sale to a customer A brings.",
+   "A's occupation is finding customers for makers of goods.",
+   "A runs A's own business and decides A's own hours; A is not S's partner and not S's employee."
+  ],
+  "unknown": [],
+  "question": "On 1 March 2023, is the contract between S and A an agency contract?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A is S's employee: A receives a monthly salary and works under S's managers."
+   ],
+   "remove": [
+    "A runs A's own business and decides A's own hours; A is not S's partner and not S's employee."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "why": "Section 2: a contract for consideration, continuing authorization, goods of the supplier, 'בלי שמתקיימים בין הצדדים יחסי עובד ומעביד'."
+ },
+ {
+  "id": "c02",
+  "section": "2",
+  "people": [
+   "A",
+   "S1",
+   "S2"
+  ],
+  "facts": [
+   "S1 and S2 are separate manufacturers; S2 manufactures paint and sells it to customers.",
+   "A's occupation is finding customers for makers of goods.",
+   "A has an agency contract with S1 for S1's tools, with a 5% commission and no end date.",
+   "On 5 May 2023, S2 asked A once to find a buyer for one single batch of paint, for a fixed fee of 300. S2 gave A no other authorization."
+  ],
+  "unknown": [],
+  "question": "On 1 June 2023, is there an agency contract between S2 and A?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "On 5 May 2023, S2 authorized A, with no end date, to find new customers for S2's paint, for a 5% commission."
+   ],
+   "remove": [
+    "On 5 May 2023, S2 asked A once to find a buyer for one single batch of paint, for a fixed fee of 300. S2 gave A no other authorization."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 2 requires 'הרשאה מתמשכת' (continuing authorization); a one-off request for one batch is not that; the contract with S1 does not carry over to S2."
+ },
+ {
+  "id": "c03",
+  "section": "1",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S manufactures office desks and also owns three surplus office buildings.",
+   "A's occupation is finding customers for makers of goods.",
+   "Under a written contract of 1 April 2023, with no end date, S authorizes A to find buyers for S's office desks, for a 5% commission.",
+   "A is not S's employee or partner."
+  ],
+  "unknown": [],
+  "question": "On 1 May 2023, is the contract an agency contract?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "Under a written contract of 1 April 2023, with no end date, S authorizes A to find buyers for S's three office buildings, for a 5% commission. The contract says nothing about desks."
+   ],
+   "remove": [
+    "Under a written contract of 1 April 2023, with no end date, S authorizes A to find buyers for S's office desks, for a 5% commission."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "why": "Section 1: 'טובין' is a tangible thing that is not real estate; desks are goods."
+ },
+ {
+  "id": "c04",
+  "section": "2",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S manufactures bicycles and sells them to customers.",
+   "A's occupation is finding customers for makers of goods.",
+   "Under a written contract of 1 March 2023, with no end date, S authorizes A to find new customers for S's bicycles. S pays A a 5% commission on each sale.",
+   "A is not S's employee or partner."
+  ],
+  "unknown": [],
+  "question": "On 1 April 2023, is the contract an agency contract?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "Under a written contract of 1 March 2023, with no end date, S authorizes A to find new customers for S's bicycles. S pays A nothing; A does it as a favour to a friend who owns S."
+   ],
+   "remove": [
+    "Under a written contract of 1 March 2023, with no end date, S authorizes A to find new customers for S's bicycles. S pays A a 5% commission on each sale."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "why": "Section 2 requires 'חוזה בתמורה'; here the 5% commission is the consideration."
+ },
+ {
+  "id": "c05",
+  "section": "1",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S buys sealed boxes of phone cases from a wholesaler and resells them to shops. S manufactures nothing.",
+   "S holds no right to use any trademark or goodwill connected with the cases.",
+   "A's occupation is finding customers for sellers of goods.",
+   "Under a written contract of 1 March 2023, with no end date, S authorizes A to find new shop customers for the cases, for a 5% commission. A is not S's employee or partner."
+  ],
+  "unknown": [],
+  "question": "On 1 April 2023, is S a 'supplier' and is the contract an agency contract?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "S holds the exclusive right from the brand owner to use the trademark 'Lumo' and its goodwill on the cases, and S markets the cases under it."
+   ],
+   "remove": [
+    "S holds no right to use any trademark or goodwill connected with the cases."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 1 'ספק': a manufacturer, or one with a right to use the goodwill and trademarks of the goods; S is neither."
+ },
+ {
+  "id": "c06",
+  "section": "1",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S holds a licence to use the registered trademark 'Lumo' and its goodwill on phone cases, and markets those cases. S manufactures nothing.",
+   "A's occupation is finding customers for sellers of goods.",
+   "Under a written contract of 1 March 2023, with no end date, S authorizes A to find new shop customers for the Lumo cases, for a 5% commission. A is not S's employee or partner."
+  ],
+  "unknown": [],
+  "question": "On 1 April 2023, is the contract an agency contract?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "S has the right to use the unregistered trademark 'Lumo' and its goodwill on phone cases, and markets those cases. S manufactures nothing. The mark is not registered anywhere."
+   ],
+   "remove": [
+    "S holds a licence to use the registered trademark 'Lumo' and its goodwill on phone cases, and markets those cases. S manufactures nothing."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 1 'ספק': a holder of the right to use goodwill and trademarks; 'בין רשום ובין שאינו רשום' — registered or not."
+ },
+ {
+  "id": "c07",
+  "section": "1",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S manufactures bicycles.",
+   "Under a written contract of 1 January 2023, with no end date, A buys bicycles from S at a discount and resells them to the public in A's own name at A's own prices. The customers' purchase contracts are with A, not with S.",
+   "A is not S's employee or partner."
+  ],
+  "unknown": [],
+  "question": "On 1 February 2023, is A a 'commercial agent' of S and is the contract an agency contract?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "A's occupation is finding customers for bicycle makers. Under the contract, A has continuing authority to find new customers who sign purchase contracts directly with S, and S pays A a 6% commission on each such sale."
+   ],
+   "remove": [
+    "Under a written contract of 1 January 2023, with no end date, A buys bicycles from S at a discount and resells them to the public in A's own name at A's own prices. The customers' purchase contracts are with A, not with S."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 1 'סוכן מסחרי': activity aimed at a contract between a customer and the supplier; here customers contract with A."
+ },
+ {
+  "id": "c08",
+  "section": "4(a)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 March 2020.",
+   "S gives A written notice of termination on 31 August 2020."
+  ],
+  "unknown": [],
+  "question": "What is the shortest notice period the law requires for this notice?",
+  "expect": "2 weeks",
+  "change": {
+   "add": [
+    "S gives A written notice of termination on 1 September 2020."
+   ],
+   "remove": [
+    "S gives A written notice of termination on 31 August 2020."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "1 month",
+  "why": "Section 4(a)(1): first six months from 1 March 2020 end on 31 August 2020; (2) from the seventh month."
+ },
+ {
+  "id": "c09",
+  "section": "4(a)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 March 2020.",
+   "S gives A written notice of termination on 28 February 2021."
+  ],
+  "unknown": [],
+  "question": "What is the shortest notice period the law requires for this notice?",
+  "expect": "1 month",
+  "change": {
+   "add": [
+    "S gives A written notice of termination on 1 March 2021."
+   ],
+   "remove": [
+    "S gives A written notice of termination on 28 February 2021."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "2 months",
+  "why": "Section 4(a)(2): seventh month until end of first year (28 Feb 2021); (3) second year from 1 March 2021."
+ },
+ {
+  "id": "c10",
+  "section": "4(a)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 March 2020.",
+   "S gives A written notice of termination on 28 February 2023."
+  ],
+  "unknown": [],
+  "question": "What is the shortest notice period the law requires for this notice?",
+  "expect": "3 months",
+  "change": {
+   "add": [
+    "S gives A written notice of termination on 1 March 2023."
+   ],
+   "remove": [
+    "S gives A written notice of termination on 28 February 2023."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "4 months",
+  "why": "Section 4(a)(4): third year is 1 March 2022 to 28 February 2023 (3 months); (5) fourth year from 1 March 2023."
+ },
+ {
+  "id": "c11",
+  "section": "4(a)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 March 2020.",
+   "S gives A written notice of termination on 29 February 2024."
+  ],
+  "unknown": [],
+  "question": "What is the shortest notice period the law requires for this notice?",
+  "expect": "4 months",
+  "change": {
+   "add": [
+    "S gives A written notice of termination on 1 March 2024."
+   ],
+   "remove": [
+    "S gives A written notice of termination on 29 February 2024."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "5 months",
+  "why": "Section 4(a)(5): fourth year is 1 March 2023 to 29 February 2024 (leap year) — 4 months; (6) fifth year from 1 March 2024."
+ },
+ {
+  "id": "c12",
+  "section": "4(a)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 March 2020.",
+   "S gives A written notice of termination on 28 February 2025."
+  ],
+  "unknown": [],
+  "question": "What is the shortest notice period the law requires for this notice?",
+  "expect": "5 months",
+  "change": {
+   "add": [
+    "S gives A written notice of termination on 1 March 2025."
+   ],
+   "remove": [
+    "S gives A written notice of termination on 28 February 2025."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "6 months",
+  "why": "Section 4(a)(6): fifth year is 1 March 2024 to 28 February 2025 — 5 months; (7) from 1 March 2025."
+ },
+ {
+  "id": "c13",
+  "section": "4(a)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 March 2020.",
+   "S gives A written notice of termination on 1 March 2025."
+  ],
+  "unknown": [],
+  "question": "What is the shortest notice period the law requires for this notice?",
+  "expect": "6 months",
+  "change": {
+   "add": [
+    "S gives A written notice of termination on 1 March 2031."
+   ],
+   "remove": [
+    "S gives A written notice of termination on 1 March 2025."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "6 months",
+  "why": "Section 4(a)(7): 'השנה השישית ... ואילך' — six months stays six months after the sixth year."
+ },
+ {
+  "id": "c14",
+  "section": "4(a)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 June 2021.",
+   "On 10 June 2021, S gave A written notice that the contract ends on 24 June 2021."
+  ],
+  "unknown": [],
+  "question": "Does the notice meet the minimum notice period of section 4(a)?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "On 10 June 2021, S gave A written notice that the contract ends on 23 June 2021."
+   ],
+   "remove": [
+    "On 10 June 2021, S gave A written notice that the contract ends on 24 June 2021."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "why": "Section 4(a)(1): two weeks in the first six months; 10 to 24 June is 14 days."
+ },
+ {
+  "id": "c15",
+  "section": "4(a)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 January 2019.",
+   "On 15 January 2021, S told A orally at a meeting that the contract would end after 3 months. S sent nothing in writing."
+  ],
+  "unknown": [],
+  "question": "Is S's notice a valid notice under section 4(a)?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "On 15 January 2021, S also delivered to A a signed letter saying the contract would end after 3 months."
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 4(a): notice must be 'בכתב'; 3 months would otherwise suffice in the third year."
+ },
+ {
+  "id": "c16",
+  "section": "4(a)",
+  "people": [
+   "A",
+   "S",
+   "N"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 January 2019.",
+   "On 15 January 2021, A gave a signed letter ending the contract after 3 months. The letter was delivered to N, S's largest customer. S received nothing."
+  ],
+  "unknown": [],
+  "question": "Is A's letter a valid notice to S under section 4(a)?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "On 15 January 2021, A gave a signed letter ending the contract after 3 months. The letter was delivered to S."
+   ],
+   "remove": [
+    "On 15 January 2021, A gave a signed letter ending the contract after 3 months. The letter was delivered to N, S's largest customer. S received nothing."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 4(a): notice 'לצד האחר' (to the other party); delivery to a third person is not notice to S."
+ },
+ {
+  "id": "c17",
+  "section": "4(d)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A made an agency contract for a fixed term from 1 January 2020 to 31 December 2020.",
+   "On 1 January 2021, S and A continued the contract by agreement, without setting any end date.",
+   "On 1 June 2022, S gave A written notice of termination."
+  ],
+  "unknown": [],
+  "question": "What is the shortest notice period the law requires?",
+  "expect": "3 months",
+  "change": {
+   "add": [
+    "On 1 January 2023, S gave A written notice of termination."
+   ],
+   "remove": [
+    "On 1 June 2022, S gave A written notice of termination."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "4 months",
+  "why": "Section 4(d): extended without an end date, treated as indefinite, 'תקופת ההודעה המוקדמת תחושב לפי תקופת החוזה מיום תחילתו' — counted from 1 Jan 2020; 1 June 2022 is in the third year."
+ },
+ {
+  "id": "c18",
+  "section": "4(b)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 March 2020.",
+   "By their contract, A must give 4 months' notice to end it and S must give 3 months' notice.",
+   "On 15 January 2022 (in the second year of the contract), S gives A written notice of 3 months."
+  ],
+  "unknown": [],
+  "question": "Is S's 3-month notice valid to end the contract?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "By their contract, A and S must each give 3 months' notice to end it."
+   ],
+   "remove": [
+    "By their contract, A must give 4 months' notice to end it and S must give 3 months' notice."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 4(b): where longer periods are agreed, the supplier's period may not be shorter than the agent's; the minimum in the second year is 2 months, so the agreed periods are longer."
+ },
+ {
+  "id": "c19",
+  "section": "4(b)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 March 2020.",
+   "By their contract, A must give 4 months' notice to end it and S must give 5 months' notice.",
+   "On 15 January 2022 (in the second year), S gives A written notice of 5 months."
+  ],
+  "unknown": [],
+  "question": "Is S's 5-month notice valid to end the contract?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "By their contract, A and S must each give 5 months' notice to end it."
+   ],
+   "remove": [
+    "By their contract, A must give 4 months' notice to end it and S must give 5 months' notice."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 4(b): the supplier's period (5) is not shorter than the agent's (4); equal is also fine."
+ },
+ {
+  "id": "c20",
+  "section": "4(a)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 March 2020.",
+   "On 20 February 2021, S gave A written notice that the contract ends on 20 March 2021 (one month later)."
+  ],
+  "unknown": [],
+  "question": "Does the notice meet the minimum notice period of section 4(a)?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "On 1 March 2021, S gave A written notice that the contract ends on 1 April 2021 (one month later)."
+   ],
+   "remove": [
+    "On 20 February 2021, S gave A written notice that the contract ends on 20 March 2021 (one month later)."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "why": "Section 4(a)(2) 'במהלך התקופה שתחילתה בחודש השביעי ... עד תום השנה הראשונה' vs (3) 'במהלך השנה השנייה'; the text does not say whether the notice date or the end date fixes the period.",
+  "readings": [
+   "The period is fixed by the day the notice is given (20 Feb 2021, before the end of the first year): one month suffices, so yes.",
+   "The period is fixed by the day the contract ends (20 March 2021, in the second year): two months are needed, so no."
+  ]
+ },
+ {
+  "id": "c21",
+  "section": "4(c)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 January 2024.",
+   "By their contract, A and S must each give 2 months' written notice to end it.",
+   "On 1 July 2024, S gave A written notice ending the contract on 31 August 2024, and on the same day told A to stop acting for S immediately.",
+   "A's average monthly profit in the last 4 months of the contract was 3,000.",
+   "A's average monthly profit in the last 6 months of the contract was 2,500."
+  ],
+  "unknown": [],
+  "question": "How much must S pay A as notice fees (דמי הודעה מוקדמת)?",
+  "expect": "6,000",
+  "change": {
+   "add": [
+    "S and A have an agency contract with no end date, started on 1 January 2023."
+   ],
+   "remove": [
+    "S and A have an agency contract with no end date, started on 1 January 2024."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "5,000",
+  "why": "Section 4(c)(2): notice period (2 months) times the average profit in the half-year before the end or in the second half of the contract period, 'לפי התקופה הקצרה'. The contract lasted 8 months, so its second half is 4 months: 2 x 3,000."
+ },
+ {
+  "id": "c22",
+  "section": "4(c)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 January 2021.",
+   "By their contract, A and S must each give 4 months' written notice to end it.",
+   "On 1 July 2024, S gave A written notice ending the contract on 31 October 2024, and on the same day told A to stop acting for S immediately.",
+   "A's average monthly profit in the last 6 months of the contract was 2,000.",
+   "A's average monthly profit in the second half of the contract period (the last 23 months) was 3,000."
+  ],
+  "unknown": [],
+  "question": "How much must S pay A as notice fees?",
+  "expect": "8,000",
+  "change": {
+   "add": [
+    "A's average monthly profit in the first 12 months of the contract was 9,000."
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "8,000",
+  "why": "Section 4(c)(2): the contract lasted 46 months, second half 23 months, so the shorter period is the last six months: 4 x 2,000."
+ },
+ {
+  "id": "c23",
+  "section": "4(c)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 January 2019.",
+   "On 1 February 2021, A gave S written notice of 3 months, ending the contract on 30 April 2021.",
+   "On 1 February 2021, S told A in writing to stop acting for S immediately.",
+   "A's average monthly profit in the last 6 months of the contract was 2,000."
+  ],
+  "unknown": [],
+  "question": "How much must S pay A as notice fees?",
+  "expect": "6,000",
+  "change": {
+   "add": [
+    "S gave A no instruction. On 1 March 2021, A decided on A's own to stop acting for S."
+   ],
+   "remove": [
+    "On 1 February 2021, S told A in writing to stop acting for S immediately."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "0",
+  "why": "Section 4(c)(1): after notice by either party the supplier may instruct the agent to stop; the supplier then pays 3 months x 2,000."
+ },
+ {
+  "id": "c24",
+  "section": "4(c)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 January 2019.",
+   "On 1 February 2021, S gave A written notice of 3 months, ending the contract on 30 April 2021.",
+   "On 1 March 2021, S told A to stop acting for S immediately. A stopped on that day.",
+   "A's average monthly profit in the last 6 months of the contract was 2,000."
+  ],
+  "unknown": [],
+  "question": "How much must S pay A as notice fees?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "On 1 February 2021, S told A to stop acting for S immediately. A stopped on that day."
+   ],
+   "remove": [
+    "On 1 March 2021, S told A to stop acting for S immediately. A stopped on that day."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "6,000",
+  "why": "Section 4(c)(1) says compensation is 'בעד התקופה שלגביה יפסיק הסוכן לפעול', but (2) multiplies 'תקופת ההודעה המוקדמת'.",
+  "readings": [
+   "The fee is the whole notice period times the average: 3 x 2,000 = 6,000.",
+   "The fee covers only the period A actually stopped (1 March to 30 April, 2 months): 2 x 2,000 = 4,000."
+  ]
+ },
+ {
+  "id": "c25",
+  "section": "5(a)",
+  "people": [
+   "A",
+   "S",
+   "N"
+  ],
+  "facts": [
+   "S and A made an agency contract on 1 March 2020.",
+   "A found a new customer N for S, who contracted with S in June 2020 because of A's work.",
+   "N keeps buying from S after the contract ends.",
+   "The contract ended on 2 March 2021 because S gave A proper notice. A did not breach the contract."
+  ],
+  "unknown": [],
+  "question": "Is A entitled to compensation under section 5(a)?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "The contract ended on 27 February 2021 because S gave A proper notice. A did not breach the contract."
+   ],
+   "remove": [
+    "The contract ended on 2 March 2021 because S gave A proper notice. A did not breach the contract."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "why": "Section 5(a)(1): the contract was in force 'שנה לפחות'; 1 March 2020 to 2 March 2021 is a year and a day."
+ },
+ {
+  "id": "c26",
+  "section": "5(a)",
+  "people": [
+   "A1",
+   "A2",
+   "S",
+   "N"
+  ],
+  "facts": [
+   "S had agency contracts with A1 and A2 for different regions. A1's contract started on 1 March 2020.",
+   "S ended A1's contract on 1 March 2023 by proper notice. A1 did not breach it.",
+   "A2 found a new customer N for S in region 2. A1 found no new customer and caused no growth with any customer.",
+   "N still buys from S after A1's contract ended."
+  ],
+  "unknown": [],
+  "question": "Is A1 entitled to compensation under section 5(a)?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "A1 found another new customer M for S in region 1, who still buys from S after the contract ended."
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 5(a)(2): the agent himself must be 'הגורם היעיל'; N was brought by A2."
+ },
+ {
+  "id": "c27",
+  "section": "5(a)",
+  "people": [
+   "A",
+   "S",
+   "N1",
+   "N2"
+  ],
+  "facts": [
+   "S and A made an agency contract on 1 March 2020. S ended it on 1 March 2023 by proper notice. A did not breach it.",
+   "A found two new customers for S: N1 and N2.",
+   "N1 stopped buying from S on 1 December 2022 and never came back.",
+   "N2 keeps buying from S after 1 March 2023."
+  ],
+  "unknown": [],
+  "question": "Is A entitled to compensation under section 5(a)?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "N2 stopped buying from S on 15 January 2023 and never came back."
+   ],
+   "remove": [
+    "N2 keeps buying from S after 1 March 2023."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "why": "Section 5(a)(3): the engagements must yield fruit after the contract; N2 does, N1 does not."
+ },
+ {
+  "id": "c28",
+  "section": "5(c)",
+  "people": [
+   "A",
+   "S",
+   "N"
+  ],
+  "facts": [
+   "A found a new customer N for S, who still buys from S after the contract ended.",
+   "The contract was in force from 1 March 2020 to 1 March 2023.",
+   "S failed to pay A any commission for 6 months, which is a serious breach by S. On 1 March 2023, A lawfully cancelled the contract because of it."
+  ],
+  "unknown": [],
+  "question": "Is A entitled to compensation under section 5?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "A took money from S's customers, which is a serious breach by A. On 1 March 2023, S lawfully cancelled the contract because of it."
+   ],
+   "remove": [
+    "S failed to pay A any commission for 6 months, which is a serious breach by S. On 1 March 2023, A lawfully cancelled the contract because of it."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "why": "Section 5(c) only relieves the supplier when the supplier lawfully cancelled for the agent's breach; here the agent cancelled."
+ },
+ {
+  "id": "c29",
+  "section": "5(c)",
+  "people": [
+   "A",
+   "S",
+   "N"
+  ],
+  "facts": [
+   "A found a new customer N for S, who still buys from S after the contract ended.",
+   "The contract was in force from 1 March 2020 to 1 March 2023.",
+   "On 1 March 2023, S cancelled the contract, saying A had breached it. A had not breached it, and a court later found S's cancellation was not lawful."
+  ],
+  "unknown": [],
+  "question": "Is A entitled to compensation under section 5?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "On 1 March 2023, S cancelled the contract, saying A had breached it. A had in fact seriously breached it, and a court found S's cancellation was lawful."
+   ],
+   "remove": [
+    "On 1 March 2023, S cancelled the contract, saying A had breached it. A had not breached it, and a court later found S's cancellation was not lawful."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "why": "Section 5(c): 'בוטל על ידיו כדין' — only a lawful cancellation by S for A's breach removes the duty."
+ },
+ {
+  "id": "c30",
+  "section": "5(c)",
+  "people": [
+   "A",
+   "S",
+   "N"
+  ],
+  "facts": [
+   "A found a new customer N for S, who still buys from S after the contract ended.",
+   "The contract was in force from 1 March 2020 to 1 March 2023.",
+   "A breached the contract by sending S's reports late, many times. S never cancelled the contract; on 1 December 2022 S gave A proper notice ending it on 1 March 2023."
+  ],
+  "unknown": [],
+  "question": "Is A entitled to compensation under section 5?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "S's lawyer sent A a letter on 1 February 2023 listing A's breaches. S still did not cancel the contract."
+   ],
+   "remove": [],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 5(c) applies only to cancellation by S for breach, not to ordinary notice, even if A had breached."
+ },
+ {
+  "id": "c31",
+  "section": "5(a)",
+  "people": [
+   "A",
+   "S",
+   "N"
+  ],
+  "facts": [
+   "A found a new customer N for S, who still buys from S after the contract ended.",
+   "The contract was in force from 1 March 2020 to 1 March 2023.",
+   "S gave A proper notice on 1 December 2022 ending the contract on 1 March 2023. A did not breach the contract.",
+   "S did not tell A to stop acting for S before the contract ended."
+  ],
+  "unknown": [],
+  "question": "Is A entitled to compensation under section 5?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "S told A on 1 December 2022 to stop acting for S, and S paid A the notice fees under section 4(c)."
+   ],
+   "remove": [
+    "S did not tell A to stop acting for S before the contract ended."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 5(a); the notice fees of section 4(c) are a separate matter."
+ },
+ {
+  "id": "c32",
+  "section": "5(d)",
+  "people": [
+   "A",
+   "S",
+   "N"
+  ],
+  "facts": [
+   "A found a new customer N for S, who still buys from S after the contract ended.",
+   "The contract was in force from 1 March 2020 to 1 March 2023.",
+   "S gave A proper notice on 1 December 2022 ending the contract on 1 March 2023. A did not breach the contract.",
+   "No court has made any finding on whether compensation is just."
+  ],
+  "unknown": [],
+  "question": "Is A entitled to compensation under section 5?",
+  "expect": "yes",
+  "change": {
+   "add": [
+    "On 1 September 2023, a court found that in the circumstances it is just and right that no compensation is given to A."
+   ],
+   "remove": [
+    "No court has made any finding on whether compensation is just."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "no",
+  "why": "Section 5(a) conditions all met."
+ },
+ {
+  "id": "c33",
+  "section": "5(b)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A made an agency contract on 1 January 2010. S ended it on 1 January 2021 by proper notice. A did not breach it.",
+   "A was the effective cause of new customers who still buy from S after the contract ended.",
+   "A's average monthly excess profit (profit from new customers A caused) in the last three years of the contract was 1,000.",
+   "No court has changed the amount."
+  ],
+  "unknown": [],
+  "question": "How much compensation is A entitled to?",
+  "expect": "11,000",
+  "change": {
+   "add": [
+    "S and A made an agency contract on 1 January 2009. S ended it on 1 January 2021 by proper notice. A did not breach it."
+   ],
+   "remove": [
+    "S and A made an agency contract on 1 January 2010. S ended it on 1 January 2021 by proper notice. A did not breach it."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "12,000",
+  "why": "Section 5(b): one month's average for each year in force, 11 years, below the cap of 12."
+ },
+ {
+  "id": "c34",
+  "section": "5(b)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A made an agency contract on 1 January 2009. S ended it on 1 January 2021 by proper notice. A did not breach it.",
+   "A was the effective cause of new customers who still buy from S after the contract ended.",
+   "A's average monthly excess profit (profit from new customers A caused) in the last three years of the contract was 1,000.",
+   "No court has changed the amount."
+  ],
+  "unknown": [],
+  "question": "How much compensation is A entitled to?",
+  "expect": "12,000",
+  "change": {
+   "add": [
+    "S and A made an agency contract on 1 January 2008. S ended it on 1 January 2021 by proper notice. A did not breach it."
+   ],
+   "remove": [
+    "S and A made an agency contract on 1 January 2009. S ended it on 1 January 2021 by proper notice. A did not breach it."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "12,000",
+  "why": "Section 5(b): 12 years reaches the cap of 12 months."
+ },
+ {
+  "id": "c35",
+  "section": "5(b)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A made an agency contract on 1 March 2019. S ended it on 1 March 2023 by proper notice. A did not breach it.",
+   "A's monthly excess profit (from new customers A caused, who still buy from S) was 1,000 in the first year of the contract (1 March 2019 to 29 February 2020).",
+   "A's monthly excess profit was 2,000 in each of the last three years (1 March 2020 to 1 March 2023).",
+   "No court has changed the amount."
+  ],
+  "unknown": [],
+  "question": "How much compensation is A entitled to?",
+  "expect": "8,000",
+  "change": {
+   "add": [
+    "A's monthly excess profit was 9,000 in the first year of the contract (1 March 2019 to 29 February 2020)."
+   ],
+   "remove": [
+    "A's monthly excess profit (from new customers A caused, who still buy from S) was 1,000 in the first year of the contract (1 March 2019 to 29 February 2020)."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "8,000",
+  "why": "Section 5(b): the average over the three years before the end is 2,000; 4 years x 2,000."
+ },
+ {
+  "id": "c36",
+  "section": "5(b)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A made an agency contract on 1 March 2020. S ended it on 1 March 2023 by proper notice. A did not breach it.",
+   "A's total monthly profit from S's business in the last three years was 5,000.",
+   "2,000 of it each month comes from new customers A found, who still buy from S.",
+   "3,000 of it each month comes from customers who bought from S before the contract; their purchases did not grow significantly.",
+   "No court has changed the amount."
+  ],
+  "unknown": [],
+  "question": "How much compensation is A entitled to?",
+  "expect": "6,000",
+  "change": {
+   "add": [
+    "2,000 of it each month comes from customers who bought from S before the contract; their purchases did not grow significantly.",
+    "1,000 of it each month comes from a significant increase in those customers' purchases, which A caused and which continues."
+   ],
+   "remove": [
+    "3,000 of it each month comes from customers who bought from S before the contract; their purchases did not grow significantly."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "9,000",
+  "why": "Section 5(b) 'רווח עודף': only profit from new customers, or from significant growth with existing customers, that A was the effective cause of."
+ },
+ {
+  "id": "c37",
+  "section": "5(b)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A made an agency contract on 1 March 2020. S ended it on 1 March 2023 by proper notice. A did not breach it.",
+   "A's total monthly profit from S's business in the last three years was 5,000.",
+   "2,000 of it each month comes from new customers A found, who still buy from S.",
+   "1,000 of it each month comes from a significant growth in old customers' purchases, caused by S's own TV campaign and not by A.",
+   "2,000 of it each month comes from old customers whose purchases did not grow.",
+   "No court has changed the amount."
+  ],
+  "unknown": [],
+  "question": "How much compensation is A entitled to?",
+  "expect": "6,000",
+  "change": {
+   "add": [
+    "2,000 of it each month comes from a significant growth in old customers' purchases, caused by S's own TV campaign and not by A.",
+    "1,000 of it each month comes from old customers whose purchases did not grow."
+   ],
+   "remove": [
+    "1,000 of it each month comes from a significant growth in old customers' purchases, caused by S's own TV campaign and not by A.",
+    "2,000 of it each month comes from old customers whose purchases did not grow."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "6,000",
+  "why": "Section 5(b) 'רווח עודף': only profit from new customers, or from significant growth with existing customers, that A was the effective cause of."
+ },
+ {
+  "id": "c38",
+  "section": "5(b)",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A made an agency contract on 1 March 2020. S ended it on 1 September 2022 by proper notice. A did not breach it.",
+   "A's average monthly excess profit (from new customers A caused, who still buy from S) was 2,000.",
+   "No court has changed the amount."
+  ],
+  "unknown": [],
+  "question": "How much compensation is A entitled to?",
+  "expect": "disputed",
+  "change": {
+   "add": [
+    "S and A made an agency contract on 1 March 2020. S ended it on 1 March 2023 by proper notice. A did not breach it."
+   ],
+   "remove": [
+    "S and A made an agency contract on 1 March 2020. S ended it on 1 September 2022 by proper notice. A did not breach it."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "6,000",
+  "why": "Section 5(b) 'בעד כל שנה שבה היה חוזה הסוכנות בתוקף' — it does not say how a part-year counts; the contract lasted 2 years and 6 months.",
+  "readings": [
+   "Only completed years count: 2 x 2,000 = 4,000.",
+   "A year begun counts as a year: 3 x 2,000 = 6,000.",
+   "The part-year counts proportionally: 2.5 x 2,000 = 5,000."
+  ]
+ },
+ {
+  "id": "c39",
+  "section": "6",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A made an agency contract on 1 January 2007. S ended it on 1 January 2021 by proper notice. A did not breach it.",
+   "A was the effective cause of new customers who still buy from S after the contract ended.",
+   "A's average monthly excess profit in the last three years was 1,000.",
+   "The contract says that A's compensation on termination is capped at 6 months' average profit.",
+   "No court has changed the amount."
+  ],
+  "unknown": [],
+  "question": "How much compensation is A entitled to?",
+  "expect": "12,000",
+  "change": {
+   "add": [
+    "The contract says that A's compensation on termination is capped at 15 months' average profit."
+   ],
+   "remove": [
+    "The contract says that A's compensation on termination is capped at 6 months' average profit."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "14,000",
+  "why": "Section 6: no stipulation against the law except in favour of the agent; the cap of 6 is worse for A, so section 5(b) applies: 12 months."
+ },
+ {
+  "id": "c40",
+  "section": "6",
+  "people": [
+   "A",
+   "S"
+  ],
+  "facts": [
+   "S and A have an agency contract with no end date, started on 1 January 2021.",
+   "The contract says that either side may end it with 2 months' notice.",
+   "On 15 January 2023 (in the third year), S gave A written notice of 2 months."
+  ],
+  "unknown": [],
+  "question": "Is S's notice valid to end the contract?",
+  "expect": "no",
+  "change": {
+   "add": [
+    "The contract says that either side may end it with 4 months' notice.",
+    "On 15 January 2023, S gave A written notice of 4 months."
+   ],
+   "remove": [
+    "The contract says that either side may end it with 2 months' notice.",
+    "On 15 January 2023 (in the third year), S gave A written notice of 2 months."
+   ],
+   "unknown": []
+  },
+  "expectAfter": "yes",
+  "why": "Section 6 with 4(a)(4): the third year needs 3 months; a 2-month clause is not in the agent's favour, so it fails."
+ }
+]

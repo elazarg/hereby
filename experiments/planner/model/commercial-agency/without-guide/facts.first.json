@@ -1,0 +1,1477 @@
+[
+ {
+  "id": "c01",
+  "ask": "agency_contract(k,s,a)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "markets(s,goods1)",
+   "starts(k,20230201)"
+  ],
+  "first": [],
+  "second": [
+   "employs(s,a)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c02",
+  "ask": "agency_contract(k2,s2,a)",
+  "both": [
+   "tangible(tools1)",
+   "tangible(paint)",
+   "manufactures(s1,tools1)",
+   "manufactures(s2,paint)",
+   "markets(s2,paint)",
+   "locates_customers(a,s1,tools1)",
+   "locates_customers(a,s2,paint)",
+   "made(k1,s1,a)",
+   "covers(k1,tools1)",
+   "for_consideration(k1)",
+   "continuing_authority(k1)",
+   "to_find_new_customers(k1)",
+   "made(k2,s2,a)",
+   "covers(k2,paint)",
+   "for_consideration(k2)",
+   "starts(k2,20230505)"
+  ],
+  "first": [],
+  "second": [
+   "continuing_authority(k2)",
+   "to_find_new_customers(k2)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c03",
+  "ask": "agency_contract(k,s,a)",
+  "both": [
+   "tangible(desks)",
+   "tangible(bldgs)",
+   "land(bldgs)",
+   "manufactures(s,desks)",
+   "locates_customers(a,s,desks)",
+   "made(k,s,a)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "starts(k,20230401)"
+  ],
+  "first": [
+   "covers(k,desks)"
+  ],
+  "second": [
+   "covers(k,bldgs)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c04",
+  "ask": "agency_contract(k,s,a)",
+  "both": [
+   "tangible(bikes)",
+   "made(k,s,a)",
+   "covers(k,bikes)",
+   "locates_customers(a,s,bikes)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,bikes)",
+   "markets(s,bikes)",
+   "starts(k,20230301)"
+  ],
+  "first": [
+   "for_consideration(k)"
+  ],
+  "second": [],
+  "members": [
+   "Customer: cz",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c05",
+  "ask": "agency_contract(k,s,a)",
+  "both": [
+   "tangible(cases)",
+   "locates_customers(a,s,cases)",
+   "made(k,s,a)",
+   "covers(k,cases)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "starts(k,20230301)",
+   "markets(s,cases)"
+  ],
+  "first": [],
+  "second": [
+   "may_use_goodwill(s,cases)"
+  ],
+  "lacks": "Second record: the English does not say whether the Lumo mark is registered, so no mark fact stated (only goodwill). Also supplier_of(s,cases) is a second question; only agency_contract asked.",
+  "members": [
+   "Customer: cz",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c06",
+  "ask": "agency_contract(k,s,a)",
+  "both": [
+   "tangible(cases)",
+   "locates_customers(a,s,cases)",
+   "made(k,s,a)",
+   "covers(k,cases)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "starts(k,20230301)",
+   "markets(s,cases)",
+   "may_use_goodwill(s,cases)"
+  ],
+  "first": [
+   "may_use_registered_mark(s,cases)"
+  ],
+  "second": [
+   "may_use_unregistered_mark(s,cases)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c07",
+  "ask": "agency_contract(k,s,a)",
+  "both": [
+   "tangible(bikes)",
+   "manufactures(s,bikes)",
+   "made(k,s,a)",
+   "covers(k,bikes)"
+  ],
+  "first": [
+   "starts(k,20230101)"
+  ],
+  "second": [
+   "locates_customers(a,s,bikes)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "for_consideration(k)"
+  ],
+  "lacks": "Only agency_contract asked; commercial_agent(a) is the other question. First record: A's role as buyer-reseller has no vocabulary; I stated only that S and A made a contract about bikes.",
+  "members": [
+   "Customer: cz",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c08",
+  "ask_first": "statutory_notice(k,20200831,?)",
+  "ask_second": "statutory_notice(k,20200901,?)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "after(20200301,six_months,20200901)",
+   "notice(n1,k,s,a)",
+   "in_writing(n1)"
+  ],
+  "first": [
+   "given_on(n1,20200831)"
+  ],
+  "second": [
+   "given_on(n1,20200901)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c09",
+  "ask_first": "statutory_notice(k,20210228,?)",
+  "ask_second": "statutory_notice(k,20210301,?)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "after(20200301,six_months,20200901)",
+   "notice(n1,k,s,a)",
+   "in_writing(n1)"
+  ],
+  "first": [
+   "given_on(n1,20210228)"
+  ],
+  "second": [
+   "given_on(n1,20210301)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c10",
+  "ask_first": "statutory_notice(k,20230228,?)",
+  "ask_second": "statutory_notice(k,20230301,?)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "after(20200301,six_months,20200901)",
+   "notice(n1,k,s,a)",
+   "in_writing(n1)"
+  ],
+  "first": [
+   "given_on(n1,20230228)"
+  ],
+  "second": [
+   "given_on(n1,20230301)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c11",
+  "ask_first": "statutory_notice(k,20240229,?)",
+  "ask_second": "statutory_notice(k,20240301,?)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "after(20200301,six_months,20200901)",
+   "notice(n1,k,s,a)",
+   "in_writing(n1)"
+  ],
+  "first": [
+   "given_on(n1,20240229)"
+  ],
+  "second": [
+   "given_on(n1,20240301)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c12",
+  "ask_first": "statutory_notice(k,20250228,?)",
+  "ask_second": "statutory_notice(k,20250301,?)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "after(20200301,six_months,20200901)",
+   "notice(n1,k,s,a)",
+   "in_writing(n1)"
+  ],
+  "first": [
+   "given_on(n1,20250228)"
+  ],
+  "second": [
+   "given_on(n1,20250301)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c13",
+  "ask_first": "statutory_notice(k,20250301,?)",
+  "ask_second": "statutory_notice(k,20310301,?)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "after(20200301,six_months,20200901)",
+   "notice(n1,k,s,a)",
+   "in_writing(n1)"
+  ],
+  "first": [
+   "given_on(n1,20250301)"
+  ],
+  "second": [
+   "given_on(n1,20310301)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c14",
+  "ask": "too_short(n1)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20210601)",
+   "after(20210601,six_months,20211201)",
+   "after(20210610,two_weeks,20210624)",
+   "after(20210610,one_month,20210710)",
+   "after(20210610,two_months,20210810)",
+   "after(20210610,three_months,20210910)",
+   "after(20210610,four_months,20211010)",
+   "after(20210610,five_months,20211110)",
+   "after(20210610,six_months,20211210)",
+   "notice(n1,k,s,a)",
+   "given_on(n1,20210610)",
+   "in_writing(n1)"
+  ],
+  "first": [
+   "states_end(n1,20210624)"
+  ],
+  "second": [
+   "states_end(n1,20210623)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c15",
+  "ask_first": "lawful_notice(n1)",
+  "ask_second": "lawful_notice(n2)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20190101)",
+   "after(20190101,six_months,20190701)",
+   "after(20210115,two_weeks,20210129)",
+   "after(20210115,one_month,20210215)",
+   "after(20210115,two_months,20210315)",
+   "after(20210115,three_months,20210415)",
+   "after(20210115,four_months,20210515)",
+   "after(20210115,five_months,20210615)",
+   "after(20210115,six_months,20210715)"
+  ],
+  "first": [
+   "notice(n1,k,s,a)",
+   "given_on(n1,20210115)",
+   "states_end(n1,20210415)"
+  ],
+  "second": [
+   "notice(n1,k,s,a)",
+   "given_on(n1,20210115)",
+   "states_end(n1,20210415)",
+   "notice(n2,k,s,a)",
+   "given_on(n2,20210115)",
+   "in_writing(n2)",
+   "states_end(n2,20210415)"
+  ],
+  "lacks": "Notice states a period (3 months), not a day; I wrote the day it implies (20210415).",
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c16",
+  "ask": "lawful_notice(n1)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20190101)",
+   "after(20190101,six_months,20190701)",
+   "after(20210115,two_weeks,20210129)",
+   "after(20210115,one_month,20210215)",
+   "after(20210115,two_months,20210315)",
+   "after(20210115,three_months,20210415)",
+   "after(20210115,four_months,20210515)",
+   "after(20210115,five_months,20210615)",
+   "after(20210115,six_months,20210715)",
+   "given_on(n1,20210115)",
+   "in_writing(n1)",
+   "states_end(n1,20210415)"
+  ],
+  "first": [
+   "notice(n1,k,a,nn)"
+  ],
+  "second": [
+   "notice(n1,k,a,s)"
+  ],
+  "lacks": "Notice states a period (3 months), not a day; I wrote the day it implies (20210415).",
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c17",
+  "ask_first": "statutory_notice(k,20220601,?)",
+  "ask_second": "statutory_notice(k,20230101,?)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200101)",
+   "after(20200101,six_months,20200701)",
+   "fixed_term(k,20210101)",
+   "extended_without_end(k,20210101)",
+   "notice(n1,k,s,a)",
+   "in_writing(n1)"
+  ],
+  "first": [
+   "given_on(n1,20220601)"
+  ],
+  "second": [
+   "given_on(n1,20230101)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c18",
+  "ask": "lawful_notice(n1)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "after(20200301,six_months,20200901)",
+   "after(20220115,two_weeks,20220129)",
+   "after(20220115,one_month,20220215)",
+   "after(20220115,two_months,20220315)",
+   "after(20220115,three_months,20220415)",
+   "after(20220115,four_months,20220515)",
+   "after(20220115,five_months,20220615)",
+   "after(20220115,six_months,20220715)",
+   "notice(n1,k,s,a)",
+   "given_on(n1,20220115)",
+   "in_writing(n1)",
+   "states_end(n1,20220415)"
+  ],
+  "first": [
+   "agreed_notice(k,agent,any_age,four_months)",
+   "agreed_notice(k,supplier,any_age,three_months)"
+  ],
+  "second": [
+   "agreed_notice(k,agent,any_age,three_months)",
+   "agreed_notice(k,supplier,any_age,three_months)"
+  ],
+  "lacks": "Notice states a period, not a day; I wrote the day it implies.",
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c19",
+  "ask": "lawful_notice(n1)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "after(20200301,six_months,20200901)",
+   "after(20220115,two_weeks,20220129)",
+   "after(20220115,one_month,20220215)",
+   "after(20220115,two_months,20220315)",
+   "after(20220115,three_months,20220415)",
+   "after(20220115,four_months,20220515)",
+   "after(20220115,five_months,20220615)",
+   "after(20220115,six_months,20220715)",
+   "notice(n1,k,s,a)",
+   "given_on(n1,20220115)",
+   "in_writing(n1)",
+   "states_end(n1,20220615)"
+  ],
+  "first": [
+   "agreed_notice(k,agent,any_age,four_months)",
+   "agreed_notice(k,supplier,any_age,five_months)"
+  ],
+  "second": [
+   "agreed_notice(k,agent,any_age,five_months)",
+   "agreed_notice(k,supplier,any_age,five_months)"
+  ],
+  "lacks": "Notice states a period, not a day; I wrote the day it implies.",
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c20",
+  "ask": "too_short(n1)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "after(20200301,six_months,20200901)",
+   "notice(n1,k,s,a)",
+   "in_writing(n1)"
+  ],
+  "first": [
+   "after(20210220,two_weeks,20210306)",
+   "after(20210220,one_month,20210320)",
+   "after(20210220,two_months,20210420)",
+   "after(20210220,three_months,20210520)",
+   "after(20210220,four_months,20210620)",
+   "after(20210220,five_months,20210720)",
+   "after(20210220,six_months,20210820)",
+   "given_on(n1,20210220)",
+   "states_end(n1,20210320)"
+  ],
+  "second": [
+   "after(20210301,two_weeks,20210315)",
+   "after(20210301,one_month,20210401)",
+   "after(20210301,two_months,20210501)",
+   "after(20210301,three_months,20210601)",
+   "after(20210301,four_months,20210701)",
+   "after(20210301,five_months,20210801)",
+   "after(20210301,six_months,20210901)",
+   "given_on(n1,20210301)",
+   "states_end(n1,20210401)"
+  ],
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c21",
+  "ask": "notice_pay(k,?,20240901)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "agreed_notice(k,agent,any_age,two_months)",
+   "agreed_notice(k,supplier,any_age,two_months)",
+   "after(20240701,two_weeks,20240715)",
+   "after(20240701,one_month,20240801)",
+   "after(20240701,two_months,20240901)",
+   "after(20240701,three_months,20241001)",
+   "after(20240701,four_months,20241101)",
+   "after(20240701,five_months,20241201)",
+   "after(20240701,six_months,20250101)",
+   "notice(n1,k,s,a)",
+   "given_on(n1,20240701)",
+   "in_writing(n1)",
+   "states_end(n1,20240901)",
+   "stop_order(k,s,20240701)",
+   "average_profit(k,last_half_year,month,2500)"
+  ],
+  "first": [
+   "starts(k,20240101)",
+   "after(20240101,six_months,20240701)"
+  ],
+  "second": [
+   "starts(k,20230101)",
+   "after(20230101,six_months,20230701)"
+  ],
+  "lacks": "Average profit of the last 4 months (3000) has no window in the vocabulary; only the 6-month average (last_half_year) stated. Notice 'ending 31 August' written as 20240901 (first day not in force).",
+  "members": [
+   "Day: 20240901",
+   "Amount: 0",
+   "Amount: 2500",
+   "Amount: 5000",
+   "Amount: 7500",
+   "Customer: cz",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c22",
+  "ask": "notice_pay(k,?,20241101)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20210101)",
+   "agreed_notice(k,agent,any_age,four_months)",
+   "agreed_notice(k,supplier,any_age,four_months)",
+   "after(20210101,six_months,20210701)",
+   "after(20240701,two_weeks,20240715)",
+   "after(20240701,one_month,20240801)",
+   "after(20240701,two_months,20240901)",
+   "after(20240701,three_months,20241001)",
+   "after(20240701,four_months,20241101)",
+   "after(20240701,five_months,20241201)",
+   "after(20240701,six_months,20250101)",
+   "notice(n1,k,s,a)",
+   "given_on(n1,20240701)",
+   "in_writing(n1)",
+   "states_end(n1,20241101)",
+   "stop_order(k,s,20240701)",
+   "average_profit(k,last_half_year,month,2000)",
+   "average_profit(k,second_half_of_term,month,3000)"
+  ],
+  "first": [],
+  "second": [],
+  "lacks": "Second record: first-12-months average (9000) has no window in the vocabulary. Notice 'ending 31 October' written as 20241101.",
+  "members": [
+   "Day: 20241101",
+   "Amount: 0",
+   "Amount: 2000",
+   "Amount: 3000",
+   "Amount: 8000",
+   "Amount: 12000",
+   "Customer: cz",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c23",
+  "ask": "notice_pay(k,?,20210501)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20190101)",
+   "after(20190101,six_months,20190701)",
+   "after(20210201,two_weeks,20210215)",
+   "after(20210201,one_month,20210301)",
+   "after(20210201,two_months,20210401)",
+   "after(20210201,three_months,20210501)",
+   "after(20210201,four_months,20210601)",
+   "after(20210201,five_months,20210701)",
+   "after(20210201,six_months,20210801)",
+   "notice(n1,k,a,s)",
+   "given_on(n1,20210201)",
+   "in_writing(n1)",
+   "states_end(n1,20210501)",
+   "average_profit(k,last_half_year,month,2000)"
+  ],
+  "first": [
+   "stop_order(k,s,20210201)"
+  ],
+  "second": [],
+  "lacks": "Second record: 'A decided on A's own to stop acting' has no vocabulary (no stop order by S stated). Notice 'ending 30 April' written as 20210501.",
+  "members": [
+   "Day: 20210501",
+   "Amount: 0",
+   "Amount: 2000",
+   "Amount: 4000",
+   "Amount: 6000",
+   "Amount: 8000",
+   "Customer: cz",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c24",
+  "ask": "notice_pay(k,?,20210501)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20190101)",
+   "after(20190101,six_months,20190701)",
+   "after(20210201,two_weeks,20210215)",
+   "after(20210201,one_month,20210301)",
+   "after(20210201,two_months,20210401)",
+   "after(20210201,three_months,20210501)",
+   "after(20210201,four_months,20210601)",
+   "after(20210201,five_months,20210701)",
+   "after(20210201,six_months,20210801)",
+   "notice(n1,k,s,a)",
+   "given_on(n1,20210201)",
+   "in_writing(n1)",
+   "states_end(n1,20210501)",
+   "average_profit(k,last_half_year,month,2000)"
+  ],
+  "first": [
+   "stop_order(k,s,20210301)",
+   "after(20210301,two_months,20210501)"
+  ],
+  "second": [
+   "stop_order(k,s,20210201)"
+  ],
+  "lacks": "Notice 'ending 30 April' written as 20210501. That A stopped on that day is not stated.",
+  "members": [
+   "Day: 20210501",
+   "Amount: 0",
+   "Amount: 2000",
+   "Amount: 4000",
+   "Amount: 6000",
+   "Amount: 8000",
+   "Customer: cz",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c25",
+  "ask": "compensation_right(a,k,20210401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)"
+  ],
+  "first": [
+   "ended_otherwise(k,s,20210302)"
+  ],
+  "second": [
+   "ended_otherwise(k,s,20210227)"
+  ],
+  "lacks": "The date the proper notice was given is not stated, so the ending is recorded with ended_otherwise by S (not a notice).",
+  "members": [
+   "Day: 20210401",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c26",
+  "ask": "compensation_right(a1,k1,20230401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k1,s,a1)",
+   "covers(k1,goods1)",
+   "locates_customers(a1,s,goods1)",
+   "for_consideration(k1)",
+   "continuing_authority(k1)",
+   "to_find_new_customers(k1)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "ended_otherwise(k1,s,20230301)",
+   "made(k2,s,a2)",
+   "new_customer(k2,nn)",
+   "effective_cause(k2,nn)",
+   "fruits_after_end(k2,nn)"
+  ],
+  "first": [],
+  "second": [
+   "new_customer(k1,mm)",
+   "effective_cause(k1,mm)",
+   "fruits_after_end(k1,mm)"
+  ],
+  "lacks": "The date the proper notice was given is not stated, so the ending is recorded with ended_otherwise by S (not a notice).",
+  "members": [
+   "Day: 20230401",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c27",
+  "ask": "compensation_right(a,k,20230401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "ended_otherwise(k,s,20230301)",
+   "new_customer(k,n1)",
+   "new_customer(k,n2)",
+   "effective_cause(k,n1)",
+   "effective_cause(k,n2)",
+   "no fruits_after_end(k,n1)"
+  ],
+  "first": [
+   "fruits_after_end(k,n2)"
+  ],
+  "second": [
+   "no fruits_after_end(k,n2)"
+  ],
+  "lacks": "The date the proper notice was given is not stated, so the ending is recorded with ended_otherwise by S (not a notice).",
+  "members": [
+   "Day: 20230401",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c28",
+  "ask": "compensation_right(a,k,20230401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)"
+  ],
+  "first": [
+   "cancelled_for_breach(k,a,20230301)",
+   "lawful_cancellation(k,a)"
+  ],
+  "second": [
+   "cancelled_for_breach(k,s,20230301)",
+   "lawful_cancellation(k,s)"
+  ],
+  "members": [
+   "Day: 20230401",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c29",
+  "ask": "compensation_right(a,k,20230401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)"
+  ],
+  "first": [
+   "cancelled_for_breach(k,s,20230301)",
+   "no lawful_cancellation(k,s)"
+  ],
+  "second": [
+   "cancelled_for_breach(k,s,20230301)",
+   "lawful_cancellation(k,s)"
+  ],
+  "members": [
+   "Day: 20230401",
+   "Notice: nz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c30",
+  "ask": "compensation_right(a,k,20230401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)",
+   "after(20221201,two_weeks,20221215)",
+   "after(20221201,one_month,20230101)",
+   "after(20221201,two_months,20230201)",
+   "after(20221201,three_months,20230301)",
+   "after(20221201,four_months,20230401)",
+   "after(20221201,five_months,20230501)",
+   "after(20221201,six_months,20230601)",
+   "notice(n1,k,s,a)",
+   "given_on(n1,20221201)",
+   "in_writing(n1)",
+   "states_end(n1,20230301)",
+   "reasonable_time(n1)"
+  ],
+  "first": [],
+  "second": [],
+  "lacks": "A's repeated breaches and the lawyer's letter (second record) cannot be stated; no cancellation is stated.",
+  "members": [
+   "Day: 20230401",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c31",
+  "ask": "compensation_right(a,k,20230401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)",
+   "after(20221201,two_weeks,20221215)",
+   "after(20221201,one_month,20230101)",
+   "after(20221201,two_months,20230201)",
+   "after(20221201,three_months,20230301)",
+   "after(20221201,four_months,20230401)",
+   "after(20221201,five_months,20230501)",
+   "after(20221201,six_months,20230601)",
+   "notice(n1,k,s,a)",
+   "given_on(n1,20221201)",
+   "in_writing(n1)",
+   "states_end(n1,20230301)",
+   "reasonable_time(n1)"
+  ],
+  "first": [],
+  "second": [
+   "stop_order(k,s,20221201)"
+  ],
+  "lacks": "That S paid the notice fees (second record) cannot be stated.",
+  "members": [
+   "Day: 20230401",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ },
+ {
+  "id": "c32",
+  "ask": "compensation_right(a,k,20231001)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)",
+   "after(20221201,two_weeks,20221215)",
+   "after(20221201,one_month,20230101)",
+   "after(20221201,two_months,20230201)",
+   "after(20221201,three_months,20230301)",
+   "after(20221201,four_months,20230401)",
+   "after(20221201,five_months,20230501)",
+   "after(20221201,six_months,20230601)",
+   "notice(n1,k,s,a)",
+   "given_on(n1,20221201)",
+   "in_writing(n1)",
+   "states_end(n1,20230301)",
+   "reasonable_time(n1)"
+  ],
+  "first": [],
+  "second": [
+   "reduction_just(k)",
+   "court_compensation_sum(k,0)",
+   "court_compensation_day(k,20230901)"
+  ],
+  "lacks": "compensation_right is before the court's reduction, and no profit amounts are given, so the court finding may not show in this question.",
+  "members": [
+   "Day: 20231001",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c33",
+  "ask": "compensation(k,?,20210201)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)",
+   "excess_profit(k,cu,last_three_years,1000)"
+  ],
+  "first": [
+   "starts(k,20100101)",
+   "ended_otherwise(k,s,20210101)"
+  ],
+  "second": [
+   "starts(k,20090101)",
+   "ended_otherwise(k,s,20210101)"
+  ],
+  "lacks": "The date the proper notice was given is not stated, so the ending is recorded with ended_otherwise by S (not a notice). Plural 'new customers' stated as one customer.",
+  "members": [
+   "Day: 20210201",
+   "Amount: 0",
+   "Amount: 1000",
+   "Amount: 2000",
+   "Amount: 3000",
+   "Amount: 4000",
+   "Amount: 5000",
+   "Amount: 6000",
+   "Amount: 7000",
+   "Amount: 8000",
+   "Amount: 9000",
+   "Amount: 10000",
+   "Amount: 11000",
+   "Amount: 12000",
+   "Notice: nz",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c34",
+  "ask": "compensation(k,?,20210201)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)",
+   "excess_profit(k,cu,last_three_years,1000)"
+  ],
+  "first": [
+   "starts(k,20090101)",
+   "ended_otherwise(k,s,20210101)"
+  ],
+  "second": [
+   "starts(k,20080101)",
+   "ended_otherwise(k,s,20210101)"
+  ],
+  "lacks": "The date the proper notice was given is not stated, so the ending is recorded with ended_otherwise by S (not a notice). Plural 'new customers' stated as one customer.",
+  "members": [
+   "Day: 20210201",
+   "Amount: 0",
+   "Amount: 1000",
+   "Amount: 2000",
+   "Amount: 3000",
+   "Amount: 4000",
+   "Amount: 5000",
+   "Amount: 6000",
+   "Amount: 7000",
+   "Amount: 8000",
+   "Amount: 9000",
+   "Amount: 10000",
+   "Amount: 11000",
+   "Amount: 12000",
+   "Notice: nz",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c35",
+  "ask": "compensation(k,?,20230401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)",
+   "starts(k,20190301)",
+   "ended_otherwise(k,s,20230301)",
+   "excess_profit(k,cu,last_three_years,2000)"
+  ],
+  "first": [],
+  "second": [],
+  "lacks": "The date the proper notice was given is not stated, so the ending is recorded with ended_otherwise by S (not a notice). First-year profit (1000 first record, 9000 second) has no window (only last_three_years / whole_term averages), so not stated.",
+  "members": [
+   "Day: 20230401",
+   "Amount: 0",
+   "Amount: 1000",
+   "Amount: 2000",
+   "Amount: 3000",
+   "Amount: 4000",
+   "Amount: 5000",
+   "Amount: 6000",
+   "Amount: 7000",
+   "Amount: 8000",
+   "Amount: 9000",
+   "Amount: 10000",
+   "Amount: 11000",
+   "Amount: 12000",
+   "Notice: nz",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c36",
+  "ask": "compensation(k,?,20230401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "ended_otherwise(k,s,20230301)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)",
+   "excess_profit(k,cu,last_three_years,2000)",
+   "existing_customer(k,oc)"
+  ],
+  "first": [
+   "no significant_growth(k,oc)"
+  ],
+  "second": [
+   "significant_growth(k,oc)",
+   "effective_cause(k,oc)",
+   "fruits_after_end(k,oc)",
+   "excess_profit(k,oc,last_three_years,1000)"
+  ],
+  "lacks": "The date the proper notice was given is not stated, so the ending is recorded with ended_otherwise by S (not a notice). Old customers stated as one customer oc; the non-growing 2000 in the second record cannot be separated.",
+  "members": [
+   "Day: 20230401",
+   "Amount: 0",
+   "Amount: 1000",
+   "Amount: 2000",
+   "Amount: 3000",
+   "Amount: 4000",
+   "Amount: 5000",
+   "Amount: 6000",
+   "Amount: 7000",
+   "Amount: 8000",
+   "Amount: 9000",
+   "Amount: 10000",
+   "Amount: 11000",
+   "Amount: 12000",
+   "Notice: nz",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c37",
+  "ask": "compensation(k,?,20230401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20200301)",
+   "ended_otherwise(k,s,20230301)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)",
+   "excess_profit(k,cu,last_three_years,2000)",
+   "existing_customer(k,oc)",
+   "existing_customer(k,pc)",
+   "significant_growth(k,oc)",
+   "no effective_cause(k,oc)",
+   "no significant_growth(k,pc)"
+  ],
+  "first": [
+   "excess_profit(k,oc,last_three_years,1000)"
+  ],
+  "second": [
+   "excess_profit(k,oc,last_three_years,2000)"
+  ],
+  "lacks": "The date the proper notice was given is not stated, so the ending is recorded with ended_otherwise by S (not a notice).",
+  "members": [
+   "Day: 20230401",
+   "Amount: 0",
+   "Amount: 1000",
+   "Amount: 2000",
+   "Amount: 3000",
+   "Amount: 4000",
+   "Amount: 5000",
+   "Amount: 6000",
+   "Amount: 7000",
+   "Amount: 8000",
+   "Amount: 9000",
+   "Amount: 10000",
+   "Amount: 11000",
+   "Amount: 12000",
+   "Notice: nz",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c38",
+  "ask": "compensation(k,?,20230401)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)",
+   "excess_profit(k,cu,last_three_years,2000)",
+   "excess_profit(k,cu,whole_term,2000)",
+   "starts(k,20200301)"
+  ],
+  "first": [
+   "ended_otherwise(k,s,20220901)"
+  ],
+  "second": [
+   "ended_otherwise(k,s,20230301)"
+  ],
+  "lacks": "The date the proper notice was given is not stated, so the ending is recorded with ended_otherwise by S (not a notice).",
+  "members": [
+   "Day: 20230401",
+   "Amount: 0",
+   "Amount: 1000",
+   "Amount: 2000",
+   "Amount: 3000",
+   "Amount: 4000",
+   "Amount: 5000",
+   "Amount: 6000",
+   "Amount: 7000",
+   "Amount: 8000",
+   "Amount: 9000",
+   "Amount: 10000",
+   "Amount: 11000",
+   "Amount: 12000",
+   "Notice: nz",
+   "Term: tz"
+  ]
+ },
+ {
+  "id": "c39",
+  "ask": "compensation(k,?,20210201)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "new_customer(k,cu)",
+   "effective_cause(k,cu)",
+   "fruits_after_end(k,cu)",
+   "excess_profit(k,cu,last_three_years,1000)",
+   "starts(k,20070101)",
+   "ended_otherwise(k,s,20210101)",
+   "term_of(tm,k)",
+   "departs_from_law(tm)"
+  ],
+  "first": [
+   "no favours_agent(tm)"
+  ],
+  "second": [
+   "favours_agent(tm)"
+  ],
+  "lacks": "The date the proper notice was given is not stated, so the ending is recorded with ended_otherwise by S (not a notice). The cap (6 / 15 months' profit) cannot be stated; only that the term departs from the law and (second) favours/(first) does not favour A, as a reading of the cap.",
+  "members": [
+   "Day: 20210201",
+   "Amount: 0",
+   "Amount: 1000",
+   "Amount: 2000",
+   "Amount: 3000",
+   "Amount: 4000",
+   "Amount: 5000",
+   "Amount: 6000",
+   "Amount: 7000",
+   "Amount: 8000",
+   "Amount: 9000",
+   "Amount: 10000",
+   "Amount: 11000",
+   "Amount: 12000",
+   "Notice: nz"
+  ]
+ },
+ {
+  "id": "c40",
+  "ask": "lawful_notice(n1)",
+  "both": [
+   "tangible(goods1)",
+   "made(k,s,a)",
+   "covers(k,goods1)",
+   "locates_customers(a,s,goods1)",
+   "for_consideration(k)",
+   "continuing_authority(k)",
+   "to_find_new_customers(k)",
+   "manufactures(s,goods1)",
+   "starts(k,20210101)",
+   "after(20210101,six_months,20210701)",
+   "after(20230115,two_weeks,20230129)",
+   "after(20230115,one_month,20230215)",
+   "after(20230115,two_months,20230315)",
+   "after(20230115,three_months,20230415)",
+   "after(20230115,four_months,20230515)",
+   "after(20230115,five_months,20230615)",
+   "after(20230115,six_months,20230715)",
+   "notice(n1,k,s,a)",
+   "given_on(n1,20230115)",
+   "in_writing(n1)"
+  ],
+  "first": [
+   "agreed_notice(k,agent,any_age,two_months)",
+   "agreed_notice(k,supplier,any_age,two_months)",
+   "states_end(n1,20230315)"
+  ],
+  "second": [
+   "agreed_notice(k,agent,any_age,four_months)",
+   "agreed_notice(k,supplier,any_age,four_months)",
+   "states_end(n1,20230515)"
+  ],
+  "lacks": "Notice states a period, not a day; I wrote the day it implies.",
+  "members": [
+   "Customer: cz",
+   "Term: tz",
+   "Amount: 0"
+  ]
+ }
+]

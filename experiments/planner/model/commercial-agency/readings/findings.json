@@ -1,0 +1,337 @@
+[
+ {
+  "version": "without-guide",
+  "section": "4(c)(1)-(2)",
+  "class": "FAULT",
+  "facts": "Open contract in its 4th year. The supplier gives a too short written notice on 20220601, then a proper one on 20220801 for 20221201. Stop order on 20220901. Average profit 500 a month.",
+  "got": "The contract is in force until 20221201 (without-guide itself says so), but pay is 500 (one month), the agent need not stop on 20221101, and the supplier may not order a stop then. with-guide, with the order linked to the second notice, gives 1500.",
+  "text_requires": "Pay for the time for which the agent stops acting, up to the end brought about by the valid notice: three months, 1500. Notes reading 9 states the rule used (4(c) uses the first notice to run out) but does not warn that a defective notice that ended nothing cuts the pay.",
+  "rule": "notice_runs_out",
+  "runs": [
+   {
+    "record": "without-guide/two_notices.parts",
+    "query": "notice_pay(main,1500,20221201)"
+   }
+  ]
+ },
+ {
+  "version": "without-guide",
+  "section": "4(c)(1)",
+  "class": "FAULT",
+  "facts": "A too short notice of 20200601 had no effect and the parties went on. On 20220801 the agent gives a proper four-month notice and the supplier orders an immediate stop.",
+  "got": "may_order_stop never, owes_notice_pay never. with-guide: always for both.",
+  "text_requires": "After the notice of 2022 the supplier may order a stop and must pay. The old notice, which ended nothing, is irrelevant. Same cause as the previous finding: notice_runs_out is one day for the whole life of the contract. Reading 9 does not state this effect.",
+  "rule": "notice_runs_out",
+  "runs": [
+   {
+    "record": "without-guide/stale_notice.parts",
+    "query": "owes_notice_pay(Sela,main,20220901)"
+   }
+  ]
+ },
+ {
+  "version": "without-guide",
+  "section": "4(a), 4(d)",
+  "class": "FAULT",
+  "facts": "Contract open-ended from 20190101. In March 2022 the parties agree that it will end on 20240101.",
+  "got": "On 20210601 the contract is not unlimited and the agent may not end it by notice: the input fixed_term has no date of agreement. The mirror case (record end_fixed_after_open_extension: open-ended extension, later a fixed end) says notice is still allowed in 2023. with-guide, whose terms are dated, is right in both.",
+  "text_requires": "In 2021 no end had been set, so either party could end by notice. After a fixed end was agreed the contract is no longer for an unlimited period.",
+  "rule": "unlimited",
+  "runs": [
+   {
+    "record": "without-guide/end_fixed_later.parts",
+    "query": "may_end_by_notice(Agam,main,20210601)"
+   }
+  ]
+ },
+ {
+  "version": "without-guide",
+  "section": "4(c)(1)",
+  "class": "FAULT",
+  "facts": "Notice pay of 1200 was due for a stop order on 20220801 and was paid in full on 20221201.",
+  "got": "owes_notice_pay is always on 20230101 and on every later day. without-guide has no input for payment and the notes do not list this as a limit. Minor: no wrong sum follows.",
+  "text_requires": "The duty is to pay; once paid the supplier no longer owes it.",
+  "rule": "owes_notice_pay",
+  "runs": [
+   {
+    "record": "without-guide/paid_then_raised.parts",
+    "query": "owes_notice_pay(Sela,main,20230101)"
+   }
+  ]
+ },
+ {
+  "version": "with-guide",
+  "section": "4(c)(1)",
+  "class": "FAULT",
+  "facts": "On 20220801 the agent gives a written notice that he is ending the contract but names no day (so notice_ends has no row). The supplier orders a stop the same day.",
+  "got": "proper_notice never, may_order_stop never, contract still in force on 20230601, calendar_gap never (no warning). without-guide counts the notice to the shortest lawful end, 20221201, and says so in its notes.",
+  "text_requires": "4(a) asks for writing, reasonable time and a least period, not for a named day; and once a party has given notice the supplier may order a stop. The notes never say that a notice without a day has no effect.",
+  "rule": "ending_act; period_candidate",
+  "runs": [
+   {
+    "record": "with-guide/no_day.parts",
+    "query": "may_order_stop(Sela,n1,20220801)"
+   }
+  ]
+ },
+ {
+  "version": "with-guide",
+  "section": "4(c)(2)",
+  "class": "FAULT",
+  "facts": "Notice pay by the formula, 1200, paid in full on 20221201. On 20230601 the court, for special reasons, sets 1500.",
+  "got": "notice_pay_amount is 1500 but owes_notice_pay is never on 20230701. The notes exclude part payments, but not this case.",
+  "text_requires": "The court may set a different sum, also a higher one, so 300 is still owed.",
+  "rule": "notice_pay_settled",
+  "runs": [
+   {
+    "record": "with-guide/paid_then_raised.parts",
+    "query": "owes_notice_pay(Sela,Agam,n1,20230701)"
+   }
+  ]
+ },
+ {
+  "version": "both",
+  "section": "9 with 4(a), 6",
+  "class": "FAULT",
+  "facts": "The Law is published 20200101 and begins 20200301. The contract began 20190101 and ended 20190301. Question about a notice on 20190201 and about an unfavourable term.",
+  "got": "Both books state a statutory least notice of two weeks for 20190201, and both call the term void under section 6. Minor: their conclusions on notices, stop orders and compensation do respect commencement. with-guide notes say commencement is used in each conclusion about notice.",
+  "text_requires": "Before commencement the Law sets no least period and voids no term.",
+  "rule": "without-guide: minimum_notice, statutory_notice, term_void; with-guide: required_notice, statutory_notice, void_term",
+  "runs": [
+   {
+    "record": "without-guide/pre_law.parts",
+    "query": "minimum_notice(main,agent,20190201,two_weeks)"
+   },
+   {
+    "record": "with-guide/pre_law.parts",
+    "query": "required_notice(Agam,main,20190201,two_weeks)"
+   }
+  ]
+ },
+ {
+  "version": "with-guide",
+  "section": "5(d)",
+  "class": "DECLARED",
+  "facts": "Formula sum 400 is missing from the roster Money. The court, reducing, is recorded with 900.",
+  "got": "compensation_amount 900 always. With 400 in the roster (record court_above) the 900 is ignored. without-guide ignores it in the record court_above.",
+  "text_requires": "The court may only reduce the sum or refuse it.",
+  "rule": "not_lower",
+  "runs": [
+   {
+    "record": "with-guide/court_above_missing.parts",
+    "query": "compensation_amount(main,900,20231101)"
+   }
+  ]
+ },
+ {
+  "version": "with-guide",
+  "section": "4(c)(2)",
+  "class": "READING",
+  "facts": "Notice 20220801 for 20230101, stop order 20221001. The agent earned 3600 in April to September and nothing after.",
+  "got": "Average 600, taken over the half year before the stop order; with-guide itself says the contract ends on 20230101. without-guide prescribes the half year before the notice runs out (average 300, pay 900). Both notes mention the choice. without-guide is closer to the words.",
+  "text_requires": "The half year that preceded the end of the agency contract. The day of the stop is only a purposive reading.",
+  "rule": "notice_pay_from",
+  "runs": [
+   {
+    "record": "with-guide/window.parts",
+    "query": "average_for_notice_pay(n1,600)"
+   }
+  ]
+ },
+ {
+  "version": "both",
+  "section": "4(c)(2)",
+  "class": "READING",
+  "facts": "Four-month notice with an immediate stop on 20220801. On 20220901 the supplier lawfully cancels for the agent's breach.",
+  "got": "Both give pay for the full four months (1200), not one month (300), though both say the contract ended on 20220901. Neither notes mention it.",
+  "text_requires": "(c)(2) says the notice period times the average (1200); (c)(1) says pay for the time the agent stops acting for the supplier, which could end with the contract (300).",
+  "rule": "without-guide: paid_period; with-guide: stopped_span",
+  "runs": [
+   {
+    "record": "without-guide/cancel_mid.parts",
+    "query": "notice_pay(main,1200,20230101)"
+   },
+   {
+    "record": "with-guide/cancel_mid.parts",
+    "query": "notice_pay_amount(n1,1200,20230101)"
+   }
+  ]
+ },
+ {
+  "version": "without-guide",
+  "section": "4(c)(1)",
+  "class": "READING",
+  "facts": "The supplier gives oral notice and orders an immediate stop.",
+  "got": "No power to order and no pay. with-guide: power and pay, with the choice explained. without-guide notes do not mention oral notice.",
+  "text_requires": "(c)(1) speaks of an advance notice without repeating the condition of writing. without-guide lets a supplier avoid notice pay by not writing.",
+  "rule": "notice_from",
+  "runs": [
+   {
+    "record": "without-guide/oral.parts",
+    "query": "owes_notice_pay(Sela,main,20220901)"
+   }
+  ]
+ },
+ {
+  "version": "both",
+  "section": "4(c)",
+  "class": "READING",
+  "facts": "The agent gives one month where four are due, and the supplier orders an immediate stop.",
+  "got": "without-guide pays to the least lawful end (1200), with-guide to the day the agent named (300). Both notes state their choice.",
+  "text_requires": "The text does not say what a short notice does.",
+  "rule": "without-guide: notice_until; with-guide: period_candidate",
+  "runs": [
+   {
+    "record": "without-guide/agent_short.parts",
+    "query": "notice_pay(main,1200,20230101)"
+   },
+   {
+    "record": "with-guide/agent_short.parts",
+    "query": "notice_pay_amount(n1,300,20230101)"
+   }
+  ]
+ },
+ {
+  "version": "without-guide",
+  "section": "4(b)",
+  "class": "TRAP",
+  "facts": "A supplier notice of eight months was agreed (other_a), but the row length_of(other_a,month,8) is forgotten. The supplier gives four months.",
+  "got": "The notice is lawful and ends the contract; the check calendar_missing says never. In with-guide a missing row for the agreed length makes calendar_gap true and the notice not proper.",
+  "text_requires": "The agreed eight months bind the supplier.",
+  "rule": "least_period; earliest_end",
+  "runs": [
+   {
+    "record": "without-guide/length_omitted.parts",
+    "query": "lawful_notice(n1)"
+   }
+  ]
+ },
+ {
+  "version": "both",
+  "section": "9",
+  "class": "TRAP",
+  "facts": "The publication day is recorded but the row for sixty days after it is forgotten.",
+  "got": "without-guide: the Law never applies, even in 2023. with-guide: the Law applies even before publication. Neither book has a check for it; without-guide notes do ask for the row.",
+  "text_requires": "The Law applies from the sixtieth day after publication.",
+  "rule": "without-guide: law_applies; with-guide: before_commencement",
+  "runs": [
+   {
+    "record": "without-guide/no_sixty.parts",
+    "query": "law_applies(20230101)"
+   },
+   {
+    "record": "with-guide/no_sixty.parts",
+    "query": "may_give_notice(Agam,main,20190201)"
+   }
+  ]
+ },
+ {
+  "version": "both",
+  "section": "5(b)",
+  "class": "TRAP",
+  "facts": "All conditions of compensation are recorded, but no profit row.",
+  "got": "Both answer that the compensation is 0.",
+  "text_requires": "The sum is unknown, not zero.",
+  "rule": "without-guide: compensation_by_law; with-guide: average_monthly_excess",
+  "runs": [
+   {
+    "record": "without-guide/comp_no_profit.parts",
+    "query": "compensation(main,0,20230901)"
+   },
+   {
+    "record": "with-guide/comp_no_profit.parts",
+    "query": "compensation_amount(main,0,20230901)"
+   }
+  ]
+ },
+ {
+  "version": "with-guide",
+  "section": "4(a), 4(d)",
+  "class": "TRAP",
+  "facts": "A term fixes the end on 20240101, but its term_agreed row is forgotten.",
+  "got": "The contract counts as open-ended: notice is allowed in 2023 and it is in force in June 2024. without-guide needs one row for this and is right.",
+  "text_requires": "A fixed-term contract expires and cannot be ended by notice under 4(a).",
+  "rule": "agreed_by",
+  "runs": [
+   {
+    "record": "with-guide/term_date.parts",
+    "query": "may_give_notice(Agam,main,20230601)"
+   }
+  ]
+ },
+ {
+  "version": "with-guide",
+  "section": "4(d)",
+  "class": "TRAP",
+  "facts": "The original contract sets one year and provides that it then goes on without an end day. Both terms are dated on the day of signing.",
+  "got": "indefinite is always but in_force is never in 2021, and no notice may be given. Dating the second term on the old end day avoids it; the notes hint at this only by the word \"applies\". without-guide is right.",
+  "text_requires": "A contract that ended and was extended without a new end day is an open-ended one, in force.",
+  "rule": "last_duration; expired",
+  "runs": [
+   {
+    "record": "with-guide/renewal_clause.parts",
+    "query": "in_force(main,20210601)"
+   }
+  ]
+ },
+ {
+  "version": "with-guide",
+  "section": "5(c)",
+  "class": "TRAP",
+  "facts": "The supplier cancelled for the agent's breach; whether that was lawful is not recorded.",
+  "got": "Compensation is due, plainly. without-guide answers that it awaits the lawfulness.",
+  "text_requires": "Compensation depends on whether the cancellation was lawful.",
+  "rule": "barred_by_breach",
+  "runs": [
+   {
+    "record": "with-guide/lawful_omitted.parts",
+    "query": "entitled_to_compensation(Agam,main,20230901)"
+   }
+  ]
+ },
+ {
+  "version": "with-guide",
+  "section": "5(b)",
+  "class": "TRAP",
+  "facts": "Contract ended in its 5th year. Anniversaries 1, 4 and 5 are recorded, the 3rd is not.",
+  "got": "Entitled, but every sum is never, and calendar_gap_at_end says never. without-guide counts years itself and gives 400.",
+  "text_requires": "Four full years times the average: 400.",
+  "rule": "average_from; three_years",
+  "runs": [
+   {
+    "record": "with-guide/comp_no_third_anniversary.parts",
+    "query": "compensation_amount(main,400,20230901)"
+   }
+  ]
+ },
+ {
+  "version": "with-guide",
+  "section": "5(a)(3), 5(d)",
+  "class": "TRAP",
+  "facts": "The contract ended 20230601. The fruit is recorded on 20230901 (the notes ask for a day on or after the end). The court refuses compensation on 20230801.",
+  "got": "The refusal is ignored: 400 is due on 20230901. Without a refusal (record comp_full) there is also no right between the end and the day of the fruit. without-guide: 0 after the refusal.",
+  "text_requires": "The court may rule that no compensation be given; its decision does not lapse because evidence of fruit has a later date.",
+  "rule": "court_may_reduce; fruit_seen",
+  "runs": [
+   {
+    "record": "with-guide/denied_before_fruit.parts",
+    "query": "compensation_amount(main,400,20230901)"
+   }
+  ]
+ },
+ {
+  "version": "with-guide",
+  "section": "4(c)(1)",
+  "class": "TRAP",
+  "facts": "The agent's notice and then the supplier's own notice are both running when the supplier orders one stop. The order is recorded after each notice.",
+  "got": "Both 900 and 1200 are owed at once, although the contract ended by the agent's notice. without-guide: 900 once.",
+  "text_requires": "One stop, one payment.",
+  "rule": "owes_notice_pay",
+  "runs": [
+   {
+    "record": "with-guide/two_running.parts",
+    "query": "owes_notice_pay(Sela,Agam,n2,20230101)"
+   }
+  ]
+ }
+]

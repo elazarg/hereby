@@ -166,8 +166,8 @@ for a circle. So these two wait (`v37`, `v38`).
   before the cases are counted, and again after each repair.
 * **The tools did not scale at first.** The search for lost participants,
   the engine and our own evaluator all had to be changed or helped for a law
-  with 46 definitions, now 48. The engine is still too small for a few records,
-  and those are named when the cases are run. Printing the book in Hebrew takes
+  with 46 definitions, now 48. The engine was too small for a few records, and
+  has since been changed so that all of them fit. Printing the book in Hebrew takes
   a minute and a half. A third of that is one sentence, on when the State
   becomes the owner.
 

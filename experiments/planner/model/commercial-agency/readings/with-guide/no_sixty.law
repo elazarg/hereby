@@ -1,0 +1,27 @@
+type Person = Sela, Agam, Kol, Lev
+type Goods = pumps
+type Contract = main
+type Notice = n1, n2
+type Term = t1, t2, t3
+type Length = two_weeks, one_month, two_months, three_months, four_months, five_months, six_months, three_years, sixty_days, eight_months
+type Day = 20190101, 20190201, 20200101, 20210101, 20220101, 20230101, 20240101, 20250101
+type Money = 0, 100, 200, 300, 400, 500, 600, 900, 1000, 1200, 1500
+type Earning = 0, 3000, 3600, 6000, 18000
+type Span = 0, 30, 60, 90, 120
+yes tangible(pumps)
+yes makes(Sela,pumps)
+yes markets(Sela,pumps)
+yes works_locating_customers(Agam,Sela,pumps)
+yes contract_supplier(main,Sela)
+yes contract_agent(main,Agam)
+yes for_consideration(main)
+yes authority_is_continuing(main)
+yes authority_to_find_new_customers(main,pumps)
+yes began(main,20190101)
+yes anniversary(main,1,20200101)
+yes anniversary(main,2,20210101)
+yes anniversary(main,3,20220101)
+yes anniversary(main,4,20230101)
+yes anniversary(main,5,20240101)
+yes anniversary(main,6,20250101)
+yes law_published(20200101)

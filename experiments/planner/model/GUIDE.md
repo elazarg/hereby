@@ -30,11 +30,31 @@ give a wrong answer**.
   question only if one person really answers all of it at once.
 * **Do not take a conclusion of this law as an input.** If the law says what
   makes something so, define it.
-* `closed` means that what is not recorded did not happen. `open` means that
-  nobody knows. Choose for each input.
+* Decide for each input what a missing row means, as described
+  [below](#missing-facts).
 * `assume` states what the book takes for granted, such as one buyer
   per sale. It excludes records, so use it seldom and give the reason in
   a comment. Never use it to avoid a hard case.
+
+## Missing facts
+
+Whoever fills in the record will forget something. In
+[a test](commercial-agency/README.md) one forgotten fact turned half of the answers
+into a plain and wrong “no”. For each input, ask what the
+answer should be if nobody mentions it.
+
+| If nobody mentions it | Write |
+| --- | --- |
+| It did not happen, and the record is meant to list every one: payments, notices | `input paid(…) closed` |
+| Nobody knows, and the answer should wait: was the cancellation lawful? | `input lawful(…) open` |
+| The record is incomplete, and that is an error: does the supplier sell these goods? | `input sells(…)` |
+
+* **Do not ask for what the rules can work out.** Whole years between two days can
+  be counted from the numbers. A list of anniversaries is one more thing to forget.
+* If the record must supply calendar rows, define a question that tells which
+  row is missing, and cover every row that a rule reads.
+* A sum over no rows is 0. If no profit was recorded, the
+  compensation is unknown, not nothing.
 
 ## Two of everything
 
@@ -75,9 +95,20 @@ For every duty ask what ends it. For every event ask whether it still
 counts if it came before the thing it answers, or too late. **Try the same
 events in another order.**
 
-The engine compares numbers and has no calendar. Write a day as 20260131
-and never subtract two such numbers. For a period, take an input such as
-`after(months:Months, from:Day, to:Day)`, which the record fills
+Four orders of events have caught good models:
+
+* **An act that had no effect.** A notice was too short and ended nothing, and a proper one
+  followed. A rule that takes “the first notice” is then stuck with the wrong one.
+* **An act with a part missing.** A notice names no day. Does it count, and until when?
+* **A term agreed later.** An end date agreed in 2022 says nothing about 2021, so the
+  agreement needs a day too.
+* **A payment before the final sum.** The debt was paid, and then a court set a
+  higher one.
+
+The engine compares numbers and has no calendar. Write a day as 20260131.
+Adding 10000 gives the same day a year later, and no other arithmetic on
+such numbers is safe. For another period, take an input such as
+`after(length:Length, from:Day, to:Day)`, which the record fills
 from a calendar. Give it one meaning, the day on which the period has run. Decide
 what happens on the last day, and say so.
 
@@ -98,11 +129,20 @@ what happens on the last day, and say so.
 * If the text supports two readings, choose one, and write the other in a
   comment with a situation in which they differ.
 
+## Size
+
+The engine counts combinations over whole types, so days, persons and amounts multiply.
+Two authors had to rewrite a law of nine sections for this reason. Give a definition only
+the fields it needs, and run `law estimate` early.
+[What the language cannot do](../../../docs/limits.md) lists other surprises.
+
 ## Check your own work
 
 Run `law check` on the book with a small record. Then, for every rule, run
 `law why` on a situation where it holds, and on the nearest one where it does
-not: another person, another thing, a day earlier, the exception. Then go
+not: another person, another thing, a day earlier, the exception. Then take one
+fact out of a complete record at a time. Each answer that changes to a plain “no”
+should be one that you would defend. Then go
 through the text once more, sentence by sentence, with the rules beside it.
 
 ## When is it good enough?

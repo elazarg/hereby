@@ -1,0 +1,30 @@
+type Person = Sela, Agam, Bar
+type Item = pumps
+type Contract = main
+type Customer = Kol, Lev
+type Notice = n1, n2
+type Term = t1, t2
+type Day = 20190101, 20220801, 20221201, 20230101, 20230601, 20230701
+type Amount = 0, 100, 200, 300, 400, 500, 600, 900, 1000, 1200, 1500
+yes tangible(pumps)
+yes manufactures(Sela,pumps)
+yes markets(Sela,pumps)
+yes locates_customers(Agam,Sela,pumps)
+yes made(main,Sela,Agam)
+yes covers(main,pumps)
+yes for_consideration(main)
+yes continuing_authority(main)
+yes to_find_new_customers(main)
+yes starts(main,20190101)
+yes notice(n1,main,Sela,Agam)
+yes given_on(n1,20220801)
+yes in_writing(n1)
+yes reasonable_time(n1)
+yes states_end(n1,20221201)
+yes after(20220801,four_months,20221201)
+yes stop_order(main,Sela,20220801)
+yes average_profit(main,last_half_year,month,300)
+yes special_reasons_found(main)
+yes different_notice_pay_just(main)
+yes court_notice_pay_sum(main,1500)
+yes court_notice_pay_day(main,20230601)

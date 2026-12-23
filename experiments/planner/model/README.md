@@ -15,6 +15,9 @@ The first two were repaired step by step, and the method came out of
 that. The third was the test of the method. [`UNSEEN.md`](UNSEEN.md) has what
 was decided beforehand, the scores before any repair, and what went wrong.
 
+[`commercial-agency/`](commercial-agency/README.md) tests the [guide](GUIDE.md): two models
+of a fourth law, one written with it and one without.
+
 Equal answers cover only the cases that the older rules can describe.
 They missed every mistake about two things, two owners or two events,
 because the older rules know a single “case”. For those there are the

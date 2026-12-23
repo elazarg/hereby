@@ -162,8 +162,8 @@ footer{margin-top:4rem;border-top:1px solid #cfd3cc;padding-top:1rem;color:#5460
 </section>
 </main>
 <footer>
-<div lang="en"><p>Found a sentence that is unclear, or a rule that misses something? <a href="https://github.com/elazarg/hereby/issues/new">Tell us on GitHub</a>. You can also <a href="../">try other rules on your own facts</a>, <a href="../israel/">browse Israeli statutes</a> or read <a href="https://github.com/elazarg/hereby/blob/main/docs/reading-design.md">how this works</a>.</p><p>These rules are an experiment. They are not legal advice and may not match the law in force.</p></div>
-<div lang="he"><p>מצאתם משפט לא ברור, או כלל שחסר בו משהו? <a href="https://github.com/elazarg/hereby/issues/new">ספרו לנו ב־GitHub</a>. אפשר גם <a href="../">לנסות כללים אחרים על עובדות משלכם</a>, <a href="../israel/">לעיין בחוקים ישראליים</a> או לקרוא <a href="https://github.com/elazarg/hereby/blob/main/docs/reading-design.md">איך זה עובד</a> (באנגלית).</p><p>הכללים הם ניסוי. אין בהם ייעוץ משפטי, והם עשויים שלא להתאים לדין התקף.</p></div>
+<div lang="en"><p>Found a sentence that is unclear, or a rule that misses something? <a href="https://github.com/formal-law/hereby/issues/new">Tell us on GitHub</a>. You can also <a href="../">try other rules on your own facts</a>, <a href="../israel/">browse Israeli statutes</a> or read <a href="https://github.com/formal-law/hereby/blob/main/docs/reading-design.md">how this works</a>.</p><p>These rules are an experiment. They are not legal advice and may not match the law in force.</p></div>
+<div lang="he"><p>מצאתם משפט לא ברור, או כלל שחסר בו משהו? <a href="https://github.com/formal-law/hereby/issues/new">ספרו לנו ב־GitHub</a>. אפשר גם <a href="../">לנסות כללים אחרים על עובדות משלכם</a>, <a href="../israel/">לעיין בחוקים ישראליים</a> או לקרוא <a href="https://github.com/formal-law/hereby/blob/main/docs/reading-design.md">איך זה עובד</a> (באנגלית).</p><p>הכללים הם ניסוי. אין בהם ייעוץ משפטי, והם עשויים שלא להתאים לדין התקף.</p></div>
 </footer>
 <script>
 const root=document.documentElement,button=document.getElementById('language'),query=new URLSearchParams(location.search);
@@ -189,7 +189,7 @@ function report(){
   const line=questions.map((q,i)=>i+1+(q.dataset.given==='1'?'Y':'N')+(q.dataset.given===q.dataset.answer?'+':'-')).join(' '),note=document.getElementById('note').value.trim();
   return 'Quiz EDITION, read in '+(root.lang==='he'?'Hebrew':'English')+'\n'+line+(note?'\n\n'+note:'');
 }
-document.getElementById('send').addEventListener('click',()=>open('https://github.com/elazarg/hereby/issues/new?title='+encodeURIComponent('Quiz answers')+'&body='+encodeURIComponent(report()),'_blank','noopener'));
+document.getElementById('send').addEventListener('click',()=>open('https://github.com/formal-law/hereby/issues/new?title='+encodeURIComponent('Quiz answers')+'&body='+encodeURIComponent(report()),'_blank','noopener'));
 document.getElementById('copy').addEventListener('click',async()=>{
   const said=document.getElementById('copied');
   try{await navigator.clipboard.writeText(report());said.textContent=root.lang==='he'?'הועתק.':'Copied.'}

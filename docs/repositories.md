@@ -1,14 +1,14 @@
 # Hereby and the formal-law repositories
 
-The [Hereby repository](https://github.com/elazarg/hereby) publishes the [example reader](https://elazarg.github.io/hereby/). The package and executable remain `law`, the Lean namespace remains `Law`, and the file extension remains `.law`. Existing book imports, wire formats and scripts keep their names.
+The [Hereby repository](https://github.com/formal-law/hereby) publishes the [example reader](https://formal-law.github.io/hereby/). The package and executable remain `law`, the Lean namespace remains `Law`, and the file extension remains `.law`. Existing book imports, wire formats and scripts keep their names.
 
-The following layout is proposed for [formal-law](https://github.com/formal-law). Renaming the repository leaves ownership and the proposed split unchanged.
+The repositories below belong to [formal-law](https://github.com/formal-law). Hereby, the Israeli lawbook and the metatheory are public. The others are private for now. Hereby still holds its own copy of the reader and the shared tools, so that part of the split is unfinished.
 
 A separate repository earns its maintenance cost when someone can use, release or review it independently. The strongest boundary here is what a commit means. A release of the evaluator, a revised interpretation of a statute and a publication in the official gazette are three different events.
 
 ## Where to go
 
-| I want to… | Proposed repository | What changes together |
+| I want to… | Repository | What changes together |
 | --- | --- | --- |
 | Write a rule, run a query or improve the language | `hereby` | Lean semantics, CLI, solvers, standard library, checked projection, examples and conformance tests |
 | Build a reading or editing interface | `reader` | Browser components, accessibility, layouts, interactive queries and rendering tests. Extract after the interface tests below pass. |
@@ -19,7 +19,7 @@ A separate repository earns its maintenance cost when someone can use, release o
 | Study the US Constitution | `lawbook-us` | Transcription, provision index, formalized questions, checks and tailored presentation. It has no legislative replay invariant today. |
 | Browse publications or reproduce a site release | `formal-law.github.io` | Landing page, routes, release manifest, assembly and deployment checks |
 
-Start with the three existing repositories, then the shared tooling, Israeli companion and site. The US work is a separate local project pending publication review. Extract the reader last. Repository names describe the target layout, not live links.
+The US work is pending publication review. Remove the copies in Hereby last, after the reader and the tools have been tested without them.
 
 ## What stays together
 

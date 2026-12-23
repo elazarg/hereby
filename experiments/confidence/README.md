@@ -141,7 +141,7 @@ For two notes with state-specific error rates and unknown dependence, the checke
 
 With independent readings, opposite notes return the share to 1/3. For the copy case the check changes one line to `vary slipped(Mo) = slipIra`. One slip stands behind both notes. The table refuses a weight for `slipMo`, and opposed notes are impossible.
 
-[Partial copying](copying.law) makes the choice to copy independent of the gate and both private errors. The [derivation](https://github.com/elazarg/normative-metatheory/blob/main/research/belief.md#when-do-two-reports-count-twice) places the last permissible copying probability at 1/2. The check evaluates both endpoints, the tie and a point on each side.
+[Partial copying](copying.law) makes the choice to copy independent of the gate and both private errors. The [derivation](https://github.com/formal-law/normative-metatheory/blob/main/research/belief.md#when-do-two-reports-count-twice) places the last permissible copying probability at 1/2. The check evaluates both endpoints, the tie and a point on each side.
 
 | Chance Mo copies | 0 | 1/4 | 1/2 | 3/4 | 1 |
 | --- | ---: | ---: | ---: | ---: | ---: |

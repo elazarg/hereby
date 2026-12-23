@@ -3,7 +3,7 @@
 **Design with a working trial.** The [shared planner](../experiments/planner/README.md)
 carries out the steps below in English, Hebrew and German. Start with
 [what the trial found](#what-the-trial-found), or see [examples and
-comparisons](https://elazarg.github.io/hereby/sentences/).
+comparisons](https://formal-law.github.io/hereby/sentences/).
 
 Write the rule once. Name the participants in the
 rule, choose the intended sense of each unfamiliar predicate once, and

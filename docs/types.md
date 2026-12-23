@@ -77,7 +77,7 @@ depot=examples/typed/status.law
 The final command exits 2. Two records agree on both legal answers and
 disagree on the loss. Outside scope, the legal classification is false
 in both. The loss still matters if the exception is repealed.
-This is a finite instance of the [observation test](https://github.com/elazarg/normative-metatheory/blob/57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5/Normative/Observation.lean#L16-L30).
+This is a finite instance of the [observation test](https://github.com/formal-law/normative-metatheory/blob/57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5/Normative/Observation.lean#L16-L30).
 
 Try removing `in_scope(i) and` from the definition. The interface still
 matches. The property `confined` now fails for a lost ring under a special

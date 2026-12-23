@@ -66,13 +66,13 @@ comparison of statutes, the enactment can appear in the caption.
 
 ### What the reader can shorten
 
-In [the combined example](https://elazarg.github.io/hereby/#writing),
+In [the combined example](https://formal-law.github.io/hereby/#writing),
 the provision names the case and “התחייבות לתת מתנה בעתיד” supplies
 the subject. Select “טעונה” to inspect the result and all three fields.
 The source caption itself is the condition selecting this provision.
 Turn off shortening to see the field tests separately.
 
-In [the Gift Law](https://elazarg.github.io/hereby/#gift?rule=רשאי_לחזור_בו),
+In [the Gift Law](https://formal-law.github.io/hereby/#gift?rule=רשאי_לחזור_בו),
 select “התנהג בצורה מחפירה” to see which incident the verb introduces.
 “התנהגות זו” refers to that incident. Follow the family alternative to
 inspect the individual targeted and the relationship to the donor.
@@ -145,15 +145,15 @@ In **#lost?rule=must_hand_to_occupier&inspect=occupier_request**, follow the col
 
 The [inspector](relationships.js) follows the checked reference graph to definitions and inputs with more argument slots. It shows the widest first, preferring a short path. Select another relation to see its signature. Each trace follows one shortest path, mapping formal slots to the actual variables or constants passed at each step. A local witness has its own binding even if its name occurs elsewhere. Other paths may bind different people. The trace describes structure. Use **Ask** to see which grounds hold in the record. The optional `inspect` parameter on a rule link selects the first direct call with that name or the first literal with the supplied `@value`.
 
-The [Israeli collection](https://elazarg.github.io/hereby/#library?region=il) includes eight examples drawn from seven laws. Each example covers selected provisions and has an English rule projection. **Source** opens the corresponding Hebrew passages.
+The [Israeli collection](https://formal-law.github.io/hereby/#library?region=il) includes eight examples drawn from seven laws. Each example covers selected provisions and has an English rule projection. **Source** opens the corresponding Hebrew passages.
 
-- In [Writing](https://elazarg.github.io/hereby/#writing), [compare the two form tests](<https://elazarg.github.io/hereby/#writing?ask=form.met(gift,first,written_document)&ask=form.met(land,first,written_document)&ask=common_record(first)>). Each succeeds. Whether a single document meets both depends on the terms in the first file. Follow the [document test](https://elazarg.github.io/hereby/#writing?rule=form.records) to see the connection between a statement, its form and its content.
+- In [Writing](https://formal-law.github.io/hereby/#writing), [compare the two form tests](<https://formal-law.github.io/hereby/#writing?ask=form.met(gift,first,written_document)&ask=form.met(land,first,written_document)&ask=common_record(first)>). Each succeeds. Whether a single document meets both depends on the terms in the first file. Follow the [document test](https://formal-law.github.io/hereby/#writing?rule=form.records) to see the connection between a statement, its form and its content.
 
-- In [Gifts](https://elazarg.github.io/hereby/#gift?rule=רשאי_לחזור_בו), select “התחייבות זו” in §5(b) to follow the same promise back to its earlier mention. [Compare two promises](<https://elazarg.github.io/hereby/#gift?ask=טעונה_מסמך(Ari,Noa,שנייה,מלגה)&ask=מקיימת_דרישת_כתב(Ari,Noa,ראשונה,מלגה)&ask=מקיימת_דרישת_כתב(Ari,Noa,שנייה,מלגה)>) of the same scholarship. The second needs a document. Only the first has one. Open the [definition of documentation](https://elazarg.github.io/hereby/#gift?rule=תועדה) and select “מעגן” to see both parties inherited from the heading, the shared document and the particular promise. In §5(c), select “או” in “כלפי הנותן או כלפי בן משפחתו של הנותן” to see both calls. Follow the family branch to the test for a family member.
-- [Lost property](https://elazarg.github.io/hereby/#lost) uses “זולת אם” for the exception. The separate conduct test contains a genuine disjunction. “או אם” gives its second branch a new conditional. The layout applies only to a single ground with two positive alternatives, each a call or a conjunction of calls. The operator retains the parenthesized formula in **Explain**. In the [guided example](https://elazarg.github.io/hereby/#lost?case=1), clear the low-value presumption for the key and switch the person returning it. Shimon gets it back either way. Open **Which roles can the record leave out?** and select **Person handing it back**. Compare receipt with performance by the finder. Try `returned_to(*,מפתח,שמעון)` to see each sender separately. In the [ownership grid](https://elazarg.github.io/hereby/#lost?explore=owner), switch between `title_holder`, `entitled_to_possess` and `owner`. Change a right in **Settled facts** and check `common_owner` and `same_owners` to see which pairs of items are affected.
-- [Withdrawal](https://elazarg.github.io/hereby/#contracts) distinguishes the time the offeree gives notice from the time the offeror receives it. In the sale example both withdrawals tie with the relevant event. Ask `can_revoke(מכר)` and `can_retract(מכר)` to compare the two independent tests.
-- [Agency](https://elazarg.github.io/hereby/#agency) uses the same temporal construction for a right acquired before ratification. The reader recognizes two positive event predicates ending in time arguments on the same declared tick or day axis. Both events remain required. If either time is used elsewhere, the reader keeps both variables explicit.
-- [Voting](https://elazarg.github.io/hereby/#knesset) names a tally directly only when the assumptions require exactly one value per key. Inspect “מספר המצביעים בעד” to follow that assumption. The comparison against half of 120 uses exact integer arithmetic. In **Guided example**, change the second reading from 61 to 60 votes in favour. Only one of the two thresholds still passes.
+- In [Gifts](https://formal-law.github.io/hereby/#gift?rule=רשאי_לחזור_בו), select “התחייבות זו” in §5(b) to follow the same promise back to its earlier mention. [Compare two promises](<https://formal-law.github.io/hereby/#gift?ask=טעונה_מסמך(Ari,Noa,שנייה,מלגה)&ask=מקיימת_דרישת_כתב(Ari,Noa,ראשונה,מלגה)&ask=מקיימת_דרישת_כתב(Ari,Noa,שנייה,מלגה)>) of the same scholarship. The second needs a document. Only the first has one. Open the [definition of documentation](https://formal-law.github.io/hereby/#gift?rule=תועדה) and select “מעגן” to see both parties inherited from the heading, the shared document and the particular promise. In §5(c), select “או” in “כלפי הנותן או כלפי בן משפחתו של הנותן” to see both calls. Follow the family branch to the test for a family member.
+- [Lost property](https://formal-law.github.io/hereby/#lost) uses “זולת אם” for the exception. The separate conduct test contains a genuine disjunction. “או אם” gives its second branch a new conditional. The layout applies only to a single ground with two positive alternatives, each a call or a conjunction of calls. The operator retains the parenthesized formula in **Explain**. In the [guided example](https://formal-law.github.io/hereby/#lost?case=1), clear the low-value presumption for the key and switch the person returning it. Shimon gets it back either way. Open **Which roles can the record leave out?** and select **Person handing it back**. Compare receipt with performance by the finder. Try `returned_to(*,מפתח,שמעון)` to see each sender separately. In the [ownership grid](https://formal-law.github.io/hereby/#lost?explore=owner), switch between `title_holder`, `entitled_to_possess` and `owner`. Change a right in **Settled facts** and check `common_owner` and `same_owners` to see which pairs of items are affected.
+- [Withdrawal](https://formal-law.github.io/hereby/#contracts) distinguishes the time the offeree gives notice from the time the offeror receives it. In the sale example both withdrawals tie with the relevant event. Ask `can_revoke(מכר)` and `can_retract(מכר)` to compare the two independent tests.
+- [Agency](https://formal-law.github.io/hereby/#agency) uses the same temporal construction for a right acquired before ratification. The reader recognizes two positive event predicates ending in time arguments on the same declared tick or day axis. Both events remain required. If either time is used elsewhere, the reader keeps both variables explicit.
+- [Voting](https://formal-law.github.io/hereby/#knesset) names a tally directly only when the assumptions require exactly one value per key. Inspect “מספר המצביעים בעד” to follow that assumption. The comparison against half of 120 uses exact integer arithmetic. In **Guided example**, change the second reading from 61 to 60 votes in favour. Only one of the two thresholds still passes.
 
 ### Language and audience
 
@@ -184,7 +184,7 @@ search reaches its limit, the original example remains available.
 Try **#lost?ask=owner_received(מפתח,שמעון)&ask=finder_returned_to(מפתח,שמעון)**.
 Both possible rows agree about receipt. Only one attributes the handover
 to the finder. The address bar keeps the questions in selection order
-and the chosen reading. [Try both sentencing readings](https://elazarg.github.io/hereby/#sentencing?reading.reference-minimum=&ask=floor_reversal(attempt)&ask=comparable(attempt)).
+and the chosen reading. [Try both sentencing readings](https://formal-law.github.io/hereby/#sentencing?reading.reference-minimum=&ask=floor_reversal(attempt)&ask=comparable(attempt)).
 Switching readings in Explore and returning to Ask updates the link.
 Changing evidence or switching off a provision keeps the comparison
 local. The address then identifies the book alone.
@@ -225,9 +225,9 @@ Open **Ask → Test a reading** (בירור פרשנות) in the original lost-p
 
 | Exercise | Candidates | Cases | Most yes or no answers needed to identify a listed candidate |
 | --- | ---: | ---: | ---: |
-| [Wallet with two owners](https://elazarg.github.io/hereby/#lost?interview=readings) | 4 readings | 12 | 2 |
-| [Wallet with two or three owners](https://elazarg.github.io/hereby/#lost?interview=challenge) | 7 alternatives | 24 | 3 |
-| [Maine overtime](https://elazarg.github.io/hereby/#overtime?interview=readings) | 2 readings | 3 | 1 |
+| [Wallet with two owners](https://formal-law.github.io/hereby/#lost?interview=readings) | 4 readings | 12 | 2 |
+| [Wallet with two or three owners](https://formal-law.github.io/hereby/#lost?interview=challenge) | 7 alternatives | 24 | 3 |
+| [Maine overtime](https://formal-law.github.io/hereby/#overtime?interview=readings) | 2 readings | 3 | 1 |
 
 **Unsure** sets a case aside and keeps every remaining candidate. Skips can leave several indistinguishable options. After a match use **Test another case** to challenge a prediction. If nothing fits, the marked answers form one conflict that would disappear if any member of that set were removed. Other conflicts may remain in the full history. Withdraw any answer to reconsider it.
 

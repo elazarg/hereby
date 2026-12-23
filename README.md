@@ -6,7 +6,7 @@ The starting point is an ordinary question about a tuple. The answer is a condit
 
 Hereby is a finite relational language and evaluator written in Lean. The author supplies a reading of a rule, the people and objects in scope, and the evidence policy. Hereby computes the consequences within that model. A missing entry can mean false, an open question or an error, depending on the declaration.
 
-The command is `law`, the Lean namespace is `Law` and book files use `.law`. See the [proposed repository layout](docs/repositories.md) for how the language, reader and lawbooks fit together.
+The command is `law`, the Lean namespace is `Law` and book files use `.law`. See the [repository layout](docs/repositories.md) for how the language, reader and lawbooks fit together.
 
 Hereby shares a logic programming foundation with the [Game Description Language (GDL)](docs/gdl.md). An optional experiment uses GDL-II's model of simultaneous moves and private observations. It compares what participants learn in two procedures with an independent GDL-III engine. Ordinary books need no players, turns or payoffs.
 
@@ -44,7 +44,7 @@ Use [a snapshot](docs/amendments.md#saving-and-replaying-a-result) to save a que
 
 ## Does the book mean what its words suggest?
 
-The owner got the key back. [Did the finder return it?](https://elazarg.github.io/hereby/#lost?ask=owner_received(מפתח,שמעון)&ask=finder_returned_to(מפתח,שמעון)) The same example
+The owner got the key back. [Did the finder return it?](https://formal-law.github.io/hereby/#lost?ask=owner_received(מפתח,שמעון)&ask=finder_returned_to(מפתח,שמעון)) The same example
 can answer several questions together and show a record for each possible
 combination. See [which claims can come apart](docs/formalization.md#which-answers-can-hold-together).
 
@@ -52,13 +52,13 @@ combination. See [which claims can come apart](docs/formalization.md#which-answe
 "$law" contrast examples/parts/lost.parts 'owner_received(מפתח,שמעון)' 'finder_returned_to(מפתח,שמעון)' 'finder.met(ראובן,מפתח)'
 ```
 
-Ada filed a licence application in Bo's name. [Whose filing duty did she meet?](https://elazarg.github.io/hereby/#filing?ask=credit.personal(Ada,licence)&ask=duty.met(Ada,licence)&ask=duty.met(Bo,licence))
+Ada filed a licence application in Bo's name. [Whose filing duty did she meet?](https://formal-law.github.io/hereby/#filing?ask=credit.personal(Ada,licence)&ask=duty.met(Ada,licence)&ask=duty.met(Bo,licence))
 Select a row to see one record that gives those answers. Then [inspect
-the filing rule](https://elazarg.github.io/hereby/#filing?rule=credit.via&inspect=represents)
+the filing rule](https://formal-law.github.io/hereby/#filing?rule=credit.via&inspect=represents)
 to see how the local applicant and filer correspond to the party and
 actor in the [shared definition](examples/relations/README.md#who-acted-and-whose-duty-was-met).
 
-In [Lost property](https://elazarg.github.io/hereby/#lost?case=1), make the police notice late. The finder has yet to perform the duty for the watch. Permission to deliver to the police remains. Now switch the recipient to the municipality. The permission disappears. Select [the police](https://elazarg.github.io/hereby/#lost?rule=qualifying_act&inspect=@IsraelPolice) to see which rules name that institution. The [formalization guide](docs/formalization.md) shows how to test the connection and how a well-typed book could get it wrong.
+In [Lost property](https://formal-law.github.io/hereby/#lost?case=1), make the police notice late. The finder has yet to perform the duty for the watch. Permission to deliver to the police remains. Now switch the recipient to the municipality. The permission disappears. Select [the police](https://formal-law.github.io/hereby/#lost?rule=qualifying_act&inspect=@IsraelPolice) to see which rules name that institution. The [formalization guide](docs/formalization.md) shows how to test the connection and how a well-typed book could get it wrong.
 
 ## When the law asks about alternatives
 
@@ -219,7 +219,7 @@ The Hebrew page says that A is younger than B. The English page says that B is o
 
 [Export a book for offline reading](views/interface.md) with a portable renderer that needs no Lean installation.
 
-Run `python3 -B views/audit.py` to build the [bilingual reader](views/README.md) in `.lake/audit/index.html`. Browse the [published collection](https://elazarg.github.io/hereby/) by region, expand a book in the side panel or search in either language. Books open on the generated rules. Choose **Source** to compare a cited passage. Try **Aiding an attempt** to [test a sentencing property](docs/properties.md#can-a-helper-face-a-higher-minimum-sentence) under two readings, or **Council majority** and **One registry slot** to replay an amendment. Hold Ctrl or ⌘ for temporary highlighting or enable **Explain** to inspect expressions and their argument bindings. Ctrl-click or ⌘-click to follow a definition. Press **Q** to ask a question.
+Run `python3 -B views/audit.py` to build the [bilingual reader](views/README.md) in `.lake/audit/index.html`. Browse the [published collection](https://formal-law.github.io/hereby/) by region, expand a book in the side panel or search in either language. Books open on the generated rules. Choose **Source** to compare a cited passage. Try **Aiding an attempt** to [test a sentencing property](docs/properties.md#can-a-helper-face-a-higher-minimum-sentence) under two readings, or **Council majority** and **One registry slot** to replay an amendment. Hold Ctrl or ⌘ for temporary highlighting or enable **Explain** to inspect expressions and their argument bindings. Ctrl-click or ⌘-click to follow a definition. Press **Q** to ask a question.
 
 Choose **Explore all results** to change facts, disable clauses or find a counterexample to an implication between two rows. To [explore your own book](views/README.md#explore-any-book) without a vocabulary or custom interface, run `python3 -B views/audit.py books/ledger.law` with your path in place of `books/ledger.law`. Open `.lake/explore/index.html`.
 
@@ -227,7 +227,7 @@ Choose a [reading style](views/README.md#reading-styles) independently for each 
 
 [From rules to readable law](docs/naturalization.md) explains which words an author needs to supply, how to [name the participants](views/README.md#name-the-participants) in a bilingual vocabulary and how to test whether a reader understood the rule.
 
-[One rule, several languages](docs/reading-design.md) shows how one [sentence planner](experiments/planner/README.md) prints rules in English, Hebrew and German, accepts a sentence only if it reads back as the rule, and lets two books share a phrase even when they define it differently. [Compare its sentences with a statute](https://elazarg.github.io/hereby/sentences/), then try to tell similar rules apart.
+[One rule, several languages](docs/reading-design.md) shows how one [sentence planner](experiments/planner/README.md) prints rules in English, Hebrew and German, accepts a sentence only if it reads back as the rule, and lets two books share a phrase even when they define it differently. [Compare its sentences with a statute](https://formal-law.github.io/hereby/sentences/), then try to tell similar rules apart.
 
 Can we also write the law that way? The [drafting experiment](experiments/drafting/README.md) lets you change “that owner” to “another owner” in a controlled sentence, compile the result and find a case where the answers differ. Try the reverse direction by generating Hebrew clauses directly from the lost-property book.
 
@@ -288,11 +288,11 @@ The parser accepts a dictionary of keyword spellings. Identifiers, provisions, c
 - [Selectable backends](experiments/scale/README.md) search for counterexamples with checked SAT evidence or evaluate nested alternatives using decision diagrams. The [design notes](docs/scale.md) describe the remaining proof obligations.
 - [What can a library safely forget?](experiments/observations/README.md) tests whether a set of published tables determines the answers and grounds its clients need.
 - [Methods from programming languages, databases and constraint solving](docs/methods.md) surveys 45 techniques and proposes four experiments, from partial answers to cheaper evaluation.
-- [How would we find out that we formalized the wrong rule?](docs/borrowings.md) draws on experimental design, jurisprudence, social choice and other fields. Try the bilingual [wallet interview](https://elazarg.github.io/hereby/#lost?interview=challenge) or [overtime interview](https://elazarg.github.io/hereby/#overtime?interview=readings). Decide a case, see which readings remain and test the match on another case.
+- [How would we find out that we formalized the wrong rule?](docs/borrowings.md) draws on experimental design, jurisprudence, social choice and other fields. Try the bilingual [wallet interview](https://formal-law.github.io/hereby/#lost?interview=challenge) or [overtime interview](https://formal-law.github.io/hereby/#overtime?interview=readings). Decide a case, see which readings remain and test the match on another case.
 - [What does this name assert?](experiments/assertions/README.md) gives a statute, a constitution and the rules of chess one small grammar in two languages.
 - Challenge a result by [changing who is on the roster](experiments/populations/README.md), [checking whether someone can secure an entitlement](experiments/access/README.md) or [recoding grades, dates and prices](experiments/invariance/README.md).
 - [Comparing larger books](experiments/bitsets/README.md) searches batches of assignments for a single disagreement and replays the witness in both books.
-- [Metatheory](https://github.com/elazarg/normative-metatheory) is an independent research project on law, morality and conventions. The [realization proofs](experiments/realization/README.md) import both libraries. The executable still has no external library dependencies.
+- [Metatheory](https://github.com/formal-law/normative-metatheory) is an independent research project on law, morality and conventions. The [realization proofs](experiments/realization/README.md) import both libraries. The executable still has no external library dependencies.
 - [Confidence](experiments/confidence/README.md) asks what stated judgments about shares of weighted records settle. The kernel lists the records and gives none of them a weight.
 - [The previous generation](archive/v1/README.md) is a separate Lake project. The tag `v1` preserves its original layout. The [conditional experiment](archive/v1/experiments/conditional/README.md) and [Bayesian evidence experiments](archive/v1/experiments/confidence/README.md) live with the code they use.
 

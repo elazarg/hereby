@@ -180,7 +180,7 @@ did what to whom. Count those two improvements separately.
 
 ### Ten random laws
 
-How much of the [Gift Law example](https://elazarg.github.io/hereby/#gift)
+How much of the [Gift Law example](https://formal-law.github.io/hereby/#gift)
 transfers to an unprepared book? The register produced a checked layout
 for all **974 definitions** in a random sample. Only **six** had a sentence
 for the conclusion. The other 968 named it in quotation marks. A reader
@@ -233,7 +233,7 @@ the same type appeared at least twice. Start by naming confusable fields
 and saying what the conclusion asserts. For existential phrasing, try
 quantities early. Of 114 local variables in the sample, 71 were ages or
 numbers. Each definition had a single ground. This draw gave no evidence
-about the multi-ground captions in the [writing example](https://elazarg.github.io/hereby/#writing).
+about the multi-ground captions in the [writing example](https://formal-law.github.io/hereby/#writing).
 
 **Could the newer wording help?** We ran the first structural check in
 [`assertionChain`](../views/introductions.mjs) separately on the same
@@ -486,7 +486,7 @@ intermediate steps and puts the signer in a different field. The
 that encoding. Whether readers infer the intended dependency remains a
 separate test.
 
-**Introducing an event with a verb.** In [§5(c)](https://elazarg.github.io/hereby/#gift?rule=רשאי_לחזור_בו)
+**Introducing an event with a verb.** In [§5(c)](https://formal-law.github.io/hereby/#gift?rule=רשאי_לחזור_בו)
 the condition is roughly
 
 ```text
@@ -516,12 +516,12 @@ supplies “a filing attempt” and “that attempt”. A positive clause can
 introduce the attempt where it first fills an argument, even after a
 preposition. Both the act and its attribution still have to refer to
 that attempt. The same construction gives “הרשומה כוללת אמירה וכן
-אמירה זו מבטאת בכתב…” in the [writing example](https://elazarg.github.io/hereby/#writing?rule=form.records).
+אמירה זו מבטאת בכתב…” in the [writing example](https://formal-law.github.io/hereby/#writing?rule=form.records).
 Hebrew drops את before the indefinite object. Missing forms, competing
 introductions or an unsupported scope leave the binding explicit.
 Sharing a sort never requires different values.
 
-**A condition as a caption.** In the [combined example](https://elazarg.github.io/hereby/#writing)
+**A condition as a caption.** In the [combined example](https://formal-law.github.io/hereby/#writing)
 each ground restricts the provision, classifies a transaction and assigns
 a form. In effect, `requires(k,x,v)` follows from `k=K ∧ C(x) ∧ v=V`.
 The [reader](../views/classification.mjs) can put K in the caption and
@@ -551,7 +551,7 @@ inside a positive event as “at some time”. It requires a time point, a
 single occurrence and a trailing time phrase in the chosen language.
 Its field can come first in the predicate. Changing the event to an
 assessment or using the time again disables that contraction. Inspect
-[the ratification example](https://elazarg.github.io/hereby/#agency?rule=ratified)
+[the ratification example](https://formal-law.github.io/hereby/#agency?rule=ratified)
 to see the time and the clause that binds it.
 
 In “A before B”, which occurrence of B is meant? If a pump failed on

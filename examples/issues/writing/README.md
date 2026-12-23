@@ -2,11 +2,11 @@
 
 Ari promises Noa the same flat twice. A file contains the terms of the first promise. Ari also sends a message purporting to waive the right to withdraw. Was **the waiver itself** written? Even if the file contains both a written promise and the message, that question stays open.
 
-Open the [bilingual reader](https://elazarg.github.io/hereby/#writing) or try a question.
+Open the [bilingual reader](https://formal-law.github.io/hereby/#writing) or try a question.
 
-* [Does a written statement alone meet the requirement for a document?](<https://elazarg.github.io/hereby/#writing?ask=requires(gift,second,written_document)&ask=form.present(gift,second,writing)&ask=form.met(gift,second,written_document)>)
-* [Do the two statutes rely on the same document?](<https://elazarg.github.io/hereby/#writing?ask=form.met(gift,first,written_document)&ask=form.met(land,first,written_document)&ask=common_record(first)>)
-* [Was the waiver in writing, and was it in the file?](<https://elazarg.github.io/hereby/#writing?ask=form.met(waiver,first,writing)&ask=form.records(waiver,packet,first)>)
+* [Does a written statement alone meet the requirement for a document?](<https://formal-law.github.io/hereby/#writing?ask=requires(gift,second,written_document)&ask=form.present(gift,second,writing)&ask=form.met(gift,second,written_document)>)
+* [Do the two statutes rely on the same document?](<https://formal-law.github.io/hereby/#writing?ask=form.met(gift,first,written_document)&ask=form.met(land,first,written_document)&ask=common_record(first)>)
+* [Was the waiver in writing, and was it in the file?](<https://formal-law.github.io/hereby/#writing?ask=form.met(waiver,first,writing)&ask=form.records(waiver,packet,first)>)
 
 The [rules](provisions.law) and [evidence](evidence.law) test the following reading of selected provisions. The transactions are hypothetical. The test for each legal consequence is separate.
 
@@ -35,7 +35,7 @@ b=examples/issues/writing/example.parts
 ```
 
 * `requires` names a provision, a transaction and a kind of form. It holds even before a document is found. The second undertaking needs a written document. The evidence establishes written words in a memo but no qualifying document for that undertaking.
-* `form.present` checks for a form independently of whether the law requires it. For the first promise it names the file `packet`. Follow [`form.records`](https://elazarg.github.io/hereby/#writing?rule=form.records) to the passage `terms`. The waiver turns on `by_text`, even if the message was separate. A written statement by Bo does not count as Ari's waiver.
+* `form.present` checks for a form independently of whether the law requires it. For the first promise it names the file `packet`. Follow [`form.records`](https://formal-law.github.io/hereby/#writing?rule=form.records) to the passage `terms`. The waiver turns on `by_text`, even if the message was separate. A written statement by Bo does not count as Ari's waiver.
 * `form.met` joins the two answers on all three fields. A weaker form can be present without meeting the requirement. The [library](../../../library/legal/writing.law) fixes that join and how the two forms are witnessed. The [bindings](example.parts) explicitly share the findings about written expression, document status and containment across the tests. Content and applicability depend on the provision.
 
 ## How much can a summary forget?

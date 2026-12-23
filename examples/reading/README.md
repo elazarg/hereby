@@ -4,10 +4,10 @@ Give someone **one** sheet in their preferred language. Each rule on the sheet i
 
 | Form | English | Hebrew |
 | --- | --- | --- |
-| A | [Open](https://elazarg.github.io/hereby/reading/A-en.html) | [פתיחה](https://elazarg.github.io/hereby/reading/A-he.html) |
-| B | [Open](https://elazarg.github.io/hereby/reading/B-en.html) | [פתיחה](https://elazarg.github.io/hereby/reading/B-he.html) |
-| C | [Open](https://elazarg.github.io/hereby/reading/C-en.html) | [פתיחה](https://elazarg.github.io/hereby/reading/C-he.html) |
-| D | [Open](https://elazarg.github.io/hereby/reading/D-en.html) | [פתיחה](https://elazarg.github.io/hereby/reading/D-he.html) |
+| A | [Open](https://formal-law.github.io/hereby/reading/A-en.html) | [פתיחה](https://formal-law.github.io/hereby/reading/A-he.html) |
+| B | [Open](https://formal-law.github.io/hereby/reading/B-en.html) | [פתיחה](https://formal-law.github.io/hereby/reading/B-he.html) |
+| C | [Open](https://formal-law.github.io/hereby/reading/C-en.html) | [פתיחה](https://formal-law.github.io/hereby/reading/C-he.html) |
+| D | [Open](https://formal-law.github.io/hereby/reading/D-en.html) | [פתיחה](https://formal-law.github.io/hereby/reading/D-he.html) |
 
 ## Generate the material
 

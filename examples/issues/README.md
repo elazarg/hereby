@@ -40,7 +40,7 @@ The [writing example](writing/README.md) asks three form questions and follows t
 
 ## Replay the linked statutes
 
-The comparison reads six `rules.law` blobs at [lawbook-israel a2d6973](https://github.com/elazarg/lawbook-israel/tree/a2d6973da15815d0463f90da77a3e706636e7131) from a local Git repository. The path is arbitrary. It does not check out, edit or fetch any legislative file.
+The comparison reads six `rules.law` blobs at [lawbook-israel a2d6973](https://github.com/formal-law/lawbook-israel/tree/a2d6973da15815d0463f90da77a3e706636e7131) from a local Git repository. The path is arbitrary. It does not check out, edit or fetch any legislative file.
 
 ```sh
 python3 -B examples/issues/check.py --israel ../lawbook-israel

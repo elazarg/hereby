@@ -6,7 +6,7 @@ In the [existing example](../../examples/parts/lost.parts) three readings say no
 
 Two experiments use the same book. One varies the questions on a single case. The other varies the cases for a single question. The [catalogues](../../docs/readings.md) give hypotheses for comparison. None of these experiments selects an authoritative reading of the statute.
 
-Try the [four readings](https://elazarg.github.io/hereby/#lost?interview=readings) or [seven alternatives](https://elazarg.github.io/hereby/#lost?interview=challenge) in the bilingual reader. The [review guide](../../views/README.md#test-a-reading) explains the case menu, challenges and saved answers.
+Try the [four readings](https://formal-law.github.io/hereby/#lost?interview=readings) or [seven alternatives](https://formal-law.github.io/hereby/#lost?interview=challenge) in the bilingual reader. The [review guide](../../views/README.md#test-a-reading) explains the case menu, challenges and saved answers.
 
 ## Can three individually consistent readers produce an impossible answer?
 

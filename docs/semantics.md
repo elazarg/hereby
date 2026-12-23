@@ -25,7 +25,7 @@ For a fixed book, switches and question, the answer is the set of admissible rec
 
 A court can find that a duty exists. It can also create a duty. Both are
 facts a later rule might need. In the metatheory's
-[hearing model](https://github.com/elazarg/normative-metatheory/blob/57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5/Normative/Hearing.lean#L65-L78),
+[hearing model](https://github.com/formal-law/normative-metatheory/blob/57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5/Normative/Hearing.lean#L65-L78),
 two systems record the same recognized verdict. One leaves the duties
 in place. The other replaces them with the awards. Their resulting
 dockets agree exactly when the awards match the previous duties.

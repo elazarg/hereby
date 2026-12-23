@@ -45,7 +45,7 @@ The old report is the name of an open desk. The replacement is silence. Both run
 
 The noise names are findings that may change the reply. They must leave the acceptable actions fixed within each situation on each side. This grouping controls the comparison. The actor still sees precisely the specified reports.
 
-[Size.lean](Size.lean) independently proves the [smallest separating menu theorem](https://github.com/elazarg/normative-metatheory/blob/57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5/research/reservations.md#how-many-acts-does-a-separation-need) for a fixed permission relation. For each bound $k$, a loss on at most $k$ situations with any menu exists iff a loss with at most $k$ actions on any file exists. Thus the least finite sizes coincide. Reports may overlap. The surrounding spaces may be infinite.
+[Size.lean](Size.lean) independently proves the [smallest separating menu theorem](https://github.com/formal-law/normative-metatheory/blob/57671adcefe5c0ccbc183505cf2b32eb6f0e4bf5/research/reservations.md#how-many-acts-does-a-separation-need) for a fixed permission relation. For each bound $k$, a loss on at most $k$ situations with any menu exists iff a loss with at most $k$ actions on any file exists. Thus the least finite sizes coincide. Reports may overlap. The surrounding spaces may be infinite.
 
 ## When permission also changes
 

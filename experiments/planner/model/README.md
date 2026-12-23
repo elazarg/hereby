@@ -59,6 +59,35 @@ No lawyer has checked them.
 | A dozen duties that never ended, and events that counted although they came too early or too late | A reader who compared the rules with the statute. 187 pairs of cases had not shown one of them. |
 | “3,000 random records” were about 300, over and over, because the random numbers repeated | One seed gave 55 differences that were all alike |
 | A share of the parts that does not exist was reported as fully tested | Adding up the shares |
+| Something that happened in February changed the answer about January. “Lost property” had forgotten since when. | A fourth review by another model. `future.mjs` now looks for it, and found the same mistake about garages in the used-car law. |
+| Two definitions said whether the police have a thing, and disagreed once they gave it back | The same review |
+| Our own evaluator compared two kinds of days, which the engine refuses | Repairing the garage |
+| The program that runs the cases accepted an answer that no reading gives. With 31 unknown facts another one counted wrongly. Two people with fixed names passed for one. | The same review. `test_cases.mjs` now tries each of these. |
+
+## Time
+
+A law speaks of three things that are easy to mix up.
+
+* **An event** happens on a day: a find, a handover, a demand. It is an input,
+  and has its day as a field.
+* **A state** starts with an event and may end with another: with the police,
+  still the finder, lost property. It is always asked about as of a day. A rule
+  that looks for an event and finds one has to say that it came by then.
+* **A question** is asked about a day, and nothing later may change the answer.
+  What is agreed or known in advance, such as the last day of a deposit, is an
+  exception, and somebody has to say so.
+
+So a definition that rests on a dated event and has no day of its own is
+suspect: it is true before the event too. `future.mjs BOOK` lists those, and
+`BOOK.timeless` says why one may stay. It then adds later events to random
+records and asks again. The list is the stronger half. The random search did
+not find the suitcase in about 37,000 tries, until there was a case with a
+hotel and a finder to start from.
+
+Keep one account of each state. If two rules need to know who has the thing,
+they ask one definition. Build it from what happened, and leave what was
+lawful to the rules that use it. That also keeps the definitions from going
+round in a circle.
 
 ## What to do
 
@@ -95,4 +124,4 @@ No lawyer has checked them.
    point into a pair of cases before repairing it.
 11. For every duty, ask what ends it. For every event, ask whether it still
    counts if it comes before the find, after the return, or after the day
-   in question.
+   in question. Then run `future.mjs`.

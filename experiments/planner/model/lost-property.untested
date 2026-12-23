@@ -7,16 +7,16 @@
 אבידה (1) · condition בעל(ב,נ) | Only an owner, or somebody entitled to hold the thing, can lose it. Every record with a loss names such a person.
 המשטרה_ידעה · alternative some א הודיע_למשטרה(א,נ,ה) | Every record with a notice also says that the police knew.
 נתגלה_לפני · alternative some מ האבידה_נמסרה(נ,מ,ב,י) | An owner who was given the thing within the four months without being discovered first.
-חייב_להחזיר_לבעלים · condition עליו_להשיב(מ,נ,ב) | Whoever turns up must be somebody to whom the finder is bound. The cases on trifles and on other statutes ask about the choice to return or notify, and not about this duty.
+חייב_להחזיר_לבעלים · condition עליו_להשיב(מ,נ,ב,ת) | Whoever turns up must be somebody to whom the finder is bound. The cases on trifles and on other statutes ask about the choice to return or notify, and not about this duty.
 מחיר_הפדיון · condition some ב some ח זכאי_לפדות(ב,ק,ח,ת) | A price is asked for only where somebody may redeem.
 # These changed no answer in about 2,000 random records. With two things or
 # two finders, some of them still could.
 מוצא (2) · condition not א = מ | The same.
 חייב_להודיע_לבעל_הרשות · condition not ר = מ | Nobody tells themself. r10, about a finder on their own premises, asks whether they must tell somebody else.
-עליו_להשיב · condition some ת מוצא(מ,נ,ת) | Every duty built on this one asks for the find again, with its day.
+עליו_להשיב · condition some ה (מוצא(מ,נ,ה) and ה ≤ ת) | Every duty built on this one asks for the find again, with its day.
 הודיע_בזמן · condition הודיע_למשטרה(מ,נ,י) | “Promptly” is said of a notice.
 האבידה_נמסרה · condition במקום(ק,נ,ת) | Matters if one thing is handed over and another is kept.
-תחילת_התקופה (1) · condition some ב עליו_להשיב(מ,נ,ב) | A needless notice would start a second period, but the one from the find ends first.
+תחילת_התקופה (1) · condition some ב עליו_להשיב(מ,נ,ב,ת) | A needless notice would start a second period, but the one from the find ends first.
 נודע_לראשונה · condition not some י (המשטרה_ידעה(נ,י) and י < ה) | A later day would only end a later period.
 זכה (2) · condition ז = @המדינה | Every later rule that asks who became owner is met by the State itself first.
 הושב · condition י ≤ ת | Matters if the thing is given back after the day in question.
@@ -35,7 +35,7 @@
 נמצא_לראשונה (2) · condition מסר(א,נ,מ,ת) | The same.
 נמצא_לראשונה (2) · condition מוצא(מ,נ,ת) | Whoever asks for the first day also asks whether the finder complied, and that asks for a finder.
 תחילת_התקופה (2) · condition מוצא(מ,נ,ה) | The start has to be four months before a day on which somebody is a finder who complied. Another date of the record that fits by chance is not tried.
-תחילת_התקופה (2) · condition not some ב עליו_להשיב(מ,נ,ב) | Whoever had to notify and did not has not complied, and gets nothing anyway. Matters if the notice came days after the find.
+תחילת_התקופה (2) · condition not some ב עליו_להשיב(מ,נ,ב,ת) | Whoever had to notify and did not has not complied, and gets nothing anyway. Matters if the notice came days after the find.
 המדינה_זכתה (1) · condition ת ≤ ס | A find after the police had known of it for four months.
 לא_נענה_למשטרה · condition י ≤ ת | A demand before any notice.
 קיים_את_סעיף_2 · condition ה ≤ ת | A notice cannot come before the find.
@@ -43,4 +43,18 @@
 המדינה_זכתה (1) · condition not נתגלה_לפני(נ,ד,ס) | An owner who turns up is within both periods in every case. The two differ only if the police learned of the find on another day.
 המדינה_זכתה (1) · condition not נתגלה_לפני(נ,ה,ס) | The same.
 נמצא_לראשונה (1) · condition ד = ת | Another day would only let an owner who turned up earlier count, and no case has one.
-נמצא_אצל_המשטרה · condition ח ≥ י | The police give a thing back before they get it. Matters if it had been with them before.
+# Added when the police got one account of what they hold.
+עליו_להשיב · condition מוצא(מ,נ,ה) | Every duty built on this one asks for the find again, with its day.
+עליו_להשיב · condition ה ≤ ת | The same.
+עדיין_מוצא · condition ה ≤ ת | The duty that leads here already asks that the find came first.
+תחילת_התקופה (2) · condition ה = ת | Matters if one person becomes the finder of a thing on two days, as a hotel that also finds it.
+המדינה_זכתה (2) · condition נמצא_אצל_המשטרה(נ,ה) | The police have the thing two months later, and the finder brought it before. Matters if it went back and forth.
+המדינה_זכתה (2) · condition some י (האבידה_נמסרה(נ,מ,@המשטרה,י) and י ≤ ה) | Section 4(b) speaks of a finder who handed the thing in. Whether somebody else's bringing it counts is not clear, and no case asks.
+המדינה_זכתה (2) · condition האבידה_נמסרה(נ,מ,@המשטרה,י) | The same.
+המדינה_זכתה (2) · condition י ≤ ה | A finder who brings it only after becoming the owner is met by the condition that the police have it on that day.
+יצא_מהמשטרה (2) · condition ח ≥ י | A sale by the police from before they got this find.
+יצא_מהמשטרה (3) · condition ח ≤ ת | A find that comes later than the day in question.
+בידי_המשטרה (2) · condition פדיון_המכירה(נ,ס) | Matters if the police sold one thing and hold the money of another.
+בידי_המשטרה (2) · condition י ≤ ת | Before the sale nothing stands for the thing but itself.
+נמסר_למשטרה · condition מסר(ל,נ,@המשטרה,י) | Matters if an owner brings the thing on the very day on which somebody else does.
+חייב_להודיע_לבעל_הרשות · condition מצא(מ,נ,ה) | Whoever found it on somebody's premises found it on some day.

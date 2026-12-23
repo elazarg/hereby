@@ -117,6 +117,20 @@ and three arguable. We repaired five of them (`v24` to `v29`, all wrong before).
 third reader would probably find something too. The finds were fewer and
 rarer the second time, and that is all we can say.
 
+**A review by another model** then found two more mistakes that both readers and
+all the cases had missed.
+
+* A suitcase is left in a hotel on 1 January, and somebody takes it on the 2nd.
+  Whether they had to return it on 10 January depended on whether its owner
+  asked for it in February. The definition of lost property had forgotten since
+  when the thing was lost property.
+* After the police gave a dog back to its finder, one definition said that they
+  no longer had it, and another let them sell it.
+
+Lost property now has a day, and there is one account of what the police have.
+Nine new pairs (`v39` to `v47`) hold this in place. Six of them failed before.
+`future.mjs` now looks for conclusions that later events can change.
+
 **What is still wrong.** In the first two, whether a sale is lawful depends on
 who owns the thing, and who owns the proceeds depends on whether the sale was
 lawful. That is no circle, because each looks only at earlier days, and the
@@ -141,7 +155,8 @@ for a circle. So these two wait (`v37`, `v38`).
   in each of them.
 * **The way of modelling carried over in part.** Neither the cases nor the
   readers found a rule that confused two people or two things. The order of
-  events was wrong in about a dozen places.
+  events was wrong in about a dozen places, and in two more that only a later
+  review found.
 * **Cases from the statute were not enough.** 187 pairs, 100 of them written
   before there were any rules, left 15 clear faults standing. A case tests
   what its writer thought of. Agreement with older rules shows nothing where
@@ -151,11 +166,11 @@ for a circle. So these two wait (`v37`, `v38`).
   before the cases are counted, and again after each repair.
 * **The tools did not scale at first.** The search for lost participants,
   the engine and our own evaluator all had to be changed or helped for a law
-  with 46 definitions. The engine is still too small for a few records, and
-  those are named when the cases are run. Printing the book in Hebrew takes
+  with 46 definitions, now 48. The engine is still too small for a few records,
+  and those are named when the cases are run. Printing the book in Hebrew takes
   a minute and a half. A third of that is one sentence, on when the State
   becomes the owner.
 
-At the end: 219 of 225 pairs, with 38 of the pairs written after reading the
-rules. 274 of the 311 parts are tested. Nobody with legal training has
+At the end: 228 of 234 pairs, with 47 of the pairs written after reading the
+rules. 290 of the 340 parts are tested. Nobody with legal training has
 checked any of this.

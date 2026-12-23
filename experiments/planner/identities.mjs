@@ -184,7 +184,7 @@ export const named=(x,n)=>!Array.isArray(x)?undefined:x[0]==='and'?named(x[1],n)
 // different participants. What is not needed for the difference is removed.
 function record(doc,rules,row) {
   // In a large book one trial is slow, and a person has to read the pair anyway.
-  let n=0,tried=0,best=null,budget=6000;const until=Date.now()+5000,late=()=>Date.now()>until;
+  let n=0,n_=0,tried=0,best=null,budget=6000;const until=Date.now()+5000,late=()=>Date.now()>until;
   const LIMIT=400,member=(name,sort,more)=>{const m=/^(תאריך|יום_נבדק|Day|Date)/u.test(sort)?String(20200101+ ++n):name+(more?++n:'');return m};
   // Ways to make a condition true, as sets of facts.
   const ways=(x,env,made,deep)=>{
@@ -207,9 +207,12 @@ function record(doc,rules,row) {
   const look=(x,env)=>{if(!Array.isArray(x))return;let e=env;if(['some','every','count'].includes(x[0]))e={...env,[x[1]]:x[2]};if(x[0]==='equal'||x[0]==='compare'){const [l,r]=x[0]==='equal'?[x[1],x[2]]:[x[2],x[3]];if(isRole(l)&&r?.[0]==='value'&&/^\d+$/u.test(r[1])&&e[l[1]])values.set(e[l[1]],[...new Set([...(values.get(e[l[1]])??[]),String(r[1])])])}x.forEach(y=>look(y,e))};
   for(const r of doc.relations)for(const cl of r.clauses)look(cl.body,Object.fromEntries([...r.roles,...cl.witnesses]));
   const {rule}=row;
-  for(const k of new Set(row.spots.map(s=>s.k))) {
+  // If nothing is found, the days in the conclusion are put after all others.
+  const isDay=s=>/^(תאריך|יום_נבדק|Day|Date)/u.test(s);
+  for(const last of rule.roles.some(([,s])=>isDay(s))?[false,true]:[false])for(const k of new Set(row.spots.map(s=>s.k))) {
+    if(last&&best)break;tried=0;
     const cl=rule.clauses[k],made=[],env={};
-    for(const [n,s] of [...rule.roles,...cl.witnesses]){const m=named(cl.body,n)??(rule.roles.some(([r])=>r===n)&&values.has(s)?values.get(s)[0]:member(n,s,false));made.push([s,m]);env[n]=m}
+    for(const [n,s] of [...rule.roles,...cl.witnesses]){const m=named(cl.body,n)??(last&&isDay(s)&&rule.roles.some(([r])=>r===n)?String(20900101+ ++n_):rule.roles.some(([r])=>r===n)&&values.has(s)?values.get(s)[0]:member(n,s,false));made.push([s,m]);env[n]=m}
     const options=ways(cl.body,env,made,0),domain={};
     for(const [s,m] of made)(domain[s]??=[]).includes(m)||domain[s].push(m);
     for(const [s,vs] of values)for(const v of vs)(domain[s]??=[]).includes(v)||domain[s].push(v);

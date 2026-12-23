@@ -23,13 +23,11 @@
 * ~ זכה_עד.נ | apart | q24 | The proceeds of one sale belong to one thing.
 * ~ רשאי_למסור_למשטרה.נ | apart | q26 | The same.
 # Dates. Each is a day of its own, and the rules compare them where the statute does.
-* ~ אבידה.ת | apart | q27 | The day on which the thing counts as abandoned.
 * ~ הוזנח.ה | apart | q27 | The day on which it was left.
 * ~ הושב.י | apart | p06 | The day on which it was given back.
 * ~ מכירה_לפי_6.ה | apart | q12 | The day on which the seller found it.
 * ~ לא_נענה_למשטרה.ד | apart | p36 | The day of the demand.
 * ~ לא_נענה_למשטרה.י | apart | p36 | The day of the notice.
-* ~ עליו_להשיב.ת | apart | p31 | The day of the find.
 * ~ המוצא_זכה.ה | apart | p31 | The day on which the four months start.
 * ~ המוצא_זכה.ת | apart | p31 | The day of the find.
 * ~ המדינה_זכתה.ה | apart | p44 | The day on which the police learned of it.
@@ -38,7 +36,6 @@
 * ~ זכה_עד.ס | apart | q10 | The same.
 * ~ נתגלה_לפני.י | apart | p33 | The day on which an owner turned up.
 * ~ נתון_לפדיון.י | apart | q04 | The day of the present.
-* ~ הוחזר.מ | apart | v02 | Whoever gave the thing back, finder or not. What counts is that it was after the find.
 * ~ הוחזר.ש | open | - | A thing of two owners, as with הושב.ש.
 * ~ הוחזר.י | apart | v12 | The day on which it was given back.
 * ~ נמסר_למשטרה.ל | apart | v13 | Anybody can bring the thing to the police for the finder.
@@ -53,3 +50,13 @@
 * ~ המדינה_זכתה.ד | apart | v11 | The same.
 * ~ נמצא_אצל_המשטרה.י | apart | v04 | The day on which the police got the thing.
 * ~ נמסר_למשטרה.י | apart | v19 | The day on which the police got the thing.
+# Added when the police got one account of what they hold.
+* ~ אבידה.ה | apart | v40 | The day on which the thing counts as abandoned. It has only to come before the day in question.
+* ~ עליו_להשיב.ה | apart | p31 | The day of the find. Nobody finds the same thing twice.
+* ~ בידי_המשטרה.ל | apart | v13 | Whoever brought the thing. What counts is that the police have it.
+* ~ המדינה_זכתה.י | apart | p44 | The day on which the finder brought it to the police.
+* ~ יצא_מהמשטרה.ל | apart | v41 | Whoever got the thing from the police. It is gone, whoever that was.
+* ~ יצא_מהמשטרה.א | apart | v19 | Whoever found the thing again after it was with the police.
+* ~ יצא_מהמשטרה.ח | apart | v41 | The day on which it left them.
+* ~ יצא_מהמשטרה.ס | apart | - | The sale by which it left them. A second sale needs the thing to be there.
+* ~ נמצא_אצל_המשטרה.ק | apart | v42 | What the police hold for the thing, itself or its proceeds. A sale with two proceeds, one of them with the police, is not provided for in the statute.

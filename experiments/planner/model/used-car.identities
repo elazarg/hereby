@@ -1,4 +1,4 @@
 # Participants that a rule loses sight of, and whether they must be one.
 #   KEY | apart or open | cases | why
 # Checked by identities.mjs. A pair that must be one is repaired instead.
-חייב_לשמור.ה ~ מוסך_הרכב.ת | apart | u13 | The day a garage worked on the car makes it a garage of that car. The seven years can start on another day, when the information arrived.
+חייב_לשמור.ה ~ מוסך_הרכב.ה | apart | u13 | The day a garage worked on the car makes it a garage of that car. The seven years can start on another day, when the information arrived.

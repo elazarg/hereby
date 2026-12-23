@@ -50,7 +50,8 @@ was changed.
 `lost-property-review.json` is different. Its pairs were written by whoever
 keeps the model, from the reports of two readers who had seen the rules. They
 keep repaired mistakes from coming back, and are no evidence that the rules
-are right.
+are right. The last nine, and the three in `used-car-review.json`, come from a
+review by another model.
 
 Two more words can stand in these files. `lacks WHAT` is the translator's note
 on something in the record that the model has no word for. `ask not …` turns the

@@ -3,13 +3,12 @@ noun רכב | he הרכב; רכב; רכב; m | en the vehicle; a vehicle; vehicl
 noun מידע | he המידע; פריט מידע; מידע; m | en the information; an item of information; information
 noun תשלום | he התשלום; תשלום; תשלום; m | en the payment; a payment; payment
 noun תאריך | he המועד; מועד; מועד; m | en the date; a date; date
-noun יום_נבדק | he המועד הנבדק; מועד נבדק; מועד נבדק; m | en the date in question; a date in question; date in question
 date תאריך
-date יום_נבדק
 unit שנים | he שנים | en years
 role רכש 1 | he הרוכש; רוכש; רוכש; m | en the buyer; a buyer; buyer
 role מוסך_הרכב 1 | he המוסך; מוסך; מוסך; m | en the garage; a garage; garage
 role מבטח_הרכב 1 | he המבטח; מבטח; מבטח; m | en the insurer; an insurer; insurer
+role תחולה 1 | he המועד הנבדק; מועד נבדק; מועד נבדק; m | en the date in question; a date in question; date in question
 role זכאי_לקבל 1 | he הרוכש; רוכש; רוכש; m | en the buyer; a buyer; buyer
 role זכאי_לקבל 3 | he המחזיק; מחזיק; מחזיק; m | en the holder; a holder; holder
 say נרשם_לפי_פקודת_התעבורה | event | subject 1 | he נרשם לפי פקודת התעבורה; לא נרשם לפי פקודת התעבורה | en was registered under the Traffic Ordinance; was not registered under the Traffic Ordinance
@@ -29,7 +28,7 @@ say הגיע | event | subject 2 | he קיבל את {1} ב־{3}; לא קיבל �
 say רכב_משומש | definition | subject 1 | he רכב משומש; רכב; ; m | en a used vehicle; a vehicle | quote "רכב משומש" – רכב שנרשם לפי פקודת התעבורה
 say מידע_על_רכב | definition | subject 1 | he מידע על {2}; פריט מידע; ; m | en information on {2}; an item of information | quote "מידע" – מידע על תיקונים או טיפולים
 say מידע_לעניין_מבטח | definition | subject 1 | he מידע לעניין מבטח על {2}; פריט מידע; ; m | en insurance information on {2}; an item of information | quote ולעניין מבטח – סכום תגמולי הביטוח
-say מוסך_הרכב | term | subject 1 | he מוסך שטיפל ב־{2}; אדם; ; m | en a garage that worked on {2}; a person
+say מוסך_הרכב | event | context 3 | subject 1 | he כבר טיפל, כמוסך, ב־{2}; עדיין לא טיפל, כמוסך, ב־{2} | en has already worked on {2} as a garage; has not yet worked on {2} as a garage
 say מבטח_הרכב | term | subject 1 | he מבטח של {2}; אדם; ; m | en an insurer of {2}; a person
 say תחולה | applicability | context 1 | subject 0 | he חוק זה, למעט סעיף 6, חל; חוק זה, למעט סעיף 6, אינו חל | en this Law, except section 6, applies; this Law, except section 6, does not apply
 say זכאי_לקבל | entitlement | context 4 | subject 1 | he לקבל את {2} מאת {3} | en receive {2} from {3} | quote זכאי לקבל מכל מוסך

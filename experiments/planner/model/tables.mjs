@@ -15,7 +15,22 @@ export const months=(d,n)=>{const y=Number(d.slice(0,4)),m=Number(d.slice(4,6))-
 const flat=(op,x)=>x[0]===op?x.slice(1).flatMap(y=>flat(op,y)):[x],number=x=>Number(String(x).replace(/\D/gu,''));
 // `dates` are tried if nothing leads to a date. Only a rule with a part taken
 // out needs that. See unused.mjs.
+// The engine does not compare two kinds of things, and so neither do we.
+const fit=new WeakSet();
+function kinds(doc) {
+  if(fit.has(doc))return;
+  const go=(x,env)=>{
+    if(!Array.isArray(x))return;
+    const e=['some','every','count'].includes(x[0])?{...env,[x[1]]:x[2]}:env,two=x[0]==='compare'?[x[2],x[3]]:x[0]==='equal'?[x[1],x[2]]:[];
+    if(two.length&&two.every(a=>a[0]==='role'))assert.equal(e[two[0][1]],e[two[1][1]],'cannot compare '+two.map(a=>a[1]+':'+e[a[1]]).join(' with '));
+    x.forEach(y=>go(y,e));
+  };
+  for(const r of doc.relations)for(const c of r.clauses)go(c.body,Object.fromEntries([...r.roles,...c.witnesses]));
+  for(const a of doc.assumptions)go(a,{});
+  fit.add(doc);
+}
 export function tables(doc,facts,domain,dates) {
+  kinds(doc);
   const rows=new Map(doc.inputs.map(d=>[d.name,[]])),keys=new Map(doc.inputs.map(d=>[d.name,new Set()])),rules=new Map(doc.relations.map(r=>[r.name,r])),ends=new Map(),busy=new Set(),memo=new Map(),found=new Map(),lost=Error('no way to this date');
   for(const f of facts){const [,n,a]=f.match(/^([^(]+)\((.*)\)$/u);rows.get(n).push(a.split(','));keys.get(n).add(a)}
   let fresh=0;

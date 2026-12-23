@@ -104,10 +104,13 @@ export async function answer(ask,facts,question) {
   return as.find(a=>a.startsWith('refused'))??(as.includes('yes')?'yes':as.includes('undecided')?'undecided':'no');
 }
 let made=0;
+// The dates of one record in the whole book, however many parts are tried.
+const kept=new WeakMap();
+const datesOf=(whole,facts,question)=>{const m=kept.get(whole)??kept.set(whole,new Map()).get(whole),k=facts.join(' ')+' | '+question;if(!m.has(k))m.set(k,dated(whole,facts,question).join().match(/\b\d{8}\b/gu));return m.get(k)};
 // The same answers as the engine, for one record, without starting it.
 // `whole` is the book before a part of it was taken out.
 export const quick=(doc,whole)=>(facts,question)=>refusing(()=>{
-  const dates=whole&&dated(whole,facts,question).join().match(/\b\d{8}\b/gu);
+  const dates=whole&&datesOf(whole,facts,question);
   const {sorts}=members(doc,facts,question),domain=Object.fromEntries([...sorts].map(([s,m])=>[s,[...m]])),open=facts.filter(f=>f[0]==='?').map(f=>f.slice(1)),known=facts.filter(f=>f[0]!=='?'),seen=new Set();
   for(const some of choices(relevant(doc,open,question))) {
     const e=tables(doc,[...known,...some],domain,dates&&[...new Set(dates)]);

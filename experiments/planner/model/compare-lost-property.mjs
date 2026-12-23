@@ -69,7 +69,7 @@ for(let i=0;i<count;i++) {
   distinct.add(JSON.stringify(k));
   const absent=!a.ask('אבידה',n)&&b.ask('נכס_של_נעדר',n);
   const same=(name,x,y,why=absent&&'section 8')=>{if(!x&&y&&why){known[why]++;return}tally[name]??=[0,0];tally[name][x?1:0]++;if(x!==y){differ[name]??=[];differ[name].push({k,x,y,new_})}};
-  same('must return or notify',a.ask('חייב_להשיב_או_להודיע',n),b.ask('עליו_להשיב',finder,n,'A'));
+  same('must return or notify',a.ask('חייב_להשיב_או_להודיע',n),b.ask('עליו_להשיב',finder,n,'A',before));
   same('may hand to the police',a.ask('המוצא_רשאי_למסור_למשטרה',n),b.ask('רשאי_למסור_למשטרה',finder,n,demand));
   same('must hand to the police',a.ask('המוצא_חייב_למסור_למשטרה',n),b.ask('חייב_למסור_למשטרה',finder,n,demand));
   same('must tell the owner of the premises',a.ask('חייב_להודיע_לבעל_הרשות',n),b.ask('חייב_להודיע_לבעל_הרשות','F',n,'P'));

@@ -17,7 +17,7 @@ export function solver(doc,facts,domain) {
     if(op==='not')return !holds(a,env);
     if(op==='some')return over([[a,b]],env,e=>holds(c,e));
     if(op==='equal')return arg(a,env)===arg(b,env);
-    if(op==='compare'){const x=Number(arg(b,env)),y=Number(arg(c,env));assert('≥<'.includes(a),a);return a==='≥'?x>=y:x<y}
+    if(op==='compare'){const x=Number(arg(b,env)),y=Number(arg(c,env));const by={'≥':x>=y,'<':x<y,'≤':x<=y,'>':x>y,'=':x===y};assert(a in by,a);return by[a]}
     assert.equal(op,'call');return ask(a,...b.map(y=>arg(y,env)));
   };
   const ask=(name,...args)=>{

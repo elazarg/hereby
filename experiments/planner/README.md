@@ -30,6 +30,7 @@ record to work. Without one it prints the declared name as a condition.
 | `model/UNSEEN.md` | A third law, modelled to test the method: what was decided first, the scores before repair, and what failed. |
 | `model/tables.mjs` | A second evaluator, for records that are too large for the engine and for checks that ask thousands of times. |
 | `model/unused.mjs` | Parts of the rules that no case tests: each is taken out in turn, and some answer has to change. |
+| `future.mjs` | Conclusions that something later could change: those that rest on a dated event and have no date, and a search in random records. |
 | `fuzz.mjs`, `test_*.mjs` | Random rules over misleading words, and pairs that once printed alike. `check.sh` runs everything. |
 | `reread.mjs` | Prints the annotated laws and has each rule recovered by a planner that holds a different one. |
 | `coverage.mjs`, `folder.mjs` | How much of a journal prints with no records, or a folder with its own vocabulary. |

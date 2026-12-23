@@ -100,17 +100,28 @@ The [tests](../Tests/Estimate.lean) compare counts against grounded programs and
 
 A clause with witnesses `a` and `b` and conditions `p(a) and q(b)` has one application for each pair. They matter if somebody asks for the grounds of that definition. If the request only reads its answer, each witness can be bound around the conditions that mention it, which grounds two short lists in place of their product.
 
-If a focused request is over one of the limits above, [Estimate.factor](../Law/Estimate.lean) rebinds the witnesses in the definitions that were not requested. The new book is checked from the start. If it is also too large, the request reports the first count. A clause that asks a private question or reads an incomplete required input stays as it is.
+A focused request has three separate duties. It must report a fault anywhere in the book, compute the answers it reads, and list the grounds of those it explains. `why` explains its result. `ask`, `contrast` and `value` only compute theirs. A snapshot keeps the grounds for replay. [Estimate.Demand](../Law/Estimate.lean) lists what is read and what is explained.
+
+If a focused request is over one of the limits above, [Estimate.factor](../Law/Estimate.lean) rebinds the witnesses of clauses that it reads and need not explain. It starts with the clause that saves the largest part of a limit and stops when the request fits. A clause that costs less as it stands is not rewritten. The new book is checked from the start. If no such choice fits, the request reports the first count.
+
+The same truth value is not enough to keep a fault. In `bad() if live(x) or not bad()` with a witness `x`, one live person makes the rebound condition true, and the reference that makes the book invalid disappears. So these clauses stay as they are:
+
+- a clause of a definition that reads itself, directly or through others
+- a clause that asks a private question
+- a clause that reads an incomplete required input
+
+Every dependency between tuples follows a reference between their definitions, so a loop never leaves the first group.
 
 | | Preserved? |
 | --- | --- |
 | A request within the limits | Never rewritten |
-| Grounds of the requested results | Yes, each with its witnesses |
+| Faults in the book | Yes, the clauses above are left alone |
+| Grounds of the explained results | Yes, each with its witnesses |
 | Provision switches | Yes, a rewritten clause keeps its label |
 | Answers | Yes |
 | The list of open inputs that an answer could depend on | It can be shorter. If one witness makes a supporting condition true in every record, the inputs of the others are no longer listed. |
 
-[clause_correct](../Law/Factor.lean) proves that a rewritten clause holds exactly when some application of the original does. It assumes a reading of formulas in which domains are nonempty, `and` and `some` have their usual meaning, and only the roles named in a formula matter. That the grounder is such a reading is tested, by comparing complete explanations of both forms.
+[clause_correct](../Law/Factor.lean) proves that a rewritten clause holds exactly when some application of the original does. It assumes a reading of formulas in which domains are nonempty, `and` and `some` have their usual meaning, and only the roles named in a formula matter. It says nothing about faults. That the grounder is such a reading, and that faults survive, is [tested](../Tests/Rebinding.lean) by comparing refusals and complete explanations of both forms on the example books and on generated ones.
 
 ### Which bodies can be skipped?
 

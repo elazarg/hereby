@@ -288,70 +288,6 @@ define above()
   let .error part := empty.buildFor [k] | throw (IO.userError "focus hid a definition without clauses")
   expect (part.contains "no clauses for empty") part
 
-/-- Rebinding is a fallback for large books. Compare it here on books that
-    are small enough for both, with every provision in turn repealed. -/
-private def rebound (name : String) (b : Book) : IO Nat := do
-  let checked ← get b.elaborate
-  let mut changed := 0
-  for r in b.relations do
-    let other ← get (Estimate.factor checked [r.name])
-    if other.relations == b.relations then continue
-    changed := changed+1
-    let m ← get (b.buildRelations [r.name])
-    let n ← get (other.buildRelations [r.name])
-    expect (m.outputs == n.outputs && m.grounds == n.grounds && m.provisions == n.provisions)
-      s!"{name} {r.name} lost an address"
-    let labels := (b.relations.flatMap (·.clauses.map Clause.label)).map ([·])
-    for k in m.outputs, repeal in [] :: labels do
-      -- Compare the full explanations, or the refusals.
-      let left := (m.why k {repeal}).mapError toString
-      let right := (n.why k {repeal}).mapError toString
-      expect (toString (repr left) == toString (repr right)) s!"{name} {k} without {repeal}"
-  return changed
-
-private def rebinding : IO Unit := do
-  let base := "type P = a, b, c
-input p(P) open
-input q(P,P) closed
-vary q(a,b) = first
-vary q(b,c) = second
-yes q(c,c)
-"
-  -- A chain, a star, an unused witness, a constant, both sides of a
-  -- negation, a count, a clause reference and a positive loop.
-  let rules := "define chain(x:P)
-  under Chain for y:P, z:P, w:P if q(x,y) and q(y,z) and q(z,w)
-  under Constant for y:P, z:P if y = @b and q(x,z) and not p(y)
-define star()
-  under Star for x:P, y:P, z:P if p(x) and not q(x,y) and q(x,z) and not x = y
-  under Unused for x:P, y:P if p(x)
-define counted(x:P)
-  under Counted for y:P, z:P if count w:P (q(w,y)) >= 2 and q(z,x)
-define loop(x:P, y:P)
-  under Direct if q(x,y)
-  under Through for z:P, w:P if loop(x,z) and loop(z,y) and p(w)
-define asks()
-  under Asks if applies \"Chain\" chain(@a) or not star()
-define top(x:P)
-  under Top for y:P if chain(x) and loop(x,y) and not counted(y)
-  under Other if asks() and star()
-"
-  let b ← get (Text.read (base ++ rules))
-  expect ((← rebound "small" b) == 6) "a definition was not rebound"
-  -- A private question belongs to its own application.
-  let private_ ← get (Text.read (base ++ "define own()
-  under Own for x:P, y:P if across some (p(x)) (p(x)) and p(y)
-define reader()
-  under Reader if own()
-"))
-  expect ((← get (Estimate.factor (← get private_.elaborate) ["reader"])).relations == private_.relations) "moved a private question"
-  let mut n := 0
-  for entry in ← System.FilePath.readDir "books" do
-    if entry.path.extension == some "law" then
-      if let .ok b := Text.read (← IO.FS.readFile entry.path) then
-        if b.build.isOk then n := n + (← rebound entry.fileName b)
-  expect (n > 0) "no book was rebound"
-
 def run : IO Unit := do
   for n in [1,2,3] do measured n
   thresholds
@@ -359,7 +295,6 @@ def run : IO Unit := do
   guarded
   huge
   focused
-  rebinding
-  IO.println "grounding estimates · rows, witnesses, private questions, products, inclusive limits, focus and rebinding"
+  IO.println "grounding estimates · rows, witnesses, private questions, products, inclusive limits and focus"
 
 end Tests.Estimate

@@ -400,6 +400,32 @@ define enough()
     reject(districts.rstrip() + body + "\n", "disputed(D1)", "expression nodes", 17 * 131072, 2097152)
 
 
+def check_rebound_loop(tmp, sat):
+    """Binding witnesses separately must not turn an invalid book into a verified one."""
+    book, contract = tmp / "loop.law", tmp / "loop.contract"
+    text = """type P = a, b, c, d, e, f
+input live(P) closed
+yes live(a)
+define wide()
+  under Wide for u:P, v:P, w:P, x:P, y:P, z:P if u = v and w = x and y = z
+define goal()
+  under G if wide()"""
+    contract.write_text("define holds()\n  under Holds if goal()\n")
+    methods = ["reference", "diagram"] + (["sat"] if sat else [])
+    book.write_text(text + "\n")
+    for method in methods:
+        invoke("--backend", method, "verify", book, contract,
+               contains="verified" if method == "reference" else "no counterexample")
+    # The grounds of the wide definition are needed only to explain it.
+    assert invoke("ask", book, "wide()").strip() == "always"
+    assert invoke("value", book, "count p:P (wide())").split() == ["6", "always"]
+    invoke("why", book, "wide()", code=1, contains="279936 witness bindings")
+    book.write_text(text + " and bad()\ndefine bad()\n  under Bad for x:P if live(x) or not bad()\n")
+    for method in methods:
+        invoke("--backend", method, "verify", book, contract, code=1, contains="cycle through negation")
+    invoke("ask", book, "goal()", code=1, contains="cycle through negation")
+
+
 def check_dated_changes(tmp, sat):
     """Twenty-two amendments name their section, old date and replacement."""
     book = tmp / "changes.law"
@@ -514,6 +540,7 @@ def check(tmp, sat):
     check_replay_budget(tmp, sat)
     check_grounding(tmp, sat)
     check_witness_products(tmp)
+    check_rebound_loop(tmp, sat)
     check_dated_changes(tmp, sat)
     check_verification(tmp, sat)
     check_status(tmp, sat)

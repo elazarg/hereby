@@ -1,5 +1,6 @@
 import Law
 import Tests.Estimate
+import Tests.Rebinding
 import Tests.Expansion
 import Tests.Inquiry
 import Tests.Failures
@@ -18,6 +19,7 @@ open Tests
 
 def main : IO Unit := do
   Estimate.run
+  Rebinding.run
   Expansion.run
   Inquiry.run
   Failures.run

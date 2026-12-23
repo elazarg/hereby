@@ -511,6 +511,8 @@ def Model.whyChecked (m : Model) (a : Atom) (o : Options := {}) :
     Evaluation (List (Ground × Decision Parameter)) := do
   m.question a o
   let gs := m.grounds.filter (·.head == a)
+  -- Every definition of a book has a ground for each of its tuples.
+  if gs.isEmpty then throw (.invalid .query s!"the grounds of {a} were not requested")
   -- On a settled record every witness can read the same final state.
   -- Otherwise keep each witness's own support, ordering and size bound.
   if gs.length > 1 && o.hide.isEmpty && o.someOf.isEmpty then

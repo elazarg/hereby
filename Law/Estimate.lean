@@ -52,21 +52,44 @@ structure Budget where
   nodes : Nat := 2_097_152
   deriving Repr, DecidableEq
 
+private def Budget.uses (b : Budget) (n : Estimate) : List (String × Nat × Nat) :=
+  [("input tuples",n.inputs,b.inputs),
+   ("ground heads",n.heads,b.heads),
+   ("clause applications",n.applications - n.skipped,b.applications),
+   ("ground addresses",n.applications,b.addresses),
+   ("witness bindings",n.witnesses,b.witnesses),
+   ("quantifier branches",n.quantified,b.quantified),
+   ("aggregate terms",n.terms,b.terms),
+   ("private questions",n.questions,b.questions),
+   ("expression nodes",n.nodes,b.nodes)]
+
 private def check (budget : Option Budget) (subject : String) (n : Estimate) :
     Evaluation Unit := do
   let some b := budget | return
-  let limit := fun (name : String) (requested bound : Nat) => do
+  for (name,requested,bound) in b.uses n do
     if requested > bound then
       throw <| Failure.under subject (.limit .grounding name requested bound)
-  limit "input tuples" n.inputs b.inputs
-  limit "ground heads" n.heads b.heads
-  limit "clause applications" (n.applications - n.skipped) b.applications
-  limit "ground addresses" n.applications b.addresses
-  limit "witness bindings" n.witnesses b.witnesses
-  limit "quantifier branches" n.quantified b.quantified
-  limit "aggregate terms" n.terms b.terms
-  limit "private questions" n.questions b.questions
-  limit "expression nodes" n.nodes b.nodes
+
+private def Budget.admits (b : Budget) (n : Estimate) : Bool :=
+  (b.uses n).all fun (_,requested,bound) => requested ≤ bound
+
+/-- The largest part of any one limit, in millionths. -/
+private def Budget.share (b : Budget) (n : Estimate) : Nat :=
+  (b.uses n).foldl (fun most (_,requested,bound) =>
+    max most (requested * 1_000_000 / (bound+1))) 0
+
+private def combine (f : Nat → Nat → Nat) (l r : Estimate) : Estimate :=
+  { inputs := f l.inputs r.inputs
+    heads := f l.heads r.heads
+    clauses := f l.clauses r.clauses
+    applications := f l.applications r.applications
+    skipped := f l.skipped r.skipped
+    witnesses := f l.witnesses r.witnesses
+    quantified := f l.quantified r.quantified
+    terms := f l.terms r.terms
+    products := f l.products r.products
+    questions := f l.questions r.questions
+    nodes := f l.nodes r.nodes }
 
 private structure Sizes where
   domains : Std.HashMap String Nat
@@ -232,6 +255,43 @@ structure Plan where
   cost : Estimate
   tests : Std.HashMap String Binding
 
+/-- What one clause adds to the counts at all of its heads, and the
+    constants that a full application has to match. -/
+private def clauseCost (counts : Sizes) (b : Book) (r : Relation) (c : Clause) :
+    Evaluation (Estimate × Binding) := do
+  let heads ← rows counts r.roles
+  let applications := heads * (← rows counts c.witnesses)
+  let shape ← formula counts c.body
+  -- The linker must still check every private question and every
+  -- use of a possibly missing required input, even behind false.
+  let fixed := if shape.required || shape.questions != 0 then ∅ else constants ∅ c.body
+  let kept ← if fixed.isEmpty then pure applications
+    else candidates counts b (r.roles ++ c.witnesses) fixed
+  let skipped := applications - kept
+  let base := {clauses := heads, applications, skipped, nodes := skipped,
+               witnesses := applications*c.witnesses.length}
+  return (includeShape base shape kept,fixed.toList)
+
+/-- Groups of definitions that read each other, prerequisites first. The
+    flag marks a loop. Every ground dependency follows a reference in the
+    source, so a loop among tuples stays inside one marked group. -/
+private def groups (b : Book) : (String → List String) × List (List String × Bool) :=
+  let names := b.relations.map Relation.name
+  let defined := Std.HashSet.ofList names
+  let graph := Std.HashMap.ofList <| b.relations.map fun r =>
+    (r.name,r.references.filter defined.contains)
+  let reads := fun name => graph.getD name []
+  (reads,(Lean.SCC.scc names reads).map fun group =>
+    (group,group.length > 1 || group.any fun name => (reads name).contains name))
+
+/-- A request reads the answers of some definitions. For some of those it
+    also explains the answer, so their grounds must keep their witnesses.
+    Neither list says which definitions decide whether the book is valid.
+    focus adds those, and factor leaves them as they are. -/
+structure Demand where
+  reads : List String
+  explains : List String := reads
+
 /-- The definitions that a request has to ground. Those that it reads,
     directly or not, are needed for the answer. The others are needed only
     if grounding could still find a fault in them, since a request must not
@@ -240,44 +300,56 @@ structure Plan where
     a coverage key, a definition without clauses, or a loop whose edges
     depend on the tuples. A definition with none of these can be left out,
     if all that it reads is either left out for the same reason or kept. -/
-def focus (checked : CheckedBook) (roots : List String) : Evaluation (Std.HashSet String) := do
+def focus (checked : CheckedBook) (demand : Demand) : Evaluation (Std.HashSet String) := do
   let b := checked.source
   let counts ← (sizes b).withCoverage checked
-  let names := b.relations.map Relation.name
-  let defined := Std.HashSet.ofList names
-  let graph := Std.HashMap.ofList <| b.relations.map fun r =>
-    (r.name,r.references.filter defined.contains)
-  let reads := fun name => graph.getD name []
-  let mut needed := Std.HashSet.ofList roots
+  let (reads,components) := groups b
+  let mut needed := Std.HashSet.ofList (demand.reads ++ demand.explains)
   for r in b.relations do
     let shapes ← r.clauses.mapM fun c => formula counts c.body
     if r.clauses.isEmpty || r.coverage.isSome ||
         shapes.any (fun q => q.required || q.questions != 0) then
       needed := needed.insert r.name
-  let components := Lean.SCC.scc names reads
-  for component in components do
-    if component.length > 1 || component.any (fun name => (reads name).contains name) then
-      needed := needed.insertMany component
+  for (component,loop) in components do
+    if loop then needed := needed.insertMany component
   -- Prerequisites come first, so demand travels backwards in one pass.
-  for component in components.reverse do
+  for (component,_) in components.reverse do
     if component.any needed.contains then
       needed := needed.insertMany (component ++ component.flatMap reads)
   return needed
 
-/-- Rebind the witnesses of definitions that a request reads but does not
-    ask for. A private question belongs to one application, and a missing
-    required cell must be reported there, so leave those clauses alone. -/
-def factor (checked : CheckedBook) (roots : List String) : Evaluation Book := do
+/-- A clause that can be rebound, and what that saves of the budget. -/
+structure Rebinding where
+  clause : Clause
+  before : Estimate
+  after : Estimate
+
+/-- Find the clauses whose witnesses can be bound separately. The rewritten
+    clause has the same truth value, but that is not enough to keep the
+    book's faults. A private question belongs to one application, and a
+    missing required cell must be reported there. In a loop, one true
+    witness could erase the reference that makes the loop invalid. Leave
+    all of those alone, and every definition whose grounds are explained. -/
+def rebindings (checked : CheckedBook) (explained : List String)
+    (keep : String → Bool := fun _ => true) : Evaluation (List Rebinding) := do
   let b := checked.source
   let counts ← (sizes b).withCoverage checked
-  let relations ← b.relations.mapM fun r => do
-    if roots.contains r.name then return r
-    let clauses ← r.clauses.mapM fun c => do
+  let loops := Std.HashSet.ofList ((groups b).2.filter Prod.snd |>.flatMap Prod.fst)
+  let mut found := #[]
+  for r in b.relations do
+    if explained.contains r.name || !keep r.name || loops.contains r.name then continue
+    for c in r.clauses do
       let shape ← formula counts c.body
-      if c.witnesses.isEmpty || shape.required || shape.questions != 0 then return c
-      return Factor.clause (counts.domains.getD · 1) c
-    return {r with clauses}
-  return {b with relations}
+      if c.witnesses.isEmpty || shape.required || shape.questions != 0 then continue
+      let clause := Factor.clause (counts.domains.getD · 1) c
+      found := found.push ⟨clause,(← clauseCost counts b r c).1,(← clauseCost counts b r clause).1⟩
+  return found.toList
+
+/-- Labels are unique in a checked book. -/
+def rebind (b : Book) (chosen : List Rebinding) : Book :=
+  let clauses := Std.HashMap.ofList (chosen.map fun x => (x.clause.label,x.clause))
+  {b with relations := b.relations.map fun r =>
+    {r with clauses := r.clauses.map fun c => clauses.getD c.label c}}
 
 private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Option Budget)
     (keep : String → Bool := fun _ => true) : Evaluation Plan := do
@@ -291,25 +363,10 @@ private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Opt
     total := {total with heads := total.heads+heads}
     check budget s!"definition {r.name}" total
     for c in r.clauses do
-      let subject := s!"{r.name} under {c.label}"
-      let applications := heads * (← rows counts c.witnesses)
-      let shape ← formula counts c.body
-      -- The linker must still check every private question and every
-      -- use of a possibly missing required input, even behind false.
-      let fixed := if shape.required || shape.questions != 0 then ∅ else constants ∅ c.body
-      let mut kept := applications
-      unless fixed.isEmpty do
-        kept ← candidates counts b (r.roles ++ c.witnesses) fixed
-        tests := tests.insert c.label fixed.toList
-      let skipped := applications - kept
-      total := {total with
-        clauses := total.clauses+heads,
-        applications := total.applications+applications,
-        skipped := total.skipped+skipped,
-        nodes := total.nodes+skipped,
-        witnesses := total.witnesses+applications*c.witnesses.length}
-      total := includeShape total shape kept
-      check budget subject total
+      let (cost,fixed) ← clauseCost counts b r c
+      unless fixed.isEmpty do tests := tests.insert c.label fixed
+      total := combine (· + ·) total cost
+      check budget s!"{r.name} under {c.label}" total
   for p in b.assumptions, i in [:b.assumptions.length] do
     total := includeShape total (← formula counts p)
     check budget s!"assumption {i+1}" total
@@ -317,6 +374,22 @@ private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Opt
     total := includeShape total (← quantity counts q)
     check budget "quantity query" total
   return ⟨total,tests⟩
+
+/-- Rebind as few clauses as the budget allows, starting with the one that
+    saves most of it. Rebinding every clause could cost more than it saves.
+    A clause that fixes its witnesses to constants expands few bodies as
+    it is. The result is none if no such choice fits. -/
+def factor (checked : CheckedBook) (query : Option Quantity) (demand : Demand)
+    (keep : String → Bool) (budget : Budget := {}) : Evaluation (Option Book) := do
+  let saving := fun (x : Rebinding) => budget.share x.before - budget.share x.after
+  let useful := (← rebindings checked demand.explains keep).filter (saving · != 0)
+  let mut total := (← scan checked query none keep).cost
+  let mut chosen := []
+  for x in useful.mergeSort fun x y => saving y ≤ saving x do
+    total := combine (· + ·) (combine (· - ·) total x.before) x.after
+    chosen := x :: chosen
+    if budget.admits total then return some (rebind checked.source chosen)
+  return none
 
 def render (e : Estimate) : String := String.intercalate "\n" ([
   s!"{e.inputs} input tuples · {e.heads} ground heads",

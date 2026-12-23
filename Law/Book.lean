@@ -250,26 +250,28 @@ def Request.evaluate (r : Request) : Evaluation Model := do
   (← r.referenceChecked).expandChecked
 
 /-- Try the book as it is written. If that is over a limit and the request
-    names its results, rebind the witnesses of the other definitions and
-    check the new book from the start. So a request within the limits is
-    never changed, and one that remains too large reports the first count. -/
+    names its results, rebind some witnesses of definitions that it need not
+    explain and check the new book from the start. So a request within the
+    limits is never changed, and one that remains too large reports the
+    first count. -/
 private def planFor (checked : CheckedBook) (quantity : Option Quantity)
-    (roots : Option (List String)) (keep : String → Bool) :
+    (demand : Option Estimate.Demand) (keep : String → Bool) :
     Evaluation (CheckedBook × Estimate.Plan) :=
-  match checked.groundPlan quantity (keep := keep), roots with
+  match checked.groundPlan quantity (keep := keep), demand with
   | .ok plan, _ => return (checked,plan)
   | .error e, none => throw e
-  | .error e, some roots => (do
-      let other ← Evaluation.validate .validation (← Estimate.factor checked roots).elaborate
+  | .error e, some demand => (do
+      let some b ← Estimate.factor checked quantity demand keep | throw e
+      let other ← Evaluation.validate .validation b.elaborate
       return (other,← other.groundPlan quantity (keep := keep))).mapError fun _ => e
 
 private def requestWith (checked : CheckedBook) (query : Grounding α)
     (select : List Table → Option (List Atom)) (dependencies : α → List Atom := fun _ => [])
-    (quantity : Option Quantity := none) (roots : Option (List String) := none) :
+    (quantity : Option Quantity := none) (demand : Option Estimate.Demand := none) :
     Evaluation (Request × α) := do
-  let needed ← roots.mapM (Estimate.focus checked)
+  let needed ← demand.mapM (Estimate.focus checked)
   let keep := fun name => needed.all (·.contains name)
-  let (checked,plan) ← planFor checked quantity roots keep
+  let (checked,plan) ← planFor checked quantity demand keep
   let b := checked.source
   let inputs ← Evaluation.validate .grounding b.complete
   let (tables,questions) ← Evaluation.validate .grounding (((b.relations.filter (keep ·.name)).mapM (b.table plan)).run #[])
@@ -279,8 +281,10 @@ private def requestWith (checked : CheckedBook) (query : Grounding α)
     let s ← scheduleTablesChecked inputs tables questions d (select tables) (dependencies result)
     -- Every domain is nonempty, so each clause of the book has a ground.
     -- Repealing one that was left out is still a valid question.
-    if needed.isNone then return s
-    return {s with provisions := b.relations.flatMap (·.clauses.map Clause.label)}
+    let some demand := demand | return s
+    return {s with
+      grounds := s.grounds.filter (demand.explains.contains ·.head.name)
+      provisions := b.relations.flatMap (·.clauses.map Clause.label)}
   return (⟨domain,finish⟩,result)
 
 def buildChecked (b : Book) : Evaluation Model := do
@@ -305,21 +309,25 @@ def editableModel (b : Book) : Except String (Model × Option String) := do
   | .ok m => return (m,none)
   | .error reason => return (original,some reason)
 
-def requestForChecked (b : Book) (targets : List Atom) : Evaluation Request := do
+def requestForChecked (b : Book) (targets : List Atom) (explain := true) : Evaluation Request := do
   let checked ← Evaluation.validate .validation b.elaborate
+  let names := targets.map Atom.name
   return (← requestWith checked (pure ()) (fun _ => some targets)
-    (roots := some (targets.map Atom.name))).1
+    (demand := some ⟨names,if explain then names else []⟩)).1
 
-def requestFor (b : Book) (targets : List Atom) := Evaluation.text (b.requestForChecked targets)
+def requestFor (b : Book) (targets : List Atom) (explain := true) :=
+  Evaluation.text (b.requestForChecked targets explain)
 
 /-- Check the whole book and emit only the components required for these
     public tuples. A definition that they never read is not grounded if
-    grounding could find no fault in it. The model exports their grounds and all supplied inputs.
-    An empty request keeps the record and admissibility test alone. -/
-def buildForChecked (b : Book) (targets : List Atom) : Evaluation Model := do
-  (← b.requestForChecked targets).evaluate
+    grounding could find no fault in it. The model exports all supplied
+    inputs, and the grounds of these tuples unless explain is false. An
+    empty request keeps the record and admissibility test alone. -/
+def buildForChecked (b : Book) (targets : List Atom) (explain := true) : Evaluation Model := do
+  (← b.requestForChecked targets explain).evaluate
 
-def buildFor (b : Book) (targets : List Atom) := Evaluation.text (b.buildForChecked targets)
+def buildFor (b : Book) (targets : List Atom) (explain := true) :=
+  Evaluation.text (b.buildForChecked targets explain)
 
 def requestRelationsChecked (b : Book) (names : List String) : Evaluation Request := do
   let checked ← Evaluation.validate .validation b.elaborate
@@ -329,7 +337,7 @@ def requestRelationsChecked (b : Book) (names : List String) : Evaluation Reques
   let selected := Std.HashSet.ofList names
   let select := fun (tables : List Table) =>
     some <| (tables.filter (fun t => selected.contains t.name)).flatMap (·.cells.map Definition.head)
-  return (← requestWith checked (pure ()) select (roots := some names)).1
+  return (← requestWith checked (pure ()) select (demand := some {reads := names})).1
 
 def requestRelations (b : Book) (names : List String) :=
   Evaluation.text (b.requestRelationsChecked names)
@@ -351,7 +359,7 @@ def valueChecked (b : Book) (q : Quantity) (o : Options := {}) :
   discard <| Evaluation.validate .validation (checked.measure q)
   let reads := fun (form : Form) => form.2.flatMap fun (_,p) => p.vars
   let (request,form) ← requestWith checked (b.expand [] 1 q) (fun _ => some []) reads (some q)
-    (some q.references)
+    (some ⟨q.references,[]⟩)
   let m ← request.evaluate
   let cells := Std.HashSet.ofList (reads form)
   let (offset,terms) := form

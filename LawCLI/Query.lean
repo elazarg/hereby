@@ -10,8 +10,9 @@ private def ModelQuery.build (q : ModelQuery) (b : Book) : Except String Model :
   match q with
   | .check | .run => b.build
   | .possible _ => b.buildFor []
-  | .ask a .. | .why a .. => b.buildFor [a]
-  | .contrast questions .. => b.buildFor questions
+  | .why a .. => b.buildFor [a]
+  | .ask a .. => b.buildFor [a] (explain := false)
+  | .contrast questions .. => b.buildFor questions (explain := false)
   | .plan action names | .inquire action names _ | .reports action names _ =>
     b.buildRelations (action :: names)
 

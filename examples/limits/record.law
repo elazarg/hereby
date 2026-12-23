@@ -1,0 +1,2 @@
+extend Person = Bo
+yes present(Bo)

@@ -1,0 +1,6 @@
+type Layer = bed, water
+input seabed(Layer) closed
+input overlying(Layer) closed
+define ground(x:Layer)
+  under "bottom" if seabed(x)
+assume every x:Layer (not (ground(x) and overlying(x)))

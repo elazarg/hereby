@@ -1,0 +1,7 @@
+type Contract = sale, sael
+input made(Contract) closed
+input delivered(Contract) closed
+define complete(c:Contract)
+  under "1" if made(c) and delivered(c)
+yes made(sale)
+yes delivered(sael)

@@ -1,0 +1,6 @@
+type Case = example
+input knew(Case) closed
+define rental(x:Case)
+  under "rental" if knew(x)
+define loan(x:Case)
+  under "loan" if knew(x)

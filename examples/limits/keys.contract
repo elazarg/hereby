@@ -1,0 +1,2 @@
+define total(i:Item)
+  under "one writer" if written(i)

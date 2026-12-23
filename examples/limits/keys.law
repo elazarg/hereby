@@ -1,0 +1,8 @@
+type Item = first, second, third
+type Person = a, b, c
+input author(Item,Person) open
+input reviewer(Item,Person) open
+assume every i:Item (count p:Person (author(i,p)) = 1)
+assume every j:Item (count q:Person (reviewer(j,q)) = 1)
+define written(i:Item)
+  under "1 Author" for p:Person if author(i,p)

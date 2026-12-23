@@ -1,0 +1,4 @@
+type Case = sample
+input notice(Case) closed
+define applies(x:Case)
+  under "notice" if notice(x)

@@ -1,0 +1,6 @@
+type Day = 1
+type Hour = 2
+define daylight(d:Day)
+  under "day" if d = 1
+define hour(d:Hour)
+  under "hour" if d = 2

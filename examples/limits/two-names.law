@@ -1,0 +1,4 @@
+type Person = Ari, Bo
+input knows(Person,Person) closed
+define acquainted()
+  under "1" if some x:Person, y:Person (knows(x,y))

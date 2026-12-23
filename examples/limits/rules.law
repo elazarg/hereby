@@ -1,0 +1,4 @@
+type Person = Ari
+input present(Person) closed
+define counted(x:Person)
+  under "1" if present(x)

@@ -1,0 +1,5 @@
+language | en
+role d Day | the day
+role d Hour | the hour
+daylight | $1 is in daylight time
+hour | $1 is the offset

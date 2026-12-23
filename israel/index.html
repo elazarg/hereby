@@ -581,7 +581,7 @@ a.inventoryRow:hover,.fixture:hover{background:#eef3eb;text-decoration:none}
 </svg>
 </template>
 <header id="header"></header>
-<main id="main" tabindex="-1"><noscript>העיון באתר דורש JavaScript. <a href="https://github.com/elazarg/lawbook-israel">GitHub</a></noscript></main>
+<main id="main" tabindex="-1"><noscript>העיון באתר דורש JavaScript. <a href="https://github.com/formal-law/lawbook-israel">GitHub</a></noscript></main>
 <footer id="foot"></footer>
 <dialog id="about"></dialog><div id="notice" role="status"></div>
 <aside id="popup" hidden role="dialog" aria-labelledby="kind">
@@ -629,7 +629,7 @@ const byId = id => document.getElementById(id);
 const bookOf = id => books.find(b=>b.id===id);
 const current = b => b.versions.at(-1);
 const publication = v => events[v.event];
-const repo = 'https://github.com/elazarg/lawbook-israel';
+const repo = 'https://github.com/formal-law/lawbook-israel';
 const en = new URLSearchParams(location.search).get('lang')==='en';
 const tr = (he, english) => en ? english : he;
 const esc = s=>String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -941,7 +941,7 @@ function showAbout(){
    <p>${tr('התעתיקים מבוססים על פרסומי הכנסת ועל עבודת תורמי ויקיטקסט העברי','Transcriptions use Knesset publications and the work of Hebrew Wikisource contributors')} ·
    ${external('https://github.com/sefer-hachukim/laws/tree/714bd03fb8789e3d4cb096028027253a88a6d5e9',tr('ספר החוקים הפתוח','Open Statute Book'))} ·
    ${external('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}</p>
-   <p><a href="../#library">${tr('ספריית הדוגמאות','Law examples')}</a> · ${external(repo,'GitHub')} · ${external('https://github.com/elazarg/law','Law')} · <a href="OFL.txt">Noto · OFL</a></p>`;
+   <p><a href="../#library">${tr('ספריית הדוגמאות','Law examples')}</a> · ${external(repo,'GitHub')} · ${external('https://github.com/formal-law/hereby','Law')} · <a href="OFL.txt">Noto · OFL</a></p>`;
   dlg.showModal();
 }
 let toast;

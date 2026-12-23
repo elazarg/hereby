@@ -160,6 +160,53 @@ define goal()
   let changed := (b.relations.zip other.relations).filter fun (x,y) => x != y
   expect (changed.map (·.1.name) == ["wide"]) s!"rewrote {changed.map (·.1.name)}"
 
+/-- The clause that saves most can exhaust another limit. Splitting A
+    saves 253,952 bindings and needs 128,960 more quantifier branches,
+    which C has left too few of. The small clauses are enough. -/
+private def scarce (branches : Nat) (small : List String) : IO Unit := do
+  let roster := fun (p : String) (n : Nat) =>
+    String.intercalate ", " ((List.range n).map fun i => s!"{p}{i}")
+  let b ← get (Text.read (s!"type N = {roster "n" 31}
+type P = {roster "p" 64}
+type Q = {roster "q" 2}
+type R = {roster "r" 16}
+type S = {roster "s" branches}
+input live(Q) closed
+yes live(q1)
+define c()
+  under C if some u:P (some v:P (some s:S (u = v)))
+" ++ String.join (small.map fun name => s!"define {name}()
+  under {name.toUpper} for x:R, y:R, z:R if x = y and y = z
+") ++ s!"define a(h:N)
+  under A for u:P, v:P if (u = v or some s:Q (live(s))) and c() and {String.intercalate " and " (small.map (· ++ "()"))}
+"))
+  let k := Atom.mk "a" ["n0"]
+  expect ((← get ((← get (b.buildFor [k])).why k)).length == 4096) "lost a ground"
+  expect ((← get ((← get (b.buildFor [k] (explain := false))).ask k)) == .result true)
+    "refused an answer that it can explain"
+  if small.length == 1 then
+    -- Even without the attempt that keeps the grounds of A, the choice
+    -- has to weigh both limits.
+    let checked ← get b.elaborate
+    let some other ← get (Estimate.factor checked none ⟨[],[]⟩ (fun _ => true))
+      | throw (IO.userError "spent a scarce limit")
+    let changed := (b.relations.zip other.relations).filter fun (x,y) => x != y
+    expect (changed.map (·.1.name) == small) s!"rewrote {changed.map (·.1.name)}"
+
+/-- Whatever the limits, an answer fits if its explanation does. -/
+private def tighter (b : Book) : IO Nat := do
+  let checked ← get b.elaborate
+  let mut fits := 0
+  for r in b.relations do
+    for witnesses in [0,4,8,16,32] do
+      for quantified in [0,4,8,16,32] do
+        let budget : Estimate.Budget := {witnesses, quantified}
+        let try_ := fun explains => Estimate.factor checked none ⟨[r.name],explains⟩ (fun _ => true) budget
+        if (← get (try_ [r.name])).isSome then
+          fits := fits+1
+          expect (← get (try_ [])).isSome s!"explains {r.name} but cannot answer it"
+  return fits
+
 /-! Random books over two values. Three facts are open or disputed. Most
     definitions read each other, so many of the books are invalid. -/
 
@@ -219,10 +266,14 @@ private def book : Random String := do
 
 private def generated : IO Unit := do
   let mut n := 0
+  let mut fits := 0
   for seed in [0:250] do
     let text := (book.run (mkStdGen (1000003*seed))).1
     if let .ok b := Text.read text then
-      if b.elaborate.isOk then n := n + (← rebound text b)
+      if b.elaborate.isOk then
+        n := n + (← rebound text b)
+        fits := fits + (← tighter b)
+  expect (fits > 0) "no request fits a tighter budget"
   expect (n > 250) s!"only {n} generated requests were rebound"
 
 def run : IO Unit := do
@@ -230,6 +281,9 @@ def run : IO Unit := do
   faults
   demands
   selection
+  scarce 48 ["b"]
+  -- Here splitting A comes closest at first and then nothing helps.
+  scarce 34 ["b","d"]
   generated
   IO.println "rebinding · equal answers and grounds, loops, separate demands, choice of clauses and generated books"
 

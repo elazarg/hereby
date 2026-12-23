@@ -70,13 +70,12 @@ private def check (budget : Option Budget) (subject : String) (n : Estimate) :
     if requested > bound then
       throw <| Failure.under subject (.limit .grounding name requested bound)
 
-private def Budget.admits (b : Budget) (n : Estimate) : Bool :=
-  (b.uses n).all fun (_,requested,bound) => requested ≤ bound
-
-/-- The largest part of any one limit, in millionths. -/
-private def Budget.share (b : Budget) (n : Estimate) : Nat :=
-  (b.uses n).foldl (fun most (_,requested,bound) =>
-    max most (requested * 1_000_000 / (bound+1))) 0
+/-- How far these counts are over the limits, as parts of each limit in
+    millionths. It is zero exactly when they are admitted. -/
+private def Budget.excess (b : Budget) (n : Estimate) : Nat :=
+  (b.uses n).foldl (fun total (_,requested,bound) =>
+    if requested ≤ bound then total
+    else total + (requested-bound) * 1_000_000 / (bound+1) + 1) 0
 
 private def combine (f : Nat → Nat → Nat) (l r : Estimate) : Estimate :=
   { inputs := f l.inputs r.inputs
@@ -375,20 +374,33 @@ private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Opt
     check budget "quantity query" total
   return ⟨total,tests⟩
 
-/-- Rebind as few clauses as the budget allows, starting with the one that
-    saves most of it. Rebinding every clause could cost more than it saves.
-    A clause that fixes its witnesses to constants expands few bodies as
-    it is. The result is none if no such choice fits. -/
+/-- Rebind one clause at a time, each time the one that brings the whole
+    request closest to its limits. So a rewrite that saves witnesses is not
+    chosen if it spends more than is left of the quantifier branches. This
+    search is not exhaustive. The result is none if it finds no way to fit. -/
+private def choose (budget : Budget) (total : Estimate) (options : List Rebinding) :
+    Option (List Rebinding) :=
+  go options.length (budget.excess total) total options []
+where
+  go : Nat → Nat → Estimate → List Rebinding → List Rebinding → Option (List Rebinding)
+  | _, 0, _, _, chosen => some chosen
+  | 0, _, _, _, _ => none
+  | n+1, excess, total, options, chosen => do
+    let next := fun (x : Rebinding) => combine (· + ·) (combine (· - ·) total x.before) x.after
+    let (best,x) ← options.foldl (init := none) fun best x =>
+      let e := budget.excess (next x)
+      if e < (best.map Prod.fst).getD excess then some (e,x) else best
+    go n best (next x) (options.filter (·.clause.label != x.clause.label)) (x :: chosen)
+
+/-- Fit a request into the budget. Try first to keep the grounds of all
+    that it reads. So a request for an answer fits whenever the request to
+    explain that answer does. -/
 def factor (checked : CheckedBook) (query : Option Quantity) (demand : Demand)
     (keep : String → Bool) (budget : Budget := {}) : Evaluation (Option Book) := do
-  let saving := fun (x : Rebinding) => budget.share x.before - budget.share x.after
-  let useful := (← rebindings checked demand.explains keep).filter (saving · != 0)
-  let mut total := (← scan checked query none keep).cost
-  let mut chosen := []
-  for x in useful.mergeSort fun x y => saving y ≤ saving x do
-    total := combine (· + ·) (combine (· - ·) total x.before) x.after
-    chosen := x :: chosen
-    if budget.admits total then return some (rebind checked.source chosen)
+  let total := (← scan checked query none keep).cost
+  for explained in [demand.reads ++ demand.explains,demand.explains] do
+    if let some chosen := choose budget total (← rebindings checked explained keep) then
+      return some (rebind checked.source chosen)
   return none
 
 def render (e : Estimate) : String := String.intercalate "\n" ([

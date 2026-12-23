@@ -102,7 +102,7 @@ A clause with witnesses `a` and `b` and conditions `p(a) and q(b)` has one appli
 
 A focused request has three separate duties. It must report a fault anywhere in the book, compute the answers it reads, and list the grounds of those it explains. `why` explains its result. `ask`, `contrast` and `value` only compute theirs. A snapshot keeps the grounds for replay. [Estimate.Demand](../Law/Estimate.lean) lists what is read and what is explained.
 
-If a focused request is over one of the limits above, [Estimate.factor](../Law/Estimate.lean) rebinds the witnesses of clauses that it reads and need not explain. It starts with the clause that saves the largest part of a limit and stops when the request fits. A clause that costs less as it stands is not rewritten. The new book is checked from the start. If no such choice fits, the request reports the first count.
+If a focused request is over one of the limits above, [Estimate.factor](../Law/Estimate.lean) rebinds the witnesses of clauses that it reads and need not explain. It first tries to keep the grounds of every result that is read, so `ask` fits whenever `why` does. Each step rebinds the clause that brings the whole request closest to its limits, and the search stops when the request fits. It is not exhaustive, so it can miss a combination that would fit. The new book is checked from the start. If no such choice fits, the request reports the first count.
 
 The same truth value is not enough to keep a fault. In `bad() if live(x) or not bad()` with a witness `x`, one live person makes the rebound condition true, and the reference that makes the book invalid disappears. So these clauses stay as they are:
 

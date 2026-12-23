@@ -91,6 +91,9 @@ round in a circle.
 
 ## What to do
 
+[GUIDE.md](GUIDE.md) says how to write the rules, for somebody new. This is the
+work around them.
+
 0. Have somebody write cases from the statute before there are rules:
    pairs that differ in one fact, with two of everything. Do not edit
    them to fit.

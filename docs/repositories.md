@@ -15,7 +15,7 @@ A separate repository earns its maintenance cost when someone can use, release o
 | Study the mathematics | `normative-metatheory` | Existing independent Lean project and research notes. The [realization proofs](../experiments/realization/README.md) stay with Hereby as a client of both. |
 | Build a lawbook for a new jurisdiction | `lawbook-tools` | [Publication checks, replay and section comparisons](../lawbooks/README.md), with shared import and release tools as they mature |
 | Inspect Israeli statutes at a particular publication | `lawbook-israel` | Existing legislative Git history, one published change per commit |
-| Check, reproduce or improve that reading | `israel` | Companion data, reviewed event inputs, local concepts, assemblies, evidence, tests and source adapters |
+| Check, reproduce or improve that reading | `israel` | The publications from which `lawbook-israel` is built, the tests and review notes of every law, the register and the reading tools |
 | Study the US Constitution | `lawbook-us` | Transcription, provision index, formalized questions, checks and tailored presentation. It has no legislative replay invariant today. |
 | Browse publications or reproduce a site release | `formal-law.github.io` | Landing page, routes, release manifest, assembly and deployment checks |
 
@@ -58,8 +58,8 @@ The current coordination directory is not a repository. Never import it wholesal
 - Commit draft inputs independently of released inputs. A pending review can replace hundreds of historical rule files while leaving the publication count unchanged. Replay the exact companion revision paired with the release, then check a candidate separately against its stated predecessor.
 - The legislative tree contains resulting statutes. Commit messages carry the original Hebrew enactment or amendment. Keep CI, setup, metadata, corrections to tooling and merge commits out of that history. One publication can change several laws.
 - Publication order differs from commencement and from Git recording time. A citation should include the gazette reference and provision, plus the precise model edition being inspected.
-- A backfill can change all later commit IDs. Retain the old tip under an immutable release reference before replacement. Pair it with the companion commit and engine revision. A text hash alone cannot reconstruct the commit chain. Run `python3 -B tools/history.py check` from the companion against a clean independent checkout and require identical tip IDs.
-- Preserve the verification of the previous tip and the explicit lease in `tools/publish_checked.sh`. Test organization rules against a disposable replay first. Restrict any permission to replace legislative history to the publication process. Ordinary development repositories need no such exception.
+- A correction to an old publication changes all later commit IDs, so `main` of `lawbook-israel` is rebuilt and replaced. The commits of `israel` record what was corrected and why. The branch `editions` of `lawbook-israel` has one entry for each release, whose parents are the entry before it and the new `main`, so older commits stay reachable. `python3 -B tools/rebuild.py` in `israel` checks that both agree and prepares a release.
+- Push `main` and `editions` together, with an explicit lease on the previous tip. Only this release step may replace legislative history. Ordinary development repositories need no such exception.
 
 ## One working checkout per repository
 

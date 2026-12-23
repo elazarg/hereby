@@ -11,6 +11,9 @@ what was wrong, what replaced it, why, and which check found it.
 | `bailees.law` | 1 to 6, 8, 9, 13, 14 | `compare-bailees.mjs JOURNAL`: 312,064 answers, all equal |
 | `lost-property.law` | 1 to 8, 12 | `compare-lost-property.mjs JOURNAL`: about 33,000 answers in 3,000 random records, equal except for two differences that the file names |
 
+`JOURNAL` is a checkout of `lawbook-israel`. Its used-car rules were reworked on 23
+December 2026, so `compare.mjs` needs the ones before that, in the entry `3563504` of its branch `editions`.
+
 The first two were repaired step by step, and the method came out of
 that. The third was the test of the method. [`UNSEEN.md`](UNSEEN.md) has what
 was decided beforehand, the scores before any repair, and what went wrong.

@@ -1,18 +1,23 @@
 # Three laws modelled again
 
-Each law here has a published version in the register and a copy in
-which people and things are participants of the rules. The pairs are
+Each law here is a partial copy of a published law, in which people and
+things are participants of the rules. The first published rules knew only
+one “case”. The pairs are
 meant as raw material for teaching a language model how to model a law:
 what was wrong, what replaced it, why, and which check found it.
 
-| Copy | Sections | Compared with the published rules |
+| Copy | Sections | Compared with the first published rules |
 | --- | --- | --- |
 | `used-car.law` | 1 to 3, 9(a) | `compare.mjs JOURNAL`: 196,608 answers, all equal |
 | `bailees.law` | 1 to 6, 8, 9, 13, 14 | `compare-bailees.mjs JOURNAL`: 312,064 answers, all equal |
 | `lost-property.law` | 1 to 8, 12 | `compare-lost-property.mjs JOURNAL`: about 33,000 answers in 3,000 random records, equal except for two differences that the file names |
 
-`JOURNAL` is a checkout of `lawbook-israel`. Its used-car rules were reworked on 23
-December 2026, so `compare.mjs` needs the ones before that, in the entry `3563504` of its branch `editions`.
+`JOURNAL` is a checkout of `lawbook-israel` at the entry `3563504` of its branch
+`editions`. The rules published today grew out of these copies. They cover every section,
+and two more readers who had not seen the earlier findings compared them with the statutes.
+Their assumptions and open points are in the review notes of the `israel` repository
+(`tests/civil`, `tests/usedcars` and `tests/lost`). The copies stay as they are, for the
+examples and the cases.
 
 The first two were repaired step by step, and the method came out of
 that. The third was the test of the method. [`UNSEEN.md`](UNSEEN.md) has what

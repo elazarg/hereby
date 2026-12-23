@@ -33,7 +33,7 @@ The [original evaluator](https://github.com/elazarg/hereby/blob/e626387/Law/Deci
 
 | Stage | What grows | Why the parameter count alone is insufficient |
 | --- | --- | --- |
-| Grounding and scheduling | Products of typed roles and witnesses, recursive rounds | Even a fully settled book can be expensive. `buildFor` still grounds and validates the book. |
+| Grounding and scheduling | Products of typed roles and witnesses, recursive rounds | Even a fully settled book can be expensive. `buildFor` leaves out only definitions that it never reads and that grounding could not fault. |
 | [Admission](../Law/Book.lean) | All distinct variables in the grounded assumptions, before selecting a question | Exactly one of 100 signatures allows 100 records, yet the input product has 2¹⁰⁰ settings. The builder also tests whether the constraint is always true. |
 | [Linking](../Law/Link.lean) | `Gate.emit` copies the needed earlier instructions for every hidden setting | Several individually permitted scopes can multiply the program size. |
 | [Querying](../Law/Decision.lean) | Reachable varying parameters plus the domain's parameters | A parameter shared by many cells counts once. Named findings hidden by `--all` or `--some` still cost work. Equal branches are reduced after evaluation. |
@@ -94,7 +94,7 @@ The market has 17 input tuples, eight heads and 13 clause positions. Witness cho
 | Private questions | 4,096 |
 | Expression nodes | 2,097,152 |
 
-The [tests](../Tests/Estimate.lean) compare counts against grounded programs and exercise each boundary. `CheckedBook.estimate` gives counts. `CheckedBook.preflight` checks them with a configurable `Estimate.Budget`. Both accept an optional quantity after `CheckedBook.measure` checks it. A focused request still grounds the book. An evidence audit only needs the products of the selected input tables.
+The [tests](../Tests/Estimate.lean) compare counts against grounded programs and exercise each boundary. `CheckedBook.estimate` gives counts. `CheckedBook.preflight` checks them with a configurable `Estimate.Budget`. Both accept an optional quantity after `CheckedBook.measure` checks it. A focused request counts the definitions that it has to ground, so it can fit when `estimate` says that the book does not. An evidence audit only needs the products of the selected input tables.
 
 ### Which bodies can be skipped?
 

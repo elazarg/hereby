@@ -1,5 +1,6 @@
 import Law.Book
 import Law.Estimate
+import Law.Text
 
 /-! Compare preflight with the rows, applications, witnesses, private
     stages and linear gates produced by the ordinary grounder. -/
@@ -223,12 +224,71 @@ private def huge : IO Unit := do
   let .error f := sample.valueChecked q | throw (IO.userError "unguarded quantity")
   expect (e == f) "lost size in quantity"
 
+/-- A question may leave out what it never reads, and only if grounding
+    that part could not have found a fault. -/
+private def focused : IO Unit := do
+  let roster := String.intercalate ", " ((List.range 60).map fun i => s!"p{i}")
+  let base := s!"type P = {roster}
+type S = one
+input seen(P) closed
+yes seen(p1)
+input late(S) open
+define small(p:P)
+  under Small if seen(p)
+define through(p:P)
+  under Through if small(p) and not late(@one)
+"
+  -- Too many witnesses for the whole book.
+  let wide := "define wide()
+  under Wide for a:P, b:P, c:P, d:P if seen(a) and seen(b) and seen(c) and seen(d)
+define above()
+  under Above if wide() and through(@p1)
+"
+  let k := Atom.mk "through" ["p1"]
+  let plain ← get (Text.read base)
+  let book ← get (Text.read (base ++ wide))
+  let .error e := book.buildChecked | throw (IO.userError "whole book within the limit")
+  expect (e.stage == .grounding) e.render
+  let alone ← get (plain.buildFor [k])
+  let m ← get (book.buildFor [k])
+  expect ((← get (m.ask k)) == (← get (alone.ask k)) && (← get (m.why k)) == (← get (alone.why k)))
+    "an unread definition changed the answer"
+  expect ((← get (m.ask k)) != .result true && (← get (m.ask k)) != .result false) "lost the open fact"
+  -- A provision that was left out can still be named, and an unknown one not.
+  expect ((← get (m.ask k {repeal := ["Wide","Above"]})) == (← get (m.ask k))) "lost a provision name"
+  expect (m.ask k {repeal := ["absent"]}).toOption.isNone "accepted an unknown provision"
+  -- What the question does read is still counted, and still refused.
+  let .error f := book.buildForChecked [⟨"above",[]⟩] | throw (IO.userError "ignored a needed definition")
+  expect (f == e) f.render
+  let (n,_) := ((← get (book.value (.count "p" "P" (.call ⟨"small",[.role "p"]⟩)))).head?).getD (0,.result false)
+  expect (n == 1) "a quantity grounded what it does not read"
+  -- Each fault that only grounding finds is reported, whatever is asked.
+  for (fault,reason) in [
+      ("define odd()\n  under Odd if not odd()\n","cycle through negation"),
+      ("define odd()\n  under Odd if not even()\ndefine even()\n  under Even if odd()\n","cycle through negation"),
+      ("input due(P)\ndefine owed(p:P)\n  under Owed if due(p)\n","due(p"),
+      ("input due(P)\ndefine owed()\n  under Owed if count p:P (due(p)) >= 2\n","due(p"),
+      ("input due(P)\ndefine owed() when due(@p1)\n  under Owed if 1 = 1\n","due(p"),
+      ("input due(P)\ndefine owed()\n  under Owed if across some record (due(@p1))\n","due(p")] do
+    let b ← get (Text.read (base ++ fault))
+    let .error whole := b.build | throw (IO.userError s!"accepted {fault}")
+    let .error part := b.buildFor [k] | throw (IO.userError s!"focus hid {fault}")
+    expect (whole == part && part.contains reason) part
+  -- A faulty definition that itself reads a sound one brings it along.
+  let b ← get (Text.read (base ++ "define base()\n  under Base if seen(@p2)\ndefine odd()\n  under Odd if base() and not odd()\n"))
+  let .error part := b.buildFor [k] | throw (IO.userError "focus hid a loop above a sound definition")
+  expect (part.contains "cycle through negation") part
+  let empty := {plain with relations := plain.relations ++ [Relation.mk "empty" [] [] none]}
+  let .error part := empty.buildFor [k] | throw (IO.userError "focus hid a definition without clauses")
+  expect (part.contains "no clauses for empty") part
+
 def run : IO Unit := do
   for n in [1,2,3] do measured n
   thresholds
   matchesDense
   guarded
   huge
-  IO.println "grounding estimates · rows, witnesses, private questions, products and inclusive limits"
+  focused
+  IO.println "grounding estimates · rows, witnesses, private questions, products, inclusive limits and focus"
 
 end Tests.Estimate

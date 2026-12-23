@@ -251,16 +251,22 @@ def Request.evaluate (r : Request) : Evaluation Model := do
 
 private def requestWith (checked : CheckedBook) (query : Grounding α)
     (select : List Table → Option (List Atom)) (dependencies : α → List Atom := fun _ => [])
-    (quantity : Option Quantity := none) :
+    (quantity : Option Quantity := none) (roots : Option (List String) := none) :
     Evaluation (Request × α) := do
   let b := checked.source
-  let plan ← checked.groundPlan quantity
+  let needed ← roots.mapM (Estimate.focus checked)
+  let keep := fun name => needed.all (·.contains name)
+  let plan ← checked.groundPlan quantity (keep := keep)
   let inputs ← Evaluation.validate .grounding b.complete
-  let (tables,questions) ← Evaluation.validate .grounding ((b.relations.mapM (b.table plan)).run #[])
+  let (tables,questions) ← Evaluation.validate .grounding (((b.relations.filter (keep ·.name)).mapM (b.table plan)).run #[])
   let domain ← (Evaluation.validate .admission (b.domainCondition inputs)).mapError (Failure.under "assumptions")
   let (result,questions) ← Evaluation.validate .grounding (query.run questions)
-  let finish := fun d =>
-    scheduleTablesChecked inputs tables questions d (select tables) (dependencies result)
+  let finish := fun d => do
+    let s ← scheduleTablesChecked inputs tables questions d (select tables) (dependencies result)
+    -- Every domain is nonempty, so each clause of the book has a ground.
+    -- Repealing one that was left out is still a valid question.
+    if needed.isNone then return s
+    return {s with provisions := b.relations.flatMap (·.clauses.map Clause.label)}
   return (⟨domain,finish⟩,result)
 
 def buildChecked (b : Book) : Evaluation Model := do
@@ -287,12 +293,14 @@ def editableModel (b : Book) : Except String (Model × Option String) := do
 
 def requestForChecked (b : Book) (targets : List Atom) : Evaluation Request := do
   let checked ← Evaluation.validate .validation b.elaborate
-  return (← requestWith checked (pure ()) (fun _ => some targets)).1
+  return (← requestWith checked (pure ()) (fun _ => some targets)
+    (roots := some (targets.map Atom.name))).1
 
 def requestFor (b : Book) (targets : List Atom) := Evaluation.text (b.requestForChecked targets)
 
 /-- Check the whole book and emit only the components required for these
-    public tuples. The model exports their grounds and all supplied inputs.
+    public tuples. A definition that they never read is not grounded if
+    grounding could find no fault in it. The model exports their grounds and all supplied inputs.
     An empty request keeps the record and admissibility test alone. -/
 def buildForChecked (b : Book) (targets : List Atom) : Evaluation Model := do
   (← b.requestForChecked targets).evaluate
@@ -307,7 +315,7 @@ def requestRelationsChecked (b : Book) (names : List String) : Evaluation Reques
   let selected := Std.HashSet.ofList names
   let select := fun (tables : List Table) =>
     some <| (tables.filter (fun t => selected.contains t.name)).flatMap (·.cells.map Definition.head)
-  return (← requestWith checked (pure ()) select).1
+  return (← requestWith checked (pure ()) select (roots := some names)).1
 
 def requestRelations (b : Book) (names : List String) :=
   Evaluation.text (b.requestRelationsChecked names)
@@ -329,6 +337,7 @@ def valueChecked (b : Book) (q : Quantity) (o : Options := {}) :
   discard <| Evaluation.validate .validation (checked.measure q)
   let reads := fun (form : Form) => form.2.flatMap fun (_,p) => p.vars
   let (request,form) ← requestWith checked (b.expand [] 1 q) (fun _ => some []) reads (some q)
+    (some q.references)
   let m ← request.evaluate
   let cells := Std.HashSet.ofList (reads form)
   let (offset,terms) := form

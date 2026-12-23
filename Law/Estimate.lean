@@ -1,5 +1,7 @@
 import Law.Types
 import Law.Failure
+import Law.Instantiate
+import Lean.Util.SCC
 
 /-!
 Count before grounding. Products of role sizes replace lists of
@@ -230,14 +232,46 @@ structure Plan where
   cost : Estimate
   tests : Std.HashMap String Binding
 
-private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Option Budget) :
-    Evaluation Plan := do
+/-- The definitions that a request has to ground. Those that it reads,
+    directly or not, are needed for the answer. The others are needed only
+    if grounding could still find a fault in them, since a request must not
+    hide an invalid book. The type checker has settled their calls, values
+    and labels. What remains is a missing required cell, a private question,
+    a coverage key, a definition without clauses, or a loop whose edges
+    depend on the tuples. A definition with none of these can be left out,
+    if all that it reads is either left out for the same reason or kept. -/
+def focus (checked : CheckedBook) (roots : List String) : Evaluation (Std.HashSet String) := do
+  let b := checked.source
+  let counts ← (sizes b).withCoverage checked
+  let names := b.relations.map Relation.name
+  let defined := Std.HashSet.ofList names
+  let graph := Std.HashMap.ofList <| b.relations.map fun r =>
+    (r.name,r.references.filter defined.contains)
+  let reads := fun name => graph.getD name []
+  let mut needed := Std.HashSet.ofList roots
+  for r in b.relations do
+    let shapes ← r.clauses.mapM fun c => formula counts c.body
+    if r.clauses.isEmpty || r.coverage.isSome ||
+        shapes.any (fun q => q.required || q.questions != 0) then
+      needed := needed.insert r.name
+  let components := Lean.SCC.scc names reads
+  for component in components do
+    if component.length > 1 || component.any (fun name => (reads name).contains name) then
+      needed := needed.insertMany component
+  -- Prerequisites come first, so demand travels backwards in one pass.
+  for component in components.reverse do
+    if component.any needed.contains then
+      needed := needed.insertMany (component ++ component.flatMap reads)
+  return needed
+
+private def scan (checked : CheckedBook) (query : Option Quantity) (budget : Option Budget)
+    (keep : String → Bool := fun _ => true) : Evaluation Plan := do
   let b := checked.source
   let counts := sizes b
   let mut total ← scanInputs counts b.inputs budget
   let counts ← counts.withCoverage checked
   let mut tests := ∅
-  for r in b.relations do
+  for r in b.relations.filter (keep ·.name) do
     let heads ← rows counts r.roles
     total := {total with heads := total.heads+heads}
     check budget s!"definition {r.name}" total
@@ -286,13 +320,15 @@ def CheckedBook.estimate (checked : CheckedBook) (quantity : Option Quantity := 
   Estimate.Plan.cost <$> Estimate.scan checked quantity none
 
 /-- Use the same filters that justify the bound, including when
-    computing a model for an editable record. -/
+    computing a model for an editable record. A focused request counts
+    only the definitions that it keeps. -/
 def CheckedBook.groundPlan (checked : CheckedBook) (quantity : Option Quantity := none)
-    (budget : Estimate.Budget := {}) : Evaluation Estimate.Plan :=
-  Estimate.scan checked quantity (some budget)
+    (budget : Estimate.Budget := {}) (keep : String → Bool := fun _ => true) :
+    Evaluation Estimate.Plan :=
+  Estimate.scan checked quantity (some budget) keep
 
 /-- Check before allocating any products of rows. This traverses the
-    whole book even when the eventual query requests only a few cells. -/
+    whole book. A focused request can fit even if the whole does not. -/
 def CheckedBook.preflight (checked : CheckedBook) (quantity : Option Quantity := none)
     (budget : Estimate.Budget := {}) : Evaluation Estimate :=
   Estimate.Plan.cost <$> checked.groundPlan quantity budget

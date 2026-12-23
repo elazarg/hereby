@@ -374,8 +374,14 @@ define disputed(d:District)
         assert (why["stage"], why["resource"], why["requested"], why["bound"]) == (
             "grounding", resource, count, bound)
 
-    reject(districts + "define extra()\n  under Another if 1 = 1\n",
-           "disputed(D1)", "clause applications", 131073, 131072)
+    # A definition that the question never reads does not count. The whole
+    # book is still over the limit, and so is a question that reads both.
+    book.write_text(districts + "define extra()\n  under Another if 1 = 1\n")
+    invoke("estimate", book, code=1, contains="131073 clause applications")
+    assert invoke("ask", book, "disputed(D2)").strip() == "never"
+    assert json.loads(invoke("why", book, "disputed(D1)", "--json"))["grounds"] == answer["grounds"]
+    reject(districts + "define extra()\n  under Another if disputed(@D1)\n",
+           "extra()", "clause applications", 131073, 131072)
     # Four witnesses use the full binding allowance in only 65,536 applications.
     places = roster("Place", "P", 16) + """type Only = here
 define enough()

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {root,structure} from './solve.mjs';
-import {answer,load,quick} from './run-cases.mjs';
+import {answer,load,quick,reach,verdict} from './run-cases.mjs';
 const model=root+'experiments/planner/model/';
 const flat=(op,x)=>x[0]===op?x.slice(1).flatMap(y=>flat(op,y)):[x],join=(op,xs)=>xs.reduce((a,b)=>[op,a,b]);
 export const brief=x=>{
@@ -41,15 +41,12 @@ function* every(doc) {
   }
 }
 const answers=async(doc,c,whole)=>(await Promise.all(c.sides.map(s=>answer(quick(doc,whole),s.facts,s.question)))).join();
-// What a question leads to. A part of any other rule cannot change its answer.
-export const reach=doc=>{
-  const rules=new Map(doc.relations.map(r=>[r.name,r])),calls=x=>!Array.isArray(x)?[]:[...(x[0]==='call'?[x[1]]:[]),...x.flatMap(calls)];
-  return names=>{const seen=new Set(),go=n=>{if(rules.has(n)&&!seen.has(n)){seen.add(n);rules.get(n).clauses.forEach(c=>calls(c.body).forEach(go))}};names.forEach(go);return seen};
-};
+// Entries of BOOK.untested about parts that the rules no longer have.
+export const stale=(doc,known)=>{const all=new Set([...parts(doc)].map(p=>p[0]));return [...known.keys()].filter(k=>!all.has(k))};
 export async function unused(book,[k,of]=[0,1]) {
   assert(Number.isInteger(k)&&k>=0&&k<of,'shares are numbered from 0 to '+(of-1));
   const doc=structure(model+book+'.law'),near=reach(doc),cases=load(book).map(c=>({...c,near:near(c.sides.flatMap(s=>s.question.match(/[^\s(]+(?=\()/gu)))})),now=new Map();
-  for(const c of cases){now.set(c,await answers(doc,c));assert((c.expected[(c.takes||1)-1].join()===now.get(c))!==!!c.misses,c.id+' · '+now.get(c))}
+  for(const c of cases){now.set(c,await answers(doc,c));assert(verdict(c,now.get(c).split(',')).ok,c.id+' · '+now.get(c))}
   const missed=[];let n=0;
   for(const [name,other,rule] of parts(doc)) {
     if(n++%of!==k)continue;
@@ -62,8 +59,9 @@ export async function unused(book,[k,of]=[0,1]) {
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)for(const book of process.argv[2]?[process.argv[2]]:['bailees','used-car']) {
   const share=process.argv[3]?.split('/').map(Number),{missed,n}=await unused(book,share),file=model+book+'.untested',known=new Map(existsSync(file)?readFileSync(file,'utf8').split('\n').filter(l=>l.trim()&&!l.startsWith('#')).map(l=>l.split(' | ')):[]);
   for(const m of missed)if(!known.has(m)){process.exitCode=1;console.log('UNTESTED  '+book+' · '+m)}
-  // A share cannot tell what became of the parts of another.
+  for(const k of stale(structure(model+book+'.law'),known)){process.exitCode=1;console.log('GONE  '+book+' · '+k+' is no part of the rules any more')}
+  // A share cannot tell whether the parts of another are tested.
   const all=new Set([...parts(structure(model+book+'.law'))].filter((_,i)=>!share||i%share[1]===share[0]).map(p=>p[0]));
-  for(const k of known.keys())if(!missed.includes(k)&&(!share||all.has(k))){process.exitCode=1;console.log('STALE  '+book+' · '+k+' is tested now')}
+  for(const k of known.keys())if(!missed.includes(k)&&all.has(k)){process.exitCode=1;console.log('STALE  '+book+' · '+k+' is tested now')}
   console.log((missed.every(m=>known.has(m))?'ok  ':'FAILED  ')+book+' · '+(n-missed.length)+' of '+n+' parts of the rules'+(share?' in share '+share.join('/'):'')+' are tested by some case, and '+missed.filter(m=>known.has(m)).length+' are known not to be');
 }

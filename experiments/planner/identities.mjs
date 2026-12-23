@@ -16,7 +16,7 @@
 //    for each: KEY | apart or open | case | why. A pair that must be one is
 //    repaired in the rules, and is then no longer listed. A KEY that
 //    starts with * speaks of a forgotten participant in every rule.
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
 const isRole=a=>a?.[0]==='role';
@@ -234,18 +234,31 @@ export function decisions(text) {
   return new Map(text.split('\n').filter(l=>l.trim()&&!l.startsWith('#')).map(l=>{const [key,verdict,cases,why]=l.split('|').map(s=>s.trim());return [key,{verdict,cases:cases?.split(/[ ,]+/u).filter(Boolean)??[],why}]}));
 }
 
+const group=key=>'*'+key.slice(key.indexOf(' ~ ')),deciding=(key,known)=>known.has(key)?key:known.has(group(key))?group(key):undefined;
+// A line that starts with * decides a group. Somebody looked at the pairs
+// that were in it then, and those are listed in FILE.lock.json. A pair that
+// a later change adds to the group is new, and has to be looked at.
+export const uncovered=(rows,known,seen)=>rows.map(r=>r.key).filter(k=>deciding(k,known)?.startsWith('*')&&!seen.has(k));
+export function coverage(rows,known) {
+  const by=rows.map(r=>deciding(r.key,known)).filter(Boolean),n=v=>by.filter(k=>known.get(k).verdict===v).length;
+  return {pairs:rows.length,decisions:new Set(by).size,apart:n('apart'),open:n('open'),undecided:rows.length-by.length};
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const {structure}=await import('./model/solve.mjs'),[file,decided]=process.argv.slice(2);
+  const {structure}=await import('./model/solve.mjs'),[file,decided]=process.argv.slice(2).filter(a=>!a.startsWith('--')),lock=decided+'.lock.json';
   const rows=identities(structure(file)),known=decided&&existsSync(decided)?decisions(readFileSync(decided,'utf8')):new Map();
-  let bad=0,settled=0;const told=new Set();
+  let bad=0;const told=new Set();
   for(const r of rows) {
     const all='*'+r.key.slice(r.key.indexOf(' ~ ')),d=known.get(r.key)??known.get(all);
-    if(d&&['apart','open'].includes(d.verdict)){settled++;if(d===known.get(all)&&told.has(all))continue;told.add(all);console.log('  '+d.verdict+'  '+r.key+' · '+d.cases.join(', ')+' · '+d.why);continue}
+    if(d&&['apart','open'].includes(d.verdict)){if(d===known.get(all)&&told.has(all))continue;told.add(all);console.log('  '+d.verdict+'  '+r.key+' · '+d.cases.join(', ')+' · '+d.why);continue}
     bad++;
     console.log('LOST  '+r.key+'   ('+r.sort+')\n    through '+r.chain.join(' → ')+' · both stand in '+[...r.by].join(', '));
     console.log(r.record?'    matters in '+r.record.facts.join('  ')+'\n    '+r.record.question+' is '+(r.record.now?'yes':'no')+'. If they must be one, '+(r.record.joined?'yes':'no')+'.':'    no record found in which it matters, in five seconds at most');
   }
   for(const k of known.keys())if(!rows.some(r=>r.key===k||k[0]==='*'&&r.key.endsWith(k.slice(1)))){bad++;console.log('STALE  '+k+' is decided but no longer found')}
-  console.log((bad?'FAILED  ':'ok  ')+rows.length+' participants out of sight, '+settled+' of them decided');
+  if(process.argv.includes('--lock'))writeFileSync(lock,JSON.stringify(rows.map(r=>r.key).filter(k=>deciding(k,known)?.startsWith('*')).sort(),null,0).replaceAll('","','",\n"')+'\n');
+  for(const k of uncovered(rows,known,new Set(existsSync(lock)?JSON.parse(readFileSync(lock,'utf8')):[]))){bad++;console.log('NEW  '+k+' falls under a group decision that was made without it. Look at it, and run --lock')}
+  const c=coverage(rows,known);
+  console.log((bad?'FAILED  ':'ok  ')+c.pairs+' participants out of sight, under '+c.decisions+' decisions: '+c.apart+' need not be the same, '+c.open+' are open questions'+(c.undecided?', '+c.undecided+' undecided':''));
   process.exitCode=bad?1:0;
 }

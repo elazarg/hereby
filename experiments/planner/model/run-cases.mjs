@@ -40,12 +40,37 @@ export function load(book) {
     return {...c,sides,same:f.same,misses:f.misses,takes,expected:c.readings?.length?c.readings.map(r=>[r.answer,r.afterChange]):[[c.expect,c.expectAfter]]};
   });
 }
+// What the rules can reach from a question, and from what the book assumes.
+export const reach=doc=>{
+  const rules=new Map(doc.relations.map(r=>[r.name,r])),calls=x=>!Array.isArray(x)?[]:[...(x[0]==='call'?[x[1]]:[]),...x.flatMap(calls)];
+  return names=>{const seen=new Set(),go=n=>{if(seen.has(n))return;seen.add(n);if(rules.has(n))calls([rules.get(n).coverage,rules.get(n).clauses.map(c=>c.body)]).forEach(go)};names.forEach(go);return seen};
+};
+// An unknown fact that no rule on the way to the answer asks for makes no
+// difference. The others are tried both ways, and there is a limit to that.
+const LIMIT=12;
+function relevant(doc,open,question) {
+  const calls=x=>!Array.isArray(x)?[]:[...(x[0]==='call'?[x[1]]:[]),...x.flatMap(calls)],near=reach(doc)([...split(question).filter(q=>q!=='or').map(q=>parsed(q).name),...calls(doc.assumptions)]);
+  const out=open.filter(f=>near.has(parsed(f).name));
+  if(out.length>LIMIT)throw Error('refused: '+out.length+' unknown facts matter here, and tables.mjs tries at most '+LIMIT);
+  return out;
+}
+const choices=open=>open.reduce((all,f)=>all.flatMap(c=>[c,[...c,f]]),[[]]);
+// A refusal is an answer, and any other error is a mistake of ours.
+const refusing=f=>{try{return f()}catch(e){if(/^refused: /u.test(e.message))return e.message;throw e}};
+// Is this what the case expects? A case with several readings names the one
+// that the rules take, and slipping into another is a failure. A miss that
+// we know of has to go on being one.
+export function verdict(c,got) {
+  const same=r=>r.join()===got.join();
+  if(c.misses)return {ok:!c.expected.some(same)&&!got.some(g=>g.startsWith('refused')),missed:true};
+  return {ok:same(c.expected[(c.takes||1)-1])};
+}
 // The dates that the periods of a book bring into a record, and the facts of
 // the calendar about them.
 export function dated(doc,facts,question) {
   if(!doc.inputs.some(d=>d.name===calendar))return facts;
   const {sorts}=members(doc,facts,question),ends=new Set(),open=facts.filter(f=>f[0]==='?').map(f=>f.slice(1)),known=facts.filter(f=>f[0]!=='?'),domain=Object.fromEntries([...sorts].map(([s,m])=>[s,[...m]]));
-  for(let bits=0;bits<1<<open.length;bits++){const t=tables(doc,[...known,...open.filter((_,i)=>bits>>i&1)],domain);for(const q of question.split(' or ')){const {name,args}=parsed(q);t.ask(name,...args)}for(const [k,e] of t.ends)ends.add(calendar+'('+k+','+e+')')}
+  for(const some of choices(relevant(doc,open,question))){const t=tables(doc,[...known,...some],domain);for(const q of question.split(' or ')){const {name,args}=parsed(q);t.ask(name,...args)}for(const [k,e] of t.ends)ends.add(calendar+'('+k+','+e+')')}
   return [...facts,...ends];
 }
 // Everybody and everything in a record, by kind.
@@ -81,18 +106,18 @@ export async function answer(ask,facts,question) {
 let made=0;
 // The same answers as the engine, for one record, without starting it.
 // `whole` is the book before a part of it was taken out.
-export const quick=(doc,whole)=>(facts,question)=>{
+export const quick=(doc,whole)=>(facts,question)=>refusing(()=>{
   const dates=whole&&dated(whole,facts,question).join().match(/\b\d{8}\b/gu);
   const {sorts}=members(doc,facts,question),domain=Object.fromEntries([...sorts].map(([s,m])=>[s,[...m]])),open=facts.filter(f=>f[0]==='?').map(f=>f.slice(1)),known=facts.filter(f=>f[0]!=='?'),seen=new Set();
-  for(let bits=0;bits<1<<open.length;bits++) {
-    const e=tables(doc,[...known,...open.filter((_,i)=>bits>>i&1)],domain,dates&&[...new Set(dates)]);
+  for(const some of choices(relevant(doc,open,question))) {
+    const e=tables(doc,[...known,...some],domain,dates&&[...new Set(dates)]);
     if(e.allowed())seen.add(question.split(' or ').some(q=>{const [,n,a]=q.match(/^([^(]+)\((.*)\)$/u);return e.ask(n,...a.split(','))}));
   }
   return !seen.size?'refused: no such record':seen.size>1?'undecided':seen.has(true)?'yes':'no';
-};
+});
 // One record on the engine.
 export const engine=(book,doc,tmp)=>async(given,question)=>{
-  const facts=dated(doc,given,question);
+  const facts=refusing(()=>dated(doc,given,question));if(typeof facts==='string')return facts;
   const {sorts,roles,known}=members(doc,facts,question),lines=[...sorts].map(([s,m])=>'type '+s+' = '+[...m].join(', '));
   facts.forEach((f,i)=>lines.push(f[0]==='?'?'vary '+f.slice(1)+' = unknown'+i:'yes '+f));
   // What the case does not mention is known not to hold.
@@ -119,13 +144,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
           if(!/^refused: grounding needs/u.test(a))return a;
           large.add(c.id);return answer(own,s.facts,s.question);
         }));
-        // A miss that we know of is not a right answer, and must still be one.
-        if(c.misses)return {c,got,missed:true,ok:c.expected.some(r=>r.join()===got.join())?-1:0};
-        return {c,got,ok:(i=>i>=0&&c.takes&&c.expected[c.takes-1].join()!==got.join()?-1:c.takes?c.takes-1:i)(c.expected.findIndex(r=>r.join()===got.join()))};
+        return {c,got,...verdict(c,got)};
       })));
-      const wrong=out.filter(x=>x.ok<0),missed=out.filter(x=>x.missed&&x.ok>=0),open=out.filter(x=>x.ok>=0&&!x.missed&&x.c.readings?.length);
-      for(const {c,got} of wrong){process.exitCode=1;console.log('FAILED  '+book+' '+c.id+' · '+c.title+(c.misses?' · is listed as a miss and is right now':'')+' · expected '+(c.takes?'reading '+c.takes+' of '+c.expected.length+', ':'')+c.expected[(c.takes||1)-1].join(' then ')+' · got '+got.join(' then '))}
-      for(const {c,ok,got} of open)console.log('  disputed  '+c.id+' · '+c.title+' · the model takes reading '+(ok+1)+' of '+c.readings.length+' ('+got.join(' then ')+')');
+      const wrong=out.filter(x=>!x.ok),missed=out.filter(x=>x.missed&&x.ok),open=out.filter(x=>x.ok&&!x.missed&&x.c.readings?.length);
+      for(const {c,got} of wrong){process.exitCode=1;console.log('FAILED  '+book+' '+c.id+' · '+c.title+(c.misses&&!got.some(g=>g.startsWith('refused'))?' · is listed as a miss and is right now':'')+' · expected '+(c.takes?'reading '+c.takes+' of '+c.expected.length+', ':'')+c.expected[(c.takes||1)-1].join(' then ')+' · got '+got.join(' then '))}
+      for(const {c,got} of open)console.log('  disputed  '+c.id+' · '+c.title+' · the model takes reading '+c.takes+' of '+c.readings.length+' ('+got.join(' then ')+')');
       for(const {c,got} of missed)console.log('  MISSED  '+c.id+' · '+c.title+' · expected '+c.expected[0].join(' then ')+', got '+got.join(' then ')+' · '+c.misses);
       for(const {c} of out)if(c.same)console.log('  one record  '+c.id+' · '+c.same);
       if(show)for(const {c,got} of out)console.log('  '+c.id+' '+got.join(' then '));

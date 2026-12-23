@@ -38,13 +38,18 @@ export function presumed(doc,record,language='en') {
   const inner=x=>!Array.isArray(x)?[]:[...(x[0]==='some'?[[x[1],x[2]]]:[]),...x.flatMap(inner)];
   for(const rule of doc.relations)for(const [k,cl] of rule.clauses.entries()) {
     const own=[...rule.roles,...cl.witnesses,...inner(cl.body)],said=new Map(words.called(rule,cl).map(v=>[v.name,JSON.stringify(v.the)]));
-    const alone={...doc,relations:doc.relations.map(r=>r===rule?{...r,clauses:[cl]}:r)};
     for(const [i,[v,s]] of own.entries())for(const [w,t] of own.slice(i+1)) {
       if(s!==t||!said.get(v)||!said.get(w)||said.get(v)===said.get(w))continue;
-      const domain={},put=(n,s,deep)=>{const m=(deep?undefined:named(cl.body,n))??values.get(s)??(deep?n+deep:n===w?v:n);(domain[s]??=[]).includes(m)||domain[s].push(m);return m};
+      // One member stands for both. Two fixed people cannot be one.
+      const fixed=[v,w].map(n=>named(cl.body,n)).filter(x=>x!==undefined);if(new Set(fixed).size>1)continue;
+      const one=String(fixed[0]??values.get(s)??v);
+      const domain={},put=(n,s,deep)=>{const m=!deep&&(n===v||n===w)?one:(deep?undefined:named(cl.body,n))??values.get(s)??(deep?n+deep:n);(domain[s]??=[]).includes(m)||domain[s].push(m);return m};
       const env=Object.fromEntries([...rule.roles,...cl.witnesses].map(([n,s])=>[n,put(n,s,0)])),options=ways(cl.body,env,0,put);
       for(const i of doc.inputs)for(const [,s] of i.roles)domain[s]??=['nobody'];
       // The ground must hold with these two as one, and not through others.
+      const is=n=>['equal',['role',n],['value',one]],bound=x=>!Array.isArray(x)?x:x[0]==='some'&&(x[1]===v||x[1]===w)?['some',x[1],x[2],['and',is(x[1]),bound(x[3])]]:x.map(bound);
+      const forced=cl.witnesses.filter(([n])=>n===v||n===w).map(([n])=>is(n)),body=forced.reduce((b,x)=>['and',x,b],bound(cl.body));
+      const alone={...doc,relations:doc.relations.map(r=>r===rule?{...r,clauses:[{...cl,body}]}:r)};
       const args=rule.roles.map(([n])=>env[n]);
       const found=options.sort((a,b)=>a.length-b.length).find(facts=>{const e=evaluate(alone,new Set(facts),domain);return e.allowed()&&e.ask(rule.name,...args)});
       if(!found)continue;

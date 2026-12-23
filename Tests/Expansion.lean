@@ -92,10 +92,39 @@ define effective()
     if m.admissible.eval w then
       expect (m.run w (.cell effective) == on.contains entered) "wrong nested decision"
 
+/-- A scope pays for what it reads. An unrelated table placed before it, or
+    a definition that is left out, must not change that. -/
+private def order : IO Unit := do
+  let roster := String.intercalate ", " ((List.range 256).map fun i => s!"p{i}")
+  let base := s!"type P = {roster}
+input seen(P) closed
+input doubt() open
+yes seen(p1)
+"
+  let first := "define unread()
+  under First for p:P if can(p)
+"
+  let rest := "define wide(p:P)
+  under Wide for q:P if p = q
+define can(p:P)
+  under Can if across some (doubt()) (seen(p) or doubt())
+define target()
+  under Both for p:P if can(p) and wide(p)
+"
+  let target := Atom.mk "target" []
+  for source in [base ++ rest,base ++ first ++ rest] do
+    let b ← get (Text.read source)
+    for r in [← get (b.requestForChecked [target]),← get (b.requestRelationsChecked (b.relations.map Relation.name))] do
+      let (m,cost) ← get (← get r.referenceChecked).expandWith
+      -- Each question reads the open input. The one for p1 is settled.
+      expect (cost.scans == 255) s!"scanned {cost.scans} writes"
+      expect ((← get (m.ask target)) == .result true) "wrong answer after a wide table"
+
 def run : IO Unit := do
   cycle
   references
   nested
-  IO.println "expansion · selected recursion, clause references and cumulative scoped replays"
+  order
+  IO.println "expansion · selected recursion, order of unrelated tables, clause references and cumulative scoped replays"
 
 end Tests.Expansion

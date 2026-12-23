@@ -1,4 +1,5 @@
 import Law.Expansion
+import Law.Trace
 import Lean.Util.SCC
 
 /-!
@@ -105,26 +106,35 @@ private def Gate.deps (g : Gate) : List Read :=
     let .cell a := k | none
     return ⟨a,true⟩
 
-abbrev Expansion.Buffer := Array (Assignment Wire) × Expansion.Replay
+/-- Instructions emitted so far, their cost, and an index of the latest
+    write to each register for the scopes that follow. -/
+structure Expansion.Buffer where
+  code : Array (Assignment Wire) := #[]
+  used : Expansion.Replay := {}
+  trace : Program.Trace code := .empty
+
+def Expansion.Buffer.append (b : Expansion.Buffer) (more : Array (Assignment Wire)) :
+    Expansion.Buffer :=
+  ⟨b.code ++ more,b.used,b.trace.extend more⟩
 
 private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
     (limits : Expansion.Limits) (buffer : Expansion.Buffer) : Evaluation Expansion.Buffer := do
-  let (code,used) := buffer
-  let direct := fun cost => do
+  let ⟨code,used,trace⟩ := buffer
+  let direct := fun cost (trace : Program.Trace code) => do
     let body := if g.reports.all (fun (a,b) => a == b) then g.question else
       Alternatives.test g.all (Alternatives.agreement g.reports Expr.var) g.question
     let total ← Expansion.Replay.add cost 0 0 body.nodeCount limits
-    return (code.push ⟨.cell target,body⟩,total)
-  if g.hidden == some [] then return ← direct used
+    return Expansion.Buffer.append ⟨code,total,trace⟩ #[⟨.cell target,body⟩]
+  if g.hidden == some [] then return ← direct used trace
   -- A left-hand report is read here. Only the right-hand reports and
   -- the body must be replayed. The scheduler still checks both sides.
-  let used ← used.scan code.size limits
   let ports := g.question.vars ++ g.reports.map Prod.snd
-  let part := Program.slice code.toList ports
+  let (part,trace) := trace.slice ports
+  let used ← used.scan part.steps.length limits
   let hidden := match g.hidden with
     | some ps => ps
     | none => Alternatives.recordParameters part allowed
-  if hidden.isEmpty then return ← direct used
+  if hidden.isEmpty then return ← direct used trace
   Decision.checkSize hidden.length .scope
   let count := 2^hidden.length
   -- Substituting a wire by a wire or literal preserves tree size. Measure
@@ -135,9 +145,9 @@ private def Gate.emit (g : Gate) (target : Atom) (allowed : Expr Parameter)
   let nodes := count * (Circuit.nodes part.steps + test.nodeCount) + 1
   let total ← used.add count (count * part.steps.length) nodes limits
   let scope := code.size
-  let out := Alternatives.batch scope hidden part.steps (Decision.settings hidden) code
+  let out := Alternatives.batch scope hidden part.steps (Decision.settings hidden) #[]
   let q := Alternatives.reduce scope g.all hidden allowed g.question g.reports
-  return (out.push ⟨.cell target,q⟩,total)
+  return Expansion.Buffer.append ⟨code,total,trace⟩ (out.push ⟨.cell target,q⟩)
 
 /-- Keep a quantifier once, at its dependency boundary. A backend
     can interpret it without generating a circuit per alternative. -/
@@ -152,16 +162,17 @@ structure Schedule where
   admissible : Expr Parameter
   provisions : List String
 
+def Stage.emit (allowed : Expr Parameter) (limits : Expansion.Limits)
+    (buffer : Expansion.Buffer) : Stage → Evaluation Expansion.Buffer
+  | .writes steps => return buffer.append steps.toArray
+  | .scope a g => g.emit a allowed limits buffer
+
 /-- Reference interpretation. Replay only the prefix needed by a scope.
     The resulting program is also the portable, unquantified format. -/
 def Schedule.expandWith (s : Schedule) (limits : Expansion.Limits := {}) :
     Evaluation (Model × Expansion.Replay) := do
-  let mut buffer : Expansion.Buffer := (#[],{})
-  for stage in s.stages do
-    match stage with
-    | .writes steps => buffer := (buffer.1 ++ steps.toArray,buffer.2)
-    | .scope a g => buffer ← g.emit a s.admissible limits buffer
-  return (⟨buffer.1.toList,s.outputs,s.grounds,s.admissible,s.provisions⟩,buffer.2)
+  let buffer ← s.stages.foldlM (Stage.emit s.admissible limits) {}
+  return (⟨buffer.code.toList,s.outputs,s.grounds,s.admissible,s.provisions⟩,buffer.used)
 
 def Schedule.expandChecked (s : Schedule) : Evaluation Model := s.expandWith.map Prod.fst
 

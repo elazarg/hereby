@@ -138,14 +138,14 @@ Run `lake env lean --run experiments/scale/Estimate.lean` after `lake build law`
 
 The 12-signature book asks a question with a one-bit answer. One scope visits 4,096 settings and emits 102,400 private copies. The two nested scopes visit only 128 settings altogether but emit 104,064 copies because the outer replay includes the inner program. The experiment also checks 270,337 and 275,010 scope expression nodes against the actual circuit. Raising the ceiling from 16 to 20 would multiply the maximum number of settings per scope by 16.
 
-The [linker](../Law/Link.lean) first charges clause references during whole-book validation. For a selected recursive component it counts the initial empty heads, one simultaneous pass per head, and the final applications. It checks that work before expanding the component. A reference scope first pays for scanning the earlier writes. After slicing, it checks the product of the slice size and the number of settings before allocating private registers. Nested questions spend a common budget.
+The [linker](../Law/Link.lean) first charges clause references during whole-book validation. For a selected recursive component it counts the initial empty heads, one simultaneous pass per head, and the final applications. It checks that work before expanding the component. A reference scope pays for the earlier writes that it reads, directly or not. An [index](../Law/Trace.lean) of the latest write to each register finds them without scanning the rest, so the cost does not depend on where unrelated definitions were placed. [slice_eq](../Law/Trace.lean) proves that the result is the slice of a full backwards scan. After slicing, it checks the product of the slice size and the number of settings before allocating private registers. Nested questions spend a common budget.
 
 | [Expansion limit](../Law/Expansion.lean) | Inclusive default |
 | --- | ---: |
 | Nodes in `applies` disjunctions | 2,097,152 |
 | Ordinary writes, including input rows | 262,144 |
 | Nodes in ordinary writes | 4,194,304 |
-| Earlier writes scanned by scopes | 16,777,216 |
+| Earlier writes read by scopes | 16,777,216 |
 | Alternative settings across scopes | 131,072 |
 | Private replay copies | 524,288 |
 | Nodes in copies and question results | 4,194,304 |

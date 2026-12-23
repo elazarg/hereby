@@ -154,7 +154,7 @@ const bailees=(()=>{
 const lost=(()=>{
   const {alone,whole}=remodelled('lost-property',{text:read(journal+'/חוק-השבת-אבידה/text.he.txt')});
   return {
-    good:alone(['סעיף 3: דבר שנמצא אצל אחר','Section 3: found on somebody else’s premises'],'המוצא אבידה ברשותו של אדם אחר חייב להודיע עליה לבעל הרשות ולמסרה לו לפי דרישתו',['חייב_להודיע_לבעל_הרשות','חייב_למסור_לבעל_הרשות']),
+    good:alone(['סעיף 3: דבר שנמצא אצל אחר','Section 3: found on somebody else’s premises'],'המוצא אבידה ברשותו של אדם אחר חייב להודיע עליה לבעל הרשות ולמסרה לו לפי דרישתו',['חייב_להודיע_לבעל_הרשות']),
     clumsy:alone(['סעיף 2(א): להשיב או להודיע','Section 2(a): return it or tell the police'],'(א) המוצא אבידה ונוטלה (להלן – המוצא) חייב להשיבה לבעלה או להודיע עליה בהקדם למשטרה, זולת אם בנסיבות הענין יש להניח שבעל האבידה התייאש ממנה מחמת מיעוט שוויה.',['חייב_להשיב']),
     whole:both('<details class="how"><summary>כל הכללים שנכתבו לחוק השבת אבידה</summary>'+whole('he')+'</details>','<details class="how"><summary>All the rules written for the Restoration of Lost Property Law</summary>'+whole('en')+'</details>')};
 })();

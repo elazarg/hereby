@@ -51,6 +51,10 @@ answer should be if nobody mentions it.
 
 * **Do not ask for what the rules can work out.** Whole years between two days can
   be counted from the numbers. A list of anniversaries is one more thing to forget.
+* **State an excuse so that silence keeps the rule.** “Liable unless they could not
+  have prevented it” takes the fact `could_not_prevent(…) closed`. If the input is
+  `could_prevent(…)`, forgetting it excuses everybody. The same goes for limits
+  on a liability: name the case in which the limit is reached.
 * If the record must supply calendar rows, define a question that tells which
   row is missing, and cover every row that a rule reads.
 * A sum over no rows is 0. If no profit was recorded, the

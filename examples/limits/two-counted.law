@@ -1,0 +1,5 @@
+# `count` takes one variable too. Nest the others with `some`.
+type Person = Ana, Bo
+input pays(Person,Person) closed
+define pairs()
+  under Pairs if count x:Person, y:Person (pays(x,y)) = 1

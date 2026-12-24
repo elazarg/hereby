@@ -71,7 +71,7 @@ The first two commands verify `possible()`, which uses `across some record`. The
 
 ### Before grounding
 
-`law estimate BOOK` counts the work implied by the typed declarations before building any product of rows. Supply an extra quantity to include it. The command prints counts even for a book above the grounding budget and exits 1 in that case. A successful estimate says nothing about admissibility, dependencies or outcomes. Use `check` to build the book.
+`law estimate BOOK` counts the work implied by the typed declarations before building any product of rows. Supply an extra quantity to include it. The command prints counts even for a book above the grounding budget and exits 1 in that case. It then names up to three clauses that each use the largest part of some limit, if that is at least one percent. A successful estimate says nothing about admissibility, dependencies or outcomes. Use `check` to build the book.
 
 ```sh
 lake build law

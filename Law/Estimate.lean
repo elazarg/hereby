@@ -419,6 +419,22 @@ def CheckedBook.estimate (checked : CheckedBook) (quantity : Option Quantity := 
     Evaluation Estimate :=
   Estimate.Plan.cost <$> Estimate.scan checked quantity none
 
+/-- The clauses that use the largest part of any one limit, largest first:
+    the clause, its share in thousandths and the name of that limit. -/
+def CheckedBook.largest (checked : CheckedBook) (count : Nat := 3)
+    (budget : Estimate.Budget := {}) : Evaluation (List (String × Nat × String)) := do
+  let b := checked.source
+  let counts ← (Estimate.sizes b).withCoverage checked
+  let mut found := #[]
+  for r in b.relations do
+    for c in r.clauses do
+      let (cost,_) ← Estimate.clauseCost counts b r c
+      let (name,share) := (budget.uses cost).foldl (init := ("",0)) fun best (name,n,bound) =>
+        let share := n * 1000 / (bound+1)
+        if share > best.2 then (name,share) else best
+      found := found.push (s!"{r.name} under {c.label}",share,name)
+  return (found.qsort fun x y => x.2.1 > y.2.1).toList.take count
+
 /-- Use the same filters that justify the bound, including when
     computing a model for an editable record. A focused request counts
     only the definitions that it keeps. -/

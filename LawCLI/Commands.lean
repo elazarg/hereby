@@ -18,6 +18,9 @@ private def estimate (read : Reader) (file : String) (rest : List String) : IO U
     | _ => throw (IO.userError usage)
   let growth ← IO.ofExcept (b.estimate q)
   IO.println growth.render
+  -- Below one percent of every limit no clause is worth looking at.
+  for (clause,share,limit) in (← IO.ofExcept b.largest) do
+    if share ≥ 10 then IO.println s!"{share/10}% of the {limit} allowed · {clause}"
   discard <| IO.ofExcept (b.preflight q)
 
 private def types (read : Reader) (file : String) (rest : List String) : IO Unit := do

@@ -119,10 +119,12 @@ Four orders of events have caught good models:
 
 The engine compares numbers and has no calendar. Write a day as 20260131.
 Adding 10000 gives the same day a year later, and no other arithmetic on
-such numbers is safe. For another period, take an input such as
-`after(length:Length, from:Day, to:Day)`, which the record fills
-from a calendar. Give it one meaning, the day on which the period has run. Decide
-what happens on the last day, and say so.
+such numbers is safe. For days and months, let the record give each day its
+number in a spreadsheet, once, and derive the rest: the number of days between
+two days is a difference, and months follow from the date itself. A row such as
+`after(length, from, to)` for each pair of days is many rows, and each is easy to forget.
+Write these rules once and copy them unchanged into each law that needs them.
+Decide what happens on the last day, and say so.
 
 ## Rules
 
@@ -144,9 +146,15 @@ what happens on the last day, and say so.
 ## Size
 
 The engine counts combinations over whole types, so days, persons and amounts multiply.
-Two authors had to rewrite a law of nine sections for this reason. Give a definition only
-the fields it needs, and run `law estimate` early. If a rule has several “for some” of days, give
-part of it a definition of its own. Split a test into records of one or two situations each.
+A law with days and sums reaches [the limits](scale.md#before-grounding) with about ten days in a record. Run `law estimate`
+early. It names the largest clauses. What has helped:
+
+* Give a definition only the fields it needs.
+* Replace a variable of the clause (`for d:Day`) by `some d:Day (…)` around the part that uses it.
+* Give a part with several “some” of days a definition of its own.
+* Take a day's number as a sum, `sum n:Number (number(d,n))`, instead of another variable.
+* Split a test into records of one or two situations each.
+
 [What the language cannot do](limits.md) lists other surprises.
 
 ## Check your own work
@@ -155,7 +163,8 @@ Run `law check` on the book with a small record. Then, for every rule, run
 `law why` on a situation where it holds, and on the nearest one where it does
 not: another person, another thing, a day earlier, the exception. Then take one
 fact out of a complete record at a time. Each answer that changes to a plain “no”
-should be one that you would defend. Then go
+should be one that you would defend. Where the answer should wait,
+a contract can say so for any question `Q`: `across some record (Q) and across some record (not (Q))`. Then go
 through the text once more, sentence by sentence, with the rules beside it.
 
 ## When is it good enough?

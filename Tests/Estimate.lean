@@ -96,6 +96,10 @@ private def thresholds : IO Unit := do
     n.applications == 24 && n.witnesses == 36 && n.quantified == 3 &&
     n.terms == 54 && n.products == 36 && n.questions == 27 && n.nodes == 268)
     "book plus checked quantity"
+  -- Of the 24 applications this clause has 18.
+  let some (clause,share,limit) := (← get (b.largest 1 {applications := 24, addresses := 100})).head?
+    | throw (IO.userError "no largest clause")
+  expect (clause == "base under Charged" && share == 720 && limit == "clause applications") s!"largest clause {clause} {share} {limit}"
   boundary b n.inputs (fun k => {inputs := k}) "input tuples" "input owed"
   boundary b n.heads (fun k => {heads := k}) "ground heads" "definition noted"
   boundary b n.applications (fun k => {applications := k}) "clause applications" "noted under Report"

@@ -8,6 +8,7 @@ CASES = [
     ("silent", ["ask", "silent.law", "complete(sale)"], "never"),
     ("extend", ["ask", "extend.parts", "counted(Bo)"], "unknown domain Person"),
     ("two-names", ["check", "two-names.law"], "expected ("),
+    ("two-counted", ["check", "two-counted.law"], "expected ("),
     ("derived", ["check", "derived.law"], "undeclared relation ground"),
     ("keys", ["verify", "keys.parts", "keys.contract"], "enumeration limit is 16"),
     ("keys, with SAT", ["--backend", "sat", "verify", "keys.parts", "keys.contract"], "no counterexample"),

@@ -10,7 +10,7 @@ Each limit has a small book in [examples/limits](../examples/limits/). `python3 
 
 ## Writing rules
 
-**`some` and `every` take one variable.** `some x:Person, y:Person (…)` fails with `expected (`, as in `two-names.law`. Nest them: `some x:Person (some y:Person (…))`. `count`, `sum` and the `for` of a clause take several.
+**`some` and `every` take one variable.** `some x:Person, y:Person (…)` fails with `expected (`, as in `two-names.law`. Nest them: `some x:Person (some y:Person (…))`. So does `count`, as in `two-counted.law`. `sum` and the `for` of a clause take several.
 
 **`extend` does not reach a type of another file.** `extend.parts` loads a book and a record that tries to add a person. It fails with `unknown domain Person`. Leave the type undeclared in the rules and declare it in the record, or declare spare members.
 
@@ -20,7 +20,9 @@ Each limit has a small book in [examples/limits](../examples/limits/). `python3 
 
 ## Size
 
-**A book of ordinary length can be too large.** The [limits](scale.md) count combinations over whole types, so days, persons and amounts multiply. A statute with dates and sums can reach them with a few dozen days. Keep records small, and give a definition few arguments.
+**A book of ordinary length can be too large.** The [limits](scale.md) count combinations over whole types, so days, persons and amounts multiply. A statute with dates and sums can reach them with ten days in a record. `law estimate` names the largest clauses. Keep records small, and give a definition few arguments.
+
+**`run` prints every answer.** On a record of a long law that `check` reads in a second it can take a minute. Use `ask` and `why`.
 
 **`verify` tries at most 16 open findings by default.** Two independent tables of three rows and three columns already have 18, as in `keys.parts`. `law --backend sat verify` accepts it.
 
